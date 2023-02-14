@@ -24,7 +24,7 @@ module mod_input
         procedure, private :: count_timesteps
         procedure, private :: parse_dates
         procedure :: allocate
-        procedure :: read_data
+        procedure :: read_data => read_one_file
     end type
 
 contains
@@ -47,7 +47,7 @@ contains
         call count_lines(self%file, self%ntimesteps, skiprows=1)
     end subroutine count_timesteps
 
-    subroutine read_data(self, basin)
+    subroutine read_one_file(self, basin)
         class(Input), intent(inout) :: self
         type(BasinTree), intent(in) :: basin
 
@@ -74,7 +74,7 @@ contains
             endif
         enddo
         close(iul)
-    end subroutine read_data
+    end subroutine read_one_file
 
     subroutine parse_dates(self, buffer, iline, ival)
         class(Input), intent(inout) :: self

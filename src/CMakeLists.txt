@@ -3,6 +3,7 @@ add_library(libavengers STATIC ""
     mod_basin_tree.f90
     mod_delay.f90
     mod_input.f90
+    mod_multiple_inputs.f90
     mod_inputs_control.f90
     mod_io.f90
     mod_output.f90

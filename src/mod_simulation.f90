@@ -13,8 +13,8 @@ module mod_simulation
     character(len=:), allocatable :: file_rainfall
     character(len=:), allocatable :: file_pet
 
-    type(Input) :: rainfall
-    type(Input) :: pet
+    class(Input), allocatable :: rainfall
+    class(Input), allocatable :: pet
 
     type(Output) :: runoff
     type(Output) :: aet
