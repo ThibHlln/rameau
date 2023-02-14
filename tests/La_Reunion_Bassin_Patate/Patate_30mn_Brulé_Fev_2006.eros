@@ -1,0 +1,29 @@
+Pluie  Brûlé 30 mn - Débit Patate_DDE 30 mn : Crue février 2006
+ << Réservoir progressive (Quadratique) >>
+ << Surperficie = 10 km2 + Échanges     >>
+ << 2 réservoirs souterrains            >>
+ #<V7.3a># --- Fin du texte libre --- ; Ne pas modifier/retirer cette ligne
+Patate_30mn_Brulé_Fev_2006_R                                          = Nom générique pour les résultats
+Patate_30mn_Brulé_Fev_2006.arbros                                     = Branchement des sous-bassins
+Patate_30mn_Brulé_Fev_2006.parero                                     = Paramètres et Options
+Plu_Patate_30mn_Fev_2006.prn                                          = Pluies
+ETP_Patate_30mn_Fev_2006_Init_Vide.prn                                = Évapo-Transpirations Potentielles (ETP)
+Deb_Patate_30mn_Fev_2006.prn                                          = Débits de rivières observés
+                                                                      = Niveaux de nappe observés
+                                                                      = Températures de l'air
+                                                                      = Précipitations Neigeuses
+                                                                      = Pluies pour Prévision
+                                                                      = Évapo-Transpi Potent pour Prévision
+                                                                      = Températures pour Prévision
+                                                                      = Précipitations Neigeuses pour Prévision
+                                                                      = Injections/Prélèvements (en Rivière ou en Nappe)
+                                                                      = État du Réservoir Sol progressif
+                                                                      = Applications (épandages) d'engrais
+                                                                      = Besoins en NO3 des cultures
+                                                                      = Résidus en NO3 après récolte
+                                                                      = Minéralisations du sol
+                                                                      = Concentrations en NO3 dans les rivières
+                                                                      = Concentrations en NO3 dans les nappes
+                                                                      = Mailles météo et Pondérations
+                                                                      = États initiaux
+                                                                      = Pourcentages de Cultures

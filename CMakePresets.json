@@ -1,0 +1,88 @@
+{
+  "version": 2,
+  "configurePresets": [
+    {
+      "name": "windows-intel-x64-debug",
+      "generator": "Ninja",
+      "binaryDir": "${sourceDir}/build/${presetName}",
+      "architecture": {
+        "value": "x64",
+        "strategy": "external"
+      },
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Debug",
+        "CMAKE_Fortran_FLAGS": "/traceback /real-size:64",
+        "CMAKE_INSTALL_PREFIX": "${sourceDir}/install/${presetName}",
+        "CMAKE_Fortran_COMPILER": "ifort",
+        "CMAKE_CXX_COMPILER": "icl",
+        "CMAKE_C_COMPILER": "icl"
+      },
+      "vendor": {
+        "microsoft.com/VisualStudioSettings/CMake/1.0": {
+          "hostOS": [ "Windows" ]
+        }
+      }
+    },
+    {
+      "name": "windows-intel-x64-release",
+      "inherits": "windows-intel-x64-debug",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Release",
+        "CMAKE_Fortran_FLAGS": "/O2 /real-size:64 /heap-arrays"
+      }
+    },
+    {
+      "name": "linux-intel-x64-debug",
+      "inherits": "windows-intel-x64-debug",
+      "cacheVariables": {
+        "CMAKE_Fortran_FLAGS": "-traceback  -real-size 64",
+        "CMAKE_C_COMPILER": "icc",
+        "CMAKE_CXX_COMPILER": "ipcp",
+        "CMAKE_Fortran_COMPILER": "ifort"
+      }
+    },
+    {
+      "name": "linux-intel-x64-release",
+      "inherits": "windows-intel-x64-release",
+      "cacheVariables": {
+        "CMAKE_Fortran_FLAGS": "-O2 -real-size 64",
+        "CMAKE_Fortran_LINKER_FLAGS": "-static",
+        "CMAKE_C_COMPILER": "icc",
+        "CMAKE_CXX_COMPILER": "icpc",
+        "CMAKE_Fortran_COMPILER": "ifort"
+      }
+    },
+    {
+      "name": "linux-gnu-x64-release",
+      "inherits": "linux-intel-x64-release",
+      "cacheVariables": {
+        "CMAKE_Fortran_FLAGS": "-O2 -fdefault-real-8 -Wall",
+        "CMAKE_Fortran_COMPILER": "gfortran",
+        "CMAKE_CXX_COMPILER": "g++",
+        "CMAKE_C_COMPILER": "gcc"
+      }
+    },
+    {
+      "name": "linux-gnu-x64-debug",
+      "inherits": "linux-intel-x64-debug",
+      "cacheVariables": {
+        "CMAKE_Fortran_FLAGS": "-fbacktrace -fdefault-real-8 -Wall",
+        "CMAKE_Fortran_COMPILER": "gfortran",
+        "CMAKE_CXX_COMPILER": "g++",
+        "CMAKE_C_COMPILER": "gcc"
+      }
+    }
+  ],
+  "buildPresets": [
+    {
+      "name": "avengers-linux-intel-x64-release",
+      "configurePreset": "linux-intel-x64-release",
+      "targets": "avengers_linux"
+    },
+    {
+      "name": "avengers-windows-intel-x64-release",
+      "configurePreset": "windows-intel-x64-release",
+      "targets": "avengers"
+    }
+  ]
+}

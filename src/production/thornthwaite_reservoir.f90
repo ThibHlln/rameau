@@ -1,0 +1,51 @@
+module mod_thornthwaite_reservoir
+    !! Production function using the Thornthwaite equation (Thornthwaite, 1948)
+    use mod_parameter
+    implicit none
+    private
+
+    public :: ThornthwaiteReservoir, production
+
+    type :: ThornthwaiteReservoir
+        type(parameter) :: capacity = parameter(&
+            value=250, lower=0, upper=500, opti=0, sameas=0)
+            !! Soil water holding capacity (mm)
+        real :: sw = 0
+            !! Water content of the soil (mm)
+    contains
+        procedure :: production
+    end type ThornthwaiteReservoir
+
+    contains
+
+    subroutine production(self, rain, pet, runoff, aet, upet)
+        class(ThornthwaiteReservoir), intent(inout) :: self
+        real, intent(in) :: rain
+            !! Rainfall (P) (mm)
+        real, intent(in) :: pet
+            !! Potential evapotranspiration (mm)
+        real, intent(out) :: runoff
+            !! Total runoff (R) (mm)
+        real, intent(out) :: aet
+            !! Actual evapotranspiration (mm)
+        real, intent(out) :: upet
+            !! Water deficienty / Unsatisfied potential evapotranspiration (D) (mm)
+
+        if (pet <= rain) then
+            aet = rain
+            self%sw = self%sw + (rain - pet)
+            if (self%sw > self%capacity%value) then
+                runoff = self%sw - self%capacity%value
+                self%sw = self%capacity%value
+            else
+                runoff = 0
+            endif
+        else
+            self%sw = max(0., self%sw - (pet - rain))
+            aet = rain + self%sw
+            upet = max(0., pet - aet)
+        endif
+
+    end subroutine production
+
+end module mod_thornthwaite_reservoir
