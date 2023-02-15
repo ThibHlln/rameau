@@ -1,5 +1,6 @@
 module mod_io
     use iso_fortran_env, only : stderr => error_unit
+
     implicit none
     private
 

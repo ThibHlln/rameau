@@ -1,54 +1,85 @@
 module mod_multiple_inputs
     use iso_fortran_env, only : stderr => error_unit
+    use datetime_module
+
     use mod_io
     use mod_input
-    use mod_basin_tree, only : BasinTree
 
     implicit none
+    private
+    
+    integer :: iul
+    integer :: ierr
+    integer :: nlines
 
-    type, extends(Input) :: MultipleInputs
+    type, public, extends(Input) :: MultipleInputs
     contains
         procedure :: read_data => read_multiple_files
+        procedure :: initialize
     end type
 
 contains
-
-    subroutine read_multiple_files(self, basin)
+    subroutine initialize(self, file, nbasin, start, delta)
         class(MultipleInputs), intent(inout) :: self
-        type(BasinTree), intent(in) :: basin
+        character(len=*), intent(in) :: file
+        integer, intent(in) :: nbasin
+        type(datetime), intent(in) :: start
+        integer, intent(in) :: delta
+        character(len=1000) :: file_meteo
 
-        type(Input) :: local
-        character(len=1000) :: file
-        integer :: nlines
-        integer :: iul
-        integer :: ierr
-        integer :: i, j
-        integer :: pindice
-        integer :: indice
         integer :: ntimesteps = 0
+        integer :: i
+
+        self%nbasin = nbasin
+        self%file = file
+        self%start = start
+        self%delta = delta
 
         self%ntimesteps = 0
         call count_lines(self%file, nlines)
         call open_file(self%file, iul)
         do i = 1, nlines
-            read(iul, *, iostat=ierr) file
-            call count_lines(file, ntimesteps)
+            read(iul, *, iostat=ierr) file_meteo
+            call count_lines(file_meteo, ntimesteps)
             self%ntimesteps = self%ntimesteps + ntimesteps
         enddo
-        rewind iul
+        close(iul)
+
+        if (allocated(self%dates)) then
+            deallocate(self%dates)
+        endif
+        if (allocated(self%data)) then
+            deallocate(self%data)
+        endif
+        allocate(self%dates(self%ntimesteps))
+        allocate(self%data(self%ntimesteps, self%nbasin))
+        self%data(:, :) = 0.0
+    end subroutine initialize
+
+    subroutine read_multiple_files(self)
+        class(MultipleInputs), intent(inout) :: self
+
+        type(Input) :: local
+        character(len=1000) :: file
+        integer :: i, j
+        integer :: pindice
+        integer :: indice
+
+        call open_file(self%file, iul)
         do i = 1, nlines
             indice = 0
             pindice = 0
             read(iul, *, iostat=ierr) file
             local%file = file
-            call local%read_data(basin)
-            if (i == 1) then
-                self%nbasin = local%nbasin
-                call self%allocate()
-            else
-                if (self%nbasin /= local%nbasin) then
-                    write(stderr, *) "Error: inconsistent number of columns in input files"
-                endif
+            call local%initialize( &
+                file, &
+                self%nbasin, &
+                self%start, &
+                self%delta &
+            )
+            call local%read_data()
+            if (self%nbasin /= local%nbasin) then
+               write(stderr, *) "Error: inconsistent number of columns in input files"
             endif
             do j = 1, local%ntimesteps
                 indice = pindice + j
@@ -57,6 +88,7 @@ contains
             enddo
             pindice = indice
         enddo
+        close(iul)
     end subroutine read_multiple_files
 
 end module mod_multiple_inputs

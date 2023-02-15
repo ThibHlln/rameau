@@ -1,14 +1,13 @@
 module mod_tomlconfig
     use iso_fortran_env, only : stderr => error_unit, stdout => output_unit
 
-    use tomlf
     use datetime_module
+    use tomlf
 
     use mod_io, only : open_file
+
     use mod_parameter
-    use mod_input
     use mod_simulation
-    use mod_basin_tree, only : basins
 
     implicit none
     
@@ -62,13 +61,14 @@ contains
 
         call table_file(child, 'rainfall', file_rainfall)
         call table_file(child, 'evapotranspiration', file_pet)
-        call table_file(child, 'basins_tree', basin_tree%file)
+        call table_file(child, 'basins_tree', file_tree)
     end subroutine config_read_files
 
     subroutine config_read_dates()
         type(toml_table), pointer :: child
-        type(toml_table), pointer :: subtable_timestep
+        type(toml_table), pointer :: child2
         type(toml_key), allocatable :: list(:)
+        type(toml_datetime) :: dt
 
         integer :: year = 1900
         integer :: month = 1
@@ -78,22 +78,21 @@ contains
         integer :: hours = 0
         integer :: minutes = 0
         integer :: seconds = 0
-        type(toml_datetime) :: dt
 
         call get_value(table, "dates", child, requested=.false.)
 
         if (associated(child)) then
             call get_value(child, "starting_date", dt)
             call check_error_format_key("starting_date")
-            call get_value(child, "timestep", subtable_timestep, requested=.false.)
-            if (associated(subtable_timestep)) then
-                call get_value(subtable_timestep, "days", days, stat=stat)
+            call get_value(child, "timestep", child2, requested=.false.)
+            if (associated(child2)) then
+                call get_value(child2, "days", days, stat=stat)
                 call check_error_format_key("days")
-                call get_value(subtable_timestep, "hours", hours, stat=stat)
+                call get_value(child2, "hours", hours, stat=stat)
                 call check_error_format_key("hours")
-                call get_value(subtable_timestep, "minutes", minutes, stat=stat)
+                call get_value(child2, "minutes", minutes, stat=stat)
                 call check_error_format_key("minutes")
-                call get_value(subtable_timestep, "seconds", seconds, stat=stat)
+                call get_value(child2, "seconds", seconds, stat=stat)
                 call check_error_format_key("seconds")
             endif
         endif
@@ -107,26 +106,26 @@ contains
     end subroutine config_read_dates
 
     subroutine config_read_basins()
-        type(toml_table), pointer :: subtable_basin
         type(toml_table), pointer :: child
+        type(toml_table), pointer :: child2
         type(toml_key), allocatable :: list(:)
 
         logical :: is_basin
         integer :: ipos
         integer :: i
 
-        call get_value(table, "basin", subtable_basin)
-        call subtable_basin%get_keys(list)
+        call get_value(table, "basin", child)
+        call child%get_keys(list)
 
         do i = 1, size(list)
             is_basin = .false.
-            call get_value(subtable_basin, list(i)%key, child)
+            call get_value(child, list(i)%key, child2)
             if (list(i)%key == 'all') then
-                call table_basin(child, 1, basin_tree%nbasin)
+                call table_basin(child2, 1, basin_tree%nbasin)
             else
                 call basin_exists_in_toml(list(i)%key, is_basin, ipos)
                 if (is_basin) then
-                    call table_basin(child, ipos, ipos)
+                    call table_basin(child2, ipos, ipos)
                 else
                     write(stdout, *) "Warning: basin ", list(i)%key, " in toml file not found"
                 endif
@@ -144,62 +143,61 @@ contains
         call check_error_format_key(key)
     end subroutine table_file
 
-    subroutine table_basin(child_basin, first_id, last_id)
-        type(toml_table), intent(inout) :: child_basin
+    subroutine table_basin(child, first_id, last_id)
+        type(toml_table), intent(inout) :: child
         integer, intent(in) :: first_id
         integer, intent(in) :: last_id
 
-        type(toml_table), pointer :: subtable
-        type(toml_table), pointer :: child
+        type(toml_table), pointer :: child2
         type(toml_key), allocatable :: list(:)
         integer :: i, j
         logical :: ltoggle
 
-        call read_bound_parameter(child_basin, "time_concentration", &
-            basins(first_id:last_id)%concentration%time)
+        call read_bound_parameter(child, "time_concentration", &
+            basin_tree%basins(first_id:last_id)%concentration%time)
 
-        call read_bound_parameter(child_basin, "time_propagation", &
-            basins(first_id:last_id)%propagation%time)
+        call read_bound_parameter(child, "time_propagation", &
+            basin_tree%basins(first_id:last_id)%propagation%time)
 
-        call read_bound_parameter(child_basin, "area", &
-            basins(first_id:last_id)%area)
+        call read_bound_parameter(child, "area", &
+            basin_tree%basins(first_id:last_id)%area)
         
-        call read_bound_parameter(child_basin, "minimum_riverflow", &
-            basins(first_id:last_id)%minimum_riverflow)
+        call read_bound_parameter(child, "minimum_riverflow", &
+            basin_tree%basins(first_id:last_id)%minimum_riverflow)
 
-        call get_value(child_basin, "thornthewaite", subtable)
-        call subtable%get_keys(list)
+        call get_value(child, "thornthewaite", child2)
+        call child2%get_keys(list)
         do i = 1, size(list)
             if (list(i)%key == "capacity") then
-                call read_bound_parameter(subtable, "capacity", &
-                    basins(first_id:last_id)%thornthewaite_reservoir%capacity)
+                call read_bound_parameter(child2, "capacity", &
+                    basin_tree%basins(first_id:last_id)%thornthewaite_reservoir%capacity)
             endif
         enddo
 
-        call get_value(child_basin, "progressive", subtable)
-        call subtable%get_keys(list)
+        call get_value(child, "progressive", child2)
+        call child2%get_keys(list)
         do i = 1, size(list)
             if (list(i)%key == "capacity") then
-                call read_bound_parameter(subtable, list(i)%key, &
-                    basins(first_id:last_id)%edijatno_reservoir%capacity)
+                call read_bound_parameter(child2, list(i)%key, &
+                    basin_tree%basins(first_id:last_id)%edijatno_reservoir%capacity)
             elseif (list(i)%key == "pet_decrease") then
-                call read_toggle(subtable, list(i)%key, &
-                    basins(first_id:last_id)%edijatno_reservoir%pet_decrease)
+                call read_toggle(child2, list(i)%key, &
+                    basin_tree%basins(first_id:last_id)%edijatno_reservoir%pet_decrease)
             endif
         enddo
 
-        call get_value(child_basin, "correction", subtable)
-        call subtable%get_keys(list)
+        call get_value(child, "correction", child2)
+        call child2%get_keys(list)
         do i = 1, size(list)
             if (list(i)%key == "rainfall") then
-                call read_bound_parameter(subtable, list(i)%key, &
-                    basins(first_id:last_id)%correction_rainfall)
+                call read_bound_parameter(child2, list(i)%key, &
+                    basin_tree%basins(first_id:last_id)%correction_rainfall)
             elseif (list(i)%key == "pet") then
-                call read_bound_parameter(subtable, list(i)%key, &
-                    basins(first_id:last_id)%correction_pet)
+                call read_bound_parameter(child2, list(i)%key, &
+                    basin_tree%basins(first_id:last_id)%correction_pet)
             elseif (list(i)%key == "area") then
-                call read_bound_parameter(subtable, list(i)%key, &
-                    basins(first_id:last_id)%correction_area)
+                call read_bound_parameter(child2, list(i)%key, &
+                    basin_tree%basins(first_id:last_id)%correction_area)
             endif
         enddo
 
@@ -245,19 +243,19 @@ contains
 
     end subroutine read_toggle
 
-    subroutine read_bound_parameter(table_bound, key, param)
-        type(toml_table), intent(inout) :: table_bound
+    subroutine read_bound_parameter(child, key, param)
+        type(toml_table), intent(inout) :: child
         character(len=*), intent(in) :: key
         type(parameter), intent(inout) :: param(:)
 
         type(toml_key), allocatable :: list(:)
-        type(toml_table), pointer :: child
+        type(toml_table), pointer :: child2
 
         integer :: i
         real :: val
 
-        call get_value(table_bound, key, child, requested=.false., stat=stat)
-        if (.not. associated(child)) then
+        call get_value(child, key, child2, requested=.false., stat=stat)
+        if (.not. associated(child2)) then
             if (stat /= 0) then
                 call check_error_format_table(key)
             else
@@ -265,10 +263,10 @@ contains
             endif
         endif
 
-        call child%get_keys(list)
+        call child2%get_keys(list)
 
         do i = 1, size(list)
-            call get_value(child, list(i)%key, val, stat=stat)
+            call get_value(child2, list(i)%key, val, stat=stat)
             call check_error_format_key(list(i)%key)
 
             if (list(i)%key == 'value') then
@@ -298,14 +296,14 @@ contains
         read(str, *, iostat=ierr) num
 
         if (ierr == 0) then
-            mask = num == basins(:)%id_basin
+            mask = num == basin_tree%basins(:)%id_basin
             is_basin = any(mask)
             if (is_basin) then
-                num = findloc(basins(:)%id_basin, num, dim=1)
+                num = findloc(basin_tree%basins(:)%id_basin, num, dim=1)
             endif
         else
             do i=1, basin_tree%nbasin
-                if (str == basins(i)%name) then
+                if (str == basin_tree%basins(i)%name) then
                     is_basin = .true.
                     num = i
                     exit

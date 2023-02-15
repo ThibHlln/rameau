@@ -3,15 +3,21 @@ module mod_simulation
 
     use mod_input
     use mod_output
-    use mod_basin_tree, only : basins, BasinTree
-
-    implicit none
-    public
+    use mod_basin_tree
 
     character(len=:), allocatable :: name
     logical :: meteo_files = .false.
+
     character(len=:), allocatable :: file_rainfall
     character(len=:), allocatable :: file_pet
+    character(len=:), allocatable :: file_tree
+
+    type(datetime), public :: starting_date
+    integer, public :: constant_deltat
+
+    type(BasinTree) :: basin_tree
+
+    type(timedelta), allocatable :: deltat(:)
 
     class(Input), allocatable :: rainfall
     class(Input), allocatable :: pet
@@ -22,10 +28,6 @@ module mod_simulation
     type(Output) :: riverflow
     type(Output) :: riverflow_local
 
-    type(BasinTree) :: basin_tree
-
-    type(timedelta), allocatable :: deltat(:)
-
     private :: delayed_data
 
 contains
@@ -33,6 +35,7 @@ contains
     subroutine data_correction()
         integer :: i
 
+        associate(basins => basin_tree%basins)
         do i = 1, rainfall%ntimesteps
             rainfall%data(i, :) = rainfall%data(i, :) * (1 + basins(:)%correction_rainfall%value / 100.)
             pet%data(i, :) = pet%data(i, :) * (1 + basins(:)%correction_pet%value / 100.)
@@ -40,6 +43,7 @@ contains
         basins(:)%area%value = basins(:)%area%value * (1 + basins(:)%correction_area%value / 100.)
 
         basins(:)%area%value = basins(:)%area%value * 1e6 ! km² to m²
+        end associate
         
     end subroutine data_correction
 
@@ -49,6 +53,7 @@ contains
 
         real :: pet_edijatno
 
+        associate(basins => basin_tree%basins)
         if (basins(ibas)%thornthewaite_reservoir%capacity%value > 0) then
             call basins(ibas)%thornthewaite_reservoir%production( &
                 rainfall%data(istep, ibas), pet%data(istep, ibas), &
@@ -66,15 +71,19 @@ contains
                 runoff%data(istep, ibas), aet%data(istep, ibas), &
                 upet%data(istep, ibas))
         endif
+        end associate
     end subroutine runoff_production
 
     subroutine riverflow_accumulation()
         integer :: i, j, k
-        logical :: mask(basin_tree%nbasin)
-        real :: rdelay(rainfall%ntimesteps, basin_tree%nbasin)
+        logical, allocatable :: mask(:)
+        real, allocatable :: rdelay(:, :)
 
+        associate(basins => basin_tree%basins)
+
+        allocate(mask(basin_tree%nbasin))
+        allocate(rdelay(rainfall%ntimesteps, basin_tree%nbasin))
         rdelay(:, :) = 0.0
-
         do i = 1, maxval(basins%strahler_order)
             mask(:) = .false.
             where(basins(:)%strahler_order == i) mask(:) = .true.
@@ -84,18 +93,19 @@ contains
                         if (basins(j)%is_source) then
                             riverflow%data(:, j) = riverflow_local%data(:, j)
                             mask(j) = .false.
-                        else if (.not. all(mask(basins(j)%id_upstream))) then
-                            rdelay(:, 1:size(basins(j)%id_upstream)) = delayed_data( &
-                                basins(j)%id_upstream, j &
+                        else if (.not. all(mask(basins(j)%iupstream))) then
+                            rdelay(:, 1:size(basins(j)%iupstream)) = delayed_data( &
+                                basins(j)%iupstream, j &
                             )
                             riverflow%data(:, j) = riverflow_local%data(:, j) + &
-                                sum(rdelay(:, 1:size(basins(j)%id_upstream)), dim=2)
+                                sum(rdelay(:, 1:size(basins(j)%iupstream)), dim=2)
                             mask(j) = .false.
                         endif
                     endif
                 enddo
             enddo
         enddo
+        end associate
     end subroutine riverflow_accumulation
 
     function delayed_data(upstream, ibas)
@@ -104,6 +114,7 @@ contains
         integer :: i, j
         real :: delayed_data(rainfall%ntimesteps, size(upstream))
 
+        associate(basins => basin_tree%basins)
         do i = 1, rainfall%ntimesteps
             do j = 1, size(upstream)
                 delayed_data(i, j) = basins(ibas)%propagation%delayed_flow( &
@@ -111,6 +122,7 @@ contains
                 )
             enddo
         enddo
+        end associate
 
     end function delayed_data
 

@@ -1,7 +1,6 @@
 program main
     use iso_fortran_env, only : stderr => error_unit, stdout => output_unit
 
-    use mod_basin_tree, only : basins
     use mod_simulation
     use mod_tomlconfig
     use mod_inputs_control
@@ -25,30 +24,30 @@ program main
     call config_read_files()
     call config_read_dates()
 
-    call basin_tree%read()
-    call basin_tree%set_strahler_order()
+    call basin_tree%initialize(file_tree)
+    call basin_tree%config_basin()
 
     call config_read_basins()
     do i = 1, basin_tree%nbasin
-        call basins(i)%concentration%initialize()
-        call basins(i)%propagation%initialize()
+        call basin_tree%basins(i)%concentration%init()
+        call basin_tree%basins(i)%propagation%init()
     enddo
-    call initialize_inputs_data()
-    call initialize_outputs_data()
+    call init_inputs()
+    call init_outputs()
 
     ! Corrections of inputs
     call data_correction()
 
     ! Loop basin and time step
     do j = 1, basin_tree%nbasin
-        if (.not. basins(j)%is_confluence) then
+        if (.not. basin_tree%basins(j)%is_confluence) then
             do i = 1, rainfall%ntimesteps
                 call runoff_production(j, i)
-                riverflow_local%data(i, j) = basins(j)%concentration%delayed_flow(runoff%data(:, j), i)
+                riverflow_local%data(i, j) = basin_tree%basins(j)%concentration%delayed_flow(runoff%data(:, j), i)
             enddo
             riverflow_local%data(1:, j) = riverflow_local%data(1:, j) * &
-                basins(j)%area%value * 1e-3 / deltat%total_seconds() ! mm/timestep to m3/s
-            where(riverflow_local%data(:, j) < basins(j)%minimum_riverflow%value) riverflow_local%data(:, j) =  basins(j)%minimum_riverflow%value
+                basin_tree%basins(j)%area%value * 1e-3 / deltat%total_seconds() ! mm/timestep to m3/s
+            where(riverflow_local%data(:, j) < basin_tree%basins(j)%minimum_riverflow%value) riverflow_local%data(:, j) =  basin_tree%basins(j)%minimum_riverflow%value
         endif
     enddo
 

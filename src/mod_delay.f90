@@ -12,13 +12,13 @@ module mod_delay
         real, private :: xrest
 
     contains
-        procedure :: initialize
+        procedure :: init
         procedure :: delayed_flow
     end type
 
 contains
 
-    subroutine initialize(self)
+    subroutine init(self)
         class(DelayFlow), intent(inout) :: self
         self%ifloor = floor(self%time%value)
         self%iceiling = ceiling(self%time%value)

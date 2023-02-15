@@ -11,8 +11,8 @@ module mod_basin
     type :: Basin
         character(len=:), allocatable :: name
         integer :: id_basin
-        integer :: id_downstream
-        integer, allocatable :: id_upstream(:)
+        integer :: idownstream
+        integer, allocatable :: iupstream(:)
         integer :: strahler_order = 0
         logical :: is_source = .false.
         logical :: is_confluence = .false.

@@ -4,15 +4,11 @@ module mod_input
     use datetime_module
 
     use mod_io, only : open_file, count_lines
-    use mod_basin_tree, only : BasinTree
 
     implicit none
     private
 
     integer :: iul
-
-    type(datetime), public :: starting_date
-    integer, public :: constant_deltat
 
     type, public :: Input
         character(len=:), allocatable :: file
@@ -20,17 +16,30 @@ module mod_input
         type(datetime), allocatable :: dates(:)
         integer :: ntimesteps
         integer :: nbasin
+        type(datetime) :: start
+        integer :: delta
     contains
-        procedure, private :: count_timesteps
-        procedure, private :: parse_dates
-        procedure :: allocate
+        procedure :: initialize
         procedure :: read_data => read_one_file
+        procedure, private :: parse_dates
     end type
 
 contains
 
-    subroutine allocate(self)
+    subroutine initialize(self, file, nbasin, start, delta)
         class(Input), intent(inout) :: self
+        character(len=*), intent(in) :: file
+        integer, intent(in) :: nbasin
+        type(datetime), intent(in) :: start
+        integer, intent(in) :: delta
+
+        self%nbasin = nbasin
+        self%file = file
+        self%start = start
+        self%delta = delta
+
+        call count_lines(self%file, self%ntimesteps, skiprows=1)
+
         if (allocated(self%dates)) then
             deallocate(self%dates)
         endif
@@ -40,27 +49,15 @@ contains
         allocate(self%dates(self%ntimesteps))
         allocate(self%data(self%ntimesteps, self%nbasin))
         self%data(:, :) = 0.0
-    end subroutine allocate
+    end subroutine initialize
 
-    subroutine count_timesteps(self)
+    subroutine read_one_file(self)
         class(Input), intent(inout) :: self
-        call count_lines(self%file, self%ntimesteps, skiprows=1)
-    end subroutine count_timesteps
-
-    subroutine read_one_file(self, basin)
-        class(Input), intent(inout) :: self
-        type(BasinTree), intent(in) :: basin
 
         integer :: i
         integer :: ierr
         integer :: ival
-        character(len=30 + (basin%nbasin - basin%nconfl) * 30) :: buffer
-
-        self%nbasin = basin%nbasin - basin%nconfl
-
-        call self%count_timesteps()
-
-        call self%allocate()
+        character(len=30 + (self%nbasin) * 30) :: buffer
 
         call open_file(self%file, iul, skiprows=1)
 
@@ -106,7 +103,7 @@ contains
             error stop
         else
             ival = 1
-            self%dates(iline) = starting_date + timedelta(seconds=constant_deltat*(iline - 1))
+            self%dates(iline) = self%start + timedelta(seconds=self%delta*(iline - 1))
         endif
     end subroutine parse_dates
 end module mod_input
