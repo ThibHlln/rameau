@@ -20,6 +20,7 @@ contains
             allocate(Input::rainfall)
             allocate(Input::pet)
         endif
+
         call rainfall%initialize( &
             file_rainfall, &
             basin_tree%nbasin - basin_tree%nconfl, &
@@ -34,16 +35,40 @@ contains
             constant_deltat &
         )
         call pet%read_data()
-        call check_input_timesteps(pet)
+
+        call apply_weights(rainfall%data)
+        call apply_weights(pet%data)
+
+        call check_timesteps(pet)
+
         allocate(deltat(rainfall%ntimesteps))
         deltat(:rainfall%ntimesteps - 1) = rainfall%dates(2:) - rainfall%dates(:rainfall%ntimesteps-1)
         deltat(rainfall%ntimesteps) = deltat(rainfall%ntimesteps - 1)
     end subroutine init_inputs
 
-    subroutine check_input_timesteps(field)
-        type(Input), intent(in) :: field
-        logical :: mask(rainfall%ntimesteps)
+    subroutine apply_weights(arr)
+        real, intent(inout) :: arr(:, :)
+
+        real, allocatable :: arr_corr(:)
+        integer :: i, j
+
+        allocate(arr_corr(size(arr, dim=2)))
+        do i = 1, size(arr, dim=1)
+            do j = 1, size(arr, dim=2)
+                arr_corr(j) = sum(arr(i, basin_tree%basins(j)%zones) * &
+                    basin_tree%basins(j)%weights) / sum(basin_tree%basins(j)%weights)
+            enddo
+            arr(i, :) = arr_corr(:)
+        enddo
+    end subroutine
+
+    subroutine check_timesteps(field)
+        class(Input), intent(in) :: field
+
+        logical, allocatable :: mask(:)
         character(len=256) :: label
+
+        allocate(mask(rainfall%ntimesteps))
 
         write(label, *) 'Error: dates between ', &
             rainfall%file, ' and ', field%file, ' are inconsistent'
@@ -60,6 +85,6 @@ contains
             error stop
         endif
 
-    end subroutine check_input_timesteps
+    end subroutine check_timesteps
 
 end module mod_inputs_control

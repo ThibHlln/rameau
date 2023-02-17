@@ -1,5 +1,5 @@
 name = "Simulation 1"
-meteo_files = true
+meteo_files = 1
 
 [dates]
 starting_date = 1900-01-01 
@@ -70,6 +70,9 @@ correction.pet = {value=0, opti=0, sameas=0, lower=-25, upper=25} # Global corre
 #gw.pumping.halflife_fall = {value=0, opti=0, sameas=0, lower=0, upper=0} # Halflife of pumping fall in the water table
 
 [basin.1]
+meteo.columns = [1, 2]
+meteo.weights = [0.5, 0.5]
+
 minimum_riverflow = {value=1, opti=0}
 area = {value=23}
 

@@ -32,7 +32,7 @@ module mod_simulation
 
 contains
 
-    subroutine data_correction()
+    subroutine inputs_correction()
         integer :: i
 
         associate(basins => basin_tree%basins)
@@ -45,7 +45,7 @@ contains
         basins(:)%area%value = basins(:)%area%value * 1e6 ! km² to m²
         end associate
         
-    end subroutine data_correction
+    end subroutine inputs_correction
 
     subroutine runoff_production(ibas, istep)
         integer, intent(in) :: ibas
@@ -112,7 +112,9 @@ contains
         integer, intent(in) :: upstream(:)
         integer, intent(in) :: ibas
         integer :: i, j
-        real :: delayed_data(rainfall%ntimesteps, size(upstream))
+        real, allocatable :: delayed_data(:, :)
+
+        allocate(delayed_data(rainfall%ntimesteps, size(upstream)))
 
         associate(basins => basin_tree%basins)
         do i = 1, rainfall%ntimesteps

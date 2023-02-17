@@ -13,13 +13,14 @@ module mod_basin
         integer :: id_basin
         integer :: idownstream
         integer, allocatable :: iupstream(:)
+
         integer :: strahler_order = 0
+
         logical :: is_source = .false.
         logical :: is_confluence = .false.
 
         type(ThornthwaiteReservoir) :: thornthewaite_reservoir
         type(EdijatnoReservoir) :: edijatno_reservoir
-        !type(ThornthwaiteReservoir), allocatable :: thornthewaite_reservoir(:)
 
         type(parameter) :: area = parameter(value=1, opti=0)
         type(parameter) :: minimum_riverflow = parameter(value=0, opti=0)
@@ -39,8 +40,15 @@ module mod_basin
         type(parameter) :: correction_area = parameter( &
             value=0, opti=0, lower=-50, upper=50, sameas=0 &
         )
-        type(DelayFlow) :: concentration 
-        type(DelayFlow) :: propagation
+        type(DelayFlow) :: concentration = DelayFlow( &
+            value=0, opti=0, lower=0, upper=45, sameas=0 &
+        )
+        type(DelayFlow) :: propagation = DelayFlow( &
+            value=0, opti=0, lower=0, upper=45, sameas=0 &
+        )
+
+        real, allocatable :: zones(:)
+        real, allocatable :: weights(:)
 
         !procedure :: add_thornthewaite_reservoir
     end type

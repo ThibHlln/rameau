@@ -44,10 +44,11 @@ contains
     end subroutine config_open
 
     subroutine config_read_root()
+        logical :: toggle(1)
         call get_value(table, "name", name, "simulation", stat=stat)
         call check_error_format_key("name")
-        call get_value(table, "meteo_files", meteo_files, stat=stat)
-        call check_error_format_key("meteo_files")
+        call read_toggle(table, "meteo_files", toggle)
+        meteo_files = toggle(1)
     end subroutine config_read_root
 
     subroutine config_read_files()
@@ -150,14 +151,15 @@ contains
 
         type(toml_table), pointer :: child2
         type(toml_key), allocatable :: list(:)
-        integer :: i, j
+        integer :: i
         logical :: ltoggle
+        integer :: id
 
         call read_bound_parameter(child, "time_concentration", &
-            basin_tree%basins(first_id:last_id)%concentration%time)
+            basin_tree%basins(first_id:last_id)%concentration)
 
         call read_bound_parameter(child, "time_propagation", &
-            basin_tree%basins(first_id:last_id)%propagation%time)
+            basin_tree%basins(first_id:last_id)%propagation)
 
         call read_bound_parameter(child, "area", &
             basin_tree%basins(first_id:last_id)%area)
@@ -201,7 +203,49 @@ contains
             endif
         enddo
 
+        call get_value(child, "meteo", child2)
+        call child2%get_keys(list)
+        do i = 1, last_id - first_id + 1
+            id = first_id + (i - 1)
+            call read_array(child2, "columns", list, id, id, &
+                basin_tree%basins(id)%zones)
+            call read_array(child2, "weights", list, id, 1, &
+                basin_tree%basins(id)%weights)
+        enddo
+        if (size(basin_tree%basins(id)%zones) /= size(basin_tree%basins(id)%weights)) then
+            write(stderr, "(A, I5, A)") "Error: meteo.columns and meteo.weights arrays for basin ", &
+                basin_tree%basins(id)%id_basin, " must have the same size."
+            error stop
+        endif
+
     end subroutine table_basin
+
+    subroutine read_array(child, key, list, id, default_value, arr_data)
+        type(toml_table), intent(inout) :: child
+        character(len=*), intent(in) :: key
+        type(toml_key), intent(in) :: list(:)
+        integer, intent(in) :: id
+        integer, intent(in) :: default_value
+        real, allocatable, intent(inout) :: arr_data(:)
+
+        integer :: i
+        type(toml_array), pointer :: array
+
+        do i = 1, size(list)
+            if (list(i)%key == key) then
+                call get_value(child, list(i)%key, array, stat=stat, requested=.false.)
+                if (associated(array)) then
+                    call get_value(array, arr_data)
+                else
+                    call check_error_format_key(key)
+                endif
+            endif
+        enddo
+        if (.not. allocated(arr_data)) then
+            allocate(arr_data(1))
+            arr_data(1) = default_value
+        endif
+    end subroutine read_array
 
     subroutine read_toggle(child, key, ltoggle)
         type(toml_table), intent(inout) :: child
@@ -246,7 +290,7 @@ contains
     subroutine read_bound_parameter(child, key, param)
         type(toml_table), intent(inout) :: child
         character(len=*), intent(in) :: key
-        type(parameter), intent(inout) :: param(:)
+        class(parameter), intent(inout) :: param(:)
 
         type(toml_key), allocatable :: list(:)
         type(toml_table), pointer :: child2
