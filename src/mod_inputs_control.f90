@@ -6,7 +6,7 @@ module mod_inputs_control
     use mod_input
     use mod_multiple_inputs
 
-    use mod_simulation
+    use mod_config
     
     implicit none
 
@@ -44,6 +44,15 @@ contains
         allocate(deltat(rainfall%ntimesteps))
         deltat(:rainfall%ntimesteps - 1) = rainfall%dates(2:) - rainfall%dates(:rainfall%ntimesteps-1)
         deltat(rainfall%ntimesteps) = deltat(rainfall%ntimesteps - 1)
+
+        call riverobs%initialize( &
+            file_riverobs, &
+            basin_tree%nbasin, &
+            starting_date, &
+            constant_deltat &
+        )
+        call riverobs%read_data()
+        call check_timesteps(riverobs)
     end subroutine init_inputs
 
     subroutine apply_weights(arr)

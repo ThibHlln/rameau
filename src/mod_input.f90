@@ -3,6 +3,7 @@ module mod_input
 
     use datetime_module
 
+    use mod_abstract_input_output
     use mod_io, only : open_file, count_lines
 
     implicit none
@@ -10,12 +11,9 @@ module mod_input
 
     integer :: iul
 
-    type, public :: Input
+    type, extends(AbstractInputOutput), public :: Input
         character(len=:), allocatable :: file
-        real, allocatable :: data(:, :)
         type(datetime), allocatable :: dates(:)
-        integer :: ntimesteps
-        integer :: nbasin
         type(datetime) :: start
         integer :: delta
     contains

@@ -1,7 +1,7 @@
 module mod_outputs_control
     use iso_c_binding, only : c_int16_t, c_null_char
 
-    use mod_simulation
+    use mod_config
 
     implicit none
     

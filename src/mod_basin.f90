@@ -19,18 +19,9 @@ module mod_basin
         logical :: is_source = .false.
         logical :: is_confluence = .false.
 
-        type(ThornthwaiteReservoir) :: thornthewaite_reservoir
-        type(EdijatnoReservoir) :: edijatno_reservoir
-
         type(parameter) :: area = parameter(value=1, opti=0)
         type(parameter) :: minimum_riverflow = parameter(value=0, opti=0)
 
-        type(parameter) :: time_concentration = parameter( &
-            value=0, opti=0, lower=0, upper=45, sameas=0 &
-        )
-        type(parameter) :: time_propagation = parameter( &
-            value=0, opti=0, lower=0, upper=45, sameas=0 &
-        )
         type(parameter) :: correction_rainfall = parameter( &
             value=0, opti=0, lower=-50, upper=50, sameas=0 &
         )
@@ -41,11 +32,19 @@ module mod_basin
             value=0, opti=0, lower=-50, upper=50, sameas=0 &
         )
         type(DelayFlow) :: concentration = DelayFlow( &
-            value=0, opti=0, lower=0, upper=45, sameas=0 &
+            time = parameter( &
+                value=0, opti=0, lower=0, upper=45, sameas=0 &
+            ) &
         )
         type(DelayFlow) :: propagation = DelayFlow( &
-            value=0, opti=0, lower=0, upper=45, sameas=0 &
+            time = parameter( &
+                value=0, opti=0, lower=0, upper=45, sameas=0 &
+            ) &
         )
+        
+        type(ThornthwaiteReservoir) :: thornthewaite_reservoir
+        type(EdijatnoReservoir) :: edijatno_reservoir
+
 
         real, allocatable :: zones(:)
         real, allocatable :: weights(:)

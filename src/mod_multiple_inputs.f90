@@ -40,7 +40,7 @@ contains
         call open_file(self%file, iul)
         do i = 1, nlines
             read(iul, *, iostat=ierr) file_meteo
-            call count_lines(file_meteo, ntimesteps)
+            call count_lines(file_meteo, ntimesteps, skiprows=1)
             self%ntimesteps = self%ntimesteps + ntimesteps
         enddo
         close(iul)
@@ -66,9 +66,9 @@ contains
         integer :: indice
 
         call open_file(self%file, iul)
+        indice = 0
+        pindice = 0
         do i = 1, nlines
-            indice = 0
-            pindice = 0
             read(iul, *, iostat=ierr) file
             local%file = file
             call local%initialize( &
@@ -84,7 +84,7 @@ contains
             do j = 1, local%ntimesteps
                 indice = pindice + j
                 self%dates(indice) = local%dates(j)
-                self%data(indice, :) = local%data(indice, :)
+                self%data(indice, :) = local%data(j, :)
             enddo
             pindice = indice
         enddo

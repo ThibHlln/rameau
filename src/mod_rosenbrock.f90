@@ -1,0 +1,505 @@
+module mod_rosenbrock
+    use iso_fortran_env, only : stderr => error_unit, stdout => output_unit
+
+    use mod_config, only : maxit, opti_starting_date, &
+        opti_ending_date, opti_starting_cycle, riverobs, riverflow, &
+        opti_river_trans
+    use mod_simulation
+    use mod_parameter
+    use mod_criteria
+    use mod_opti_date
+    use mod_input
+    use mod_output
+
+    implicit none
+
+    type(parameter), private, allocatable :: param(:)
+
+    type, public :: Rosenbrock
+        type(Simulation) :: sim
+        integer :: n
+        integer :: iopti_start
+        integer :: iopti_end
+        type(Input) :: riverobs
+    contains
+        procedure :: init => init_rosen
+        procedure :: foptim
+        procedure :: get_param_opti
+        procedure :: set_param_opti
+        procedure :: get_objective
+        procedure, private :: get_param
+        procedure :: rosace_argum_tol_opt
+    end type
+
+    private :: init_opti
+
+contains
+
+    subroutine init_opti(opti_date, iopti)
+        type(OptiDate), intent(in) :: opti_date
+        integer, intent(out) :: iopti
+
+        integer :: i
+
+        if (opti_date%exist) then
+            iopti = 0
+            do i = 1, size(riverobs%dates)
+                if (riverobs%dates(i) == opti_date%date) then
+                    iopti = i
+                    exit
+                endif
+            enddo
+
+            if (iopti == 0) then
+                write(stderr, *) 'Error: starting or ending date of optimization not included in the simulation timesteps.'
+                error stop
+            endif
+        endif
+    end subroutine
+
+    subroutine init_rosen(self, sim)
+        class(Rosenbrock), intent(inout) :: self
+        type(Simulation), intent(in) :: sim
+
+        integer :: i
+
+        self%sim = sim
+        self%iopti_start = 1
+        self%iopti_end = size(riverobs%dates)
+        self%riverobs = riverobs
+
+        call init_opti(opti_starting_date, self%iopti_start)
+        call init_opti(opti_ending_date, self%iopti_end)
+        
+        if (.not. allocated(param)) then
+            allocate( &
+                param((self%sim%basin_tree%nbasin - self%sim%basin_tree%nconfl) * 7) &
+            )
+        endif
+
+        call self%get_param()
+
+        self%n = count(param%opti == 1)
+
+        if ((opti_starting_cycle > 0) .and. (self%iopti_start > 1)) then
+            self%sim%ntimesteps = self%iopti_start - 1
+            do i = 1, opti_starting_cycle
+                call self%sim%run()
+            enddo
+            self%sim%ntimesteps = self%sim%rainfall%ntimesteps
+        endif
+
+        call self%riverobs%transform(opti_river_trans)
+    end subroutine init_rosen
+
+    subroutine get_param(self)
+        class(Rosenbrock), intent(inout) :: self
+
+        integer :: i, j
+
+        associate(bas => self%sim%basin_tree%basins)
+        j = 1
+        do i = 1, size(bas)
+            if (.not. bas(i)%is_confluence) then
+                param((j - 1) * 7 + 1) = bas(i)%correction_rainfall
+                param((j - 1) * 7 + 2) = bas(i)%correction_pet
+                param((j - 1) * 7 + 3) = bas(i)%correction_area
+                param((j - 1) * 7 + 4) = bas(i)%concentration%time
+                param((j - 1) * 7 + 5) = bas(i)%propagation%time
+                param((j - 1) * 7 + 6) = bas(i)%thornthewaite_reservoir%capacity
+                param((j - 1) * 7 + 7) = bas(i)%edijatno_reservoir%capacity
+                j = j + 1
+            endif
+        enddo
+        end associate
+    end subroutine get_param
+
+    subroutine get_param_opti(self, param_opti)
+        class(Rosenbrock), intent(inout) :: self
+        type(parameter), intent(out) :: param_opti(self%n)
+
+        integer :: i, j
+
+        call self%get_param()
+
+        j = 1
+        do i = 1, size(param)
+            if (param(i)%opti == 1) then
+                param_opti(j) = param(i)
+                j = j + 1
+            endif
+        enddo
+    end subroutine get_param_opti
+
+    subroutine set_param_opti(self, param_opti)
+        class(Rosenbrock), intent(inout) :: self
+        type(parameter), intent(in):: param_opti(self%n)
+
+        integer :: i, j
+
+        associate(bas => self%sim%basin_tree%basins)
+
+        j = 1
+        do i = 1, size(param)
+            if (param(i)%opti == 1) then
+                param(i) = param_opti(j)
+                j = j + 1
+            endif
+        enddo
+
+        j = 1
+        do i = 1, size(bas)
+            if (.not. bas(i)%is_confluence) then
+                bas(i)%correction_rainfall = param((j - 1) * 7 + 1) 
+                bas(i)%correction_pet = param((j - 1) * 7 + 2)
+                bas(i)%correction_area = param((j - 1) * 7 + 3)
+                bas(i)%concentration%time = param((j - 1) * 7 + 4)
+                bas(i)%propagation%time = param((j - 1) * 7 + 5) 
+                bas(i)%thornthewaite_reservoir%capacity = param((j - 1) * 7 + 6) 
+                bas(i)%edijatno_reservoir%capacity = param((j - 1) * 7 + 7)
+                j = j + 1
+            endif
+        enddo
+
+        end associate
+    end subroutine set_param_opti
+
+    subroutine get_objective(self, objective)
+        class(Rosenbrock), intent(inout) :: self
+        real, intent(inout) :: objective
+        real, allocatable :: na(:)
+        type(Output) :: tmp_out
+
+        integer :: i
+        real :: tmp
+
+        allocate(na(self%sim%basin_tree%nbasin))
+
+        tmp_out = riverflow
+        call tmp_out%transform(opti_river_trans)
+        
+        na = nash( &
+            self%riverobs%data(self%iopti_start:self%iopti_end, :), &
+            tmp_out%data(self%iopti_start:self%iopti_end, :), &
+            tmp_out%nodata &
+        )
+        objective = -sum(na, mask=na(:) /= 1e+20) / count(na /= 1e+20)
+
+    end subroutine get_objective
+
+    subroutine foptim(self, xpar, ini, f1, xprim)
+        class(Rosenbrock), intent(inout) :: self
+        type(parameter), intent(in) :: xpar(self%n)
+        logical, intent(in) :: ini
+        real, intent(out) :: f1
+        type(parameter), intent(inout) :: xprim(self%n)
+
+        if (.not. ini) then
+            call self%set_param_opti(xpar)
+        endif
+
+        call self%sim%run()
+
+        call self%get_param_opti(xprim)
+        call self%get_objective(f1)
+    end subroutine foptim
+
+    subroutine rosace_argum_tol_opt(self, tol, no_rota)
+        class(Rosenbrock), intent(inout) :: self
+        real, intent(in) :: tol
+        integer, optional, intent(in) :: no_rota
+
+        type(parameter) :: xpar(self%n)
+        type(parameter) :: xprim(self%n)
+        type(parameter) :: xp(self%n)
+        real, dimension(self%n) :: c3, a3, e, d
+        real, dimension(self%n, self%n) :: a, b, c, v
+        real :: f0, f1, df, de, dd, a1, a2, a4, a5, alfa, alfa1, alfa2, alfa3, b1, b2, c1, c2
+        integer :: indo, i, k, lh, j, l, j1, j2, j3, k1, n1, iexit, iexis_rotat, i_reinit
+        integer :: no_rotation
+        integer :: n
+
+        n = self%n
+
+        if (present(no_rota)) then
+            no_rotation = no_rota
+        else
+            no_rotation = 0
+        endif
+
+        indo = 0
+        k = 0
+        lh = 0
+        iexis_rotat = 0
+        i_reinit = 1
+        ! Itération Zéro : K = 0
+        call self%foptim(xpar, .true., f1, xprim)
+        j = 0
+        xpar(:) = xprim(:)
+        f0 = f1
+        df = 0.
+        if (k >= maxit) return
+        ! Matrice Identité
+        v(:, :) = 0.
+        do j = 1, n
+            v(j, j) = 1.
+        enddo
+        i_reinit = 1
+        bal_nouv_cycle: do while (.true.)
+            ! Début des itérations pour une orientation v(i, j)
+            ! La matrice v(i,j) contient l'orientation des axes de recherche
+            ! (indice j) par rapport aux axes des paramètres (indice i)
+            ! e() = "Pas" pour l'exploration
+            if (i_reinit == 1) then
+                i_reinit = 0
+                e(:) = 0.1
+                a3(:) = 2.
+                d(:) = 0.
+            endif
+            j = 1
+            bal_axe_j: do while (.true.)
+                ! Boucle sur J : Axe de recherche
+                k = k + 1
+                do l = 1, n
+                    xp(l) = xpar(l)
+                    xpar(l)%value = xpar(l)%value + e(j) * v(l,j)
+                    ! Limitation des paramètres par les bornes
+                    xpar(l)%value = min(max(xpar(l)%value, xpar(l)%lower), xpar(l)%upper )
+                enddo
+                ! Itération suivante
+                call self%foptim(xpar, .false., f1, xprim)
+
+                lh = 0
+                ! Test si les bornes sont atteintes => LH = 1
+                do l = 1, n
+                    if (abs(v(l, j)) <= (tol*tol)) cycle
+                    if ( (abs(xprim(l)%value - xprim(l)%lower) <= tol).or. &
+                         (abs(xprim(l)%value - xprim(l)%lower) <= tol * abs(xprim(l)%lower)).or. &
+                         (abs(xprim(l)%value - xprim(l)%upper) <= tol).or. &
+                         (abs(xprim(l)%value - xprim(l)%upper) <= tol * abs(xprim(l)%upper)) ) lh = 1
+                enddo
+                if (f1 > (f0 + tol)) then
+                    ! Échec franc : Détérioration de plus de TOL
+                    df = f1 - f0
+                    ! On reprend les paramètres précedents et pour l'exploration -1/2 pas
+                    xpar(:) = xp(:)
+                    e(j) = -0.5 * e(j)
+                    if (a3(j) < 1.5) a3(j) = 0.
+                else
+                    ! Le critère F1 est inférieur au précédent + TOL
+                    ! *** C-à-d << meilleur >>  ou  << Dégradé de moins de TOL >> ***
+                    ! => Amélioration : On continue dans cette voie
+                    ! Repérage des paramètres conduisant à modifier le pas de recherche sur l'axe J
+                    de = e(j)
+                    iexit = 0
+                    do l = 1, n
+                        if (abs(v(l, j)) <= tol) cycle
+                        dd = (xprim(l)%value - xp(l)%value) / v(l, j)
+                        if (abs(dd) <= 1.e-3) then
+                            ! Modification du pas de recherche e(J)
+                            ! si les écarts observés sont insuffisants
+                            ! Si on a atteint les bornes :
+                            ! => On choisit le pas de recherche E(J) pour s'en écarter
+                            ! On repart avec un incrément égal à 0.1
+                            e(j) = sign(0.1 , e(j))
+                            if (xprim(l)%value >= xprim(l)%upper) e(j) = -sign(0.1 , v(l,j))
+                            if (xprim(l)%value <= xprim(l)%lower) e(j) =  sign(0.1 , v(l,j))
+                            iexit = 1
+                            exit
+                        endif
+                        if ((de / dd) >= 1.) de = dd
+                    enddo
+                    ! Modification du pas de recherche E(J) si les écarts observés sont
+                    ! suffisants pour être pris en compte
+                    if (iexit == 0) then
+                        e(j) = de
+                        d(j) = d(j) + e(j)
+                        e(j) = 3. * e(j)
+                    endif
+                    ! Modification des paramètres
+                    ! (Ici donc uniquement si Gain)
+                    xpar(:) = xprim(:)
+                    df = f0 - f1
+                    if (lh /= 1) then
+                        ! Ici : On ne touche pas une Borne
+                        if (abs(df) < tol*tol) then
+                            ! Le gain est strictement nul numériquement
+                            ! => On ne modifie ni le paramètre, ni le pas => Stagne.
+                            ! (On a peut être un effet de seuil)
+                            ! (On avait multiplié E par 3 => On le redivise)
+                            e(j) = e(j) / 3.
+                            xpar(:) = xp(:)
+                        endif
+                    endif
+                    ! On actualise F0 = Meilleur critère rencontré
+                    f0 = f1
+                    a3(j) = 1.
+                endif
+                if (k >= maxit) return
+                ! Instructions rajoutées pour pouvoir continuer à explorer les axes suivant un échec
+                ! même quand ils ont fourni des échecs aux itérations précédentes
+                if (j < n) then
+                    j = j + 1
+                    cycle bal_axe_j
+                endif
+                do j3 = 1, n
+                    if (a3(j3) >= 0.5) then
+                        i_reinit = 0
+                        cycle bal_nouv_cycle
+                    endif
+                enddo
+                ! Si 2 variables : Pas de rotation sinon l'algorithme est incorrect : Fait appel à K1 = 3 !
+                ! Pas de rotation d'axes si : NO_ROTATION >= 1
+                if ((n == 2).or.(no_rotation >= 1)) then
+                    i_reinit = 0
+                    cycle bal_nouv_cycle
+                endif
+                ! Rotation des axes
+                a2 = 0.
+                ! Modif D.TH 12/7/1983 : Si N = 1 => Ne pas augmenter J (direct Cycle BAL_AXE_J)
+                ! 12/10/1990 : Si N = 2  => Pas de rotation non plus
+                if (n < 2) cycle bal_axe_j
+                exit
+            enddo bal_axe_j
+            iexis_rotat = 1
+            k1 = 1
+            n1 = 1
+            ! Lignes rajoutées pour éviter le blocage quand une rotation intervient
+            ! sans qu'aucun axe n'ait fourni de succès conduisant à un déplacement
+            ! => On repart alors dans le repère initial.
+            ! L'indice INDO évite de le faire 2 fois de suite
+            iexit = 0
+            do j = 1, n
+                if (d(j) /= 0.) then
+                    ! Au moins un paramètre a varié significativement
+                    iexit = 1
+                    exit
+                endif
+            enddo
+            select case (iexit)
+            case (0)
+                indo = indo + 1
+                if (indo == 2) then
+                    return
+                endif
+                d(1:n) = 0.1
+                ! Matrice Identité
+                v(1:n, 1:n) = 0.
+                do j = 1, n
+                    v(j, j) = 1.
+                enddo
+                i_reinit = 1
+                cycle bal_nouv_cycle
+            case (1)
+                do while (.true.)
+                    if (indo == 1) indo = 0
+                    do i = 1, n
+                        do j = n1, n
+                            a1 = d(j) * v(i,j)
+                            a2 = a2 + a1
+                        enddo
+                        a(i, k1) = a2
+                        a2 = 0.
+                    enddo
+                    k1 = k1 + 1
+                    if (k1 > n) exit
+                    n1 = n1 + 1
+                    cycle
+                enddo
+                k1 = 1
+                do while (.true.)
+                    a4 = 0.
+                    do i=1,n
+                        a5 = a(i,k1) * a(i,k1)
+                        a4 = a4 + a5
+                    enddo
+                    a4 = sqrt(a4)
+                    select case (n)
+                    case (2:)
+                        select case (k1)
+                        case (:1)
+                            alfa1 = a4
+                            k1 = k1 + 1
+                            cycle
+                        case (2)
+                            alfa2 = a4
+                            k1 = k1 + 1
+                            cycle
+                        case (3:)
+                            alfa3 = a4
+                            if (abs(alfa3) <= 1.e-10) alfa3 = sign(1. , alfa3)
+                            alfa = alfa2 / alfa3
+                            if (abs(alfa) >= 9999.) alfa = sign(9999. , alfa)
+                        end select
+                    end select
+                    exit
+                enddo
+                j = 1
+                b(1:n, j) = a(1:n, j)
+                b2 = 0.
+                do i=1,n
+                    b1 = b(i, j) ** 2.
+                    b2 = b2 + b1
+                enddo
+                ! Lignes rajoutées pour éviter les indéterminations
+                ! pour les cas ou  aucun déplacement n'est significatif
+                if (abs(b2) <= 1.e-7) then
+                    v(1:n, j) = 0.
+                    v(j, j) = 1.
+                else
+                    b2 = sqrt(b2)
+                    v(1:n, j) = b(1:n, j) / b2
+                endif
+                c2 = 0.
+                b2 = 0.
+                if (n >= 2) then
+                    ! Uniquement si au moins 2 paramètres
+                    do j = 2, n
+                        j2 = j - 1
+                        do j1 = 1, j2
+                            do i = 1, n
+                                c1 = a(i, j) * v(i, j1)
+                                c2 = c2 + c1
+                            enddo
+                            c3(j1) = c2
+                            c2 = 0.
+                        enddo
+                        do j1 = 1, j2
+                            c(1:n, j1) = c3(j1) * v(1:n, j1)
+                        enddo
+                        c(1:n, j) = 0.
+                        do i = 1, n
+                            do j1 = 1, j2
+                                c(i, j) = c(i, j) + c(i, j1)
+                            enddo
+                        enddo
+                        b(1:n, j) = a(1:n, j) - c(1:n, j)
+                        do i = 1, n
+                            b1 = b(i, j) ** 2
+                            b2 = b2 + b1
+                        enddo
+                        ! Lignes rajoutées pour éviter les indéterminations
+                        ! pour les directions n'ayant donné aucun déplacement
+                        if (b2 < 1.e-10) then
+                            b2 = 0.
+                            do i = 1, n
+                                b(i, j) = -c(i, j)
+                                if (i == j) b(i, j) = 1. + b(i, j)
+                                b1 = b(i, j) * b(i, j)
+                                b2 = b2 + b1
+                            enddo
+                        endif
+                        b2 = sqrt(b2)
+                        v(1:n, j) = b(1:n, j) / b2
+                        c2 = 0.
+                        b2 = 0.
+                    enddo
+                endif
+                i_reinit = 1
+                cycle bal_nouv_cycle
+            end select
+            exit bal_nouv_cycle
+        enddo bal_nouv_cycle
+    end subroutine rosace_argum_tol_opt
+
+end module mod_rosenbrock

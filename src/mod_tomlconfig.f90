@@ -7,7 +7,7 @@ module mod_tomlconfig
     use mod_io, only : open_file
 
     use mod_parameter
-    use mod_simulation
+    use mod_config
 
     implicit none
     
@@ -45,10 +45,38 @@ contains
 
     subroutine config_read_root()
         logical :: toggle(1)
+        type(toml_datetime) :: dt
+
         call get_value(table, "name", name, "simulation", stat=stat)
         call check_error_format_key("name")
         call read_toggle(table, "meteo_files", toggle)
         meteo_files = toggle(1)
+        call get_value(table, "maxit", maxit, 0, stat=stat)
+        call check_error_format_key("maxit")
+        if (table%has_key("optimization_starting_date")) then
+            call get_value(table, "optimization_starting_date", dt)
+            call check_error_format_key("optimization_starting_date")
+
+            opti_starting_date%date = datetime( &
+                year=dt%date%year, month=dt%date%month, day=dt%date%day, &
+                hour=max(dt%time%hour, 0), minute=max(dt%time%minute, 0), second=max(dt%time%second, 0) &
+            )
+            opti_starting_date%exist = .true.
+        endif
+        if (table%has_key("optimization_ending_date")) then
+            call get_value(table, "optimization_ending_date", dt)
+            call check_error_format_key("optimization_ending_date")
+
+            opti_ending_date%date = datetime( &
+                year=dt%date%year, month=dt%date%month, day=dt%date%day, &
+                hour=max(dt%time%hour, 0), minute=max(dt%time%minute, 0), second=max(dt%time%second, 0) &
+            )
+            opti_ending_date%exist = .true.
+        endif
+        call get_value(table, "optimization_starting_cycle", opti_starting_cycle, 0, stat=stat)
+        call check_error_format_key("optimization_starting_cycle")
+        call get_value(table, "optimization_river_trans", opti_river_trans, "no", stat=stat)
+        call check_error_format_key("optimization_river_trans")
     end subroutine config_read_root
 
     subroutine config_read_files()
@@ -63,6 +91,7 @@ contains
         call table_file(child, 'rainfall', file_rainfall)
         call table_file(child, 'evapotranspiration', file_pet)
         call table_file(child, 'basins_tree', file_tree)
+        call table_file(child, 'river_observation', file_riverobs)
     end subroutine config_read_files
 
     subroutine config_read_dates()
@@ -71,20 +100,24 @@ contains
         type(toml_key), allocatable :: list(:)
         type(toml_datetime) :: dt
 
-        integer :: year = 1900
-        integer :: month = 1
-        integer :: day = 1
-
         integer :: days = 1
         integer :: hours = 0
         integer :: minutes = 0
         integer :: seconds = 0
+
+        starting_date = datetime(year=1900, month=1, day=1, hour=0, minute=0, second=0)
+        constant_deltat = 86400.
 
         call get_value(table, "dates", child, requested=.false.)
 
         if (associated(child)) then
             call get_value(child, "starting_date", dt)
             call check_error_format_key("starting_date")
+            starting_date = datetime( &
+                year=dt%date%year, month=dt%date%month, day=dt%date%day, &
+                hour=max(dt%time%hour, 0), minute=max(dt%time%minute, 0), second=max(dt%time%second, 0) &
+            )
+            constant_deltat = seconds + 60 * minutes + 3600 * hours + 86400 * days
             call get_value(child, "timestep", child2, requested=.false.)
             if (associated(child2)) then
                 call get_value(child2, "days", days, stat=stat)
@@ -98,11 +131,6 @@ contains
             endif
         endif
 
-        starting_date = datetime( &
-            year=dt%date%year, month=dt%date%month, day=dt%date%day, &
-            hour=dt%time%hour, minute=dt%time%minute, second=dt%time%second &
-        )
-        constant_deltat = seconds + 60 * minutes + 3600 * hours + 86400 * days
 
     end subroutine config_read_dates
 
@@ -156,10 +184,10 @@ contains
         integer :: id
 
         call read_bound_parameter(child, "time_concentration", &
-            basin_tree%basins(first_id:last_id)%concentration)
+            basin_tree%basins(first_id:last_id)%concentration%time)
 
         call read_bound_parameter(child, "time_propagation", &
-            basin_tree%basins(first_id:last_id)%propagation)
+            basin_tree%basins(first_id:last_id)%propagation%time)
 
         call read_bound_parameter(child, "area", &
             basin_tree%basins(first_id:last_id)%area)

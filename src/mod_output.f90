@@ -3,30 +3,27 @@ module mod_output
     use datetime_module
 
     use mod_basin
+    use mod_abstract_input_output
 
     implicit none
     private
     integer :: iul
 
-    type, public :: Output
-        real, allocatable :: data(:, :)
-        integer :: ntimesteps
-        integer :: nbasins
-
+    type, extends(AbstractInputOutput), public :: Output
     contains
         procedure :: initialize
         procedure :: write
     end type
 
 contains
-    subroutine initialize(self, ntimesteps, nbasins)
+    subroutine initialize(self, ntimesteps, nbasin)
         class(Output), intent(inout) :: self
         integer, intent(in) :: ntimesteps
-        integer, intent(in) :: nbasins
+        integer, intent(in) :: nbasin
 
-        self%nbasins = nbasins
+        self%nbasin = nbasin
         self%ntimesteps = ntimesteps
-        allocate(self%data(self%ntimesteps, self%nbasins))
+        allocate(self%data(self%ntimesteps, self%nbasin))
         self%data(:, :) = 0
     end subroutine initialize
 
@@ -41,10 +38,10 @@ contains
 
         open (action='write', file=file, iostat=ierr, newunit=iul)
 
-        write(fmt, '("(", I10, "(A, ", A, "), A)")') self%nbasins-1, '";"'
-        write(iul, trim(fmt)) (basins(i)%name, i = 1, self%nbasins)
+        write(fmt, '("(", I10, "(A, ", A, "), A)")') self%nbasin-1, '";"'
+        write(iul, trim(fmt)) (basins(i)%name, i = 1, self%nbasin)
 
-        write(fmt, '("(", I10, "(F10.6, ", A, "), F10.6)")') self%nbasins-1, '";"'
+        write(fmt, '("(", I10, "(F10.6, ", A, "), F10.6)")') self%nbasin-1, '";"'
         do i = 1, self%ntimesteps
             write(iul, fmt) self%data(i, :)
         enddo

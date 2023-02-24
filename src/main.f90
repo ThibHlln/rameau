@@ -5,14 +5,18 @@ program main
     use mod_tomlconfig
     use mod_inputs_control
     use mod_outputs_control
+    use mod_rosenbrock
+    use mod_config, only : maxit
 
     implicit none
 
-    integer :: i, j
     integer :: ilength
     integer :: ierr = 0
 
     character(len=1024) :: file_toml
+
+    type(Simulation) :: sim
+    type(Rosenbrock) :: rosen
 
     call get_command_argument(1, file_toml, ilength, ierr)
     if (ierr /= 0) then
@@ -32,34 +36,17 @@ program main
     call init_inputs()
     call init_outputs()
 
-    do i = 1, basin_tree%nbasin
-        call basin_tree%basins(i)%concentration%init()
-        call basin_tree%basins(i)%propagation%init()
-    enddo
+    ! Initialization of the simulation object
+    call sim%init(rainfall, pet, basin_tree)
 
-    ! Corrections of inputs
-    call inputs_correction()
-
-    ! Loop basin and time step
-    do j = 1, basin_tree%nbasin
-        if (.not. basin_tree%basins(j)%is_confluence) then
-            associate(bas => basin_tree%basins(j))
-            do i = 1, rainfall%ntimesteps
-                call runoff_production(j, i)
-                riverflow_local%data(i, j) = &
-                    bas%concentration%delayed_flow(runoff%data(:, j), i)
-            enddo
-            riverflow_local%data(1:, j) = riverflow_local%data(1:, j) * &
-                bas%area%value * 1e-3 / deltat%total_seconds() ! mm/timestep to m3/s
-            where(riverflow_local%data(:, j) < bas%minimum_riverflow%value) &
-                riverflow_local%data(:, j) =  bas%minimum_riverflow%value
-            end associate
-        endif
-    enddo
-
-    call riverflow_accumulation()
+    ! Optimization
+    if (maxit > 0) then
+        call rosen%init(sim)
+        call rosen%rosace_argum_tol_opt(1e-6)
+    else
+        call sim%run()
+    endif
 
     call write_outputs()
 
 end program
-
