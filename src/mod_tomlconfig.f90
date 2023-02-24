@@ -91,7 +91,7 @@ contains
         call table_file(child, 'rainfall', file_rainfall)
         call table_file(child, 'evapotranspiration', file_pet)
         call table_file(child, 'basins_tree', file_tree)
-        call table_file(child, 'river_observation', file_riverobs)
+        call table_file(child, 'river_observation', file_riverobs, .false.)
     end subroutine config_read_files
 
     subroutine config_read_dates()
@@ -162,12 +162,20 @@ contains
         enddo
     end subroutine config_read_basins
 
-    subroutine table_file(child, key, file)
+    subroutine table_file(child, key, file, required)
         type(toml_table), intent(inout) :: child
         character(len=*), intent(in) :: key
         character(len=:), allocatable, intent(inout) :: file
+        logical, intent(in), optional :: required
 
-        call check_error_required_key(child, key)
+        logical :: req
+
+        req = .true.
+        if (present(required)) req = required
+
+        if (req) then
+            call check_error_required_key(child, key)
+        endif
         call get_value(child, key, file, stat=stat)
         call check_error_format_key(key)
     end subroutine table_file
