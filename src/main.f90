@@ -5,7 +5,7 @@ program main
     use mod_tomlconfig
     use mod_inputs_control
     use mod_outputs_control
-    use mod_rosenbrock
+    use mod_opti_control
     use mod_config, only : maxit
 
     implicit none
@@ -16,7 +16,6 @@ program main
     character(len=1024) :: file_toml
 
     type(Simulation) :: sim
-    type(Rosenbrock) :: rosen
 
     call get_command_argument(1, file_toml, ilength, ierr)
     if (ierr /= 0) then
@@ -41,11 +40,10 @@ program main
 
     ! Optimization
     if (maxit > 0) then
-        call rosen%init(sim)
-        call rosen%rosace_argum_tol_opt(1e-6)
-    else
-        call sim%run()
+        call optimize(sim)
     endif
+
+    call sim%run()
 
     call write_outputs()
 

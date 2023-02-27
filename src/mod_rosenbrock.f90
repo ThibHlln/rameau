@@ -21,33 +21,33 @@ module mod_rosenbrock
         integer :: iopti_start
         integer :: iopti_end
         type(Input) :: riverobs
+        logical, allocatable :: mask_basin(:)
+        logical :: skip
     contains
         procedure :: init => init_rosen
         procedure :: foptim
+        procedure :: check_opti_obs
         procedure :: get_param_opti
         procedure :: set_param_opti
         procedure :: get_objective
+        procedure :: update_mask
         procedure, private :: get_param
         procedure :: rosace_argum_tol_opt
     end type
 
-    private :: init_opti
-
 contains
+    subroutine check_obs()
+        if (.not. allocated(riverobs%data)) then
+            write(stderr, *) "Error: observations needed for optimization."
+            error stop
+        endif
+    end subroutine
 
-    subroutine init_opti(opti_date, iopti)
+    subroutine check_opti_date(opti_date, iopti)
         type(OptiDate), intent(in) :: opti_date
         integer, intent(out) :: iopti
 
         integer :: i
-
-        if (.not. allocated(riverobs%data)) then
-            write(stderr, *) "Error: observations needed for optimization."
-            error stop
-        else if (all(riverobs%data(:, :) == riverobs%nodata)) then
-            write(stderr, *) "Error: no observed data available for the optimization"
-            error stop
-        endif
 
         if (opti_date%exist) then
             iopti = 0
@@ -63,11 +63,12 @@ contains
                 error stop
             endif
         endif
-    end subroutine
+    end subroutine check_opti_date
 
-    subroutine init_rosen(self, sim)
+    subroutine init_rosen(self, sim, mask_basin)
         class(Rosenbrock), intent(inout) :: self
         type(Simulation), intent(in) :: sim
+        logical, intent(in) :: mask_basin(:)
 
         integer :: i
 
@@ -76,18 +77,11 @@ contains
         self%iopti_end = size(riverobs%dates)
         self%riverobs = riverobs
 
-        call init_opti(opti_starting_date, self%iopti_start)
-        call init_opti(opti_ending_date, self%iopti_end)
-        
-        if (.not. allocated(param)) then
-            allocate( &
-                param((self%sim%basin_tree%nbasin - self%sim%basin_tree%nconfl) * 7) &
-            )
-        endif
+        call check_obs()
+        call check_opti_date(opti_starting_date, self%iopti_start)
+        call check_opti_date(opti_ending_date, self%iopti_end)
 
-        call self%get_param()
-
-        self%n = count(param%opti == 1)
+        call self%update_mask(mask_basin)
 
         if ((opti_starting_cycle > 0) .and. (self%iopti_start > 1)) then
             self%sim%ntimesteps = self%iopti_start - 1
@@ -100,6 +94,46 @@ contains
         call self%riverobs%transform(opti_river_trans)
     end subroutine init_rosen
 
+    subroutine update_mask(self, mask_basin)
+        class(Rosenbrock), intent(inout) :: self
+        logical, intent(in) :: mask_basin(:)
+
+        self%mask_basin = mask_basin
+        self%skip = .false.
+        call self%check_opti_obs()
+        if (.not. allocated(param)) then
+            allocate( &
+                param((self%sim%basin_tree%nbasin - self%sim%basin_tree%nconfl) * 7) &
+            )
+        endif
+        param(:) = parameter()
+        call self%get_param()
+        self%n = count(param%opti == 1)
+    end subroutine update_mask
+
+    subroutine check_opti_obs(self)
+        class(Rosenbrock), intent(inout) :: self
+
+        integer, allocatable :: tmp(:)
+        integer :: i, j 
+
+        allocate(tmp(count(self%mask_basin)))
+        j = 1
+        do i = 1, self%sim%basin_tree%nbasin
+            if (self%mask_basin(i)) then
+                tmp(j) = i
+                j = j + 1
+            endif
+        enddo
+        if (all(riverobs%data(self%iopti_start:self%iopti_end, tmp) == riverobs%nodata)) then
+            self%skip = .true.
+            write(stdout, *) 'Warning: skip optimization of basin :'
+            do j = 1, size(tmp)
+                write(stdout, *) tmp(j)
+            enddo
+        endif
+    end subroutine check_opti_obs
+
     subroutine get_param(self)
         class(Rosenbrock), intent(inout) :: self
 
@@ -108,7 +142,7 @@ contains
         associate(bas => self%sim%basin_tree%basins)
         j = 1
         do i = 1, size(bas)
-            if (.not. bas(i)%is_confluence) then
+            if (self%mask_basin(i) .and. (.not. bas(i)%is_confluence)) then
                 param((j - 1) * 7 + 1) = bas(i)%correction_rainfall
                 param((j - 1) * 7 + 2) = bas(i)%correction_pet
                 param((j - 1) * 7 + 3) = bas(i)%correction_area
@@ -157,7 +191,7 @@ contains
 
         j = 1
         do i = 1, size(bas)
-            if (.not. bas(i)%is_confluence) then
+            if (self%mask_basin(i) .and. (.not. bas(i)%is_confluence)) then
                 bas(i)%correction_rainfall = param((j - 1) * 7 + 1) 
                 bas(i)%correction_pet = param((j - 1) * 7 + 2)
                 bas(i)%correction_area = param((j - 1) * 7 + 3)
@@ -191,7 +225,6 @@ contains
             tmp_out%data(self%iopti_start:self%iopti_end, :), &
             tmp_out%nodata &
         )
-        print*, na
         objective = -sum(na, mask=na(:) /= 1e+20) / count(na /= 1e+20)
 
     end subroutine get_objective
@@ -227,6 +260,10 @@ contains
         integer :: indo, i, k, lh, j, l, j1, j2, j3, k1, n1, iexit, iexis_rotat, i_reinit
         integer :: no_rotation
         integer :: n
+
+        if (self%skip) then
+            return
+        endif
 
         n = self%n
 

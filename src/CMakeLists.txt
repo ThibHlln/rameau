@@ -13,6 +13,7 @@ add_library(libavengers STATIC ""
     mod_output.f90
     mod_outputs_control.f90
     mod_opti_date.f90
+    mod_opti_control.f90
     mod_rosenbrock.f90
     mod_simulation.f90
     mod_tomlconfig.f90
