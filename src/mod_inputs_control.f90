@@ -28,32 +28,36 @@ contains
             constant_deltat &
         )
         call rainfall%read_data()
-        call pet%initialize( &
-            file_pet, &
-            basin_tree%nbasin - basin_tree%nconfl, &
-            starting_date, &
-            constant_deltat &
-        )
-        call pet%read_data()
+
+        call read_input(pet, file_pet, basin_tree%nbasin - basin_tree%nconfl)
 
         call apply_weights(rainfall%data)
         call apply_weights(pet%data)
 
-        call check_timesteps(pet)
+        call read_input(riverobs, file_riverobs, basin_tree%nbasin)
+        call read_input(riverpumping, file_riverpumping, basin_tree%nbasin)
 
         allocate(deltat(rainfall%ntimesteps))
         deltat(:rainfall%ntimesteps - 1) = rainfall%dates(2:) - rainfall%dates(:rainfall%ntimesteps-1)
         deltat(rainfall%ntimesteps) = deltat(rainfall%ntimesteps - 1)
-
-        call riverobs%initialize( &
-            file_riverobs, &
-            basin_tree%nbasin, &
-            starting_date, &
-            constant_deltat &
-        )
-        call riverobs%read_data()
-        call check_timesteps(riverobs)
     end subroutine init_inputs
+
+    subroutine read_input(myinput, file, nbas)
+        class(Input), intent(inout) :: myinput
+        character(len=*), intent(in) :: file
+        integer, intent(in) :: nbas
+
+        if (file /= "") then
+            call myinput%initialize( &
+                file, &
+                nbas, &
+                starting_date, &
+                constant_deltat &
+            )
+            call myinput%read_data()
+            call check_timesteps(myinput)
+        endif
+    end subroutine
 
     subroutine apply_weights(arr)
         real, intent(inout) :: arr(:, :)

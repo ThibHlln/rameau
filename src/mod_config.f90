@@ -15,6 +15,7 @@ module mod_config
     character(len=:), allocatable :: file_pet
     character(len=:), allocatable :: file_tree
     character(len=:), allocatable :: file_riverobs
+    character(len=:), allocatable :: file_riverpumping
 
     type(datetime), public :: starting_date
     integer, public :: constant_deltat
@@ -24,10 +25,12 @@ module mod_config
     type(OptiDate), public :: opti_ending_date
     integer, public :: opti_starting_cycle
     character(len=:), allocatable, public :: opti_river_trans
+    character(len=:), allocatable, public :: opti_sel_basin
 
     class(Input), allocatable :: rainfall
     class(Input), allocatable :: pet
     type(Input) :: riverobs
+    type(Input) :: riverpumping
 
     type(Output) :: runoff
     type(Output) :: aet

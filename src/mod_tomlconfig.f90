@@ -49,10 +49,12 @@ contains
 
         call get_value(table, "name", name, "simulation", stat=stat)
         call check_error_format_key("name")
+
         call read_toggle(table, "meteo_files", toggle)
         meteo_files = toggle(1)
         call get_value(table, "maxit", maxit, 0, stat=stat)
         call check_error_format_key("maxit")
+
         if (table%has_key("optimization_starting_date")) then
             call get_value(table, "optimization_starting_date", dt)
             call check_error_format_key("optimization_starting_date")
@@ -63,6 +65,7 @@ contains
             )
             opti_starting_date%exist = .true.
         endif
+
         if (table%has_key("optimization_ending_date")) then
             call get_value(table, "optimization_ending_date", dt)
             call check_error_format_key("optimization_ending_date")
@@ -73,10 +76,15 @@ contains
             )
             opti_ending_date%exist = .true.
         endif
+
         call get_value(table, "optimization_starting_cycle", opti_starting_cycle, 0, stat=stat)
         call check_error_format_key("optimization_starting_cycle")
+
         call get_value(table, "optimization_river_trans", opti_river_trans, "no", stat=stat)
         call check_error_format_key("optimization_river_trans")
+
+        call get_value(table, "optimization_selected_basins", opti_sel_basin, "all", stat=stat)
+        call check_error_format_key("optimization_selected_basins")
     end subroutine config_read_root
 
     subroutine config_read_files()
@@ -92,6 +100,7 @@ contains
         call table_file(child, 'evapotranspiration', file_pet)
         call table_file(child, 'basins_tree', file_tree)
         call table_file(child, 'river_observation', file_riverobs, .false.)
+        call table_file(child, 'river_pumping', file_riverpumping, .false.)
     end subroutine config_read_files
 
     subroutine config_read_dates()

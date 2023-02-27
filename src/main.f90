@@ -41,13 +41,6 @@ program main
 
     ! Optimization
     if (maxit > 0) then
-        if (.not. allocated(riverobs%data)) then
-            write(stderr, *) "Error: observations needed for optimization."
-            error stop
-        else if (all(riverobs%data(:, :) == riverobs%nodata)) then
-            write(stderr, *) "Error: no observed data available for the optimization"
-            error stop
-        endif
         call rosen%init(sim)
         call rosen%rosace_argum_tol_opt(1e-6)
     else

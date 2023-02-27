@@ -41,6 +41,14 @@ contains
 
         integer :: i
 
+        if (.not. allocated(riverobs%data)) then
+            write(stderr, *) "Error: observations needed for optimization."
+            error stop
+        else if (all(riverobs%data(:, :) == riverobs%nodata)) then
+            write(stderr, *) "Error: no observed data available for the optimization"
+            error stop
+        endif
+
         if (opti_date%exist) then
             iopti = 0
             do i = 1, size(riverobs%dates)
@@ -183,6 +191,7 @@ contains
             tmp_out%data(self%iopti_start:self%iopti_end, :), &
             tmp_out%nodata &
         )
+        print*, na
         objective = -sum(na, mask=na(:) /= 1e+20) / count(na /= 1e+20)
 
     end subroutine get_objective
