@@ -50,8 +50,10 @@ contains
         call get_value(table, "name", name, "simulation", stat=stat)
         call check_error_format_key("name")
 
-        call read_toggle(table, "meteo_files", toggle)
-        meteo_files = toggle(1)
+        if (table%has_key("meteo_files")) then
+            call read_toggle(table, "meteo_files", toggle)
+            meteo_files = toggle(1)
+        endif
         call get_value(table, "maxit", maxit, 0, stat=stat)
         call check_error_format_key("maxit")
 
@@ -139,8 +141,6 @@ contains
                 call check_error_format_key("seconds")
             endif
         endif
-
-
     end subroutine config_read_dates
 
     subroutine config_read_basins()
@@ -195,6 +195,7 @@ contains
         integer, intent(in) :: last_id
 
         type(toml_table), pointer :: child2
+        type(toml_table), pointer :: child3
         type(toml_key), allocatable :: list(:)
         integer :: i
         logical :: ltoggle
@@ -263,6 +264,18 @@ contains
             error stop
         endif
 
+        call get_value(child, "pumping", child2)
+        call get_value(child2, "river", child3)
+        call child3%get_keys(list)
+        do i = 1, size(list)
+            if (list(i)%key == "halflife_rise") then
+                call read_bound_parameter(child3, list(i)%key, &
+                    basin_tree%basins(first_id:last_id)%rivpumping_reservoir%halflife_rise%time)
+            elseif (list(i)%key == "halflife_fall") then
+                call read_bound_parameter(child3, list(i)%key, &
+                    basin_tree%basins(first_id:last_id)%rivpumping_reservoir%halflife_fall%time)
+            endif
+        enddo
     end subroutine table_basin
 
     subroutine read_array(child, key, list, id, default_value, arr_data)

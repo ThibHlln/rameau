@@ -8,6 +8,7 @@ module mod_simulation
     type :: Simulation
         type(Input) :: rainfall
         type(Input) :: pet
+        type(Input) :: riverpumping
         type(BasinTree) :: basin_tree
         integer :: ntimesteps
     contains
@@ -36,18 +37,27 @@ contains
     subroutine input_correction(self)
         class(Simulation), intent(inout) :: self
 
-        integer :: i
+        integer :: i, j
 
         associate(basins => self%basin_tree%basins)
 
         do i = 1, self%basin_tree%nbasin
             call basins(i)%concentration%init()
             call basins(i)%propagation%init()
+            call basins(i)%rivpumping_reservoir%halflife_fall%init(deltat)
+            call basins(i)%rivpumping_reservoir%halflife_rise%init(deltat)
         enddo
 
         do i = 1, self%ntimesteps
             self%rainfall%data(i, :) = rainfall%data(i, :) * (1 + basins(:)%correction_rainfall%value / 100.)
             self%pet%data(i, :) = pet%data(i, :) * (1 + basins(:)%correction_pet%value / 100.)
+            do j = 1, self%basin_tree%nbasin
+                if (allocated(self%riverpumping%data)) then
+                    call basins(j)%rivpumping_reservoir%pumping_budget( &
+                        i, riverpumping%data(i, j), self%riverpumping%data(i, j) &
+                    )
+                endif
+            enddo
         enddo
         basins(:)%area%value = basin_tree%basins(:)%area%value * (1 + basins(:)%correction_area%value / 100.)
 
@@ -82,6 +92,11 @@ contains
         enddo
 
         call self%riverflow_accumulation()
+
+        if (allocated(self%riverpumping%data)) then
+            riverflow%data(:, :) = riverflow%data(:, :) + self%riverpumping%data(:, :)
+        endif
+
     end subroutine run
 
     subroutine runoff_production(self, istep, ibas)

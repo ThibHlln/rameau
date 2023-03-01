@@ -14,6 +14,7 @@ module mod_rosenbrock
     implicit none
 
     type(parameter), private, allocatable :: param(:)
+    integer, parameter :: npara = 9
 
     type, public :: Rosenbrock
         type(Simulation) :: sim
@@ -103,7 +104,7 @@ contains
         call self%check_opti_obs()
         if (.not. allocated(param)) then
             allocate( &
-                param((self%sim%basin_tree%nbasin - self%sim%basin_tree%nconfl) * 7) &
+                param((self%sim%basin_tree%nbasin - self%sim%basin_tree%nconfl) * npara) &
             )
         endif
         param(:) = parameter()
@@ -143,13 +144,15 @@ contains
         j = 1
         do i = 1, size(bas)
             if (self%mask_basin(i) .and. (.not. bas(i)%is_confluence)) then
-                param((j - 1) * 7 + 1) = bas(i)%correction_rainfall
-                param((j - 1) * 7 + 2) = bas(i)%correction_pet
-                param((j - 1) * 7 + 3) = bas(i)%correction_area
-                param((j - 1) * 7 + 4) = bas(i)%concentration%time
-                param((j - 1) * 7 + 5) = bas(i)%propagation%time
-                param((j - 1) * 7 + 6) = bas(i)%thornthewaite_reservoir%capacity
-                param((j - 1) * 7 + 7) = bas(i)%edijatno_reservoir%capacity
+                param((j - 1) * npara + 1) = bas(i)%correction_rainfall
+                param((j - 1) * npara + 2) = bas(i)%correction_pet
+                param((j - 1) * npara + 3) = bas(i)%correction_area
+                param((j - 1) * npara + 4) = bas(i)%concentration%time
+                param((j - 1) * npara + 5) = bas(i)%propagation%time
+                param((j - 1) * npara + 6) = bas(i)%thornthewaite_reservoir%capacity
+                param((j - 1) * npara + 7) = bas(i)%edijatno_reservoir%capacity
+                param((j - 1) * npara + 8) = bas(i)%rivpumping_reservoir%halflife_rise%time
+                param((j - 1) * npara + 9) = bas(i)%rivpumping_reservoir%halflife_fall%time
                 j = j + 1
             endif
         enddo
@@ -192,13 +195,15 @@ contains
         j = 1
         do i = 1, size(bas)
             if (self%mask_basin(i) .and. (.not. bas(i)%is_confluence)) then
-                bas(i)%correction_rainfall = param((j - 1) * 7 + 1) 
-                bas(i)%correction_pet = param((j - 1) * 7 + 2)
-                bas(i)%correction_area = param((j - 1) * 7 + 3)
-                bas(i)%concentration%time = param((j - 1) * 7 + 4)
-                bas(i)%propagation%time = param((j - 1) * 7 + 5) 
-                bas(i)%thornthewaite_reservoir%capacity = param((j - 1) * 7 + 6) 
-                bas(i)%edijatno_reservoir%capacity = param((j - 1) * 7 + 7)
+                bas(i)%correction_rainfall = param((j - 1) * npara + 1) 
+                bas(i)%correction_pet = param((j - 1) * npara + 2)
+                bas(i)%correction_area = param((j - 1) * npara + 3)
+                bas(i)%concentration%time = param((j - 1) * npara + 4)
+                bas(i)%propagation%time = param((j - 1) * npara + 5) 
+                bas(i)%thornthewaite_reservoir%capacity = param((j - 1) * npara + 6) 
+                bas(i)%edijatno_reservoir%capacity = param((j - 1) * npara + 7)
+                bas(i)%rivpumping_reservoir%halflife_rise%time = param((j - 1) * npara + 8)
+                bas(i)%rivpumping_reservoir%halflife_fall%time = param((j - 1) * npara + 9)
                 j = j + 1
             endif
         enddo
@@ -225,6 +230,7 @@ contains
             tmp_out%data(self%iopti_start:self%iopti_end, :), &
             tmp_out%nodata &
         )
+        print*, na
         objective = -sum(na, mask=na(:) /= 1e+20) / count(na /= 1e+20)
 
     end subroutine get_objective

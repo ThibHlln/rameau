@@ -7,6 +7,7 @@ add_library(libavengers STATIC ""
     mod_config.f90
     mod_input.f90
     mod_multiple_inputs.f90
+    mod_halflife.f90
     mod_inputs_control.f90
     mod_io.f90
     mod_abstract_input_output.f90
@@ -14,6 +15,7 @@ add_library(libavengers STATIC ""
     mod_outputs_control.f90
     mod_opti_date.f90
     mod_opti_control.f90
+    mod_pumping_reservoir.f90
     mod_rosenbrock.f90
     mod_simulation.f90
     mod_tomlconfig.f90

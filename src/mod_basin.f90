@@ -1,6 +1,8 @@
 module mod_basin
     use mod_thornthwaite_reservoir
     use mod_edijatno_reservoir
+    use mod_pumping_reservoir
+
     use mod_parameter
     use mod_delay
 
@@ -44,7 +46,7 @@ module mod_basin
         
         type(ThornthwaiteReservoir) :: thornthewaite_reservoir
         type(EdijatnoReservoir) :: edijatno_reservoir
-
+        type(PumpingReservoir) :: rivpumping_reservoir
 
         real, allocatable :: zones(:)
         real, allocatable :: weights(:)

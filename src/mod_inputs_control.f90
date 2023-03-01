@@ -23,34 +23,33 @@ contains
 
         call rainfall%initialize( &
             file_rainfall, &
-            basin_tree%nbasin - basin_tree%nconfl, &
+            basin_tree%nbasin, &
             starting_date, &
             constant_deltat &
         )
         call rainfall%read_data()
 
-        call read_input(pet, file_pet, basin_tree%nbasin - basin_tree%nconfl)
+        call read_input(pet, file_pet)
 
         call apply_weights(rainfall%data)
         call apply_weights(pet%data)
 
-        call read_input(riverobs, file_riverobs, basin_tree%nbasin)
-        call read_input(riverpumping, file_riverpumping, basin_tree%nbasin)
+        call read_input(riverobs, file_riverobs)
+        call read_input(riverpumping, file_riverpumping)
 
         allocate(deltat(rainfall%ntimesteps))
         deltat(:rainfall%ntimesteps - 1) = rainfall%dates(2:) - rainfall%dates(:rainfall%ntimesteps-1)
         deltat(rainfall%ntimesteps) = deltat(rainfall%ntimesteps - 1)
     end subroutine init_inputs
 
-    subroutine read_input(myinput, file, nbas)
+    subroutine read_input(myinput, file)
         class(Input), intent(inout) :: myinput
         character(len=*), intent(in) :: file
-        integer, intent(in) :: nbas
 
         if (file /= "") then
             call myinput%initialize( &
                 file, &
-                nbas, &
+                basin_tree%nbasin, &
                 starting_date, &
                 constant_deltat &
             )

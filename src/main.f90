@@ -37,6 +37,9 @@ program main
 
     ! Initialization of the simulation object
     call sim%init(rainfall, pet, basin_tree)
+    if (allocated(riverpumping%data)) then
+        sim%riverpumping = riverpumping
+    endif
 
     ! Optimization
     if (maxit > 0) then
