@@ -230,7 +230,6 @@ contains
             tmp_out%data(self%iopti_start:self%iopti_end, :), &
             tmp_out%nodata &
         )
-        print*, na
         objective = -sum(na, mask=na(:) /= 1e+20) / count(na /= 1e+20)
 
     end subroutine get_objective

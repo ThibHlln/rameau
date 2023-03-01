@@ -47,6 +47,11 @@ program main
     endif
 
     call sim%run()
+    block
+        real :: na(basin_tree%nbasin)
+        na = nash(riverobs%data, riverflow%data, -2)
+        print*, na
+    end block
 
     call write_outputs()
 

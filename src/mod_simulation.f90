@@ -85,8 +85,6 @@ contains
                 enddo
                 riverflow_local%data(:, j) = riverflow_local%data(:, j) * &
                     bas%area%value * 1e-3 / deltat%total_seconds() ! mm/timestep to m3/s
-                where(riverflow_local%data(:, j) < bas%minimum_riverflow%value) &
-                    riverflow_local%data(:, j) =  bas%minimum_riverflow%value
                 end associate
             endif
         enddo
@@ -94,7 +92,14 @@ contains
         call self%riverflow_accumulation()
 
         if (allocated(self%riverpumping%data)) then
-            riverflow%data(:, :) = riverflow%data(:, :) + self%riverpumping%data(:, :)
+            do j = 1, self%basin_tree%nbasin
+                associate(bas => self%basin_tree%basins(j))
+                where(riverflow%data(:, j) < bas%minimum_riverflow%value) &
+                    riverflow%data(:, j) =  bas%minimum_riverflow%value
+                riverflow%data(:, j) = riverflow%data(:, j) + &
+                    bas%rivpumping_reservoir%coefficient%value * self%riverpumping%data(:, j)
+                end associate
+            enddo
         endif
 
     end subroutine run

@@ -25,7 +25,6 @@ contains
         endif
 
         val = self%time%value * 30.41 * 86400.  ! Months to seconds
-        print*, "halflife", val
         if (val > 0.) then
             self%value(:) = 1. / (1. - exp(-xlog2 * deltat%total_seconds() / val))
         else

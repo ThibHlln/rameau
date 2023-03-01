@@ -268,7 +268,10 @@ contains
         call get_value(child2, "river", child3)
         call child3%get_keys(list)
         do i = 1, size(list)
-            if (list(i)%key == "halflife_rise") then
+            if (list(i)%key == "coefficient") then
+                call read_bound_parameter(child3, list(i)%key, &
+                    basin_tree%basins(first_id:last_id)%rivpumping_reservoir%coefficient)
+            elseif (list(i)%key == "halflife_rise") then
                 call read_bound_parameter(child3, list(i)%key, &
                     basin_tree%basins(first_id:last_id)%rivpumping_reservoir%halflife_rise%time)
             elseif (list(i)%key == "halflife_fall") then
