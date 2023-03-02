@@ -50,6 +50,7 @@ module mod_basin
 
         real, allocatable :: zones(:)
         real, allocatable :: weights(:)
+        real :: area_cum
 
         !procedure :: add_thornthewaite_reservoir
     end type

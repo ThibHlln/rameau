@@ -37,12 +37,6 @@ module mod_rosenbrock
     end type
 
 contains
-    subroutine check_obs()
-        if (.not. allocated(riverobs%data)) then
-            write(stderr, *) "Error: observations needed for optimization."
-            error stop
-        endif
-    end subroutine
 
     subroutine check_opti_date(opti_date, iopti)
         type(OptiDate), intent(in) :: opti_date
@@ -78,7 +72,6 @@ contains
         self%iopti_end = size(riverobs%dates)
         self%riverobs = riverobs
 
-        call check_obs()
         call check_opti_date(opti_starting_date, self%iopti_start)
         call check_opti_date(opti_ending_date, self%iopti_end)
 
@@ -87,7 +80,7 @@ contains
         if ((opti_starting_cycle > 0) .and. (self%iopti_start > 1)) then
             self%sim%ntimesteps = self%iopti_start - 1
             do i = 1, opti_starting_cycle
-                call self%sim%run()
+                call self%sim%run(maxit)
             enddo
             self%sim%ntimesteps = self%sim%rainfall%ntimesteps
         endif
@@ -230,6 +223,7 @@ contains
             tmp_out%data(self%iopti_start:self%iopti_end, :), &
             tmp_out%nodata &
         )
+        print*, na(21)
         objective = -sum(na, mask=na(:) /= 1e+20) / count(na /= 1e+20)
 
     end subroutine get_objective
@@ -245,7 +239,7 @@ contains
             call self%set_param_opti(xpar)
         endif
 
-        call self%sim%run()
+        call self%sim%run(maxit)
 
         call self%get_param_opti(xprim)
         call self%get_objective(f1)
