@@ -16,7 +16,8 @@ module mod_simulation
         procedure :: run
         procedure :: init
         procedure :: input_correction
-        procedure :: runoff_production
+        procedure :: production_function
+        procedure :: transfer_function
         procedure :: riverflow_accumulation
         procedure :: riverflow_sum
         procedure :: correlation
@@ -49,6 +50,7 @@ contains
             call basins(i)%propagation%init()
             call basins(i)%rivpumping_reservoir%halflife_fall%init(deltat)
             call basins(i)%rivpumping_reservoir%halflife_rise%init(deltat)
+            call basins(i)%transfer_reservoir%halflife%init(deltat)
         enddo
 
         do i = 1, self%ntimesteps
@@ -74,7 +76,9 @@ contains
         integer, intent(in) :: it
 
         integer :: i, j
+        real, allocatable :: tmp(:)
 
+        allocate(tmp(self%ntimesteps))
         ! Corrections of inputs
         call self%input_correction()
 
@@ -83,9 +87,10 @@ contains
             if (.not. self%basin_tree%basins(j)%is_confluence) then
                 associate(bas => self%basin_tree%basins(j))
                 do i = 1, self%ntimesteps
-                    call self%runoff_production(i, j)
-                    riverflow_local%data(i, j) = &
-                        bas%concentration%delayed_flow(runoff%data(:, j), i)
+                    call self%production_function(i, j)
+                    call self%transfer_function(i, j)
+                    tmp(i) = runoff%data(i, j) + seepage%data(i, j)
+                    riverflow_local%data(i, j) = bas%concentration%delayed_flow(tmp, i)
                 enddo
                 end associate
             endif
@@ -94,33 +99,68 @@ contains
         call self%riverflow_accumulation(it)
     end subroutine run
 
-    subroutine runoff_production(self, istep, ibas)
+    subroutine production_function(self, istep, ibas)
         class(Simulation), intent(inout) :: self
         integer, intent(in) :: istep
         integer, intent(in) :: ibas
+        real :: etr_thorn
+        real :: etr_edij
 
         real :: pet_edijatno
+        real :: rain_edijatno
+
+        etr_thorn = 0.
+        etr_edij = 0.
 
         associate(basins => self%basin_tree%basins)
         if (basins(ibas)%thornthewaite_reservoir%capacity%value > 0) then
             call basins(ibas)%thornthewaite_reservoir%production( &
                 self%rainfall%data(istep, ibas), self%pet%data(istep, ibas), &
-                runoff%data(istep, ibas), aet%data(istep, ibas), &
+                total_runoff%data(istep, ibas), etr_thorn, &
                 upet%data(istep, ibas))
         endif
         if (basins(ibas)%edijatno_reservoir%capacity%value > 0) then
             if (basins(ibas)%thornthewaite_reservoir%capacity%value > 0) then
                 pet_edijatno = upet%data(istep, ibas)
+                rain_edijatno = total_runoff%data(istep, ibas)
             else
                 pet_edijatno = self%pet%data(istep, ibas)
+                rain_edijatno = self%rainfall%data(istep, ibas)
             endif
             call basins(ibas)%edijatno_reservoir%production( &
-                self%rainfall%data(istep, ibas), pet_edijatno, &
-                runoff%data(istep, ibas), aet%data(istep, ibas), &
+                rain_edijatno, pet_edijatno, &
+                total_runoff%data(istep, ibas), etr_edij, &
+                upet%data(istep, ibas))
+        endif
+
+        if ((basins(ibas)%thornthewaite_reservoir%capacity%value == 0) &
+            .and. (basins(ibas)%edijatno_reservoir%capacity%value == 0)) then
+            call basins(ibas)%thornthewaite_reservoir%production( &
+                self%rainfall%data(istep, ibas), self%pet%data(istep, ibas), &
+                total_runoff%data(istep, ibas), etr_thorn, &
                 upet%data(istep, ibas))
         endif
         end associate
-    end subroutine runoff_production
+
+        aet%data(istep, ibas) = etr_thorn + etr_edij
+    end subroutine production_function
+
+    subroutine transfer_function(self, istep, ibas)
+        class(Simulation), intent(inout) :: self
+        integer, intent(in) :: istep
+        integer, intent(in) :: ibas
+        associate(basins => self%basin_tree%basins)
+        if (basins(ibas)%transfer_reservoir%runoffseepage%value > 0) then
+            call basins(ibas)%transfer_reservoir%transfer( &
+                istep, total_runoff%data(istep, ibas), &
+                runoff%data(istep, ibas), seepage%data(istep, ibas) &
+            )
+        else
+            runoff%data(istep, ibas) = total_runoff%data(istep, ibas)
+            seepage%data(istep, ibas) = 0.
+        endif
+        end associate
+    end subroutine
 
     subroutine riverflow_accumulation(self, it)
         class(Simulation), intent(inout) :: self

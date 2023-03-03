@@ -234,6 +234,18 @@ contains
             endif
         enddo
 
+        call get_value(child, "transfer", child2)
+        call child2%get_keys(list)
+        do i = 1, size(list)
+            if (list(i)%key == "runoffseepage") then
+                call read_bound_parameter(child2, list(i)%key, &
+                    basin_tree%basins(first_id:last_id)%transfer_reservoir%runoffseepage)
+            elseif (list(i)%key == "halflife") then
+                call read_bound_parameter(child2, list(i)%key, &
+                    basin_tree%basins(first_id:last_id)%transfer_reservoir%halflife%time)
+            endif
+        enddo
+
         call get_value(child, "correction", child2)
         call child2%get_keys(list)
         do i = 1, size(list)

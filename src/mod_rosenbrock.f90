@@ -14,7 +14,7 @@ module mod_rosenbrock
     implicit none
 
     type(parameter), private, allocatable :: param(:)
-    integer, parameter :: npara = 9
+    integer, parameter :: npara = 11
 
     type, public :: Rosenbrock
         type(Simulation) :: sim
@@ -146,6 +146,8 @@ contains
                 param((j - 1) * npara + 7) = bas(i)%edijatno_reservoir%capacity
                 param((j - 1) * npara + 8) = bas(i)%rivpumping_reservoir%halflife_rise%time
                 param((j - 1) * npara + 9) = bas(i)%rivpumping_reservoir%halflife_fall%time
+                param((j - 1) * npara + 10) = bas(i)%transfer_reservoir%halflife%time
+                param((j - 1) * npara + 11) = bas(i)%transfer_reservoir%runoffseepage
                 j = j + 1
             endif
         enddo
@@ -197,6 +199,8 @@ contains
                 bas(i)%edijatno_reservoir%capacity = param((j - 1) * npara + 7)
                 bas(i)%rivpumping_reservoir%halflife_rise%time = param((j - 1) * npara + 8)
                 bas(i)%rivpumping_reservoir%halflife_fall%time = param((j - 1) * npara + 9)
+                bas(i)%transfer_reservoir%halflife%time = param((j - 1) * npara + 10)
+                bas(i)%transfer_reservoir%runoffseepage = param((j - 1) * npara + 11) 
                 j = j + 1
             endif
         enddo
@@ -223,7 +227,7 @@ contains
             tmp_out%data(self%iopti_start:self%iopti_end, :), &
             tmp_out%nodata &
         )
-        print*, na(21)
+        print*, na(1)
         objective = -sum(na, mask=na(:) /= 1e+20) / count(na /= 1e+20)
 
     end subroutine get_objective

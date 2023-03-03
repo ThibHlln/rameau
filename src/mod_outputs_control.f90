@@ -14,9 +14,13 @@ module mod_outputs_control
 contains
 
     subroutine init_outputs()
-        call runoff%initialize(rainfall%ntimesteps, basin_tree%nbasin)
+        call total_runoff%initialize(rainfall%ntimesteps, basin_tree%nbasin)
         call aet%initialize(rainfall%ntimesteps, basin_tree%nbasin)
         call upet%initialize(rainfall%ntimesteps, basin_tree%nbasin)
+
+        call runoff%initialize(rainfall%ntimesteps, basin_tree%nbasin)
+        call seepage%initialize(rainfall%ntimesteps, basin_tree%nbasin)
+
         call riverflow%initialize(rainfall%ntimesteps, basin_tree%nbasin)
         call riverflow_local%initialize(rainfall%ntimesteps, basin_tree%nbasin)
 
@@ -41,7 +45,9 @@ contains
     end subroutine create_output_directory
 
     subroutine write_outputs()
+        call total_runoff%write(trim(simulation_name)//"/total_runoff.csv", basin_tree%basins)
         call runoff%write(trim(simulation_name)//"/runoff.csv", basin_tree%basins)
+        call seepage%write(trim(simulation_name)//"/seepage.csv", basin_tree%basins)
         call riverflow%write(trim(simulation_name)//"/riverflow.csv", basin_tree%basins)
         call riverflow_local%write(trim(simulation_name)//"/riverflow_local.csv", basin_tree%basins)
     end subroutine write_outputs

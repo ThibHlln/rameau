@@ -17,8 +17,10 @@ add_library(libavengers STATIC ""
     mod_opti_control.f90
     mod_pumping_reservoir.f90
     mod_rosenbrock.f90
+    mod_ridge_regression.f90
     mod_simulation.f90
     mod_tomlconfig.f90
+    mod_transfer_reservoir.f90
     production/edijatno_reservoir.f90
     production/thornthwaite_reservoir.f90
 )

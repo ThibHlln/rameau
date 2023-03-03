@@ -32,9 +32,13 @@ module mod_config
     type(Input) :: riverobs
     type(Input) :: riverpumping
 
-    type(Output) :: runoff
+    type(Output) :: total_runoff
     type(Output) :: aet
     type(Output) :: upet
+
+    type(Output) :: runoff
+    type(Output) :: seepage
+
     type(Output) :: riverflow
     type(Output) :: riverflow_local
 
