@@ -31,8 +31,10 @@ module mod_thornthwaite_reservoir
         real, intent(out) :: upet
             !! Water deficienty / Unsatisfied potential evapotranspiration (D) (mm)
 
+        upet = 0.
+
         if (pet <= rain) then
-            aet = rain
+            aet = pet
             self%sw = self%sw + (rain - pet)
             if (self%sw > self%capacity%value) then
                 runoff = self%sw - self%capacity%value
@@ -41,9 +43,10 @@ module mod_thornthwaite_reservoir
                 runoff = 0
             endif
         else
+            aet = min(rain + self%sw, pet)
             self%sw = max(0., self%sw - (pet - rain))
-            aet = rain + self%sw
             upet = max(0., pet - aet)
+            runoff = 0
         endif
 
     end subroutine production

@@ -156,7 +156,7 @@ contains
 
     subroutine get_param_opti(self, param_opti)
         class(Rosenbrock), intent(inout) :: self
-        type(parameter), intent(out) :: param_opti(self%n)
+        type(parameter), intent(out) :: param_opti(:)
 
         integer :: i, j
 
@@ -173,7 +173,7 @@ contains
 
     subroutine set_param_opti(self, param_opti)
         class(Rosenbrock), intent(inout) :: self
-        type(parameter), intent(in):: param_opti(self%n)
+        type(parameter), intent(in):: param_opti(:)
 
         integer :: i, j
 
@@ -227,17 +227,17 @@ contains
             tmp_out%data(self%iopti_start:self%iopti_end, :), &
             tmp_out%nodata &
         )
-        print*, na(1)
+        print*, na
         objective = -sum(na, mask=na(:) /= 1e+20) / count(na /= 1e+20)
 
     end subroutine get_objective
 
     subroutine foptim(self, xpar, ini, f1, xprim)
         class(Rosenbrock), intent(inout) :: self
-        type(parameter), intent(in) :: xpar(self%n)
+        type(parameter), intent(in) :: xpar(:)
         logical, intent(in) :: ini
         real, intent(out) :: f1
-        type(parameter), intent(inout) :: xprim(self%n)
+        type(parameter), intent(inout) :: xprim(:)
 
         if (.not. ini) then
             call self%set_param_opti(xpar)
@@ -254,15 +254,27 @@ contains
         real, intent(in) :: tol
         integer, optional, intent(in) :: no_rota
 
-        type(parameter) :: xpar(self%n)
-        type(parameter) :: xprim(self%n)
-        type(parameter) :: xp(self%n)
-        real, dimension(self%n) :: c3, a3, e, d
-        real, dimension(self%n, self%n) :: a, b, c, v
+        type(parameter), allocatable :: xpar(:)
+        type(parameter), allocatable :: xprim(:)
+        type(parameter), allocatable :: xp(:)
+        real, allocatable :: c3(:), a3(:), e(:), d(:)
+        real, allocatable :: a(:, :), b(:, :), c(:, :), v(:, :)
         real :: f0, f1, df, de, dd, a1, a2, a4, a5, alfa, alfa1, alfa2, alfa3, b1, b2, c1, c2
         integer :: indo, i, k, lh, j, l, j1, j2, j3, k1, n1, iexit, iexis_rotat, i_reinit
         integer :: no_rotation
         integer :: n
+
+        allocate(xpar(self%n))
+        allocate(xprim(self%n))
+        allocate(xp(self%n))
+        allocate(c3(self%n))
+        allocate(a3(self%n))
+        allocate(e(self%n))
+        allocate(d(self%n))
+        allocate(a(self%n, self%n))
+        allocate(b(self%n, self%n))
+        allocate(c(self%n, self%n))
+        allocate(v(self%n, self%n))
 
         if (self%skip) then
             return

@@ -79,6 +79,7 @@ contains
         real, allocatable :: tmp(:)
 
         allocate(tmp(self%ntimesteps))
+
         ! Corrections of inputs
         call self%input_correction()
 
@@ -112,15 +113,19 @@ contains
         etr_thorn = 0.
         etr_edij = 0.
 
-        associate(basins => self%basin_tree%basins)
-        if (basins(ibas)%thornthewaite_reservoir%capacity%value > 0) then
+        associate( &
+            basins => self%basin_tree%basins, &
+            thmax => basins(ibas)%thornthewaite_reservoir%capacity%value, &
+            edmax => basins(ibas)%edijatno_reservoir%capacity%value &
+        )
+        if (thmax > 0) then
             call basins(ibas)%thornthewaite_reservoir%production( &
                 self%rainfall%data(istep, ibas), self%pet%data(istep, ibas), &
                 total_runoff%data(istep, ibas), etr_thorn, &
                 upet%data(istep, ibas))
         endif
-        if (basins(ibas)%edijatno_reservoir%capacity%value > 0) then
-            if (basins(ibas)%thornthewaite_reservoir%capacity%value > 0) then
+        if (edmax > 0) then
+            if (thmax > 0) then
                 pet_edijatno = upet%data(istep, ibas)
                 rain_edijatno = total_runoff%data(istep, ibas)
             else
@@ -133,8 +138,7 @@ contains
                 upet%data(istep, ibas))
         endif
 
-        if ((basins(ibas)%thornthewaite_reservoir%capacity%value == 0) &
-            .and. (basins(ibas)%edijatno_reservoir%capacity%value == 0)) then
+        if ((thmax == 0) .and. (edmax == 0)) then
             call basins(ibas)%thornthewaite_reservoir%production( &
                 self%rainfall%data(istep, ibas), self%pet%data(istep, ibas), &
                 total_runoff%data(istep, ibas), etr_thorn, &
