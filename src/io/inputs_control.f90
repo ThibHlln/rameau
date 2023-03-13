@@ -1,0 +1,137 @@
+module mod_inputs_control
+    use iso_fortran_env, only : stderr => error_unit
+
+    use datetime_module
+
+    use mod_io
+    use mod_tree
+    use mod_files
+    use mod_input
+    use mod_multiple_inputs
+    use mod_common_record
+
+    implicit none
+
+    class(input), allocatable :: rainfall
+    class(input), allocatable :: pet
+    type(input) :: riverobs
+    type(input) :: riverpumping
+
+    type :: input_control
+        integer :: nbasin
+        type(datetime) :: starting_date
+        integer :: dt
+    contains
+        procedure :: init => init_inputs
+        procedure :: read_input
+    end type
+
+contains
+
+    subroutine init_inputs(self, com, basin_tree)
+        class(input_control), intent(inout) :: self
+        type(common_record), intent(in) :: com
+        type(tree), intent(in) :: basin_tree
+
+        self%nbasin = basin_tree%nbasin
+        self%starting_date = com%starting_date
+        self%dt = com%tstep%total_seconds()
+
+        if (com%meteo_files) then
+            allocate(multiple_inputs::rainfall)
+            allocate(multiple_inputs::pet)
+        else
+            allocate(input::rainfall)
+            allocate(input::pet)
+        endif
+
+        call rainfall%initialize( &
+            com%filenames%rainfall, &
+            self%nbasin, &
+            self%starting_date, &
+            self%dt &
+        )
+        call rainfall%read_data()
+        call self%read_input(pet, com%filenames%pet)
+        call apply_weights(rainfall%data, basin_tree)
+        call apply_weights(pet%data, basin_tree)
+
+        call self%read_input(riverobs, com%filenames%riverobs)
+        call self%read_input(riverpumping, com%filenames%riverpumping)
+
+    end subroutine init_inputs
+
+    subroutine read_input(self, myinput, file)
+        class(input_control), intent(inout) :: self
+        class(input), intent(inout) :: myinput
+        character(len=*), intent(in) :: file
+
+        if (file /= "") then
+            call myinput%initialize( &
+                file, self%nbasin, self%starting_date, self%dt &
+            )
+            call myinput%read_data()
+            call check_timesteps(myinput)
+        endif
+    end subroutine
+
+    subroutine check_timesteps(field)
+        class(input), intent(in) :: field
+
+        logical, allocatable :: mask(:)
+        character(len=256) :: label
+
+        allocate(mask(rainfall%ntimesteps))
+
+        write(label, *) 'Error: dates between ', &
+            rainfall%file, ' and ', field%file, ' are inconsistent'
+
+        if (size(rainfall%dates(:)) /= size(field%dates(:))) then
+            write(stderr, *) trim(label)
+            error stop
+        endif
+
+        mask(:) = .false.
+        where(rainfall%dates(:) /= field%dates(:)) mask(:) = .true.
+        if (any(mask)) then
+            write(stderr, *) trim(label)
+            error stop
+        endif
+
+    end subroutine check_timesteps
+
+    subroutine apply_weights(arr, basin_tree)
+        real, intent(inout) :: arr(:, :)
+        type(tree), intent(in) :: basin_tree
+
+        real, allocatable :: arr_corr(:)
+        integer :: i, j
+
+        allocate(arr_corr(size(arr, dim=2)))
+
+        do i = 1, size(arr, dim=1)
+            do j = 1, size(arr, dim=2)
+                if ( &
+                    (size(basin_tree%basins(j)%meteo%zones) > size(arr, dim=2)) .or. &
+                    (maxval(basin_tree%basins(j)%meteo%zones) > size(arr, dim=2)) .or. &
+                    (minval(basin_tree%basins(j)%meteo%zones) < 1)) then
+                    write(stderr, "(A, I0)") "Error: error in meteo.columns for basin ", j
+                    error stop
+                endif
+                if ( &
+                    (size(basin_tree%basins(j)%meteo%weights) > size(arr, dim=2)) .or. &
+                    (maxval(basin_tree%basins(j)%meteo%weights) > size(arr, dim=2)) .or. &
+                    (minval(basin_tree%basins(j)%meteo%weights) < 1)) then
+                    write(stderr, "(A, I0)") "Error: error in meteo.weights for basin ", j
+                    error stop
+                endif
+                arr_corr(j) = sum(arr(i, basin_tree%basins(j)%meteo%zones) * &
+                    basin_tree%basins(j)%meteo%weights) / &
+                    sum(basin_tree%basins(j)%meteo%weights)
+            enddo
+            arr(i, :) = arr_corr(:)
+        enddo
+    end subroutine
+
+
+end module mod_inputs_control

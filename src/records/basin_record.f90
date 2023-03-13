@@ -1,0 +1,845 @@
+module mod_basin_record
+    use iso_fortran_env, only : stderr => error_unit, stdout => output_unit
+    use serde_class, only : serde_record
+    use tomlf
+
+    use mod_pumping
+    use mod_thornthwaite_reservoir
+    use mod_edijatno_reservoir
+    use mod_transfer_reservoir
+    use mod_basin
+    use mod_tree
+    use mod_correction
+    use mod_parameter
+
+    implicit none
+    private
+
+    public :: basin_record
+ 
+    type childsptr
+      type(toml_table), pointer :: p
+    end type childsptr
+    type, extends(serde_record) :: basin_record
+        type(tree) :: basin_tree
+    contains
+        procedure :: load_from_toml
+        procedure :: dump_to_toml
+        procedure :: dump_basin
+        procedure :: write_basin_parameter
+        procedure :: write_basin_logical
+        procedure :: write_basin_meteo
+    end type basin_record
+
+contains
+
+    subroutine load_from_toml(self, table, context)
+        class(basin_record), intent(inout) :: self
+        type(toml_table), intent(inout) :: table
+        type(toml_context), intent(out) :: context
+
+        type(toml_table), pointer :: child
+
+        integer :: stat, origin
+
+        call get_value(table, "basin", child, requested=.false., stat=stat, origin=origin)
+        if (stat /= 0) then
+            write(stderr, *) context%report("Cannot read basin", &
+                & origin, "expected table")
+            error stop
+        end if
+        if (associated(child)) then
+            call read_basins(context, self%basin_tree, child)
+        end if
+
+    end subroutine load_from_toml
+
+    subroutine read_basins(context, input, table)
+        type(toml_context) :: context
+        type(tree), intent(inout) :: input
+        type(toml_table), intent(inout) :: table
+
+        type(toml_key), allocatable :: list(:)
+        type(toml_table), pointer :: child
+
+        integer :: stat, origin
+        integer :: i
+        integer :: ipos
+        logical :: is_basin
+
+        call table%get_keys(list)
+
+        do i = 1, size(list)
+            is_basin = .false.
+            call get_value(table, list(i)%key, child, stat=stat, origin=origin)
+            if (stat /= 0) then
+                write(stderr, *) context%report("Cannot read "//list(i)%key, &
+                    & origin, "expected table")
+                error stop
+            end if
+            if (list(i)%key == 'all') then
+                call read_basin(context, input%basins, child)
+            else
+                call basin_exists(input, list(i)%key, is_basin, ipos)
+                if (is_basin) then
+                    call read_basin(context, input%basins(ipos:ipos), child)
+                else
+                    write(stdout, *) "Warning: basin ", list(i)%key, " not found"
+                endif
+            endif
+        enddo
+    end subroutine read_basins
+
+    subroutine basin_exists(basin_tree, str, is_basin, num)
+        type(tree), intent(inout) :: basin_tree
+
+        character(len=*), intent(in) :: str
+        logical, intent(out) :: is_basin
+        integer, intent(out) :: num
+
+        integer :: i
+        integer :: ierr
+        logical, allocatable :: mask(:)
+
+        allocate(mask(basin_tree%nbasin))
+
+        read(str, *, iostat=ierr) num
+
+        if (ierr == 0) then
+            mask = num == basin_tree%basins(:)%id_basin
+            is_basin = any(mask)
+            if (is_basin) then
+                num = findloc(basin_tree%basins(:)%id_basin, num, dim=1)
+            endif
+        else
+            do i=1, basin_tree%nbasin
+                if (str == basin_tree%basins(i)%name) then
+                    is_basin = .true.
+                    num = i
+                    exit
+                endif
+            enddo
+        endif
+    end subroutine basin_exists
+
+    subroutine read_basin(context, input, table)
+        type(toml_context) :: context
+        type(basin), intent(inout) :: input(:)
+        type(toml_table), intent(inout) :: table
+
+        type(toml_table), pointer :: child
+
+        integer :: stat, origin
+
+        call get_value(table, "area", child, requested=.false., stat=stat, origin=origin)
+        if (stat /= 0) then
+            write(stderr, *) context%report("Cannot read area", &
+                & origin, "expected in-line table")
+            error stop
+        end if
+        if (associated(child)) then
+            call read_parameter(context, input%area, child)
+        end if
+
+        call get_value(table, "minimum-riverflow", child, requested=.false., stat=stat, origin=origin)
+        if (stat /= 0) then
+            write(stderr, *) context%report("Cannot read minimum-riverflow", &
+                & origin, "expected in-line table")
+            error stop
+        end if
+        if (associated(child)) then
+            call read_parameter(context, input%minimum_riverflow, child)
+        end if
+
+        call get_value(table, "concentration-time", child, requested=.false., stat=stat, origin=origin)
+        if (stat /= 0) then
+            write(stderr, *) context%report("Cannot read concentration-time", &
+                & origin, "expected in-line table")
+            error stop
+        end if
+        if (associated(child)) then
+            call read_parameter(context, input%concentration%time, child)
+        end if
+
+        call get_value(table, "propagation-time", child, requested=.false., stat=stat, origin=origin)
+        if (stat /= 0) then
+            write(stderr, *) context%report("Cannot read propagation-time", &
+                & origin, "expected in-line table")
+            error stop
+        end if
+        if (associated(child)) then
+            call read_parameter(context, input%propagation%time, child)
+        end if
+
+        call get_value(table, "meteo", child, origin=origin)
+        if (.not. associated(child)) then
+            write(stderr, *) context%report("Cannot read meteo", &
+                & origin, "expected table")
+            error stop
+        end if
+        call read_meteo(context, input, child)
+
+        call get_value(table, "thornthewaite", child, requested=.false., stat=stat, origin=origin)
+        if (stat /= 0) then
+            write(stderr, *) context%report("Cannot read thornthewaite", &
+                & origin, "expected table")
+            error stop
+        end if
+        if (associated(child)) then
+            call read_thornthewaite(context, input%thornthewaite, child)
+        end if
+
+        call get_value(table, "progressive", child, requested=.false., stat=stat, origin=origin)
+        if (stat /= 0) then
+            write(stderr, *) context%report("Cannot read progressive", &
+                & origin, "expected table")
+            error stop
+        end if
+        if (associated(child)) then
+            call read_edijatno(context, input%edijatno, child)
+        end if
+
+        call get_value(table, "transfer", child, requested=.false., stat=stat, origin=origin)
+        if (stat /= 0) then
+            write(stderr, *) context%report("Cannot read transfer", &
+                & origin, "expected table")
+            error stop
+        end if
+        if (associated(child)) then
+            call read_transfer(context, input%transfer, child)
+        end if
+
+        call get_value(table, "correction", child, requested=.false., stat=stat, origin=origin)
+        if (stat /= 0) then
+            write(stderr, *) context%report("Cannot read correction", &
+                & origin, "expected table")
+            error stop
+        end if
+        if (associated(child)) then
+            call read_correction(context, input%correction, child)
+        end if
+
+        call get_value(table, "pumping", child, requested=.false., stat=stat, origin=origin)
+        if (stat /= 0) then
+            write(stderr, *) context%report("Cannot read pumping", &
+                & origin, "expected table")
+            error stop
+        end if
+        if (associated(child)) then
+            call read_pumping(context, input%pumping, child)
+        end if
+    end subroutine read_basin
+
+    subroutine read_meteo(context, input, table)
+        type(toml_context) :: context
+        type(basin), intent(inout) :: input(:)
+        type(toml_table), intent(inout) :: table
+
+        type(toml_array), pointer :: array
+
+        integer :: stat, origin
+
+        call get_value(table, "columns", array, requested=.false., stat=stat, origin=origin)
+        if (stat /= 0) then
+            write(stderr, *) context%report("Cannot read columns", &
+                & origin, "expected array")
+            error stop
+        end if
+        call read_zones(context, input, array)
+
+        call get_value(table, "weights", array, requested=.false., stat=stat, origin=origin)
+        if (stat /= 0) then
+            write(stderr, *) context%report("Cannot read weights", &
+                & origin, "expected array")
+            error stop
+        end if
+        call read_weights(context, input, array)
+
+    end subroutine read_meteo
+
+    subroutine read_zones(context, input, array)
+        type(toml_context) :: context
+        type(basin), intent(inout) :: input(:)
+        type(toml_array), pointer, intent(inout) :: array
+
+        integer :: stat, origin
+        integer :: i
+
+        do i = 1, size(input)
+            if (associated(array)) then
+                call get_value(array, input(i)%meteo%zones)
+            else
+                allocate(input(i)%meteo%zones(1))
+                input(i)%meteo%zones(1) = input(i)%ibasin
+            endif
+        enddo
+    end subroutine read_zones
+
+    subroutine read_weights(context, input, array)
+        type(toml_context) :: context
+        type(basin), intent(inout) :: input(:)
+        type(toml_array), pointer, intent(inout) :: array
+
+        integer :: stat, origin
+        integer :: i
+
+        do i = 1, size(input)
+            if (associated(array)) then
+                call get_value(array, input(i)%meteo%weights)
+            else
+                allocate(input(i)%meteo%weights(1))
+                input(i)%meteo%weights(1) = 1.
+            endif
+        enddo
+    end subroutine read_weights
+
+    subroutine read_pumping(context, input, table)
+        type(toml_context) :: context
+        type(pumping), intent(inout) :: input(:)
+        type(toml_table), intent(inout) :: table
+
+        type(toml_table), pointer :: child
+
+        integer :: stat, origin
+
+        call get_value(table, "river", child, requested=.false., stat=stat, origin=origin)
+        if (stat /= 0) then
+            write(stderr, *) context%report("Cannot read river", &
+                & origin, "expected table")
+            error stop
+        end if
+        if (associated(child)) then
+            call read_pumping_river(context, input%river, child)
+        end if
+    end subroutine read_pumping
+
+    subroutine read_pumping_river(context, input, table)
+        type(toml_context) :: context
+        type(pumping_reservoir), intent(inout) :: input(:)
+        type(toml_table), intent(inout) :: table
+
+        type(toml_table), pointer :: child
+
+        integer :: stat, origin
+
+        call get_value(table, "coefficient", child, requested=.false., stat=stat, origin=origin)
+        if (stat /= 0) then
+            write(stderr, *) context%report("Cannot read coefficient", &
+                & origin, "expected in-line table")
+            error stop
+        end if
+        if (associated(child)) then
+            call read_parameter(context, input%coefficient, child)
+        end if
+
+        call get_value(table, "halflife-rise", child, requested=.false., stat=stat, origin=origin)
+        if (stat /= 0) then
+            write(stderr, *) context%report("Cannot read halflife-rise", &
+                & origin, "expected in-line table")
+            error stop
+        end if
+        if (associated(child)) then
+            call read_parameter(context, input%halflife_rise%time, child)
+        end if
+
+        call get_value(table, "halflife-fall", child, requested=.false., stat=stat, origin=origin)
+        if (stat /= 0) then
+            write(stderr, *) context%report("Cannot read halflife-fall", &
+                & origin, "expected in-line table")
+            error stop
+        end if
+        if (associated(child)) then
+            call read_parameter(context, input%halflife_fall%time, child)
+        end if
+
+    end subroutine read_pumping_river
+
+    subroutine read_correction(context, input, table)
+        type(toml_context) :: context
+        type(correction), intent(inout) :: input(:)
+        type(toml_table), intent(inout) :: table
+
+        type(toml_table), pointer :: child
+
+        integer :: stat, origin
+
+        call get_value(table, "area", child, requested=.false., stat=stat, origin=origin)
+        if (stat /= 0) then
+            write(stderr, *) context%report("Cannot read area", &
+                & origin, "expected in-line table")
+            error stop
+        end if
+        if (associated(child)) then
+            call read_parameter(context, input%area, child)
+        end if
+
+        call get_value(table, "rainfall", child, requested=.false., stat=stat, origin=origin)
+        if (stat /= 0) then
+            write(stderr, *) context%report("Cannot read rainfall", &
+                & origin, "expected in-line table")
+            error stop
+        end if
+        if (associated(child)) then
+            call read_parameter(context, input%rainfall, child)
+        end if
+
+        call get_value(table, "pet", child, requested=.false., stat=stat, origin=origin)
+        if (stat /= 0) then
+            write(stderr, *) context%report("Cannot read pet", &
+                & origin, "expected in-line table")
+            error stop
+        end if
+        if (associated(child)) then
+            call read_parameter(context, input%pet, child)
+        end if
+    end subroutine read_correction
+
+    subroutine read_thornthewaite(context, input, table)
+        type(toml_context) :: context
+        type(thornthewaite_reservoir), intent(inout) :: input(:)
+        type(toml_table), intent(inout) :: table
+
+        type(toml_table), pointer :: child
+
+        integer :: stat, origin
+
+        call get_value(table, "capacity", child, requested=.false., stat=stat, origin=origin)
+        if (stat /= 0) then
+            write(stderr, *) context%report("Cannot read capacity", &
+                & origin, "expected in-line table")
+            error stop
+        end if
+        if (associated(child)) then
+            call read_parameter(context, input%capacity, child)
+        end if
+    end subroutine read_thornthewaite
+
+    subroutine read_edijatno(context, input, table)
+        type(toml_context) :: context
+        type(edijatno_reservoir), intent(inout) :: input(:)
+        type(toml_table), intent(inout) :: table
+
+        type(toml_table), pointer :: child
+
+        integer :: stat, origin
+        logical :: toggle
+        integer :: i
+
+        call get_value(table, "pet-decrease", toggle, .false., stat=stat, origin=origin)
+        if (stat /= 0) then
+            write(stderr, *) context%report("Cannot read pet-decrease", &
+                & origin, "expected boolean")
+            error stop
+        end if
+        do i = 1, size(input)
+            input%pet_decrease = toggle
+        end do
+
+        call get_value(table, "capacity", child, requested=.false., stat=stat, origin=origin)
+        if (stat /= 0) then
+            write(stderr, *) context%report("Cannot read capacity", &
+                & origin, "expected boolean")
+            error stop
+        end if
+        if (associated(child)) then
+            call read_parameter(context, input%capacity, child)
+        end if
+    end subroutine read_edijatno
+
+    subroutine read_transfer(context, input, table)
+        type(toml_context) :: context
+        type(transfer_reservoir), intent(inout) :: input(:)
+        type(toml_table), intent(inout) :: table
+
+        type(toml_table), pointer :: child
+
+        integer :: stat, origin
+
+        call get_value(table, "runoff-seepage", child, requested=.false., stat=stat, origin=origin)
+        if (stat /= 0) then
+            write(stderr, *) context%report("Cannot read runoff-seepage", &
+                & origin, "expected in-line table")
+            error stop
+        end if
+        if (associated(child)) then
+            call read_parameter(context, input%runoffseepage, child)
+        end if
+        call get_value(table, "halflife", child, requested=.false., stat=stat, origin=origin)
+        if (stat /= 0) then
+            write(stderr, *) context%report("Cannot read halflife", &
+                & origin, "expected in-line table")
+            error stop
+        end if
+        if (associated(child)) then
+            call read_parameter(context, input%halflife%time, child)
+        end if
+    end subroutine read_transfer
+
+    subroutine read_parameter(context, input, table)
+        type(toml_context) :: context
+        type(parameter), intent(inout) :: input(:)
+        type(toml_table), intent(inout) :: table
+
+        type(toml_table), pointer ::  child
+
+        type(toml_key), allocatable :: list(:)
+
+        integer :: stat, origin
+        integer :: i
+        real :: val
+
+        call table%get_keys(list)
+
+        do i = 1, size(list)
+            call get_value(table, list(i)%key, val, stat=stat, origin=origin)
+            if (stat /= 0) then
+                write(stderr, *) context%report("Cannot read "//list(i)%key, &
+                    & origin, "expected real value")
+                error stop
+            end if
+
+            if (list(i)%key == 'value') then
+                input(:)%value = val
+            else if (list(i)%key == 'opti') then
+                input(:)%opti = val
+            else if (list(i)%key == 'min') then
+                input(:)%min  = val
+            else if (list(i)%key == 'max') then
+                input(:)%max  = val
+            endif
+        enddo
+
+    end subroutine read_parameter
+
+    subroutine dump_basin(self, unit, basin_tree)
+        class(basin_record), intent(inout) :: self
+        integer, intent(in) :: unit
+        type(tree), intent(in) :: basin_tree
+
+        self%basin_tree = basin_tree
+        call self%dump(unit)
+    end subroutine dump_basin
+
+    subroutine dump_to_toml(self, table)
+        class(basin_record), intent(inout) :: self
+        type(toml_table), intent(inout) :: table
+
+        type(toml_table), pointer :: child, child2, child3
+        type(basin) :: def
+
+        integer :: i, num, pnum, inum, index
+        integer, allocatable :: indexes(:)
+        character(len=10000) :: label
+
+        associate(b => self%basin_tree%basins)
+
+        call get_value(table, "basin", child)
+        child%implicit = .true.
+
+        call self%write_basin_meteo(child, b)
+
+        call self%write_basin_parameter( &
+            child, b%area, &
+            (/"area"/), &
+            def%area &
+        )
+        call self%write_basin_parameter( &
+            child, b%minimum_riverflow, &
+            (/"minimum_riverflow"/), &
+            def%minimum_riverflow &
+        )
+        call self%write_basin_parameter( &
+            child, b%concentration%time, &
+            (/"concentration-time"/), &
+            def%concentration%time &
+        )
+        call self%write_basin_parameter( &
+            child, b%propagation%time, &
+            (/"propagation-time"/), &
+            def%propagation%time &
+        )
+
+        call self%write_basin_parameter( &
+            child, b%thornthewaite%capacity, &
+            (/"thornthewaite", "capacity"/), &
+            def%thornthewaite%capacity &
+        )
+
+        call self%write_basin_logical( &
+            child, b%edijatno%pet_decrease, &
+            (/"progressive", "pet-decrease"/), &
+            def%edijatno%pet_decrease &
+        )
+        call self%write_basin_parameter( &
+            child, b%edijatno%capacity, &
+            (/"progressive", "capacity"/), &
+            def%edijatno%capacity &
+        )
+
+        call self%write_basin_parameter( &
+            child, b%correction%area, &
+            (/"correction", "area"/), &
+            def%correction%area &
+        )
+        call self%write_basin_parameter( &
+            child, b%correction%rainfall, &
+            (/"correction", "rainfall"/), &
+            def%correction%rainfall &
+        )
+        call self%write_basin_parameter( &
+            child, b%correction%pet, &
+            (/"correction", "pet"/), &
+            def%correction%pet &
+        )
+
+        call self%write_basin_parameter( &
+            child, b%transfer%runoffseepage, &
+            (/"transfer", "runoffseepage"/), &
+            def%transfer%runoffseepage &
+        )
+        call self%write_basin_parameter( &
+            child, b%transfer%halflife%time, &
+            (/"transfer", "halflife"/), &
+            def%transfer%halflife%time &
+        )
+
+        call self%write_basin_parameter( &
+            child, b%pumping%river%coefficient, &
+            (/"pumping", "river", "coefficient"/), &
+            def%pumping%river%coefficient &
+        )
+        call self%write_basin_parameter( &
+            child, b%pumping%river%halflife_rise%time, &
+            (/"pumping", "river", "halflife-rise"/), &
+            def%pumping%river%halflife_rise%time &
+        )
+        call self%write_basin_parameter( &
+            child, b%pumping%river%halflife_fall%time, &
+            (/"pumping", "river", "halflife-fall"/), &
+            def%pumping%river%halflife_fall%time &
+        )
+
+        end associate
+    end subroutine dump_to_toml
+
+    subroutine write_basin_meteo(self, table, input)
+        class(basin_record), intent(inout) :: self
+        type(toml_table), intent(inout) :: table
+        type(basin), intent(in) :: input(:)
+
+        character(len=10000) :: label
+        integer :: i
+
+        do i = 1, size(input)
+            write(label, "(I0)") input(i)%ibasin
+            call write_inline_array(&
+                table, label, &
+                (/"meteo", "columns"/), &
+                [real(input(i)%ibasin)], &
+                input(i)%meteo%zones &
+            )
+        enddo
+    end subroutine write_basin_meteo
+
+    subroutine write_basin_parameter(self, table, input, fields, def)
+        class(basin_record), intent(inout) :: self
+        type(toml_table), intent(inout) :: table
+        type(parameter), intent(in) :: input(:)
+        character(len=*), intent(in) :: fields(:)
+        type(parameter), intent(in) :: def
+
+        integer :: i, num, pnum, inum, index
+        integer, allocatable :: indexes(:)
+        character(len=10000) :: label
+
+        call count_basins_parameter(input(:)%value, pnum, indexes)
+        if (pnum > 1 .or. size(input) == 1) then
+            write(label, "(A)") "all"
+            call write_inline_parameter(table, label, fields, def, input(indexes(1)))
+        endif
+        do i = 1, size(input)
+            if (.not. any(indexes == i) .and. size(input) /= 1) then
+                write(label, "(I0)") self%basin_tree%basins(i)%ibasin
+                call write_inline_parameter(table, label, fields, def, input(i))
+            endif
+        enddo
+    end subroutine write_basin_parameter
+
+    subroutine write_basin_logical(self, table, input, fields, def)
+        class(basin_record), intent(inout) :: self
+        type(toml_table), intent(inout) :: table
+        logical, intent(in) :: input(:)
+        character(len=*), intent(in) :: fields(:)
+        logical, intent(in) :: def
+
+        integer :: i, num, pnum, inum, index
+        integer, allocatable :: indexes(:)
+        character(len=10000) :: label
+
+        call count_basins_logical(input(:), pnum, indexes)
+        if (pnum > 1 .or. size(input) == 1) then
+            write(label, "(A)") "all"
+            call write_inline_logical(table, label, fields, def, input(indexes(1)))
+        endif
+        do i = 1, size(input)
+            if (.not. any(indexes == i) .and. size(input) /= 1) then
+                write(label, "(I0)") self%basin_tree%basins(i)%ibasin
+                call write_inline_logical(table, label, fields, def, input(i))
+            endif
+        enddo
+    end subroutine write_basin_logical
+
+    subroutine write_inline_parameter(table, label, key, def, new)
+        type(toml_table), intent(inout) :: table
+        character(len=*), intent(in) :: label
+        character(len=*), intent(in) :: key(:)
+        type(parameter), intent(in) :: def
+        type(parameter), intent(in) :: new
+
+        integer :: i
+
+        type(childsptr), allocatable :: childs(:)
+
+        allocate(childs(size(key) + 1))
+
+        if (.not. (def == new)) then
+            call get_value(table, trim(label), childs(1)%p)
+            do i = 1, size(key)
+                call get_value(childs(i)%p, trim(key(i)), childs(i + 1)%p)
+            enddo
+            childs(size(key) + 1)%p%implicit = .true.
+            childs(size(key) + 1)%p%inline = .true.
+            call write_parameter(childs(size(key) + 1)%p, def, new)
+        endif
+    end subroutine write_inline_parameter
+
+    subroutine write_inline_logical(table, label, key, def, new)
+        type(toml_table), intent(inout) :: table
+        character(len=*), intent(in) :: label
+        character(len=*), intent(in) :: key(:)
+        logical, intent(in) :: def
+        logical, intent(in) :: new
+
+        integer :: i
+
+        type(childsptr), allocatable :: childs(:)
+
+        allocate(childs(size(key) + 1))
+
+        if (def /= new) then
+            call get_value(table, trim(label), childs(1)%p)
+
+            do i = 1, size(key) - 1
+                call get_value(childs(i)%p, trim(key(i)), childs(i + 1)%p)
+            enddo
+            childs(size(key))%p%implicit = .true.
+            call set_value(childs(size(key))%p, key(size(key)),  new)
+        endif
+    end subroutine write_inline_logical
+
+    subroutine write_inline_array(table, label, key, def, new)
+        type(toml_table), intent(inout) :: table
+        character(len=*), intent(in) :: label
+        character(len=*), intent(in) :: key(:)
+        real, intent(in) :: def(:)
+        real, intent(in) :: new(:)
+
+        integer :: i
+
+        type(childsptr), allocatable :: childs(:)
+        type(toml_array), pointer :: array
+
+        allocate(childs(size(key)))
+
+        if (any(def /= new)) then
+            call get_value(table, trim(label), childs(1)%p)
+
+            do i = 1, size(key) - 1
+                call get_value(childs(i)%p, trim(key(i)), childs(i + 1)%p)
+            enddo
+            childs(size(key))%p%implicit = .true.
+            call get_value(childs(size(key))%p, key(size(key)),  array)
+            call set_value(array, new)
+        endif
+        deallocate(childs)
+    end subroutine write_inline_array
+
+    subroutine write_parameter(table, old_input, new_input)
+        type(toml_table), intent(inout) :: table
+        type(parameter), intent(in) :: old_input
+        type(parameter), intent(in) :: new_input
+
+        if (old_input%value /= new_input%value) then
+            call set_value(table, "value", anint(new_input%value * 1e5)/1e5)
+        endif
+        if (old_input%min /= new_input%min) then
+            call set_value(table, "min", anint(new_input%min * 1e5)/1e5)
+        endif
+        if (old_input%max /= new_input%max) then
+            call set_value(table, "max", anint(new_input%max * 1e5)/1e5)
+        endif
+        if (old_input%opti /= new_input%opti) then
+            call set_value(table, "opti", int(new_input%opti))
+        endif
+        if (old_input%sameas /= new_input%sameas) then
+            call set_value(table, "sameas", int(new_input%sameas))
+        endif
+    end subroutine
+
+    subroutine count_basins_logical(values, pnum, indexes)
+        logical, intent(in) :: values(:)
+        integer, intent(out) :: pnum
+        integer, allocatable, intent(out) :: indexes(:)
+
+        integer :: i, num, inum, index
+
+        pnum = 1
+        inum = 1
+        do i = 1, size(values)
+            num = count(values(:) == values(i))
+            if (num > pnum) then
+                pnum = num
+                inum = i
+            endif
+        enddo
+
+        allocate(indexes(pnum))
+        indexes(:) = 0
+        if (pnum > 1 .or. size(values) == 1) then
+            index = 0
+            do i = 1, pnum
+                index = findloc(values(index + 1:) == values(inum), .true., dim=1)
+                indexes(i) = index
+            enddo
+        endif
+    end subroutine count_basins_logical
+
+    subroutine count_basins_parameter(values, pnum, indexes)
+        real, intent(in) :: values(:)
+        integer, intent(out) :: pnum
+        integer, allocatable, intent(out) :: indexes(:)
+
+        integer :: i, num, inum, index
+
+        pnum = 1
+        inum = 1
+        do i = 1, size(values)
+            num = count(values(:) == values(i))
+            if (num > pnum) then
+                pnum = num
+                inum = i
+            endif
+        enddo
+
+        allocate(indexes(pnum))
+        indexes(:) = 0
+        if (pnum > 1 .or. size(values) == 1) then
+            index = 0
+            do i = 1, pnum
+                index = findloc(values(index + 1:) == values(inum), .true., dim=1)
+                indexes(i) = index
+            enddo
+        endif
+    end subroutine count_basins_parameter
+
+end module mod_basin_record

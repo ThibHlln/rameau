@@ -17,8 +17,8 @@ set(CMAKE_Fortran_MODULE_DIRECTORY ${CMAKE_BINARY_DIR}/modules)
 
 # Add subdirectories                                                         #
 add_subdirectory(src)
-add_subdirectory(src/datetime-fortran)
-add_subdirectory(src/toml-f)
+add_subdirectory(src/utils/datetime-fortran)
+add_subdirectory(src/utils/toml-f)
 add_subdirectory(tests)
 
 # Avengers                                                                   #

@@ -28,7 +28,7 @@
       "inherits": "windows-intel-x64-debug",
       "cacheVariables": {
         "CMAKE_BUILD_TYPE": "Release",
-        "CMAKE_Fortran_FLAGS": "/O2 /real-size:64 /heap-arrays"
+        "CMAKE_Fortran_FLAGS": "/O2 /real-size:64"
       }
     },
     {
