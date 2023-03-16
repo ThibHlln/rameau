@@ -15,6 +15,8 @@ module mod_outputs_control
     type(output) :: runoff
     type(output) :: seepage
     type(output) :: runoff_overflow
+    type(output) :: baseflow
+    type(output) :: exchanges_flow
 
     type(output) :: riverflow
     type(output) :: riverflow_local
@@ -44,6 +46,8 @@ contains
         call runoff%initialize(ntimesteps,nbasin)
         call seepage%initialize(ntimesteps, nbasin)
         call runoff_overflow%initialize(ntimesteps, nbasin)
+        call baseflow%initialize(ntimesteps, nbasin)
+        call exchanges_flow%initialize(ntimesteps, nbasin)
 
         call riverflow%initialize(ntimesteps, nbasin)
         call riverflow_local%initialize(ntimesteps, nbasin)
@@ -77,6 +81,8 @@ contains
         call runoff_overflow%write(trim(self%simulation_name)//"/runoff_overflow.csv", basin_tree%basins)
         call riverflow%write(trim(self%simulation_name)//"/riverflow.csv", basin_tree%basins)
         call riverflow_local%write(trim(self%simulation_name)//"/riverflow_local.csv", basin_tree%basins)
+        call baseflow%write(trim(self%simulation_name)//"/baseflow.csv", basin_tree%basins)
+        call exchanges_flow%write(trim(self%simulation_name)//"/exchanges_flow.csv", basin_tree%basins)
     end subroutine write_outputs
 
 end module mod_outputs_control

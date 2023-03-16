@@ -7,6 +7,7 @@ module mod_basin_record
     use mod_thornthwaite_reservoir
     use mod_edijatno_reservoir
     use mod_transfer_reservoir
+    use mod_groundwater_reservoir
     use mod_basin
     use mod_tree
     use mod_correction
@@ -230,7 +231,50 @@ contains
         if (associated(child)) then
             call read_pumping(context, input%pumping, child)
         end if
+
+        call get_value(table, "groundwater", child, requested=.false., stat=stat, origin=origin)
+        if (stat /= 0) then
+            write(stderr, *) context%report("Cannot read groundwater", &
+                & origin, "expected table")
+            error stop
+        end if
+        if (associated(child)) then
+            call read_groundwater(context, input%gw, child)
+        end if
+
+
     end subroutine read_basin
+
+    subroutine read_groundwater(context, input, table)
+        type(toml_context) :: context
+        type(groundwater_reservoir), intent(inout) :: input(:)
+        type(toml_table), intent(inout) :: table
+
+        type(toml_table), pointer :: child
+
+        integer :: stat, origin
+
+        call get_value(table, "halflife", child, requested=.false., stat=stat, origin=origin)
+        if (stat /= 0) then
+            write(stderr, *) context%report("Cannot read halflife", &
+                & origin, "expected in-line table")
+            error stop
+        end if
+        if (associated(child)) then
+            call read_parameter(context, input%halflife%time, child)
+        end if
+
+        call get_value(table, "exchanges", child, requested=.false., stat=stat, origin=origin)
+        if (stat /= 0) then
+            write(stderr, *) context%report("Cannot read exchanges", &
+                & origin, "expected in-line table")
+            error stop
+        end if
+        if (associated(child)) then
+            call read_parameter(context, input%exchanges, child)
+        end if
+
+    end subroutine read_groundwater
 
     subroutine read_meteo(context, input, table)
         type(toml_context) :: context
@@ -668,6 +712,17 @@ contains
             child, b%transfer%overflow%halflife%time, &
             (/"transfer", "overflow", "halflife"/), &
             def%transfer%overflow%halflife%time &
+        )
+
+        call self%write_basin_parameter( &
+            child, b%gw%halflife%time, &
+            (/"groundwater", "halflife"/), &
+            def%gw%halflife%time &
+        )
+        call self%write_basin_parameter( &
+            child, b%gw%exchanges, &
+            (/"groundwater", "exchanges"/), &
+            def%gw%exchanges &
         )
 
         call self%write_basin_parameter( &

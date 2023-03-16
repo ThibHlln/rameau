@@ -4,6 +4,7 @@ module mod_basin
     use mod_thornthwaite_reservoir
     use mod_edijatno_reservoir
     use mod_transfer_reservoir
+    use mod_groundwater_reservoir
 
     use mod_parameter
     use mod_delay_flow
@@ -44,6 +45,7 @@ module mod_basin
         type(thornthewaite_reservoir) :: thornthewaite
         type(edijatno_reservoir) :: edijatno
         type(transfer_reservoir) :: transfer
+        type(groundwater_reservoir) :: gw
         type(pumping) :: pumping
         
         type(meteo) :: meteo

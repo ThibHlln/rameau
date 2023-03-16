@@ -74,10 +74,14 @@ contains
                 do i = 1, self%ntimesteps
                     call self%production_function(i, j)
                     call self%transfer_function(i, j)
-                    tmp(i) = runoff%data(i, j) + seepage%data(i, j)
-                    if (trim(bas%transfer%overflow%loss) /= "loss") then
+                    tmp(i) = runoff%data(i, j)
+                    if ( &
+                        (trim(bas%transfer%overflow%loss) /= "loss") .and. &
+                        (trim(bas%transfer%overflow%loss) /= "groundwater") &
+                     ) then
                         tmp(i) = tmp(i) + runoff_overflow%data(i, j)
                     endif
+                    tmp(i) = tmp(i) + baseflow%data(i, j)
                     riverflow_local%data(i, j) = bas%concentration%delayed_flow(tmp, i)
                 enddo
                 end associate
@@ -101,6 +105,7 @@ contains
             call basins(i)%pumping%river%halflife_rise%init(self%deltat)
             call basins(i)%transfer%halflife%init(self%deltat)
             call basins(i)%transfer%overflow%halflife%init(self%deltat, "nomonth")
+            call basins(i)%gw%halflife%init(self%deltat)
         enddo
 
         do i = 1, self%ntimesteps
@@ -177,18 +182,32 @@ contains
         integer, intent(in) :: istep
         integer, intent(in) :: ibas
 
-        associate(basins => self%basin_tree%basins)
+        real :: seepage_gw
 
-        if (basins(ibas)%transfer%runoffseepage%value > 0) then
-            call basins(ibas)%transfer%transfer( &
+        associate(bas => self%basin_tree%basins(ibas))
+
+        if (bas%transfer%runoffseepage%value > 0) then
+            call bas%transfer%transfer( &
                 istep, total_runoff%data(istep, ibas), &
                 runoff%data(istep, ibas), seepage%data(istep, ibas), &
                 runoff_overflow%data(istep, ibas) &
+            )
+            seepage_gw = seepage%data(istep, ibas)
+            if (trim(bas%transfer%overflow%loss) == "groundwater") then
+                seepage_gw = seepage_gw + runoff_overflow%data(istep, ibas)
+            else
+            endif
+            call bas%gw%transfer( &
+                istep, seepage_gw, &
+                baseflow%data(istep, ibas), &
+                exchanges_flow%data(istep, ibas) &
             )
         else
             runoff%data(istep, ibas) = total_runoff%data(istep, ibas)
             seepage%data(istep, ibas) = 0.
             runoff_overflow%data(istep, ibas) = 0.
+            baseflow%data(istep, ibas) = 0.
+            exchanges_flow%data(istep, ibas) = 0.
         endif
 
         end associate

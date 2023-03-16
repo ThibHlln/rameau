@@ -23,6 +23,7 @@ add_library(libavengers STATIC ""
     records/serde_class.f90
     records/basin_record.f90
     records/common_record.f90
+    reservoirs/groundwater_reservoir.f90
     reservoirs/edijatno_reservoir.f90
     reservoirs/pumping_reservoir.f90
     reservoirs/thornthwaite_reservoir.f90

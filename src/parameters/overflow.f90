@@ -11,7 +11,7 @@ module mod_overflow
         type(parameter) :: threshold = parameter( &
             value=0, opti=0, sameas=0, min=0, max=50 &
         )
-        character(len=10) :: loss = "no"
+        character(len=20) :: loss = "no"
     end type overflow
 
 end module mod_overflow
