@@ -14,19 +14,33 @@ module mod_halflife
 
 contains
 
-    subroutine init_halflife(self, deltat)
+    subroutine init_halflife(self, deltat, unit)
         class(halflife), intent(inout) :: self
         type(timedelta), intent(in) :: deltat(:)
+        character(len=*), optional, intent(in) :: unit
 
+        character(len=:), allocatable :: punit
         real :: val
+
+        punit = "month"
+        if (present(unit)) punit = unit
 
         if (.not. allocated(self%value)) then
             allocate(self%value(size(deltat)))
         endif
 
-        val = self%time%value * 30.41 * 86400.  ! Months to seconds
+        if (punit == "month") then
+            val = self%time%value * 30.41 * 86400.  ! Months to seconds
+        else
+            val = self%time%value ! Given in time steps
+        endif
+
         if (val > 0.) then
-            self%value(:) = 1. / (1. - exp(-xlog2 * deltat%total_seconds() / val))
+            if (punit == "month") then
+                self%value(:) = 1. / (1. - exp(-xlog2 * deltat%total_seconds() / val))
+            else
+                self%value(:) = 1. / (1. - exp(-xlog2 / val))
+            endif
         else
             self%value(:) = 1.
         endif

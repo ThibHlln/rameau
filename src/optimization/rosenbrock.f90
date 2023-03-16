@@ -12,7 +12,7 @@ module mod_rosenbrock
     implicit none
 
     type(parameter), private, allocatable :: param(:)
-    integer, parameter :: npara = 11
+    integer, parameter :: npara = 13
 
     type, public :: rosenbrock
         type(simulation) :: sim
@@ -177,6 +177,8 @@ contains
                 param((j - 1) * npara + 9) = bas(i)%pumping%river%halflife_fall%time
                 param((j - 1) * npara + 10) = bas(i)%transfer%halflife%time
                 param((j - 1) * npara + 11) = bas(i)%transfer%runoffseepage
+                param((j - 1) * npara + 12) = bas(i)%transfer%overflow%threshold
+                param((j - 1) * npara + 13) = bas(i)%transfer%overflow%halflife%time
                 j = j + 1
             endif
         enddo
@@ -230,6 +232,8 @@ contains
                 bas(i)%pumping%river%halflife_fall%time = param((j - 1) * npara + 9)
                 bas(i)%transfer%halflife%time = param((j - 1) * npara + 10)
                 bas(i)%transfer%runoffseepage = param((j - 1) * npara + 11) 
+                bas(i)%transfer%overflow%threshold = param((j - 1) * npara + 12) 
+                bas(i)%transfer%overflow%halflife%time = param((j - 1) * npara + 13) 
                 j = j + 1
             endif
         enddo

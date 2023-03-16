@@ -75,6 +75,9 @@ contains
                     call self%production_function(i, j)
                     call self%transfer_function(i, j)
                     tmp(i) = runoff%data(i, j) + seepage%data(i, j)
+                    if (trim(bas%transfer%overflow%loss) /= "loss") then
+                        tmp(i) = tmp(i) + runoff_overflow%data(i, j)
+                    endif
                     riverflow_local%data(i, j) = bas%concentration%delayed_flow(tmp, i)
                 enddo
                 end associate
@@ -97,6 +100,7 @@ contains
             call basins(i)%pumping%river%halflife_fall%init(self%deltat)
             call basins(i)%pumping%river%halflife_rise%init(self%deltat)
             call basins(i)%transfer%halflife%init(self%deltat)
+            call basins(i)%transfer%overflow%halflife%init(self%deltat, "nomonth")
         enddo
 
         do i = 1, self%ntimesteps
@@ -178,11 +182,13 @@ contains
         if (basins(ibas)%transfer%runoffseepage%value > 0) then
             call basins(ibas)%transfer%transfer( &
                 istep, total_runoff%data(istep, ibas), &
-                runoff%data(istep, ibas), seepage%data(istep, ibas) &
+                runoff%data(istep, ibas), seepage%data(istep, ibas), &
+                runoff_overflow%data(istep, ibas) &
             )
         else
             runoff%data(istep, ibas) = total_runoff%data(istep, ibas)
             seepage%data(istep, ibas) = 0.
+            runoff_overflow%data(istep, ibas) = 0.
         endif
 
         end associate

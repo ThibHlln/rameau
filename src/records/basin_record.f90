@@ -11,6 +11,7 @@ module mod_basin_record
     use mod_tree
     use mod_correction
     use mod_parameter
+    use mod_overflow
 
     implicit none
     private
@@ -28,6 +29,7 @@ module mod_basin_record
         procedure :: dump_basin
         procedure :: write_basin_parameter
         procedure :: write_basin_logical
+        procedure :: write_basin_string
         procedure :: write_basin_meteo
     end type basin_record
 
@@ -464,6 +466,7 @@ contains
         if (associated(child)) then
             call read_parameter(context, input%runoffseepage, child)
         end if
+
         call get_value(table, "halflife", child, requested=.false., stat=stat, origin=origin)
         if (stat /= 0) then
             write(stderr, *) context%report("Cannot read halflife", &
@@ -473,7 +476,56 @@ contains
         if (associated(child)) then
             call read_parameter(context, input%halflife%time, child)
         end if
+
+        call get_value(table, "overflow", child, requested=.false., stat=stat, origin=origin)
+        if (stat /= 0) then
+            write(stderr, *) context%report("Cannot read overflow", &
+                & origin, "expected table")
+            error stop
+        end if
+        if (associated(child)) then
+            call read_overflow(context, input%overflow, child)
+        end if
     end subroutine read_transfer
+
+    subroutine read_overflow(context, input, table)
+        type(toml_context) :: context
+        type(overflow), intent(inout) :: input(:)
+        type(toml_table), intent(inout) :: table
+
+        type(toml_table), pointer :: child
+
+        integer :: stat, origin
+        character(len=:), allocatable :: loss
+
+        call get_value(table, "halflife", child, requested=.false., stat=stat, origin=origin)
+        if (stat /= 0) then
+            write(stderr, *) context%report("Cannot read halflife", &
+                & origin, "expected in-line table")
+            error stop
+        end if
+        if (associated(child)) then
+            call read_parameter(context, input%halflife%time, child)
+        end if
+
+        call get_value(table, "threshold", child, requested=.false., stat=stat, origin=origin)
+        if (stat /= 0) then
+            write(stderr, *) context%report("Cannot read threshold", &
+                & origin, "expected in-line table")
+            error stop
+        end if
+        if (associated(child)) then
+            call read_parameter(context, input%threshold, child)
+        end if
+
+        call get_value(table, "loss", loss, "no", stat=stat, origin=origin)
+        if (stat /= 0) then
+            write(stderr, *) context%report("Cannot read loss", &
+                & origin, "expected string")
+            error stop
+        end if
+        input%loss = loss
+    end subroutine read_overflow
 
     subroutine read_parameter(context, input, table)
         type(toml_context) :: context
@@ -602,6 +654,21 @@ contains
             (/"transfer", "halflife"/), &
             def%transfer%halflife%time &
         )
+        call self%write_basin_string( &
+            child, b%transfer%overflow%loss, &
+            (/"transfer", "overflow", "loss"/), &
+            def%transfer%overflow%loss &
+        )
+        call self%write_basin_parameter( &
+            child, b%transfer%overflow%threshold, &
+            (/"transfer", "overflow", "threshold"/), &
+            def%transfer%overflow%threshold &
+        )
+        call self%write_basin_parameter( &
+            child, b%transfer%overflow%halflife%time, &
+            (/"transfer", "overflow", "halflife"/), &
+            def%transfer%overflow%halflife%time &
+        )
 
         call self%write_basin_parameter( &
             child, b%pumping%river%coefficient, &
@@ -665,6 +732,30 @@ contains
         enddo
     end subroutine write_basin_parameter
 
+    subroutine write_basin_string(self, table, input, fields, def)
+        class(basin_record), intent(inout) :: self
+        type(toml_table), intent(inout) :: table
+        character(len=*), intent(in) :: input(:)
+        character(len=*), intent(in) :: fields(:)
+        character(len=*), intent(in) :: def
+
+        integer :: i, num, pnum, inum, index
+        integer, allocatable :: indexes(:)
+        character(len=10000) :: label
+
+        call count_basins_string(input(:), pnum, indexes)
+        if (pnum > 1 .or. size(input) == 1) then
+            write(label, "(A)") "all"
+            call write_inline_string(table, label, fields, def, input(indexes(1)))
+        endif
+        do i = 1, size(input)
+            if (.not. any(indexes == i) .and. size(input) /= 1) then
+                write(label, "(I0)") self%basin_tree%basins(i)%ibasin
+                call write_inline_string(table, label, fields, def, input(i))
+            endif
+        enddo
+    end subroutine write_basin_string
+
     subroutine write_basin_logical(self, table, input, fields, def)
         class(basin_record), intent(inout) :: self
         type(toml_table), intent(inout) :: table
@@ -713,6 +804,30 @@ contains
         endif
     end subroutine write_inline_parameter
 
+    subroutine write_inline_string(table, label, key, def, new)
+        type(toml_table), intent(inout) :: table
+        character(len=*), intent(in) :: label
+        character(len=*), intent(in) :: key(:)
+        character(len=*), intent(in) :: def
+        character(len=*), intent(in) :: new
+
+        integer :: i
+
+        type(childsptr), allocatable :: childs(:)
+
+        allocate(childs(size(key) + 1))
+
+        if (trim(def) /= trim(new)) then
+            call get_value(table, trim(label), childs(1)%p)
+
+            do i = 1, size(key) - 1
+                call get_value(childs(i)%p, trim(key(i)), childs(i + 1)%p)
+            enddo
+            childs(size(key))%p%implicit = .true.
+            call set_value(childs(size(key))%p, trim(key(size(key))),  trim(new))
+        endif
+    end subroutine write_inline_string
+
     subroutine write_inline_logical(table, label, key, def, new)
         type(toml_table), intent(inout) :: table
         character(len=*), intent(in) :: label
@@ -733,7 +848,7 @@ contains
                 call get_value(childs(i)%p, trim(key(i)), childs(i + 1)%p)
             enddo
             childs(size(key))%p%implicit = .true.
-            call set_value(childs(size(key))%p, key(size(key)),  new)
+            call set_value(childs(size(key))%p, trim(key(size(key))),  new)
         endif
     end subroutine write_inline_logical
 
@@ -785,6 +900,34 @@ contains
             call set_value(table, "sameas", int(new_input%sameas))
         endif
     end subroutine
+
+    subroutine count_basins_string(values, pnum, indexes)
+        character(len=*), intent(in) :: values(:)
+        integer, intent(out) :: pnum
+        integer, allocatable, intent(out) :: indexes(:)
+
+        integer :: i, num, inum, index
+
+        pnum = 1
+        inum = 1
+        do i = 1, size(values)
+            num = count(values(:) == values(i))
+            if (num > pnum) then
+                pnum = num
+                inum = i
+            endif
+        enddo
+
+        allocate(indexes(pnum))
+        indexes(:) = 0
+        if (pnum > 1 .or. size(values) == 1) then
+            index = 0
+            do i = 1, pnum
+                index = findloc(values(index + 1:) == values(inum), .true., dim=1)
+                indexes(i) = index
+            enddo
+        endif
+    end subroutine count_basins_string
 
     subroutine count_basins_logical(values, pnum, indexes)
         logical, intent(in) :: values(:)
