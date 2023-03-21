@@ -13,6 +13,8 @@ module mod_basin_record
     use mod_correction
     use mod_parameter
     use mod_overflow
+    use mod_storage
+    use mod_river
 
     implicit none
     private
@@ -31,6 +33,7 @@ module mod_basin_record
         procedure :: write_basin_parameter
         procedure :: write_basin_logical
         procedure :: write_basin_string
+        procedure :: write_basin_real
         procedure :: write_basin_meteo
     end type basin_record
 
@@ -134,44 +137,14 @@ contains
 
         integer :: stat, origin
 
-        call get_value(table, "area", child, requested=.false., stat=stat, origin=origin)
+        call get_value(table, "river", child, requested=.false., stat=stat, origin=origin)
         if (stat /= 0) then
-            write(stderr, *) context%report("Cannot read area", &
-                & origin, "expected in-line table")
+            write(stderr, *) context%report("Cannot read river", &
+                & origin, "expected table")
             error stop
         end if
         if (associated(child)) then
-            call read_parameter(context, input%area, child)
-        end if
-
-        call get_value(table, "minimum-riverflow", child, requested=.false., stat=stat, origin=origin)
-        if (stat /= 0) then
-            write(stderr, *) context%report("Cannot read minimum-riverflow", &
-                & origin, "expected in-line table")
-            error stop
-        end if
-        if (associated(child)) then
-            call read_parameter(context, input%minimum_riverflow, child)
-        end if
-
-        call get_value(table, "concentration-time", child, requested=.false., stat=stat, origin=origin)
-        if (stat /= 0) then
-            write(stderr, *) context%report("Cannot read concentration-time", &
-                & origin, "expected in-line table")
-            error stop
-        end if
-        if (associated(child)) then
-            call read_parameter(context, input%concentration%time, child)
-        end if
-
-        call get_value(table, "propagation-time", child, requested=.false., stat=stat, origin=origin)
-        if (stat /= 0) then
-            write(stderr, *) context%report("Cannot read propagation-time", &
-                & origin, "expected in-line table")
-            error stop
-        end if
-        if (associated(child)) then
-            call read_parameter(context, input%propagation%time, child)
+            call read_river(context, input%river, child)
         end if
 
         call get_value(table, "meteo", child, origin=origin)
@@ -242,8 +215,67 @@ contains
             call read_groundwater(context, input%gw, child)
         end if
 
-
     end subroutine read_basin
+
+    subroutine read_river(context, input, table)
+        type(toml_context) :: context
+        type(river), intent(inout) :: input(:)
+        type(toml_table), intent(inout) :: table
+
+        type(toml_table), pointer :: child
+
+        integer :: stat, origin
+        integer :: i
+
+        do i = 1, size(input)
+            call get_value(table, "weight", input(i)%weight, 0., stat=stat, origin=origin)
+            if (stat /= 0) then
+                write(stderr, *) context%report("Cannot read weight", &
+                    & origin, "expected real value")
+                error stop
+            end if
+        enddo
+
+        call get_value(table, "area", child, requested=.false., stat=stat, origin=origin)
+        if (stat /= 0) then
+            write(stderr, *) context%report("Cannot read area", &
+                & origin, "expected in-line table")
+            error stop
+        end if
+        if (associated(child)) then
+            call read_parameter(context, input%area, child)
+        end if
+
+        call get_value(table, "minimum-riverflow", child, requested=.false., stat=stat, origin=origin)
+        if (stat /= 0) then
+            write(stderr, *) context%report("Cannot read minimum-riverflow", &
+                & origin, "expected in-line table")
+            error stop
+        end if
+        if (associated(child)) then
+            call read_parameter(context, input%minimum_riverflow, child)
+        end if
+
+        call get_value(table, "concentration-time", child, requested=.false., stat=stat, origin=origin)
+        if (stat /= 0) then
+            write(stderr, *) context%report("Cannot read concentration-time", &
+                & origin, "expected in-line table")
+            error stop
+        end if
+        if (associated(child)) then
+            call read_parameter(context, input%concentration%time, child)
+        end if
+
+        call get_value(table, "propagation-time", child, requested=.false., stat=stat, origin=origin)
+        if (stat /= 0) then
+            write(stderr, *) context%report("Cannot read propagation-time", &
+                & origin, "expected in-line table")
+            error stop
+        end if
+        if (associated(child)) then
+            call read_parameter(context, input%propagation%time, child)
+        end if
+    end subroutine read_river
 
     subroutine read_groundwater(context, input, table)
         type(toml_context) :: context
@@ -253,6 +285,16 @@ contains
         type(toml_table), pointer :: child
 
         integer :: stat, origin
+        integer :: i
+
+        do i = 1, size(input)
+            call get_value(table, "weight", input(i)%weight, 0., stat=stat, origin=origin)
+            if (stat /= 0) then
+                write(stderr, *) context%report("Cannot read weight", &
+                    & origin, "expected real value")
+                error stop
+            end if
+        enddo
 
         call get_value(table, "halflife", child, requested=.false., stat=stat, origin=origin)
         if (stat /= 0) then
@@ -274,7 +316,57 @@ contains
             call read_parameter(context, input%exchanges, child)
         end if
 
+        call get_value(table, "storage", child, requested=.false., stat=stat, origin=origin)
+        if (stat /= 0) then
+            write(stderr, *) context%report("Cannot read storage", &
+                & origin, "expected table")
+            error stop
+        end if
+        if (associated(child)) then
+            call read_storage(context, input%storage, child)
+        end if
+
+        call get_value(table, "baselevel", child, requested=.false., stat=stat, origin=origin)
+        if (stat /= 0) then
+            write(stderr, *) context%report("Cannot read baselevel", &
+                & origin, "expected table")
+            error stop
+        end if
+        if (associated(child)) then
+            call read_parameter(context, input%base_level, child)
+        end if
+
     end subroutine read_groundwater
+
+    subroutine read_storage(context, input, table)
+        type(toml_context) :: context
+        type(storage), intent(inout) :: input(:)
+        type(toml_table), intent(inout) :: table
+
+        type(toml_table), pointer :: child
+
+        integer :: stat, origin
+        integer :: i
+
+        do i = 1, size(input)
+            call get_value(table, "regression", input(i)%regression, .false., stat=stat, origin=origin)
+            if (stat /= 0) then
+                write(stderr, *) context%report("Cannot read regression", &
+                    & origin, "expected boolean value")
+                error stop
+            end if
+        enddo
+
+        call get_value(table, "coefficient", child, requested=.false., stat=stat, origin=origin)
+        if (stat /= 0) then
+            write(stderr, *) context%report("Cannot read coefficient", &
+                & origin, "expected in-line table")
+            error stop
+        end if
+        if (associated(child)) then
+            call read_parameter(context, input%coefficient, child)
+        end if
+    end subroutine read_storage
 
     subroutine read_meteo(context, input, table)
         type(toml_context) :: context
@@ -634,25 +726,30 @@ contains
 
         call self%write_basin_meteo(child, b)
 
-        call self%write_basin_parameter( &
-            child, b%area, &
-            (/"area"/), &
-            def%area &
+        call self%write_basin_real( &
+            child, b%river%weight, &
+            (/"river", "weight"/), &
+            def%river%weight &
         )
         call self%write_basin_parameter( &
-            child, b%minimum_riverflow, &
-            (/"minimum_riverflow"/), &
-            def%minimum_riverflow &
+            child, b%river%area, &
+            (/"river", "area"/), &
+            def%river%area &
         )
         call self%write_basin_parameter( &
-            child, b%concentration%time, &
-            (/"concentration-time"/), &
-            def%concentration%time &
+            child, b%river%minimum_riverflow, &
+            (/"river", "minimum-riverflow"/), &
+            def%river%minimum_riverflow &
         )
         call self%write_basin_parameter( &
-            child, b%propagation%time, &
-            (/"propagation-time"/), &
-            def%propagation%time &
+            child, b%river%concentration%time, &
+            (/"river", "concentration-time"/), &
+            def%river%concentration%time &
+        )
+        call self%write_basin_parameter( &
+            child, b%river%propagation%time, &
+            (/"river", "propagation-time"/), &
+            def%river%propagation%time &
         )
 
         call self%write_basin_parameter( &
@@ -714,6 +811,26 @@ contains
             def%transfer%overflow%halflife%time &
         )
 
+        call self%write_basin_real( &
+            child, b%gw%weight, &
+            (/"groundwater", "weight"/), &
+            def%gw%weight &
+        )
+        call self%write_basin_parameter( &
+            child, b%gw%base_level, &
+            (/"groundwater", "baselevel"/), &
+            def%gw%base_level &
+        )
+        call self%write_basin_logical( &
+            child, b%gw%storage%regression, &
+            (/"groundwater", "storage", "regression"/), &
+            def%gw%storage%regression &
+        )
+        call self%write_basin_parameter( &
+            child, b%gw%storage%coefficient, &
+            (/"groundwater", "storage", "coefficient"/), &
+            def%gw%storage%coefficient &
+        )
         call self%write_basin_parameter( &
             child, b%gw%halflife%time, &
             (/"groundwater", "halflife"/), &
@@ -811,6 +928,30 @@ contains
         enddo
     end subroutine write_basin_string
 
+    subroutine write_basin_real(self, table, input, fields, def)
+        class(basin_record), intent(inout) :: self
+        type(toml_table), intent(inout) :: table
+        real, intent(in) :: input(:)
+        character(len=*), intent(in) :: fields(:)
+        real, intent(in) :: def
+
+        integer :: i, num, pnum, inum, index
+        integer, allocatable :: indexes(:)
+        character(len=10000) :: label
+
+        call count_basins_real(input(:), pnum, indexes)
+        if (pnum > 1 .or. size(input) == 1) then
+            write(label, "(A)") "all"
+            call write_inline_real(table, label, fields, def, input(indexes(1)))
+        endif
+        do i = 1, size(input)
+            if (.not. any(indexes == i) .and. size(input) /= 1) then
+                write(label, "(I0)") self%basin_tree%basins(i)%ibasin
+                call write_inline_real(table, label, fields, def, input(i))
+            endif
+        enddo
+    end subroutine write_basin_real
+
     subroutine write_basin_logical(self, table, input, fields, def)
         class(basin_record), intent(inout) :: self
         type(toml_table), intent(inout) :: table
@@ -882,6 +1023,30 @@ contains
             call set_value(childs(size(key))%p, trim(key(size(key))),  trim(new))
         endif
     end subroutine write_inline_string
+
+    subroutine write_inline_real(table, label, key, def, new)
+        type(toml_table), intent(inout) :: table
+        character(len=*), intent(in) :: label
+        character(len=*), intent(in) :: key(:)
+        real, intent(in) :: def
+        real, intent(in) :: new
+
+        integer :: i
+
+        type(childsptr), allocatable :: childs(:)
+
+        allocate(childs(size(key) + 1))
+
+        if (def /= new) then
+            call get_value(table, trim(label), childs(1)%p)
+
+            do i = 1, size(key) - 1
+                call get_value(childs(i)%p, trim(key(i)), childs(i + 1)%p)
+            enddo
+            childs(size(key))%p%implicit = .true.
+            call set_value(childs(size(key))%p, trim(key(size(key))),  new)
+        endif
+    end subroutine write_inline_real
 
     subroutine write_inline_logical(table, label, key, def, new)
         type(toml_table), intent(inout) :: table
@@ -983,6 +1148,34 @@ contains
             enddo
         endif
     end subroutine count_basins_string
+
+    subroutine count_basins_real(values, pnum, indexes)
+        real, intent(in) :: values(:)
+        integer, intent(out) :: pnum
+        integer, allocatable, intent(out) :: indexes(:)
+
+        integer :: i, num, inum, index
+
+        pnum = 1
+        inum = 1
+        do i = 1, size(values)
+            num = count(values(:) == values(i))
+            if (num > pnum) then
+                pnum = num
+                inum = i
+            endif
+        enddo
+
+        allocate(indexes(pnum))
+        indexes(:) = 0
+        if (pnum > 1 .or. size(values) == 1) then
+            index = 0
+            do i = 1, pnum
+                index = findloc(values(index + 1:) == values(inum), .true., dim=1)
+                indexes(i) = index
+            enddo
+        endif
+    end subroutine count_basins_real
 
     subroutine count_basins_logical(values, pnum, indexes)
         logical, intent(in) :: values(:)

@@ -12,7 +12,7 @@ module mod_rosenbrock
     implicit none
 
     type(parameter), private, allocatable :: param(:)
-    integer, parameter :: npara = 15
+    integer, parameter :: npara = 16
 
     type, public :: rosenbrock
         type(simulation) :: sim
@@ -52,8 +52,15 @@ contains
                 endif
             enddo
 
+            do i = 1, size(groundwaterobs%dates)
+                if (groundwaterobs%dates(i) == date) then
+                    iopti = i
+                    exit
+                endif
+            enddo
+
             if (iopti == 0) then
-                write(stderr, *) 'Error: starting or ending date of optimization not included in the simulation timesteps.'
+                write(stderr, *) 'Error: starting or ending date of optimization not included in the simulation timesteps'
                 error stop
             endif
         endif
@@ -68,7 +75,6 @@ contains
         real, allocatable :: dt(:)
         integer :: i
 
-
         self%sim = sim
         self%iopti_start = 1
         self%iopti_end = size(riverobs%dates)
@@ -78,38 +84,49 @@ contains
         call check_opti_date(opt%starting_date, self%iopti_start)
         call check_opti_date(opt%ending_date, self%iopti_end)
 
-        if (opt%maxit > 0) then
-            if (.not. allocated(riverobs%data)) then
-                write(stderr, *) "Error: observations needed for optimization."
+        associate(bas => self%sim%basin_tree%basins)
+
+        if ( &
+            any(bas(:)%river%weight /= 0.) .and. &
+            (.not. allocated(riverobs%data)) &
+         ) then
+            write(stderr, *) "Error: river observations needed for optimization."
+            error stop
+         endif
+        if ( &
+            any(bas(:)%gw%weight /= 0.) .and. &
+            (.not. allocated(groundwaterobs%data)) &
+         ) then
+            write(stderr, *) "Error: groundwater observations needed for optimization."
+            error stop
+        endif
+
+        if (any(bas(:)%river%area%opti == 1)) then
+            allocate(dt(size(sim%deltat)))
+            dt = sim%deltat%total_seconds()
+            if (.not. all(sim%deltat%total_seconds() == dt)) then
+                write(stderr, *) ("Error: area optimisation through regression &
+                                   is not possible with variable timesteps")
                 error stop
             endif
-
-            if (any(sim%basin_tree%basins(:)%area%opti == 1)) then
-                allocate(dt(size(sim%deltat)))
-                dt = sim%deltat%total_seconds()
-                if (.not. all(sim%deltat%total_seconds() == dt)) then
-                    write(stderr, *) ("Error: area optimisation through regression &
-                                       is not possible with variable timesteps")
-                    error stop
-                endif
-            endif
-
-            do i = 1, sim%basin_tree%nbasin
-                if (sim%basin_tree%basins(i)%area%opti == 1) then
-                    if (all(riverobs%data(:, i) == riverobs%nodata)) then
-                        write(stderr, *) "Error: area optimization required but no river observations"
-                        error stop
-                    endif
-                endif
-            enddo
         endif
+
+
+        do i = 1, self%sim%basin_tree%nbasin
+            if(bas(i)%gw%storage%regression .and. (bas(i)%gw%storage%coefficient%opti == 1)) then
+                bas(i)%gw%storage%opti_regression = .true.
+                bas(i)%gw%storage%coefficient%opti = 0
+            endif
+        enddo
+
+        end associate
 
         call self%update_mask(mask_basin)
 
         if ((opt%cycles > 0) .and. (self%iopti_start > 1)) then
             self%sim%ntimesteps = self%iopti_start - 1
             do i = 1, opt%cycles
-                call self%sim%run(opt%maxit)
+                call self%sim%run(0)
             enddo
             self%sim%ntimesteps = self%sim%rainfall%ntimesteps
         endif
@@ -140,6 +157,8 @@ contains
         integer, allocatable :: tmp(:)
         integer :: i, j 
 
+        associate(bas => self%sim%basin_tree%basins)
+
         allocate(tmp(count(self%mask_basin)))
         j = 1
         do i = 1, self%sim%basin_tree%nbasin
@@ -148,13 +167,38 @@ contains
                 j = j + 1
             endif
         enddo
-        if (all(riverobs%data(self%iopti_start:self%iopti_end, tmp) == riverobs%nodata)) then
-            self%skip = .true.
-            write(stdout, *) 'Warning: skip optimization of basin :'
-            do j = 1, size(tmp)
-                write(stdout, *) tmp(j)
+
+        if (all(bas(tmp(:))%river%weight == 0.) .and. all(bas(tmp(:))%gw%weight == 0.)) then
+            write(stderr, *) "Error: all weights are equal to zero for optimization of basins:"
+            do i = 1, size(tmp)
+                write(stderr, *) tmp(i)
+            enddo
+            error stop
+        endif
+
+        do i = 1, size(tmp)
+            if (bas(tmp(i))%river%weight /= 0.) then
+                if (all(self%riverobs%data(self%iopti_start:self%iopti_end, tmp(i)) == self%riverobs%nodata)) then
+                    self%skip = .true.
+                    exit
+                endif
+            endif
+            if (bas(tmp(i))%gw%weight /= 0.) then
+                if (all(groundwaterobs%data(self%iopti_start:self%iopti_end, tmp(i)) == groundwaterobs%nodata)) then
+                    self%skip = .true.
+                    exit
+                endif
+            endif
+        enddo
+
+        if (self%skip) then
+            write(stderr, *) 'Error: no observations available for optimization of basins:'
+            do i = 1, size(tmp)
+                write(stderr, *) tmp(i)
             enddo
         endif
+
+        end associate
     end subroutine check_opti_obs
 
     subroutine get_param(self)
@@ -169,8 +213,8 @@ contains
                 param((j - 1) * npara + 1) = bas(i)%correction%rainfall
                 param((j - 1) * npara + 2) = bas(i)%correction%pet
                 param((j - 1) * npara + 3) = bas(i)%correction%area
-                param((j - 1) * npara + 4) = bas(i)%concentration%time
-                param((j - 1) * npara + 5) = bas(i)%propagation%time
+                param((j - 1) * npara + 4) = bas(i)%river%concentration%time
+                param((j - 1) * npara + 5) = bas(i)%river%propagation%time
                 param((j - 1) * npara + 6) = bas(i)%thornthewaite%capacity
                 param((j - 1) * npara + 7) = bas(i)%edijatno%capacity
                 param((j - 1) * npara + 8) = bas(i)%pumping%river%halflife_rise%time
@@ -181,6 +225,7 @@ contains
                 param((j - 1) * npara + 13) = bas(i)%transfer%overflow%halflife%time
                 param((j - 1) * npara + 14) = bas(i)%gw%halflife%time
                 param((j - 1) * npara + 15) = bas(i)%gw%exchanges
+                param((j - 1) * npara + 16) = bas(i)%gw%storage%coefficient
                 j = j + 1
             endif
         enddo
@@ -226,8 +271,8 @@ contains
                 bas(i)%correction%rainfall = param((j - 1) * npara + 1) 
                 bas(i)%correction%pet = param((j - 1) * npara + 2)
                 bas(i)%correction%area = param((j - 1) * npara + 3)
-                bas(i)%concentration%time = param((j - 1) * npara + 4)
-                bas(i)%propagation%time = param((j - 1) * npara + 5) 
+                bas(i)%river%concentration%time = param((j - 1) * npara + 4)
+                bas(i)%river%propagation%time = param((j - 1) * npara + 5) 
                 bas(i)%thornthewaite%capacity = param((j - 1) * npara + 6) 
                 bas(i)%edijatno%capacity = param((j - 1) * npara + 7)
                 bas(i)%pumping%river%halflife_rise%time = param((j - 1) * npara + 8)
@@ -238,6 +283,7 @@ contains
                 bas(i)%transfer%overflow%halflife%time = param((j - 1) * npara + 13) 
                 bas(i)%gw%halflife%time = param((j - 1) * npara + 14)
                 bas(i)%gw%exchanges = param((j - 1) * npara + 15)
+                bas(i)%gw%storage%coefficient = param((j - 1) * npara + 16)
                 j = j + 1
             endif
         enddo
@@ -248,24 +294,54 @@ contains
     subroutine get_objective(self, objective)
         class(Rosenbrock), intent(inout) :: self
         real, intent(inout) :: objective
-        real, allocatable :: na(:)
+        real, allocatable :: na_river(:)
+        real, allocatable :: na_gw(:)
         type(Output) :: tmp_out
 
         integer :: i
         real :: tmp
+        logical, allocatable :: mask(:)
 
-        allocate(na(self%sim%basin_tree%nbasin))
-
-        tmp_out = riverflow
-        call tmp_out%transform(self%opt%transformation)
+        associate(bas => self%sim%basin_tree%basins)
         
-        na = nash( &
-            self%riverobs%data(self%iopti_start:self%iopti_end, :), &
-            tmp_out%data(self%iopti_start:self%iopti_end, :), &
-            tmp_out%nodata &
-        )
-        print*, na
-        objective = -sum(na, mask=na(:) /= 1e+20) / count(na /= 1e+20)
+        allocate(mask(self%sim%basin_tree%nbasin))
+
+        mask(:) = .true.
+        tmp = 0
+        objective = 0
+
+        if (any(bas(:)%river%weight /= 0.)) then
+            allocate(na_river(self%sim%basin_tree%nbasin))
+            tmp_out = riverflow
+            call tmp_out%transform(self%opt%transformation)
+            na_river = nash( &
+                self%riverobs%data(self%iopti_start:self%iopti_end, :), &
+                tmp_out%data(self%iopti_start:self%iopti_end, :), &
+                tmp_out%nodata &
+            )
+            tmp = tmp +  sum(bas(:)%river%weight, mask=na_river(:) /= 1e+20)
+        endif
+            
+        if (any(bas(:)%gw%weight /= 0.)) then
+            allocate(na_gw(self%sim%basin_tree%nbasin))
+            tmp_out = watertable
+            na_gw = nash( &
+                groundwaterobs%data(self%iopti_start:self%iopti_end, :), &
+                tmp_out%data(self%iopti_start:self%iopti_end, :), &
+                tmp_out%nodata &
+            )
+            tmp = tmp +  sum(bas(:)%gw%weight, mask=na_gw(:) /= 1e+20)
+        endif
+
+        if (any(bas(:)%river%weight /= 0.)) then
+            objective = objective - sum(na_river * bas(:)%river%weight / tmp, mask=na_river(:) /= 1e+20)
+        endif
+
+        if (any(bas(:)%gw%weight /= 0.)) then
+            objective = objective - sum(na_gw * bas(:)%gw%weight / tmp, mask=na_gw(:) /= 1e+20)
+        endif
+
+        end associate
 
     end subroutine get_objective
 

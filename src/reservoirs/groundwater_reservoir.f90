@@ -1,15 +1,13 @@
 module mod_groundwater_reservoir
     use mod_parameter
     use mod_halflife
+    use mod_storage
 
     implicit none
 
     type :: groundwater_reservoir
         type(parameter) :: base_level = parameter( &
-            value=2, opti=0, sameas=0, min=0, max=50 &
-        )
-        type(parameter) :: storage = parameter( &
-            value=2, opti=0, sameas=0, min=0, max=50 &
+            value=0, opti=0, sameas=0, min=0, max=50 &
         )
         type(halflife) :: halflife = halflife( &
             time=parameter( &
@@ -19,19 +17,22 @@ module mod_groundwater_reservoir
         type(parameter) :: exchanges = parameter( &
             value=0, opti=0, sameas=0, min=0, max=50 &
         )
-        real :: h = 0
+        type(storage) :: storage 
+        real :: h = 0.
+        real :: weight = 0.
     contains
         procedure :: transfer
     end type groundwater_reservoir
 
 contains
 
-    subroutine transfer(self, istep, seepage, baseflow, exchange_flow)
+    subroutine transfer(self, istep, seepage, baseflow, exchange_flow, gw_state)
         class(groundwater_reservoir), intent(inout) :: self
         integer, intent(in) :: istep
         real, intent(in) :: seepage
         real, intent(out) :: baseflow
         real, intent(out) :: exchange_flow
+        real, intent(out) :: gw_state
 
         real :: h0
 
@@ -45,6 +46,8 @@ contains
             exchange_flow = max(self%exchanges%value / 100. * baseflow, -baseflow)
             baseflow = max(baseflow + exchange_flow, 0.)
         endif
+
+        gw_state = self%h
 
     end subroutine transfer
 end module mod_groundwater_reservoir

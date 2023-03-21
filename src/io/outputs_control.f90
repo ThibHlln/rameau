@@ -21,6 +21,10 @@ module mod_outputs_control
     type(output) :: riverflow
     type(output) :: riverflow_local
 
+    type(output) :: watertable
+
+    type(output) :: gw_state
+
     type :: output_control
         character(len=1000) :: simulation_name
     contains
@@ -51,6 +55,11 @@ contains
 
         call riverflow%initialize(ntimesteps, nbasin)
         call riverflow_local%initialize(ntimesteps, nbasin)
+
+        call watertable%initialize(ntimesteps, nbasin)
+        watertable%nodata = 9999.
+
+        call gw_state%initialize(ntimesteps, nbasin)
 
         call self%create_output_directory()
     end subroutine init_outputs
@@ -83,6 +92,7 @@ contains
         call riverflow_local%write(trim(self%simulation_name)//"/riverflow_local.csv", basin_tree%basins)
         call baseflow%write(trim(self%simulation_name)//"/baseflow.csv", basin_tree%basins)
         call exchanges_flow%write(trim(self%simulation_name)//"/exchanges_flow.csv", basin_tree%basins)
+        call watertable%write(trim(self%simulation_name)//"/watertable.csv", basin_tree%basins)
     end subroutine write_outputs
 
 end module mod_outputs_control

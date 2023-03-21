@@ -6,9 +6,7 @@ module mod_basin
     use mod_transfer_reservoir
     use mod_groundwater_reservoir
 
-    use mod_parameter
-    use mod_delay_flow
-
+    use mod_river
     use mod_meteo
 
     implicit none
@@ -27,19 +25,7 @@ module mod_basin
         logical :: is_source = .false.
         logical :: is_confluence = .false.
 
-        type(parameter) :: area = parameter(value=1, opti=0)
-        type(parameter) :: minimum_riverflow = parameter(value=0, opti=0)
-
-        type(delay_flow) :: concentration = delay_flow( &
-            time = parameter( &
-                value=0, opti=0, min=0, max=45, sameas=0 &
-            ) &
-        )
-        type(delay_flow) :: propagation = delay_flow( &
-            time = parameter( &
-                value=0, opti=0, min=0, max=45, sameas=0 &
-            ) &
-        )
+        type(river) :: river
         
         type(correction) :: correction
         type(thornthewaite_reservoir) :: thornthewaite

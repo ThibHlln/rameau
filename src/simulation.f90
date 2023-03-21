@@ -23,7 +23,8 @@ module mod_simulation
         procedure :: transfer_function
         procedure :: riverflow_accumulation
         procedure :: riverflow_sum
-        procedure :: correlation
+        procedure :: correlation_riverflow
+        procedure :: correlation_watertable
         procedure, private :: delayed_data
     end type
 
@@ -39,7 +40,7 @@ contains
         self%pet = arg_pet
         self%basin_tree = arg_basin
         self%ntimesteps = arg_rain%ntimesteps
-        self%area = self%basin_tree%basins(:)%area%value 
+        self%area = self%basin_tree%basins(:)%river%area%value 
 
         allocate(self%deltat(self%ntimesteps))
         self%deltat(:self%ntimesteps - 1) = self%rainfall%dates(2:) - self%rainfall%dates(:self%ntimesteps-1)
@@ -74,16 +75,26 @@ contains
                 do i = 1, self%ntimesteps
                     call self%production_function(i, j)
                     call self%transfer_function(i, j)
+
                     tmp(i) = runoff%data(i, j)
                     if ( &
                         (trim(bas%transfer%overflow%loss) /= "loss") .and. &
                         (trim(bas%transfer%overflow%loss) /= "groundwater") &
-                     ) then
+                    ) then
                         tmp(i) = tmp(i) + runoff_overflow%data(i, j)
                     endif
                     tmp(i) = tmp(i) + baseflow%data(i, j)
-                    riverflow_local%data(i, j) = bas%concentration%delayed_flow(tmp, i)
+                    riverflow_local%data(i, j) = bas%river%concentration%delayed_flow(tmp, i)
                 enddo
+                if (it > 0) then
+                    call self%correlation_watertable( &
+                        j, groundwaterobs%data(:, j), &
+                        groundwaterobs%nodata &
+                    )
+                endif
+                watertable%data(:, j) = bas%gw%base_level%value + &
+                    (gw_state%data(:, j) / 1000.) * & ! mm to m
+                    1 / (bas%gw%storage%coefficient%value / 100.)
                 end associate
             endif
         enddo
@@ -99,8 +110,8 @@ contains
         associate(basins => self%basin_tree%basins)
 
         do i = 1, self%basin_tree%nbasin
-            call basins(i)%concentration%init()
-            call basins(i)%propagation%init()
+            call basins(i)%river%concentration%init()
+            call basins(i)%river%propagation%init()
             call basins(i)%pumping%river%halflife_fall%init(self%deltat)
             call basins(i)%pumping%river%halflife_rise%init(self%deltat)
             call basins(i)%transfer%halflife%init(self%deltat)
@@ -120,7 +131,7 @@ contains
             enddo
         enddo
 
-        where(basins(:)%area%opti == 0) basins(:)%area%value = &
+        where(basins(:)%river%area%opti == 0) basins(:)%river%area%value = &
             self%area * (1 + basins(:)%correction%area%value / 100.)
 
         end associate
@@ -195,12 +206,12 @@ contains
             seepage_gw = seepage%data(istep, ibas)
             if (trim(bas%transfer%overflow%loss) == "groundwater") then
                 seepage_gw = seepage_gw + runoff_overflow%data(istep, ibas)
-            else
             endif
             call bas%gw%transfer( &
                 istep, seepage_gw, &
                 baseflow%data(istep, ibas), &
-                exchanges_flow%data(istep, ibas) &
+                exchanges_flow%data(istep, ibas), &
+                gw_state%data(istep, ibas) &
             )
         else
             runoff%data(istep, ibas) = total_runoff%data(istep, ibas)
@@ -208,6 +219,7 @@ contains
             runoff_overflow%data(istep, ibas) = 0.
             baseflow%data(istep, ibas) = 0.
             exchanges_flow%data(istep, ibas) = 0.
+            gw_state%data(istep, ibas) = 0.
         endif
 
         end associate
@@ -237,7 +249,7 @@ contains
                     if (mask(j)) then
                         if (basins(j)%is_source) then
                             if (it > 0) then
-                                call self%correlation( &
+                                call self%correlation_riverflow( &
                                     j, riverobs%data(:, j), &
                                     riverobs%nodata &
                                 )
@@ -248,7 +260,7 @@ contains
                             rdelay(:, 1:size(basins(j)%iupstream)) = self%delayed_data(j)
                             delayed_riverflow = sum(rdelay(:, 1:size(basins(j)%iupstream)), dim=2)
                             if (it > 0) then
-                                call self%correlation( &
+                                call self%correlation_riverflow( &
                                     j, riverobs%data(:, j) - delayed_riverflow, &
                                     riverobs%nodata &
                                 )
@@ -275,17 +287,17 @@ contains
             dt => self%deltat(:)%total_seconds() &
         )
 
-        flow = basins(ibas)%area%value * 1e+3 * riverflow_local%data(:, ibas) / dt ! mm/dt => m3/s and km2 => m2
+        flow = basins(ibas)%river%area%value * 1e+3 * riverflow_local%data(:, ibas) / dt ! mm/dt => m3/s and km2 => m2
         if (allocated(self%riverpumping%data)) then
             flow = flow + &
                 basins(ibas)%pumping%river%coefficient%value * self%riverpumping%data(:, ibas)
         endif
-        where(flow < basins(ibas)%minimum_riverflow%value) flow = basins(ibas)%minimum_riverflow%value
+        where(flow < basins(ibas)%river%minimum_riverflow%value) flow = basins(ibas)%river%minimum_riverflow%value
 
         end associate
     end subroutine riverflow_sum
 
-    subroutine correlation(self, ibas, y, nodata)
+    subroutine correlation_riverflow(self, ibas, y, nodata)
         class(simulation), intent(inout) :: self
         integer, intent(in) :: ibas
         real, intent(in) :: y(:)
@@ -307,7 +319,7 @@ contains
 
         n = 0
 
-        if (basins(ibas)%area%opti == 1) then
+        if (basins(ibas)%river%area%opti == 1) then
             n = n + 1
             ipos_area = n
         endif
@@ -315,10 +327,10 @@ contains
             n = n + 1
             ipos_pump_coef = n
         endif
-        if (basins(ibas)%minimum_riverflow%opti == 1) then
+        if (basins(ibas)%river%minimum_riverflow%opti == 1) then
             n = n + 1
             ipos_min_flow = n
-            if (basins(ibas)%area%opti == 0) then
+            if (basins(ibas)%river%area%opti == 0) then
                 n = n + 1
                 ipos_area = n
             endif
@@ -362,18 +374,97 @@ contains
         endif
         call ridge%destandardize()
 
-        if (basins(ibas)%area%opti == 1) then
-            basins(ibas)%area%value = ridge%s(ipos_area)  * 1e-3 * dt(1) ! m3/mm to km2
+        if (basins(ibas)%river%area%opti == 1) then
+            basins(ibas)%river%area%value = ridge%s(ipos_area)  * 1e-3 * dt(1) ! m3/mm to km2
         endif
-        if (basins(ibas)%minimum_riverflow%opti == 1) then
-            basins(ibas)%minimum_riverflow%value = max(ridge%s(ipos_min_flow), 0.)
+        if (basins(ibas)%river%minimum_riverflow%opti == 1) then
+            basins(ibas)%river%minimum_riverflow%value = max(ridge%s(ipos_min_flow), 0.)
         endif
         if (basins(ibas)%pumping%river%coefficient%opti == 1) then
             basins(ibas)%pumping%river%coefficient%value = ridge%s(ipos_pump_coef)
         endif
 
         end associate
-    end subroutine correlation
+    end subroutine correlation_riverflow
+
+    subroutine correlation_watertable(self, ibas, y, nodata)
+        class(simulation), intent(inout) :: self
+        integer, intent(in) :: ibas
+        real, intent(in) :: y(:)
+        integer, intent(in) :: nodata
+
+        type(ridge_regression) :: ridge
+        real, allocatable :: x(:, :)
+        integer :: n, m
+        integer :: i, j
+        integer :: ipos_storage = 0
+        integer :: ipos_base_level = 0
+        real :: r
+
+
+        associate(basins => self%basin_tree%basins)
+
+        n = 0
+
+        if (basins(ibas)%gw%storage%opti_regression) then
+            n = n + 1
+            ipos_storage = n
+        endif
+        if (basins(ibas)%gw%base_level%opti == 1) then
+            n = n + 1
+            ipos_base_level = n
+            if (.not. basins(ibas)%gw%storage%opti_regression) then
+                n = n + 1
+                ipos_storage = n
+            endif
+        endif
+
+        if (n == 0) then
+            return
+        endif
+        
+        m = count((y(:) /= nodata))
+
+        allocate(ridge%x(n))
+        do i = 1, n
+            allocate(ridge%x(i)%value(m))
+        enddo
+        allocate(ridge%y%value(m))
+        allocate(ridge%ys%value(m))
+        allocate(ridge%s(n))
+
+        ridge%y%value = pack(y(:), y(:) /= nodata)
+
+        if (ipos_storage > 0) then
+            ridge%x(ipos_storage)%value = pack( &
+                gw_state%data(:, ibas), y(:) /= nodata &
+            )
+        endif
+        if (ipos_base_level > 0) then
+            ridge%x(ipos_base_level)%value = [(1, i=1, m)]
+        endif
+
+        call ridge%standardize()
+        call ridge%quasi_newton_ridge(0., 0., 0, r)
+        call ridge%destandardize()
+
+        open(file="toto.txt", action="write", unit=10)
+        do i = 1, size(ridge%y%value)
+            write(10, "(4F10.3)") ridge%y%value(i), ridge%x(1)%value(i), ridge%x(2)%value(i)
+        enddo
+        close(10)
+
+        if (basins(ibas)%gw%base_level%opti == 1) then
+            basins(ibas)%gw%base_level%value = ridge%s(ipos_base_level)
+        endif
+        if (basins(ibas)%gw%storage%opti_regression) then
+            basins(ibas)%gw%storage%coefficient%value = max(1. / (1000 * ridge%s(ipos_storage)), 0.) * 100
+        endif
+
+        !print*, r, basins(ibas)%gw%base_level%value, basins(ibas)%gw%storage%coefficient%value
+
+        end associate
+    end subroutine correlation_watertable
 
     function delayed_data(self, ibas)
         class(simulation), intent(inout) :: self
@@ -387,7 +478,7 @@ contains
         allocate(delayed_data(self%ntimesteps, size(basins(ibas)%iupstream)))
         do i = 1, self%ntimesteps
             do j = 1, size(basins(ibas)%iupstream)
-                delayed_data(i, j) = basins(ibas)%propagation%delayed_flow( &
+                delayed_data(i, j) = basins(ibas)%river%propagation%delayed_flow( &
                     riverflow%data(:, basins(ibas)%iupstream(j)), i &
                 )
             enddo

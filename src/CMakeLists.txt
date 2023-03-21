@@ -17,6 +17,8 @@ add_library(libavengers STATIC ""
     parameters/overflow.f90
     parameters/parameter.f90
     parameters/pumping.f90
+    parameters/river.f90
+    parameters/storage.f90
     optimization/opti_control.f90
     optimization/ridge_regression.f90
     optimization/rosenbrock.f90

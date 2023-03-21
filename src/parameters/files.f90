@@ -5,5 +5,6 @@ module mod_files
         character(len=:), allocatable :: tree
         character(len=:), allocatable :: riverobs
         character(len=:), allocatable :: riverpumping
+        character(len=:), allocatable :: groundwaterobs
     end type
 end module mod_files
