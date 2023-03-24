@@ -40,9 +40,10 @@ program main
     call bas%basin_tree%init(com%filenames%tree)
     call bas%basin_tree%config()
     call bas%load(trim(file_toml), context, error)
+    call bas%basin_tree%set_ngw_reservoir()
 
     call inputc%init(com, bas%basin_tree)
-    call outputc%init(com%name, rainfall%ntimesteps, bas%basin_tree%nbasin)
+    call outputc%init(com%name, rainfall%ntimesteps, bas%basin_tree)
 
     call sim%init(rainfall, pet, bas%basin_tree)
 
@@ -64,7 +65,9 @@ program main
         real, allocatable :: na(:)
         allocate(na(bas%basin_tree%nbasin))
         na = nash(riverobs%data, riverflow%data, -2)
-        print*, na
+        print*, "river ", na
+        na = nash(groundwaterobs%data, watertable%data, 9999)
+        print*, "groundwater ", na
     end block
 
     call outputc%write_outputs(sim%basin_tree)

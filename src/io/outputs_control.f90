@@ -15,15 +15,16 @@ module mod_outputs_control
     type(output) :: runoff
     type(output) :: seepage
     type(output) :: runoff_overflow
-    type(output) :: baseflow
-    type(output) :: exchanges_flow
 
     type(output) :: riverflow
     type(output) :: riverflow_local
 
-    type(output) :: watertable
+    type(output), allocatable :: baseflow(:)
+    type(output), allocatable :: drainage(:)
+    type(output), allocatable :: exchanges_flow(:)
+    type(output), allocatable :: gw_state(:)
 
-    type(output) :: gw_state
+    type(output) :: watertable
 
     type :: output_control
         character(len=1000) :: simulation_name
@@ -35,11 +36,17 @@ module mod_outputs_control
 
 contains
 
-    subroutine init_outputs(self, name, ntimesteps, nbasin)
+    subroutine init_outputs(self, name, ntimesteps, basin_tree)
         class(output_control), intent(inout) :: self
         character(len=*), intent(in) :: name
         integer, intent(in) :: ntimesteps
-        integer, intent(in) :: nbasin
+        type(tree), intent(in) :: basin_tree
+
+        integer :: nbasin
+        integer :: i
+        integer :: m
+
+        nbasin = basin_tree%nbasin
 
         write(self%simulation_name, '("outputs-", A)') trim(name)
 
@@ -50,8 +57,6 @@ contains
         call runoff%initialize(ntimesteps,nbasin)
         call seepage%initialize(ntimesteps, nbasin)
         call runoff_overflow%initialize(ntimesteps, nbasin)
-        call baseflow%initialize(ntimesteps, nbasin)
-        call exchanges_flow%initialize(ntimesteps, nbasin)
 
         call riverflow%initialize(ntimesteps, nbasin)
         call riverflow_local%initialize(ntimesteps, nbasin)
@@ -59,7 +64,16 @@ contains
         call watertable%initialize(ntimesteps, nbasin)
         watertable%nodata = 9999.
 
-        call gw_state%initialize(ntimesteps, nbasin)
+        allocate(gw_state(basin_tree%ngw_reservoir))
+        allocate(baseflow(basin_tree%ngw_reservoir))
+        allocate(exchanges_flow(basin_tree%ngw_reservoir))
+        allocate(drainage(basin_tree%ngw_reservoir))
+        do i = 1, basin_tree%ngw_reservoir
+            call gw_state(i)%initialize(ntimesteps, nbasin)
+            call baseflow(i)%initialize(ntimesteps, nbasin)
+            call exchanges_flow(i)%initialize(ntimesteps, nbasin)
+            call drainage(i)%initialize(ntimesteps, nbasin)
+        enddo
 
         call self%create_output_directory()
     end subroutine init_outputs
@@ -84,14 +98,25 @@ contains
         class(output_control), intent(inout) :: self
         type(tree), intent(in) :: basin_tree
 
+        character(len=100):: label
+        integer :: i
+
         call total_runoff%write(trim(self%simulation_name)//"/total_runoff.csv", basin_tree%basins)
         call runoff%write(trim(self%simulation_name)//"/runoff.csv", basin_tree%basins)
         call seepage%write(trim(self%simulation_name)//"/seepage.csv", basin_tree%basins)
         call runoff_overflow%write(trim(self%simulation_name)//"/runoff_overflow.csv", basin_tree%basins)
         call riverflow%write(trim(self%simulation_name)//"/riverflow.csv", basin_tree%basins)
         call riverflow_local%write(trim(self%simulation_name)//"/riverflow_local.csv", basin_tree%basins)
-        call baseflow%write(trim(self%simulation_name)//"/baseflow.csv", basin_tree%basins)
-        call exchanges_flow%write(trim(self%simulation_name)//"/exchanges_flow.csv", basin_tree%basins)
+
+        do i = 1, basin_tree%ngw_reservoir
+            write(label, "(A, I0, A)") trim(self%simulation_name)//"/baseflow_", i, ".csv"
+            call baseflow(i)%write(trim(label), basin_tree%basins)
+            write(label, "(A, I0, A)") trim(self%simulation_name)//"/exchanges_flow_", i, ".csv"
+            call exchanges_flow(i)%write(trim(label), basin_tree%basins)
+            write(label, "(A, I0, A)") trim(self%simulation_name)//"/drainage_", i, ".csv"
+            call drainage(i)%write(trim(label), basin_tree%basins)
+        enddo
+
         call watertable%write(trim(self%simulation_name)//"/watertable.csv", basin_tree%basins)
     end subroutine write_outputs
 

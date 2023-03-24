@@ -2,12 +2,14 @@ module mod_basin_record
     use iso_fortran_env, only : stderr => error_unit, stdout => output_unit
     use serde_class, only : serde_record
     use tomlf
+    use sorting
 
     use mod_pumping
     use mod_thornthwaite_reservoir
     use mod_edijatno_reservoir
     use mod_transfer_reservoir
     use mod_groundwater_reservoir
+    use mod_groundwater
     use mod_basin
     use mod_tree
     use mod_correction
@@ -15,6 +17,7 @@ module mod_basin_record
     use mod_overflow
     use mod_storage
     use mod_river
+    use mod_gw_halflife
 
     implicit none
     private
@@ -279,13 +282,20 @@ contains
 
     subroutine read_groundwater(context, input, table)
         type(toml_context) :: context
-        type(groundwater_reservoir), intent(inout) :: input(:)
+        type(groundwater), intent(inout) :: input(:)
         type(toml_table), intent(inout) :: table
 
         type(toml_table), pointer :: child
+        type(toml_key), allocatable :: list(:)
 
         integer :: stat, origin
-        integer :: i
+        integer :: i, j
+
+        integer :: n = 0
+        integer :: m = 0
+        integer, allocatable :: nums(:)
+        character(len=1000) :: str
+        type(groundwater_reservoir), allocatable :: res_save(:)
 
         do i = 1, size(input)
             call get_value(table, "weight", input(i)%weight, 0., stat=stat, origin=origin)
@@ -294,27 +304,14 @@ contains
                     & origin, "expected real value")
                 error stop
             end if
+
+            call get_value(table, "watertable-reservoir", input(i)%watertable_reservoir, 1, stat=stat, origin=origin)
+            if (stat /= 0) then
+                write(stderr, *) context%report("Cannot read weight", &
+                    & origin, "expected real value")
+                error stop
+            end if
         enddo
-
-        call get_value(table, "halflife", child, requested=.false., stat=stat, origin=origin)
-        if (stat /= 0) then
-            write(stderr, *) context%report("Cannot read halflife", &
-                & origin, "expected in-line table")
-            error stop
-        end if
-        if (associated(child)) then
-            call read_parameter(context, input%halflife%time, child)
-        end if
-
-        call get_value(table, "exchanges", child, requested=.false., stat=stat, origin=origin)
-        if (stat /= 0) then
-            write(stderr, *) context%report("Cannot read exchanges", &
-                & origin, "expected in-line table")
-            error stop
-        end if
-        if (associated(child)) then
-            call read_parameter(context, input%exchanges, child)
-        end if
 
         call get_value(table, "storage", child, requested=.false., stat=stat, origin=origin)
         if (stat /= 0) then
@@ -336,7 +333,113 @@ contains
             call read_parameter(context, input%base_level, child)
         end if
 
+        call table%get_keys(list)
+
+        do i = 1, size(list)
+            read(list(i)%key, *, iostat=stat) m
+            if (stat == 0) then
+                n = n + 1
+            endif
+        enddo
+
+        if (n /= 0) then
+
+            allocate(nums(n))
+            n = 0
+            do i = 1, size(list)
+                read(list(i)%key, *, iostat=stat) m
+                if (stat == 0) then
+                    n = n + 1
+                    nums(n) = m
+                endif
+            enddo
+
+            call sort_int(nums, size(nums))
+            do i = 1, size(nums)
+                if (i /= nums(i)) then
+                    write(stderr, *) "Error: error in the numeration of groundwater reservoirs"
+                    error stop
+                endif
+            enddo
+
+            do i = 1, size(input)
+                if (.not. any(input(i)%watertable_reservoir == nums(:))) then
+                    write(stderr, "(A, I0, A)") "Error: watertable-reservoir number", &
+                        input(i)%watertable_reservoir, &
+                        "not defined"
+                    error stop
+                endif
+                if (allocated(input(i)%res)) then
+                    if (size(input(i)%res) < size(nums)) then
+                        allocate(res_save(size(input(i)%res)))
+                        res_save(:) = input(i)%res(:)
+                        deallocate(input(i)%res)
+                        allocate(input(i)%res(size(nums)))
+                        input(i)%res(:size(res_save)) = res_save
+                        deallocate(res_save)
+                    endif
+                else
+                    allocate(input(i)%res(size(nums)))
+                endif
+            enddo
+            
+            do i = 1, size(nums)
+                write(str, '(I0)') nums(i)
+                call get_value(table, trim(str), child, requested=.false., stat=stat, origin=origin)
+                if (stat /= 0) then
+                    write(stderr, *) context%report("Cannot read groundwater reservoir", &
+                        & origin, "expected table")
+                    error stop
+                end if
+                if (associated(child)) then
+                    do j = 1, size(input)
+                        call read_groundwater_reservoir(context, input(j:j)%res(i), child)
+                    enddo
+                end if
+            enddo
+        else
+            allocate(input(i)%res(1))
+        endif
     end subroutine read_groundwater
+
+    subroutine read_groundwater_reservoir(context, input, table)
+        type(toml_context) :: context
+        type(groundwater_reservoir), intent(inout) :: input(:)
+        type(toml_table), intent(inout) :: table
+        integer :: stat, origin
+
+        type(toml_table), pointer :: child
+
+        call get_value(table, "halflife-baseflow", child, requested=.false., stat=stat, origin=origin)
+        if (stat /= 0) then
+            write(stderr, *) context%report("Cannot read halflife-baseflow", &
+                & origin, "expected in-line table")
+            error stop
+        end if
+        if (associated(child)) then
+            call read_parameter(context, input%halflife%tbaseflow, child)
+        end if
+
+        call get_value(table, "halflife-drainage", child, requested=.false., stat=stat, origin=origin)
+        if (stat /= 0) then
+            write(stderr, *) context%report("Cannot read halflife-drainage", &
+                & origin, "expected in-line table")
+            error stop
+        end if
+        if (associated(child)) then
+            call read_parameter(context, input%halflife%tdrain, child)
+        end if
+
+        call get_value(table, "exchanges", child, requested=.false., stat=stat, origin=origin)
+        if (stat /= 0) then
+            write(stderr, *) context%report("Cannot read exchanges", &
+                & origin, "expected in-line table")
+            error stop
+        end if
+        if (associated(child)) then
+            call read_parameter(context, input%exchanges, child)
+        end if
+    end subroutine read_groundwater_reservoir
 
     subroutine read_storage(context, input, table)
         type(toml_context) :: context
@@ -634,7 +737,7 @@ contains
         integer :: stat, origin
         character(len=:), allocatable :: loss
 
-        call get_value(table, "halflife", child, requested=.false., stat=stat, origin=origin)
+        call get_value(table, "halflife-seepage", child, requested=.false., stat=stat, origin=origin)
         if (stat /= 0) then
             write(stderr, *) context%report("Cannot read halflife", &
                 & origin, "expected in-line table")
@@ -714,10 +817,13 @@ contains
 
         type(toml_table), pointer :: child, child2, child3
         type(basin) :: def
+        type(groundwater_reservoir), allocatable :: para(:)
 
-        integer :: i, num, pnum, inum, index
+        integer :: i, j, num, pnum, inum, index
         integer, allocatable :: indexes(:)
-        character(len=10000) :: label
+        character(len=1000) :: tmp
+
+        allocate(def%gw%res(1))
 
         associate(b => self%basin_tree%basins)
 
@@ -831,16 +937,34 @@ contains
             (/"groundwater", "storage", "coefficient"/), &
             def%gw%storage%coefficient &
         )
-        call self%write_basin_parameter( &
-            child, b%gw%halflife%time, &
-            (/"groundwater", "halflife"/), &
-            def%gw%halflife%time &
-        )
-        call self%write_basin_parameter( &
-            child, b%gw%exchanges, &
-            (/"groundwater", "exchanges"/), &
-            def%gw%exchanges &
-        )
+
+        allocate(para(self%basin_tree%nbasin))
+
+        do i = 1, self%basin_tree%ngw_reservoir
+            do j = 1, self%basin_tree%nbasin
+                if (i <= size(b(j)%gw%res)) then
+                    para(j) = b(j)%gw%res(i)
+                else
+                    para(j) = def%gw%res(1)
+                endif
+            enddo
+            write(tmp, "(I0)") i
+            call self%write_basin_parameter( &
+                child, para%halflife%tbaseflow, &
+                (/"groundwater", trim(tmp), "halflife-baseflow"/), &
+                def%gw%res(1)%halflife%tbaseflow &
+            )
+            call self%write_basin_parameter( &
+                child, para%halflife%tdrain, &
+                (/"groundwater", trim(tmp), "halflife-drainage"/), &
+                def%gw%res(1)%halflife%tdrain &
+            )
+            call self%write_basin_parameter( &
+                child, para%exchanges, &
+                (/"groundwater", trim(tmp), "exchanges"/), &
+                def%gw%res(1)%exchanges &
+            )
+        enddo
 
         call self%write_basin_parameter( &
             child, b%pumping%river%coefficient, &

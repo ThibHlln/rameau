@@ -12,7 +12,6 @@ module mod_rosenbrock
     implicit none
 
     type(parameter), private, allocatable :: param(:)
-    integer, parameter :: npara = 16
 
     type, public :: rosenbrock
         type(simulation) :: sim
@@ -23,6 +22,7 @@ module mod_rosenbrock
         logical, allocatable :: mask_basin(:)
         logical :: skip
         type(optimization) :: opt
+        integer, allocatable :: npara(:)
     contains
         procedure :: init => init_rosen
         procedure :: foptim
@@ -73,7 +73,7 @@ contains
         logical, intent(in) :: mask_basin(:)
 
         real, allocatable :: dt(:)
-        integer :: i
+        integer :: i, j
 
         self%sim = sim
         self%iopti_start = 1
@@ -83,6 +83,15 @@ contains
 
         call check_opti_date(opt%starting_date, self%iopti_start)
         call check_opti_date(opt%ending_date, self%iopti_end)
+
+        allocate(self%npara(sim%basin_tree%nbasin- self%sim%basin_tree%nconfl))
+        do i = 1, self%sim%basin_tree%nbasin - self%sim%basin_tree%nconfl
+            self%npara(i) = 14
+            do j = 1, size(self%sim%basin_tree%basins(i)%gw%res)
+                self%npara(i) = self%npara(i) + 3
+            enddo
+        enddo
+        allocate(param(sum(self%npara)))
 
         associate(bas => self%sim%basin_tree%basins)
 
@@ -141,11 +150,7 @@ contains
         self%mask_basin = mask_basin
         self%skip = .false.
         call self%check_opti_obs()
-        if (.not. allocated(param)) then
-            allocate( &
-                param((self%sim%basin_tree%nbasin - self%sim%basin_tree%nconfl) * npara) &
-            )
-        endif
+
         param(:) = parameter()
         call self%get_param()
         self%n = count(param%opti == 1)
@@ -204,28 +209,39 @@ contains
     subroutine get_param(self)
         class(Rosenbrock), intent(inout) :: self
 
-        integer :: i, j
+        integer :: i, j, k
+        integer :: nres
+        integer :: itmp
 
         associate(bas => self%sim%basin_tree%basins)
         j = 1
         do i = 1, size(bas)
+            nres = size(self%sim%basin_tree%basins(i)%gw%res)
             if (self%mask_basin(i) .and. (.not. bas(i)%is_confluence)) then
-                param((j - 1) * npara + 1) = bas(i)%correction%rainfall
-                param((j - 1) * npara + 2) = bas(i)%correction%pet
-                param((j - 1) * npara + 3) = bas(i)%correction%area
-                param((j - 1) * npara + 4) = bas(i)%river%concentration%time
-                param((j - 1) * npara + 5) = bas(i)%river%propagation%time
-                param((j - 1) * npara + 6) = bas(i)%thornthewaite%capacity
-                param((j - 1) * npara + 7) = bas(i)%edijatno%capacity
-                param((j - 1) * npara + 8) = bas(i)%pumping%river%halflife_rise%time
-                param((j - 1) * npara + 9) = bas(i)%pumping%river%halflife_fall%time
-                param((j - 1) * npara + 10) = bas(i)%transfer%halflife%time
-                param((j - 1) * npara + 11) = bas(i)%transfer%runoffseepage
-                param((j - 1) * npara + 12) = bas(i)%transfer%overflow%threshold
-                param((j - 1) * npara + 13) = bas(i)%transfer%overflow%halflife%time
-                param((j - 1) * npara + 14) = bas(i)%gw%halflife%time
-                param((j - 1) * npara + 15) = bas(i)%gw%exchanges
-                param((j - 1) * npara + 16) = bas(i)%gw%storage%coefficient
+                if (j > 2) then
+                    itmp = sum(self%npara(:j - 1))
+                else
+                    itmp = 0
+                endif
+                param(itmp + 1) = bas(i)%correction%rainfall
+                param(itmp + 2) = bas(i)%correction%pet
+                param(itmp + 3) = bas(i)%correction%area
+                param(itmp + 4) = bas(i)%river%concentration%time
+                param(itmp + 5) = bas(i)%river%propagation%time
+                param(itmp + 6) = bas(i)%thornthewaite%capacity
+                param(itmp + 7) = bas(i)%edijatno%capacity
+                param(itmp + 8) = bas(i)%pumping%river%halflife_rise%time
+                param(itmp + 9) = bas(i)%pumping%river%halflife_fall%time
+                param(itmp + 10) = bas(i)%transfer%halflife%time
+                param(itmp + 11) = bas(i)%transfer%runoffseepage
+                param(itmp + 12) = bas(i)%transfer%overflow%threshold
+                param(itmp + 13) = bas(i)%transfer%overflow%halflife%time
+                param(itmp + 14) = bas(i)%gw%storage%coefficient
+                do k = 1, nres
+                    param(itmp + 15 + (k - 1) * 3) = bas(i)%gw%res(k)%halflife%tdrain
+                    param(itmp + 16 + (k - 1) * 3) = bas(i)%gw%res(k)%halflife%tbaseflow
+                    param(itmp + 17 + (k - 1) * 3) = bas(i)%gw%res(k)%exchanges
+                enddo
                 j = j + 1
             endif
         enddo
@@ -253,7 +269,9 @@ contains
         class(Rosenbrock), intent(inout) :: self
         type(parameter), intent(in):: param_opti(:)
 
-        integer :: i, j
+        integer :: i, j, k
+        integer :: nres
+        integer :: itmp
 
         associate(bas => self%sim%basin_tree%basins)
 
@@ -267,23 +285,32 @@ contains
 
         j = 1
         do i = 1, size(bas)
+            nres = size(self%sim%basin_tree%basins(i)%gw%res)
             if (self%mask_basin(i) .and. (.not. bas(i)%is_confluence)) then
-                bas(i)%correction%rainfall = param((j - 1) * npara + 1) 
-                bas(i)%correction%pet = param((j - 1) * npara + 2)
-                bas(i)%correction%area = param((j - 1) * npara + 3)
-                bas(i)%river%concentration%time = param((j - 1) * npara + 4)
-                bas(i)%river%propagation%time = param((j - 1) * npara + 5) 
-                bas(i)%thornthewaite%capacity = param((j - 1) * npara + 6) 
-                bas(i)%edijatno%capacity = param((j - 1) * npara + 7)
-                bas(i)%pumping%river%halflife_rise%time = param((j - 1) * npara + 8)
-                bas(i)%pumping%river%halflife_fall%time = param((j - 1) * npara + 9)
-                bas(i)%transfer%halflife%time = param((j - 1) * npara + 10)
-                bas(i)%transfer%runoffseepage = param((j - 1) * npara + 11) 
-                bas(i)%transfer%overflow%threshold = param((j - 1) * npara + 12) 
-                bas(i)%transfer%overflow%halflife%time = param((j - 1) * npara + 13) 
-                bas(i)%gw%halflife%time = param((j - 1) * npara + 14)
-                bas(i)%gw%exchanges = param((j - 1) * npara + 15)
-                bas(i)%gw%storage%coefficient = param((j - 1) * npara + 16)
+                if (j > 2) then
+                    itmp = sum(self%npara(:j - 1))
+                else
+                    itmp = 0
+                endif
+                bas(i)%correction%rainfall = param(itmp + 1) 
+                bas(i)%correction%pet = param(itmp + 2)
+                bas(i)%correction%area = param(itmp + 3)
+                bas(i)%river%concentration%time = param(itmp + 4)
+                bas(i)%river%propagation%time = param(itmp + 5) 
+                bas(i)%thornthewaite%capacity = param(itmp + 6) 
+                bas(i)%edijatno%capacity = param(itmp + 7)
+                bas(i)%pumping%river%halflife_rise%time = param(itmp + 8)
+                bas(i)%pumping%river%halflife_fall%time = param(itmp + 9)
+                bas(i)%transfer%halflife%time = param(itmp + 10)
+                bas(i)%transfer%runoffseepage = param(itmp + 11) 
+                bas(i)%transfer%overflow%threshold = param(itmp + 12) 
+                bas(i)%transfer%overflow%halflife%time = param(itmp + 13) 
+                bas(i)%gw%storage%coefficient = param(itmp + 14)
+                do k = 1, nres
+                    bas(i)%gw%res(k)%halflife%tdrain = param(itmp + 15 + (k - 1) * 3)
+                    bas(i)%gw%res(k)%halflife%tbaseflow = param(itmp + 16 + (k - 1) * 3)
+                    bas(i)%gw%res(k)%exchanges = param(itmp + 17 + (k - 1) * 3)
+                enddo
                 j = j + 1
             endif
         enddo

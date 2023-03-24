@@ -22,9 +22,11 @@ module mod_tree
         integer :: nbasin
         integer :: nconfl
         type(basin), allocatable :: basins(:)
+        integer :: ngw_reservoir = 0
     contains
         procedure :: init => initialize
         procedure :: config
+        procedure :: set_ngw_reservoir
         procedure, private :: read_tree
         procedure, private :: set_strahler_order
     end type
@@ -55,6 +57,18 @@ contains
         deallocate(iconfl)
         deallocate(iobs_river)
     end subroutine config
+
+    subroutine set_ngw_reservoir(self)
+        class(tree), intent(inout) :: self
+
+        integer :: i
+
+        do i = 1, size(self%basins)
+            if (self%ngw_reservoir < size(self%basins(i)%gw%res)) then
+                self%ngw_reservoir = size(self%basins(i)%gw%res)
+            endif
+        enddo
+    end subroutine set_ngw_reservoir
 
     subroutine read_tree(self)
         class(tree), intent(inout) :: self

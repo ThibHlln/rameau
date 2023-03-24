@@ -1,53 +1,79 @@
 module mod_groundwater_reservoir
     use mod_parameter
-    use mod_halflife
+    use mod_gw_halflife
     use mod_storage
 
     implicit none
 
     type :: groundwater_reservoir
-        type(parameter) :: base_level = parameter( &
-            value=0, opti=0, sameas=0, min=0, max=50 &
-        )
-        type(halflife) :: halflife = halflife( &
-            time=parameter( &
-                value=0, opti=0, sameas=0, min=0, max=50 &
-            ) &
-        )
+        type(gw_halflife) :: halflife 
         type(parameter) :: exchanges = parameter( &
             value=0, opti=0, sameas=0, min=0, max=50 &
         )
-        type(storage) :: storage 
         real :: h = 0.
-        real :: weight = 0.
     contains
-        procedure :: transfer
+        procedure :: drain
+        procedure :: get_baseflow
+        procedure :: get_drainage
+        procedure :: ext_drain
     end type groundwater_reservoir
 
 contains
 
-    subroutine transfer(self, istep, seepage, baseflow, exchange_flow, gw_state)
+    subroutine drain(self, istep, seepage, flow, gw_state)
         class(groundwater_reservoir), intent(inout) :: self
         integer, intent(in) :: istep
         real, intent(in) :: seepage
-        real, intent(out) :: baseflow
-        real, intent(out) :: exchange_flow
+        real, intent(out) :: flow
         real, intent(out) :: gw_state
 
         real :: h0
 
         h0 = self%h + seepage
 
-        baseflow = min(h0 / self%halflife%value(istep), h0)
-        self%h = h0 - baseflow
+        flow = min(h0 / self%halflife%value(istep), h0)
+        self%h = h0 - flow
+
+        gw_state = self%h
+
+    end subroutine drain
+
+    subroutine get_baseflow(self, flow, baseflow)
+        class(groundwater_reservoir), intent(inout) :: self
+        real, intent(in) :: flow
+        real, intent(out) :: baseflow
+
+        if ((self%halflife%tdrain%value > 0) .and. (self%halflife%tbaseflow%value) > 0.) then
+            baseflow = self%halflife%time%value / self%halflife%tbaseflow%value * flow
+        else if (self%halflife%tdrain%value > 0.) then
+            baseflow = 0.
+        else
+            baseflow = flow
+        endif
+    end subroutine get_baseflow
+
+    subroutine get_drainage(self, flow, drainage)
+        class(groundwater_reservoir), intent(inout) :: self
+        real, intent(in) :: flow
+        real, intent(out) :: drainage
+
+        if ((self%halflife%tdrain%value > 0) .and. (self%halflife%tbaseflow%value) > 0.) then
+            drainage = self%halflife%time%value / self%halflife%tdrain%value * flow
+        else if (self%halflife%tbaseflow%value > 0.) then
+            drainage = 0.
+        else
+            drainage = flow
+        endif
+    end subroutine get_drainage
+
+    subroutine ext_drain(self, baseflow, exchange_flow)
+        class(groundwater_reservoir), intent(inout) :: self
+        real, intent(in) :: baseflow
+        real, intent(out) :: exchange_flow
 
         exchange_flow = 0.
         if (self%exchanges%value /= 0.) then
             exchange_flow = max(self%exchanges%value / 100. * baseflow, -baseflow)
-            baseflow = max(baseflow + exchange_flow, 0.)
         endif
-
-        gw_state = self%h
-
-    end subroutine transfer
+    end subroutine ext_drain
 end module mod_groundwater_reservoir

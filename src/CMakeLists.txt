@@ -11,6 +11,8 @@ add_library(libavengers STATIC ""
     parameters/correction.f90
     parameters/delay_flow.f90
     parameters/files.f90
+    parameters/groundwater.f90
+    parameters/gw_halflife.f90
     parameters/halflife.f90
     parameters/meteo.f90
     parameters/optimization.f90
@@ -33,4 +35,5 @@ add_library(libavengers STATIC ""
     utils/criteria.f90
     utils/io.f90
     utils/datetime_compat.f90
+    utils/sorting.f90
 )

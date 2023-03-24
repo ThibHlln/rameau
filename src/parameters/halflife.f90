@@ -10,6 +10,7 @@ module mod_halflife
         real, allocatable :: value(:)
     contains
         procedure :: init => init_halflife
+        procedure :: init_halflife
     end type
 
 contains

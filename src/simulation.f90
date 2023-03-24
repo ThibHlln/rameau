@@ -71,7 +71,8 @@ contains
         ! Loop basin and time step
         do j = 1, self%basin_tree%nbasin
             if (.not. self%basin_tree%basins(j)%is_confluence) then
-                associate(bas => self%basin_tree%basins(j))
+                associate(bas => self%basin_tree%basins(j), &
+                    nres => self%basin_tree%basins(j)%gw%watertable_reservoir)
                 do i = 1, self%ntimesteps
                     call self%production_function(i, j)
                     call self%transfer_function(i, j)
@@ -83,7 +84,7 @@ contains
                     ) then
                         tmp(i) = tmp(i) + runoff_overflow%data(i, j)
                     endif
-                    tmp(i) = tmp(i) + baseflow%data(i, j)
+                    tmp(i) = tmp(i) + sum(baseflow%data(i, j)) + sum(exchanges_flow%data(i, j))
                     riverflow_local%data(i, j) = bas%river%concentration%delayed_flow(tmp, i)
                 enddo
                 if (it > 0) then
@@ -93,7 +94,7 @@ contains
                     )
                 endif
                 watertable%data(:, j) = bas%gw%base_level%value + &
-                    (gw_state%data(:, j) / 1000.) * & ! mm to m
+                    (gw_state(nres)%data(:, j) / 1000.) * & ! mm to m
                     1 / (bas%gw%storage%coefficient%value / 100.)
                 end associate
             endif
@@ -116,7 +117,9 @@ contains
             call basins(i)%pumping%river%halflife_rise%init(self%deltat)
             call basins(i)%transfer%halflife%init(self%deltat)
             call basins(i)%transfer%overflow%halflife%init(self%deltat, "nomonth")
-            call basins(i)%gw%halflife%init(self%deltat)
+            do j = 1, size(basins(i)%gw%res)
+                call basins(i)%gw%res(j)%halflife%init(self%deltat)
+            enddo
         enddo
 
         do i = 1, self%ntimesteps
@@ -194,6 +197,8 @@ contains
         integer, intent(in) :: ibas
 
         real :: seepage_gw
+        real :: flow
+        integer :: i
 
         associate(bas => self%basin_tree%basins(ibas))
 
@@ -207,19 +212,25 @@ contains
             if (trim(bas%transfer%overflow%loss) == "groundwater") then
                 seepage_gw = seepage_gw + runoff_overflow%data(istep, ibas)
             endif
-            call bas%gw%transfer( &
-                istep, seepage_gw, &
-                baseflow%data(istep, ibas), &
-                exchanges_flow%data(istep, ibas), &
-                gw_state%data(istep, ibas) &
-            )
+            do i = 1, self%basin_tree%ngw_reservoir
+                call bas%gw%res(i)%drain(istep, seepage_gw, flow, gw_state(i)%data(istep, ibas))
+                call bas%gw%res(i)%get_baseflow(flow, baseflow(i)%data(istep, ibas))
+                call bas%gw%res(i)%get_drainage(flow, drainage(i)%data(istep, ibas))
+                call bas%gw%res(i)%ext_drain( &
+                    baseflow(i)%data(istep, ibas), &
+                    exchanges_flow(i)%data(istep, ibas) &
+                )
+                seepage_gw = drainage(i)%data(istep, ibas)
+            enddo
         else
             runoff%data(istep, ibas) = total_runoff%data(istep, ibas)
             seepage%data(istep, ibas) = 0.
             runoff_overflow%data(istep, ibas) = 0.
-            baseflow%data(istep, ibas) = 0.
-            exchanges_flow%data(istep, ibas) = 0.
-            gw_state%data(istep, ibas) = 0.
+            do i = 1, self%basin_tree%ngw_reservoir
+                baseflow(i)%data(istep, ibas) = 0.
+                exchanges_flow(i)%data(istep, ibas) = 0.
+                gw_state(i)%data(istep, ibas) = 0.
+            enddo
         endif
 
         end associate
@@ -402,7 +413,8 @@ contains
         real :: r
 
 
-        associate(basins => self%basin_tree%basins)
+        associate(basins => self%basin_tree%basins, &
+            nres => self%basin_tree%basins(ibas)%gw%watertable_reservoir)
 
         n = 0
 
@@ -437,7 +449,7 @@ contains
 
         if (ipos_storage > 0) then
             ridge%x(ipos_storage)%value = pack( &
-                gw_state%data(:, ibas), y(:) /= nodata &
+                gw_state(nres)%data(:, ibas), y(:) /= nodata &
             )
         endif
         if (ipos_base_level > 0) then
@@ -448,20 +460,12 @@ contains
         call ridge%quasi_newton_ridge(0., 0., 0, r)
         call ridge%destandardize()
 
-        open(file="toto.txt", action="write", unit=10)
-        do i = 1, size(ridge%y%value)
-            write(10, "(4F10.3)") ridge%y%value(i), ridge%x(1)%value(i), ridge%x(2)%value(i)
-        enddo
-        close(10)
-
         if (basins(ibas)%gw%base_level%opti == 1) then
             basins(ibas)%gw%base_level%value = ridge%s(ipos_base_level)
         endif
         if (basins(ibas)%gw%storage%opti_regression) then
             basins(ibas)%gw%storage%coefficient%value = max(1. / (1000 * ridge%s(ipos_storage)), 0.) * 100
         endif
-
-        !print*, r, basins(ibas)%gw%base_level%value, basins(ibas)%gw%storage%coefficient%value
 
         end associate
     end subroutine correlation_watertable
