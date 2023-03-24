@@ -439,6 +439,16 @@ contains
         if (associated(child)) then
             call read_parameter(context, input%exchanges, child)
         end if
+
+        call get_value(table, "overflow", child, requested=.false., stat=stat, origin=origin)
+        if (stat /= 0) then
+            write(stderr, *) context%report("Cannot read overflow", &
+                & origin, "expected table")
+            error stop
+        end if
+        if (associated(child)) then
+            call read_overflow(context, input%overflow, child)
+        end if
     end subroutine read_groundwater_reservoir
 
     subroutine read_storage(context, input, table)
@@ -706,9 +716,9 @@ contains
             call read_parameter(context, input%runoffseepage, child)
         end if
 
-        call get_value(table, "halflife", child, requested=.false., stat=stat, origin=origin)
+        call get_value(table, "halflife-seepage", child, requested=.false., stat=stat, origin=origin)
         if (stat /= 0) then
-            write(stderr, *) context%report("Cannot read halflife", &
+            write(stderr, *) context%report("Cannot read halflife-seepage", &
                 & origin, "expected in-line table")
             error stop
         end if
@@ -737,7 +747,7 @@ contains
         integer :: stat, origin
         character(len=:), allocatable :: loss
 
-        call get_value(table, "halflife-seepage", child, requested=.false., stat=stat, origin=origin)
+        call get_value(table, "halflife", child, requested=.false., stat=stat, origin=origin)
         if (stat /= 0) then
             write(stderr, *) context%report("Cannot read halflife", &
                 & origin, "expected in-line table")
@@ -963,6 +973,16 @@ contains
                 child, para%exchanges, &
                 (/"groundwater", trim(tmp), "exchanges"/), &
                 def%gw%res(1)%exchanges &
+            )
+            call self%write_basin_parameter( &
+                child, para%overflow%threshold, &
+                (/"groundwater", "overflow", "threshold"/), &
+                def%gw%res(1)%overflow%threshold &
+            )
+            call self%write_basin_parameter( &
+                child, para%overflow%halflife%time, &
+                (/"groundwater", "overflow", "halflife"/), &
+                def%gw%res(1)%overflow%halflife%time &
             )
         enddo
 

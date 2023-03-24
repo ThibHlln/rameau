@@ -88,7 +88,7 @@ contains
         do i = 1, self%sim%basin_tree%nbasin - self%sim%basin_tree%nconfl
             self%npara(i) = 14
             do j = 1, size(self%sim%basin_tree%basins(i)%gw%res)
-                self%npara(i) = self%npara(i) + 3
+                self%npara(i) = self%npara(i) + 5
             enddo
         enddo
         allocate(param(sum(self%npara)))
@@ -238,9 +238,11 @@ contains
                 param(itmp + 13) = bas(i)%transfer%overflow%halflife%time
                 param(itmp + 14) = bas(i)%gw%storage%coefficient
                 do k = 1, nres
-                    param(itmp + 15 + (k - 1) * 3) = bas(i)%gw%res(k)%halflife%tdrain
-                    param(itmp + 16 + (k - 1) * 3) = bas(i)%gw%res(k)%halflife%tbaseflow
-                    param(itmp + 17 + (k - 1) * 3) = bas(i)%gw%res(k)%exchanges
+                    param(itmp + 15 + (k - 1) * 5) = bas(i)%gw%res(k)%halflife%tdrain
+                    param(itmp + 16 + (k - 1) * 5) = bas(i)%gw%res(k)%halflife%tbaseflow
+                    param(itmp + 17 + (k - 1) * 5) = bas(i)%gw%res(k)%exchanges
+                    param(itmp + 18 + (k - 1) * 5) = bas(i)%gw%res(k)%overflow%halflife%time
+                    param(itmp + 19 + (k - 1) * 5) = bas(i)%gw%res(k)%overflow%threshold
                 enddo
                 j = j + 1
             endif
@@ -307,9 +309,11 @@ contains
                 bas(i)%transfer%overflow%halflife%time = param(itmp + 13) 
                 bas(i)%gw%storage%coefficient = param(itmp + 14)
                 do k = 1, nres
-                    bas(i)%gw%res(k)%halflife%tdrain = param(itmp + 15 + (k - 1) * 3)
-                    bas(i)%gw%res(k)%halflife%tbaseflow = param(itmp + 16 + (k - 1) * 3)
-                    bas(i)%gw%res(k)%exchanges = param(itmp + 17 + (k - 1) * 3)
+                    bas(i)%gw%res(k)%halflife%tdrain = param(itmp + 15 + (k - 1) * 5)
+                    bas(i)%gw%res(k)%halflife%tbaseflow = param(itmp + 16 + (k - 1) * 5)
+                    bas(i)%gw%res(k)%exchanges = param(itmp + 17 + (k - 1) * 5)
+                    bas(i)%gw%res(k)%overflow%halflife%time = param(itmp + 18 + (k - 1) * 5)
+                    bas(i)%gw%res(k)%overflow%threshold = param(itmp + 19 + (k - 1) * 5)
                 enddo
                 j = j + 1
             endif

@@ -2,6 +2,7 @@ module mod_groundwater_reservoir
     use mod_parameter
     use mod_gw_halflife
     use mod_storage
+    use mod_overflow
 
     implicit none
 
@@ -10,6 +11,7 @@ module mod_groundwater_reservoir
         type(parameter) :: exchanges = parameter( &
             value=0, opti=0, sameas=0, min=0, max=50 &
         )
+        type(overflow) :: overflow
         real :: h = 0.
     contains
         procedure :: drain
@@ -20,16 +22,30 @@ module mod_groundwater_reservoir
 
 contains
 
-    subroutine drain(self, istep, seepage, flow, gw_state)
+    subroutine drain(self, istep, seepage, flow, overfl, gw_state)
         class(groundwater_reservoir), intent(inout) :: self
         integer, intent(in) :: istep
         real, intent(in) :: seepage
         real, intent(out) :: flow
+        real, intent(out) :: overfl
         real, intent(out) :: gw_state
 
         real :: h0
 
+        associate (ot => self%overflow%threshold%value, &
+            rt => self%overflow%halflife%value(istep))
+
         h0 = self%h + seepage
+        overfl = 0.
+
+        if (ot > 0.) then
+            if (h0 > ot) then
+                overfl = (h0 - ot) / rt
+                h0 = max(h0 - overfl, 0.)
+            endif
+        endif
+
+        end associate
 
         flow = min(h0 / self%halflife%value(istep), h0)
         self%h = h0 - flow

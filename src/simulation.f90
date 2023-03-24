@@ -71,31 +71,40 @@ contains
         ! Loop basin and time step
         do j = 1, self%basin_tree%nbasin
             if (.not. self%basin_tree%basins(j)%is_confluence) then
-                associate(bas => self%basin_tree%basins(j), &
+                associate( &
+                    bas => self%basin_tree%basins(j), &
                     nres => self%basin_tree%basins(j)%gw%watertable_reservoir)
                 do i = 1, self%ntimesteps
                     call self%production_function(i, j)
                     call self%transfer_function(i, j)
 
                     tmp(i) = runoff%data(i, j)
-                    if ( &
-                        (trim(bas%transfer%overflow%loss) /= "loss") .and. &
-                        (trim(bas%transfer%overflow%loss) /= "groundwater") &
-                    ) then
+
+                    if ((trim(bas%transfer%overflow%loss) /= "loss") .and. &
+                        (trim(bas%transfer%overflow%loss) /= "groundwater")) then
                         tmp(i) = tmp(i) + runoff_overflow%data(i, j)
                     endif
-                    tmp(i) = tmp(i) + sum(baseflow%data(i, j)) + sum(exchanges_flow%data(i, j))
-                    riverflow_local%data(i, j) = bas%river%concentration%delayed_flow(tmp, i)
+
+                    tmp(i) = tmp(i) + &
+                        sum(baseflow%data(i, j)) + &
+                        sum(gw_overflow%data(i, j)) + &
+                        sum(exchanges_flow%data(i, j))
+
+                    riverflow_local%data(i, j) = &
+                        bas%river%concentration%delayed_flow(tmp, i)
                 enddo
+
                 if (it > 0) then
                     call self%correlation_watertable( &
                         j, groundwaterobs%data(:, j), &
                         groundwaterobs%nodata &
                     )
                 endif
+
                 watertable%data(:, j) = bas%gw%base_level%value + &
                     (gw_state(nres)%data(:, j) / 1000.) * & ! mm to m
                     1 / (bas%gw%storage%coefficient%value / 100.)
+
                 end associate
             endif
         enddo
@@ -119,6 +128,7 @@ contains
             call basins(i)%transfer%overflow%halflife%init(self%deltat, "nomonth")
             do j = 1, size(basins(i)%gw%res)
                 call basins(i)%gw%res(j)%halflife%init(self%deltat)
+                call basins(i)%gw%res(j)%overflow%halflife%init(self%deltat)
             enddo
         enddo
 
@@ -213,7 +223,11 @@ contains
                 seepage_gw = seepage_gw + runoff_overflow%data(istep, ibas)
             endif
             do i = 1, self%basin_tree%ngw_reservoir
-                call bas%gw%res(i)%drain(istep, seepage_gw, flow, gw_state(i)%data(istep, ibas))
+                call bas%gw%res(i)%drain( &
+                    istep, seepage_gw, flow, &
+                    gw_overflow(i)%data(istep, ibas), &
+                    gw_state(i)%data(istep, ibas) &
+                )
                 call bas%gw%res(i)%get_baseflow(flow, baseflow(i)%data(istep, ibas))
                 call bas%gw%res(i)%get_drainage(flow, drainage(i)%data(istep, ibas))
                 call bas%gw%res(i)%ext_drain( &
@@ -230,6 +244,7 @@ contains
                 baseflow(i)%data(istep, ibas) = 0.
                 exchanges_flow(i)%data(istep, ibas) = 0.
                 gw_state(i)%data(istep, ibas) = 0.
+                gw_overflow(i)%data(istep, ibas) = 0.
             enddo
         endif
 

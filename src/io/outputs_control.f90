@@ -22,6 +22,7 @@ module mod_outputs_control
     type(output), allocatable :: baseflow(:)
     type(output), allocatable :: drainage(:)
     type(output), allocatable :: exchanges_flow(:)
+    type(output), allocatable :: gw_overflow(:)
     type(output), allocatable :: gw_state(:)
 
     type(output) :: watertable
@@ -68,11 +69,13 @@ contains
         allocate(baseflow(basin_tree%ngw_reservoir))
         allocate(exchanges_flow(basin_tree%ngw_reservoir))
         allocate(drainage(basin_tree%ngw_reservoir))
+        allocate(gw_overflow(basin_tree%ngw_reservoir))
         do i = 1, basin_tree%ngw_reservoir
             call gw_state(i)%initialize(ntimesteps, nbasin)
             call baseflow(i)%initialize(ntimesteps, nbasin)
             call exchanges_flow(i)%initialize(ntimesteps, nbasin)
             call drainage(i)%initialize(ntimesteps, nbasin)
+            call gw_overflow(i)%initialize(ntimesteps, nbasin)
         enddo
 
         call self%create_output_directory()
@@ -115,6 +118,8 @@ contains
             call exchanges_flow(i)%write(trim(label), basin_tree%basins)
             write(label, "(A, I0, A)") trim(self%simulation_name)//"/drainage_", i, ".csv"
             call drainage(i)%write(trim(label), basin_tree%basins)
+            write(label, "(A, I0, A)") trim(self%simulation_name)//"/groundwater_overflow_", i, ".csv"
+            call gw_overflow(i)%write(trim(label), basin_tree%basins)
         enddo
 
         call watertable%write(trim(self%simulation_name)//"/watertable.csv", basin_tree%basins)
