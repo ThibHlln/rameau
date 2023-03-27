@@ -64,10 +64,14 @@ program main
     block
         real, allocatable :: na(:)
         allocate(na(bas%basin_tree%nbasin))
-        na = nash(riverobs%data, riverflow%data, -2)
-        print*, "river ", na
-        na = nash(groundwaterobs%data, watertable%data, 9999)
-        print*, "groundwater ", na
+        if (allocated(riverobs%data)) then
+            na = nash(riverobs%data, riverflow%data, -2)
+            print*, "river ", na
+        endif
+        if (allocated(groundwaterobs%data)) then
+            na = nash(groundwaterobs%data, watertable%data, 9999)
+            print*, "groundwater ", na
+        endif
     end block
 
     call outputc%write_outputs(sim%basin_tree)

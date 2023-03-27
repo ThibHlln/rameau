@@ -41,23 +41,30 @@ contains
         type(datetime), intent(in) :: date
         integer, intent(out) :: iopti
 
+        integer :: iopti_gw = 0
+        integer :: iopti_river = 0
         integer :: i
 
         if (date%getYear() /= huge(i)) then
-            iopti = 0
-            do i = 1, size(riverobs%dates)
-                if (riverobs%dates(i) == date) then
-                    iopti = i
-                    exit
-                endif
-            enddo
+            if (allocated(riverobs%dates)) then
+                do i = 1, size(riverobs%dates)
+                    if (riverobs%dates(i) == date) then
+                        iopti_river = i
+                        exit
+                    endif
+                enddo
+            endif
 
-            do i = 1, size(groundwaterobs%dates)
-                if (groundwaterobs%dates(i) == date) then
-                    iopti = i
-                    exit
-                endif
-            enddo
+            if (allocated(groundwaterobs%dates)) then
+                do i = 1, size(groundwaterobs%dates)
+                    if (groundwaterobs%dates(i) == date) then
+                        iopti_gw = i
+                        exit
+                    endif
+                enddo
+            endif
+
+            iopti = max(iopti_river, iopti_gw)
 
             if (iopti == 0) then
                 write(stderr, *) 'Error: starting or ending date of optimization not included in the simulation timesteps'
@@ -77,35 +84,35 @@ contains
 
         self%sim = sim
         self%iopti_start = 1
-        self%iopti_end = size(riverobs%dates)
-        self%riverobs = riverobs
+        self%iopti_end = size(sim%rainfall%dates)
         self%opt = opt
 
-        call check_opti_date(opt%starting_date, self%iopti_start)
-        call check_opti_date(opt%ending_date, self%iopti_end)
+        associate(bas => self%sim%basin_tree%basins)
 
         allocate(self%npara(sim%basin_tree%nbasin- self%sim%basin_tree%nconfl))
         do i = 1, self%sim%basin_tree%nbasin - self%sim%basin_tree%nconfl
             self%npara(i) = 14
-            do j = 1, size(self%sim%basin_tree%basins(i)%gw%res)
+            do j = 1, size(bas(i)%gw%res)
                 self%npara(i) = self%npara(i) + 5
             enddo
         enddo
+
         allocate(param(sum(self%npara)))
 
-        associate(bas => self%sim%basin_tree%basins)
+        if ((.not.allocated(groundwaterobs%data)) .and. &
+            (.not. allocated(riverobs%data))) then
+            write(stderr, *) "Error: observations needed for optimization."
+            error stop
+        endif
 
-        if ( &
-            any(bas(:)%river%weight /= 0.) .and. &
-            (.not. allocated(riverobs%data)) &
-         ) then
+        if (any(bas(:)%river%weight /= 0.) .and. &
+            (.not. allocated(riverobs%data))) then
             write(stderr, *) "Error: river observations needed for optimization."
             error stop
-         endif
-        if ( &
-            any(bas(:)%gw%weight /= 0.) .and. &
-            (.not. allocated(groundwaterobs%data)) &
-         ) then
+        endif
+
+        if (any(bas(:)%gw%weight /= 0.) .and. &
+            (.not. allocated(groundwaterobs%data))) then
             write(stderr, *) "Error: groundwater observations needed for optimization."
             error stop
         endif
@@ -120,6 +127,13 @@ contains
             endif
         endif
 
+        call check_opti_date(opt%starting_date, self%iopti_start)
+        call check_opti_date(opt%ending_date, self%iopti_end)
+
+        if (allocated(riverobs%data)) then
+            self%riverobs = riverobs
+            call self%riverobs%transform(opt%transformation)
+        endif
 
         do i = 1, self%sim%basin_tree%nbasin
             if(bas(i)%gw%storage%regression .and. (bas(i)%gw%storage%coefficient%opti == 1)) then
@@ -140,7 +154,6 @@ contains
             self%sim%ntimesteps = self%sim%rainfall%ntimesteps
         endif
 
-        call self%riverobs%transform(opt%transformation)
     end subroutine init_rosen
 
     subroutine update_mask(self, mask_basin)
@@ -201,6 +214,7 @@ contains
             do i = 1, size(tmp)
                 write(stderr, *) tmp(i)
             enddo
+            error stop
         endif
 
         end associate
