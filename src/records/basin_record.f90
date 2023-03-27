@@ -562,6 +562,16 @@ contains
         if (associated(child)) then
             call read_pumping_river(context, input%river, child)
         end if
+
+        call get_value(table, "groundwater", child, requested=.false., stat=stat, origin=origin)
+        if (stat /= 0) then
+            write(stderr, *) context%report("Cannot read groundwater", &
+                & origin, "expected table")
+            error stop
+        end if
+        if (associated(child)) then
+            call read_pumping_river(context, input%gw, child)
+        end if
     end subroutine read_pumping
 
     subroutine read_pumping_river(context, input, table)
@@ -1001,6 +1011,23 @@ contains
             (/"pumping", "river", "halflife-fall"/), &
             def%pumping%river%halflife_fall%time &
         )
+
+        call self%write_basin_parameter( &
+            child, b%pumping%gw%coefficient, &
+            (/"pumping", "groundwater", "coefficient"/), &
+            def%pumping%gw%coefficient &
+        )
+        call self%write_basin_parameter( &
+            child, b%pumping%gw%halflife_rise%time, &
+            (/"pumping", "groundwater", "halflife-rise"/), &
+            def%pumping%gw%halflife_rise%time &
+        )
+        call self%write_basin_parameter( &
+            child, b%pumping%gw%halflife_fall%time, &
+            (/"pumping", "groundwater", "halflife-fall"/), &
+            def%pumping%gw%halflife_fall%time &
+        )
+
 
         end associate
     end subroutine dump_to_toml

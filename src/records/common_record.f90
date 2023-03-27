@@ -177,6 +177,13 @@ contains
             error stop
         end if
 
+        call get_value(table, "groundwater-pumping", input%groundwaterpumping, stat=stat, origin=origin)
+        if (stat /= 0) then
+            write(stderr, *) context%report("Cannot read groundwater-pumping", &
+                & origin, "expected string")
+            error stop
+        end if
+
     end subroutine
 
     subroutine read_optimization(context, input, table)
@@ -293,11 +300,15 @@ contains
         endif
 
         if (self%filenames%riverpumping /= "") then
-            call set_value(child, "river-pumping", self%filenames%riverobs)
+            call set_value(child, "river-pumping", self%filenames%riverpumping)
         endif
 
         if (self%filenames%groundwaterobs /= "") then
-            call set_value(child, "groundwater-observation", self%filenames%riverobs)
+            call set_value(child, "groundwater-observation", self%filenames%groundwaterobs)
+        endif
+
+        if (self%filenames%groundwaterpumping /= "") then
+            call set_value(child, "groundwater-pumping", self%filenames%groundwaterpumping)
         endif
 
     end subroutine dump_to_toml

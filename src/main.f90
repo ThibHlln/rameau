@@ -53,7 +53,7 @@ program main
     endif
 
     ! Run
-    call sim%run(0)
+    call sim%run()
 
     ! Outputs
     open(file="toto.toml", newunit=iul)

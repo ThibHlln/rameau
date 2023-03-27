@@ -8,6 +8,8 @@ module mod_rosenbrock
     use mod_input
     use mod_output
     use mod_common_record
+    use mod_inputs_control, only : groundwaterobs, riverobs
+    use mod_outputs_control, only : gw_state
 
     implicit none
 
@@ -27,6 +29,9 @@ module mod_rosenbrock
         procedure :: init => init_rosen
         procedure :: foptim
         procedure :: check_opti_obs
+        procedure :: regressions
+        procedure :: correlation_watertable
+        procedure :: correlation_riverflow
         procedure :: get_param_opti
         procedure :: set_param_opti
         procedure :: get_objective
@@ -91,7 +96,7 @@ contains
 
         allocate(self%npara(sim%basin_tree%nbasin- self%sim%basin_tree%nconfl))
         do i = 1, self%sim%basin_tree%nbasin - self%sim%basin_tree%nconfl
-            self%npara(i) = 14
+            self%npara(i) = 16
             do j = 1, size(bas(i)%gw%res)
                 self%npara(i) = self%npara(i) + 5
             enddo
@@ -149,7 +154,7 @@ contains
         if ((opt%cycles > 0) .and. (self%iopti_start > 1)) then
             self%sim%ntimesteps = self%iopti_start - 1
             do i = 1, opt%cycles
-                call self%sim%run(0)
+                call self%sim%local_run()
             enddo
             self%sim%ntimesteps = self%sim%rainfall%ntimesteps
         endif
@@ -220,6 +225,254 @@ contains
         end associate
     end subroutine check_opti_obs
 
+    subroutine regressions(self)
+        class(rosenbrock), intent(inout) :: self
+
+        integer :: i, j, k
+        do i = 1, self%sim%basin_tree%nbasin
+            call self%correlation_watertable( &
+                i, &
+                groundwaterobs%data(self%iopti_start:self%iopti_end, i), &
+                groundwaterobs%nodata &
+            )
+        enddo
+
+        call self%sim%watertable_simulation()
+
+        associate(basins => self%sim%basin_tree%basins)
+
+        self%sim%rdelay(:, :) = 0.0
+        do i = 1, maxval(basins%strahler_order)
+            self%sim%mask(:) = .false.
+            where(basins(:)%strahler_order == i) self%sim%mask(:) = .true.
+            do while (any(self%sim%mask))
+                do j = 1, self%sim%basin_tree%nbasin
+                    if (self%sim%mask(j)) then
+                        if (basins(j)%is_source) then
+                            call self%correlation_riverflow( &
+                                j, riverobs%data(:, j), &
+                                riverobs%nodata &
+                            )
+                            call self%sim%riverflow_sum(j)
+                            self%sim%mask(j) = .false.
+                        else if (.not. all(self%sim%mask(basins(j)%iupstream))) then
+                            self%sim%rdelay(:, 1:size(basins(j)%iupstream)) = &
+                                self%sim%delayed_data(j)
+                            self%sim%delayed_riverflow(:) = &
+                                sum(self%sim%rdelay(:, 1:size(basins(j)%iupstream)), dim=2)
+                            call self%correlation_riverflow( &
+                                j, &
+                                riverobs%data(:, j) - self%sim%delayed_riverflow(:), &
+                                riverobs%nodata &
+                            )
+                            call self%sim%riverflow_sum(j)
+                            riverflow%data(:, j) = riverflow%data(:, j) + &
+                                self%sim%delayed_riverflow(:)
+                            self%sim%mask(j) = .false.
+                        endif
+                    endif
+                enddo
+            enddo
+        enddo
+
+        end associate
+    end subroutine regressions
+
+    subroutine correlation_riverflow(self, ibas, y, nodata)
+        class(rosenbrock), intent(inout) :: self
+        integer, intent(in) :: ibas
+        real, intent(in) :: y(:)
+        integer, intent(in) :: nodata
+
+        type(ridge_regression) :: ridge
+        real, allocatable :: x(:, :)
+        integer :: n, m
+        integer :: i, j
+        integer :: ipos_area = 0
+        integer :: ipos_pump_coef = 0
+        integer :: ipos_min_flow = 0
+        real :: r
+        
+        associate( &
+            basins => self%sim%basin_tree%basins, &
+            dt => self%sim%deltat(:)%total_seconds() &
+        )
+
+        n = 0
+
+        if (basins(ibas)%river%area%opti == 1) then
+            n = n + 1
+            ipos_area = n
+        endif
+        if (basins(ibas)%pumping%river%coefficient%opti == 1) then
+            n = n + 1
+            ipos_pump_coef = n
+        endif
+        if (basins(ibas)%river%minimum_riverflow%opti == 1) then
+            n = n + 1
+            ipos_min_flow = n
+            if (basins(ibas)%river%area%opti == 0) then
+                n = n + 1
+                ipos_area = n
+            endif
+        endif
+
+        if (n == 0) then
+            return
+        endif
+        
+        m = count((y(:) /= nodata))
+
+        allocate(ridge%x(n))
+        do i = 1, n
+            allocate(ridge%x(i)%value(m))
+        enddo
+        allocate(ridge%y%value(m))
+        allocate(ridge%ys%value(m))
+        allocate(ridge%s(n))
+
+        ridge%y%value = pack(y(:), y(:) /= nodata)
+
+        if (ipos_area > 0) then
+            ridge%x(ipos_area)%value = pack( &
+                riverflow_local%data( &
+                    self%iopti_start:self%iopti_end,  &
+                    ibas &
+                ), &
+                y(:) /= nodata &
+            )
+        endif
+        if (ipos_pump_coef > 0) then
+            ridge%x(ipos_pump_coef)%value = pack( &
+                self%sim%riverpumping%data( &
+                    self%iopti_start:self%iopti_end, &
+                    ibas &
+                ), &
+                y(:) /= nodata &
+            )
+        endif
+        if (ipos_min_flow > 0) then
+            ridge%x(ipos_min_flow)%value = [(1, i=1, m)]
+        endif
+
+        call ridge%standardize()
+        if (basins(ibas)%pumping%river%coefficient%opti == 1) then
+            call ridge%quasi_newton_ridge(0.5, 0.1, 100, r)
+        else
+            call ridge%quasi_newton_ridge(0., 0., 0, r)
+        endif
+        call ridge%destandardize()
+
+        if (basins(ibas)%river%area%opti == 1) then
+            basins(ibas)%river%area%value = ridge%s(ipos_area)  * 1e-3 * dt(1) ! m3/mm to km2
+        endif
+        if (basins(ibas)%river%minimum_riverflow%opti == 1) then
+            basins(ibas)%river%minimum_riverflow%value = max(ridge%s(ipos_min_flow), 0.)
+        endif
+        if (basins(ibas)%pumping%river%coefficient%opti == 1) then
+            basins(ibas)%pumping%river%coefficient%value = ridge%s(ipos_pump_coef)
+        endif
+
+        end associate
+    end subroutine correlation_riverflow
+
+    subroutine correlation_watertable(self, ibas, y, nodata)
+        class(rosenbrock), intent(inout) :: self
+        integer, intent(in) :: ibas
+        real, intent(in) :: y(:)
+        integer, intent(in) :: nodata
+
+        type(ridge_regression) :: ridge
+        real, allocatable :: x(:, :)
+        integer :: n, m
+        integer :: i, j
+        integer :: ipos_storage = 0
+        integer :: ipos_base_level = 0
+        integer :: ipos_pump_coef = 0
+        real :: r
+
+
+        associate(basins => self%sim%basin_tree%basins, &
+            nres => self%sim%basin_tree%basins(ibas)%gw%watertable_reservoir)
+
+        n = 0
+
+        if (basins(ibas)%gw%storage%opti_regression) then
+            n = n + 1
+            ipos_storage = n
+        endif
+        if (basins(ibas)%pumping%gw%coefficient%opti == 1) then
+            n = n + 1
+            ipos_pump_coef = n
+        endif
+        if (basins(ibas)%gw%base_level%opti == 1) then
+            n = n + 1
+            ipos_base_level = n
+            if (.not. basins(ibas)%gw%storage%opti_regression) then
+                n = n + 1
+                ipos_storage = n
+            endif
+        endif
+
+        if (n == 0) then
+            return
+        endif
+        
+        m = count((y(:) /= nodata))
+
+        allocate(ridge%x(n))
+        do i = 1, n
+            allocate(ridge%x(i)%value(m))
+        enddo
+        allocate(ridge%y%value(m))
+        allocate(ridge%ys%value(m))
+        allocate(ridge%s(n))
+
+        ridge%y%value = pack(y(:), y(:) /= nodata)
+
+        if (ipos_storage > 0) then
+            ridge%x(ipos_storage)%value = pack( &
+                gw_state(nres)%data( &
+                    self%iopti_start:self%iopti_end, &
+                    ibas &
+                ), &
+                y(:) /= nodata &
+            )
+        endif
+        if (ipos_pump_coef > 0) then
+            ridge%x(ipos_pump_coef)%value = pack( &
+                self%sim%groundwaterpumping%data( &
+                    self%iopti_start:self%iopti_end, &
+                    ibas &
+                ), &
+                y(:) /= nodata &
+            )
+        endif
+        if (ipos_base_level > 0) then
+            ridge%x(ipos_base_level)%value = [(1, i=1, m)]
+        endif
+
+        call ridge%standardize()
+        if (basins(ibas)%pumping%gw%coefficient%opti == 1) then
+            call ridge%quasi_newton_ridge(0.5, 0.1, 100, r)
+        else
+            call ridge%quasi_newton_ridge(0., 0., 0, r)
+        endif
+        call ridge%destandardize()
+
+        if (basins(ibas)%gw%base_level%opti == 1) then
+            basins(ibas)%gw%base_level%value = ridge%s(ipos_base_level)
+        endif
+        if (basins(ibas)%gw%storage%opti_regression) then
+            basins(ibas)%gw%storage%coefficient%value = max(1. / (1000 * ridge%s(ipos_storage)), 0.) * 100
+        endif
+        if (basins(ibas)%pumping%gw%coefficient%opti == 1) then
+            basins(ibas)%pumping%gw%coefficient%value = ridge%s(ipos_pump_coef)
+        endif
+
+        end associate
+    end subroutine correlation_watertable
+
     subroutine get_param(self)
         class(Rosenbrock), intent(inout) :: self
 
@@ -246,17 +499,19 @@ contains
                 param(itmp + 7) = bas(i)%edijatno%capacity
                 param(itmp + 8) = bas(i)%pumping%river%halflife_rise%time
                 param(itmp + 9) = bas(i)%pumping%river%halflife_fall%time
-                param(itmp + 10) = bas(i)%transfer%halflife%time
-                param(itmp + 11) = bas(i)%transfer%runoffseepage
-                param(itmp + 12) = bas(i)%transfer%overflow%threshold
-                param(itmp + 13) = bas(i)%transfer%overflow%halflife%time
-                param(itmp + 14) = bas(i)%gw%storage%coefficient
+                param(itmp + 10) = bas(i)%pumping%gw%halflife_rise%time
+                param(itmp + 11) = bas(i)%pumping%gw%halflife_fall%time
+                param(itmp + 12) = bas(i)%transfer%halflife%time
+                param(itmp + 13) = bas(i)%transfer%runoffseepage
+                param(itmp + 14) = bas(i)%transfer%overflow%threshold
+                param(itmp + 15) = bas(i)%transfer%overflow%halflife%time
+                param(itmp + 16) = bas(i)%gw%storage%coefficient
                 do k = 1, nres
-                    param(itmp + 15 + (k - 1) * 5) = bas(i)%gw%res(k)%halflife%tdrain
-                    param(itmp + 16 + (k - 1) * 5) = bas(i)%gw%res(k)%halflife%tbaseflow
-                    param(itmp + 17 + (k - 1) * 5) = bas(i)%gw%res(k)%exchanges
-                    param(itmp + 18 + (k - 1) * 5) = bas(i)%gw%res(k)%overflow%halflife%time
-                    param(itmp + 19 + (k - 1) * 5) = bas(i)%gw%res(k)%overflow%threshold
+                    param(itmp + 17 + (k - 1) * 5) = bas(i)%gw%res(k)%halflife%tdrain
+                    param(itmp + 18 + (k - 1) * 5) = bas(i)%gw%res(k)%halflife%tbaseflow
+                    param(itmp + 19 + (k - 1) * 5) = bas(i)%gw%res(k)%exchanges
+                    param(itmp + 20 + (k - 1) * 5) = bas(i)%gw%res(k)%overflow%halflife%time
+                    param(itmp + 21 + (k - 1) * 5) = bas(i)%gw%res(k)%overflow%threshold
                 enddo
                 j = j + 1
             endif
@@ -317,17 +572,19 @@ contains
                 bas(i)%edijatno%capacity = param(itmp + 7)
                 bas(i)%pumping%river%halflife_rise%time = param(itmp + 8)
                 bas(i)%pumping%river%halflife_fall%time = param(itmp + 9)
-                bas(i)%transfer%halflife%time = param(itmp + 10)
-                bas(i)%transfer%runoffseepage = param(itmp + 11) 
-                bas(i)%transfer%overflow%threshold = param(itmp + 12) 
-                bas(i)%transfer%overflow%halflife%time = param(itmp + 13) 
-                bas(i)%gw%storage%coefficient = param(itmp + 14)
+                bas(i)%pumping%gw%halflife_rise%time = param(itmp + 10)
+                bas(i)%pumping%gw%halflife_fall%time = param(itmp + 11)
+                bas(i)%transfer%halflife%time = param(itmp + 12)
+                bas(i)%transfer%runoffseepage = param(itmp + 13) 
+                bas(i)%transfer%overflow%threshold = param(itmp + 14) 
+                bas(i)%transfer%overflow%halflife%time = param(itmp + 15) 
+                bas(i)%gw%storage%coefficient = param(itmp + 16)
                 do k = 1, nres
-                    bas(i)%gw%res(k)%halflife%tdrain = param(itmp + 15 + (k - 1) * 5)
-                    bas(i)%gw%res(k)%halflife%tbaseflow = param(itmp + 16 + (k - 1) * 5)
-                    bas(i)%gw%res(k)%exchanges = param(itmp + 17 + (k - 1) * 5)
-                    bas(i)%gw%res(k)%overflow%halflife%time = param(itmp + 18 + (k - 1) * 5)
-                    bas(i)%gw%res(k)%overflow%threshold = param(itmp + 19 + (k - 1) * 5)
+                    bas(i)%gw%res(k)%halflife%tdrain = param(itmp + 17 + (k - 1) * 5)
+                    bas(i)%gw%res(k)%halflife%tbaseflow = param(itmp + 18 + (k - 1) * 5)
+                    bas(i)%gw%res(k)%exchanges = param(itmp + 19 + (k - 1) * 5)
+                    bas(i)%gw%res(k)%overflow%halflife%time = param(itmp + 20 + (k - 1) * 5)
+                    bas(i)%gw%res(k)%overflow%threshold = param(itmp + 21 + (k - 1) * 5)
                 enddo
                 j = j + 1
             endif
@@ -386,6 +643,8 @@ contains
             objective = objective - sum(na_gw * bas(:)%gw%weight / tmp, mask=na_gw(:) /= 1e+20)
         endif
 
+        print*, na_gw
+
         end associate
 
     end subroutine get_objective
@@ -401,7 +660,8 @@ contains
             call self%set_param_opti(xpar)
         endif
 
-        call self%sim%run(self%opt%maxit)
+        call self%sim%local_run()
+        call self%regressions()
 
         call self%get_param_opti(xprim)
         call self%get_objective(f1)

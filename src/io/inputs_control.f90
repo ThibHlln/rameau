@@ -17,6 +17,7 @@ module mod_inputs_control
     type(input) :: riverobs
     type(input) :: riverpumping
     type(input) :: groundwaterobs
+    type(input) :: groundwaterpumping
 
     type :: input_control
         integer :: nbasin
@@ -61,6 +62,7 @@ contains
         call self%read_input(riverpumping, com%filenames%riverpumping)
         call self%read_input(groundwaterobs, com%filenames%groundwaterobs)
         groundwaterobs%nodata = 9999.
+        call self%read_input(groundwaterpumping, com%filenames%groundwaterpumping)
 
     end subroutine init_inputs
 

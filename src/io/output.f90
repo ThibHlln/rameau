@@ -39,10 +39,18 @@ contains
 
         open (action='write', file=file, iostat=ierr, newunit=iul)
 
-        write(fmt, '("(", I10, "(A, ", A, "), A)")') self%nbasin-1, '";"'
+        if (self%nbasin == 1) then
+            write(fmt, '("(A)")')
+        else
+            write(fmt, '("(", I10, "(A, ", A, "), A)")') self%nbasin-1, '";"'
+        endif
         write(iul, trim(fmt)) (basins(i)%name, i = 1, self%nbasin)
 
-        write(fmt, '("(", I10, "(F10.6, ", A, "), F10.6)")') self%nbasin-1, '";"'
+        if (self%nbasin == 1) then
+            write(fmt, '("(F10.6)")')
+        else
+            write(fmt, '("(", I10, "(F10.6, ", A, "), F10.6)")') self%nbasin-1, '";"'
+        endif
         do i = 1, self%ntimesteps
             write(iul, fmt) self%data(i, :)
         enddo
