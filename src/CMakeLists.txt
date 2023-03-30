@@ -1,5 +1,4 @@
 add_library(libavengers STATIC ""
-    basin.f90
     simulation.f90
     tree.f90
     io/abstract_input_output.f90
@@ -10,33 +9,34 @@ add_library(libavengers STATIC ""
     io/outputs_control.f90
     parameters/correction.f90
     parameters/delay_flow.f90
-    parameters/degree_day.f90
     parameters/files.f90
-    parameters/groundwater.f90
-    parameters/gw_halflife.f90
     parameters/halflife.f90
     parameters/meteo.f90
     parameters/optimization.f90
     parameters/overflow.f90
     parameters/parameter.f90
-    parameters/pumping.f90
     parameters/river.f90
-    parameters/snow_correction.f90
-    parameters/storage.f90
+    parameters/basin.f90
+    parameters/transfer_reservoir.f90
+    parameters/surface/edijatno_reservoir.f90
+    parameters/surface/thornthwaite_reservoir.f90
+    parameters/groundwater/groundwater.f90
+    parameters/groundwater/gw_halflife.f90
+    parameters/groundwater/storage.f90
+    parameters/groundwater/groundwater_reservoir.f90
+    parameters/pumping/pumping.f90
+    parameters/pumping/pumping_reservoir.f90
+    parameters/snow/degree_day.f90
+    parameters/snow/snow_correction.f90
+    parameters/snow/snow_reservoir.f90
     optimization/opti_control.f90
-    optimization/ridge_regression.f90
     optimization/rosenbrock.f90
     records/serde_class.f90
     records/basin_record.f90
     records/common_record.f90
-    reservoirs/groundwater_reservoir.f90
-    reservoirs/edijatno_reservoir.f90
-    reservoirs/pumping_reservoir.f90
-    reservoirs/thornthwaite_reservoir.f90
-    reservoirs/transfer_reservoir.f90
-    reservoirs/snow_reservoir.f90
     utils/criteria.f90
     utils/io.f90
     utils/datetime_compat.f90
     utils/sorting.f90
+    utils/ridge_regression.f90
 )
