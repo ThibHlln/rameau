@@ -4,6 +4,7 @@ module mod_basin
     use mod_thornthwaite_reservoir
     use mod_edijatno_reservoir
     use mod_transfer_reservoir
+    use mod_snow_reservoir
     use mod_groundwater
 
     use mod_river
@@ -31,6 +32,7 @@ module mod_basin
         type(thornthewaite_reservoir) :: thornthewaite
         type(edijatno_reservoir) :: edijatno
         type(transfer_reservoir) :: transfer
+        type(snow_reservoir) :: snow
         type(pumping) :: pumping
 
         type(groundwater) :: gw

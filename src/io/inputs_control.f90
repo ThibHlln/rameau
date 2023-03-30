@@ -14,6 +14,8 @@ module mod_inputs_control
 
     class(input), allocatable :: rainfall
     class(input), allocatable :: pet
+    class(input), allocatable :: snow
+    class(input), allocatable :: temperature
     type(input) :: riverobs
     type(input) :: riverpumping
     type(input) :: groundwaterobs
@@ -42,9 +44,13 @@ contains
         if (com%meteo_files) then
             allocate(multiple_inputs::rainfall)
             allocate(multiple_inputs::pet)
+            allocate(multiple_inputs::snow)
+            allocate(multiple_inputs::temperature)
         else
             allocate(input::rainfall)
             allocate(input::pet)
+            allocate(input::snow)
+            allocate(input::temperature)
         endif
 
         call rainfall%initialize( &
@@ -54,16 +60,37 @@ contains
             self%dt &
         )
         call rainfall%read_data()
-        call self%read_input(pet, com%filenames%pet)
         call apply_weights(rainfall%data, basin_tree)
+
+        call self%read_input(pet, com%filenames%pet)
         call apply_weights(pet%data, basin_tree)
 
-        call self%read_input(riverobs, com%filenames%riverobs)
-        call self%read_input(riverpumping, com%filenames%riverpumping)
-        call self%read_input(groundwaterobs, com%filenames%groundwaterobs)
-        groundwaterobs%nodata = 9999.
-        call self%read_input(groundwaterpumping, com%filenames%groundwaterpumping)
+        if (com%filenames%snow /= "") then
+            call self%read_input(snow, com%filenames%snow)
+            call apply_weights(snow%data, basin_tree)
+        endif
 
+        if (com%filenames%temperature /= "") then
+            call self%read_input(temperature, com%filenames%temperature)
+            call apply_weights(temperature%data, basin_tree)
+        endif
+
+        if (com%filenames%riverobs /= "") then
+            call self%read_input(riverobs, com%filenames%riverobs)
+        endif
+
+        if (com%filenames%riverpumping /= "") then
+            call self%read_input(riverpumping, com%filenames%riverpumping)
+        endif
+
+        if (com%filenames%groundwaterobs /= "") then
+            call self%read_input(groundwaterobs, com%filenames%groundwaterobs)
+            groundwaterobs%nodata = 9999.
+        endif
+
+        if (com%filenames%groundwaterpumping /= "") then
+            call self%read_input(groundwaterpumping, com%filenames%groundwaterpumping)
+        endif
     end subroutine init_inputs
 
     subroutine read_input(self, myinput, file)
@@ -71,13 +98,11 @@ contains
         class(input), intent(inout) :: myinput
         character(len=*), intent(in) :: file
 
-        if (file /= "") then
-            call myinput%initialize( &
-                file, self%nbasin, self%starting_date, self%dt &
-            )
-            call myinput%read_data()
-            call check_timesteps(myinput)
-        endif
+        call myinput%initialize( &
+            file, self%nbasin, self%starting_date, self%dt &
+        )
+        call myinput%read_data()
+        call check_timesteps(myinput)
     end subroutine
 
     subroutine check_timesteps(field)

@@ -9,6 +9,7 @@ module mod_basin_record
     use mod_edijatno_reservoir
     use mod_transfer_reservoir
     use mod_groundwater_reservoir
+    use mod_snow_reservoir
     use mod_groundwater
     use mod_basin
     use mod_tree
@@ -18,6 +19,7 @@ module mod_basin_record
     use mod_storage
     use mod_river
     use mod_gw_halflife
+    use mod_degree_day
 
     implicit none
     private
@@ -218,7 +220,139 @@ contains
             call read_groundwater(context, input%gw, child)
         end if
 
+        call get_value(table, "snow", child, requested=.false., stat=stat, origin=origin)
+        if (stat /= 0) then
+            write(stderr, *) context%report("Cannot read snow", &
+                & origin, "expected table")
+            error stop
+        end if
+        if (associated(child)) then
+            call read_snow(context, input%snow, child)
+        end if
+
     end subroutine read_basin
+
+    subroutine read_snow(context, input, table)
+        type(toml_context) :: context
+        type(snow_reservoir), intent(inout) :: input(:)
+        type(toml_table), intent(inout) :: table
+
+        type(toml_table), pointer :: child
+
+        integer :: stat, origin
+
+        call get_value(table, "soil-melting", child, requested=.false., stat=stat, origin=origin)
+        if (stat /= 0) then
+            write(stderr, *) context%report("Cannot read soil-melting", &
+                & origin, "expected in-line table")
+            error stop
+        end if
+        if (associated(child)) then
+            call read_parameter(context, input%soil_melting, child)
+        end if
+
+        call get_value(table, "maximum-retention", child, requested=.false., stat=stat, origin=origin)
+        if (stat /= 0) then
+            write(stderr, *) context%report("Cannot read maximum-retention", &
+                & origin, "expected in-line table")
+            error stop
+        end if
+        if (associated(child)) then
+            call read_parameter(context, input%max_retention, child)
+        end if
+
+        call get_value(table, "degree-day", child, requested=.false., stat=stat, origin=origin)
+        if (stat /= 0) then
+            write(stderr, *) context%report("Cannot read degree-day", &
+                & origin, "expected table")
+            error stop
+        end if
+        if (associated(child)) then
+            call read_degree_day(context, input%degree_day, child)
+        end if
+
+        call get_value(table, "correction", child, requested=.false., stat=stat, origin=origin)
+        if (stat /= 0) then
+            write(stderr, *) context%report("Cannot read degree-day", &
+                & origin, "expected table")
+            error stop
+        end if
+        if (associated(child)) then
+            call read_snow_correction(context, input%correction, child)
+        end if
+    end subroutine read_snow
+
+    subroutine read_snow_correction(context, input, table)
+        type(toml_context) :: context
+        type(snow_correction), intent(inout) :: input(:)
+        type(toml_table), intent(inout) :: table
+
+        type(toml_table), pointer :: child
+
+        integer :: stat, origin
+
+        call get_value(table, "temperature", child, requested=.false., stat=stat, origin=origin)
+        if (stat /= 0) then
+            write(stderr, *) context%report("Cannot read temperature", &
+                & origin, "expected in-line table")
+            error stop
+        end if
+        if (associated(child)) then
+            call read_parameter(context, input%temperature, child)
+        end if
+
+        call get_value(table, "evaporation", child, requested=.false., stat=stat, origin=origin)
+        if (stat /= 0) then
+            write(stderr, *) context%report("Cannot read evaporation", &
+                & origin, "expected in-line table")
+            error stop
+        end if
+        if (associated(child)) then
+            call read_parameter(context, input%evaporation, child)
+        end if
+
+        call get_value(table, "rainfall-melting", child, requested=.false., stat=stat, origin=origin)
+        if (stat /= 0) then
+            write(stderr, *) context%report("Cannot read rainfall-melting", &
+                & origin, "expected in-line table")
+            error stop
+        end if
+        if (associated(child)) then
+            call read_parameter(context, input%rainfall_melting, child)
+        end if
+    end subroutine
+
+    subroutine read_degree_day(context, input, table)
+        type(toml_context) :: context
+        type(degree_day), intent(inout) :: input(:)
+        type(toml_table), intent(inout) :: table
+
+        type(toml_table), pointer :: child
+
+        integer :: stat, origin
+
+        call get_value(table, "coefficient", child, requested=.false., stat=stat, origin=origin)
+        if (stat /= 0) then
+            write(stderr, *) context%report("Cannot read coefficient", &
+                & origin, "expected in-line table")
+            error stop
+        end if
+        if (associated(child)) then
+            call read_parameter(context, input%coefficient, child)
+        end if
+
+        call get_value(table, "temperature", child, requested=.false., stat=stat, origin=origin)
+        if (stat /= 0) then
+            write(stderr, *) context%report("Cannot read temperature", &
+                & origin, "expected in-line table")
+            error stop
+        end if
+        if (associated(child)) then
+            call read_parameter(context, input%temperature, child)
+        end if
+    end subroutine read_degree_day
+
+
 
     subroutine read_river(context, input, table)
         type(toml_context) :: context
@@ -913,12 +1047,12 @@ contains
 
         call self%write_basin_parameter( &
             child, b%transfer%runoffseepage, &
-            (/"transfer", "runoffseepage"/), &
+            (/"transfer", "runoff-seepage"/), &
             def%transfer%runoffseepage &
         )
         call self%write_basin_parameter( &
             child, b%transfer%halflife%time, &
-            (/"transfer", "halflife"/), &
+            (/"transfer", "halflife-seepage"/), &
             def%transfer%halflife%time &
         )
         call self%write_basin_string( &
@@ -995,6 +1129,42 @@ contains
                 def%gw%res(1)%overflow%halflife%time &
             )
         enddo
+
+        call self%write_basin_parameter( &
+            child, b%snow%correction%temperature, &
+            (/"snow", "correction", "temperature"/), &
+            def%snow%correction%temperature &
+        )
+        call self%write_basin_parameter( &
+            child, b%snow%correction%evaporation, &
+            (/"snow", "correction", "evaporation"/), &
+            def%snow%correction%evaporation &
+        )
+        call self%write_basin_parameter( &
+            child, b%snow%correction%rainfall_melting, &
+            (/"snow", "correction", "rainfall-melting"/), &
+            def%snow%correction%rainfall_melting &
+        )
+        call self%write_basin_parameter( &
+            child, b%snow%degree_day%coefficient, &
+            (/"snow", "degree-day", "coefficient"/), &
+            def%snow%degree_day%coefficient &
+        )
+        call self%write_basin_parameter( &
+            child, b%snow%degree_day%temperature, &
+            (/"snow", "degree-day", "temperature"/), &
+            def%snow%degree_day%temperature &
+        )
+        call self%write_basin_parameter( &
+            child, b%snow%max_retention, &
+            (/"snow", "maximum-retention"/), &
+            def%snow%max_retention &
+        )
+        call self%write_basin_parameter( &
+            child, b%snow%soil_melting, &
+            (/"snow", "soil-melting"/), &
+            def%snow%soil_melting &
+        )
 
         call self%write_basin_parameter( &
             child, b%pumping%river%coefficient, &

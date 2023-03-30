@@ -10,6 +10,7 @@ add_library(libavengers STATIC ""
     io/outputs_control.f90
     parameters/correction.f90
     parameters/delay_flow.f90
+    parameters/degree_day.f90
     parameters/files.f90
     parameters/groundwater.f90
     parameters/gw_halflife.f90
@@ -20,6 +21,7 @@ add_library(libavengers STATIC ""
     parameters/parameter.f90
     parameters/pumping.f90
     parameters/river.f90
+    parameters/snow_correction.f90
     parameters/storage.f90
     optimization/opti_control.f90
     optimization/ridge_regression.f90
@@ -32,6 +34,7 @@ add_library(libavengers STATIC ""
     reservoirs/pumping_reservoir.f90
     reservoirs/thornthwaite_reservoir.f90
     reservoirs/transfer_reservoir.f90
+    reservoirs/snow_reservoir.f90
     utils/criteria.f90
     utils/io.f90
     utils/datetime_compat.f90

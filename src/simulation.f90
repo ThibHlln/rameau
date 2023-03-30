@@ -12,6 +12,8 @@ module mod_simulation
         type(input) :: pet
         type(input) :: riverpumping
         type(input) :: groundwaterpumping
+        type(input) :: temperature
+        type(input) :: snow
         type(tree) :: basin_tree
         integer :: ntimesteps
         type(timedelta), allocatable :: deltat(:)
@@ -70,6 +72,21 @@ contains
             self%basin_tree%basins(:)%pumping%gw%halflife_rise%time%opti = 0
         endif
 
+        if (allocated(temperature%data)) then
+            self%temperature = temperature
+            if (allocated(snow%data)) then
+                self%snow = snow
+            endif
+        else
+            self%basin_tree%basins(:)%snow%correction%temperature%opti = 0
+            self%basin_tree%basins(:)%snow%correction%evaporation%opti = 0
+            self%basin_tree%basins(:)%snow%correction%rainfall_melting%opti = 0
+            self%basin_tree%basins(:)%snow%degree_day%coefficient%opti = 0
+            self%basin_tree%basins(:)%snow%degree_day%temperature%opti = 0
+            self%basin_tree%basins(:)%snow%max_retention%opti = 0
+            self%basin_tree%basins(:)%snow%soil_melting%opti = 0
+        endif
+
     end subroutine init
 
     subroutine run(self)
@@ -120,7 +137,6 @@ contains
                 end associate
             endif
         enddo
-
     end subroutine local_run
 
     subroutine watertable_simulation(self)
@@ -134,8 +150,12 @@ contains
 
             watertable%data(:, j) = bas%gw%base_level%value + &
                 (gw_state(nres)%data(:, j) / 1000.) * & ! mm to m
-                1 / (bas%gw%storage%coefficient%value / 100.) + &
-                bas%pumping%gw%coefficient%value  * self%groundwaterpumping%data(:, j)
+                1 / (bas%gw%storage%coefficient%value / 100.)
+            
+            if (allocated(self%groundwaterpumping%data)) then
+                watertable%data(:, j) = watertable%data(:, j) + &
+                    bas%pumping%gw%coefficient%value * self%groundwaterpumping%data(:, j)
+            endif
 
             end associate
         enddo
@@ -161,6 +181,7 @@ contains
                 call basins(i)%gw%res(j)%halflife%init(self%deltat)
                 call basins(i)%gw%res(j)%overflow%halflife%init(self%deltat)
             enddo
+            call basins(i)%snow%init(self%deltat)
         enddo
 
         do i = 1, self%ntimesteps
@@ -184,6 +205,19 @@ contains
             enddo
         enddo
 
+        if (allocated(temperature%data)) then
+            do j = 1, self%basin_tree%nbasin
+                self%temperature%data(:, j) = temperature%data(:, j) + &
+                        basins(j)%snow%correction%temperature%value
+            enddo
+            if (.not. allocated(snow%data)) then
+                self%snow = self%temperature
+                where(self%temperature%data < 0) self%snow%data(:,:) = self%rainfall%data(:,:)
+                where(self%temperature%data < 0) self%rainfall%data(:,:) = 0.0
+                where(self%temperature%data >= 0) self%snow%data(:,:) = 0.0
+            endif
+        endif
+
         where(basins(:)%river%area%opti == 0) basins(:)%river%area%value = &
             self%area * (1 + basins(:)%correction%area%value / 100.)
 
@@ -194,14 +228,22 @@ contains
         class(simulation), intent(inout) :: self
         integer, intent(in) :: istep
         integer, intent(in) :: ibas
-        real :: etr_thorn
-        real :: etr_edij
 
-        real :: pet_edijatno
-        real :: rain_edijatno
+        real :: aet_thorn = 0.
+        real :: aet_edij = 0.
 
-        etr_thorn = 0.
-        etr_edij = 0.
+        real :: rain_soil = 0.
+        real :: pet_soil = 0.
+        real :: runoff_soil = 0.
+        real :: upet_soil = 0.
+
+        real :: pet_snow
+        real :: rain_snow
+        real :: aet_snow
+        real :: soil_melt_snow
+        real :: melt_snow
+        real :: upet_snow
+        real :: runoff_snow
 
         associate( &
             basins => self%basin_tree%basins, &
@@ -209,36 +251,52 @@ contains
             edmax => basins(ibas)%edijatno%capacity%value &
         )
 
+        if (allocated(temperature%data)) then
+            call basins(ibas)%snow%production(istep, &
+                self%rainfall%data(istep, ibas), self%pet%data(istep, ibas), &
+                self%snow%data(istep, ibas), self%temperature%data(istep, ibas), &
+                soil_melt_snow, melt_snow, runoff_snow, &
+                aet_snow, upet_snow &
+            )
+            pet_soil = upet_snow
+            if (basins(ibas)%snow%h > 0) then
+                rain_soil = soil_melt_snow
+            else
+                rain_soil = soil_melt_snow + self%rainfall%data(istep, ibas)
+            endif
+        else
+            runoff_snow = 0
+            melt_snow = 0
+            pet_soil = self%pet%data(istep, ibas)
+            rain_soil = self%rainfall%data(istep, ibas)
+        endif
+
         if (thmax > 0) then
             call basins(ibas)%thornthewaite%production( &
-                self%rainfall%data(istep, ibas), self%pet%data(istep, ibas), &
-                total_runoff%data(istep, ibas), etr_thorn, &
-                upet%data(istep, ibas))
+                rain_soil, pet_soil, runoff_soil, aet_thorn, upet_soil &
+            )
         endif
         if (edmax > 0) then
             if (thmax > 0) then
-                pet_edijatno = upet%data(istep, ibas)
-                rain_edijatno = total_runoff%data(istep, ibas)
-            else
-                pet_edijatno = self%pet%data(istep, ibas)
-                rain_edijatno = self%rainfall%data(istep, ibas)
+                rain_soil = runoff_soil
+                pet_soil = upet_soil
             endif
             call basins(ibas)%edijatno%production( &
-                rain_edijatno, pet_edijatno, &
-                total_runoff%data(istep, ibas), etr_edij, &
-                upet%data(istep, ibas))
+                rain_soil, pet_soil, runoff_soil, aet_edij, upet_soil &
+            )
         endif
-
         if ((thmax == 0) .and. (edmax == 0)) then
             call basins(ibas)%thornthewaite%production( &
-                self%rainfall%data(istep, ibas), self%pet%data(istep, ibas), &
-                total_runoff%data(istep, ibas), etr_thorn, &
-                upet%data(istep, ibas))
+                rain_soil, pet_soil, runoff_soil, aet_thorn, upet_soil &
+            )
         endif
+
+        total_runoff%data(istep, ibas) = runoff_soil + melt_snow + runoff_snow
+        upet%data(istep, ibas) =  upet_soil
+        aet%data(istep, ibas) = aet_thorn + aet_edij + aet_snow
 
         end associate
 
-        aet%data(istep, ibas) = etr_thorn + etr_edij
     end subroutine production_function
 
     subroutine transfer_function(self, istep, ibas)

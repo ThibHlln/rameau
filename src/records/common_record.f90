@@ -149,6 +149,20 @@ contains
             error stop
         end if
 
+        call get_value(table, "snow", input%snow, stat=stat, origin=origin)
+        if (stat /= 0) then
+            write(stderr, *) context%report("Cannot read snow", &
+                & origin, "expected string")
+            error stop
+        end if
+
+        call get_value(table, "temperature", input%temperature, stat=stat, origin=origin)
+        if (stat /= 0) then
+            write(stderr, *) context%report("Cannot read temperature", &
+                & origin, "expected string")
+            error stop
+        end if
+
         call get_value(table, "tree", input%tree, stat=stat, origin=origin)
         if (stat /= 0) then
             write(stderr, *) context%report("Cannot read tree", &
@@ -292,6 +306,14 @@ contains
         call set_value(child, "evapotranspiration", self%filenames%pet)
 
         call set_value(child, "rainfall", self%filenames%rainfall)
+
+        if (self%filenames%snow /= "") then
+            call set_value(child, "snow", self%filenames%snow)
+        endif
+
+        if (self%filenames%temperature /= "") then
+            call set_value(child, "temperature", self%filenames%temperature)
+        endif
 
         call set_value(child, "tree", self%filenames%tree)
 

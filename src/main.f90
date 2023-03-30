@@ -65,11 +65,12 @@ program main
         real, allocatable :: na(:)
         allocate(na(bas%basin_tree%nbasin))
         if (allocated(riverobs%data)) then
-            na = nash(riverobs%data, riverflow%data, -2)
+            print*, rosen%iopti_start, rosen%iopti_end
+            na = nash(riverobs%data(rosen%iopti_start:rosen%iopti_end, :), riverflow%data(rosen%iopti_start:rosen%iopti_end, :), -2)
             print*, "river ", na
         endif
         if (allocated(groundwaterobs%data)) then
-            na = nash(groundwaterobs%data, watertable%data, 9999)
+            na = nash(groundwaterobs%data(rosen%iopti_start:rosen%iopti_end, :), watertable%data(rosen%iopti_start:rosen%iopti_end, :), 9999)
             print*, "groundwater ", na
         endif
     end block

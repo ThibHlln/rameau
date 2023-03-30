@@ -96,7 +96,7 @@ contains
 
         allocate(self%npara(sim%basin_tree%nbasin- self%sim%basin_tree%nconfl))
         do i = 1, self%sim%basin_tree%nbasin - self%sim%basin_tree%nconfl
-            self%npara(i) = 16
+            self%npara(i) = 23
             do j = 1, size(bas(i)%gw%res)
                 self%npara(i) = self%npara(i) + 5
             enddo
@@ -506,12 +506,19 @@ contains
                 param(itmp + 14) = bas(i)%transfer%overflow%threshold
                 param(itmp + 15) = bas(i)%transfer%overflow%halflife%time
                 param(itmp + 16) = bas(i)%gw%storage%coefficient
+                param(itmp + 17) = bas(i)%snow%max_retention
+                param(itmp + 18) = bas(i)%snow%soil_melting
+                param(itmp + 19) = bas(i)%snow%correction%temperature
+                param(itmp + 20) = bas(i)%snow%correction%evaporation
+                param(itmp + 21) = bas(i)%snow%correction%rainfall_melting
+                param(itmp + 22) = bas(i)%snow%degree_day%coefficient
+                param(itmp + 23) = bas(i)%snow%degree_day%temperature
                 do k = 1, nres
-                    param(itmp + 17 + (k - 1) * 5) = bas(i)%gw%res(k)%halflife%tdrain
-                    param(itmp + 18 + (k - 1) * 5) = bas(i)%gw%res(k)%halflife%tbaseflow
-                    param(itmp + 19 + (k - 1) * 5) = bas(i)%gw%res(k)%exchanges
-                    param(itmp + 20 + (k - 1) * 5) = bas(i)%gw%res(k)%overflow%halflife%time
-                    param(itmp + 21 + (k - 1) * 5) = bas(i)%gw%res(k)%overflow%threshold
+                    param(itmp + 24 + (k - 1) * 5) = bas(i)%gw%res(k)%halflife%tdrain
+                    param(itmp + 25 + (k - 1) * 5) = bas(i)%gw%res(k)%halflife%tbaseflow
+                    param(itmp + 26 + (k - 1) * 5) = bas(i)%gw%res(k)%exchanges
+                    param(itmp + 27 + (k - 1) * 5) = bas(i)%gw%res(k)%overflow%halflife%time
+                    param(itmp + 28 + (k - 1) * 5) = bas(i)%gw%res(k)%overflow%threshold
                 enddo
                 j = j + 1
             endif
@@ -579,12 +586,19 @@ contains
                 bas(i)%transfer%overflow%threshold = param(itmp + 14) 
                 bas(i)%transfer%overflow%halflife%time = param(itmp + 15) 
                 bas(i)%gw%storage%coefficient = param(itmp + 16)
+                bas(i)%snow%max_retention = param(itmp + 17)
+                bas(i)%snow%soil_melting = param(itmp + 18)
+                bas(i)%snow%correction%temperature = param(itmp + 19)
+                bas(i)%snow%correction%evaporation = param(itmp + 20)
+                bas(i)%snow%correction%rainfall_melting = param(itmp + 21)
+                bas(i)%snow%degree_day%coefficient = param(itmp + 22)
+                bas(i)%snow%degree_day%temperature = param(itmp + 23)
                 do k = 1, nres
-                    bas(i)%gw%res(k)%halflife%tdrain = param(itmp + 17 + (k - 1) * 5)
-                    bas(i)%gw%res(k)%halflife%tbaseflow = param(itmp + 18 + (k - 1) * 5)
-                    bas(i)%gw%res(k)%exchanges = param(itmp + 19 + (k - 1) * 5)
-                    bas(i)%gw%res(k)%overflow%halflife%time = param(itmp + 20 + (k - 1) * 5)
-                    bas(i)%gw%res(k)%overflow%threshold = param(itmp + 21 + (k - 1) * 5)
+                    bas(i)%gw%res(k)%halflife%tdrain = param(itmp + 24 + (k - 1) * 5)
+                    bas(i)%gw%res(k)%halflife%tbaseflow = param(itmp + 25 + (k - 1) * 5)
+                    bas(i)%gw%res(k)%exchanges = param(itmp + 26 + (k - 1) * 5)
+                    bas(i)%gw%res(k)%overflow%halflife%time = param(itmp + 27 + (k - 1) * 5)
+                    bas(i)%gw%res(k)%overflow%threshold = param(itmp + 28 + (k - 1) * 5)
                 enddo
                 j = j + 1
             endif
@@ -621,7 +635,7 @@ contains
                 tmp_out%data(self%iopti_start:self%iopti_end, :), &
                 tmp_out%nodata &
             )
-            tmp = tmp +  sum(bas(:)%river%weight, mask=na_river(:) /= 1e+20)
+            tmp = tmp + sum(bas(:)%river%weight, mask=na_river(:) /= 1e+20)
         endif
             
         if (any(bas(:)%gw%weight /= 0.)) then
@@ -643,8 +657,7 @@ contains
             objective = objective - sum(na_gw * bas(:)%gw%weight / tmp, mask=na_gw(:) /= 1e+20)
         endif
 
-        print*, na_gw
-
+        print*, na_river
         end associate
 
     end subroutine get_objective
