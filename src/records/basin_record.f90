@@ -160,14 +160,14 @@ contains
         end if
         call read_meteo(context, input, child)
 
-        call get_value(table, "thornthewaite", child, requested=.false., stat=stat, origin=origin)
+        call get_value(table, "thornthwaite", child, requested=.false., stat=stat, origin=origin)
         if (stat /= 0) then
-            write(stderr, *) context%report("Cannot read thornthewaite", &
+            write(stderr, *) context%report("Cannot read thornthwaite", &
                 & origin, "expected table")
             error stop
         end if
         if (associated(child)) then
-            call read_thornthewaite(context, input%thornthewaite, child)
+            call read_thornthwaite(context, input%thornthwaite, child)
         end if
 
         call get_value(table, "progressive", child, requested=.false., stat=stat, origin=origin)
@@ -789,9 +789,9 @@ contains
         end if
     end subroutine read_correction
 
-    subroutine read_thornthewaite(context, input, table)
+    subroutine read_thornthwaite(context, input, table)
         type(toml_context) :: context
-        type(thornthewaite_reservoir), intent(inout) :: input(:)
+        type(thornthwaite_reservoir), intent(inout) :: input(:)
         type(toml_table), intent(inout) :: table
 
         type(toml_table), pointer :: child
@@ -807,7 +807,7 @@ contains
         if (associated(child)) then
             call read_parameter(context, input%capacity, child)
         end if
-    end subroutine read_thornthewaite
+    end subroutine read_thornthwaite
 
     subroutine read_edijatno(context, input, table)
         type(toml_context) :: context
@@ -1013,9 +1013,9 @@ contains
         )
 
         call self%write_basin_parameter( &
-            child, b%thornthewaite%capacity, &
-            (/"thornthewaite", "capacity"/), &
-            def%thornthewaite%capacity &
+            child, b%thornthwaite%capacity, &
+            (/"thornthwaite", "capacity"/), &
+            def%thornthwaite%capacity &
         )
 
         call self%write_basin_logical( &

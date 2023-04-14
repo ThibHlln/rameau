@@ -29,7 +29,7 @@ module mod_basin
         type(river) :: river
         
         type(correction) :: correction
-        type(thornthewaite_reservoir) :: thornthewaite
+        type(thornthwaite_reservoir) :: thornthwaite
         type(edijatno_reservoir) :: edijatno
         type(transfer_reservoir) :: transfer
         type(snow_reservoir) :: snow

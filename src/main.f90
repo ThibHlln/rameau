@@ -35,12 +35,13 @@ program main
         error stop
     end if
 
+    ! Done in Fortran
     call com%load(trim(file_toml), context, error)
-
     call bas%basin_tree%init(com%filenames%tree)
     call bas%basin_tree%config()
     call bas%load(trim(file_toml), context, error)
     call bas%basin_tree%set_ngw_reservoir()
+    ! Can also be made in Python
 
     call inputc%init(com, bas%basin_tree)
     call outputc%init(com%name, rainfall%ntimesteps, bas%basin_tree)

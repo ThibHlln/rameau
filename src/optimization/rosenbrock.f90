@@ -10,6 +10,7 @@ module mod_rosenbrock
     use mod_common_record
     use mod_inputs_control, only : groundwaterobs, riverobs
     use mod_outputs_control, only : gw_state
+    use mod_ridge_regression
 
     implicit none
 
@@ -495,7 +496,7 @@ contains
                 param(itmp + 3) = bas(i)%correction%area
                 param(itmp + 4) = bas(i)%river%concentration%time
                 param(itmp + 5) = bas(i)%river%propagation%time
-                param(itmp + 6) = bas(i)%thornthewaite%capacity
+                param(itmp + 6) = bas(i)%thornthwaite%capacity
                 param(itmp + 7) = bas(i)%edijatno%capacity
                 param(itmp + 8) = bas(i)%pumping%river%halflife_rise%time
                 param(itmp + 9) = bas(i)%pumping%river%halflife_fall%time
@@ -575,7 +576,7 @@ contains
                 bas(i)%correction%area = param(itmp + 3)
                 bas(i)%river%concentration%time = param(itmp + 4)
                 bas(i)%river%propagation%time = param(itmp + 5) 
-                bas(i)%thornthewaite%capacity = param(itmp + 6) 
+                bas(i)%thornthwaite%capacity = param(itmp + 6) 
                 bas(i)%edijatno%capacity = param(itmp + 7)
                 bas(i)%pumping%river%halflife_rise%time = param(itmp + 8)
                 bas(i)%pumping%river%halflife_fall%time = param(itmp + 9)

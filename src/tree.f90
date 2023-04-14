@@ -14,9 +14,7 @@ module mod_tree
         !! Downstream basins connected to the basin
     integer, allocatable :: iconfl(:)
         !! 1 if the basin is a confluence, 0 otherwise
-    integer, allocatable :: iobs_river(:)
-        !! 1 if river observations are available, 0 otherwise
-
+    character(len=1024), allocatable :: names_basin(:)
     type, public :: tree
         character(len=:), allocatable :: file
         integer :: nbasin
@@ -27,8 +25,10 @@ module mod_tree
         procedure :: init => initialize
         procedure :: config
         procedure :: set_ngw_reservoir
-        procedure, private :: read_tree
-        procedure, private :: set_strahler_order
+        procedure :: read_tree
+        procedure :: set_strahler_order
+        procedure :: allocate
+        procedure :: deallocate
     end type
 
 contains
@@ -41,21 +41,28 @@ contains
         allocate(self%basins(self%nbasin))
     end subroutine initialize
 
-    subroutine config(self)
+    subroutine allocate(self)
         class(tree), intent(inout) :: self
-
+        allocate(names_basin(self%nbasin))
         allocate(id_basin(self%nbasin))
         allocate(id_downstream(self%nbasin))
         allocate(iconfl(self%nbasin))
-        allocate(iobs_river(self%nbasin))
+    end subroutine allocate
 
-        call self%read_tree()
-        call self%set_strahler_order()
-
+    subroutine deallocate(self)
+        class(tree), intent(inout) :: self
+        deallocate(names_basin)
         deallocate(id_basin)
         deallocate(id_downstream)
         deallocate(iconfl)
-        deallocate(iobs_river)
+    end subroutine deallocate
+
+    subroutine config(self)
+        class(tree), intent(inout) :: self
+        call self%allocate()
+        call self%read_tree()
+        call self%set_strahler_order()
+        call self%deallocate()
     end subroutine config
 
     subroutine set_ngw_reservoir(self)
@@ -77,14 +84,11 @@ contains
         integer :: i
         integer :: iul
         logical, allocatable :: mask(:)
-        character(len=1024), allocatable :: names_basin(:)
-
-        allocate(names_basin(self%nbasin))
 
         call open_file(self%file, iul, 1)
         do i=1, self%nbasin
             read(iul, *, iostat=ierr) id_basin(i), id_downstream(i), &
-                iconfl(i), iobs_river(i), names_basin(i)
+                iconfl(i), names_basin(i)
             self%basins(i)%name = trim(names_basin(i))
             self%basins(i)%id_basin = id_basin(i)
             self%basins(i)%ibasin = i
@@ -107,7 +111,6 @@ contains
         where(iconfl(:) == 1) mask(:) = .true.
         self%nconfl = count(mask)
         deallocate(mask)
-        deallocate(names_basin)
     end subroutine read_tree
 
     subroutine set_strahler_order(self)

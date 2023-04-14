@@ -247,7 +247,7 @@ contains
 
         associate( &
             basins => self%basin_tree%basins, &
-            thmax => basins(ibas)%thornthewaite%capacity%value, &
+            thmax => basins(ibas)%thornthwaite%capacity%value, &
             edmax => basins(ibas)%edijatno%capacity%value &
         )
 
@@ -272,7 +272,7 @@ contains
         endif
 
         if (thmax > 0) then
-            call basins(ibas)%thornthewaite%production( &
+            call basins(ibas)%thornthwaite%production( &
                 rain_soil, pet_soil, runoff_soil, aet_thorn, upet_soil &
             )
         endif
@@ -286,7 +286,7 @@ contains
             )
         endif
         if ((thmax == 0) .and. (edmax == 0)) then
-            call basins(ibas)%thornthewaite%production( &
+            call basins(ibas)%thornthwaite%production( &
                 rain_soil, pet_soil, runoff_soil, aet_thorn, upet_soil &
             )
         endif
