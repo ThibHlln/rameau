@@ -38,6 +38,7 @@ contains
 
         self%file = file
         call count_lines(self%file, self%nbasin, skiprows=1)
+        if (allocated(self%basins)) deallocate(self%basins)
         allocate(self%basins(self%nbasin))
     end subroutine initialize
 
@@ -134,6 +135,7 @@ contains
             self%basins(i)%idownstream = findloc(id_basin(:), id_downstream(i), 1)
             mask(:) = .false.
             where(id_downstream(:) == id_basin(i)) mask(:) = .true.
+            if (allocated(self%basins(i)%iupstream)) deallocate(self%basins(i)%iupstream)
             allocate(self%basins(i)%iupstream(count(mask)))
             if (size(self%basins(i)%iupstream) == 0) then
                 jsource = jsource + 1

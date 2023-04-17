@@ -48,10 +48,14 @@ contains
         self%ntimesteps = arg_rain%ntimesteps
         self%area = self%basin_tree%basins(:)%river%area%value 
 
+        if (allocated(self%mask)) deallocate(self%mask)
+        if (allocated(self%rdelay)) deallocate(self%rdelay)
+        if (allocated(self%delayed_riverflow)) deallocate(self%delayed_riverflow)
         allocate(self%mask(self%basin_tree%nbasin))
         allocate(self%rdelay(self%ntimesteps, self%basin_tree%nbasin))
         allocate(self%delayed_riverflow(self%ntimesteps))
 
+        if (allocated(self%deltat)) deallocate(self%deltat)
         allocate(self%deltat(self%ntimesteps))
         self%deltat(:self%ntimesteps - 1) = self%rainfall%dates(2:) - self%rainfall%dates(:self%ntimesteps-1)
         self%deltat(self%ntimesteps) = self%deltat(self%ntimesteps - 1)
@@ -229,13 +233,13 @@ contains
         integer, intent(in) :: istep
         integer, intent(in) :: ibas
 
-        real :: aet_thorn = 0.
-        real :: aet_edij = 0.
+        real :: aet_thorn
+        real :: aet_edij
 
-        real :: rain_soil = 0.
-        real :: pet_soil = 0.
-        real :: runoff_soil = 0.
-        real :: upet_soil = 0.
+        real :: rain_soil
+        real :: pet_soil
+        real :: runoff_soil
+        real :: upet_soil
 
         real :: pet_snow
         real :: rain_snow
@@ -244,6 +248,14 @@ contains
         real :: melt_snow
         real :: upet_snow
         real :: runoff_snow
+
+
+        aet_thorn = 0.
+        aet_edij = 0.
+        rain_soil = 0.
+        pet_soil = 0.
+        runoff_soil = 0.
+        upet_soil = 0.
 
         associate( &
             basins => self%basin_tree%basins, &

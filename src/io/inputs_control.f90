@@ -41,6 +41,10 @@ contains
         self%starting_date = com%starting_date
         self%dt = com%tstep%total_seconds()
 
+        if (allocated(rainfall)) deallocate(rainfall)
+        if (allocated(pet)) deallocate(pet)
+        if (allocated(snow)) deallocate(snow)
+        if (allocated(temperature)) deallocate(temperature)
         if (com%meteo_files) then
             allocate(multiple_inputs::rainfall)
             allocate(multiple_inputs::pet)

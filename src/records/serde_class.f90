@@ -50,8 +50,7 @@ contains
         call toml_load(table, file, error=error)
 
         if (allocated(error)) then
-            write(stderr, * ) error%message
-            error stop
+            error stop error%message
         end if
 
         call self%load(table, context)

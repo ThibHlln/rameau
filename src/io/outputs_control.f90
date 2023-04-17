@@ -65,6 +65,11 @@ contains
         call watertable%initialize(ntimesteps, nbasin)
         watertable%nodata = 9999.
 
+        if (allocated(gw_state)) deallocate(gw_state)
+        if (allocated(baseflow)) deallocate(baseflow)
+        if (allocated(exchanges_flow)) deallocate(exchanges_flow)
+        if (allocated(drainage)) deallocate(drainage)
+        if (allocated(gw_overflow)) deallocate(gw_overflow)
         allocate(gw_state(basin_tree%ngw_reservoir))
         allocate(baseflow(basin_tree%ngw_reservoir))
         allocate(exchanges_flow(basin_tree%ngw_reservoir))

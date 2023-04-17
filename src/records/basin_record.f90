@@ -425,11 +425,14 @@ contains
         integer :: stat, origin
         integer :: i, j
 
-        integer :: n = 0
-        integer :: m = 0
+        integer :: n
+        integer :: m
         integer, allocatable :: nums(:)
         character(len=1000) :: str
         type(groundwater_reservoir), allocatable :: res_save(:)
+
+        n = 0
+        m = 0
 
         do i = 1, size(input)
             call get_value(table, "weight", input(i)%weight, 0., stat=stat, origin=origin)
@@ -532,6 +535,7 @@ contains
                 end if
             enddo
         else
+            if (allocated(input(i)%res)) deallocate(input(i)%res)
             allocate(input(i)%res(1))
         endif
     end subroutine read_groundwater
@@ -654,6 +658,7 @@ contains
             if (associated(array)) then
                 call get_value(array, input(i)%meteo%zones)
             else
+                if (allocated(input(i)%meteo%zones)) deallocate(input(i)%meteo%zones)
                 allocate(input(i)%meteo%zones(1))
                 input(i)%meteo%zones(1) = input(i)%ibasin
             endif
@@ -672,6 +677,7 @@ contains
             if (associated(array)) then
                 call get_value(array, input(i)%meteo%weights)
             else
+                if (allocated(input(i)%meteo%weights)) deallocate(input(i)%meteo%weights)
                 allocate(input(i)%meteo%weights(1))
                 input(i)%meteo%weights(1) = 1.
             endif

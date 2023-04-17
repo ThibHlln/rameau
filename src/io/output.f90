@@ -24,6 +24,7 @@ contains
 
         self%nbasin = nbasin
         self%ntimesteps = ntimesteps
+        if (allocated(self%data)) deallocate(self%data)
         allocate(self%data(self%ntimesteps, self%nbasin))
         self%data(:, :) = 0
     end subroutine initialize

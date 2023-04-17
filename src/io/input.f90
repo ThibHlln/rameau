@@ -38,12 +38,8 @@ contains
 
         call count_lines(self%file, self%ntimesteps, skiprows=1)
 
-        if (allocated(self%dates)) then
-            deallocate(self%dates)
-        endif
-        if (allocated(self%data)) then
-            deallocate(self%data)
-        endif
+        if (allocated(self%dates)) deallocate(self%dates)
+        if (allocated(self%data)) deallocate(self%data)
         allocate(self%dates(self%ntimesteps))
         allocate(self%data(self%ntimesteps, self%nbasin))
         self%data(:, :) = 0.0

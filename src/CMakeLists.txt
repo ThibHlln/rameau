@@ -1,4 +1,5 @@
 add_library(libavengers STATIC ""
+    mod_main.f90
     simulation.f90
     tree.f90
     io/abstract_input_output.f90

@@ -617,13 +617,9 @@ contains
 
         integer :: i
         real :: tmp
-        logical, allocatable :: mask(:)
 
         associate(bas => self%sim%basin_tree%basins)
         
-        allocate(mask(self%sim%basin_tree%nbasin))
-
-        mask(:) = .true.
         tmp = 0
         objective = 0
 
@@ -658,7 +654,6 @@ contains
             objective = objective - sum(na_gw * bas(:)%gw%weight / tmp, mask=na_gw(:) /= 1e+20)
         endif
 
-        print*, na_river
         end associate
 
     end subroutine get_objective
