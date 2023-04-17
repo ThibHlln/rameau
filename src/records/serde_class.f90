@@ -4,6 +4,8 @@ module serde_class
     use iso_fortran_env, only : stderr => error_unit
     use tomlf, only : toml_table, toml_error, toml_load, toml_serializer, &
         toml_context
+    use serde_error
+
     implicit none
     private
 
@@ -24,14 +26,15 @@ module serde_class
     end type serde_record
 
     abstract interface
-        subroutine load_from_toml(self, table, context)
-          import :: serde_record, toml_table, toml_context
+        subroutine load_from_toml(self, table, context, error)
+          import :: serde_record, toml_table, toml_context, error_type
             class(serde_record), intent(inout) :: self
             type(toml_table), intent(inout) :: table
             type(toml_context), intent(out) :: context
+            type(error_type), allocatable, intent(out) :: error
         end subroutine load_from_toml
         subroutine dump_to_toml(self, table)
-            import :: serde_record, toml_table
+            import :: serde_record, toml_table, error_type
             class(serde_record), intent(inout) :: self
             type(toml_table), intent(inout) :: table
         end subroutine dump_to_toml
@@ -43,35 +46,42 @@ contains
         class(serde_record), intent(inout) :: self
         character(len=*), intent(in) :: file
         type(toml_context), intent(out) :: context
-        type(toml_error), allocatable, intent(out) :: error
+        type(error_type), allocatable, intent(out) :: error
 
+        type(toml_error), allocatable :: parse_error
         type(toml_table), allocatable :: table
 
-        call toml_load(table, file, error=error)
+        call toml_load(table, file, error=parse_error)
 
-        if (allocated(error)) then
-            error stop error%message
+        if (allocated(parse_error)) then
+            allocate(error)
+            call move_alloc(parse_error%message, error%message)
+            return
         end if
 
-        call self%load(table, context)
+        call self%load(table, context, error)
+        if (allocated(error)) return
     end subroutine load_from_file
 
     subroutine load_from_unit(self, unit, context, error)
         class(serde_record), intent(inout) :: self
         integer, intent(in) :: unit
         type(toml_context), intent(out) :: context
-        type(toml_error), allocatable, intent(out) :: error
+        type(error_type), allocatable, intent(out) :: error
 
+        type(toml_error), allocatable :: parse_error
         type(toml_table), allocatable :: table
 
-        call toml_load(table, unit, error=error)
+        call toml_load(table, unit, error=parse_error)
 
-        if (allocated(error)) then
-            write(stderr, * ) error%message
-            error stop
+        if (allocated(parse_error)) then
+            allocate(error)
+            call move_alloc(parse_error%message, error%message)
+            return
         end if
 
-        call self%load(table, context)
+        call self%load(table, context, error)
+        if (allocated(error)) return
     end subroutine load_from_unit
 
     subroutine dump_to_file(self, file)

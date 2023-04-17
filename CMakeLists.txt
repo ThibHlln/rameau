@@ -19,6 +19,7 @@ set(CMAKE_Fortran_MODULE_DIRECTORY ${CMAKE_BINARY_DIR}/modules)
 add_subdirectory(src)
 add_subdirectory(src/utils/datetime-fortran)
 add_subdirectory(src/utils/toml-f)
+add_subdirectory(wrappers)
 add_subdirectory(tests)
 
 # Avengers                                                                   #
@@ -42,5 +43,10 @@ target_link_libraries(avengers
     $<TARGET_FILE:libavengers>
     $<TARGET_FILE:libdatetime>
     $<TARGET_FILE:libtoml>
+)
+
+add_dependencies(libwrapper
+    libavengers
+    libdatetime
 )
 

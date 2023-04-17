@@ -1,5 +1,6 @@
 module mod_main
     use tomlf, only: toml_error, toml_context
+    use serde_error
 
     use mod_common_record
     use mod_basin_record
@@ -25,10 +26,11 @@ contains
     subroutine init_model(file_toml)
         character(len=*), intent(in) :: file_toml
 
-        type(toml_error), allocatable :: error
+        type(error_type), allocatable :: error
         type(toml_context) :: context
 
         call com%load(trim(file_toml), context, error)
+        if (allocated(error)) return
         call bas%basin_tree%init(com%filenames%tree)
         call bas%basin_tree%config()
         call bas%load(trim(file_toml), context, error)

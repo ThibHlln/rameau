@@ -33,6 +33,7 @@ add_library(libavengers STATIC ""
     optimization/opti_control.f90
     optimization/rosenbrock.f90
     records/serde_class.f90
+    records/serde_error.f90
     records/basin_record.f90
     records/common_record.f90
     utils/criteria.f90

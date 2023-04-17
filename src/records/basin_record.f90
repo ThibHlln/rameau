@@ -1,6 +1,7 @@
 module mod_basin_record
     use iso_fortran_env, only : stderr => error_unit, stdout => output_unit
     use serde_class, only : serde_record
+    use serde_error
     use tomlf
     use sorting
 
@@ -44,10 +45,11 @@ module mod_basin_record
 
 contains
 
-    subroutine load_from_toml(self, table, context)
+    subroutine load_from_toml(self, table, context, error)
         class(basin_record), intent(inout) :: self
         type(toml_table), intent(inout) :: table
         type(toml_context), intent(out) :: context
+        type(error_type), allocatable, intent(out) :: error
 
         type(toml_table), pointer :: child
 
@@ -55,18 +57,20 @@ contains
 
         call get_value(table, "basin", child, requested=.false., stat=stat, origin=origin)
         if (stat /= 0) then
-            write(stderr, *) context%report("Cannot read basin", &
-                & origin, "expected table")
-            error stop
+            call fatal_error(error, context%report( &
+                "Cannot read basin", origin, "expected table"))
+            return
         end if
         if (associated(child)) then
-            call read_basins(context, self%basin_tree, child)
+            call read_basins(context, error, self%basin_tree, child)
+            if (allocated(error)) return
         end if
 
     end subroutine load_from_toml
 
-    subroutine read_basins(context, input, table)
-        type(toml_context) :: context
+    subroutine read_basins(context, error, input, table)
+        type(toml_context), intent(out) :: context
+        type(error_type), allocatable, intent(out) :: error
         type(tree), intent(inout) :: input
         type(toml_table), intent(inout) :: table
 
@@ -84,16 +88,18 @@ contains
             is_basin = .false.
             call get_value(table, list(i)%key, child, stat=stat, origin=origin)
             if (stat /= 0) then
-                write(stderr, *) context%report("Cannot read "//list(i)%key, &
-                    & origin, "expected table")
-                error stop
+                call fatal_error(error, context%report( &
+                    "Cannot read "//list(i)%key, origin, "expected table"))
+                return
             end if
             if (list(i)%key == 'all') then
-                call read_basin(context, input%basins, child)
+                call read_basin(context, error, input%basins, child)
+                if (allocated(error)) return
             else
                 call basin_exists(input, list(i)%key, is_basin, ipos)
                 if (is_basin) then
-                    call read_basin(context, input%basins(ipos:ipos), child)
+                    call read_basin(context, error, input%basins(ipos:ipos), child)
+                    if (allocated(error)) return
                 else
                     write(stdout, *) "Warning: basin ", list(i)%key, " not found"
                 endif
@@ -133,8 +139,9 @@ contains
         endif
     end subroutine basin_exists
 
-    subroutine read_basin(context, input, table)
-        type(toml_context) :: context
+    subroutine read_basin(context, error, input, table)
+        type(toml_context), intent(out) :: context
+        type(error_type), allocatable, intent(out) :: error
         type(basin), intent(inout) :: input(:)
         type(toml_table), intent(inout) :: table
 
@@ -144,96 +151,106 @@ contains
 
         call get_value(table, "river", child, requested=.false., stat=stat, origin=origin)
         if (stat /= 0) then
-            write(stderr, *) context%report("Cannot read river", &
-                & origin, "expected table")
-            error stop
+            call fatal_error(error, context%report( &
+                "Cannot read river", origin, "expected table"))
+            return
         end if
         if (associated(child)) then
-            call read_river(context, input%river, child)
+            call read_river(context, error, input%river, child)
+            if (allocated(error)) return
         end if
 
         call get_value(table, "meteo", child, origin=origin)
         if (.not. associated(child)) then
-            write(stderr, *) context%report("Cannot read meteo", &
-                & origin, "expected table")
-            error stop
+            call fatal_error(error, context%report( &
+                "Cannot read meteo", origin, "expected table"))
+            return
         end if
-        call read_meteo(context, input, child)
+        call read_meteo(context, error, input, child)
+        if (allocated(error)) return
 
         call get_value(table, "thornthwaite", child, requested=.false., stat=stat, origin=origin)
         if (stat /= 0) then
-            write(stderr, *) context%report("Cannot read thornthwaite", &
-                & origin, "expected table")
-            error stop
+            call fatal_error(error, context%report( &
+                "Cannot read thornthwaite", origin, "expected table"))
+            return
         end if
         if (associated(child)) then
-            call read_thornthwaite(context, input%thornthwaite, child)
+            call read_thornthwaite(context, error, input%thornthwaite, child)
+            if (allocated(error)) return
         end if
 
         call get_value(table, "progressive", child, requested=.false., stat=stat, origin=origin)
         if (stat /= 0) then
-            write(stderr, *) context%report("Cannot read progressive", &
-                & origin, "expected table")
-            error stop
+            call fatal_error(error, context%report( &
+                "Cannot read progressive", origin, "expected table"))
+            return
         end if
         if (associated(child)) then
-            call read_edijatno(context, input%edijatno, child)
+            call read_edijatno(context, error, input%edijatno, child)
+            if (allocated(error)) return
         end if
 
         call get_value(table, "transfer", child, requested=.false., stat=stat, origin=origin)
         if (stat /= 0) then
-            write(stderr, *) context%report("Cannot read transfer", &
-                & origin, "expected table")
-            error stop
+            call fatal_error(error, context%report( &
+                "Cannot read transfer", origin, "expected table"))
+            return
         end if
         if (associated(child)) then
-            call read_transfer(context, input%transfer, child)
+            call read_transfer(context, error, input%transfer, child)
+            if (allocated(error)) return
         end if
 
         call get_value(table, "correction", child, requested=.false., stat=stat, origin=origin)
         if (stat /= 0) then
-            write(stderr, *) context%report("Cannot read correction", &
-                & origin, "expected table")
-            error stop
+            call fatal_error(error, context%report( &
+                "Cannot read correction", origin, "expected table"))
+            return
         end if
         if (associated(child)) then
-            call read_correction(context, input%correction, child)
+            call read_correction(context, error, input%correction, child)
+            if (allocated(error)) return
         end if
 
         call get_value(table, "pumping", child, requested=.false., stat=stat, origin=origin)
         if (stat /= 0) then
-            write(stderr, *) context%report("Cannot read pumping", &
-                & origin, "expected table")
-            error stop
+            call fatal_error(error, context%report( &
+                "Cannot read pumping", origin, "expected table"))
+            return
         end if
         if (associated(child)) then
-            call read_pumping(context, input%pumping, child)
+            call read_pumping(context, error, input%pumping, child)
+            if (allocated(error)) return
         end if
 
         call get_value(table, "groundwater", child, requested=.false., stat=stat, origin=origin)
         if (stat /= 0) then
-            write(stderr, *) context%report("Cannot read groundwater", &
-                & origin, "expected table")
-            error stop
+            call fatal_error(error, context%report( &
+                "Cannot read groundwater", origin, "expected table"))
+            return
         end if
         if (associated(child)) then
-            call read_groundwater(context, input%gw, child)
+            call read_groundwater(context, error, input%gw, child)
+            if (allocated(error)) return
         end if
 
         call get_value(table, "snow", child, requested=.false., stat=stat, origin=origin)
         if (stat /= 0) then
-            write(stderr, *) context%report("Cannot read snow", &
-                & origin, "expected table")
-            error stop
+            call fatal_error(error, context%report( &
+                "Cannot read snow", origin, "expected table"))
+            return
         end if
         if (associated(child)) then
-            call read_snow(context, input%snow, child)
+            call read_snow(context, error, input%snow, child)
+            if (allocated(error)) return
         end if
 
     end subroutine read_basin
 
-    subroutine read_snow(context, input, table)
-        type(toml_context) :: context
+    subroutine read_snow(context, error, input, table)
+        type(toml_context), intent(out) :: context
+        type(error_type), allocatable, intent(out) :: error
         type(snow_reservoir), intent(inout) :: input(:)
         type(toml_table), intent(inout) :: table
 
@@ -243,47 +260,52 @@ contains
 
         call get_value(table, "soil-melting", child, requested=.false., stat=stat, origin=origin)
         if (stat /= 0) then
-            write(stderr, *) context%report("Cannot read soil-melting", &
-                & origin, "expected in-line table")
-            error stop
+            call fatal_error(error, context%report( &
+                "Cannot read soil-melting", origin, "expected table"))
+            return
         end if
         if (associated(child)) then
-            call read_parameter(context, input%soil_melting, child)
+            call read_parameter(context, error, input%soil_melting, child)
+            if (allocated(error)) return
         end if
 
         call get_value(table, "maximum-retention", child, requested=.false., stat=stat, origin=origin)
         if (stat /= 0) then
-            write(stderr, *) context%report("Cannot read maximum-retention", &
-                & origin, "expected in-line table")
-            error stop
+            call fatal_error(error, context%report( &
+                "Cannot read maximum-retention", origin, "expected table"))
+            return
         end if
         if (associated(child)) then
-            call read_parameter(context, input%max_retention, child)
+            call read_parameter(context, error, input%max_retention, child)
+            if (allocated(error)) return
         end if
 
         call get_value(table, "degree-day", child, requested=.false., stat=stat, origin=origin)
         if (stat /= 0) then
-            write(stderr, *) context%report("Cannot read degree-day", &
-                & origin, "expected table")
-            error stop
+            call fatal_error(error, context%report( &
+                "Cannot read degree-day", origin, "expected table"))
+            return
         end if
         if (associated(child)) then
-            call read_degree_day(context, input%degree_day, child)
+            call read_degree_day(context, error, input%degree_day, child)
+            if (allocated(error)) return
         end if
 
         call get_value(table, "correction", child, requested=.false., stat=stat, origin=origin)
         if (stat /= 0) then
-            write(stderr, *) context%report("Cannot read degree-day", &
-                & origin, "expected table")
-            error stop
+            call fatal_error(error, context%report( &
+                "Cannot read correction", origin, "expected table"))
+            return
         end if
         if (associated(child)) then
-            call read_snow_correction(context, input%correction, child)
+            call read_snow_correction(context, error, input%correction, child)
+            if (allocated(error)) return
         end if
     end subroutine read_snow
 
-    subroutine read_snow_correction(context, input, table)
-        type(toml_context) :: context
+    subroutine read_snow_correction(context, error, input, table)
+        type(toml_context), intent(out) :: context
+        type(error_type), allocatable, intent(out) :: error
         type(snow_correction), intent(inout) :: input(:)
         type(toml_table), intent(inout) :: table
 
@@ -293,37 +315,41 @@ contains
 
         call get_value(table, "temperature", child, requested=.false., stat=stat, origin=origin)
         if (stat /= 0) then
-            write(stderr, *) context%report("Cannot read temperature", &
-                & origin, "expected in-line table")
-            error stop
+            call fatal_error(error, context%report( &
+                "Cannot read temperature", origin, "expected table"))
+            return
         end if
         if (associated(child)) then
-            call read_parameter(context, input%temperature, child)
+            call read_parameter(context, error, input%temperature, child)
+            if (allocated(error)) return
         end if
 
         call get_value(table, "evaporation", child, requested=.false., stat=stat, origin=origin)
         if (stat /= 0) then
-            write(stderr, *) context%report("Cannot read evaporation", &
-                & origin, "expected in-line table")
-            error stop
+            call fatal_error(error, context%report( &
+                "Cannot read evaporation", origin, "expected table"))
+            return
         end if
         if (associated(child)) then
-            call read_parameter(context, input%evaporation, child)
+            call read_parameter(context, error, input%evaporation, child)
+            if (allocated(error)) return
         end if
 
         call get_value(table, "rainfall-melting", child, requested=.false., stat=stat, origin=origin)
         if (stat /= 0) then
-            write(stderr, *) context%report("Cannot read rainfall-melting", &
-                & origin, "expected in-line table")
-            error stop
+            call fatal_error(error, context%report( &
+                "Cannot read rainfall-melting", origin, "expected table"))
+            return
         end if
         if (associated(child)) then
-            call read_parameter(context, input%rainfall_melting, child)
+            call read_parameter(context, error, input%rainfall_melting, child)
+            if (allocated(error)) return
         end if
     end subroutine
 
-    subroutine read_degree_day(context, input, table)
-        type(toml_context) :: context
+    subroutine read_degree_day(context, error, input, table)
+        type(toml_context), intent(out) :: context
+        type(error_type), allocatable, intent(out) :: error
         type(degree_day), intent(inout) :: input(:)
         type(toml_table), intent(inout) :: table
 
@@ -333,29 +359,30 @@ contains
 
         call get_value(table, "coefficient", child, requested=.false., stat=stat, origin=origin)
         if (stat /= 0) then
-            write(stderr, *) context%report("Cannot read coefficient", &
-                & origin, "expected in-line table")
-            error stop
+            call fatal_error(error, context%report( &
+                "Cannot read coefficient", origin, "expected table"))
+            return
         end if
         if (associated(child)) then
-            call read_parameter(context, input%coefficient, child)
+            call read_parameter(context, error, input%coefficient, child)
+            if (allocated(error)) return
         end if
 
         call get_value(table, "temperature", child, requested=.false., stat=stat, origin=origin)
         if (stat /= 0) then
-            write(stderr, *) context%report("Cannot read temperature", &
-                & origin, "expected in-line table")
-            error stop
+            call fatal_error(error, context%report( &
+                "Cannot read temperature", origin, "expected table"))
+            return
         end if
         if (associated(child)) then
-            call read_parameter(context, input%temperature, child)
+            call read_parameter(context, error, input%temperature, child)
+            if (allocated(error)) return
         end if
     end subroutine read_degree_day
 
-
-
-    subroutine read_river(context, input, table)
-        type(toml_context) :: context
+    subroutine read_river(context, error, input, table)
+        type(toml_context), intent(out) :: context
+        type(error_type), allocatable, intent(out) :: error
         type(river), intent(inout) :: input(:)
         type(toml_table), intent(inout) :: table
 
@@ -367,55 +394,60 @@ contains
         do i = 1, size(input)
             call get_value(table, "weight", input(i)%weight, 0., stat=stat, origin=origin)
             if (stat /= 0) then
-                write(stderr, *) context%report("Cannot read weight", &
-                    & origin, "expected real value")
-                error stop
+                call fatal_error(error, context%report( &
+                    "Cannot read weight", origin, "expected real value"))
+                return
             end if
         enddo
 
         call get_value(table, "area", child, requested=.false., stat=stat, origin=origin)
         if (stat /= 0) then
-            write(stderr, *) context%report("Cannot read area", &
-                & origin, "expected in-line table")
-            error stop
+            call fatal_error(error, context%report( &
+                "Cannot read area", origin, "expected table"))
+            return
         end if
         if (associated(child)) then
-            call read_parameter(context, input%area, child)
+            call read_parameter(context, error, input%area, child)
+            if (allocated(error)) return
         end if
 
         call get_value(table, "minimum-riverflow", child, requested=.false., stat=stat, origin=origin)
         if (stat /= 0) then
-            write(stderr, *) context%report("Cannot read minimum-riverflow", &
-                & origin, "expected in-line table")
-            error stop
+            call fatal_error(error, context%report( &
+                "Cannot read minimum-riverflow", origin, "expected table"))
+            return
         end if
         if (associated(child)) then
-            call read_parameter(context, input%minimum_riverflow, child)
+            call read_parameter(context, error, input%minimum_riverflow, child)
+            if (allocated(error)) return
         end if
 
         call get_value(table, "concentration-time", child, requested=.false., stat=stat, origin=origin)
         if (stat /= 0) then
-            write(stderr, *) context%report("Cannot read concentration-time", &
-                & origin, "expected in-line table")
-            error stop
+            call fatal_error(error, context%report( &
+                "Cannot read concentration-time", origin, "expected table"))
+            return
         end if
         if (associated(child)) then
-            call read_parameter(context, input%concentration%time, child)
+            call read_parameter(context, error, input%concentration%time, child)
+            if (allocated(error)) return
         end if
 
         call get_value(table, "propagation-time", child, requested=.false., stat=stat, origin=origin)
         if (stat /= 0) then
-            write(stderr, *) context%report("Cannot read propagation-time", &
-                & origin, "expected in-line table")
-            error stop
+            call fatal_error(error, context%report( &
+                "Cannot read propagation-time", origin, "expected table"))
+            return
         end if
         if (associated(child)) then
-            call read_parameter(context, input%propagation%time, child)
+            call read_parameter(context, error, input%propagation%time, child)
+            if (allocated(error)) return
         end if
     end subroutine read_river
 
-    subroutine read_groundwater(context, input, table)
-        type(toml_context) :: context
+    subroutine read_groundwater(context, error, input, table)
+        type(toml_context), intent(out) :: context
+        type(error_type), allocatable, intent(out) :: error
         type(groundwater), intent(inout) :: input(:)
         type(toml_table), intent(inout) :: table
 
@@ -427,6 +459,7 @@ contains
 
         integer :: n
         integer :: m
+        character(len=:), allocatable :: message
         integer, allocatable :: nums(:)
         character(len=1000) :: str
         type(groundwater_reservoir), allocatable :: res_save(:)
@@ -437,37 +470,39 @@ contains
         do i = 1, size(input)
             call get_value(table, "weight", input(i)%weight, 0., stat=stat, origin=origin)
             if (stat /= 0) then
-                write(stderr, *) context%report("Cannot read weight", &
-                    & origin, "expected real value")
-                error stop
+                call fatal_error(error, context%report( &
+                    "Cannot read weight", origin, "expected real value"))
+                return
             end if
 
             call get_value(table, "watertable-reservoir", input(i)%watertable_reservoir, 1, stat=stat, origin=origin)
             if (stat /= 0) then
-                write(stderr, *) context%report("Cannot read weight", &
-                    & origin, "expected real value")
-                error stop
+                call fatal_error(error, context%report( &
+                    "Cannot read watertable-reservoir", origin, "expected integer value"))
+                return
             end if
         enddo
 
         call get_value(table, "storage", child, requested=.false., stat=stat, origin=origin)
         if (stat /= 0) then
-            write(stderr, *) context%report("Cannot read storage", &
-                & origin, "expected table")
-            error stop
+            call fatal_error(error, context%report( &
+                "Cannot read storage", origin, "expected table"))
+            return
         end if
         if (associated(child)) then
-            call read_storage(context, input%storage, child)
+            call read_storage(context, error, input%storage, child)
+            if (allocated(error)) return
         end if
 
         call get_value(table, "baselevel", child, requested=.false., stat=stat, origin=origin)
         if (stat /= 0) then
-            write(stderr, *) context%report("Cannot read baselevel", &
-                & origin, "expected table")
-            error stop
+            call fatal_error(error, context%report( &
+                "Cannot read baselvel", origin, "expected table"))
+            return
         end if
         if (associated(child)) then
-            call read_parameter(context, input%base_level, child)
+            call read_parameter(context, error, input%base_level, child)
+            if (allocated(error)) return
         end if
 
         call table%get_keys(list)
@@ -494,17 +529,19 @@ contains
             call sort_int(nums, size(nums))
             do i = 1, size(nums)
                 if (i /= nums(i)) then
-                    write(stderr, *) "Error: error in the numeration of groundwater reservoirs"
-                    error stop
+                    call fatal_error(error, &
+                        "Error in the numeration of groundwater reservoirs")
+                    return
                 endif
             enddo
 
             do i = 1, size(input)
                 if (.not. any(input(i)%watertable_reservoir == nums(:))) then
-                    write(stderr, "(A, I0, A)") "Error: watertable-reservoir number", &
+                    write(message, "(A, I0, A)") "Error: watertable-reservoir number", &
                         input(i)%watertable_reservoir, &
                         "not defined"
-                    error stop
+                    call fatal_error(error, message)
+                    return
                 endif
                 if (allocated(input(i)%res)) then
                     if (size(input(i)%res) < size(nums)) then
@@ -524,13 +561,14 @@ contains
                 write(str, '(I0)') nums(i)
                 call get_value(table, trim(str), child, requested=.false., stat=stat, origin=origin)
                 if (stat /= 0) then
-                    write(stderr, *) context%report("Cannot read groundwater reservoir", &
-                        & origin, "expected table")
-                    error stop
+                    call fatal_error(error, context%report( &
+                        "Cannot read "//trim(str), origin, "expected table"))
+                    return
                 end if
                 if (associated(child)) then
                     do j = 1, size(input)
-                        call read_groundwater_reservoir(context, input(j:j)%res(i), child)
+                        call read_groundwater_reservoir(context, error, input(j:j)%res(i), child)
+                        if (allocated(error)) return
                     enddo
                 end if
             enddo
@@ -540,8 +578,9 @@ contains
         endif
     end subroutine read_groundwater
 
-    subroutine read_groundwater_reservoir(context, input, table)
-        type(toml_context) :: context
+    subroutine read_groundwater_reservoir(context, error, input, table)
+        type(toml_context), intent(out) :: context
+        type(error_type), allocatable, intent(out) :: error
         type(groundwater_reservoir), intent(inout) :: input(:)
         type(toml_table), intent(inout) :: table
         integer :: stat, origin
@@ -550,47 +589,52 @@ contains
 
         call get_value(table, "halflife-baseflow", child, requested=.false., stat=stat, origin=origin)
         if (stat /= 0) then
-            write(stderr, *) context%report("Cannot read halflife-baseflow", &
-                & origin, "expected in-line table")
-            error stop
+            call fatal_error(error, context%report( &
+                "Cannot read halflife-baseflow", origin, "expected table"))
+            return
         end if
         if (associated(child)) then
-            call read_parameter(context, input%halflife%tbaseflow, child)
+            call read_parameter(context, error, input%halflife%tbaseflow, child)
+            if (allocated(error)) return
         end if
 
         call get_value(table, "halflife-drainage", child, requested=.false., stat=stat, origin=origin)
         if (stat /= 0) then
-            write(stderr, *) context%report("Cannot read halflife-drainage", &
-                & origin, "expected in-line table")
-            error stop
+            call fatal_error(error, context%report( &
+                "Cannot read halflife-drainage", origin, "expected table"))
+            return
         end if
         if (associated(child)) then
-            call read_parameter(context, input%halflife%tdrain, child)
+            call read_parameter(context, error, input%halflife%tdrain, child)
+            if (allocated(error)) return
         end if
 
         call get_value(table, "exchanges", child, requested=.false., stat=stat, origin=origin)
         if (stat /= 0) then
-            write(stderr, *) context%report("Cannot read exchanges", &
-                & origin, "expected in-line table")
-            error stop
+            call fatal_error(error, context%report( &
+                "Cannot read exchanges", origin, "expected table"))
+            return
         end if
         if (associated(child)) then
-            call read_parameter(context, input%exchanges, child)
+            call read_parameter(context, error, input%exchanges, child)
+            if (allocated(error)) return
         end if
 
         call get_value(table, "overflow", child, requested=.false., stat=stat, origin=origin)
         if (stat /= 0) then
-            write(stderr, *) context%report("Cannot read overflow", &
-                & origin, "expected table")
-            error stop
+            call fatal_error(error, context%report( &
+                "Cannot read overflow", origin, "expected table"))
+            return
         end if
         if (associated(child)) then
-            call read_overflow(context, input%overflow, child)
+            call read_overflow(context, error, input%overflow, child)
+            if (allocated(error)) return
         end if
     end subroutine read_groundwater_reservoir
 
-    subroutine read_storage(context, input, table)
-        type(toml_context) :: context
+    subroutine read_storage(context, error, input, table)
+        type(toml_context), intent(out) :: context
+        type(error_type), allocatable, intent(out) :: error
         type(storage), intent(inout) :: input(:)
         type(toml_table), intent(inout) :: table
 
@@ -602,25 +646,27 @@ contains
         do i = 1, size(input)
             call get_value(table, "regression", input(i)%regression, .false., stat=stat, origin=origin)
             if (stat /= 0) then
-                write(stderr, *) context%report("Cannot read regression", &
-                    & origin, "expected boolean value")
-                error stop
+                call fatal_error(error, context%report( &
+                    "Cannot read regression", origin, "expected boolean value"))
+                return
             end if
         enddo
 
         call get_value(table, "coefficient", child, requested=.false., stat=stat, origin=origin)
         if (stat /= 0) then
-            write(stderr, *) context%report("Cannot read coefficient", &
-                & origin, "expected in-line table")
-            error stop
+            call fatal_error(error, context%report( &
+                "Cannot read coefficient", origin, "expected table"))
+            return
         end if
         if (associated(child)) then
-            call read_parameter(context, input%coefficient, child)
+            call read_parameter(context, error, input%coefficient, child)
+            if (allocated(error)) return
         end if
     end subroutine read_storage
 
-    subroutine read_meteo(context, input, table)
-        type(toml_context) :: context
+    subroutine read_meteo(context, error, input, table)
+        type(toml_context), intent(out) :: context
+        type(error_type), allocatable, intent(out) :: error
         type(basin), intent(inout) :: input(:)
         type(toml_table), intent(inout) :: table
 
@@ -630,17 +676,17 @@ contains
 
         call get_value(table, "columns", array, requested=.false., stat=stat, origin=origin)
         if (stat /= 0) then
-            write(stderr, *) context%report("Cannot read columns", &
-                & origin, "expected array")
-            error stop
+            call fatal_error(error, context%report( &
+                "Cannot read columns", origin, "expected arrays"))
+            return
         end if
         call read_zones(context, input, array)
 
         call get_value(table, "weights", array, requested=.false., stat=stat, origin=origin)
         if (stat /= 0) then
-            write(stderr, *) context%report("Cannot read weights", &
-                & origin, "expected array")
-            error stop
+            call fatal_error(error, context%report( &
+                "Cannot read weights", origin, "expected arrays"))
+            return
         end if
         call read_weights(context, input, array)
 
@@ -684,8 +730,9 @@ contains
         enddo
     end subroutine read_weights
 
-    subroutine read_pumping(context, input, table)
-        type(toml_context) :: context
+    subroutine read_pumping(context, error, input, table)
+        type(toml_context), intent(out) :: context
+        type(error_type), allocatable, intent(out) :: error
         type(pumping), intent(inout) :: input(:)
         type(toml_table), intent(inout) :: table
 
@@ -695,27 +742,30 @@ contains
 
         call get_value(table, "river", child, requested=.false., stat=stat, origin=origin)
         if (stat /= 0) then
-            write(stderr, *) context%report("Cannot read river", &
-                & origin, "expected table")
-            error stop
+            call fatal_error(error, context%report( &
+                "Cannot read river", origin, "expected table"))
+            return
         end if
         if (associated(child)) then
-            call read_pumping_river(context, input%river, child)
+            call read_pumping_river(context, error, input%river, child)
+            if (allocated(error)) return
         end if
 
         call get_value(table, "groundwater", child, requested=.false., stat=stat, origin=origin)
         if (stat /= 0) then
-            write(stderr, *) context%report("Cannot read groundwater", &
-                & origin, "expected table")
-            error stop
+            call fatal_error(error, context%report( &
+                "Cannot read groundwater", origin, "expected table"))
+            return
         end if
         if (associated(child)) then
-            call read_pumping_river(context, input%gw, child)
+            call read_pumping_river(context, error, input%gw, child)
+            if (allocated(error)) return
         end if
     end subroutine read_pumping
 
-    subroutine read_pumping_river(context, input, table)
-        type(toml_context) :: context
+    subroutine read_pumping_river(context, error, input, table)
+        type(toml_context), intent(out) :: context
+        type(error_type), allocatable, intent(out) :: error
         type(pumping_reservoir), intent(inout) :: input(:)
         type(toml_table), intent(inout) :: table
 
@@ -725,38 +775,42 @@ contains
 
         call get_value(table, "coefficient", child, requested=.false., stat=stat, origin=origin)
         if (stat /= 0) then
-            write(stderr, *) context%report("Cannot read coefficient", &
-                & origin, "expected in-line table")
-            error stop
+            call fatal_error(error, context%report( &
+                "Cannot read coefficient", origin, "expected table"))
+            return
         end if
         if (associated(child)) then
-            call read_parameter(context, input%coefficient, child)
+            call read_parameter(context, error, input%coefficient, child)
+            if (allocated(error)) return
         end if
 
         call get_value(table, "halflife-rise", child, requested=.false., stat=stat, origin=origin)
         if (stat /= 0) then
-            write(stderr, *) context%report("Cannot read halflife-rise", &
-                & origin, "expected in-line table")
-            error stop
+            call fatal_error(error, context%report( &
+                "Cannot read halflife-rise", origin, "expected table"))
+            return
         end if
         if (associated(child)) then
-            call read_parameter(context, input%halflife_rise%time, child)
+            call read_parameter(context, error, input%halflife_rise%time, child)
+            if (allocated(error)) return
         end if
 
         call get_value(table, "halflife-fall", child, requested=.false., stat=stat, origin=origin)
         if (stat /= 0) then
-            write(stderr, *) context%report("Cannot read halflife-fall", &
-                & origin, "expected in-line table")
-            error stop
+            call fatal_error(error, context%report( &
+                "Cannot read halflife-fall", origin, "expected table"))
+            return
         end if
         if (associated(child)) then
-            call read_parameter(context, input%halflife_fall%time, child)
+            call read_parameter(context, error, input%halflife_fall%time, child)
+            if (allocated(error)) return
         end if
 
     end subroutine read_pumping_river
 
-    subroutine read_correction(context, input, table)
-        type(toml_context) :: context
+    subroutine read_correction(context, error, input, table)
+        type(toml_context), intent(out) :: context
+        type(error_type), allocatable, intent(out) :: error
         type(correction), intent(inout) :: input(:)
         type(toml_table), intent(inout) :: table
 
@@ -766,37 +820,41 @@ contains
 
         call get_value(table, "area", child, requested=.false., stat=stat, origin=origin)
         if (stat /= 0) then
-            write(stderr, *) context%report("Cannot read area", &
-                & origin, "expected in-line table")
-            error stop
+            call fatal_error(error, context%report( &
+                "Cannot read area", origin, "expected table"))
+            return
         end if
         if (associated(child)) then
-            call read_parameter(context, input%area, child)
+            call read_parameter(context, error, input%area, child)
+            if (allocated(error)) return
         end if
 
         call get_value(table, "rainfall", child, requested=.false., stat=stat, origin=origin)
         if (stat /= 0) then
-            write(stderr, *) context%report("Cannot read rainfall", &
-                & origin, "expected in-line table")
-            error stop
+            call fatal_error(error, context%report( &
+                "Cannot read rainfall", origin, "expected table"))
+            return
         end if
         if (associated(child)) then
-            call read_parameter(context, input%rainfall, child)
+            call read_parameter(context, error, input%rainfall, child)
+            if (allocated(error)) return
         end if
 
         call get_value(table, "pet", child, requested=.false., stat=stat, origin=origin)
         if (stat /= 0) then
-            write(stderr, *) context%report("Cannot read pet", &
-                & origin, "expected in-line table")
-            error stop
+            call fatal_error(error, context%report( &
+                "Cannot read pet", origin, "expected table"))
+            return
         end if
         if (associated(child)) then
-            call read_parameter(context, input%pet, child)
+            call read_parameter(context, error, input%pet, child)
+            if (allocated(error)) return
         end if
     end subroutine read_correction
 
-    subroutine read_thornthwaite(context, input, table)
-        type(toml_context) :: context
+    subroutine read_thornthwaite(context, error, input, table)
+        type(toml_context), intent(out) :: context
+        type(error_type), allocatable, intent(out) :: error
         type(thornthwaite_reservoir), intent(inout) :: input(:)
         type(toml_table), intent(inout) :: table
 
@@ -806,17 +864,19 @@ contains
 
         call get_value(table, "capacity", child, requested=.false., stat=stat, origin=origin)
         if (stat /= 0) then
-            write(stderr, *) context%report("Cannot read capacity", &
-                & origin, "expected in-line table")
-            error stop
+            call fatal_error(error, context%report( &
+                "Cannot read capacity", origin, "expected table"))
+            return
         end if
         if (associated(child)) then
-            call read_parameter(context, input%capacity, child)
+            call read_parameter(context, error, input%capacity, child)
+            if (allocated(error)) return
         end if
     end subroutine read_thornthwaite
 
-    subroutine read_edijatno(context, input, table)
-        type(toml_context) :: context
+    subroutine read_edijatno(context, error, input, table)
+        type(toml_context), intent(out) :: context
+        type(error_type), allocatable, intent(out) :: error
         type(edijatno_reservoir), intent(inout) :: input(:)
         type(toml_table), intent(inout) :: table
 
@@ -828,9 +888,9 @@ contains
 
         call get_value(table, "pet-decrease", toggle, .false., stat=stat, origin=origin)
         if (stat /= 0) then
-            write(stderr, *) context%report("Cannot read pet-decrease", &
-                & origin, "expected boolean")
-            error stop
+            call fatal_error(error, context%report( &
+                "Cannot read pet-decrease", origin, "expected boolean value"))
+            return
         end if
         do i = 1, size(input)
             input%pet_decrease = toggle
@@ -838,17 +898,19 @@ contains
 
         call get_value(table, "capacity", child, requested=.false., stat=stat, origin=origin)
         if (stat /= 0) then
-            write(stderr, *) context%report("Cannot read capacity", &
-                & origin, "expected boolean")
-            error stop
+            call fatal_error(error, context%report( &
+                "Cannot read capacity", origin, "expected table"))
+            return
         end if
         if (associated(child)) then
-            call read_parameter(context, input%capacity, child)
+            call read_parameter(context, error, input%capacity, child)
+            if (allocated(error)) return
         end if
     end subroutine read_edijatno
 
-    subroutine read_transfer(context, input, table)
-        type(toml_context) :: context
+    subroutine read_transfer(context, error, input, table)
+        type(toml_context), intent(out) :: context
+        type(error_type), allocatable, intent(out) :: error
         type(transfer_reservoir), intent(inout) :: input(:)
         type(toml_table), intent(inout) :: table
 
@@ -858,37 +920,41 @@ contains
 
         call get_value(table, "runoff-seepage", child, requested=.false., stat=stat, origin=origin)
         if (stat /= 0) then
-            write(stderr, *) context%report("Cannot read runoff-seepage", &
-                & origin, "expected in-line table")
-            error stop
+            call fatal_error(error, context%report( &
+                "Cannot read runoff-seepage", origin, "expected table"))
+            return
         end if
         if (associated(child)) then
-            call read_parameter(context, input%runoffseepage, child)
+            call read_parameter(context, error, input%runoffseepage, child)
+            if (allocated(error)) return
         end if
 
         call get_value(table, "halflife-seepage", child, requested=.false., stat=stat, origin=origin)
         if (stat /= 0) then
-            write(stderr, *) context%report("Cannot read halflife-seepage", &
-                & origin, "expected in-line table")
-            error stop
+            call fatal_error(error, context%report( &
+                "Cannot read halflife-seepage", origin, "expected table"))
+            return
         end if
         if (associated(child)) then
-            call read_parameter(context, input%halflife%time, child)
+            call read_parameter(context, error, input%halflife%time, child)
+            if (allocated(error)) return
         end if
 
         call get_value(table, "overflow", child, requested=.false., stat=stat, origin=origin)
         if (stat /= 0) then
-            write(stderr, *) context%report("Cannot read overflow", &
-                & origin, "expected table")
-            error stop
+            call fatal_error(error, context%report( &
+                "Cannot read overflow", origin, "expected table"))
+            return
         end if
         if (associated(child)) then
-            call read_overflow(context, input%overflow, child)
+            call read_overflow(context, error, input%overflow, child)
+            if (allocated(error)) return
         end if
     end subroutine read_transfer
 
-    subroutine read_overflow(context, input, table)
-        type(toml_context) :: context
+    subroutine read_overflow(context, error, input, table)
+        type(toml_context), intent(out) :: context
+        type(error_type), allocatable, intent(out) :: error
         type(overflow), intent(inout) :: input(:)
         type(toml_table), intent(inout) :: table
 
@@ -899,35 +965,38 @@ contains
 
         call get_value(table, "halflife", child, requested=.false., stat=stat, origin=origin)
         if (stat /= 0) then
-            write(stderr, *) context%report("Cannot read halflife", &
-                & origin, "expected in-line table")
-            error stop
+            call fatal_error(error, context%report( &
+                "Cannot read halflife", origin, "expected table"))
+            return
         end if
         if (associated(child)) then
-            call read_parameter(context, input%halflife%time, child)
+            call read_parameter(context, error, input%halflife%time, child)
+            if (allocated(error)) return
         end if
 
         call get_value(table, "threshold", child, requested=.false., stat=stat, origin=origin)
         if (stat /= 0) then
-            write(stderr, *) context%report("Cannot read threshold", &
-                & origin, "expected in-line table")
-            error stop
+            call fatal_error(error, context%report( &
+                "Cannot read threshold", origin, "expected table"))
+            return
         end if
         if (associated(child)) then
-            call read_parameter(context, input%threshold, child)
+            call read_parameter(context, error, input%threshold, child)
+            if (allocated(error)) return
         end if
 
         call get_value(table, "loss", loss, "no", stat=stat, origin=origin)
         if (stat /= 0) then
-            write(stderr, *) context%report("Cannot read loss", &
-                & origin, "expected string")
-            error stop
+            call fatal_error(error, context%report( &
+                "Cannot read loss", origin, "expected string value"))
+            return
         end if
         input%loss = loss
     end subroutine read_overflow
 
-    subroutine read_parameter(context, input, table)
-        type(toml_context) :: context
+    subroutine read_parameter(context, error, input, table)
+        type(toml_context), intent(out) :: context
+        type(error_type), allocatable, intent(out) :: error
         type(parameter), intent(inout) :: input(:)
         type(toml_table), intent(inout) :: table
 
@@ -944,9 +1013,9 @@ contains
         do i = 1, size(list)
             call get_value(table, list(i)%key, val, stat=stat, origin=origin)
             if (stat /= 0) then
-                write(stderr, *) context%report("Cannot read "//list(i)%key, &
-                    & origin, "expected real value")
-                error stop
+                call fatal_error(error, context%report( &
+                    "Cannot read "//list(i)%key, origin, "expected real value"))
+                return
             end if
 
             if (list(i)%key == 'value') then
