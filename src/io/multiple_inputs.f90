@@ -2,6 +2,7 @@ module mod_multiple_inputs
     use iso_fortran_env, only : stderr => error_unit
     use datetime_module
 
+    use serde_error
     use mod_io
     use mod_input
 
@@ -19,13 +20,14 @@ module mod_multiple_inputs
     end type
 
 contains
-    subroutine initialize(self, file, nbasin, start, delta)
+    subroutine initialize(self, file, nbasin, start, delta, error)
         class(multiple_inputs), intent(inout) :: self
         character(len=*), intent(in) :: file
         integer, intent(in) :: nbasin
         type(datetime), intent(in) :: start
         integer, intent(in) :: delta
         character(len=1000) :: file_meteo
+        type(error_type), allocatable, intent(out) :: error
 
         integer :: ntimesteps = 0
         integer :: i
@@ -36,11 +38,14 @@ contains
         self%delta = delta
 
         self%ntimesteps = 0
-        call count_lines(self%file, nlines)
-        call open_file(self%file, iul)
+        call count_lines(self%file, nlines, error=error)
+        if (allocated(error)) return
+        call open_file(self%file, iul, error=error)
+        if (allocated(error)) return
         do i = 1, nlines
             read(iul, *, iostat=ierr) file_meteo
-            call count_lines(file_meteo, ntimesteps, skiprows=1)
+            call count_lines(file_meteo, ntimesteps, skiprows=1, error=error)
+            if (allocated(error)) return
             self%ntimesteps = self%ntimesteps + ntimesteps
         enddo
         close(iul)
@@ -56,8 +61,9 @@ contains
         self%data(:, :) = 0.0
     end subroutine initialize
 
-    subroutine read_multiple_files(self)
+    subroutine read_multiple_files(self, error)
         class(multiple_inputs), intent(inout) :: self
+        type(error_type), allocatable, intent(out) :: error
 
         type(Input) :: local
         character(len=1000) :: file
@@ -65,7 +71,8 @@ contains
         integer :: pindice
         integer :: indice
 
-        call open_file(self%file, iul)
+        call open_file(self%file, iul, error=error)
+        if (allocated(error)) return
         indice = 0
         pindice = 0
         do i = 1, nlines
@@ -75,9 +82,11 @@ contains
                 file, &
                 self%nbasin, &
                 self%start, &
-                self%delta &
+                self%delta, error &
             )
-            call local%read_data()
+            if (allocated(error)) return
+            call local%read_data(error)
+            if (allocated(error)) return
             if (self%nbasin /= local%nbasin) then
                write(stderr, *) "Error: inconsistent number of columns in input files"
             endif

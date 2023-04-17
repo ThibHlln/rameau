@@ -1,5 +1,6 @@
 module mod_tree
     use iso_fortran_env, only : stderr => error_unit
+    use serde_error
 
     use mod_io
     use mod_basin
@@ -32,12 +33,14 @@ module mod_tree
     end type
 
 contains
-    subroutine initialize(self, file)
+    subroutine initialize(self, file, error)
         class(tree), intent(inout) :: self
         character(len=*), intent(in) :: file
+        type(error_type), allocatable, intent(out) :: error
 
         self%file = file
-        call count_lines(self%file, self%nbasin, skiprows=1)
+        call count_lines(self%file, self%nbasin, 1, error)
+        if (allocated(error)) return
         if (allocated(self%basins)) deallocate(self%basins)
         allocate(self%basins(self%nbasin))
     end subroutine initialize
@@ -58,10 +61,12 @@ contains
         deallocate(iconfl)
     end subroutine deallocate
 
-    subroutine config(self)
+    subroutine config(self, error)
         class(tree), intent(inout) :: self
+        type(error_type), allocatable, intent(out) :: error
         call self%allocate()
-        call self%read_tree()
+        call self%read_tree(error)
+        if (allocated(error)) return
         call self%set_strahler_order()
         call self%deallocate()
     end subroutine config
@@ -78,15 +83,18 @@ contains
         enddo
     end subroutine set_ngw_reservoir
 
-    subroutine read_tree(self)
+    subroutine read_tree(self, error)
         class(tree), intent(inout) :: self
+        type(error_type), allocatable, intent(out) :: error
 
         integer :: ierr
         integer :: i
         integer :: iul
         logical, allocatable :: mask(:)
+        character(len=:), allocatable :: message
 
-        call open_file(self%file, iul, 1)
+        call open_file(self%file, iul, 1, error)
+        if (allocated(error)) return
         do i=1, self%nbasin
             read(iul, *, iostat=ierr) id_basin(i), id_downstream(i), &
                 iconfl(i), names_basin(i)
@@ -97,11 +105,13 @@ contains
                 self%basins(i)%is_confluence = .true.
             endif
             if (ierr > 0) then
-                write(stderr, *) 'Error: Reading "', self%file, " line ", i + 1
-                error stop
+                write(message, *) 'Error: Reading "', self%file, " line ", i + 1
+                call fatal_error(error, message)
+                return
             else if (ierr < 0) then
-                write(stderr, *) 'Error: End of file "', self%file, " encountered"
-                error stop
+                write(message, *) 'Error: End of file "', self%file, " encountered"
+                call fatal_error(error, message)
+                return
             endif
         end do
 

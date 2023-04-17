@@ -2,8 +2,11 @@ program main
     use iso_fortran_env, only : stderr => error_unit, stdout => output_unit
 
     use mod_main
+    use serde_error
 
     implicit none
+
+    type(error_type), allocatable :: error
 
     integer :: ilength
     integer :: ierr = 0
@@ -14,13 +17,19 @@ program main
 
     call get_command_argument(1, file_toml, ilength, ierr)
     if (ierr /= 0) then
-        error stop
+        error stop "error in command argument"
     end if
 
-    call init_model(trim(file_toml))
+    call init_model(trim(file_toml), error)
+    if (allocated(error)) then
+        error stop error%message
+    endif
 
     if (com%opt%maxit > 0) then
-        call optimize_model()
+        call optimize_model(error)
+        if (allocated(error)) then
+            error stop error%message
+        endif
     endif
 
     ! Run

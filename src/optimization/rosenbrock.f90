@@ -43,9 +43,10 @@ module mod_rosenbrock
 
 contains
 
-    subroutine check_opti_date(date, iopti)
+    subroutine check_opti_date(date, iopti, error)
         type(datetime), intent(in) :: date
         integer, intent(out) :: iopti
+        type(error_type), allocatable, intent(out) :: error
 
         integer :: iopti_gw = 0
         integer :: iopti_river = 0
@@ -73,17 +74,20 @@ contains
             iopti = max(iopti_river, iopti_gw)
 
             if (iopti == 0) then
-                write(stderr, *) 'Error: starting or ending date of optimization not included in the simulation timesteps'
-                error stop
+                call fatal_error(error, &
+                    'Error: starting or ending date of optimization not included in the simulation timesteps' &
+                )
+                return
             endif
         endif
     end subroutine check_opti_date
 
-    subroutine init_rosen(self, sim, opt, mask_basin)
+    subroutine init_rosen(self, sim, opt, mask_basin, error)
         class(rosenbrock), intent(inout) :: self
         type(simulation), intent(in) :: sim
         type(optimization), intent(in) :: opt
         logical, intent(in) :: mask_basin(:)
+        type(error_type), allocatable, intent(out) :: error
 
         real, allocatable :: dt(:)
         integer :: i, j
@@ -107,34 +111,37 @@ contains
 
         if ((.not.allocated(groundwaterobs%data)) .and. &
             (.not. allocated(riverobs%data))) then
-            write(stderr, *) "Error: observations needed for optimization."
-            error stop
+            call fatal_error(error, "Error: observations needed for optimization.")
+            return
         endif
 
         if (any(bas(:)%river%weight /= 0.) .and. &
             (.not. allocated(riverobs%data))) then
-            write(stderr, *) "Error: river observations needed for optimization."
-            error stop
+            call fatal_error(error, "Error: river observations needed for optimization.")
+            return
         endif
 
         if (any(bas(:)%gw%weight /= 0.) .and. &
             (.not. allocated(groundwaterobs%data))) then
-            write(stderr, *) "Error: groundwater observations needed for optimization."
-            error stop
+            call fatal_error(error, "Error: groundwater observations needed for optimization.")
+            return
         endif
 
         if (any(bas(:)%river%area%opti == 1)) then
             allocate(dt(size(sim%deltat)))
             dt = sim%deltat%total_seconds()
             if (.not. all(sim%deltat%total_seconds() == dt)) then
-                write(stderr, *) ("Error: area optimisation through regression &
-                                   is not possible with variable timesteps")
-                error stop
+                call fatal_error(error, ("Error: area optimisation through regression &
+                                   is not possible with variable timesteps"))
+                return
             endif
         endif
 
-        call check_opti_date(opt%starting_date, self%iopti_start)
-        call check_opti_date(opt%ending_date, self%iopti_end)
+        call check_opti_date(opt%starting_date, self%iopti_start, error)
+        if (allocated(error)) return
+
+        call check_opti_date(opt%ending_date, self%iopti_end, error)
+        if (allocated(error)) return
 
         if (allocated(riverobs%data)) then
             self%riverobs = riverobs
@@ -150,7 +157,8 @@ contains
 
         end associate
 
-        call self%update_mask(mask_basin)
+        call self%update_mask(mask_basin, error)
+        if (allocated(error)) return
 
         if ((opt%cycles > 0) .and. (self%iopti_start > 1)) then
             self%sim%ntimesteps = self%iopti_start - 1
@@ -162,24 +170,28 @@ contains
 
     end subroutine init_rosen
 
-    subroutine update_mask(self, mask_basin)
+    subroutine update_mask(self, mask_basin, error)
         class(Rosenbrock), intent(inout) :: self
         logical, intent(in) :: mask_basin(:)
+        type(error_type), allocatable, intent(out) :: error
 
         self%mask_basin = mask_basin
         self%skip = .false.
-        call self%check_opti_obs()
+        call self%check_opti_obs(error)
+        if (allocated(error)) return
 
         param(:) = parameter()
         call self%get_param()
         self%n = count(param%opti == 1)
     end subroutine update_mask
 
-    subroutine check_opti_obs(self)
+    subroutine check_opti_obs(self, error)
         class(Rosenbrock), intent(inout) :: self
+        type(error_type), allocatable, intent(out) :: error
 
         integer, allocatable :: tmp(:)
         integer :: i, j 
+        character(len=:), allocatable :: message
 
         associate(bas => self%sim%basin_tree%basins)
 
@@ -193,11 +205,12 @@ contains
         enddo
 
         if (all(bas(tmp(:))%river%weight == 0.) .and. all(bas(tmp(:))%gw%weight == 0.)) then
-            write(stderr, *) "Error: all weights are equal to zero for optimization of basins:"
+            write(message, *) "Error: all weights are equal to zero for optimization of basins:"
             do i = 1, size(tmp)
-                write(stderr, *) tmp(i)
+                write(message, '(A, X, I0)') message, tmp(i)
             enddo
-            error stop
+            call fatal_error(error, message)
+            return
         endif
 
         do i = 1, size(tmp)
@@ -216,11 +229,12 @@ contains
         enddo
 
         if (self%skip) then
-            write(stderr, *) 'Error: no observations available for optimization of basins:'
+            write(message, *) 'Error: no observations available for optimization of basins:'
             do i = 1, size(tmp)
-                write(stderr, *) tmp(i)
+                write(message, '(A, X, I0)') message, tmp(i)
             enddo
-            error stop
+            call fatal_error(error, message)
+            return
         endif
 
         end associate

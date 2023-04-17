@@ -3,6 +3,7 @@ module mod_inputs_control
 
     use datetime_module
 
+    use serde_error
     use mod_io
     use mod_tree
     use mod_files
@@ -32,10 +33,11 @@ module mod_inputs_control
 
 contains
 
-    subroutine init_inputs(self, com, basin_tree)
+    subroutine init_inputs(self, com, basin_tree, error)
         class(input_control), intent(inout) :: self
         type(common_record), intent(in) :: com
         type(tree), intent(in) :: basin_tree
+        type(error_type), allocatable, intent(out) :: error
 
         self%nbasin = basin_tree%nbasin
         self%starting_date = com%starting_date
@@ -61,56 +63,75 @@ contains
             com%filenames%rainfall, &
             self%nbasin, &
             self%starting_date, &
-            self%dt &
+            self%dt, &
+            error &
         )
-        call rainfall%read_data()
-        call apply_weights(rainfall%data, basin_tree)
+        if (allocated(error)) return
+        call rainfall%read_data(error)
+        if (allocated(error)) return
+        call apply_weights(rainfall%data, basin_tree, error)
+        if (allocated(error)) return
 
-        call self%read_input(pet, com%filenames%pet)
-        call apply_weights(pet%data, basin_tree)
+        call self%read_input(pet, com%filenames%pet, error)
+        if (allocated(error)) return
+        call apply_weights(pet%data, basin_tree, error)
+        if (allocated(error)) return
 
         if (com%filenames%snow /= "") then
-            call self%read_input(snow, com%filenames%snow)
-            call apply_weights(snow%data, basin_tree)
+            call self%read_input(snow, com%filenames%snow, error)
+            if (allocated(error)) return
+            call apply_weights(snow%data, basin_tree, error)
+            if (allocated(error)) return
         endif
 
         if (com%filenames%temperature /= "") then
-            call self%read_input(temperature, com%filenames%temperature)
-            call apply_weights(temperature%data, basin_tree)
+            call self%read_input(temperature, com%filenames%temperature, error)
+            if (allocated(error)) return
+            call apply_weights(temperature%data, basin_tree, error)
+            if (allocated(error)) return
         endif
 
         if (com%filenames%riverobs /= "") then
-            call self%read_input(riverobs, com%filenames%riverobs)
+            call self%read_input(riverobs, com%filenames%riverobs, error)
+            if (allocated(error)) return
         endif
 
         if (com%filenames%riverpumping /= "") then
-            call self%read_input(riverpumping, com%filenames%riverpumping)
+            call self%read_input(riverpumping, com%filenames%riverpumping, error)
+            if (allocated(error)) return
         endif
 
         if (com%filenames%groundwaterobs /= "") then
-            call self%read_input(groundwaterobs, com%filenames%groundwaterobs)
+            call self%read_input(groundwaterobs, com%filenames%groundwaterobs, error)
+            if (allocated(error)) return
             groundwaterobs%nodata = 9999.
         endif
 
         if (com%filenames%groundwaterpumping /= "") then
-            call self%read_input(groundwaterpumping, com%filenames%groundwaterpumping)
+            call self%read_input(groundwaterpumping, com%filenames%groundwaterpumping, error)
+            if (allocated(error)) return
         endif
     end subroutine init_inputs
 
-    subroutine read_input(self, myinput, file)
+    subroutine read_input(self, myinput, file, error)
         class(input_control), intent(inout) :: self
         class(input), intent(inout) :: myinput
         character(len=*), intent(in) :: file
+        type(error_type), allocatable, intent(out) :: error
 
         call myinput%initialize( &
-            file, self%nbasin, self%starting_date, self%dt &
+            file, self%nbasin, self%starting_date, self%dt, error &
         )
-        call myinput%read_data()
-        call check_timesteps(myinput)
+        if (allocated(error)) return
+        call myinput%read_data(error)
+        if (allocated(error)) return
+        call check_timesteps(myinput, error)
+        if (allocated(error)) return
     end subroutine
 
-    subroutine check_timesteps(field)
+    subroutine check_timesteps(field, error)
         class(input), intent(in) :: field
+        type(error_type), allocatable, intent(out) :: error
 
         logical, allocatable :: mask(:)
         character(len=256) :: label
@@ -121,25 +142,27 @@ contains
             rainfall%file, ' and ', field%file, ' are inconsistent'
 
         if (size(rainfall%dates(:)) /= size(field%dates(:))) then
-            write(stderr, *) trim(label)
-            error stop
+            call fatal_error(error, trim(label))
+            return
         endif
 
         mask(:) = .false.
         where(rainfall%dates(:) /= field%dates(:)) mask(:) = .true.
         if (any(mask)) then
-            write(stderr, *) trim(label)
-            error stop
+            call fatal_error(error, trim(label))
+            return
         endif
 
     end subroutine check_timesteps
 
-    subroutine apply_weights(arr, basin_tree)
+    subroutine apply_weights(arr, basin_tree, error)
         real, intent(inout) :: arr(:, :)
         type(tree), intent(in) :: basin_tree
+        type(error_type), allocatable, intent(out) :: error
 
         real, allocatable :: arr_corr(:)
         integer :: i, j
+        character(len=:), allocatable :: message
 
         allocate(arr_corr(size(arr, dim=2)))
 
@@ -149,15 +172,17 @@ contains
                     (size(basin_tree%basins(j)%meteo%zones) > size(arr, dim=2)) .or. &
                     (maxval(basin_tree%basins(j)%meteo%zones) > size(arr, dim=2)) .or. &
                     (minval(basin_tree%basins(j)%meteo%zones) < 1)) then
-                    write(stderr, "(A, I0)") "Error: error in meteo.columns for basin ", j
-                    error stop
+                        write(message, "(A, I0)") "Error: error in meteo.columns for basin ", j
+                        call fatal_error(error, message)
+                        return
                 endif
                 if ( &
                     (size(basin_tree%basins(j)%meteo%weights) > size(arr, dim=2)) .or. &
                     (maxval(basin_tree%basins(j)%meteo%weights) > size(arr, dim=2)) .or. &
                     (minval(basin_tree%basins(j)%meteo%weights) < 1)) then
-                    write(stderr, "(A, I0)") "Error: error in meteo.weights for basin ", j
-                    error stop
+                        write(message, "(A, I0)") "Error: error in meteo.weights for basin ", j
+                        call fatal_error(error, message)
+                        return
                 endif
                 arr_corr(j) = sum(arr(i, basin_tree%basins(j)%meteo%zones) * &
                     basin_tree%basins(j)%meteo%weights) / &

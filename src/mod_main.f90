@@ -23,26 +23,38 @@ module mod_main
 
 contains
 
-    subroutine init_model(file_toml)
+    subroutine init_model(file_toml, error)
         character(len=*), intent(in) :: file_toml
 
-        type(error_type), allocatable :: error
+        type(error_type), allocatable, intent(out) :: error
         type(toml_context) :: context
 
         call com%load(trim(file_toml), context, error)
         if (allocated(error)) return
-        call bas%basin_tree%init(com%filenames%tree)
-        call bas%basin_tree%config()
+
+        call bas%basin_tree%init(com%filenames%tree, error)
+        if (allocated(error)) return
+
+        call bas%basin_tree%config(error)
+        if (allocated(error)) return
+
         call bas%load(trim(file_toml), context, error)
+        if (allocated(error)) return
+
         call bas%basin_tree%set_ngw_reservoir()
 
-        call inputc%init(com, bas%basin_tree)
+        call inputc%init(com, bas%basin_tree, error)
+        if (allocated(error)) return
+
         call outputc%init(com%name, rainfall%ntimesteps, bas%basin_tree)
+
         call sim%init(rainfall, pet, bas%basin_tree)
     end subroutine init_model
 
-    subroutine optimize_model()
-        call optimize(sim, com%opt)
+    subroutine optimize_model(error)
+        type(error_type), allocatable, intent(out) :: error
+        call optimize(sim, com%opt, error)
+        if (allocated(error)) return
     end subroutine optimize_model
 
     subroutine run_model()
