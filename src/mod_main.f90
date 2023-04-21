@@ -5,11 +5,10 @@ module mod_main
     use mod_common_record
     use mod_basin_record
 
-    use mod_inputs_control
-    use mod_outputs_control
+    use mod_inputs_control, only : rainfall
     use mod_opti_control
 
-    use mod_simulation
+    use mod_simulation_control
 
     implicit none
 
@@ -18,16 +17,19 @@ module mod_main
 
     type(input_control) :: inputc
     type(output_control) :: outputc
+    type(opti_control) :: optic
+    type(simulation_control) :: simc
 
-    type(simulation) :: sim
+    type(error_type), allocatable :: error
 
 contains
 
-    subroutine init_model(file_toml, error)
+    subroutine init_model(file_toml)
         character(len=*), intent(in) :: file_toml
 
-        type(error_type), allocatable, intent(out) :: error
         type(toml_context) :: context
+
+        if (allocated(error)) deallocate(error)
 
         call com%load(trim(file_toml), context, error)
         if (allocated(error)) return
@@ -48,21 +50,24 @@ contains
 
         call outputc%init(com%name, rainfall%ntimesteps, bas%basin_tree)
 
-        call sim%init(rainfall, pet, bas%basin_tree)
+        call simc%init(bas%basin_tree)
     end subroutine init_model
 
-    subroutine optimize_model(error)
-        type(error_type), allocatable, intent(out) :: error
-        call optimize(sim, com%opt, error)
+    subroutine optimize_model()
+        if (allocated(error)) deallocate(error)
+        call optic%init(simc%sim%basin_tree%nbasin)
+        call optimize(simc%sim, com%opt, error)
         if (allocated(error)) return
+        call optic%set_criteria()
     end subroutine optimize_model
 
     subroutine run_model()
-        call sim%run()
+        call simc%sim%run()
+        call simc%set_criteria()
     end subroutine run_model
 
     subroutine flush_model()
-        call outputc%write_outputs(sim%basin_tree)
+        call outputc%write_outputs(simc%sim%basin_tree)
     end subroutine flush_model
 
 end module mod_main

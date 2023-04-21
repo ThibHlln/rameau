@@ -83,7 +83,6 @@ contains
             call gw_overflow(i)%initialize(ntimesteps, nbasin)
         enddo
 
-        call self%create_output_directory()
     end subroutine init_outputs
 
     subroutine create_output_directory(self)
@@ -108,6 +107,8 @@ contains
 
         character(len=100):: label
         integer :: i
+
+        call self%create_output_directory()
 
         call total_runoff%write(trim(self%simulation_name)//"/total_runoff.csv", basin_tree%basins)
         call runoff%write(trim(self%simulation_name)//"/runoff.csv", basin_tree%basins)

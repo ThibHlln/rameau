@@ -4,7 +4,7 @@ module mod_rosenbrock
     use mod_optimization
     use mod_simulation
     use mod_parameter
-    use mod_criteria
+    use mod_criteria, only : nash, kge, kge_2012
     use mod_input
     use mod_output
     use mod_common_record
@@ -15,6 +15,15 @@ module mod_rosenbrock
     implicit none
 
     type(parameter), private, allocatable :: param(:)
+
+    abstract interface
+        function objective_function(obs, sim, abs) result(value)
+            real, intent(in) :: obs(:, :)
+            real, intent(in) :: sim(:, :)
+            integer, intent(in) :: abs
+            real, allocatable :: value(:)
+        end function
+    end interface
 
     type, public :: rosenbrock
         type(simulation) :: sim
@@ -43,45 +52,6 @@ module mod_rosenbrock
 
 contains
 
-    subroutine check_opti_date(date, iopti, error)
-        type(datetime), intent(in) :: date
-        integer, intent(out) :: iopti
-        type(error_type), allocatable, intent(out) :: error
-
-        integer :: iopti_gw = 0
-        integer :: iopti_river = 0
-        integer :: i
-
-        if (date%getYear() /= huge(i)) then
-            if (allocated(riverobs%dates)) then
-                do i = 1, size(riverobs%dates)
-                    if (riverobs%dates(i) == date) then
-                        iopti_river = i
-                        exit
-                    endif
-                enddo
-            endif
-
-            if (allocated(groundwaterobs%dates)) then
-                do i = 1, size(groundwaterobs%dates)
-                    if (groundwaterobs%dates(i) == date) then
-                        iopti_gw = i
-                        exit
-                    endif
-                enddo
-            endif
-
-            iopti = max(iopti_river, iopti_gw)
-
-            if (iopti == 0) then
-                call fatal_error(error, &
-                    'Error: starting or ending date of optimization not included in the simulation timesteps' &
-                )
-                return
-            endif
-        endif
-    end subroutine check_opti_date
-
     subroutine init_rosen(self, sim, opt, mask_basin, error)
         class(rosenbrock), intent(inout) :: self
         type(simulation), intent(in) :: sim
@@ -91,6 +61,7 @@ contains
 
         real, allocatable :: dt(:)
         integer :: i, j
+        character(len=1024) :: fmt
 
         self%sim = sim
         self%iopti_start = 1
@@ -99,7 +70,17 @@ contains
 
         associate(bas => self%sim%basin_tree%basins)
 
+        if ((self%opt%objective_function /= 'nse') .and. &
+            (self%opt%objective_function /= 'kge') .and. &
+            (self%opt%objective_function /= 'kge_2012')) then
+            write(fmt, *)"Error: objective function ", self%opt%objective_function," is not available."
+            call fatal_error(error, trim(fmt))
+            return
+        endif
+
+        if (allocated(self%npara)) deallocate(self%npara)
         allocate(self%npara(sim%basin_tree%nbasin- self%sim%basin_tree%nconfl))
+
         do i = 1, self%sim%basin_tree%nbasin - self%sim%basin_tree%nconfl
             self%npara(i) = 23
             do j = 1, size(bas(i)%gw%res)
@@ -107,6 +88,7 @@ contains
             enddo
         enddo
 
+        if (allocated(param)) deallocate(param)
         allocate(param(sum(self%npara)))
 
         if ((.not.allocated(groundwaterobs%data)) .and. &
@@ -170,6 +152,45 @@ contains
 
     end subroutine init_rosen
 
+    subroutine check_opti_date(date, iopti, error)
+        type(datetime), intent(in) :: date
+        integer, intent(out) :: iopti
+        type(error_type), allocatable, intent(out) :: error
+
+        integer :: iopti_gw = 0
+        integer :: iopti_river = 0
+        integer :: i
+
+        if (date%getYear() /= huge(i)) then
+            if (allocated(riverobs%dates)) then
+                do i = 1, size(riverobs%dates)
+                    if (riverobs%dates(i) == date) then
+                        iopti_river = i
+                        exit
+                    endif
+                enddo
+            endif
+
+            if (allocated(groundwaterobs%dates)) then
+                do i = 1, size(groundwaterobs%dates)
+                    if (groundwaterobs%dates(i) == date) then
+                        iopti_gw = i
+                        exit
+                    endif
+                enddo
+            endif
+
+            iopti = max(iopti_river, iopti_gw)
+
+            if (iopti == 0) then
+                call fatal_error(error, &
+                    'Error: starting or ending date of optimization not included in the simulation timesteps' &
+                )
+                return
+            endif
+        endif
+    end subroutine check_opti_date
+
     subroutine update_mask(self, mask_basin, error)
         class(Rosenbrock), intent(inout) :: self
         logical, intent(in) :: mask_basin(:)
@@ -191,7 +212,7 @@ contains
 
         integer, allocatable :: tmp(:)
         integer :: i, j 
-        character(len=:), allocatable :: message
+        character(len=1024) :: message
 
         associate(bas => self%sim%basin_tree%basins)
 
@@ -209,7 +230,7 @@ contains
             do i = 1, size(tmp)
                 write(message, '(A, X, I0)') message, tmp(i)
             enddo
-            call fatal_error(error, message)
+            call fatal_error(error, trim(message))
             return
         endif
 
@@ -233,7 +254,7 @@ contains
             do i = 1, size(tmp)
                 write(message, '(A, X, I0)') message, tmp(i)
             enddo
-            call fatal_error(error, message)
+            call fatal_error(error, trim(message))
             return
         endif
 
@@ -622,9 +643,10 @@ contains
         end associate
     end subroutine set_param_opti
 
-    subroutine get_objective(self, objective)
+    subroutine get_objective(self, objective, fobj_riv)
         class(Rosenbrock), intent(inout) :: self
         real, intent(inout) :: objective
+        procedure(objective_function) :: fobj_riv
         real, allocatable :: na_river(:)
         real, allocatable :: na_gw(:)
         type(Output) :: tmp_out
@@ -641,7 +663,7 @@ contains
             allocate(na_river(self%sim%basin_tree%nbasin))
             tmp_out = riverflow
             call tmp_out%transform(self%opt%transformation)
-            na_river = nash( &
+            na_river = fobj_riv( &
                 self%riverobs%data(self%iopti_start:self%iopti_end, :), &
                 tmp_out%data(self%iopti_start:self%iopti_end, :), &
                 tmp_out%nodata &
@@ -687,7 +709,13 @@ contains
         call self%regressions()
 
         call self%get_param_opti(xprim)
-        call self%get_objective(f1)
+        if (self%opt%objective_function == 'nse') then
+            call self%get_objective(f1, nash)
+        else if (self%opt%objective_function == 'kge') then
+            call self%get_objective(f1, kge)
+        else if (self%opt%objective_function == 'kge_2012') then
+            call self%get_objective(f1, kge_2012)
+        endif
     end subroutine foptim
 
     subroutine rosace_argum_tol_opt(self, tol, no_rota)

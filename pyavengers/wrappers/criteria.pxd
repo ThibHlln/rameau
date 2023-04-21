@@ -1,0 +1,29 @@
+cdef class CriteriaGroundwater:
+    cdef void *_ptr
+    cdef bint _destroy 
+
+cdef class CriteriaRiverflow:
+    cdef void *_ptr
+    cdef bint _destroy 
+
+cdef extern:
+    cdef void criteria_groundwater_alloc(void *ptr)
+    cdef void criteria_groundwater_dealloc(void *ptr)
+    cdef void criteria_groundwater_get_nash(void *ptr, float *val)
+    cdef void criteria_groundwater_set_nash(void *ptr, float *val)
+    cdef void criteria_riverflow_alloc(void *ptr)
+    cdef void criteria_riverflow_dealloc(void *ptr)
+    cdef void criteria_riverflow_get_nash(void *ptr, float *val)
+    cdef void criteria_riverflow_set_nash(void *ptr, float *val)
+    cdef void criteria_riverflow_get_kge(void *ptr, float *val)
+    cdef void criteria_riverflow_set_kge(void *ptr, float *val)
+    cdef void criteria_riverflow_get_kge_2012(void *ptr, float *val)
+    cdef void criteria_riverflow_set_kge_2012(void *ptr, float *val)
+    cdef void criteria_riverflow_get_nash_sqrt(void *ptr, float *val)
+    cdef void criteria_riverflow_set_nash_sqrt(void *ptr, float *val)
+    cdef void criteria_riverflow_get_kge_sqrt(void *ptr, float *val)
+    cdef void criteria_riverflow_set_kge_sqrt(void *ptr, float *val)
+    cdef void criteria_riverflow_get_kge_2012_sqrt(void *ptr, float *val)
+    cdef void criteria_riverflow_set_kge_2012_sqrt(void *ptr, float *val)
+    cdef void criteria_riverflow_get_ratio(void *ptr, float *val)
+    cdef void criteria_riverflow_set_ratio(void *ptr, float *val)

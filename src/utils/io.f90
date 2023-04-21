@@ -1,5 +1,6 @@
 module mod_io
     use iso_fortran_env, only : stderr => error_unit
+    use serde_error
 
     implicit none
     private
@@ -10,14 +11,16 @@ module mod_io
 
 contains
 
-    subroutine open_file(file_name, iul, skiprows)
+    subroutine open_file(file_name, iul, skiprows, error)
         character(len=*), intent(in) :: file_name
         integer, intent(inout) :: iul
         integer, optional, intent(in) :: skiprows
+        type(error_type), allocatable, intent(out) :: error
         integer :: i
         integer :: skip
 
         logical :: file_exists
+        character(len=1024) :: message
 
         skip = 0
         if (present(skiprows)) skip = skiprows
@@ -25,14 +28,16 @@ contains
         ierr = 0
         inquire(file=file_name, exist=file_exists)
         if (.not. file_exists) then
-            write(stderr, '(3a)') 'Error: "', file_name, '" not found'
-            error stop
+            write(message, '(3a)')'Error: "', file_name, '" not found'
+            call fatal_error(error, trim(message))
+            return
         end if
 
         open (action='read', file=file_name, iostat=ierr, newunit=iul)
         if (ierr /= 0) then
-            write(stderr, '(3a)') 'Error: Opening "', file_name, '" failed'
-            error stop
+            write(message, '(3a)')'Error: "', file_name, '" not found'
+            call fatal_error(error, trim(message))
+            return
         end if
 
         if (skip > 0) then
@@ -42,17 +47,19 @@ contains
         endif
     end subroutine open_file
 
-    subroutine count_lines(file, nlines, skiprows)
+    subroutine count_lines(file, nlines, skiprows, error)
         character(len=*), intent(in) :: file
         integer, optional, intent(in) :: skiprows
         integer, intent(out) :: nlines
+        type(error_type), allocatable, intent(out) :: error
         integer :: iul
         integer :: skip
 
         skip = 0
         if (present(skiprows)) skip = skiprows
 
-        call open_file(file, iul, skip)
+        call open_file(file, iul, skip, error)
+        if (allocated(error)) return
         ierr = 0
         nlines = 0
         do while (ierr >= 0)

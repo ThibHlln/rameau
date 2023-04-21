@@ -8,7 +8,7 @@ project(
     ],
 )
 
-py = import('python').find_installation()
+py = import('python').find_installation(pure: false)
 dep_py = py.dependency()
 
 cmake = import('cmake')
@@ -30,8 +30,8 @@ tomlf_dep = dependency(
 )
 
 subdir('src')
-subdir('wrappers')
 subdir('pyavengers')
+subdir('tests')
 
 e = executable('avengers', 'src/main.f90',
     link_with: libavengers_static,
@@ -41,5 +41,5 @@ e = executable('avengers', 'src/main.f90',
 test(
     'SelleMorvillers', e,
     args : ['selle_morvillers.toml'],
-    workdir : meson.project_source_root() + '/tests/selle_morvillers'
+    workdir : meson.project_source_root() + '/tests/data/selle_morvillers'
 )

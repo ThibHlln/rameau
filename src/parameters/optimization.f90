@@ -8,5 +8,6 @@ module mod_optimization
         character(len=:), allocatable :: transformation
         character(len=:), allocatable :: selected_basins
         integer :: maxit
+        character(len=:), allocatable :: objective_function
     end type
 end module mod_optimization

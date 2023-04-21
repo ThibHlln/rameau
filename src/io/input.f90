@@ -56,7 +56,7 @@ contains
         integer :: ierr
         integer :: ival
         character(len=30 + (self%nbasin) * 30) :: buffer
-        character(len=:), allocatable :: message
+        character(len=1024) :: message
 
         call open_file(self%file, iul, 1, error)
         if (allocated(error)) return
@@ -68,7 +68,7 @@ contains
             read(buffer(ival:), *, iostat=ierr) self%data(i, :)
             if (ierr /= 0) then
                 write(message, *) 'Error: error in reading the file "', self%file, '".'
-                call fatal_error(error, message)
+                call fatal_error(error, trim(message))
                 return
             endif
         enddo
@@ -84,7 +84,7 @@ contains
 
         integer :: islash(4)
         character(len=:), allocatable :: time_fmt
-        character(len=:), allocatable :: message
+        character(len=1024) :: message
 
         islash(1) = index(buffer, "/")
         islash(2) = index(buffer(sum(islash(:1))+1:), "/")
@@ -104,7 +104,7 @@ contains
             self%dates(iline) = strptime(buffer, time_fmt)
         else if ((islash(1) /= 0.)) then
             write(message, *) 'Error: error in reading dates in "', self%file, '".'
-            call fatal_error(error, message)
+            call fatal_error(error, trim(message))
             return
         else
             ival = 1

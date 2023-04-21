@@ -258,6 +258,13 @@ contains
                 "Cannot read method", origin, "expected string value"))
             return
         end if
+
+        call get_value(table, "river-objective-function", input%objective_function, "nse", stat=stat, origin=origin)
+        if (stat /= 0) then
+            call fatal_error(error, context%report( &
+                "Cannot read river-objective-function", origin, "expected string value"))
+            return
+        end if
     end subroutine read_optimization
 
     subroutine dump_to_toml(self, table)
@@ -307,6 +314,10 @@ contains
 
         if (self%opt%selected_basins /= "all") then
             call set_value(child, "method", self%opt%selected_basins)
+        endif
+
+        if (self%opt%objective_function /= "nse") then
+            call set_value(child, "river-objective-function", self%opt%objective_function)
         endif
 
         call get_value(table, "files", child)

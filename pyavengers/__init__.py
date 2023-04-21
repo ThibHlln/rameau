@@ -1,0 +1,1 @@
+from pyavengers.core import create_model

@@ -1,0 +1,32 @@
+[project]
+name = 'pyavengers'
+version = '0.0.1'
+description = 'The BRGM lumped hydrological and transport models'
+requires-python = '>=3.9'
+readme = 'README.md'
+license = {file = 'LICENSE.txt'}
+authors = [
+  {name = 'Vergnes Jean-Pierre', email = 'jp.vergnes@brgm.fr'},
+]
+
+[project.optional-dependencies]
+build = [
+  'spin==0.3.0',
+  'pytest'
+]
+
+[build-system]
+build-backend = 'mesonpy'
+requires = ['meson-python', 'cython']
+
+[tool.spin]
+package = 'pyavengers'
+
+[tool.spin.commands]
+Build = [
+    'spin.cmds.meson.build',
+    'spin.cmds.meson.test',
+]
+
+[tool.pytest.ini_options]
+addopts = "-s" 

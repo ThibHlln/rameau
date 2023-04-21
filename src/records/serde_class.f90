@@ -55,7 +55,7 @@ contains
 
         if (allocated(parse_error)) then
             allocate(error)
-            call move_alloc(parse_error%message, error%message)
+            call fatal_error(error, parse_error%message)
             return
         end if
 

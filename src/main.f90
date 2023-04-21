@@ -6,8 +6,6 @@ program main
 
     implicit none
 
-    type(error_type), allocatable :: error
-
     integer :: ilength
     integer :: ierr = 0
 
@@ -20,13 +18,13 @@ program main
         error stop "error in command argument"
     end if
 
-    call init_model(trim(file_toml), error)
+    call init_model(trim(file_toml))
     if (allocated(error)) then
         error stop error%message
     endif
 
     if (com%opt%maxit > 0) then
-        call optimize_model(error)
+        call optimize_model()
         if (allocated(error)) then
             error stop error%message
         endif
@@ -38,22 +36,8 @@ program main
     ! Outputs
     open(file="toto.toml", newunit=iul)
     call com%dump(iul)
-    call bas%dump_basin(iul, sim%basin_tree)
+    call bas%dump_basin(iul, simc%sim%basin_tree)
     close(iul)
-
-    block
-        real, allocatable :: na(:)
-        allocate(na(bas%basin_tree%nbasin))
-        if (allocated(riverobs%data)) then
-            print*, rosen%iopti_start, rosen%iopti_end
-            na = nash(riverobs%data(rosen%iopti_start:rosen%iopti_end, :), riverflow%data(rosen%iopti_start:rosen%iopti_end, :), -2)
-            print*, "river ", na
-        endif
-        if (allocated(groundwaterobs%data)) then
-            na = nash(groundwaterobs%data(rosen%iopti_start:rosen%iopti_end, :), watertable%data(rosen%iopti_start:rosen%iopti_end, :), 9999)
-            print*, "groundwater ", na
-        endif
-    end block
 
     call flush_model()
 end program

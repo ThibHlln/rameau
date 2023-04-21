@@ -88,7 +88,8 @@ contains
             call local%read_data(error)
             if (allocated(error)) return
             if (self%nbasin /= local%nbasin) then
-               write(stderr, *) "Error: inconsistent number of columns in input files"
+               call fatal_error(error, "Error: inconsistent number of columns in input files")
+               return
             endif
             do j = 1, local%ntimesteps
                 indice = pindice + j

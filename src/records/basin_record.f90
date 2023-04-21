@@ -459,7 +459,7 @@ contains
 
         integer :: n
         integer :: m
-        character(len=:), allocatable :: message
+        character(len=1024) :: message
         integer, allocatable :: nums(:)
         character(len=1000) :: str
         type(groundwater_reservoir), allocatable :: res_save(:)
@@ -540,7 +540,7 @@ contains
                     write(message, "(A, I0, A)") "Error: watertable-reservoir number", &
                         input(i)%watertable_reservoir, &
                         "not defined"
-                    call fatal_error(error, message)
+                    call fatal_error(error, trim(message))
                     return
                 endif
                 if (allocated(input(i)%res)) then

@@ -1,0 +1,4 @@
+[wrap-git]
+directory = datetime-fortran
+url = https://github.com/wavebitscientific/datetime-fortran
+revision = v1.7.0

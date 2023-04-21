@@ -162,7 +162,7 @@ contains
 
         real, allocatable :: arr_corr(:)
         integer :: i, j
-        character(len=:), allocatable :: message
+        character(len=1024) :: message
 
         allocate(arr_corr(size(arr, dim=2)))
 
@@ -173,7 +173,7 @@ contains
                     (maxval(basin_tree%basins(j)%meteo%zones) > size(arr, dim=2)) .or. &
                     (minval(basin_tree%basins(j)%meteo%zones) < 1)) then
                         write(message, "(A, I0)") "Error: error in meteo.columns for basin ", j
-                        call fatal_error(error, message)
+                        call fatal_error(error, trim(message))
                         return
                 endif
                 if ( &
@@ -181,7 +181,7 @@ contains
                     (maxval(basin_tree%basins(j)%meteo%weights) > size(arr, dim=2)) .or. &
                     (minval(basin_tree%basins(j)%meteo%weights) < 1)) then
                         write(message, "(A, I0)") "Error: error in meteo.weights for basin ", j
-                        call fatal_error(error, message)
+                        call fatal_error(error, trim(message))
                         return
                 endif
                 arr_corr(j) = sum(arr(i, basin_tree%basins(j)%meteo%zones) * &
