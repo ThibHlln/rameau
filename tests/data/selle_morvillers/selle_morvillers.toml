@@ -1,70 +1,94 @@
-name = "simulation"
-multiple-meteo-files = false
+#name = "simulation"
+
+#[input-format]
+#multiple-meteo-files = false
 #starting-date = 1985-01-01
 #time-step = {days=1}
-
-[optimization]
-maxit = 200
-starting-date = 1989-01-01
-#ending-date = 1986-01-01
-starting-cycles = 0
-#transformation = "log" # "inverse", "square root", "fifth root", "no"
-#method = "all" # "strahler", "independent"
-river-objective-function = "kge" # "kge", "nse"
-
+#
+#[output-format]
+#budget = true
+##criteria = true
+#
 [files]
 evapotranspiration = "./etp_moy_9_stat_selle_1985_2003.prn"
 rainfall = "./pluv_moy_9_stat_selle_1985_2003.prn"
-#evapotranspiration = "pet_nodates.prn"
-#rainfall = "rainfall_nodates.prn"
+##evapotranspiration = "pet_nodates.prn"
+##rainfall = "rainfall_nodates.prn"
 tree = "selle_et_morvillers.csv"
 river-observation = "debit_selle_plachy_1985_2003.prn"
-#river-pumping = "toto"
+##river-pumping = "toto"
 groundwater-observation = "./niv_morvillers_00608X0028_1985_2003.prn"
-
-#[general]
-#computing_scheme="gardenia"
-
+#
+#[forecast]
+#forecast = true
+#emission-date = 1988-01-01
+#scope = {days=155}
+##year-members = [1985, 1986, 1987]
+##year-members = { first=1985, last=2000, step=4 }
+#
+##[forecast.input-format]
+##multiple-meteo-files = false
+##starting-date = 1985-01-01
+##time-step = {days=1}
+#
+##[forecast.files]
+##evapotranspiration = "./etp_moy_9_stat_selle_1985_2003.prn"
+##rainfall = "./pluv_moy_9_stat_selle_1985_2003.prn"
+#
+[optimization]
+maxit = 150
+starting-date = 1989-01-01
+##ending-date = 1986-01-01
+#starting-cycles = 0
+#transformation = "log" # "inverse", "square root", "fifth root", "no"
+##method = "all" # "strahler", "independent"
+river-objective-function = "kge" # "kge", "nse"
+#
+#[optimization.output-format]
+#criteria = true
+#parameters = true
+#
 [basin.all]
-river.weight = 3
+river.weight = 1
 river.area = {value=524, opti=0}
-river.minimum-riverflow = {value=0, opti=0}
-river.concentration-time = {value=0, opti=0, sameas=0, min=0.1, max=45} # Time of concentration (time step)
-river.propagation-time = {value=0, opti=0, sameas=0, min=0, max=45} # Propagation time of the river flow to reach the downstream water shed (time step)
-
+#river.minimum-riverflow = {value=0, opti=0}
+#river.concentration-time = {value=0, opti=0, sameas=0, min=0.1, max=45} # Time of concentration (time step)
+#river.propagation-time = {value=0, opti=0, sameas=0, min=0, max=45} # Propagation time of the river flow to reach the downstream water shed (time step)
+#
 thornthwaite.capacity = {value=0, opti=1, sameas=0, min=0.1, max=350} # Thornthewaite soil water holding capacity (mm)
-
-progressive.pet-decrease = false  # PET decrease when the soil water content is min than 50% (0/1 true/false Y[y]/N[n])
+#
+#progressive.pet-decrease = false  # PET decrease when the soil water content is min than 50% (0/1 true/false Y[y]/N[n])
 progressive.capacity = {value=180, opti=1, sameas=0, min=0.000, max=650} # Progressive soil water holding capacity (mm)
-
-correction.area = {value=0, opti=0, sameas=0, min=0.02, max=50} # Correction factor of the watershed area
-correction.rainfall = {value=0, opti=0, sameas=0, min=-99, max=200} # Global correction of rainfall (%)
-correction.pet = {value=0, opti=0, sameas=0, min=-25, max=25} # Global correction of PET (%)
-
+#
+#correction.area = {value=0, opti=0, sameas=0, min=0.02, max=50} # Correction factor of the watershed area
+#correction.rainfall = {value=0, opti=0, sameas=0, min=-99, max=200} # Global correction of rainfall (%)
+#correction.pet = {value=0, opti=0, sameas=0, min=-25, max=25} # Global correction of PET (%)
+#
 transfer.runoff-seepage = {value=600, opti=1, sameas=0, min=5, max=9999} # Runoff/seepage partition height (mm)
 transfer.halflife-seepage = {value=5, opti=1, sameas=0, min=0.15, max=50} # Half-life time of infiltration to the water tables (month)
-transfer.overflow.loss = "no" # No, loss, in groundwater
-transfer.overflow.threshold = {value=0, opti=0, sameas=0, min=0, max=900} # Runoff threshold through overflow (mm)
-transfer.overflow.halflife = {value=0, opti=0, sameas=0, min=0, max=200} # Half-life of runoff through overflow (time step)
-
+#transfer.overflow.loss = "no" # No, loss, in groundwater
+#transfer.overflow.threshold = {value=0, opti=0, sameas=0, min=0, max=900} # Runoff threshold through overflow (mm)
+#transfer.overflow.halflife = {value=0, opti=0, sameas=0, min=0, max=200} # Half-life of runoff through overflow (time step)
+#
 groundwater.watertable-reservoir = 1
 groundwater.weight = 1
 groundwater.baselevel = {value=125, opti=1} # Base local groundwater level (m NGF)
 groundwater.storage.regression = true
 groundwater.storage.coefficient = {value=1, opti=1, min=0.02, max=50}
-
+#
 groundwater.1.exchanges = {value=0, opti=0, sameas=0, min=-50, max=50} # Groundwater exchanges with outside (%)
 groundwater.1.halflife-baseflow = {value=20, opti=1, sameas=0, min=0.1, max=70} # Half-life of the groundwater reservoirs drying up (month)
-groundwater.1.halflife-drainage = {value=0, opti=0, sameas=0, min=0.00001, max=70} # Half-life of the groundwater reservoirs drying up (month)
-#groundwater.1.overflow.threshold = {value=0.1, opti=1}
-#groundwater.1.overflow.halflife = {value=0.1, opti=1}
-#groundwater.2.halflife-baseflow = {value=0, opti=0, sameas=0, min=0.1, max=70}
-#groundwater.2.halflife-drainage = {value=0, opti=0, sameas=0, min=0.1, max=70}
+#groundwater.1.halflife-drainage = {value=0, opti=0, sameas=0, min=0.00001, max=70} # Half-life of the groundwater reservoirs drying up (month)
+##groundwater.1.overflow.threshold = {value=0.1, opti=1}
+##groundwater.1.overflow.halflife = {value=0.1, opti=1}
+##groundwater.2.halflife-baseflow = {value=0, opti=0, sameas=0, min=0.1, max=70}
+##groundwater.2.halflife-drainage = {value=0, opti=0, sameas=0, min=0.1, max=70}
+##
+#pumping.river.coefficient = {value=0, opti=0} # Coefficient for river
+#pumping.river.halflife-rise = {value=0.1, opti=0, sameas=0, min=0, max=0} # Halflife of pumping rise in river
+#pumping.river.halflife-fall = {value=0.1, opti=0, sameas=0, min=0, max=0} # Halflife of pumping fall in river
+##
+##pumping.groundwater.coefficient = {value=0, opti=0} # Coefficient for groundwater
+##pumping.groundwater.halflife_rise = {value=0, opti=0, sameas=0, min=0, max=0} # Halflife of pumping rise in the water table
+##pumping.groundwater.halflife_fall = {value=0, opti=0, sameas=0, min=0, max=0} # Halflife of pumping fall in the water table
 #
-pumping.river.coefficient = {value=0, opti=0} # Coefficient for river
-pumping.river.halflife-rise = {value=0.1, opti=0, sameas=0, min=0, max=0} # Halflife of pumping rise in river
-pumping.river.halflife-fall = {value=0.1, opti=0, sameas=0, min=0, max=0} # Halflife of pumping fall in river
-#
-#pumping.groundwater.coefficient = {value=0, opti=0} # Coefficient for groundwater
-#pumping.groundwater.halflife_rise = {value=0, opti=0, sameas=0, min=0, max=0} # Halflife of pumping rise in the water table
-#pumping.groundwater.halflife_fall = {value=0, opti=0, sameas=0, min=0, max=0} # Halflife of pumping fall in the water table

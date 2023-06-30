@@ -8,13 +8,39 @@ module mod_parameter
         real :: max = 0
         real :: opti = 0
         real :: sameas = 0
-    end type
+    end type parameter
 
     interface operator(==)
         module procedure :: equal
     end interface operator(==)
 
+    interface operator(*)
+        module procedure :: parameter_mul_real
+        module procedure :: parameter_mul_parameter
+    end interface operator(*)
 contains
+
+    type(parameter) function parameter_mul_real(t1, const) result(res)
+        type(parameter), intent(in) :: t1
+        real, intent(in) :: const
+
+        res%value = t1%value * const
+        res%min = t1%min * const
+        res%max = t1%max * const
+        res%opti = t1%opti
+        res%sameas = t1%sameas
+    end function
+
+    type(parameter) function parameter_mul_parameter(t1, t2) result(res)
+        class(parameter), intent(in) :: t1
+        class(parameter), intent(in) :: t2
+
+        res%value = t1%value * t2%value
+        res%min = t1%min * t2%min
+        res%max = t1%max * t2%max
+        res%opti = t1%opti
+        res%sameas = t1%sameas
+    end function
 
     logical function equal(t1, t2) result(pos)
         type(parameter), intent(in) :: t1, t2

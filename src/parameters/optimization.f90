@@ -1,5 +1,6 @@
 module mod_optimization
     use datetime_module
+    use mod_output_format
 
     type :: optimization
         type(datetime) :: starting_date
@@ -9,5 +10,6 @@ module mod_optimization
         character(len=:), allocatable :: selected_basins
         integer :: maxit
         character(len=:), allocatable :: objective_function
+        type(output_format) :: output_fmt
     end type
 end module mod_optimization

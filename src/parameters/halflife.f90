@@ -26,9 +26,8 @@ contains
         punit = "month"
         if (present(unit)) punit = unit
 
-        if (.not. allocated(self%value)) then
-            allocate(self%value(size(deltat)))
-        endif
+        if (allocated(self%value)) deallocate(self%value)
+        allocate(self%value(size(deltat)))
 
         if (punit == "month") then
             val = self%time%value * 30.41 * 86400.  ! Months to seconds

@@ -1,5 +1,4 @@
 module mod_output
-    use iso_fortran_env, only : stderr => error_unit
     use datetime_module
 
     use mod_basin
@@ -11,7 +10,7 @@ module mod_output
 
     type, extends(abstract_input_output), public :: output
     contains
-        procedure :: initialize
+        procedure :: init => initialize
         procedure :: write
     end type
 
@@ -29,31 +28,45 @@ contains
         self%data(:, :) = 0
     end subroutine initialize
 
-    subroutine write(self, file, basins)
+    subroutine write(self, file, basins, dates, istart, iend)
         class(output), intent(inout) :: self
         character(len=*), intent(in) :: file
         type(basin), intent(in) :: basins(:)
+        type(datetime), intent(in) :: dates(:)
+        integer, optional, intent(in) :: istart
+        integer, optional, intent(in) :: iend
+
+        integer :: kstart
+        integer :: kend
         integer :: ierr
         integer :: i
-
         character(len=32) :: fmt
+
+        kstart = 1
+        if (present(istart)) kstart = istart
+        kend = self%ntimesteps
+        if (present(iend)) kend = iend
 
         open (action='write', file=file, iostat=ierr, newunit=iul)
 
+        ! Header
         if (self%nbasin == 1) then
-            write(fmt, '("(A)")')
+            write(fmt, '("(A19,", A, " I15)")') '";"'
         else
-            write(fmt, '("(", I10, "(A, ", A, "), A)")') self%nbasin-1, '";"'
+            write(fmt, '("(A19, ", A, I0, "(I15, ", A, "), I15)")') &
+                '";"', self%nbasin - 1, '";"'
         endif
-        write(iul, trim(fmt)) (basins(i)%name, i = 1, self%nbasin)
+        write(iul, trim(fmt)) "Date", (basins(i)%id_basin, i = 1, self%nbasin)
 
+        ! Data
         if (self%nbasin == 1) then
-            write(fmt, '("(F10.6)")')
+            write(fmt, '("(A,", A, " F15.5)")') '";"'
         else
-            write(fmt, '("(", I10, "(F10.6, ", A, "), F10.6)")') self%nbasin-1, '";"'
+            write(fmt, '("(A, ", A, I0, "(F15.5, ", A, "), F15.5)")') &
+                '";"', self%nbasin - 1, '";"'
         endif
-        do i = 1, self%ntimesteps
-            write(iul, fmt) self%data(i, :)
+        do i = kstart, kend
+            write(iul, fmt) dates(i)%strftime("%FT%H:%M:%S"), self%data(i, :)
         enddo
         close(iul)
 

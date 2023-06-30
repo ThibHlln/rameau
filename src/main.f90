@@ -1,6 +1,4 @@
 program main
-    use iso_fortran_env, only : stderr => error_unit, stdout => output_unit
-
     use mod_main
     use serde_error
 
@@ -12,13 +10,19 @@ program main
     integer :: iul
 
     character(len=1024) :: file_toml
+    character(len=1024) :: toto
 
     call get_command_argument(1, file_toml, ilength, ierr)
     if (ierr /= 0) then
         error stop "error in command argument"
     end if
 
-    call init_model(trim(file_toml))
+    call load_model_from_toml(trim(file_toml))
+    if (allocated(error)) then
+        error stop error%message
+    endif
+
+    call init_model()
     if (allocated(error)) then
         error stop error%message
     endif
@@ -29,15 +33,21 @@ program main
             error stop error%message
         endif
     endif
+    if (com%forecast%forecast) then
+        call forecast_model()
+        if (allocated(error)) then
+            error stop error%message
+        endif
+        call write_forecast_outputs()
+        if (allocated(error)) then
+            error stop error%message
+        endif
+    else
+        call run_model()
+        call write_model_outputs()
+        if (allocated(error)) then
+            error stop error%message
+        endif
+    endif
 
-    ! Run
-    call run_model()
-
-    ! Outputs
-    open(file="toto.toml", newunit=iul)
-    call com%dump(iul)
-    call bas%dump_basin(iul, simc%sim%basin_tree)
-    close(iul)
-
-    call flush_model()
 end program

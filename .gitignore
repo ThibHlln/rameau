@@ -33,6 +33,8 @@ bld/
 [Ll]og/
 [Ll]ogs/
 build/
+build_debug/
+builddir/
 build-install/
 
 # Visual Studio 2015/2017 cache/options directory
@@ -392,4 +394,9 @@ analys.out
 sensi_param.prn
 
 # qnia distribution
-qnia
+subprojects/datetime-fortran
+subprojects/test-drive
+subprojects/toml-f
+subprojects/test-drive.wrap
+
+.pytest_cache

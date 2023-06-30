@@ -7,11 +7,11 @@ module mod_transfer_reservoir
 
     type :: transfer_reservoir
         type(parameter) :: runoffseepage = parameter( &
-            value=150, opti=0, sameas=0, min=0, max=50 &
+            value=100, opti=0, sameas=0, min=1, max=9999. &
         )
         type(halflife) :: halflife = halflife( &
             time=parameter( &
-                value=2, opti=0, sameas=0, min=0, max=50 &
+                value=0.5, opti=1, sameas=0, min=0.05, max=10 &
             ) &
         )
         type(overflow) :: overflow
@@ -51,9 +51,9 @@ contains
 
         self%h = h0 * (t - 1) / (t  + h0 / r)
         seepage = r * log(1 + h0 / (r * t))
-        runoff = (h0 - self%h) - seepage
-        if (runoff <= 0.) runoff = 0
+        runoff = max(h0 - self%h - seepage, 0.)
         seepage = (h0 - self%h) - runoff
+        self%h = max(self%h, 0.)
 
         end associate
     end subroutine transfer

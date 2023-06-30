@@ -1,5 +1,5 @@
 project(
-    'avengers',
+    'gardenia',
     ['fortran', 'c', 'cython'],
     default_options : [
       'fortran_args="-fpp"',
@@ -19,6 +19,8 @@ opt_var.add_cmake_defines(
         'CMAKE_POLICY_DEFAULT_CMP0091': 'NEW'
     }
 )
+opt_var.append_compile_args('fortran', '-fPIC')
+
 sub_proj = cmake.subproject('datetime-fortran', options: opt_var)
 datetimefortran_dep = sub_proj.dependency('datetime')
 
@@ -30,11 +32,11 @@ tomlf_dep = dependency(
 )
 
 subdir('src')
-subdir('pyavengers')
+subdir('pygardenia')
 subdir('tests')
 
-e = executable('avengers', 'src/main.f90',
-    link_with: libavengers_static,
+e = executable('gardenia', 'src/main.f90',
+    link_with: libgardenia_static,
     dependencies : [tomlf_dep, datetimefortran_dep],
 )
 
@@ -42,4 +44,11 @@ test(
     'SelleMorvillers', e,
     args : ['selle_morvillers.toml'],
     workdir : meson.project_source_root() + '/tests/data/selle_morvillers'
+)
+
+test(
+    'MarneBarrage', e,
+    args : ['Eros_Marne.toml'],
+    workdir : meson.project_source_root() + '/tests/data/marne_barrage',
+    timeout : 0
 )

@@ -2,13 +2,13 @@ module mod_snow_correction
     use mod_parameter
     type :: snow_correction
         type(parameter) :: temperature = parameter( &
-            value=0, min=0, max=0, opti=0, sameas=0 &
+            value=0, min=-20, max=20, opti=0, sameas=0 &
         )
         type(parameter) :: evaporation = parameter( &
-            value=0, min=0, max=0, opti=0, sameas=0 &
+            value=0, min=-20, max=20, opti=0, sameas=0 &
         )
         type(parameter) :: rainfall_melting = parameter( &
-            value=0, min=0, max=0, opti=0, sameas=0 &
+            value=0, min=0.001, max=20, opti=0, sameas=0 &
         )
         real :: rvalue
         real :: evalue

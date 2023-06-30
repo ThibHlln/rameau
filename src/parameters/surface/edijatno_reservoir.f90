@@ -8,7 +8,7 @@ module mod_edijatno_reservoir
 
     type :: edijatno_reservoir
         type(parameter) :: capacity = parameter(&
-            value=250, min=0, max=500, opti=0, sameas=0)
+            value=150., min=0, max=650, opti=0, sameas=0)
             !! Soil water holding capacity (mm)
         logical :: pet_decrease = .false.
             !! Toggle PET decreasing when the soil water content is lower than 50 %

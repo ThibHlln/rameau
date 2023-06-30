@@ -1,6 +1,4 @@
 module mod_input
-    use iso_fortran_env, only : stderr => error_unit
-
     use datetime_module
 
     use serde_error
@@ -14,16 +12,39 @@ module mod_input
 
     type, extends(abstract_input_output), public :: input
         character(len=:), allocatable :: file
-        type(datetime), allocatable :: dates(:)
         type(datetime) :: start
         integer :: delta
     contains
         procedure :: initialize
         procedure :: read_data => read_one_file
         procedure, private :: parse_dates
+        procedure :: add
+        generic, public :: operator(+) => add
     end type
 
 contains
+
+    function add(t1, t2) result(pos)
+        class(input), intent(in) :: t1, t2
+        type(input) :: pos
+
+        allocate( &
+            pos%data( &
+                size(t1%dates) + size(t2%dates), size(t1%data, dim=2) &
+            ) &
+        )
+        allocate( &
+            pos%dates( &
+                size(t1%dates) + size(t2%dates) &
+            ) &
+        )
+        pos%data(:size(t1%dates), :) = t1%data(:, :)
+        pos%data(size(t1%dates) + 1:, :) = t2%data(:, :)
+
+        pos%dates(:size(t1%dates)) = t1%dates(:)
+        pos%dates(size(t1%dates) + 1:) = t2%dates(:)
+        pos%ntimesteps = t1%ntimesteps + t2%ntimesteps
+    end function
 
     subroutine initialize(self, file, nbasin, start, delta, error)
         class(input), intent(inout) :: self

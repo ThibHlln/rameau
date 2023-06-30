@@ -4,7 +4,7 @@ module mod_groundwater
     use mod_parameter
 
     type :: groundwater
-        integer :: watertable_reservoir = 0.
+        integer :: watertable_reservoir = 1
         real :: weight = 0.
         type(parameter) :: base_level = parameter( &
             value=0, opti=0, sameas=0, min=0, max=50 &

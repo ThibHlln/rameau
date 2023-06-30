@@ -9,9 +9,13 @@ module mod_groundwater_reservoir
     type :: groundwater_reservoir
         type(gw_halflife) :: halflife 
         type(parameter) :: exchanges = parameter( &
-            value=0, opti=0, sameas=0, min=0, max=50 &
+            value=0, opti=0, sameas=0, min=-20., max=20. &
         )
-        type(overflow) :: overflow
+        type(overflow) :: overflow = overflow ( &
+            threshold = parameter( &
+                value=0, min=0, max=9999, opti=0, sameas=0 &
+            ) &
+        )
         real :: h = 0.
     contains
         procedure :: drain

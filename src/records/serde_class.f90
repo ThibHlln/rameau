@@ -1,7 +1,6 @@
 !> Definition of configuration data with serde properties.
 !> Each data record knows how to serialize and deserialize itself.
 module serde_class
-    use iso_fortran_env, only : stderr => error_unit
     use tomlf, only : toml_table, toml_error, toml_load, toml_serializer, &
         toml_context
     use serde_error

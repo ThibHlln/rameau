@@ -9,7 +9,7 @@ module mod_river
 
         type(delay_flow) :: concentration = delay_flow( &
             time = parameter( &
-                value=0, opti=0, min=0, max=45, sameas=0 &
+                value=0, opti=0, min=0, max=10, sameas=0 &
             ) &
         )
         type(delay_flow) :: propagation = delay_flow( &
@@ -17,7 +17,7 @@ module mod_river
                 value=0, opti=0, min=0, max=45, sameas=0 &
             ) &
         )
-        real :: weight = 0.
+        real :: weight = 1.
 
     end type river
 

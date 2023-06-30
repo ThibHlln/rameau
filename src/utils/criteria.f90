@@ -2,8 +2,10 @@ module mod_criteria
 
     implicit none
 
-    type :: criteria_riverflow
+    type, abstract :: abstract_criteria
         real :: nash
+    end type
+    type, extends(abstract_criteria) :: criteria_riverflow
         real :: nash_sqrt
         real :: kge
         real :: kge_sqrt
@@ -11,8 +13,7 @@ module mod_criteria
         real :: kge_2012_sqrt
         real :: ratio
     end type
-    type :: criteria_groundwater
-        real :: nash
+    type, extends(abstract_criteria) :: criteria_groundwater
     end type
 
 contains

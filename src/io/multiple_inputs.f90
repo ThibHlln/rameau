@@ -1,5 +1,4 @@
 module mod_multiple_inputs
-    use iso_fortran_env, only : stderr => error_unit
     use datetime_module
 
     use serde_error
@@ -15,8 +14,8 @@ module mod_multiple_inputs
 
     type, public, extends(input) :: multiple_inputs
     contains
-        procedure :: read_data => read_multiple_files
         procedure :: initialize
+        procedure :: read_data => read_multiple_files
     end type
 
 contains

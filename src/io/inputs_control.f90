@@ -1,123 +1,204 @@
 module mod_inputs_control
-    use iso_fortran_env, only : stderr => error_unit
-
-    use datetime_module
+    use datetime_module, only: datetime
 
     use serde_error
-    use mod_io
     use mod_tree
-    use mod_files
     use mod_input
+    use mod_files
+    use mod_input_format
     use mod_multiple_inputs
-    use mod_common_record
 
     implicit none
-
-    class(input), allocatable :: rainfall
-    class(input), allocatable :: pet
-    class(input), allocatable :: snow
-    class(input), allocatable :: temperature
-    type(input) :: riverobs
-    type(input) :: riverpumping
-    type(input) :: groundwaterobs
-    type(input) :: groundwaterpumping
 
     type :: input_control
         integer :: nbasin
         type(datetime) :: starting_date
         integer :: dt
+        logical :: meteo_files
+        class(input), allocatable :: rainfall
+        class(input), allocatable :: pet
+        class(input), allocatable :: snow
+        class(input), allocatable :: temperature
+        type(input) :: riverobs
+        type(input) :: riverpumping
+        type(input) :: groundwaterobs
+        type(input) :: groundwaterpumping
     contains
         procedure :: init => init_inputs
-        procedure :: read_input
+        procedure :: read_meteo_from_files
+        procedure :: read_field_from_file
+        procedure :: read_observation_from_files
+        procedure :: read_input_from_file
+        procedure :: check_timesteps
     end type
+
+    interface operator(+)
+        module procedure :: add
+    end interface operator(+)
 
 contains
 
-    subroutine init_inputs(self, com, basin_tree, error)
+    type(input_control) function add(t1, t2) result(pos)
+        type(input_control), intent(in) :: t1, t2
+
+        pos%nbasin = t1%nbasin
+        allocate(input::pos%rainfall)
+        pos%rainfall = t1%rainfall + t2%rainfall
+        allocate(input::pos%pet)
+        pos%pet = t1%pet + t2%pet
+        allocate(input::pos%snow)
+        if (allocated(t1%snow%data) .and. allocated(t2%snow%data)) then
+            pos%snow = t1%snow + t2%snow
+        endif
+        allocate(input::pos%temperature)
+        if (allocated(t1%temperature%data) .and. &
+            allocated(t2%temperature%data)) then
+            pos%temperature = t1%temperature + t2%temperature
+        endif
+        if (allocated(t1%riverobs%data) .and. &
+            allocated(t2%riverobs%data)) then
+            pos%riverobs = t1%riverobs + t2%riverobs
+        endif
+        if (allocated(t1%groundwaterobs%data) .and. &
+            allocated(t2%groundwaterobs%data)) then
+            pos%groundwaterobs = t1%groundwaterobs + t2%groundwaterobs
+        endif
+        if (allocated(t1%riverpumping%data) .and. &
+            allocated(t2%riverpumping%data)) then
+            pos%riverpumping = t1%riverpumping + t2%riverpumping
+        endif
+        if (allocated(t1%groundwaterpumping%data) .and. &
+            allocated(t2%groundwaterpumping%data)) then
+            pos%groundwaterpumping = t1%groundwaterpumping + &
+                t2%groundwaterpumping
+        endif
+    end function
+
+    subroutine init_inputs(self, input_fmt, nbasin)
         class(input_control), intent(inout) :: self
-        type(common_record), intent(in) :: com
-        type(tree), intent(in) :: basin_tree
-        type(error_type), allocatable, intent(out) :: error
+        type(input_format), intent(in) :: input_fmt
+        integer, intent(in) :: nbasin
 
-        self%nbasin = basin_tree%nbasin
-        self%starting_date = com%starting_date
-        self%dt = com%tstep%total_seconds()
-
-        if (allocated(rainfall)) deallocate(rainfall)
-        if (allocated(pet)) deallocate(pet)
-        if (allocated(snow)) deallocate(snow)
-        if (allocated(temperature)) deallocate(temperature)
-        if (com%meteo_files) then
-            allocate(multiple_inputs::rainfall)
-            allocate(multiple_inputs::pet)
-            allocate(multiple_inputs::snow)
-            allocate(multiple_inputs::temperature)
-        else
-            allocate(input::rainfall)
-            allocate(input::pet)
-            allocate(input::snow)
-            allocate(input::temperature)
-        endif
-
-        call rainfall%initialize( &
-            com%filenames%rainfall, &
-            self%nbasin, &
-            self%starting_date, &
-            self%dt, &
-            error &
-        )
-        if (allocated(error)) return
-        call rainfall%read_data(error)
-        if (allocated(error)) return
-        call apply_weights(rainfall%data, basin_tree, error)
-        if (allocated(error)) return
-
-        call self%read_input(pet, com%filenames%pet, error)
-        if (allocated(error)) return
-        call apply_weights(pet%data, basin_tree, error)
-        if (allocated(error)) return
-
-        if (com%filenames%snow /= "") then
-            call self%read_input(snow, com%filenames%snow, error)
-            if (allocated(error)) return
-            call apply_weights(snow%data, basin_tree, error)
-            if (allocated(error)) return
-        endif
-
-        if (com%filenames%temperature /= "") then
-            call self%read_input(temperature, com%filenames%temperature, error)
-            if (allocated(error)) return
-            call apply_weights(temperature%data, basin_tree, error)
-            if (allocated(error)) return
-        endif
-
-        if (com%filenames%riverobs /= "") then
-            call self%read_input(riverobs, com%filenames%riverobs, error)
-            if (allocated(error)) return
-        endif
-
-        if (com%filenames%riverpumping /= "") then
-            call self%read_input(riverpumping, com%filenames%riverpumping, error)
-            if (allocated(error)) return
-        endif
-
-        if (com%filenames%groundwaterobs /= "") then
-            call self%read_input(groundwaterobs, com%filenames%groundwaterobs, error)
-            if (allocated(error)) return
-            groundwaterobs%nodata = 9999.
-        endif
-
-        if (com%filenames%groundwaterpumping /= "") then
-            call self%read_input(groundwaterpumping, com%filenames%groundwaterpumping, error)
-            if (allocated(error)) return
-        endif
+        self%nbasin = nbasin
+        self%starting_date = input_fmt%starting_date
+        self%dt = input_fmt%tstep%total_seconds()
+        self%meteo_files = input_fmt%meteo_files
     end subroutine init_inputs
 
-    subroutine read_input(self, myinput, file, error)
+    subroutine read_meteo_from_files(self, filenames, basin_tree, error)
+        class(input_control), intent(inout) :: self
+        type(files), intent(in) :: filenames
+        type(tree), intent(in) :: basin_tree
+        type(error_type), allocatable, intent(out) :: error
+        
+        call self%read_field_from_file( &
+            self%rainfall, filenames%rainfall, basin_tree, error, .false. &
+        )
+        if (allocated(error)) return
+        call self%read_field_from_file( &
+            self%pet, filenames%pet, basin_tree, error &
+        )
+        if (allocated(error)) return
+        call self%read_field_from_file( &
+            self%snow, filenames%snow, basin_tree, error &
+        )
+        if (allocated(error)) return
+        call self%read_field_from_file( &
+            self%temperature, filenames%temperature, basin_tree, error &
+        )
+        if (allocated(error)) return
+    end subroutine read_meteo_from_files
+
+    subroutine read_field_from_file(self, field, filename, basin_tree, error, check)
+        class(input_control), intent(inout) :: self
+        class(input), allocatable, intent(inout) :: field
+        character(len=*), intent(in) :: filename
+        type(tree), intent(in) :: basin_tree
+        type(error_type), allocatable, intent(out) :: error
+        logical, optional, intent(in) :: check
+
+        logical :: lcheck
+
+        lcheck = .true.
+        if (present(check)) lcheck = check
+
+        if (allocated(field)) deallocate(field)
+
+        if (self%meteo_files) then
+            allocate(multiple_inputs::field)
+        else
+            allocate(input::field)
+        endif
+
+        if (filename /= "") then
+            call field%initialize( &
+                filename, &
+                self%nbasin, &
+                self%starting_date, &
+                self%dt, &
+                error &
+            )
+            if (allocated(error)) return
+
+            call field%read_data(error)
+            if (allocated(error)) return
+
+            call apply_weights(field%data, basin_tree, error)
+            if (allocated(error)) return
+
+            if (lcheck) then
+                call self%check_timesteps(field, error)
+                if (allocated(error)) return
+            endif
+        endif
+    end subroutine read_field_from_file
+
+    subroutine read_observation_from_files(self, filenames, error)
+        class(input_control), intent(inout) :: self
+        type(files), intent(in) :: filenames
+        type(error_type), allocatable, intent(out) :: error
+
+        if (filenames%riverobs /= "") then
+            call self%read_input_from_file( &
+                self%riverobs, filenames%riverobs, error &
+            )
+            if (allocated(error)) return
+        endif
+
+        if (filenames%riverpumping /= "") then
+            call self%read_input_from_file( &
+                self%riverpumping, filenames%riverpumping, error &
+            )
+            if (allocated(error)) return
+        endif
+
+        if (filenames%groundwaterobs /= "") then
+            call self%read_input_from_file( &
+                self%groundwaterobs, filenames%groundwaterobs, error &
+            )
+            if (allocated(error)) return
+            self%groundwaterobs%nodata = 9999.
+        endif
+
+        if (filenames%groundwaterpumping /= "") then
+            call self%read_input_from_file( &
+                self%groundwaterpumping, filenames%groundwaterpumping, error &
+            )
+            if (allocated(error)) return
+        endif
+    end subroutine read_observation_from_files
+
+    subroutine read_input_from_file(self, myinput, file, error, check)
         class(input_control), intent(inout) :: self
         class(input), intent(inout) :: myinput
         character(len=*), intent(in) :: file
         type(error_type), allocatable, intent(out) :: error
+        logical, optional, intent(in) :: check
+
+        logical :: lcheck
+        
+        lcheck = .true.
+        if (present(check)) lcheck = check
 
         call myinput%initialize( &
             file, self%nbasin, self%starting_date, self%dt, error &
@@ -125,29 +206,32 @@ contains
         if (allocated(error)) return
         call myinput%read_data(error)
         if (allocated(error)) return
-        call check_timesteps(myinput, error)
-        if (allocated(error)) return
-    end subroutine
+        if (lcheck) then
+            call self%check_timesteps(myinput, error)
+            if (allocated(error)) return
+        endif
+    end subroutine read_input_from_file
 
-    subroutine check_timesteps(field, error)
+    subroutine check_timesteps(self, field, error)
+        class(input_control), intent(inout) :: self
         class(input), intent(in) :: field
         type(error_type), allocatable, intent(out) :: error
 
         logical, allocatable :: mask(:)
         character(len=256) :: label
 
-        allocate(mask(rainfall%ntimesteps))
+        allocate(mask(self%rainfall%ntimesteps))
 
         write(label, *) 'Error: dates between ', &
-            rainfall%file, ' and ', field%file, ' are inconsistent'
+            self%rainfall%file, ' and ', field%file, ' are inconsistent'
 
-        if (size(rainfall%dates(:)) /= size(field%dates(:))) then
+        if (size(self%rainfall%dates(:)) /= size(field%dates(:))) then
             call fatal_error(error, trim(label))
             return
         endif
 
         mask(:) = .false.
-        where(rainfall%dates(:) /= field%dates(:)) mask(:) = .true.
+        where(self%rainfall%dates(:) /= field%dates(:)) mask(:) = .true.
         if (any(mask)) then
             call fatal_error(error, trim(label))
             return
@@ -190,6 +274,6 @@ contains
             enddo
             arr(i, :) = arr_corr(:)
         enddo
-    end subroutine
+    end subroutine apply_weights
 
 end module mod_inputs_control

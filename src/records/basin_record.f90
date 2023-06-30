@@ -55,16 +55,14 @@ contains
 
         integer :: stat, origin
 
-        call get_value(table, "basin", child, requested=.false., stat=stat, origin=origin)
+        call get_value(table, "basin", child, stat=stat, origin=origin)
         if (stat /= 0) then
             call fatal_error(error, context%report( &
                 "Cannot read basin", origin, "expected table"))
             return
         end if
-        if (associated(child)) then
-            call read_basins(context, error, self%basin_tree, child)
-            if (allocated(error)) return
-        end if
+        call read_basins(context, error, self%basin_tree, child)
+        if (allocated(error)) return
 
     end subroutine load_from_toml
 
@@ -85,7 +83,6 @@ contains
         call table%get_keys(list)
 
         do i = 1, size(list)
-            is_basin = .false.
             call get_value(table, list(i)%key, child, stat=stat, origin=origin)
             if (stat /= 0) then
                 call fatal_error(error, context%report( &
@@ -95,7 +92,18 @@ contains
             if (list(i)%key == 'all') then
                 call read_basin(context, error, input%basins, child)
                 if (allocated(error)) return
-            else
+            endif
+        enddo
+
+        do i = 1, size(list)
+            is_basin = .false.
+            call get_value(table, list(i)%key, child, stat=stat, origin=origin)
+            if (stat /= 0) then
+                call fatal_error(error, context%report( &
+                    "Cannot read "//list(i)%key, origin, "expected table"))
+                return
+            end if
+            if (list(i)%key /= 'all') then
                 call basin_exists(input, list(i)%key, is_basin, ipos)
                 if (is_basin) then
                     call read_basin(context, error, input%basins(ipos:ipos), child)
@@ -137,6 +145,8 @@ contains
                 endif
             enddo
         endif
+
+        deallocate(mask)
     end subroutine basin_exists
 
     subroutine read_basin(context, error, input, table)
@@ -161,6 +171,7 @@ contains
         end if
 
         call get_value(table, "meteo", child, origin=origin)
+            ! "meteo" requested since zones and weights need to be allocated.
         if (.not. associated(child)) then
             call fatal_error(error, context%report( &
                 "Cannot read meteo", origin, "expected table"))
@@ -224,16 +235,15 @@ contains
             if (allocated(error)) return
         end if
 
-        call get_value(table, "groundwater", child, requested=.false., stat=stat, origin=origin)
+        call get_value(table, "groundwater", child, stat=stat, origin=origin)
+            ! Requested since groundwater reservoirs need to be allocated.
         if (stat /= 0) then
             call fatal_error(error, context%report( &
                 "Cannot read groundwater", origin, "expected table"))
             return
         end if
-        if (associated(child)) then
-            call read_groundwater(context, error, input%gw, child)
-            if (allocated(error)) return
-        end if
+        call read_groundwater(context, error, input%gw, child)
+        if (allocated(error)) return
 
         call get_value(table, "snow", child, requested=.false., stat=stat, origin=origin)
         if (stat /= 0) then
@@ -390,14 +400,21 @@ contains
 
         integer :: stat, origin
         integer :: i
+        real :: val
+        type(toml_key), allocatable :: list(:)
 
-        do i = 1, size(input)
-            call get_value(table, "weight", input(i)%weight, 0., stat=stat, origin=origin)
-            if (stat /= 0) then
-                call fatal_error(error, context%report( &
-                    "Cannot read weight", origin, "expected real value"))
-                return
-            end if
+        call table%get_keys(list)
+
+        do i = 1, size(list)
+            if (list(i)%key == 'weight') then
+                call get_value(table, "weight", val, stat=stat, origin=origin)
+                if (stat /= 0) then
+                    call fatal_error(error, context%report( &
+                        "Cannot read weight", origin, "expected real val"))
+                    return
+                end if
+                input(:)%weight = val
+            endif
         enddo
 
         call get_value(table, "area", child, requested=.false., stat=stat, origin=origin)
@@ -459,6 +476,8 @@ contains
 
         integer :: n
         integer :: m
+        real :: val
+        integer :: val_int
         character(len=1024) :: message
         integer, allocatable :: nums(:)
         character(len=1000) :: str
@@ -467,23 +486,33 @@ contains
         n = 0
         m = 0
 
-        do i = 1, size(input)
-            call get_value(table, "weight", input(i)%weight, 0., stat=stat, origin=origin)
-            if (stat /= 0) then
-                call fatal_error(error, context%report( &
-                    "Cannot read weight", origin, "expected real value"))
-                return
-            end if
+        call table%get_keys(list)
 
-            call get_value(table, "watertable-reservoir", input(i)%watertable_reservoir, 1, stat=stat, origin=origin)
-            if (stat /= 0) then
-                call fatal_error(error, context%report( &
-                    "Cannot read watertable-reservoir", origin, "expected integer value"))
-                return
-            end if
+        do i = 1, size(list)
+            if (list(i)%key == "weight") then
+                call get_value(table, "weight", val, &
+                    stat=stat, origin=origin)
+                if (stat /= 0) then
+                    call fatal_error(error, context%report( &
+                        "Cannot read weight", origin, "expected real value"))
+                    return
+                end if
+                input(:)%weight = val
+            endif
+            if (list(i)%key == "watertable-reservoir") then
+                call get_value(table, "watertable-reservoir", val_int, &
+                    stat=stat, origin=origin)
+                if (stat /= 0) then
+                    call fatal_error(error, context%report( &
+                        "Cannot read watertable-reservoir", origin, "expected real value"))
+                    return
+                end if
+                input(:)%watertable_reservoir = val_int
+            endif
         enddo
 
-        call get_value(table, "storage", child, requested=.false., stat=stat, origin=origin)
+        call get_value(table, "storage", child, requested=.false., &
+            stat=stat, origin=origin)
         if (stat /= 0) then
             call fatal_error(error, context%report( &
                 "Cannot read storage", origin, "expected table"))
@@ -505,7 +534,6 @@ contains
             if (allocated(error)) return
         end if
 
-        call table%get_keys(list)
 
         do i = 1, size(list)
             read(list(i)%key, *, iostat=stat) m
@@ -513,6 +541,7 @@ contains
                 n = n + 1
             endif
         enddo
+            ! Count the number of groundwater reservoir n
 
         if (n /= 0) then
 
@@ -525,6 +554,7 @@ contains
                     nums(n) = m
                 endif
             enddo
+                ! size(nums) = number of gw reservoirs
 
             call sort_int(nums, size(nums))
             do i = 1, size(nums)
@@ -556,6 +586,7 @@ contains
                     allocate(input(i)%res(size(nums)))
                 endif
             enddo
+                ! Allocate gw reservoirs
             
             do i = 1, size(nums)
                 write(str, '(I0)') nums(i)
@@ -567,14 +598,18 @@ contains
                 end if
                 if (associated(child)) then
                     do j = 1, size(input)
-                        call read_groundwater_reservoir(context, error, input(j:j)%res(i), child)
+                        call read_groundwater_reservoir(context, error, input(j)%res(i:i), child)
                         if (allocated(error)) return
                     enddo
                 end if
             enddo
+            deallocate(nums)
         else
-            if (allocated(input(i)%res)) deallocate(input(i)%res)
-            allocate(input(i)%res(1))
+            do i = 1, size(input)
+                if (.not. allocated(input(i)%res)) then
+                    allocate(input(i)%res(1))
+                endif
+            enddo
         endif
     end subroutine read_groundwater
 
@@ -639,17 +674,25 @@ contains
         type(toml_table), intent(inout) :: table
 
         type(toml_table), pointer :: child
+        type(toml_key), allocatable :: list(:)
 
         integer :: stat, origin
         integer :: i
+        logical :: toggle
 
-        do i = 1, size(input)
-            call get_value(table, "regression", input(i)%regression, .false., stat=stat, origin=origin)
-            if (stat /= 0) then
-                call fatal_error(error, context%report( &
-                    "Cannot read regression", origin, "expected boolean value"))
-                return
-            end if
+        call table%get_keys(list)
+
+        do i = 1, size(list)
+            if (list(i)%key == "regression") then
+                call get_value(table, "regression", toggle, &
+                    stat=stat, origin=origin)
+                if (stat /= 0) then
+                    call fatal_error(error, context%report( &
+                        "Cannot read regression", origin, "expected boolean value"))
+                    return
+                end if
+                input(:)%regression = toggle
+            endif
         enddo
 
         call get_value(table, "coefficient", child, requested=.false., stat=stat, origin=origin)
@@ -675,6 +718,7 @@ contains
         integer :: stat, origin
 
         call get_value(table, "columns", array, requested=.false., stat=stat, origin=origin)
+            ! Requested = .false. since array can be unassociated
         if (stat /= 0) then
             call fatal_error(error, context%report( &
                 "Cannot read columns", origin, "expected arrays"))
@@ -683,6 +727,7 @@ contains
         call read_zones(context, input, array)
 
         call get_value(table, "weights", array, requested=.false., stat=stat, origin=origin)
+            ! Requested = .false. since array can be unassociated
         if (stat /= 0) then
             call fatal_error(error, context%report( &
                 "Cannot read weights", origin, "expected arrays"))
@@ -693,7 +738,7 @@ contains
     end subroutine read_meteo
 
     subroutine read_zones(context, input, array)
-        type(toml_context) :: context
+        type(toml_context), intent(out) :: context
         type(basin), intent(inout) :: input(:)
         type(toml_array), pointer, intent(inout) :: array
 
@@ -703,8 +748,7 @@ contains
         do i = 1, size(input)
             if (associated(array)) then
                 call get_value(array, input(i)%meteo%zones)
-            else
-                if (allocated(input(i)%meteo%zones)) deallocate(input(i)%meteo%zones)
+            else if (.not. allocated(input(i)%meteo%zones)) then
                 allocate(input(i)%meteo%zones(1))
                 input(i)%meteo%zones(1) = input(i)%ibasin
             endif
@@ -722,8 +766,7 @@ contains
         do i = 1, size(input)
             if (associated(array)) then
                 call get_value(array, input(i)%meteo%weights)
-            else
-                if (allocated(input(i)%meteo%weights)) deallocate(input(i)%meteo%weights)
+            else if (.not. allocated(input(i)%meteo%weights)) then
                 allocate(input(i)%meteo%weights(1))
                 input(i)%meteo%weights(1) = 1.
             endif
@@ -881,20 +924,25 @@ contains
         type(toml_table), intent(inout) :: table
 
         type(toml_table), pointer :: child
+        type(toml_key), allocatable :: list(:)
 
         integer :: stat, origin
         logical :: toggle
         integer :: i
 
-        call get_value(table, "pet-decrease", toggle, .false., stat=stat, origin=origin)
-        if (stat /= 0) then
-            call fatal_error(error, context%report( &
-                "Cannot read pet-decrease", origin, "expected boolean value"))
-            return
-        end if
-        do i = 1, size(input)
-            input%pet_decrease = toggle
-        end do
+        call table%get_keys(list)
+
+        do i = 1, size(list)
+            if (list(i)%key == "pet-decrease") then
+                call get_value(table, "pet-decrease", toggle, stat=stat, origin=origin)
+                if (stat /= 0) then
+                    call fatal_error(error, context%report( &
+                        "Cannot read pet-decrease", origin, "expected boolean value"))
+                    return
+                end if
+                input(:)%pet_decrease = toggle
+            endif
+        enddo
 
         call get_value(table, "capacity", child, requested=.false., stat=stat, origin=origin)
         if (stat /= 0) then
@@ -959,7 +1007,9 @@ contains
         type(toml_table), intent(inout) :: table
 
         type(toml_table), pointer :: child
+        type(toml_key), allocatable :: list(:)
 
+        integer :: i
         integer :: stat, origin
         character(len=:), allocatable :: loss
 
@@ -985,13 +1035,18 @@ contains
             if (allocated(error)) return
         end if
 
-        call get_value(table, "loss", loss, "no", stat=stat, origin=origin)
-        if (stat /= 0) then
-            call fatal_error(error, context%report( &
-                "Cannot read loss", origin, "expected string value"))
-            return
-        end if
-        input%loss = loss
+        call table%get_keys(list)
+        do i = 1, size(list)
+            if (list(i)%key == "loss") then
+                call get_value(table, "loss", loss, stat=stat, origin=origin)
+                if (stat /= 0) then
+                    call fatal_error(error, context%report( &
+                        "Cannot read loss", origin, "expected string value"))
+                    return
+                end if
+                input%loss = loss
+            endif
+        enddo
     end subroutine read_overflow
 
     subroutine read_parameter(context, error, input, table)
@@ -1031,12 +1086,10 @@ contains
 
     end subroutine read_parameter
 
-    subroutine dump_basin(self, unit, basin_tree)
+    subroutine dump_basin(self, unit)
         class(basin_record), intent(inout) :: self
         integer, intent(in) :: unit
-        type(tree), intent(in) :: basin_tree
 
-        self%basin_tree = basin_tree
         call self%dump(unit)
     end subroutine dump_basin
 
@@ -1282,17 +1335,19 @@ contains
         type(toml_table), intent(inout) :: table
         type(basin), intent(in) :: input(:)
 
-        character(len=10000) :: label
+        character(len=1000) :: label
         integer :: i
 
         do i = 1, size(input)
-            write(label, "(I0)") input(i)%ibasin
-            call write_inline_array(&
-                table, label, &
-                (/"meteo", "columns"/), &
-                [real(input(i)%ibasin)], &
-                input(i)%meteo%zones &
-            )
+            if (allocated(input(i)%meteo%zones)) then
+                write(label, "(I0)") input(i)%ibasin
+                call write_inline_array(&
+                    table, label, &
+                    (/"meteo", "columns"/), &
+                    [real(input(i)%ibasin)], &
+                    input(i)%meteo%zones &
+                )
+            endif
         enddo
     end subroutine write_basin_meteo
 
@@ -1305,17 +1360,21 @@ contains
 
         integer :: i, num, pnum, inum, index
         integer, allocatable :: indexes(:)
-        character(len=10000) :: label
+        character(len=1000) :: label
+        type(parameter) :: all
 
-        call count_basins_parameter(input(:)%value, pnum, indexes)
+        call count_basins_real(input(:)%value, pnum, indexes)
         if (pnum > 1 .or. size(input) == 1) then
             write(label, "(A)") "all"
             call write_inline_parameter(table, label, fields, def, input(indexes(1)))
+            all = input(indexes(1))
+        else
+            all = def
         endif
         do i = 1, size(input)
             if (.not. any(indexes == i) .and. size(input) /= 1) then
                 write(label, "(I0)") self%basin_tree%basins(i)%ibasin
-                call write_inline_parameter(table, label, fields, def, input(i))
+                call write_inline_parameter(table, label, fields, all, input(i))
             endif
         enddo
     end subroutine write_basin_parameter
@@ -1329,7 +1388,7 @@ contains
 
         integer :: i, num, pnum, inum, index
         integer, allocatable :: indexes(:)
-        character(len=10000) :: label
+        character(len=1000) :: label
 
         call count_basins_string(input(:), pnum, indexes)
         if (pnum > 1 .or. size(input) == 1) then
@@ -1353,7 +1412,7 @@ contains
 
         integer :: i, num, pnum, inum, index
         integer, allocatable :: indexes(:)
-        character(len=10000) :: label
+        character(len=1000) :: label
 
         call count_basins_real(input(:), pnum, indexes)
         if (pnum > 1 .or. size(input) == 1) then
@@ -1377,7 +1436,7 @@ contains
 
         integer :: i, num, pnum, inum, index
         integer, allocatable :: indexes(:)
-        character(len=10000) :: label
+        character(len=1000) :: label
 
         call count_basins_logical(input(:), pnum, indexes)
         if (pnum > 1 .or. size(input) == 1) then
@@ -1541,6 +1600,7 @@ contains
         character(len=*), intent(in) :: values(:)
         integer, intent(out) :: pnum
         integer, allocatable, intent(out) :: indexes(:)
+        logical, allocatable :: mask(:)
 
         integer :: i, num, inum, index
 
@@ -1555,11 +1615,14 @@ contains
         enddo
 
         allocate(indexes(pnum))
+        allocate(mask(size(values)))
+        mask(:) = .true.
         indexes(:) = 0
         if (pnum > 1 .or. size(values) == 1) then
             index = 0
             do i = 1, pnum
-                index = findloc(values(index + 1:) == values(inum), .true., dim=1)
+                index = findloc(values(:) == values(inum), .true., mask=mask, dim=1)
+                mask(index) = .false.
                 indexes(i) = index
             enddo
         endif
@@ -1571,6 +1634,7 @@ contains
         integer, allocatable, intent(out) :: indexes(:)
 
         integer :: i, num, inum, index
+        logical, allocatable :: mask(:)
 
         pnum = 1
         inum = 1
@@ -1583,11 +1647,14 @@ contains
         enddo
 
         allocate(indexes(pnum))
+        allocate(mask(size(values)))
+        mask(:) = .true.
         indexes(:) = 0
         if (pnum > 1 .or. size(values) == 1) then
             index = 0
             do i = 1, pnum
-                index = findloc(values(index + 1:) == values(inum), .true., dim=1)
+                index = findloc(values(:) == values(inum), .true., mask=mask, dim=1)
+                mask(index) = .false.
                 indexes(i) = index
             enddo
         endif
@@ -1597,6 +1664,7 @@ contains
         logical, intent(in) :: values(:)
         integer, intent(out) :: pnum
         integer, allocatable, intent(out) :: indexes(:)
+        logical, allocatable :: mask(:)
 
         integer :: i, num, inum, index
 
@@ -1611,42 +1679,17 @@ contains
         enddo
 
         allocate(indexes(pnum))
+        allocate(mask(size(values)))
+        mask(:) = .true.
         indexes(:) = 0
         if (pnum > 1 .or. size(values) == 1) then
             index = 0
             do i = 1, pnum
-                index = findloc(values(index + 1:) == values(inum), .true., dim=1)
+                index = findloc(values(:) == values(inum), .true., mask=mask, dim=1)
+                mask(index) = .false.
                 indexes(i) = index
             enddo
         endif
     end subroutine count_basins_logical
-
-    subroutine count_basins_parameter(values, pnum, indexes)
-        real, intent(in) :: values(:)
-        integer, intent(out) :: pnum
-        integer, allocatable, intent(out) :: indexes(:)
-
-        integer :: i, num, inum, index
-
-        pnum = 1
-        inum = 1
-        do i = 1, size(values)
-            num = count(values(:) == values(i))
-            if (num > pnum) then
-                pnum = num
-                inum = i
-            endif
-        enddo
-
-        allocate(indexes(pnum))
-        indexes(:) = 0
-        if (pnum > 1 .or. size(values) == 1) then
-            index = 0
-            do i = 1, pnum
-                index = findloc(values(index + 1:) == values(inum), .true., dim=1)
-                indexes(i) = index
-            enddo
-        endif
-    end subroutine count_basins_parameter
 
 end module mod_basin_record

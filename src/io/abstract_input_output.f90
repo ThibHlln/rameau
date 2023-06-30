@@ -1,9 +1,11 @@
 module mod_abstract_input_output
+    use datetime_module
 
     implicit none
 
-    type, abstract :: abstract_input_output
+    type :: abstract_input_output
         real, allocatable :: data(:, :)
+        type(datetime), allocatable :: dates(:)
         integer :: ntimesteps
         integer :: nbasin
         integer :: nodata = -2

@@ -7,12 +7,12 @@ module mod_pumping_reservoir
     type :: pumping_reservoir
         type(halflife) :: halflife_rise = halflife( &
             time = parameter( &
-                value=0, opti=0, min=0, max=45, sameas=0 &
+                value=0, opti=0, min=0.05, max=10, sameas=0 &
             ) &
         )
         type(halflife) :: halflife_fall = halflife( &
             time = parameter( &
-                value=0, opti=0, min=0, max=45, sameas=0 &
+                value=0, opti=0, min=0.05, max=15, sameas=0 &
             ) &
         )
         type(parameter) :: coefficient = parameter( &

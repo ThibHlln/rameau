@@ -1,48 +1,18 @@
 module mod_opti_control
-    use mod_simulation
-    use mod_rosenbrock
+    use mod_opti_simulation
     use mod_optimization
-    use mod_criteria, only : criteria_groundwater, criteria_riverflow
-    use mod_simulation_control, only : compute_criteria
+    use mod_rosenbrock
 
     implicit none
 
-    type(rosenbrock) :: rosen
-
-    type :: opti_control 
-        type(criteria_groundwater), allocatable :: crit_gw(:)
-        type(criteria_riverflow), allocatable :: crit_river(:)
-    contains
-        procedure :: init => init_opti_control
-        procedure :: set_criteria
-    end type
-
 contains
 
-    subroutine init_opti_control(self, nbasin)
-        class(opti_control), intent(inout) :: self
-        integer, intent(in) :: nbasin
-
-        if (allocated(self%crit_gw)) deallocate(self%crit_gw)
-        allocate(self%crit_gw(nbasin))
-        if (allocated(self%crit_river)) deallocate(self%crit_river)
-        allocate(self%crit_river(nbasin))
-    end subroutine
-
-    subroutine set_criteria(self)
-        class(opti_control), intent(inout) :: self
-
-        call compute_criteria( &
-            self%crit_river, self%crit_gw, &
-            rosen%iopti_start, rosen%iopti_end &
-        )
-    end subroutine set_criteria
-
     subroutine optimize(sim, opt, error)
-        type(simulation), intent(inout) :: sim
+        type(opti_simulation), intent(inout) :: sim
         type(optimization), intent(in) :: opt
         type(error_type), allocatable, intent(out) :: error
 
+        type(rosenbrock) :: rosen
         logical, allocatable :: mask_basin(:)
         integer :: i
 
@@ -62,17 +32,35 @@ contains
                 call rosen%update_mask(mask_basin, error)
                 if (allocated(error)) return
                 call rosen%rosace_argum_tol_opt(1e-6)
-                sim%basin_tree%basins(i) = rosen%sim%basin_tree%basins(i)
+                sim%basin_tree%basins(i) = &
+                    rosen%sim%basin_tree%basins(i)
             enddo
         else if (opt%selected_basins == "strahler") then
             do i = 1, maxval(sim%basin_tree%basins(:)%strahler_order)
+                print*, i
                 mask_basin(:) = .false.
-                where(sim%basin_tree%basins(:)%strahler_order == i) mask_basin(:) = .true.
+                where(sim%basin_tree%basins(:)%strahler_order == i)  &
+                    mask_basin(:) = .true.
                 call rosen%update_mask(mask_basin, error)
                 if (allocated(error)) return
                 call rosen%rosace_argum_tol_opt(1e-6)
-                where(sim%basin_tree%basins(:)%strahler_order == i) sim%basin_tree%basins(:) = rosen%sim%basin_tree%basins(:)
+                where(sim%basin_tree%basins(:)%strahler_order == i) &
+                    sim%basin_tree%basins(:) = &
+                        rosen%sim%basin_tree%basins(:)
             enddo
+        endif
+
+        call sim%run()
+        call sim%set_opti_criteria(rosen%iopti_start, rosen%iopti_end)
+        if (opt%output_fmt%criteria) then
+            call sim%outputc%write_criteria(sim%outputc%crit_opti_gw, error)
+            if (allocated(error)) return
+            call sim%outputc%write_criteria(sim%outputc%crit_opti_river, error)
+            if (allocated(error)) return
+        endif
+
+        if (opt%output_fmt%parameters) then
+           call sim%outputc%write_parameters(sim%basin_tree)
         endif
     end subroutine
 

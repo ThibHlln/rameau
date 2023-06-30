@@ -1,12 +1,12 @@
-module states
+module mod_states
     use mod_output
     implicit none
 
     type :: states
-        type(output), allocatable :: groundwater(:)
-        type(output) :: thornthewaite(:)
-        type(output) :: edijatno(:)
-        type(output) :: snow(:)
+        real, allocatable :: groundwater(:)
+        real :: thornthewaite
+        real :: edijatno
+        real :: snow
     end type
 
-end module
+end module mod_states

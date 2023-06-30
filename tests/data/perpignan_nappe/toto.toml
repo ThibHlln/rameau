@@ -1,0 +1,24 @@
+name = "simulation"
+[optimization]
+maxit = 250
+starting-date = 1999-01-01 00:00:00.000
+[files]
+evapotranspiration = "./ETP_Perpignan_1970_2006.prn"
+rainfall = "./Pluie_Perpignan_1970_2006.prn"
+tree = "./perpignan.csv"
+groundwater-observation = "./Niveaux_Brut_Perpignan_1970_2006.prn"
+groundwater-pumping = "./Pomp_Jour_Perpignan_1970_2007.prn"
+[basin.all]
+progressive.capacity = { value = 0.00000, max = 650.00000, opti = 1 }
+correction.pet = { value = -25.00000, min = -25.00000, max = 25.00000, opti = 1 }
+transfer.runoff-seepage = { value = 9.9990000000000000E+3, min = 5.00000, max = 9.9990000000000000E+3 }
+transfer.halflife-seepage = { value = 1.27307, min = 0.15000, opti = 1 }
+groundwater.weight = 1.00000
+groundwater.baselevel = { value = 52.04588, opti = 1 }
+groundwater.storage.coefficient = { value = 0.79986, min = 0.02000, max = 50.00000, opti = 1 }
+groundwater.1.halflife-baseflow = { value = 0.10000, min = 0.10000, max = 70.00000, opti = 1 }
+groundwater.1.halflife-drainage = { min = 0.00001, max = 70.00000 }
+groundwater.1.exchanges = { min = -50.00000 }
+pumping.groundwater.coefficient = { value = -0.00010, opti = 1 }
+pumping.groundwater.halflife-rise = { value = 0.05000, min = 0.05000, max = 10.00000, opti = 1 }
+pumping.groundwater.halflife-fall = { value = 0.73412, min = 0.05000, max = 15.00000, opti = 1 }

@@ -4,10 +4,10 @@ module mod_degree_day
 
     type :: degree_day
         type(parameter) :: coefficient = parameter( &
-            value=0, min=0, max=0, opti=0, sameas=0 &
+            value=0, min=0.001, max=7, opti=0, sameas=0 &
         )
         type(parameter) :: temperature = parameter( &
-            value=0, min=0, max=0, opti=0, sameas=0 &
+            value=0, min=-2, max=2, opti=0, sameas=0 &
         )
         real, allocatable :: cvalue(:)
     contains

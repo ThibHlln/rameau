@@ -95,7 +95,6 @@ contains
             self%ys%value(:) = self%ys%value(:) + self%x(i)%value(:) * self%s(i)
         enddo
         mse = sum((self%y%value - self%ys%value)**2) / size(self%y%value)
-        !print*, "mse", mse
     end subroutine func
 
     subroutine quasi_newton_ridge(self, lstart, h, maxit, r1)

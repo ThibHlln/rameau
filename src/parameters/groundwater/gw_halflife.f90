@@ -4,10 +4,10 @@ module mod_gw_halflife
 
     type, extends(halflife) :: gw_halflife
         type(parameter) :: tdrain = parameter( &
-            value=0, opti=0, sameas=0, min=0, max=10 &
+            value=0, opti=0, sameas=0, min=0.05, max=50 &
         )
         type(parameter) :: tbaseflow = parameter( &
-            value=0, opti=0, sameas=0, min=0, max=10 &
+            value=0, opti=0, sameas=0, min=0.05, max=15 &
         )
     contains
         procedure :: init => init_gw_halflife
