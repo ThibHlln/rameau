@@ -37,7 +37,6 @@ contains
             enddo
         else if (opt%selected_basins == "strahler") then
             do i = 1, maxval(sim%basin_tree%basins(:)%strahler_order)
-                print*, i
                 mask_basin(:) = .false.
                 where(sim%basin_tree%basins(:)%strahler_order == i)  &
                     mask_basin(:) = .true.

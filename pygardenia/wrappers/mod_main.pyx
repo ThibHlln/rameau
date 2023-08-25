@@ -1,5 +1,5 @@
 from pygardenia.wrappers.serde_error cimport ErrorType
-from pygardenia.wrappers.outputs_control cimport OutputsControl
+from pygardenia.wrappers.output_control cimport OutputControl
 
 cpdef update_to_toml(str var1, str var2):
     error = ErrorType(alloc=False)
@@ -55,7 +55,7 @@ cdef class BaseModel():
         mod_main_get_error(&self.error._ptr)
         if self.error.stat != 0:
             raise RuntimeError(self.error.message)
-        oc = OutputsControl(alloc=False)
+        oc = OutputControl(alloc=False)
         oc._ptr = ptr
         return oc
 
@@ -65,6 +65,6 @@ cdef class BaseModel():
         mod_main_get_error(&self.error._ptr)
         if self.error.stat != 0:
             raise RuntimeError(self.error.message)
-        oc = OutputsControl(alloc=False)
+        oc = OutputControl(alloc=False)
         oc._ptr = ptr
         return oc

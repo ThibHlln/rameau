@@ -11,11 +11,8 @@ module mod_input
     integer :: iul
 
     type, extends(abstract_input_output), public :: input
-        character(len=:), allocatable :: file
-        type(datetime) :: start
-        integer :: delta
     contains
-        procedure :: initialize
+        procedure :: allocate_from_file
         procedure :: read_data => read_one_file
         procedure, private :: parse_dates
         procedure :: add
@@ -43,34 +40,23 @@ contains
 
         pos%dates(:size(t1%dates)) = t1%dates(:)
         pos%dates(size(t1%dates) + 1:) = t2%dates(:)
-        pos%ntimesteps = t1%ntimesteps + t2%ntimesteps
+        pos%ntimestep = t1%ntimestep + t2%ntimestep
     end function
 
-    subroutine initialize(self, file, nbasin, start, delta, error)
+    subroutine allocate_from_file(self, file, error)
         class(input), intent(inout) :: self
         character(len=*), intent(in) :: file
-        integer, intent(in) :: nbasin
-        type(datetime), intent(in) :: start
-        integer, intent(in) :: delta
         type(error_type), allocatable, intent(out) :: error
 
-        self%nbasin = nbasin
-        self%file = file
-        self%start = start
-        self%delta = delta
-
-        call count_lines(self%file, self%ntimesteps, 1, error)
+        call count_lines(file, self%ntimestep, 1, error)
         if (allocated(error)) return
 
-        if (allocated(self%dates)) deallocate(self%dates)
-        if (allocated(self%data)) deallocate(self%data)
-        allocate(self%dates(self%ntimesteps))
-        allocate(self%data(self%ntimesteps, self%nbasin))
-        self%data(:, :) = 0.0
-    end subroutine initialize
+        call self%allocate_from_integer(self%ntimestep)
+    end subroutine allocate_from_file
 
-    subroutine read_one_file(self, error)
+    subroutine read_one_file(self, file, error)
         class(input), intent(inout) :: self
+        character(len=*), intent(in) :: file
         type(error_type), allocatable, intent(out) :: error
 
         integer :: i
@@ -79,16 +65,16 @@ contains
         character(len=30 + (self%nbasin) * 30) :: buffer
         character(len=1024) :: message
 
-        call open_file(self%file, iul, 1, error)
+        call open_file(file, iul, 1, error)
         if (allocated(error)) return
 
-        do i = 1, self%ntimesteps
+        do i = 1, self%ntimestep
             read (iul, "(a)", iostat=ierr) buffer
             call self%parse_dates(buffer, i, ival, error)
             if (allocated(error)) return
             read(buffer(ival:), *, iostat=ierr) self%data(i, :)
             if (ierr /= 0) then
-                write(message, *) 'Error: error in reading the file "', self%file, '".'
+                write(message, *) 'Error: error in reading the file "', file, '".'
                 call fatal_error(error, trim(message))
                 return
             endif
@@ -124,7 +110,7 @@ contains
             endif
             self%dates(iline) = strptime(buffer, time_fmt)
         else if ((islash(1) /= 0.)) then
-            write(message, *) 'Error: error in reading dates in "', self%file, '".'
+            write(message, *) 'Error: error in parsing dates in file'
             call fatal_error(error, trim(message))
             return
         else

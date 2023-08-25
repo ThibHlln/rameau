@@ -22,10 +22,9 @@ contains
     end subroutine
 
     subroutine datetime_get_datetime( &
-        ptr, year, month, day, hour, minute, second, millisecond, tz) bind(c)
+        ptr, year, month, day, hour, minute, second, millisecond) bind(c)
         type(c_ptr), intent(in) :: ptr
         integer(c_int), intent(out) :: year, month, day, hour, minute, second, millisecond
-        real(c_double), intent(out) :: tz ! timezone offset in hours
 
         type(datetime), pointer :: date
 
@@ -38,16 +37,14 @@ contains
         minute = date%getMinute()
         second = date%getSecond()
         millisecond = date%getMillisecond()
-        tz = date%getTz()
     end subroutine
 
     subroutine datetime_set_datetime( &
-        ptr, year, month, day, hour, minute, second, millisecond, tz) bind(c)
+        ptr, year, month, day, hour, minute, second, millisecond) bind(c)
         type(c_ptr), intent(in) :: ptr
-        type(datetime), pointer :: date
         integer(c_int), intent(in), optional :: year, month, day, hour, minute, second, millisecond
-        real(c_double), intent(in), optional :: tz ! timezone offset in hours
 
+        type(datetime), pointer :: date
         integer :: tyear = 1
         integer :: tmonth = 1
         integer :: tday = 1
@@ -55,7 +52,6 @@ contains
         integer :: tminute = 0
         integer :: tsecond = 0
         integer :: tmillisecond = 0
-        real(real64) :: ttz = 0
 
         call c_f_pointer(ptr, date)
 
@@ -66,11 +62,10 @@ contains
         if (present(minute)) tminute = minute
         if (present(second)) tsecond = second
         if (present(millisecond)) tmillisecond = millisecond
-        if (present(tz)) ttz = tz
 
         date = datetime(year=tyear, month=tmonth, day=tday, &
             minute=tminute, second=tsecond, &
-            millisecond=tmillisecond, tz=ttz)
+            millisecond=tmillisecond)
     end subroutine
 
 end module wrapper_datetime

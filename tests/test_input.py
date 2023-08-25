@@ -1,0 +1,15 @@
+import numpy as np
+import pandas as pd
+from base import BaseClass
+import pygardenia as pg
+
+class TestInput(BaseClass):
+    def test_input_constructor(self):
+        foo = pg.Input(self.data_rainfall)
+        np.testing.assert_array_equal(foo.data, self.data_rainfall)
+        np.testing.assert_array_equal(foo.dates, self.default_dates)
+
+    def test_property_dates(self):
+        foo = pg.Input(self.data_rainfall, dates=self.dates)
+        pd.testing.assert_index_equal(foo.dates, self.dates)
+    

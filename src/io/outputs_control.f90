@@ -62,10 +62,10 @@ module mod_outputs_control
 
 contains
 
-    subroutine init_outputs(self, name, ntimesteps, dates, basin_tree)
+    subroutine init_outputs(self, name, ntimestep, dates, basin_tree)
         class(output_control), intent(inout) :: self
         character(len=*), intent(in) :: name
-        integer, intent(in) :: ntimesteps
+        integer, intent(in) :: ntimestep
         type(tree), intent(in) :: basin_tree
         type(datetime), intent(in) :: dates(:)
 
@@ -80,18 +80,18 @@ contains
 
         write(self%simulation_name, '("outputs-", A)') trim(name)
 
-        call self%total_runoff%init(ntimesteps, nbasin)
-        call self%aet%init(ntimesteps, nbasin)
-        call self%upet%init(ntimesteps, nbasin)
+        call self%total_runoff%init(ntimestep, nbasin)
+        call self%aet%init(ntimestep, nbasin)
+        call self%upet%init(ntimestep, nbasin)
 
-        call self%runoff%init(ntimesteps,nbasin)
-        call self%seepage%init(ntimesteps, nbasin)
-        call self%runoff_overflow%init(ntimesteps, nbasin)
+        call self%runoff%init(ntimestep,nbasin)
+        call self%seepage%init(ntimestep, nbasin)
+        call self%runoff_overflow%init(ntimestep, nbasin)
 
-        call self%riverflow%init(ntimesteps, nbasin)
-        call self%riverflow_local%init(ntimesteps, nbasin)
+        call self%riverflow%init(ntimestep, nbasin)
+        call self%riverflow_local%init(ntimestep, nbasin)
 
-        call self%watertable%init(ntimesteps, nbasin)
+        call self%watertable%init(ntimestep, nbasin)
         self%watertable%nodata = 9999.
 
         if (allocated(self%gw_state)) deallocate(self%gw_state)
@@ -105,11 +105,11 @@ contains
         allocate(self%drainage(basin_tree%ngw_reservoir))
         allocate(self%gw_overflow(basin_tree%ngw_reservoir))
         do i = 1, basin_tree%ngw_reservoir
-            call self%gw_state(i)%init(ntimesteps, nbasin)
-            call self%baseflow(i)%init(ntimesteps, nbasin)
-            call self%exchanges_flow(i)%init(ntimesteps, nbasin)
-            call self%drainage(i)%init(ntimesteps, nbasin)
-            call self%gw_overflow(i)%init(ntimesteps, nbasin)
+            call self%gw_state(i)%init(ntimestep, nbasin)
+            call self%baseflow(i)%init(ntimestep, nbasin)
+            call self%exchanges_flow(i)%init(ntimestep, nbasin)
+            call self%drainage(i)%init(ntimestep, nbasin)
+            call self%gw_overflow(i)%init(ntimestep, nbasin)
         enddo
 
         if (allocated(self%crit_gw)) deallocate(self%crit_gw)
@@ -413,7 +413,7 @@ contains
             write(fmt, '("(A, ", A, I0, "(F15.5, ", A, "), F15.5)")') &
                 '";"', size(header) - 1, '";"'
 
-            do j = 1, self%riverflow%ntimesteps
+            do j = 1, self%riverflow%ntimestep
                 record(1) = self%total_runoff%data(j, i)
                 record(2) = self%runoff%data(j, i)
                 record(3) = self%seepage%data(j, i)

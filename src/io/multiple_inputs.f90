@@ -14,83 +14,65 @@ module mod_multiple_inputs
 
     type, public, extends(input) :: multiple_inputs
     contains
-        procedure :: initialize
+        procedure :: allocate_from_file
         procedure :: read_data => read_multiple_files
     end type
 
 contains
-    subroutine initialize(self, file, nbasin, start, delta, error)
+    subroutine allocate_from_file(self, file, error)
         class(multiple_inputs), intent(inout) :: self
         character(len=*), intent(in) :: file
-        integer, intent(in) :: nbasin
-        type(datetime), intent(in) :: start
-        integer, intent(in) :: delta
-        character(len=1000) :: file_meteo
         type(error_type), allocatable, intent(out) :: error
 
-        integer :: ntimesteps = 0
+        character(len=1000) :: file_meteo
+        integer :: ntimestep
         integer :: i
 
-        self%nbasin = nbasin
-        self%file = file
-        self%start = start
-        self%delta = delta
-
-        self%ntimesteps = 0
-        call count_lines(self%file, nlines, error=error)
+        self%ntimestep = 0
+        call count_lines(file, nlines, error=error)
         if (allocated(error)) return
-        call open_file(self%file, iul, error=error)
+        call open_file(file, iul, error=error)
         if (allocated(error)) return
         do i = 1, nlines
             read(iul, *, iostat=ierr) file_meteo
-            call count_lines(file_meteo, ntimesteps, skiprows=1, error=error)
+            call count_lines(file_meteo, ntimestep, skiprows=1, error=error)
             if (allocated(error)) return
-            self%ntimesteps = self%ntimesteps + ntimesteps
+            self%ntimestep = self%ntimestep + ntimestep
         enddo
         close(iul)
 
-        if (allocated(self%dates)) then
-            deallocate(self%dates)
-        endif
-        if (allocated(self%data)) then
-            deallocate(self%data)
-        endif
-        allocate(self%dates(self%ntimesteps))
-        allocate(self%data(self%ntimesteps, self%nbasin))
-        self%data(:, :) = 0.0
-    end subroutine initialize
+        call self%allocate_from_integer(self%ntimestep)
+    end subroutine allocate_from_file
 
-    subroutine read_multiple_files(self, error)
+    subroutine read_multiple_files(self, file, error)
         class(multiple_inputs), intent(inout) :: self
+        character(len=*), intent(in) :: file
         type(error_type), allocatable, intent(out) :: error
 
         type(Input) :: local
-        character(len=1000) :: file
+        character(len=1000) :: file2
         integer :: i, j
         integer :: pindice
         integer :: indice
 
-        call open_file(self%file, iul, error=error)
+        call open_file(file, iul, error=error)
         if (allocated(error)) return
         indice = 0
         pindice = 0
         do i = 1, nlines
-            read(iul, *, iostat=ierr) file
-            local%file = file
+            read(iul, *, iostat=ierr) file2
             call local%initialize( &
-                file, &
-                self%nbasin, &
-                self%start, &
-                self%delta, error &
+                self%nbasin, self%start, self%delta &
             )
+            call local%allocate_from_file(file2, error)
             if (allocated(error)) return
-            call local%read_data(error)
+            call local%read_data(file2, error)
             if (allocated(error)) return
             if (self%nbasin /= local%nbasin) then
                call fatal_error(error, "Error: inconsistent number of columns in input files")
                return
             endif
-            do j = 1, local%ntimesteps
+            do j = 1, local%ntimestep
                 indice = pindice + j
                 self%dates(indice) = local%dates(j)
                 self%data(indice, :) = local%data(j, :)

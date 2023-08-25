@@ -1,6 +1,8 @@
 
 python_sources = [
-  'test_wrappers.py',
+  'base.py',
+  'test_input.py',
+  'test_input_control.py'
 ]
 
 py.install_sources(

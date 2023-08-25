@@ -3,11 +3,11 @@ module mod_parameter
     implicit none
 
     type :: parameter
-        real :: value = 0
-        real :: min = 0
-        real :: max = 0
-        real :: opti = 0
-        real :: sameas = 0
+        real :: value = 0.
+        real :: min = 0.
+        real :: max = 0.
+        integer :: opti = 0
+        integer :: sameas = 0
     end type parameter
 
     interface operator(==)

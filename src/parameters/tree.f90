@@ -7,6 +7,7 @@ module mod_tree
     implicit none
 
     private
+    private :: deallocate
 
     integer, allocatable :: id_basin(:)
         !! Id of each basin
@@ -23,7 +24,6 @@ module mod_tree
         integer :: ngw_reservoir = 0
     contains
         procedure :: allocate
-        procedure :: deallocate
         procedure :: set_nbasin_from_file
         procedure :: set_nconfl
         procedure :: read_tree_from_file
@@ -47,8 +47,7 @@ contains
         iconfl(:) = 0
     end subroutine allocate
 
-    subroutine deallocate(self)
-        class(tree), intent(inout) :: self
+    subroutine deallocate()
         deallocate(names_basin)
         deallocate(id_basin)
         deallocate(id_downstream)
@@ -75,7 +74,7 @@ contains
 
         call self%set_strahler_order()
 
-        call self%deallocate()
+        call deallocate()
     end subroutine config_from_file
 
     subroutine set_nbasin_from_file(self, file, error)

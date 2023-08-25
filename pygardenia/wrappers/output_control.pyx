@@ -6,7 +6,7 @@ from pygardenia.wrappers.criteria cimport CriteriaGroundwater, CriteriaRiverflow
 from pygardenia.wrappers.output cimport Output
 from pygardenia.wrappers.datetime_f cimport Datetime_f
 
-cdef class OutputsControl:
+cdef class OutputControl:
     def __cinit__(self, bint alloc = True):
         if alloc:
             outputs_control_alloc(&self._ptr)

@@ -216,8 +216,6 @@ contains
         type(forecast), intent(inout) :: input
         type(toml_array), pointer, intent(inout) :: array
 
-        integer :: stat, origin
-
         if (associated(array)) then
             call get_value(array, input%year_members)
         else

@@ -2,7 +2,7 @@ module mod_simulation
     use mod_input
     use mod_tree
     use mod_outputs_control
-    use mod_inputs_control
+    use mod_input_control
     use mod_criteria
 
     implicit none
@@ -17,7 +17,7 @@ module mod_simulation
         type(input) :: temperature
         type(input) :: snow
         type(tree) :: basin_tree
-        integer :: ntimesteps
+        integer :: ntimestep
         type(timedelta), allocatable :: deltat(:)
         real, allocatable :: area(:)
         logical, allocatable :: mask(:)
@@ -67,19 +67,19 @@ contains
         if (allocated(self%mask)) deallocate(self%mask)
         allocate(self%mask(self%basin_tree%nbasin))
 
-        self%ntimesteps = self%inputc%rainfall%ntimesteps
+        self%ntimestep = self%inputc%rainfall%ntimestep
 
         if (allocated(self%rdelay)) deallocate(self%rdelay)
         if (allocated(self%delayed_riverflow)) deallocate(self%delayed_riverflow)
-        allocate(self%rdelay(self%ntimesteps, self%basin_tree%nbasin))
-        allocate(self%delayed_riverflow(self%ntimesteps))
+        allocate(self%rdelay(self%ntimestep, self%basin_tree%nbasin))
+        allocate(self%delayed_riverflow(self%ntimestep))
 
         if (allocated(self%deltat)) deallocate(self%deltat)
-        allocate(self%deltat(self%ntimesteps))
-        self%deltat(:self%ntimesteps - 1) = &
+        allocate(self%deltat(self%ntimestep))
+        self%deltat(:self%ntimestep - 1) = &
             self%inputc%rainfall%dates(2:) - &
-            self%inputc%rainfall%dates(:self%ntimesteps-1)
-        self%deltat(self%ntimesteps) = self%deltat(self%ntimesteps - 1)
+            self%inputc%rainfall%dates(:self%ntimestep-1)
+        self%deltat(self%ntimestep) = self%deltat(self%ntimestep - 1)
 
         if (allocated(self%inputc%riverpumping%data)) then
             self%riverpumping = self%inputc%riverpumping
@@ -123,7 +123,7 @@ contains
         integer :: kend
 
         kstart = 1
-        kend = self%ntimesteps
+        kend = self%ntimestep
         if (present(istart)) kstart = istart
         if (present(iend)) kend = iend
 
@@ -155,7 +155,7 @@ contains
             call basins(i)%snow%init(self%deltat)
         enddo
 
-        do i = 1, self%ntimesteps
+        do i = 1, self%ntimestep
             self%rainfall%data(i, :) = self%inputc%rainfall%data(i, :) * &
                 (1 + basins(:)%correction%rainfall%value / 100.)
             self%pet%data(i, :) = self%inputc%pet%data(i, :) * &
@@ -205,7 +205,7 @@ contains
 
         associate(oc => self%outputc)
 
-        allocate(tmp(self%ntimesteps))
+        allocate(tmp(self%ntimestep))
 
         ! Corrections of inputs
         call self%input_correction()
@@ -341,7 +341,7 @@ contains
             oc => self%outputc)
 
         if (bas%transfer%runoffseepage%value > 0) then
-            call bas%transfer%transfer( &
+            call bas%transfer%transf( &
                 istep, oc%total_runoff%data(istep, ibas), &
                 oc%runoff%data(istep, ibas), oc%seepage%data(istep, ibas), &
                 oc%runoff_overflow%data(istep, ibas) &
@@ -476,8 +476,8 @@ contains
         associate(basins => self%basin_tree%basins, &
             oc => self%outputc)
 
-        allocate(delayed_data(self%ntimesteps, size(basins(ibas)%iupstream)))
-        do i = 1, self%ntimesteps
+        allocate(delayed_data(self%ntimestep, size(basins(ibas)%iupstream)))
+        do i = 1, self%ntimestep
             do j = 1, size(basins(ibas)%iupstream)
                 delayed_data(i, j) = basins(ibas)%river%propagation%delayed_flow( &
                     oc%riverflow%data(:, basins(ibas)%iupstream(j)), i &

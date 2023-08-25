@@ -1,7 +1,7 @@
 sources = files([
     'io/abstract_input_output.f90',
     'io/input.f90',
-    'io/inputs_control.f90',
+    'io/input_control.f90',
     'io/multiple_inputs.f90',
     'io/output.f90',
     'io/outputs_control.f90',
@@ -40,13 +40,14 @@ sources = files([
     'records/common_record.f90',
     'records/serde_class.f90',
     'records/serde_error.f90',
+    'records/maxcount.f90',
+    'records/write_value.f90',
     'simulation/simulation.f90',
     'simulation/states.f90',
     'utils/criteria.f90',
     'utils/datetime_compat.f90',
     'utils/io.f90',
     'utils/ridge_regression.f90',
-    'utils/sorting.f90',
     'utils/tomlf_031_ser.f90',
     'utils/tomlf_031_utils.f90'
 ])
@@ -54,5 +55,5 @@ sources = files([
 libgardenia_static = static_library(
     'gardenia',
     sources,
-    dependencies : [tomlf_dep, datetimefortran_dep],
+    dependencies : [tomlf_dep, datetimefortran_dep, stdlib_dep],
 )

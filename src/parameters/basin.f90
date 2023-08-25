@@ -40,33 +40,6 @@ module mod_basin
         type(meteo) :: meteo
 
         real :: area_cum
-
-        !procedure :: add_thornthewaite_reservoir
     end type
 
-!    subroutine add_thornthewaite_reservoir(self, reservoir)
-!        class(Basin), intent(inout) :: self
-!        type(ThornthwaiteReservoir), intent(in) :: reservoir
-!
-!        type(ThornthwaiteReservoir), allocatable :: tmp_res(:)
-!        integer :: nres
-!
-!        if (allocated(self%thornthewaite_reservoir)) then
-!            nres = size(self%thornthewaite_reservoir)
-!            allocate(tmp_res(nres + 1))
-!            tmp_res(:nres) = self%thornthewaite_reservoir
-!            deallocate(self%thornthewaite_reservoir)
-!        else
-!            nres = 0
-!            allocate(tmp_res(nres + 1))
-!        endif
-!
-!        tmp_res(nres + 1) = reservoir
-!
-!        allocate(self%thornthewaite_reservoir(nres + 1))
-!        self%thornthewaite_reservoir = tmp_res
-!        deallocate(tmp_res)
-!        
-!    end subroutine add_thornthewaite_reservoir
-!
 end module mod_basin

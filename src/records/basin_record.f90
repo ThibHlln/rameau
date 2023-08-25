@@ -3,7 +3,7 @@ module mod_basin_record
     use serde_class, only : serde_record
     use serde_error
     use tomlf
-    use sorting
+    use stdlib_sorting
 
     use mod_pumping
     use mod_thornthwaite_reservoir
@@ -22,25 +22,22 @@ module mod_basin_record
     use mod_gw_halflife
     use mod_degree_day
 
+    use mod_maxcount
+    use mod_write_value
+
     implicit none
     private
 
     public :: basin_record
- 
-    type childsptr
-      type(toml_table), pointer :: p
-    end type childsptr
+    
     type, extends(serde_record) :: basin_record
         type(tree) :: basin_tree
     contains
         procedure :: load_from_toml
         procedure :: dump_to_toml
         procedure :: dump_basin
-        procedure :: write_basin_parameter
-        procedure :: write_basin_logical
-        procedure :: write_basin_string
-        procedure :: write_basin_real
-        procedure :: write_basin_meteo
+        procedure, private :: create_all_basin
+        procedure, private :: write_basin
     end type basin_record
 
 contains
@@ -556,7 +553,7 @@ contains
             enddo
                 ! size(nums) = number of gw reservoirs
 
-            call sort_int(nums, size(nums))
+            call ord_sort(nums)
             do i = 1, size(nums)
                 if (i /= nums(i)) then
                     call fatal_error(error, &
@@ -1097,599 +1094,392 @@ contains
         class(basin_record), intent(inout) :: self
         type(toml_table), intent(inout) :: table
 
-        type(toml_table), pointer :: child, child2, child3
-        type(basin) :: def
-        type(groundwater_reservoir), allocatable :: para(:)
+        type(toml_table), pointer :: child
 
-        integer :: i, j, num, pnum, inum, index
-        integer, allocatable :: indexes(:)
-        character(len=1000) :: tmp
-
-        allocate(def%gw%res(1))
-
-        associate(b => self%basin_tree%basins)
+        integer :: i
+        character(len=1000) :: label
+        type(basin) :: abas
 
         call get_value(table, "basin", child)
         child%implicit = .true.
 
-        call self%write_basin_meteo(child, b)
+        call self%create_all_basin(abas)
 
-        call self%write_basin_real( &
-            child, b%river%weight, &
-            (/"river", "weight"/), &
-            def%river%weight &
-        )
-        call self%write_basin_parameter( &
-            child, b%river%area, &
-            (/"river", "area"/), &
-            def%river%area &
-        )
-        call self%write_basin_parameter( &
-            child, b%river%minimum_riverflow, &
-            (/"river", "minimum-riverflow"/), &
-            def%river%minimum_riverflow &
-        )
-        call self%write_basin_parameter( &
-            child, b%river%concentration%time, &
-            (/"river", "concentration-time"/), &
-            def%river%concentration%time &
-        )
-        call self%write_basin_parameter( &
-            child, b%river%propagation%time, &
-            (/"river", "propagation-time"/), &
-            def%river%propagation%time &
-        )
-
-        call self%write_basin_parameter( &
-            child, b%thornthwaite%capacity, &
-            (/"thornthwaite", "capacity"/), &
-            def%thornthwaite%capacity &
-        )
-
-        call self%write_basin_logical( &
-            child, b%edijatno%pet_decrease, &
-            (/"progressive", "pet-decrease"/), &
-            def%edijatno%pet_decrease &
-        )
-        call self%write_basin_parameter( &
-            child, b%edijatno%capacity, &
-            (/"progressive", "capacity"/), &
-            def%edijatno%capacity &
-        )
-
-        call self%write_basin_parameter( &
-            child, b%correction%area, &
-            (/"correction", "area"/), &
-            def%correction%area &
-        )
-        call self%write_basin_parameter( &
-            child, b%correction%rainfall, &
-            (/"correction", "rainfall"/), &
-            def%correction%rainfall &
-        )
-        call self%write_basin_parameter( &
-            child, b%correction%pet, &
-            (/"correction", "pet"/), &
-            def%correction%pet &
-        )
-
-        call self%write_basin_parameter( &
-            child, b%transfer%runoffseepage, &
-            (/"transfer", "runoff-seepage"/), &
-            def%transfer%runoffseepage &
-        )
-        call self%write_basin_parameter( &
-            child, b%transfer%halflife%time, &
-            (/"transfer", "halflife-seepage"/), &
-            def%transfer%halflife%time &
-        )
-        call self%write_basin_string( &
-            child, b%transfer%overflow%loss, &
-            (/"transfer", "overflow", "loss"/), &
-            def%transfer%overflow%loss &
-        )
-        call self%write_basin_parameter( &
-            child, b%transfer%overflow%threshold, &
-            (/"transfer", "overflow", "threshold"/), &
-            def%transfer%overflow%threshold &
-        )
-        call self%write_basin_parameter( &
-            child, b%transfer%overflow%halflife%time, &
-            (/"transfer", "overflow", "halflife"/), &
-            def%transfer%overflow%halflife%time &
-        )
-
-        call self%write_basin_real( &
-            child, b%gw%weight, &
-            (/"groundwater", "weight"/), &
-            def%gw%weight &
-        )
-        call self%write_basin_parameter( &
-            child, b%gw%base_level, &
-            (/"groundwater", "baselevel"/), &
-            def%gw%base_level &
-        )
-        call self%write_basin_logical( &
-            child, b%gw%storage%regression, &
-            (/"groundwater", "storage", "regression"/), &
-            def%gw%storage%regression &
-        )
-        call self%write_basin_parameter( &
-            child, b%gw%storage%coefficient, &
-            (/"groundwater", "storage", "coefficient"/), &
-            def%gw%storage%coefficient &
-        )
-
-        allocate(para(self%basin_tree%nbasin))
-
-        do i = 1, self%basin_tree%ngw_reservoir
-            do j = 1, self%basin_tree%nbasin
-                if (i <= size(b(j)%gw%res)) then
-                    para(j) = b(j)%gw%res(i)
-                else
-                    para(j) = def%gw%res(1)
-                endif
-            enddo
-            write(tmp, "(I0)") i
-            call self%write_basin_parameter( &
-                child, para%halflife%tbaseflow, &
-                (/"groundwater", trim(tmp), "halflife-baseflow"/), &
-                def%gw%res(1)%halflife%tbaseflow &
-            )
-            call self%write_basin_parameter( &
-                child, para%halflife%tdrain, &
-                (/"groundwater", trim(tmp), "halflife-drainage"/), &
-                def%gw%res(1)%halflife%tdrain &
-            )
-            call self%write_basin_parameter( &
-                child, para%exchanges, &
-                (/"groundwater", trim(tmp), "exchanges"/), &
-                def%gw%res(1)%exchanges &
-            )
-            call self%write_basin_parameter( &
-                child, para%overflow%threshold, &
-                (/"groundwater", "overflow", "threshold"/), &
-                def%gw%res(1)%overflow%threshold &
-            )
-            call self%write_basin_parameter( &
-                child, para%overflow%halflife%time, &
-                (/"groundwater", "overflow", "halflife"/), &
-                def%gw%res(1)%overflow%halflife%time &
+        call self%write_basin(child, abas, abas, "all", .true.)
+    
+        do i = 1, self%basin_tree%nbasin
+            write(label, "(I0)") self%basin_tree%basins(i)%ibasin
+            call self%write_basin( &
+                child, abas, self%basin_tree%basins(i), &
+                trim(label), .false. &
             )
         enddo
-
-        call self%write_basin_parameter( &
-            child, b%snow%correction%temperature, &
-            (/"snow", "correction", "temperature"/), &
-            def%snow%correction%temperature &
-        )
-        call self%write_basin_parameter( &
-            child, b%snow%correction%evaporation, &
-            (/"snow", "correction", "evaporation"/), &
-            def%snow%correction%evaporation &
-        )
-        call self%write_basin_parameter( &
-            child, b%snow%correction%rainfall_melting, &
-            (/"snow", "correction", "rainfall-melting"/), &
-            def%snow%correction%rainfall_melting &
-        )
-        call self%write_basin_parameter( &
-            child, b%snow%degree_day%coefficient, &
-            (/"snow", "degree-day", "coefficient"/), &
-            def%snow%degree_day%coefficient &
-        )
-        call self%write_basin_parameter( &
-            child, b%snow%degree_day%temperature, &
-            (/"snow", "degree-day", "temperature"/), &
-            def%snow%degree_day%temperature &
-        )
-        call self%write_basin_parameter( &
-            child, b%snow%max_retention, &
-            (/"snow", "maximum-retention"/), &
-            def%snow%max_retention &
-        )
-        call self%write_basin_parameter( &
-            child, b%snow%soil_melting, &
-            (/"snow", "soil-melting"/), &
-            def%snow%soil_melting &
-        )
-
-        call self%write_basin_parameter( &
-            child, b%pumping%river%coefficient, &
-            (/"pumping", "river", "coefficient"/), &
-            def%pumping%river%coefficient &
-        )
-        call self%write_basin_parameter( &
-            child, b%pumping%river%halflife_rise%time, &
-            (/"pumping", "river", "halflife-rise"/), &
-            def%pumping%river%halflife_rise%time &
-        )
-        call self%write_basin_parameter( &
-            child, b%pumping%river%halflife_fall%time, &
-            (/"pumping", "river", "halflife-fall"/), &
-            def%pumping%river%halflife_fall%time &
-        )
-
-        call self%write_basin_parameter( &
-            child, b%pumping%gw%coefficient, &
-            (/"pumping", "groundwater", "coefficient"/), &
-            def%pumping%gw%coefficient &
-        )
-        call self%write_basin_parameter( &
-            child, b%pumping%gw%halflife_rise%time, &
-            (/"pumping", "groundwater", "halflife-rise"/), &
-            def%pumping%gw%halflife_rise%time &
-        )
-        call self%write_basin_parameter( &
-            child, b%pumping%gw%halflife_fall%time, &
-            (/"pumping", "groundwater", "halflife-fall"/), &
-            def%pumping%gw%halflife_fall%time &
-        )
-
-
-        end associate
     end subroutine dump_to_toml
 
-    subroutine write_basin_meteo(self, table, input)
+    subroutine write_basin(self, child, abas, rbas, label, switch)
         class(basin_record), intent(inout) :: self
-        type(toml_table), intent(inout) :: table
-        type(basin), intent(in) :: input(:)
+        type(toml_table), intent(inout) :: child
+        type(basin), intent(in) :: abas
+        type(basin), intent(in) :: rbas
+        character(len=*), intent(in) :: label
+        logical, intent(in) :: switch
 
-        character(len=1000) :: label
-        integer :: i
+        integer :: nres
+        integer :: i, j
+        character(len=1000) :: tmp
+        type(parameter), allocatable :: ttime(:)
 
-        do i = 1, size(input)
-            if (allocated(input(i)%meteo%zones)) then
-                write(label, "(I0)") input(i)%ibasin
-                call write_inline_array(&
-                    table, label, &
-                    (/"meteo", "columns"/), &
-                    [real(input(i)%ibasin)], &
-                    input(i)%meteo%zones &
-                )
+        associate(b => self%basin_tree%basins)
+
+        call write_value( &
+            child, trim(label), (/"meteo", "columns"/), &
+            rbas%meteo%zones, &
+            abas%meteo%zones, switch &
+        )
+
+        call write_value( &
+            child, trim(label),  (/"meteo", "weights"/), &
+            rbas%meteo%weights, &
+            abas%meteo%weights, switch &
+        )
+
+        call write_value( &
+            child, trim(label), (/"correction", "area"/), &
+            rbas%correction%area, &
+            b%correction%area, switch &
+        )
+        call write_value( &
+            child, trim(label), (/"correction", "rainfall"/), &
+            rbas%correction%rainfall, &
+            b%correction%rainfall, switch &
+        )
+        call write_value( &
+            child, trim(label), (/"correction", "pet"/), &
+            rbas%correction%pet, &
+            b%correction%pet, switch &
+        )
+
+        call write_value( &
+            child,  trim(label), (/"river", "weight"/), &
+            rbas%river%weight, &
+            b%river%weight, switch &
+        )
+        call write_value( &
+            child,  trim(label), (/"river", "area"/), &
+            rbas%river%area, &
+            b%river%area, switch &
+        )
+        call write_value( &
+            child,  trim(label), (/"river", "minimum-riverflow"/), &
+            rbas%river%minimum_riverflow, &
+            b%river%minimum_riverflow, switch &
+        )
+        call write_value( &
+            child,  trim(label), (/"river", "concentration-time"/), &
+            rbas%river%concentration%time, &
+            b%river%concentration%time, switch &
+        )
+        call write_value( &
+            child,  trim(label), (/"river", "propagation-time"/), &
+            rbas%river%propagation%time, &
+            b%river%propagation%time, switch &
+        )
+
+        call write_value( &
+            child,  trim(label), (/"thornthwaite", "capacity"/), &
+            rbas%thornthwaite%capacity, &
+            b%thornthwaite%capacity, switch &
+        )
+
+        call write_value( &
+            child,  trim(label), (/"progressive", "pet-decrease"/), &
+            rbas%edijatno%pet_decrease, &
+            b%edijatno%pet_decrease, switch &
+        )
+        call write_value( &
+            child,  trim(label), (/"progressive", "capacity"/), &
+            rbas%edijatno%capacity, &
+            b%edijatno%capacity, switch &
+        )
+
+        call write_value( &
+            child,  trim(label), (/"transfer", "runoff-seepage"/), &
+            rbas%transfer%runoffseepage, &
+            b%transfer%runoffseepage, switch &
+        )
+        call write_value( &
+            child,  trim(label), (/"transfer", "overflow", "loss"/), &
+            rbas%transfer%overflow%loss, &
+            b%transfer%overflow%loss, switch &
+        )
+        call write_value( &
+            child,  trim(label), (/"transfer", "overflow", "threshold"/), &
+            rbas%transfer%overflow%threshold, &
+            b%transfer%overflow%threshold, switch &
+        )
+        call write_value( &
+            child,  trim(label), (/"transfer", "overflow", "halflife"/), &
+            rbas%transfer%overflow%halflife%time, &
+            b%transfer%overflow%halflife%time, switch &
+        )
+
+        call write_value( &
+            child,  trim(label), (/"groundwater", "weight"/), &
+            rbas%gw%weight, &
+            b%gw%weight, switch &
+        )
+        call write_value( &
+            child,  trim(label), (/"groundwater", "baselevel"/), &
+            rbas%gw%base_level, &
+            b%gw%base_level, switch &
+        )
+        call write_value( &
+            child,  trim(label), (/"groundwater", "storage", "regression"/), &
+            rbas%gw%storage%regression, &
+            b%gw%storage%regression, switch &
+        )
+        call write_value( &
+            child,  trim(label), (/"groundwater", "storage", "coefficient"/), &
+            rbas%gw%storage%coefficient, &
+            b%gw%storage%coefficient, switch &
+        )
+
+        allocate(ttime(self%basin_tree%nbasin))
+        do i = 1, size(rbas%gw%res)
+            ! b%gw%res(i) is always allocated since size(rbas%gw%res) <= size(b%gw%res)
+            write(tmp, "(I0)") i
+            ttime = [(b(j)%gw%res(i)%halflife%tbaseflow, j = 1, size(b))]
+            call write_value( &
+                child,  trim(label), &
+                (/"groundwater", trim(tmp), "halflife-baseflow"/), &
+                rbas%gw%res(i)%halflife%tbaseflow, ttime, switch &
+            )
+            ttime = [(b(j)%gw%res(i)%halflife%tdrain, j = 1, size(b))]
+            call write_value( &
+                child,  trim(label), &
+                (/"groundwater", trim(tmp), "halflife-drainage"/), &
+                rbas%gw%res(i)%halflife%tdrain, ttime, switch &
+            )
+            ttime = [(b(j)%gw%res(i)%exchanges, j = 1, size(b))]
+            call write_value( &
+                child,  trim(label), (/"groundwater", trim(tmp), "exchanges"/), &
+                rbas%gw%res(i)%exchanges, ttime, switch &
+            )
+            ttime = [(b(j)%gw%res(i)%overflow%threshold, j = 1, size(b))]
+            call write_value( &
+                child,  trim(label), (/"groundwater", trim(tmp), "overflow", "threshold"/), &
+                rbas%gw%res(i)%overflow%threshold, ttime, switch &
+            )
+            ttime = [(b(j)%gw%res(i)%overflow%halflife%time, j = 1, size(b))]
+            call write_value( &
+                child,  trim(label), (/"groundwater", trim(tmp), "overflow", "halflife"/), &
+                rbas%gw%res(i)%overflow%halflife%time, ttime, switch &
+            )
+        enddo
+
+        call write_value( &
+            child,  trim(label), (/"snow", "correction", "temperature"/), &
+            rbas%snow%correction%temperature, &
+            b%snow%correction%temperature, switch &
+        )
+        call write_value( &
+            child,  trim(label), (/"snow", "correction", "evaporation"/), &
+            rbas%snow%correction%evaporation, &
+            b%snow%correction%evaporation, switch &
+        )
+        call write_value( &
+            child,  trim(label), (/"snow", "correction", "rainfall-melting"/), &
+            rbas%snow%correction%rainfall_melting, &
+            b%snow%correction%rainfall_melting, switch &
+        )
+        call write_value( &
+            child,  trim(label), (/"snow", "degree-day", "coefficient"/), &
+            rbas%snow%degree_day%coefficient, &
+            b%snow%degree_day%coefficient, switch &
+        )
+        call write_value( &
+            child,  trim(label), (/"snow", "degree-day", "temperature"/), &
+            rbas%snow%degree_day%temperature, &
+            b%snow%degree_day%temperature, switch &
+        )
+        call write_value( &
+            child,  trim(label), (/"snow", "maximum-retention"/), &
+            rbas%snow%max_retention, &
+            b%snow%max_retention, switch &
+        )
+        call write_value( &
+            child,  trim(label), (/"snow", "soil-melting"/), &
+            rbas%snow%soil_melting, &
+            b%snow%soil_melting, switch &
+        )
+
+        call write_value( &
+            child,  trim(label), (/"pumping", "river", "coefficient"/), &
+            rbas%pumping%river%coefficient, &
+            b%pumping%river%coefficient, switch &
+        )
+        call write_value( &
+            child,  trim(label), (/"pumping", "river", "halflife-rise"/), &
+            rbas%pumping%river%halflife_rise%time, &
+            b%pumping%river%halflife_rise%time, switch &
+        )
+        call write_value( &
+            child,  trim(label), (/"pumping", "river", "halflife-fall"/), &
+            rbas%pumping%river%halflife_fall%time, &
+            b%pumping%river%halflife_fall%time, switch &
+        )
+
+        call write_value( &
+            child,  trim(label), (/"pumping", "groundwater", "coefficient"/), &
+            rbas%pumping%gw%coefficient, &
+            b%pumping%gw%coefficient, switch &
+        )
+        call write_value( &
+            child,  trim(label), (/"pumping", "groundwater", "halflife-rise"/), &
+            rbas%pumping%gw%halflife_rise%time, &
+            b%pumping%gw%halflife_rise%time, switch &
+        )
+        call write_value( &
+            child,  trim(label), (/"pumping", "groundwater", "halflife-fall"/), &
+            rbas%pumping%gw%halflife_fall%time, &
+            b%pumping%gw%halflife_fall%time, switch &
+        )
+
+        end associate
+    end subroutine write_basin
+
+    subroutine create_all_basin(self, abas)
+        class(basin_record), intent(inout) :: self
+        type(basin), intent(out) :: abas
+
+        integer :: i, j
+        integer :: nres
+
+        integer, allocatable :: values(:)
+        real, allocatable :: values2(:, :)
+        real, allocatable :: values3(:, :)
+        type(parameter), allocatable :: ttime(:)
+
+        allocate(values(self%basin_tree%nbasin))
+
+        associate(b => self%basin_tree%basins)
+
+        ! Allocate zones and weights only if defined in the record
+        values(:) = 0
+        do i = 1, self%basin_tree%nbasin
+            if (allocated(b(i)%meteo%zones)) then
+                values(i) = size(b(i)%meteo%zones)
             endif
         enddo
-    end subroutine write_basin_meteo
-
-    subroutine write_basin_parameter(self, table, input, fields, def)
-        class(basin_record), intent(inout) :: self
-        type(toml_table), intent(inout) :: table
-        type(parameter), intent(in) :: input(:)
-        character(len=*), intent(in) :: fields(:)
-        type(parameter), intent(in) :: def
-
-        integer :: i, num, pnum, inum, index
-        integer, allocatable :: indexes(:)
-        character(len=1000) :: label
-        type(parameter) :: all
-
-        call count_basins_real(input(:)%value, pnum, indexes)
-        if (pnum > 1 .or. size(input) == 1) then
-            write(label, "(A)") "all"
-            call write_inline_parameter(table, label, fields, def, input(indexes(1)))
-            all = input(indexes(1))
-        else
-            all = def
+        if (.not. (any(values(:) == 0) .and. any(values(:) /= values(1)))) then
+            ! Same size for all basins
+            allocate(values2(self%basin_tree%nbasin, values(1)))
+            allocate(values3(self%basin_tree%nbasin, values(1)))
+            do i = 1, self%basin_tree%nbasin
+                values2(i, :) = b(i)%meteo%zones
+                values3(i, :) = b(1)%meteo%zones
+            enddo
+            if (all(values2 == values3)) then
+                ! Same list for all basins
+                allocate(abas%meteo%zones(values(1)))
+                abas%meteo%zones = int(values2(1, :))
+            endif
+            deallocate(values2)
+            deallocate(values3)
         endif
-        do i = 1, size(input)
-            if (.not. any(indexes == i) .and. size(input) /= 1) then
-                write(label, "(I0)") self%basin_tree%basins(i)%ibasin
-                call write_inline_parameter(table, label, fields, all, input(i))
+
+        values(:) = 0
+        do i = 1, self%basin_tree%nbasin
+            if (allocated(b(i)%meteo%weights)) then
+                values(i) = size(b(i)%meteo%weights)
             endif
         enddo
-    end subroutine write_basin_parameter
-
-    subroutine write_basin_string(self, table, input, fields, def)
-        class(basin_record), intent(inout) :: self
-        type(toml_table), intent(inout) :: table
-        character(len=*), intent(in) :: input(:)
-        character(len=*), intent(in) :: fields(:)
-        character(len=*), intent(in) :: def
-
-        integer :: i, num, pnum, inum, index
-        integer, allocatable :: indexes(:)
-        character(len=1000) :: label
-
-        call count_basins_string(input(:), pnum, indexes)
-        if (pnum > 1 .or. size(input) == 1) then
-            write(label, "(A)") "all"
-            call write_inline_string(table, label, fields, def, input(indexes(1)))
-        endif
-        do i = 1, size(input)
-            if (.not. any(indexes == i) .and. size(input) /= 1) then
-                write(label, "(I0)") self%basin_tree%basins(i)%ibasin
-                call write_inline_string(table, label, fields, def, input(i))
+        if (.not. (any(values(:) == 0) .and. any(values(:) /= values(1)))) then
+            ! Same size for all basins
+            allocate(values2(self%basin_tree%nbasin, values(1)))
+            allocate(values3(self%basin_tree%nbasin, values(1)))
+            do i = 1, self%basin_tree%nbasin
+                values2(i, :) = b(i)%meteo%weights
+                values3(i, :) = b(1)%meteo%weights
+            enddo
+            if (all(values2 == values3)) then
+                ! Same list for all basins
+                allocate(abas%meteo%weights(values(1)))
+                abas%meteo%weights = values2(1, :)
             endif
+        endif
+
+        abas%correction%area = maxcount(b(:)%correction%area)
+        abas%correction%rainfall = maxcount(b(:)%correction%rainfall)
+        abas%correction%pet = maxcount(b(:)%correction%pet)
+
+        abas%river%weight = maxcount(b(:)%river%weight)
+        abas%river%area = maxcount(b(:)%river%area)
+        abas%river%minimum_riverflow = maxcount(b(:)%river%minimum_riverflow)
+        abas%river%concentration%time = maxcount(b(:)%river%concentration%time)
+        abas%river%propagation%time = maxcount(b(:)%river%propagation%time)
+
+        abas%thornthwaite%capacity = maxcount(b(:)%thornthwaite%capacity)
+
+        abas%edijatno%capacity = maxcount(b(:)%edijatno%capacity)
+        abas%edijatno%pet_decrease = maxcount(b(:)%edijatno%pet_decrease)
+
+        abas%transfer%runoffseepage = maxcount(b(:)%transfer%runoffseepage)
+        abas%transfer%halflife%time = maxcount(b(:)%transfer%halflife%time)
+        abas%transfer%overflow%loss = maxcount(b(:)%transfer%overflow%loss)
+        abas%transfer%overflow%threshold = maxcount(b(:)%transfer%overflow%threshold)
+        abas%transfer%overflow%halflife%time = maxcount(b(:)%transfer%overflow%halflife%time)
+
+        abas%gw%weight = maxcount(b(:)%gw%weight)
+        abas%gw%base_level = maxcount(b(:)%gw%base_level)
+        abas%gw%storage%regression = maxcount(b(:)%gw%storage%regression)
+        abas%gw%storage%coefficient = maxcount(b(:)%gw%storage%coefficient)
+
+        ! If basins have different number of gw reservoirs,
+        ! "all" keeps the minimum number of gw reservoirs
+        nres = self%basin_tree%ngw_reservoir
+        do i = 1, self%basin_tree%ngw_reservoir
+            do j = 1, self%basin_tree%nbasin
+                if (i > size(b(j)%gw%res)) then
+                    nres = i - 1
+                    exit
+                endif
+            enddo
         enddo
-    end subroutine write_basin_string
 
-    subroutine write_basin_real(self, table, input, fields, def)
-        class(basin_record), intent(inout) :: self
-        type(toml_table), intent(inout) :: table
-        real, intent(in) :: input(:)
-        character(len=*), intent(in) :: fields(:)
-        real, intent(in) :: def
+        allocate(abas%gw%res(nres))
+        allocate(ttime(self%basin_tree%nbasin))
 
-        integer :: i, num, pnum, inum, index
-        integer, allocatable :: indexes(:)
-        character(len=1000) :: label
-
-        call count_basins_real(input(:), pnum, indexes)
-        if (pnum > 1 .or. size(input) == 1) then
-            write(label, "(A)") "all"
-            call write_inline_real(table, label, fields, def, input(indexes(1)))
-        endif
-        do i = 1, size(input)
-            if (.not. any(indexes == i) .and. size(input) /= 1) then
-                write(label, "(I0)") self%basin_tree%basins(i)%ibasin
-                call write_inline_real(table, label, fields, def, input(i))
-            endif
+        do i = 1, nres
+            ttime = [(b(j)%gw%res(i)%halflife%tbaseflow, j = 1, size(b))]
+            abas%gw%res(i)%halflife%tbaseflow = maxcount(ttime)
+            ttime = [(b(j)%gw%res(i)%halflife%tdrain, j = 1, size(b))]
+            abas%gw%res(i)%halflife%tdrain = maxcount(ttime)
+            ttime = [(b(j)%gw%res(i)%exchanges, j = 1, size(b))]
+            abas%gw%res(i)%exchanges = maxcount(ttime)
+            ttime = [(b(j)%gw%res(i)%overflow%threshold, j = 1, size(b))]
+            abas%gw%res(i)%overflow%threshold = maxcount(ttime)
+            ttime = [(b(j)%gw%res(i)%overflow%halflife%time, j = 1, size(b))]
+            abas%gw%res(i)%overflow%halflife%time = maxcount(ttime)
         enddo
-    end subroutine write_basin_real
 
-    subroutine write_basin_logical(self, table, input, fields, def)
-        class(basin_record), intent(inout) :: self
-        type(toml_table), intent(inout) :: table
-        logical, intent(in) :: input(:)
-        character(len=*), intent(in) :: fields(:)
-        logical, intent(in) :: def
+        abas%snow%correction%temperature = maxcount(b(:)%snow%correction%temperature)
+        abas%snow%correction%evaporation = maxcount(b(:)%snow%correction%evaporation)
+        abas%snow%correction%rainfall_melting = maxcount(b(:)%snow%correction%rainfall_melting)
+        abas%snow%degree_day%coefficient = maxcount(b(:)%snow%degree_day%coefficient)
+        abas%snow%degree_day%temperature = maxcount(b(:)%snow%degree_day%temperature)
+        abas%snow%max_retention = maxcount(b(:)%snow%max_retention)
+        abas%snow%soil_melting = maxcount(b(:)%snow%soil_melting)
 
-        integer :: i, num, pnum, inum, index
-        integer, allocatable :: indexes(:)
-        character(len=1000) :: label
+        abas%pumping%river%coefficient = maxcount(b(:)%pumping%river%coefficient)
+        abas%pumping%river%halflife_rise%time = maxcount(b(:)%pumping%river%halflife_rise%time)
+        abas%pumping%river%halflife_fall%time = maxcount(b(:)%pumping%river%halflife_fall%time)
 
-        call count_basins_logical(input(:), pnum, indexes)
-        if (pnum > 1 .or. size(input) == 1) then
-            write(label, "(A)") "all"
-            call write_inline_logical(table, label, fields, def, input(indexes(1)))
-        endif
-        do i = 1, size(input)
-            if (.not. any(indexes == i) .and. size(input) /= 1) then
-                write(label, "(I0)") self%basin_tree%basins(i)%ibasin
-                call write_inline_logical(table, label, fields, def, input(i))
-            endif
-        enddo
-    end subroutine write_basin_logical
+        abas%pumping%gw%coefficient = maxcount(b(:)%pumping%gw%coefficient)
+        abas%pumping%gw%halflife_rise%time = maxcount(b(:)%pumping%gw%halflife_rise%time)
+        abas%pumping%gw%halflife_fall%time = maxcount(b(:)%pumping%gw%halflife_fall%time)
 
-    subroutine write_inline_parameter(table, label, key, def, new)
-        type(toml_table), intent(inout) :: table
-        character(len=*), intent(in) :: label
-        character(len=*), intent(in) :: key(:)
-        type(parameter), intent(in) :: def
-        type(parameter), intent(in) :: new
-
-        integer :: i
-
-        type(childsptr), allocatable :: childs(:)
-
-        allocate(childs(size(key) + 1))
-
-        if (.not. (def == new)) then
-            call get_value(table, trim(label), childs(1)%p)
-            do i = 1, size(key)
-                call get_value(childs(i)%p, trim(key(i)), childs(i + 1)%p)
-            enddo
-            childs(size(key) + 1)%p%implicit = .true.
-            childs(size(key) + 1)%p%inline = .true.
-            call write_parameter(childs(size(key) + 1)%p, def, new)
-        endif
-    end subroutine write_inline_parameter
-
-    subroutine write_inline_string(table, label, key, def, new)
-        type(toml_table), intent(inout) :: table
-        character(len=*), intent(in) :: label
-        character(len=*), intent(in) :: key(:)
-        character(len=*), intent(in) :: def
-        character(len=*), intent(in) :: new
-
-        integer :: i
-
-        type(childsptr), allocatable :: childs(:)
-
-        allocate(childs(size(key) + 1))
-
-        if (trim(def) /= trim(new)) then
-            call get_value(table, trim(label), childs(1)%p)
-
-            do i = 1, size(key) - 1
-                call get_value(childs(i)%p, trim(key(i)), childs(i + 1)%p)
-            enddo
-            childs(size(key))%p%implicit = .true.
-            call set_value(childs(size(key))%p, trim(key(size(key))),  trim(new))
-        endif
-    end subroutine write_inline_string
-
-    subroutine write_inline_real(table, label, key, def, new)
-        type(toml_table), intent(inout) :: table
-        character(len=*), intent(in) :: label
-        character(len=*), intent(in) :: key(:)
-        real, intent(in) :: def
-        real, intent(in) :: new
-
-        integer :: i
-
-        type(childsptr), allocatable :: childs(:)
-
-        allocate(childs(size(key) + 1))
-
-        if (def /= new) then
-            call get_value(table, trim(label), childs(1)%p)
-
-            do i = 1, size(key) - 1
-                call get_value(childs(i)%p, trim(key(i)), childs(i + 1)%p)
-            enddo
-            childs(size(key))%p%implicit = .true.
-            call set_value(childs(size(key))%p, trim(key(size(key))),  new)
-        endif
-    end subroutine write_inline_real
-
-    subroutine write_inline_logical(table, label, key, def, new)
-        type(toml_table), intent(inout) :: table
-        character(len=*), intent(in) :: label
-        character(len=*), intent(in) :: key(:)
-        logical, intent(in) :: def
-        logical, intent(in) :: new
-
-        integer :: i
-
-        type(childsptr), allocatable :: childs(:)
-
-        allocate(childs(size(key) + 1))
-
-        if (def /= new) then
-            call get_value(table, trim(label), childs(1)%p)
-
-            do i = 1, size(key) - 1
-                call get_value(childs(i)%p, trim(key(i)), childs(i + 1)%p)
-            enddo
-            childs(size(key))%p%implicit = .true.
-            call set_value(childs(size(key))%p, trim(key(size(key))),  new)
-        endif
-    end subroutine write_inline_logical
-
-    subroutine write_inline_array(table, label, key, def, new)
-        type(toml_table), intent(inout) :: table
-        character(len=*), intent(in) :: label
-        character(len=*), intent(in) :: key(:)
-        real, intent(in) :: def(:)
-        real, intent(in) :: new(:)
-
-        integer :: i
-
-        type(childsptr), allocatable :: childs(:)
-        type(toml_array), pointer :: array
-
-        allocate(childs(size(key)))
-
-        if (any(def /= new)) then
-            call get_value(table, trim(label), childs(1)%p)
-
-            do i = 1, size(key) - 1
-                call get_value(childs(i)%p, trim(key(i)), childs(i + 1)%p)
-            enddo
-            childs(size(key))%p%implicit = .true.
-            call get_value(childs(size(key))%p, key(size(key)),  array)
-            call set_value(array, new)
-        endif
-        deallocate(childs)
-    end subroutine write_inline_array
-
-    subroutine write_parameter(table, old_input, new_input)
-        type(toml_table), intent(inout) :: table
-        type(parameter), intent(in) :: old_input
-        type(parameter), intent(in) :: new_input
-
-        if (old_input%value /= new_input%value) then
-            call set_value(table, "value", anint(new_input%value * 1e5)/1e5)
-        endif
-        if (old_input%min /= new_input%min) then
-            call set_value(table, "min", anint(new_input%min * 1e5)/1e5)
-        endif
-        if (old_input%max /= new_input%max) then
-            call set_value(table, "max", anint(new_input%max * 1e5)/1e5)
-        endif
-        if (old_input%opti /= new_input%opti) then
-            call set_value(table, "opti", int(new_input%opti))
-        endif
-        if (old_input%sameas /= new_input%sameas) then
-            call set_value(table, "sameas", int(new_input%sameas))
-        endif
+        end associate
     end subroutine
-
-    subroutine count_basins_string(values, pnum, indexes)
-        character(len=*), intent(in) :: values(:)
-        integer, intent(out) :: pnum
-        integer, allocatable, intent(out) :: indexes(:)
-        logical, allocatable :: mask(:)
-
-        integer :: i, num, inum, index
-
-        pnum = 1
-        inum = 1
-        do i = 1, size(values)
-            num = count(values(:) == values(i))
-            if (num > pnum) then
-                pnum = num
-                inum = i
-            endif
-        enddo
-
-        allocate(indexes(pnum))
-        allocate(mask(size(values)))
-        mask(:) = .true.
-        indexes(:) = 0
-        if (pnum > 1 .or. size(values) == 1) then
-            index = 0
-            do i = 1, pnum
-                index = findloc(values(:) == values(inum), .true., mask=mask, dim=1)
-                mask(index) = .false.
-                indexes(i) = index
-            enddo
-        endif
-    end subroutine count_basins_string
-
-    subroutine count_basins_real(values, pnum, indexes)
-        real, intent(in) :: values(:)
-        integer, intent(out) :: pnum
-        integer, allocatable, intent(out) :: indexes(:)
-
-        integer :: i, num, inum, index
-        logical, allocatable :: mask(:)
-
-        pnum = 1
-        inum = 1
-        do i = 1, size(values)
-            num = count(values(:) == values(i))
-            if (num > pnum) then
-                pnum = num
-                inum = i
-            endif
-        enddo
-
-        allocate(indexes(pnum))
-        allocate(mask(size(values)))
-        mask(:) = .true.
-        indexes(:) = 0
-        if (pnum > 1 .or. size(values) == 1) then
-            index = 0
-            do i = 1, pnum
-                index = findloc(values(:) == values(inum), .true., mask=mask, dim=1)
-                mask(index) = .false.
-                indexes(i) = index
-            enddo
-        endif
-    end subroutine count_basins_real
-
-    subroutine count_basins_logical(values, pnum, indexes)
-        logical, intent(in) :: values(:)
-        integer, intent(out) :: pnum
-        integer, allocatable, intent(out) :: indexes(:)
-        logical, allocatable :: mask(:)
-
-        integer :: i, num, inum, index
-
-        pnum = 1
-        inum = 1
-        do i = 1, size(values)
-            num = count(values(:) == values(i))
-            if (num > pnum) then
-                pnum = num
-                inum = i
-            endif
-        enddo
-
-        allocate(indexes(pnum))
-        allocate(mask(size(values)))
-        mask(:) = .true.
-        indexes(:) = 0
-        if (pnum > 1 .or. size(values) == 1) then
-            index = 0
-            do i = 1, pnum
-                index = findloc(values(:) == values(inum), .true., mask=mask, dim=1)
-                mask(index) = .false.
-                indexes(i) = index
-            enddo
-        endif
-    end subroutine count_basins_logical
 
 end module mod_basin_record

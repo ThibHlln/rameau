@@ -4,7 +4,7 @@ module mod_thornthwaite_reservoir
     implicit none
     private
 
-    public :: thornthwaite_reservoir, production
+    public :: thornthwaite_reservoir, production_thornthwaite
 
     type :: thornthwaite_reservoir
         type(parameter) :: capacity = parameter(&
@@ -13,12 +13,12 @@ module mod_thornthwaite_reservoir
         real :: sw = 0
             !! Water content of the soil (mm)
     contains
-        procedure :: production
+        procedure :: production => production_thornthwaite
     end type thornthwaite_reservoir
 
     contains
 
-    subroutine production(self, rain, pet, runoff, aet, upet)
+    subroutine production_thornthwaite(self, rain, pet, runoff, aet, upet)
         class(thornthwaite_reservoir), intent(inout) :: self
         real, intent(in) :: rain
             !! Rainfall (P) (mm)
@@ -49,6 +49,6 @@ module mod_thornthwaite_reservoir
             runoff = 0
         endif
 
-    end subroutine production
+    end subroutine production_thornthwaite
 
 end module mod_thornthwaite_reservoir

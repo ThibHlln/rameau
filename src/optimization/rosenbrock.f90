@@ -773,7 +773,7 @@ contains
             call self%set_param_opti(xpar)
         endif
 
-        call self%sim%local_run(1, self%sim%ntimesteps)
+        call self%sim%local_run(1, self%sim%ntimestep)
         call self%regressions()
 
         call self%get_param_opti(xprim)

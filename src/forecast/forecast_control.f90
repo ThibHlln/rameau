@@ -5,7 +5,7 @@ module mod_forecast_control
     use mod_multiple_inputs
     use mod_forecast
     use mod_tree
-    use mod_inputs_control
+    use mod_input_control
     use mod_outputs_control
     use mod_simulation
 
@@ -61,10 +61,11 @@ contains
         integer :: year
         type(datetime), allocatable :: dates(:)
         
-
         self%fcast = fcast
         self%inputc = inputc
     
+        call self%inputcf%init(self%fcast%input_fmt, basin_tree%nbasin)
+
         ! Define forecast rainfall
         call self%read_field( &
             self%inputcf%rainfall, & ! Forecast field to defined
@@ -271,7 +272,6 @@ contains
 
         type(datetime), allocatable :: dates(:)
 
-
         call self%outputc%write_outputs( &
             self%sim%basin_tree, error, 1, self%iemission &
         )
@@ -306,10 +306,13 @@ contains
 
         integer :: i
 
+        call self%inputcf%allocate_meteo_input(field)
         if (filename /= '') then
-            call self%inputcf%read_field_from_file( &
-                field, filename, self%sim%basin_tree, error, check &
+            call self%inputcf%read_input_from_file( &
+                field, filename, error, check &
             ) 
+            if (allocated(error)) return
+            call apply_weights(field%data, self%sim%basin_tree, error)
             if (allocated(error)) return
         else
             field = default_field
@@ -391,20 +394,20 @@ contains
         integer, intent(in) :: iend
         
         type(input) :: tmp
-        integer :: ntimesteps
+        integer :: ntimestep
 
-        ntimesteps = iend - istart + 1
+        ntimestep = iend - istart + 1
 
         if (allocated(field%data)) then
             tmp = field
             deallocate(field%data)
             deallocate(field%dates)
-            field%ntimesteps = ntimesteps
+            field%ntimestep = ntimestep
             allocate(field%data( &
-                field%ntimesteps, &
+                field%ntimestep, &
                 field%nbasin &
             ))
-            allocate(field%dates(field%ntimesteps))
+            allocate(field%dates(field%ntimestep))
             field%data(:, :) = tmp%data(istart:iend, :)
             field%dates(:) = tmp%dates(istart:iend)
         endif

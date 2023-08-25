@@ -20,16 +20,16 @@ contains
     subroutine output_get_data_size(ptr, d, alloc) bind(c)
         type(c_ptr), intent(in) :: ptr
         integer(c_int), intent(out) :: d(2)
-        integer(c_bool), intent(out) :: alloc
+        integer(c_int), intent(out) :: alloc
         type(output), pointer :: t
 
         call c_f_pointer(ptr, t)
         if (allocated(t%data)) then
             d(:) = shape(t%data)
-            alloc = .true.
+            alloc = 1
         else
             d(:) = 0
-            alloc = .false.
+            alloc = 0
         endif
     end subroutine
 

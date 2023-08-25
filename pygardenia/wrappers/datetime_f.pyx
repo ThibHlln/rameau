@@ -11,6 +11,7 @@ cdef class Datetime_f:
     def __dealloc__(self):
         if self._destroy:
             datetime_dealloc(&self._ptr)
+            self._ptr = NULL
     
     def getDatetime(self):
         cdef int year
@@ -20,10 +21,34 @@ cdef class Datetime_f:
         cdef int minute
         cdef int second
         cdef int millisecond
-        cdef double tz
-        datetime_get_datetime(&self._ptr, &year, &month, &day, &hour, &minute, &second, &millisecond, &tz)
+
+        datetime_get_datetime(
+            &self._ptr, &year, &month, &day,
+            &hour, &minute, &second, &millisecond
+        )
         date = datetime.datetime(year=year, day=day, month=month,
             hour=hour, minute=minute, second=second,
             microsecond=millisecond*1000
         )
         return date
+    
+    def setDatetime(self, date):
+        cdef int year
+        cdef int month
+        cdef int day
+        cdef int hour
+        cdef int minute
+        cdef int second
+        cdef int millisecond
+
+        year = date.year
+        month = date.month
+        day = date.day
+        hour = date.hour
+        minute = date.minute
+        second = date.second
+        millisecond = int(date.microsecond / 1000)
+        datetime_set_datetime(
+            &self._ptr, &year, &month, &day,
+            &hour, &minute, &second, &millisecond
+        )

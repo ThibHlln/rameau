@@ -17,12 +17,12 @@ module mod_transfer_reservoir
         type(overflow) :: overflow
         real :: h = 0
     contains
-        procedure :: transfer
+        procedure :: transf
     end type
 
 contains
 
-    subroutine transfer(self, istep, total_runoff, runoff, seepage, overfl)
+    subroutine transf(self, istep, total_runoff, runoff, seepage, overfl)
         class(transfer_reservoir), intent(inout) :: self
         integer, intent(in) :: istep
         real, intent(in) :: total_runoff
@@ -56,5 +56,5 @@ contains
         self%h = max(self%h, 0.)
 
         end associate
-    end subroutine transfer
+    end subroutine transf
 end module mod_transfer_reservoir

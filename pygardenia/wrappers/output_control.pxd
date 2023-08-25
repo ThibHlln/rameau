@@ -1,4 +1,4 @@
-cdef class OutputsControl:
+cdef class OutputControl:
     cdef void *_ptr
     cdef bint _destroy 
 

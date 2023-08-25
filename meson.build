@@ -16,13 +16,17 @@ opt_var = cmake.subproject_options()
 opt_var.add_cmake_defines(
     {
         'CMAKE_MSVC_RUNTIME_LIBRARY': 'MultiThreaded',
-        'CMAKE_POLICY_DEFAULT_CMP0091': 'NEW'
+        'CMAKE_POLICY_DEFAULT_CMP0091': 'NEW',
+        'CMAKE_POLICY_DEFAULT_CMP0126': 'NEW'
     }
 )
 opt_var.append_compile_args('fortran', '-fPIC')
 
 sub_proj = cmake.subproject('datetime-fortran', options: opt_var)
 datetimefortran_dep = sub_proj.dependency('datetime')
+
+sub_proj = cmake.subproject('stdlib', options: opt_var)
+stdlib_dep = sub_proj.dependency('fortran_stdlib')
 
 tomlf_dep = dependency(
     'toml-f',
@@ -37,7 +41,7 @@ subdir('tests')
 
 e = executable('gardenia', 'src/main.f90',
     link_with: libgardenia_static,
-    dependencies : [tomlf_dep, datetimefortran_dep],
+    dependencies : [tomlf_dep, datetimefortran_dep, stdlib_dep],
 )
 
 test(

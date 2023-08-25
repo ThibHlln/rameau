@@ -10,14 +10,16 @@ cdef class CriteriaGroundwater:
         if self._destroy:
             criteria_groundwater_dealloc(&self._ptr)
     
-    property nash:
-        def __get__(self):
-            cdef float var
-            criteria_groundwater_get_nash(&self._ptr, &var)
-            return var
+    @property
+    def nash(self):
+        cdef float var
+        criteria_groundwater_get_nash(&self._ptr, &var)
+        return var
+    
+    @nash.setter
+    def nash(self, float var):
+        criteria_groundwater_set_nash(&self._ptr, &var)
 
-        def __set__(self, float var):
-            criteria_groundwater_get_nash(&self._ptr, &var)
 
 cdef class CriteriaRiverflow:
     def __cinit__(self, bint alloc = True):
@@ -31,65 +33,72 @@ cdef class CriteriaRiverflow:
         if self._destroy:
             criteria_riverflow_dealloc(&self._ptr)
     
-    property nash:
-        def __get__(self):
-            cdef float var
-            criteria_riverflow_get_nash(&self._ptr, &var)
-            return var
+    @property
+    def nash(self):
+        cdef float var
+        criteria_riverflow_get_nash(&self._ptr, &var)
+        return var
 
-        def __set__(self, float var):
-            criteria_riverflow_get_nash(&self._ptr, &var)
+    @nash.setter
+    def nash(self, float var):
+        criteria_riverflow_set_nash(&self._ptr, &var)
 
-    property kge:
-        def __get__(self):
-            cdef float var
-            criteria_riverflow_get_kge(&self._ptr, &var)
-            return var
+    @property
+    def kge(self):
+        cdef float var
+        criteria_riverflow_get_kge(&self._ptr, &var)
+        return var
 
-        def __set__(self, float var):
-            criteria_riverflow_get_kge(&self._ptr, &var)
+    @kge.setter
+    def kge(self, float var):
+        criteria_riverflow_set_kge(&self._ptr, &var)
 
-    property kge_2012:
-        def __get__(self):
-            cdef float var
-            criteria_riverflow_get_kge_2012(&self._ptr, &var)
-            return var
+    @property
+    def kge_2012(self):
+        cdef float var
+        criteria_riverflow_get_kge_2012(&self._ptr, &var)
+        return var
 
-        def __set__(self, float var):
-            criteria_riverflow_get_kge_2012(&self._ptr, &var)
+    @kge_2012.setter
+    def kge_2012(self, float var):
+        criteria_riverflow_set_kge_2012(&self._ptr, &var)
 
-    property nash_sqrt:
-        def __get__(self):
-            cdef float var
-            criteria_riverflow_get_nash_sqrt(&self._ptr, &var)
-            return var
+    @property
+    def nash_sqrt(self):
+        cdef float var
+        criteria_riverflow_get_nash_sqrt(&self._ptr, &var)
+        return var
 
-        def __set__(self, float var):
-            criteria_riverflow_get_nash_sqrt(&self._ptr, &var)
+    @nash_sqrt.setter
+    def nash_sqrt(self, float var):
+        criteria_riverflow_set_nash_sqrt(&self._ptr, &var)
 
-    property kge_sqrt:
-        def __get__(self):
-            cdef float var
-            criteria_riverflow_get_kge_sqrt(&self._ptr, &var)
-            return var
+    @property
+    def kge_sqrt(self):
+        cdef float var
+        criteria_riverflow_get_kge_sqrt(&self._ptr, &var)
+        return var
 
-        def __set__(self, float var):
-            criteria_riverflow_get_kge_sqrt(&self._ptr, &var)
+    @kge_sqrt.setter
+    def kge_sqrt(self, float var):
+        criteria_riverflow_set_kge_sqrt(&self._ptr, &var)
 
-    property kge_2012_sqrt:
-        def __get__(self):
-            cdef float var
-            criteria_riverflow_get_kge_2012_sqrt(&self._ptr, &var)
-            return var
+    @property
+    def kge_2012_sqrt(self):
+        cdef float var
+        criteria_riverflow_get_kge_2012_sqrt(&self._ptr, &var)
+        return var
 
-        def __set__(self, float var):
-            criteria_riverflow_get_kge_2012_sqrt(&self._ptr, &var)
+    @kge_2012_sqrt.setter
+    def kge_2012_sqrt(self, float var):
+        criteria_riverflow_set_kge_2012_sqrt(&self._ptr, &var)
 
-    property ratio:
-        def __get__(self):
-            cdef float var
-            criteria_riverflow_get_ratio(&self._ptr, &var)
-            return var
+    @property
+    def ratio(self):
+        cdef float var
+        criteria_riverflow_get_ratio(&self._ptr, &var)
+        return var
 
-        def __set__(self, float var):
-            criteria_riverflow_get_ratio(&self._ptr, &var)
+    @ratio.setter
+    def ratio(self, float var):
+        criteria_riverflow_set_ratio(&self._ptr, &var)

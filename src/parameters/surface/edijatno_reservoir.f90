@@ -4,7 +4,7 @@ module mod_edijatno_reservoir
     implicit none
     private
     
-    public :: edijatno_reservoir, production
+    public :: edijatno_reservoir, production_edijatno
 
     type :: edijatno_reservoir
         type(parameter) :: capacity = parameter(&
@@ -15,12 +15,12 @@ module mod_edijatno_reservoir
         real :: sw
             !! Water content of the soil (mm)
     contains
-        procedure :: production
+        procedure :: production => production_edijatno
     end type edijatno_reservoir
 
     contains
 
-    subroutine production(self, rain, pet, runoff, aet, upet)
+    subroutine production_edijatno(self, rain, pet, runoff, aet, upet)
         class(edijatno_reservoir), intent(inout) :: self
         
         real, intent(in) :: rain
@@ -74,6 +74,6 @@ module mod_edijatno_reservoir
             self%sw = min(self%sw , self%capacity%value)
             runoff = rainr - (self%sw - psw) + overflow
         endif
-    end subroutine production
+    end subroutine production_edijatno
 
 end module mod_edijatno_reservoir

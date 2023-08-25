@@ -12,7 +12,7 @@ module mod_main
     use mod_opti_control, only: optimize
     use mod_forecast_control
 
-    use mod_inputs_control
+    use mod_input_control
 
     implicit none
 
@@ -65,19 +65,16 @@ contains
         if (allocated(error)) deallocate(error)
 
         call inputc%init(com%input_fmt, bas%basin_tree%nbasin)
-
-        call inputc%read_meteo_from_files( &
-            com%filenames, bas%basin_tree, error &
-        )
+        call inputc%read_meteo_from_files(com%filenames, error)
         if (allocated(error)) return
-        call inputc%read_observation_from_files( &
-            com%filenames, error &
-        )
+        call inputc%apply_meteo_weights(bas%basin_tree, error)
+        if (allocated(error)) return
+        call inputc%read_observation_from_files(com%filenames, error)
         if (allocated(error)) return
 
         call outputc%init(&
             com%name, &
-            inputc%rainfall%ntimesteps, &
+            inputc%rainfall%ntimestep, &
             inputc%rainfall%dates, &
             bas%basin_tree &
         )

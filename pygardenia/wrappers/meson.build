@@ -6,8 +6,11 @@ sources = files([
     'fortran/wrapper_forecast_control.f90',
     'fortran/wrapper_mod_main.f90',
     'fortran/wrapper_output.f90',
-    'fortran/wrapper_outputs_control.f90',
+    'fortran/wrapper_output_control.f90',
     'fortran/wrapper_serde_error.f90',
+    'fortran/wrapper_input_format.f90',
+    'fortran/wrapper_input.f90',
+    'fortran/wrapper_input_control.f90'
 ])
 
 libwrapper_static = static_library(
@@ -23,8 +26,11 @@ components = {
   'mod_main':'mod_main.pyx',
   'criteria':'criteria.pyx',
   'output':'output.pyx',
-  'outputs_control':'outputs_control.pyx',
-  'datetime_f':'datetime_f.pyx'
+  'output_control':'output_control.pyx',
+  'datetime_f':'datetime_f.pyx',
+  'input_format':'input_format.pyx',
+  'input':'input.pyx',
+  'input_control':'input_control.pyx'
 }
 
 incdir_numpy = run_command(py,

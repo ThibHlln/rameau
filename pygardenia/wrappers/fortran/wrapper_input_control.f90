@@ -1,0 +1,268 @@
+
+module wrapper_input_control
+    use iso_c_binding
+    use datetime_module
+    use mod_input_control, only : input_control
+    use mod_input, only : input
+    use mod_main, only : error
+
+    implicit none
+  
+    public
+
+    private :: get_process, set_process
+
+contains
+  
+    subroutine input_control_alloc(ptr) bind(c)
+        type(c_ptr), intent(out) :: ptr
+
+        type(input_control), pointer :: var
+        allocate(var)
+        ptr = c_loc(var)
+    end subroutine
+  
+    subroutine input_control_destroy(ptr) bind(c)
+        type(c_ptr), intent(in) :: ptr
+
+        type(input_control), pointer :: var
+        call c_f_pointer(ptr, var)
+        deallocate(var)
+    end subroutine
+
+    subroutine input_control_get_nbasin(ptr, val) bind(c)
+        type(c_ptr), intent(in) :: ptr
+        integer(c_int), intent(out) :: val
+
+        type(input_control), pointer :: var
+        call c_f_pointer(ptr, var)
+        val = var%nbasin
+    end subroutine
+
+    subroutine input_control_set_nbasin(ptr, val) bind(c)
+        type(c_ptr), intent(in) :: ptr
+        integer(c_int), intent(in) :: val
+
+        type(input_control), pointer :: var
+        call c_f_pointer(ptr, var)
+        var%nbasin = val
+    end subroutine
+
+    subroutine input_control_get_rainfall(ptr, ptr1) bind(c)
+        type(c_ptr), intent(in) :: ptr
+        type(c_ptr), intent(out) :: ptr1
+
+        type(input_control), pointer :: val
+
+        call c_f_pointer(ptr, val)
+        call get_process(val%rainfall, ptr1)
+    end subroutine
+
+    subroutine input_control_set_rainfall(ptr, ptr1) bind(c)
+        type(c_ptr), intent(in) :: ptr
+        type(c_ptr), intent(in) :: ptr1
+
+        type(input_control), pointer :: val
+        type(input), pointer :: val1
+
+        call c_f_pointer(ptr, val)
+        call c_f_pointer(ptr1, val1)
+
+        call set_process(val%rainfall, val1)
+    end subroutine
+
+    subroutine input_control_get_pet(ptr, ptr1) bind(c)
+        type(c_ptr), intent(in) :: ptr
+        type(c_ptr), intent(out) :: ptr1
+
+        type(input_control), pointer :: val
+
+        call c_f_pointer(ptr, val)
+        call get_process(val%pet, ptr1)
+    end subroutine
+
+    subroutine input_control_set_pet(ptr, ptr1) bind(c)
+        type(c_ptr), intent(in) :: ptr
+        type(c_ptr), intent(in) :: ptr1
+
+        type(input_control), pointer :: val
+        type(input), pointer :: val1
+
+        call c_f_pointer(ptr, val)
+        call c_f_pointer(ptr1, val1)
+
+        call set_process(val%pet, val1)
+    end subroutine
+
+    subroutine input_control_get_temperature(ptr, ptr1) bind(c)
+        type(c_ptr), intent(in) :: ptr
+        type(c_ptr), intent(out) :: ptr1
+
+        type(input_control), pointer :: val
+
+        call c_f_pointer(ptr, val)
+        call get_process(val%temperature, ptr1)
+    end subroutine
+
+    subroutine input_control_set_temperature(ptr, ptr1) bind(c)
+        type(c_ptr), intent(in) :: ptr
+        type(c_ptr), intent(in) :: ptr1
+
+        type(input_control), pointer :: val
+        type(input), pointer :: val1
+
+        call c_f_pointer(ptr, val)
+        call c_f_pointer(ptr1, val1)
+
+        call set_process(val%temperature, val1)
+    end subroutine
+
+    subroutine input_control_get_snow(ptr, ptr1) bind(c)
+        type(c_ptr), intent(in) :: ptr
+        type(c_ptr), intent(out) :: ptr1
+
+        type(input_control), pointer :: val
+
+        call c_f_pointer(ptr, val)
+        call get_process(val%snow, ptr1)
+    end subroutine
+
+    subroutine input_control_set_snow(ptr, ptr1) bind(c)
+        type(c_ptr), intent(in) :: ptr
+        type(c_ptr), intent(in) :: ptr1
+
+        type(input_control), pointer :: val
+        type(input), pointer :: val1
+
+        call c_f_pointer(ptr, val)
+        call c_f_pointer(ptr1, val1)
+
+        call set_process(val%snow, val1)
+    end subroutine
+
+    subroutine input_control_get_riverobs(ptr, ptr1) bind(c)
+        type(c_ptr), intent(in) :: ptr
+        type(c_ptr), intent(out) :: ptr1
+
+        type(input_control), pointer :: val
+
+        call c_f_pointer(ptr, val)
+        ptr1 = c_loc(val%riverobs)
+    end subroutine
+
+    subroutine input_control_set_riverobs(ptr, ptr1) bind(c)
+        type(c_ptr), intent(in) :: ptr
+        type(c_ptr), intent(in) :: ptr1
+
+        type(input_control), pointer :: val
+        type(input), pointer :: val1
+
+        call c_f_pointer(ptr, val)
+        call c_f_pointer(ptr1, val1)
+        val%riverobs = val1
+    end subroutine
+
+    subroutine input_control_get_riverpumping(ptr, ptr1) bind(c)
+        type(c_ptr), intent(in) :: ptr
+        type(c_ptr), intent(out) :: ptr1
+
+        type(input_control), pointer :: val
+
+        call c_f_pointer(ptr, val)
+        ptr1 = c_loc(val%riverpumping)
+    end subroutine
+
+    subroutine input_control_set_riverpumping(ptr, ptr1) bind(c)
+        type(c_ptr), intent(in) :: ptr
+        type(c_ptr), intent(in) :: ptr1
+
+        type(input_control), pointer :: val
+        type(input), pointer :: val1
+
+        call c_f_pointer(ptr, val)
+        call c_f_pointer(ptr1, val1)
+        val%riverpumping = val1
+    end subroutine
+
+    subroutine input_control_get_groundwaterobs(ptr, ptr1) bind(c)
+        type(c_ptr), intent(in) :: ptr
+        type(c_ptr), intent(out) :: ptr1
+
+        type(input_control), pointer :: val
+
+        call c_f_pointer(ptr, val)
+        ptr1 = c_loc(val%groundwaterobs)
+    end subroutine
+
+    subroutine input_control_set_groundwaterobs(ptr, ptr1) bind(c)
+        type(c_ptr), intent(in) :: ptr
+        type(c_ptr), intent(in) :: ptr1
+
+        type(input_control), pointer :: val
+        type(input), pointer :: val1
+
+        call c_f_pointer(ptr, val)
+        call c_f_pointer(ptr1, val1)
+        val%groundwaterobs = val1
+    end subroutine
+
+    subroutine input_control_get_groundwaterpumping(ptr, ptr1) bind(c)
+        type(c_ptr), intent(in) :: ptr
+        type(c_ptr), intent(out) :: ptr1
+
+        type(input_control), pointer :: val
+
+        call c_f_pointer(ptr, val)
+        ptr1 = c_loc(val%groundwaterpumping)
+    end subroutine
+
+    subroutine input_control_set_groundwaterpumping(ptr, ptr1) bind(c)
+        type(c_ptr), intent(in) :: ptr
+        type(c_ptr), intent(in) :: ptr1
+
+        type(input_control), pointer :: val
+        type(input), pointer :: val1
+
+        call c_f_pointer(ptr, val)
+        call c_f_pointer(ptr1, val1)
+        val%groundwaterpumping = val1
+    end subroutine
+
+    subroutine input_control_check_timesteps(ptr, ptr1) bind(c)
+        type(c_ptr), intent(in) :: ptr
+        type(c_ptr), intent(in) :: ptr1
+
+        type(input_control), pointer :: val
+        type(input), pointer :: val1
+
+        call c_f_pointer(ptr, val)
+        call c_f_pointer(ptr1, val1)
+
+        call val%check_timesteps(val1, error)
+    end subroutine
+
+    subroutine get_process(val, ptr1)
+        class(input), allocatable, target, intent(inout) :: val
+        type(c_ptr), intent(out) :: ptr1
+
+        type(input), pointer :: val1
+
+        if (.not. allocated(val)) allocate(input::val)
+        val1 => val
+        ptr1 = c_loc(val1)
+    end subroutine
+
+    subroutine set_process(val, val1)
+        class(input), allocatable, intent(inout) :: val
+        type(input), intent(in) :: val1
+
+        if (allocated(val)) deallocate(val)
+        allocate(input::val)
+
+        select type(q => val)
+        type is (input)
+            q = val1
+        end select
+    end subroutine
+
+end module

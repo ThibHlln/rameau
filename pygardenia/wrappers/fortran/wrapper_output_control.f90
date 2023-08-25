@@ -25,17 +25,17 @@ contains
     subroutine outputs_control_get_dates_size(ptr, d, alloc) bind(c)
         type(c_ptr), intent(in) :: ptr
         integer(c_int), intent(out) :: d
-        logical(c_bool), intent(out) :: alloc
+        integer(c_int), intent(out) :: alloc
         type(output_control), pointer :: t
         integer :: ds(1)
         call c_f_pointer(ptr, t)
         if (allocated(t%dates)) then
             ds = shape(t%dates)
             d = ds(1)
-            alloc = .true.
+            alloc = 1
         else
             d = 0
-            alloc = .false.
+            alloc = 0
         endif
     end subroutine
 
@@ -74,17 +74,17 @@ contains
     subroutine outputs_control_get_crit_gw_size(ptr, d, alloc) bind(c)
         type(c_ptr), intent(in) :: ptr
         integer(c_int), intent(out) :: d
-        logical(c_bool), intent(out) :: alloc
+        integer(c_int), intent(out) :: alloc
         type(output_control), pointer :: t
         integer :: ds(1)
         call c_f_pointer(ptr, t)
         if (allocated(t%crit_gw)) then
             ds = shape(t%crit_gw)
             d = ds(1)
-            alloc = .true.
+            alloc = 1
         else
             d = 0
-            alloc = .false.
+            alloc = 0
         endif
     end subroutine
 
@@ -105,17 +105,17 @@ contains
     subroutine outputs_control_get_crit_riv_size(ptr, d, alloc) bind(c)
         type(c_ptr), intent(in) :: ptr
         integer(c_int), intent(out) :: d
-        logical(c_bool), intent(out) :: alloc
+        integer(c_int), intent(out) :: alloc
         type(output_control), pointer :: t
         integer :: ds(1)
         call c_f_pointer(ptr, t)
         if (allocated(t%crit_river)) then
             ds = shape(t%crit_river)
             d = ds(1)
-            alloc = .true.
+            alloc = 1
         else
             d = 0
-            alloc = .false.
+            alloc = 0
         endif
     end subroutine
 
@@ -141,22 +141,22 @@ contains
 
     subroutine outputs_control_get_forecast_results_size(ptr, arr_size, alloc) bind(C)
         type(c_ptr), intent(in) :: ptr
-        integer(c_int), intent(out) :: arr_size(4)
-        logical(c_bool), intent(out) :: alloc
+        integer(c_int64_t), intent(out) :: arr_size(4)
+        integer(c_int), intent(out) :: alloc
         type(output_control), pointer :: t
         call c_f_pointer(ptr, t)
         if (allocated(t%forecast_results)) then
             arr_size = shape(t%forecast_results)
-            alloc = .true.
+            alloc = 1
         else
             arr_size = 0
-            alloc = .false.
+            alloc = 0
         endif
     end subroutine
   
     subroutine outputs_control_get_forecast_results(ptr, d, arr) bind(C)
         type(c_ptr), intent(in) :: ptr
-        integer(c_int), intent(in) :: d(4)
+        integer(c_int64_t), intent(in) :: d(4)
         real(c_float), intent(out) :: arr(d(1), d(2), d(3), d(4))
         type(output_control), pointer :: t
         call c_f_pointer(ptr, t)

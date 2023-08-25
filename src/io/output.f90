@@ -10,23 +10,23 @@ module mod_output
 
     type, extends(abstract_input_output), public :: output
     contains
-        procedure :: init => initialize
+        procedure :: init => initialize_output
         procedure :: write
     end type
 
 contains
 
-    subroutine initialize(self, ntimesteps, nbasin)
+    subroutine initialize_output(self, ntimestep, nbasin)
         class(output), intent(inout) :: self
-        integer, intent(in) :: ntimesteps
+        integer, intent(in) :: ntimestep
         integer, intent(in) :: nbasin
 
         self%nbasin = nbasin
-        self%ntimesteps = ntimesteps
+        self%ntimestep = ntimestep
         if (allocated(self%data)) deallocate(self%data)
-        allocate(self%data(self%ntimesteps, self%nbasin))
+        allocate(self%data(self%ntimestep, self%nbasin))
         self%data(:, :) = 0
-    end subroutine initialize
+    end subroutine initialize_output
 
     subroutine write(self, file, basins, dates, istart, iend)
         class(output), intent(inout) :: self
@@ -44,7 +44,7 @@ contains
 
         kstart = 1
         if (present(istart)) kstart = istart
-        kend = self%ntimesteps
+        kend = self%ntimestep
         if (present(iend)) kend = iend
 
         open (action='write', file=file, iostat=ierr, newunit=iul)

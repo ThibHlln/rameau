@@ -1,0 +1,5 @@
+
+[wrap-git]
+directory = stdlib
+url = https://github.com/fortran-lang/stdlib
+revision = v0.2.1
