@@ -1,25 +1,14 @@
-module mod_outputs_control
+module mod_output_control
     use serde_error
-    use iso_c_binding, only : c_int16_t, c_null_char
 
     use datetime_module
 
     use mod_output
     use mod_tree
     use mod_criteria
-    use mod_basin_record
-    use mod_common_record
+    use mod_output_format
 
     implicit none
-
-    interface
-        function mkdir(path, mode) bind(c, name="mkdir")
-            use iso_c_binding
-            integer(c_int) :: mkdir
-            character(kind=c_char, len=1) :: path(*)
-            integer(c_int16_t), value :: mode
-        end function mkdir
-    end interface
 
     type :: output_control
         type(output) :: riverflow
@@ -40,7 +29,6 @@ module mod_outputs_control
         type(output), allocatable :: exchanges_flow(:)
         type(output), allocatable :: gw_overflow(:)
         type(output), allocatable :: gw_state(:)
-        character(len=1000) :: simulation_name
         type(datetime), allocatable :: dates(:)
 
         real, allocatable :: forecast_results(:, :, :, :)
@@ -50,35 +38,35 @@ module mod_outputs_control
         type(criteria_riverflow), allocatable :: crit_opti_river(:)
         type(criteria_groundwater), allocatable :: crit_opti_gw(:)
     contains
-        procedure :: init => init_outputs
-        procedure, private :: create_directory
-        procedure :: write_outputs
+        procedure :: init => init_output_control
+        procedure :: write_output
+        procedure :: write_riverflow
+        procedure :: write_watertable
         procedure :: write_parameters
         procedure :: write_criteria
+        procedure :: write_criteria_watertable
+        procedure :: write_criteria_riverflow
         procedure :: write_forecasts
         procedure :: write_budget
-        procedure :: write_optimized_toml
     end type output_control
 
 contains
 
-    subroutine init_outputs(self, name, ntimestep, dates, basin_tree)
+    subroutine init_output_control(self, ntimestep, dates, basin_tree)
         class(output_control), intent(inout) :: self
-        character(len=*), intent(in) :: name
         integer, intent(in) :: ntimestep
-        type(tree), intent(in) :: basin_tree
         type(datetime), intent(in) :: dates(:)
+        type(tree), intent(in) :: basin_tree
 
         integer :: nbasin
         integer :: i
         integer :: m
 
         nbasin = basin_tree%nbasin
+
         if (allocated(self%dates)) deallocate(self%dates)
         allocate(self%dates(size(dates)))
         self%dates = dates
-
-        write(self%simulation_name, '("outputs-", A)') trim(name)
 
         call self%total_runoff%init(ntimestep, nbasin)
         call self%aet%init(ntimestep, nbasin)
@@ -123,39 +111,16 @@ contains
 
         if (allocated(self%crit_opti_river)) deallocate(self%crit_opti_river)
         allocate(self%crit_opti_river(nbasin))
+    end subroutine 
 
-    end subroutine init_outputs
-
-    subroutine create_directory(self, yname, error)
+    subroutine write_parameters(self, name, basin_tree)
         class(output_control), intent(inout) :: self
-        character(len=*), intent(in) :: yname
-        type(error_type), allocatable, intent(out) :: error
-
-        integer :: i
-        character(len=:), allocatable :: name
-        logical :: ex
-
-        name = trim(adjustl(yname))
-
-        inquire(directory=name, exist=ex)
-
-        if (.not. ex) then
-            i = mkdir(name//C_NULL_CHAR, int(o'770', c_int16_t))
-            if (i /= 0) then
-                call fatal_error(error, "Cannot create "//name//" directory")
-                return
-            endif
-        endif
-    end subroutine create_directory
-
-    subroutine write_parameters(self, basin_tree)
-        class(output_control), intent(inout) :: self
+        character(len=*), intent(in) :: name
         type(tree), intent(in) :: basin_tree
 
         integer :: i, j
         integer :: iul, ierr
         integer :: n
-        character(len=512) :: label
         real, allocatable :: record(:)
         character(len=64), allocatable :: header(:)
         character(len=64) :: gw_header(5)
@@ -207,10 +172,7 @@ contains
             enddo
         enddo
 
-        write(label, *) trim(adjustl(self%simulation_name))// &
-            "/parameters.csv"
-
-        open(action='write', file=trim(label), iostat=ierr, newunit=iul)
+        open(action='write', file=trim(name), iostat=ierr, newunit=iul)
 
         write(fmt, '("(", I0, "(A13, ", A, "), A13)")') &
             size(header) - 1, '";"'
@@ -260,38 +222,46 @@ contains
         close(iul)
     end subroutine write_parameters
 
-    subroutine write_criteria(self, crit, error)
+    subroutine write_criteria_watertable(self, name, crit)
         class(output_control), intent(inout) :: self
+        character(len=*), intent(in) :: name
+        type(criteria_groundwater), intent(in) :: crit(:)
+
+        call self%write_criteria(name, crit)
+    end subroutine
+
+    subroutine write_criteria_riverflow(self, name, crit)
+        class(output_control), intent(inout) :: self
+        character(len=*), intent(in) :: name
+        type(criteria_riverflow), intent(in) :: crit(:)
+
+        call self%write_criteria(name, crit)
+    end subroutine
+
+    subroutine write_criteria(self, name, crit)
+        class(output_control), intent(inout) :: self
+        character(len=*), intent(in) :: name
         class(abstract_criteria), intent(in) :: crit(:)
-        type(error_type), allocatable, intent(out) :: error
 
         real, allocatable :: criteria(:)
         character(len=16), allocatable :: header(:)
-        character(len=512) :: label
         character(len=32) :: fmt
         integer :: i
         integer :: iul, ierr
-
-        call self%create_directory(self%simulation_name, error)
-        if (allocated(error)) return
 
         select type(crit)
         class is (criteria_groundwater)
             allocate(header(1))
             allocate(criteria(1))
             header = ["Nash"]
-            write(label, *) trim(adjustl(self%simulation_name))// &
-                "/criteria_watertable.csv"
         class is (criteria_riverflow)
             allocate(header(7))
             allocate(criteria(7))
             header = ["Nash", "KGE", "KGE_2012", "Nash_sqrt", "KGE_sqrt",  &
                 "KGE_2012_sqrt", "Ratio"]
-            write(label, *) trim(adjustl(self%simulation_name))// &
-                "/criteria_riverflow.csv"
         end select
 
-        open(action='write', file=trim(label), iostat=ierr, newunit=iul)
+        open(action='write', file=trim(name), iostat=ierr, newunit=iul)
 
         if (size(header) == 1) then
             write(fmt, '("(A13)")')
@@ -325,14 +295,38 @@ contains
         close(iul)
     end subroutine write_criteria
 
-    subroutine write_outputs(self, basin_tree, error, istart, iend)
+    subroutine write_riverflow(self, name, basin_tree, istart, iend)
         class(output_control), intent(inout) :: self
+        character(len=*), intent(in) :: name
         type(tree), intent(in) :: basin_tree
-        type(error_type), allocatable, intent(out) :: error
         integer, optional, intent(in) :: istart
         integer, optional, intent(in) :: iend
 
-        character(len=100):: label
+        call self%write_output( &
+            name, self%riverflow, basin_tree, istart, iend &
+        )
+    end subroutine
+
+    subroutine write_watertable(self, name, basin_tree, istart, iend)
+        class(output_control), intent(inout) :: self
+        character(len=*), intent(in) :: name
+        type(tree), intent(in) :: basin_tree
+        integer, optional, intent(in) :: istart
+        integer, optional, intent(in) :: iend
+
+        call self%write_output( &
+            name, self%watertable, basin_tree, istart, iend &
+        )
+    end subroutine
+
+    subroutine write_output(self, name, field, basin_tree, istart, iend)
+        class(output_control), intent(inout) :: self
+        character(len=*), intent(in) :: name
+        type(output), intent(inout) :: field
+        type(tree), intent(in) :: basin_tree
+        integer, optional, intent(in) :: istart
+        integer, optional, intent(in) :: iend
+
         integer :: i
         integer :: kstart
         integer :: kend
@@ -342,44 +336,30 @@ contains
         kend = size(self%dates)
         if (present(iend)) kend = iend
 
-        call self%create_directory(self%simulation_name, error)
-        if (allocated(error)) return
-
         ! Per variables
-        call self%riverflow%write( &
-            trim(self%simulation_name)//"/riverflow.csv", &
-            basin_tree%basins, &
-            self%dates, &
-            istart, iend &
-        )
-        call self%watertable%write( &
-            trim(self%simulation_name)//"/watertable.csv", &
+        call field%write( &
+            trim(name), &
             basin_tree%basins, &
             self%dates, &
             istart, iend &
         )
     end subroutine
 
-    subroutine write_budget(self, basin_tree, error)
+    subroutine write_budget(self, dir, basin_tree)
         class(output_control), intent(inout) :: self
+        character(len=*), intent(in) :: dir
         type(tree), intent(in) :: basin_tree
-        type(error_type), allocatable, intent(out) :: error
 
         integer :: i, j, k
         integer :: iul
         integer :: ierr
         integer :: n
 
-        character(len=:), allocatable :: name
         character(len=1000) :: label
         character(len=100), allocatable :: header(:)
         character(len=100) :: gw_header(4)
         character(len=32) :: fmt
         real, allocatable :: record(:)
-
-        name = trim(adjustl(self%simulation_name))//'/budget'
-        call self%create_directory(name, error)
-        if (allocated(error)) return
 
         n = 4
         allocate(header(n + 1 + 4 * basin_tree%ngw_reservoir))
@@ -401,7 +381,7 @@ contains
         enddo
 
         do i = 1, basin_tree%nbasin
-            write(label, "(A, I0, A)") name// &
+            write(label, "(A, I0, A)") dir// &
                 "/basin_", basin_tree%basins(i)%id_basin, ".csv"
 
             open(action='write', file=trim(label), iostat=ierr, newunit=iul)
@@ -429,13 +409,13 @@ contains
             
             close(iul)
         enddo
-
     end subroutine write_budget
 
     subroutine write_forecasts(self, basin_tree, results, &
-        variable, years, dates, error)
+        dir, variable, years, dates, error)
         class(output_control), intent(inout) :: self
         type(tree), intent(in) :: basin_tree
+        character(len=*), intent(in) :: dir
         character(len=*), intent(in) :: variable
         real, intent(in) :: results(:, :, :)
         integer, intent(in) :: years(:)
@@ -444,17 +424,11 @@ contains
 
         integer :: i, j
         integer :: iul, ierr
-        character(len=:), allocatable :: name
         character(len=1000) :: label
         character(len=32) :: fmt
 
-        name = trim(adjustl(self%simulation_name))//'/forecast'
-        call self%create_directory(name, error)
-        if (allocated(error)) return
-
         do i = 1, basin_tree%nbasin
-            write(label, "(A, I0, A)") name// &
-                "/"//trim(variable)//"_basin_", &
+            write(label, "(A, I0, A)") dir//"/"//trim(variable)//"_basin_", &
                 basin_tree%basins(i)%id_basin, ".csv"
 
             open(action='write', file=trim(label), iostat=ierr, newunit=iul)
@@ -483,40 +457,5 @@ contains
             
             close(iul)
         enddo
-
     end subroutine write_forecasts
-
-    subroutine write_optimized_toml(self, basin_tree, com, bas, error)
-        class(output_control), intent(inout) :: self
-        type(tree), intent(in) :: basin_tree
-        type(common_record), intent(inout) :: com
-        type(basin_record), intent(inout) :: bas
-        type(error_type), allocatable, intent(out) :: error
-
-        character(len=1000) :: label
-        integer :: iul
-
-        call self%create_directory(self%simulation_name, error)
-        if (allocated(error)) return
-
-        write(label, *) trim(adjustl(self%simulation_name))// &
-            "/optimized_parameters.toml"
-        ! Outputs
-        bas%basin_tree = basin_tree
-        call write_toml(label, com, bas)
-    end subroutine write_optimized_toml
-
-    subroutine write_toml(name, com, bas)
-        character(len=*), intent(in) :: name
-        type(common_record), intent(inout) :: com
-        type(basin_record), intent(inout) :: bas
-
-        integer :: iul
-
-        open(file=trim(name), action='write', newunit=iul)
-        call com%dump(iul)
-        call bas%dump_basin(iul)
-        close(iul)
-
-    end subroutine write_toml
-end module mod_outputs_control
+end module mod_output_control

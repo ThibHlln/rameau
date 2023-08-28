@@ -1,15 +1,16 @@
 module mod_simulation
     use mod_input
     use mod_tree
-    use mod_outputs_control
+    use mod_output_control
     use mod_input_control
     use mod_criteria
 
     implicit none
 
     type :: simulation
+        character(len=1000) :: name
         class(input_control), pointer :: inputc
-        class(output_control), pointer :: outputc
+        type(output_control) :: outputc
         type(input) :: rainfall
         type(input) :: pet
         type(input) :: riverpumping
@@ -41,15 +42,17 @@ module mod_simulation
 
 contains
 
-    subroutine init_simulation(self, inputc, outputc, basin_tree, error)
+    subroutine init_simulation(self, name, inputc, outputc, basin_tree)
         class(simulation), intent(inout) :: self
+        character(len=*), intent(in) :: name
         type(input_control), target, intent(in) :: inputc
-        class(output_control), target, intent(in) :: outputc
+        type(output_control), intent(in) :: outputc
         type(tree), intent(in) :: basin_tree
-        type(error_type), allocatable, intent(out) :: error
 
-        self%outputc => outputc
+        self%name = name
+        self%outputc = outputc
         self%basin_tree = basin_tree
+
         if (allocated(self%area)) deallocate(self%area)
         allocate(self%area(self%basin_tree%nbasin))
         self%area(:) = self%basin_tree%basins(:)%river%area%value 
@@ -111,7 +114,6 @@ contains
             self%basin_tree%basins(:)%snow%max_retention%opti = 0
             self%basin_tree%basins(:)%snow%soil_melting%opti = 0
         endif
-
     end subroutine update_inputc
 
     subroutine run(self, istart, iend)

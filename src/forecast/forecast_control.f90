@@ -6,7 +6,7 @@ module mod_forecast_control
     use mod_forecast
     use mod_tree
     use mod_input_control
-    use mod_outputs_control
+    use mod_output_control
     use mod_simulation
 
     implicit none
@@ -20,12 +20,8 @@ module mod_forecast_control
     integer :: day
     integer :: month
 
-    type(output_control), target, public :: outputcf
-
     type, public :: forecast_control
-        type(input_control) :: inputc
         type(input_control) :: inputcf
-        type(output_control), pointer :: outputc => outputcf
         type(forecast) :: fcast
         type(simulation) :: sim
         integer :: iemission
@@ -34,6 +30,7 @@ module mod_forecast_control
         type(datetime), allocatable, private :: dates(:)
     contains
         procedure :: init => init_forecast
+        procedure :: config_forecast
         procedure :: get_emission_states
         procedure :: emit_ensemble_forecast
         procedure, private :: read_field
@@ -41,17 +38,22 @@ module mod_forecast_control
         procedure, private :: reallocate_input_control
         procedure, private :: reallocate_input
         procedure, private :: find_date_pos
-        procedure :: write_forecast_outputs
+        procedure :: write_forecast
     end type
 
 contains
-
-    subroutine init_forecast(self, fcast, inputc, basin_tree, name, error)
+    
+    subroutine init_forecast(self, fcast)
         class(forecast_control), intent(inout) :: self
         type(forecast), intent(in) :: fcast
-        type(input_control), intent(in) :: inputc
+        self%fcast = fcast
+    end subroutine
+
+    subroutine config_forecast(self, inputc, outputc, basin_tree, error)
+        class(forecast_control), intent(inout) :: self
+        type(input_control), intent(inout) :: inputc
+        type(output_control), intent(inout) :: outputc
         type(tree), intent(in) :: basin_tree
-        character(len=*), intent(in) :: name
         type(error_type), allocatable, intent(out) :: error
 
         integer :: i
@@ -60,17 +62,15 @@ contains
         integer :: year_last
         integer :: year
         type(datetime), allocatable :: dates(:)
-        
-        self%fcast = fcast
-        self%inputc = inputc
-    
+
         call self%inputcf%init(self%fcast%input_fmt, basin_tree%nbasin)
 
         ! Define forecast rainfall
         call self%read_field( &
             self%inputcf%rainfall, & ! Forecast field to defined
             self%fcast%files%rainfall, & ! Optional forecast filename
-            self%inputc%rainfall, & ! Default forecast field
+            inputc%rainfall, & ! Default forecast field
+            basin_tree, &
             .false., error &
         )
         if (allocated(error)) return
@@ -109,8 +109,8 @@ contains
 
         ! If necessary, define the forecast emission date
         if (self%fcast%emission_date%getYear() == huge(i)) then
-            self%fcast%emission_date =  self%inputc%rainfall%dates( &
-                size(self%inputc%rainfall%dates) &
+            self%fcast%emission_date =  inputc%rainfall%dates( &
+                size(inputc%rainfall%dates) &
             )
         endif
         millisecond = self%fcast%emission_date%getMillisecond()
@@ -130,45 +130,45 @@ contains
         ! Define forecast pet - assume same size than rainfall
         call self%read_field( &
             self%inputcf%pet, self%fcast%files%pet, &
-            self%inputc%pet, .true., error &
+            inputc%pet, basin_tree,  .true., error &
         )
         if (allocated(error)) return
 
         ! (optional) Snow
         call self%read_field( &
             self%inputcf%snow, self%fcast%files%snow, &
-            self%inputc%snow, .true., error &
+            inputc%snow, basin_tree, .true., error &
         )
         if (allocated(error)) return
 
         ! (optional) Temperature
         call self%read_field( &
             self%inputcf%temperature, self%fcast%files%temperature, &
-            self%inputc%temperature, .true., error &
+            inputc%temperature, basin_tree,  .true., error &
         )
         if (allocated(error)) return
 
         ! Find iemssion
         call self%find_date_pos( &
             self%fcast%emission_date, &
-            self%inputc%rainfall%dates, &
+            inputc%rainfall%dates, &
             self%iemission &
         )
         ! Reajuste self%inputc until iemission
         call self%reallocate_input_control( & 
-            self%inputc, 1, self%iemission, error &
+            inputc, 1, self%iemission, error &
         )
         if (allocated(error)) return
 
         ! Define outputc - length until emission + scope
         allocate(dates(self%iemission + self%ntimestep))
-        dates(1: self%iemission) = self%inputc%rainfall%dates(:)
+        dates(1: self%iemission) = inputc%rainfall%dates(:)
         do i = 1, self%ntimestep
             dates(self%iemission + i) = dates(self%iemission + i - 1) + &
                 self%deltat
         enddo
-        call self%outputc%init( &
-            name, &
+
+        call outputc%init( &
             self%iemission + self%ntimestep, &
             dates, basin_tree &
         )
@@ -180,32 +180,29 @@ contains
         do j = 2, self%ntimestep
             self%dates(j) = self%dates(j-1) + self%deltat
         end do
+    end subroutine 
 
-        ! Initialisation de la simulation avec les inputc et outputc
-        call self%sim%init(self%inputc, self%outputc, basin_tree, error)
-        if (allocated(error)) return
-        
-    end subroutine init_forecast
-
-    subroutine get_emission_states(self, states)
+    subroutine get_emission_states(self, sim, states)
         !! Run the model in local and retrieve the model states at the forecast
         !! emission date
         class(forecast_control), intent(inout) :: self
+        type(simulation), intent(inout) :: sim
         real, intent(out) :: states(:, :)
-        !type(error_type), allocatable, intent(out) :: error
 
         ! Run jusqu'à la date d'émission et écriture
-        call self%sim%run(1, self%iemission)
+        call sim%run(1, self%iemission)
         ! Get emission states
-        call self%sim%basin_tree%get_basin_states(states)
+        call sim%basin_tree%get_basin_states(states)
     end subroutine get_emission_states
 
-    subroutine emit_ensemble_forecast(self, states, error)
+    subroutine emit_ensemble_forecast(self, sim, states, error)
         !! Emit the ensemble forecast
         class(forecast_control), intent(inout) :: self
+        type(simulation), intent(inout) :: sim
         real, intent(in) :: states(:, :)
         type(error_type), allocatable, intent(out) :: error
 
+        type(input_control) :: inputc_save
         type(input_control) :: inputc_local
         type(datetime) :: start_date
         type(datetime) :: end_date
@@ -213,19 +210,19 @@ contains
         integer :: istart
         integer :: iend
 
-        associate(sim => self%sim, &
-            oc => self%sim%outputc)
+        associate(oc => sim%outputc)
 
         if (allocated(oc%forecast_results)) deallocate(oc%forecast_results)
         allocate( &
             oc%forecast_results( &
                 self%ntimestep, &
-                self%sim%basin_tree%nbasin, &
+                sim%basin_tree%nbasin, &
                 size(self%fcast%year_members), &
                 2 &
             ) &
         )
 
+        inputc_save = sim%inputc
         do i = 1, size(self%fcast%year_members)
             ! For each member, update of the scope while keeeping the dates
             inputc_local = self%inputcf
@@ -249,7 +246,7 @@ contains
                 error, self%dates &
             )
             if (allocated(error)) return
-            inputc_local = self%inputc + inputc_local
+            inputc_local = inputc_save + inputc_local
             call sim%update_inputc(inputc_local)
             call sim%basin_tree%set_basin_states(states)
             call sim%run( &
@@ -266,41 +263,53 @@ contains
         end associate
     end subroutine emit_ensemble_forecast
 
-    subroutine write_forecast_outputs(self, error)
+    subroutine write_forecast(self, dir, sim, error)
         class(forecast_control), intent(inout) :: self
+        character(len=*), intent(in) :: dir
+        type(simulation), intent(inout) :: sim
         type(error_type), allocatable, intent(out) :: error
 
+        character(len=:), allocatable :: name
         type(datetime), allocatable :: dates(:)
 
-        call self%outputc%write_outputs( &
-            self%sim%basin_tree, error, 1, self%iemission &
+        name = trim(dir)//'/riverflow.csv'
+        call sim%outputc%write_riverflow( &
+            name, sim%basin_tree, 1, self%iemission &
         )
-        if (allocated(error)) return
-        call self%outputc%write_forecasts( &
-            self%sim%basin_tree, &
-            self%outputc%forecast_results(:, :, :, 1), &
+        name = trim(dir)//'/watertable.csv'
+        call sim%outputc%write_watertable( &
+            name, sim%basin_tree, 1, self%iemission &
+        )
+
+        call sim%outputc%write_forecasts( &
+            sim%basin_tree, &
+            sim%outputc%forecast_results(:, :, :, 1), &
+            dir, &
             "riverflow", &
             self%fcast%year_members, &
             self%dates, &
             error &
         )
         if (allocated(error)) return
-        call self%outputc%write_forecasts( &
-            self%sim%basin_tree, &
-            self%outputc%forecast_results(:, :, :, 2), &
+        call sim%outputc%write_forecasts( &
+            sim%basin_tree, &
+            sim%outputc%forecast_results(:, :, :, 2), &
+            dir, &
             "watertable", &
             self%fcast%year_members, &
             self%dates, &
             error &
         )
         if (allocated(error)) return
-    end subroutine write_forecast_outputs
+    end subroutine
 
-    subroutine read_field(self, field, filename, default_field, check, error)
+    subroutine read_field(self, field, filename, default_field, &
+            basin_tree, check, error)
         class(forecast_control), intent(inout) :: self
         class(input), allocatable, intent(inout) :: field
         character(len=*), intent(in) :: filename
         class(input), intent(in) :: default_field
+        type(tree), intent(in) :: basin_tree
         logical, intent(in) :: check
         type(error_type), allocatable, intent(out) :: error
 
@@ -312,7 +321,7 @@ contains
                 field, filename, error, check &
             ) 
             if (allocated(error)) return
-            call apply_weights(field%data, self%sim%basin_tree, error)
+            call apply_weights(field%data, basin_tree, error)
             if (allocated(error)) return
         else
             field = default_field

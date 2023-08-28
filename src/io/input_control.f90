@@ -12,9 +12,7 @@ module mod_input_control
 
     type :: input_control
         integer :: nbasin
-        type(datetime) :: starting_date
-        integer :: dt
-        logical :: meteo_files
+        type(input_format) :: fmt
         class(input), allocatable :: rainfall
         class(input), allocatable :: pet
         class(input), allocatable :: snow
@@ -27,18 +25,9 @@ module mod_input_control
         procedure :: init => init_inputs
         procedure :: allocate_meteo_input
         procedure :: allocate_all_meteo_inputs
-        procedure :: set_rainfall
-        procedure :: set_pet
-        procedure :: set_temperature
-        procedure :: set_snow
-        procedure :: set_riverobs
-        procedure :: set_riverpumping
-        procedure :: set_groundwaterobs
-        procedure :: set_groundwaterpumping
         procedure :: read_meteo_from_files
         procedure :: read_observation_from_files
         procedure :: read_input_from_file
-        procedure, private :: read_array
         procedure :: check_timesteps
         procedure :: apply_meteo_weights
     end type
@@ -90,10 +79,8 @@ contains
         type(input_format), intent(in) :: input_fmt
         integer, intent(in) :: nbasin
 
+        self%fmt = input_fmt
         self%nbasin = nbasin
-        self%starting_date = input_fmt%starting_date
-        self%dt = int(input_fmt%tstep%total_seconds())
-        self%meteo_files = input_fmt%meteo_files
     end subroutine init_inputs
 
     subroutine allocate_meteo_input(self, field)
@@ -102,7 +89,7 @@ contains
 
         if (allocated(field)) deallocate(field)
 
-        if (self%meteo_files) then
+        if (self%fmt%meteo_files) then
             allocate(multiple_inputs::field)
         else
             allocate(input::field)
@@ -116,86 +103,6 @@ contains
         call self%allocate_meteo_input(self%pet)
         call self%allocate_meteo_input(self%snow)
         call self%allocate_meteo_input(self%temperature)
-    end subroutine
-
-    subroutine set_rainfall(self, dates, values, error)
-        class(input_control), intent(inout) :: self
-        type(datetime), intent(in) :: dates(:)
-        real, intent(in) :: values(:, :)
-        type(error_type), allocatable, intent(out) :: error
-
-        call self%read_array(self%rainfall, dates, values, error, .false.)
-        if (allocated(error)) return
-    end subroutine
-
-    subroutine set_pet(self, dates, values, error)
-        class(input_control), intent(inout) :: self
-        type(datetime), intent(in) :: dates(:)
-        real, intent(in) :: values(:, :)
-        type(error_type), allocatable, intent(out) :: error
-
-        call self%read_array(self%pet, dates, values, error)
-        if (allocated(error)) return
-    end subroutine
-
-    subroutine set_snow(self, dates, values, error)
-        class(input_control), intent(inout) :: self
-        type(datetime), intent(in) :: dates(:)
-        real, intent(in) :: values(:, :)
-        type(error_type), allocatable, intent(out) :: error
-
-        call self%read_array(self%snow, dates, values, error)
-        if (allocated(error)) return
-    end subroutine
-
-    subroutine set_temperature(self, dates, values, error)
-        class(input_control), intent(inout) :: self
-        type(datetime), intent(in) :: dates(:)
-        real, intent(in) :: values(:, :)
-        type(error_type), allocatable, intent(out) :: error
-
-        call self%read_array(self%temperature, dates, values, error)
-        if (allocated(error)) return
-    end subroutine
-
-    subroutine set_riverobs(self, dates, values, error)
-        class(input_control), intent(inout) :: self
-        type(datetime), intent(in) :: dates(:)
-        real, intent(in) :: values(:, :)
-        type(error_type), allocatable, intent(out) :: error
-
-        call self%read_array(self%riverobs, dates, values, error)
-        if (allocated(error)) return
-    end subroutine
-
-    subroutine set_riverpumping(self, dates, values, error)
-        class(input_control), intent(inout) :: self
-        type(datetime), intent(in) :: dates(:)
-        real, intent(in) :: values(:, :)
-        type(error_type), allocatable, intent(out) :: error
-
-        call self%read_array(self%riverpumping, dates, values, error)
-        if (allocated(error)) return
-    end subroutine
-
-    subroutine set_groundwaterobs(self, dates, values, error)
-        class(input_control), intent(inout) :: self
-        type(datetime), intent(in) :: dates(:)
-        real, intent(in) :: values(:, :)
-        type(error_type), allocatable, intent(out) :: error
-
-        call self%read_array(self%groundwaterobs, dates, values, error)
-        if (allocated(error)) return
-    end subroutine
-
-    subroutine set_groundwaterpumping(self, dates, values, error)
-        class(input_control), intent(inout) :: self
-        type(datetime), intent(in) :: dates(:)
-        real, intent(in) :: values(:, :)
-        type(error_type), allocatable, intent(out) :: error
-
-        call self%read_array(self%groundwaterpumping, dates, values, error)
-        if (allocated(error)) return
     end subroutine
 
     subroutine read_meteo_from_files(self, filenames, error)
@@ -287,7 +194,10 @@ contains
         lcheck = .true.
         if (present(check)) lcheck = check
 
-        call myinput%initialize(self%nbasin, self%starting_date, self%dt)
+        call myinput%initialize( &
+            self%nbasin, self%fmt%starting_date, &
+            int(self%fmt%tstep%total_seconds()) &
+        )
         call myinput%allocate_from_file(file, error)
         if (allocated(error)) return
         call myinput%read_data(file, error)
@@ -297,31 +207,6 @@ contains
             if (allocated(error)) return
         endif
     end subroutine read_input_from_file
-
-    subroutine read_array(self, field, dates, values, error, check)
-        class(input_control), intent(inout) :: self
-        class(input), intent(inout) :: field
-        type(datetime), intent(in) :: dates(:)
-        real, intent(in) :: values(:, :)
-        type(error_type), allocatable, intent(out) :: error
-        logical, optional, intent(in) :: check
-
-        logical :: lcheck
-        
-        lcheck = .true.
-        if (present(check)) lcheck = check
-
-        call field%initialize(self%nbasin, self%starting_date, self%dt)
-        call field%allocate_from_integer(size(dates))
-
-        self%rainfall%data(:, :) = values
-        self%rainfall%dates(:) = dates
-
-        if (lcheck) then
-            call self%check_timesteps(self%pet, error)
-            if (allocated(error)) return
-        endif
-    end subroutine read_array
 
     subroutine check_timesteps(self, field, error)
         class(input_control), intent(inout) :: self

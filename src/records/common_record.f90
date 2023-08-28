@@ -12,6 +12,7 @@ module mod_common_record
     use mod_forecast
 
     implicit none
+
     private
 
     public :: common_record
