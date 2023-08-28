@@ -15,6 +15,10 @@ cdef class InputControl:
         else:
             self._destroy = False
 
+    def __dealloc__(self):
+        if self._destroy:
+            input_control_dealloc(&self._ptr)
+
     def _check_timesteps(self, Input var):
         input_control_check_timesteps(&self._ptr, &var._ptr)
         error = ErrorType(alloc=False)

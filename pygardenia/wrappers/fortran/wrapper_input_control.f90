@@ -22,7 +22,7 @@ contains
         ptr = c_loc(var)
     end subroutine
   
-    subroutine input_control_destroy(ptr) bind(c)
+    subroutine input_control_dealloc(ptr) bind(c)
         type(c_ptr), intent(in) :: ptr
 
         type(input_control), pointer :: var

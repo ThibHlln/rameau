@@ -17,7 +17,7 @@ contains
         ptr = c_loc(var)
     end subroutine
   
-    subroutine input_format_destroy(ptr) bind(c)
+    subroutine input_format_dealloc(ptr) bind(c)
         type(c_ptr), intent(in) :: ptr
 
         type(input_format), pointer :: var

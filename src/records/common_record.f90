@@ -362,10 +362,10 @@ contains
             return
         end if
 
-        call get_value(table, "evapotranspiration", input%pet, stat=stat, origin=origin)
+        call get_value(table, "pet", input%pet, stat=stat, origin=origin)
         if (stat /= 0) then
             call fatal_error(error, context%report( &
-                "Cannot read evapotranspiration", origin, "expected string value"))
+                "Cannot read pet", origin, "expected string value"))
             return
         end if
 
@@ -390,31 +390,31 @@ contains
             return
         end if
 
-        call get_value(table, "river-observation", input%riverobs, stat=stat, origin=origin)
+        call get_value(table, "riverobs", input%riverobs, stat=stat, origin=origin)
         if (stat /= 0) then
             call fatal_error(error, context%report( &
-                "Cannot read river-observation", origin, "expected string value"))
+                "Cannot read riverobs", origin, "expected string value"))
             return
         end if
 
-        call get_value(table, "river-pumping", input%riverpumping, stat=stat, origin=origin)
+        call get_value(table, "riverpumping", input%riverpumping, stat=stat, origin=origin)
         if (stat /= 0) then
             call fatal_error(error, context%report( &
-                "Cannot read river-pumping", origin, "expected string value"))
+                "Cannot read riverpumping", origin, "expected string value"))
             return
         end if
 
-        call get_value(table, "groundwater-observation", input%groundwaterobs, stat=stat, origin=origin)
+        call get_value(table, "groundwaterobs", input%groundwaterobs, stat=stat, origin=origin)
         if (stat /= 0) then
             call fatal_error(error, context%report( &
-                "Cannot read groundwater-observation", origin, "expected string value"))
+                "Cannot read groundwaterobs", origin, "expected string value"))
             return
         end if
 
-        call get_value(table, "groundwater-pumping", input%groundwaterpumping, stat=stat, origin=origin)
+        call get_value(table, "groundwaterpumping", input%groundwaterpumping, stat=stat, origin=origin)
         if (stat /= 0) then
             call fatal_error(error, context%report( &
-                "Cannot read groundwater-pumping", origin, "expected string value"))
+                "Cannot read groundwaterpumping", origin, "expected string value"))
             return
         end if
 

@@ -20,7 +20,7 @@ cdef class InputFormat:
         
     def __dealloc__(self):
         if self._destroy:
-            input_format_destroy(&self._ptr)
+            input_format_dealloc(&self._ptr)
 
     @property
     def meteo_files(self):

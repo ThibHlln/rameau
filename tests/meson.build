@@ -2,7 +2,9 @@
 python_sources = [
   'base.py',
   'test_input.py',
-  'test_input_control.py'
+  'test_input_control.py',
+  'test_parameter.py',
+  'test_river.py'
 ]
 
 py.install_sources(

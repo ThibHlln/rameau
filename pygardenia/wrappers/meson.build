@@ -3,6 +3,7 @@ sources = files([
     'fortran/utils_strings.f90',
     #'fortran/wrapper_criteria.f90',
     'fortran/wrapper_datetime.f90',
+    'fortran/wrapper_parameter.f90',
     #'fortran/wrapper_forecast_control.f90',
     'fortran/wrapper_mod_main.f90',
     #'fortran/wrapper_output.f90',
@@ -10,7 +11,8 @@ sources = files([
     'fortran/wrapper_serde_error.f90',
     'fortran/wrapper_input_format.f90',
     'fortran/wrapper_input.f90',
-    'fortran/wrapper_input_control.f90'
+    'fortran/wrapper_input_control.f90',
+    'fortran/wrapper_river.f90'
 ])
 
 libwrapper_static = static_library(
@@ -24,6 +26,8 @@ libwrapper_static = static_library(
 components = {
   'serde_error':'serde_error.pyx',
   'mod_main':'mod_main.pyx',
+  'parameter':'parameter.pyx',
+  'river':'river.pyx',
   #'criteria':'criteria.pyx',
   #'output':'output.pyx',
   #'output_control':'output_control.pyx',

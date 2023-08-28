@@ -4,7 +4,7 @@ cdef class InputControl:
 
 cdef extern:
     cdef void input_control_alloc(void *ptr)
-    cdef void input_control_destroy(void *ptr)
+    cdef void input_control_dealloc(void *ptr)
     cdef void input_control_get_nbasin(void *ptr, int *val)
     cdef void input_control_set_nbasin(void *ptr, int *val)
     cdef void input_control_get_rainfall(void *ptr, void *ptr1)

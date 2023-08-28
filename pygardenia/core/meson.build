@@ -2,7 +2,9 @@
 python_sources = [
   '__init__.py',
   'input.py',
-  'input_control.py'
+  'input_control.py',
+  'parameter.py',
+  'river.py'
 ]
 
 py.install_sources(

@@ -30,7 +30,6 @@ module mod_model
         type(tree) :: basin_tree
         type(output_format) :: output_fmt
         type(input_control) :: inputc
-        type(output_control) :: outputc
         type(opti_control) :: optic
         type(forecast_control) :: forecastc
     contains
