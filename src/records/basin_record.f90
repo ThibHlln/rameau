@@ -265,10 +265,10 @@ contains
 
         integer :: stat, origin
 
-        call get_value(table, "soil-melting", child, requested=.false., stat=stat, origin=origin)
+        call get_value(table, "melting", child, requested=.false., stat=stat, origin=origin)
         if (stat /= 0) then
             call fatal_error(error, context%report( &
-                "Cannot read soil-melting", origin, "expected table"))
+                "Cannot read melting", origin, "expected table"))
             return
         end if
         if (associated(child)) then
@@ -276,10 +276,10 @@ contains
             if (allocated(error)) return
         end if
 
-        call get_value(table, "maximum-retention", child, requested=.false., stat=stat, origin=origin)
+        call get_value(table, "retention", child, requested=.false., stat=stat, origin=origin)
         if (stat /= 0) then
             call fatal_error(error, context%report( &
-                "Cannot read maximum-retention", origin, "expected table"))
+                "Cannot read retention", origin, "expected table"))
             return
         end if
         if (associated(child)) then
@@ -287,10 +287,10 @@ contains
             if (allocated(error)) return
         end if
 
-        call get_value(table, "degree-day", child, requested=.false., stat=stat, origin=origin)
+        call get_value(table, "degreeday", child, requested=.false., stat=stat, origin=origin)
         if (stat /= 0) then
             call fatal_error(error, context%report( &
-                "Cannot read degree-day", origin, "expected table"))
+                "Cannot read degreeday", origin, "expected table"))
             return
         end if
         if (associated(child)) then
@@ -331,10 +331,10 @@ contains
             if (allocated(error)) return
         end if
 
-        call get_value(table, "evaporation", child, requested=.false., stat=stat, origin=origin)
+        call get_value(table, "pet", child, requested=.false., stat=stat, origin=origin)
         if (stat /= 0) then
             call fatal_error(error, context%report( &
-                "Cannot read evaporation", origin, "expected table"))
+                "Cannot read pet", origin, "expected table"))
             return
         end if
         if (associated(child)) then
@@ -342,10 +342,10 @@ contains
             if (allocated(error)) return
         end if
 
-        call get_value(table, "rainfall-melting", child, requested=.false., stat=stat, origin=origin)
+        call get_value(table, "rainfall", child, requested=.false., stat=stat, origin=origin)
         if (stat /= 0) then
             call fatal_error(error, context%report( &
-                "Cannot read rainfall-melting", origin, "expected table"))
+                "Cannot read rainfall", origin, "expected table"))
             return
         end if
         if (associated(child)) then
@@ -425,10 +425,10 @@ contains
             if (allocated(error)) return
         end if
 
-        call get_value(table, "minimum-riverflow", child, requested=.false., stat=stat, origin=origin)
+        call get_value(table, "minimum", child, requested=.false., stat=stat, origin=origin)
         if (stat /= 0) then
             call fatal_error(error, context%report( &
-                "Cannot read minimum-riverflow", origin, "expected table"))
+                "Cannot read minimum", origin, "expected table"))
             return
         end if
         if (associated(child)) then
@@ -436,10 +436,10 @@ contains
             if (allocated(error)) return
         end if
 
-        call get_value(table, "concentration-time", child, requested=.false., stat=stat, origin=origin)
+        call get_value(table, "concentration", child, requested=.false., stat=stat, origin=origin)
         if (stat /= 0) then
             call fatal_error(error, context%report( &
-                "Cannot read concentration-time", origin, "expected table"))
+                "Cannot read concentration", origin, "expected table"))
             return
         end if
         if (associated(child)) then
@@ -447,10 +447,10 @@ contains
             if (allocated(error)) return
         end if
 
-        call get_value(table, "propagation-time", child, requested=.false., stat=stat, origin=origin)
+        call get_value(table, "propagation", child, requested=.false., stat=stat, origin=origin)
         if (stat /= 0) then
             call fatal_error(error, context%report( &
-                "Cannot read propagation-time", origin, "expected table"))
+                "Cannot read propagation", origin, "expected table"))
             return
         end if
         if (associated(child)) then
@@ -496,12 +496,12 @@ contains
                 end if
                 input(:)%weight = val
             endif
-            if (list(i)%key == "watertable-reservoir") then
-                call get_value(table, "watertable-reservoir", val_int, &
+            if (list(i)%key == "watertable") then
+                call get_value(table, "watertable", val_int, &
                     stat=stat, origin=origin)
                 if (stat /= 0) then
                     call fatal_error(error, context%report( &
-                        "Cannot read watertable-reservoir", origin, "expected real value"))
+                        "Cannot read watertable", origin, "expected real value"))
                     return
                 end if
                 input(:)%watertable_reservoir = val_int
@@ -564,7 +564,7 @@ contains
 
             do i = 1, size(input)
                 if (.not. any(input(i)%watertable_reservoir == nums(:))) then
-                    write(message, "(A, I0, A)") "Error: watertable-reservoir number", &
+                    write(message, "(A, I0, A)") "Error: watertable number", &
                         input(i)%watertable_reservoir, &
                         "not defined"
                     call fatal_error(error, trim(message))
@@ -963,10 +963,10 @@ contains
 
         integer :: stat, origin
 
-        call get_value(table, "runoff-seepage", child, requested=.false., stat=stat, origin=origin)
+        call get_value(table, "runsee", child, requested=.false., stat=stat, origin=origin)
         if (stat /= 0) then
             call fatal_error(error, context%report( &
-                "Cannot read runoff-seepage", origin, "expected table"))
+                "Cannot read runsee", origin, "expected table"))
             return
         end if
         if (associated(child)) then
@@ -974,10 +974,10 @@ contains
             if (allocated(error)) return
         end if
 
-        call get_value(table, "halflife-seepage", child, requested=.false., stat=stat, origin=origin)
+        call get_value(table, "halflife", child, requested=.false., stat=stat, origin=origin)
         if (stat /= 0) then
             call fatal_error(error, context%report( &
-                "Cannot read halflife-seepage", origin, "expected table"))
+                "Cannot read halflife", origin, "expected table"))
             return
         end if
         if (associated(child)) then
@@ -1170,17 +1170,17 @@ contains
             b%river%area, switch &
         )
         call write_value( &
-            child,  trim(label), (/"river", "minimum-riverflow"/), &
+            child,  trim(label), (/"river", "minimum"/), &
             rbas%river%minimum_riverflow, &
             b%river%minimum_riverflow, switch &
         )
         call write_value( &
-            child,  trim(label), (/"river", "concentration-time"/), &
+            child,  trim(label), (/"river", "concentration"/), &
             rbas%river%concentration%time, &
             b%river%concentration%time, switch &
         )
         call write_value( &
-            child,  trim(label), (/"river", "propagation-time"/), &
+            child,  trim(label), (/"river", "propagation"/), &
             rbas%river%propagation%time, &
             b%river%propagation%time, switch &
         )
@@ -1203,9 +1203,14 @@ contains
         )
 
         call write_value( &
-            child,  trim(label), (/"transfer", "runoff-seepage"/), &
+            child,  trim(label), (/"transfer", "runsee"/), &
             rbas%transfer%runoffseepage, &
             b%transfer%runoffseepage, switch &
+        )
+        call write_value( &
+            child,  trim(label), (/"transfer", "halflife"/), &
+            rbas%transfer%halflife%time, &
+            b%transfer%halflife%time, switch &
         )
         call write_value( &
             child,  trim(label), (/"transfer", "overflow", "loss"/), &
@@ -1232,6 +1237,11 @@ contains
             child,  trim(label), (/"groundwater", "baselevel"/), &
             rbas%gw%base_level, &
             b%gw%base_level, switch &
+        )
+        call write_value( &
+            child,  trim(label), (/"groundwater", "watertable"/), &
+            rbas%gw%watertable_reservoir, &
+            b%gw%watertable_reservoir, switch &
         )
         call write_value( &
             child,  trim(label), (/"groundwater", "storage", "regression"/), &
@@ -1283,32 +1293,32 @@ contains
             b%snow%correction%temperature, switch &
         )
         call write_value( &
-            child,  trim(label), (/"snow", "correction", "evaporation"/), &
+            child,  trim(label), (/"snow", "correction", "pet"/), &
             rbas%snow%correction%evaporation, &
             b%snow%correction%evaporation, switch &
         )
         call write_value( &
-            child,  trim(label), (/"snow", "correction", "rainfall-melting"/), &
+            child,  trim(label), (/"snow", "correction", "rainfall"/), &
             rbas%snow%correction%rainfall_melting, &
             b%snow%correction%rainfall_melting, switch &
         )
         call write_value( &
-            child,  trim(label), (/"snow", "degree-day", "coefficient"/), &
+            child,  trim(label), (/"snow", "degreeday", "coefficient"/), &
             rbas%snow%degree_day%coefficient, &
             b%snow%degree_day%coefficient, switch &
         )
         call write_value( &
-            child,  trim(label), (/"snow", "degree-day", "temperature"/), &
+            child,  trim(label), (/"snow", "degreeday", "temperature"/), &
             rbas%snow%degree_day%temperature, &
             b%snow%degree_day%temperature, switch &
         )
         call write_value( &
-            child,  trim(label), (/"snow", "maximum-retention"/), &
+            child,  trim(label), (/"snow", "retention"/), &
             rbas%snow%max_retention, &
             b%snow%max_retention, switch &
         )
         call write_value( &
-            child,  trim(label), (/"snow", "soil-melting"/), &
+            child,  trim(label), (/"snow", "melting"/), &
             rbas%snow%soil_melting, &
             b%snow%soil_melting, switch &
         )

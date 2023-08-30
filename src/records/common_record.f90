@@ -640,7 +640,7 @@ contains
         call get_value(table, "files", child)
 
         if (input%pet /= "") then
-            call set_value(child, "evapotranspiration", input%pet)
+            call set_value(child, "pet", input%pet)
         endif
 
         if (input%rainfall /= "") then
@@ -660,19 +660,19 @@ contains
         endif
 
         if (input%riverobs /= "") then
-            call set_value(child, "river-observation", input%riverobs)
+            call set_value(child, "riverobs", input%riverobs)
         endif
 
         if (input%riverpumping /= "") then
-            call set_value(child, "river-pumping", input%riverpumping)
+            call set_value(child, "riverpumping", input%riverpumping)
         endif
 
         if (input%groundwaterobs /= "") then
-            call set_value(child, "groundwater-observation", input%groundwaterobs)
+            call set_value(child, "groundwaterobs", input%groundwaterobs)
         endif
 
         if (input%groundwaterpumping /= "") then
-            call set_value(child, "groundwater-pumping", input%groundwaterpumping)
+            call set_value(child, "groundwaterpumping", input%groundwaterpumping)
         endif
     end subroutine
 
