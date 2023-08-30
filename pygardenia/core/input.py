@@ -9,7 +9,8 @@ class Input(winput.Input):
     def __init__(
             self,
             data: np.ndarray,
-            dates: None | pd.DatetimeIndex = None
+            dates: None | pd.DatetimeIndex = None,
+            **kwargs
         ):
         super().__init__()
         

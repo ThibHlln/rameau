@@ -29,26 +29,22 @@ contains
         type(c_ptr), intent(in) :: ptr
         integer(c_int), intent(in) :: val
 
-        logical :: val2
         type(input_format), pointer :: var
         if (val == 0) then
-            val2 = .false.
+            var%meteo_files = .false.
         else
-            val2 = .true.
+            var%meteo_files = .true.
         endif
         call c_f_pointer(ptr, var)
-        var%meteo_files = val2
     end subroutine
     
     subroutine input_format_get_meteo_files(ptr, val) bind(c)
         type(c_ptr), intent(in) :: ptr
         integer(c_int), intent(out) :: val
 
-        logical :: val2
         type(input_format), pointer :: var
         call c_f_pointer(ptr, var)
-        val2 = var%meteo_files
-        if (val2) then
+        if (var%meteo_files) then
             val = 1
         else
             val = 0

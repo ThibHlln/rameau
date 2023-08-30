@@ -6,20 +6,25 @@ class Parameter(wrapper.Parameter):
 
     def __init__(
             self,
-            value: int | float = 0,
-            min: int | float = 0,
-            max: int | float = 0,
-            opti: int | float = 0,
-            sameas: int | float = 0,
+            value: int | float = None,
+            min: int | float  = None,
+            max: int | float  = None,
+            opti: int | float  = None,
+            sameas: int | float  = None,
             **kwargs
         ):
         super().__init__()
 
-        self.value = float(value)
-        self.min = float(min)
-        self.max = float(max)
-        self.opti = int(opti)
-        self.sameas = int(sameas)
+        self._construct_data(value, "value")
+        self._construct_data(min, "min")
+        self._construct_data(max, "max")
+        self._construct_data(opti, "opti")
+        self._construct_data(sameas, "sameas")
+    
+    def _construct_data(self, var, name):
+        if isinstance(var, (int, float)):
+            var = float(var)
+            setattr(self, name, var)
     
     def to_dict(self):
         return {
@@ -27,4 +32,5 @@ class Parameter(wrapper.Parameter):
             "min":self.min,
             "max":self.max,
             "opti":self.opti,
+            "saemas":self.sameas
         }

@@ -1,6 +1,5 @@
 module river_wrapper
     use iso_c_binding
-    use mod_delay_flow
     use mod_parameter
     use mod_river
 

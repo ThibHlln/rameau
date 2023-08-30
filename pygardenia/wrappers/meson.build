@@ -12,7 +12,20 @@ sources = files([
     'fortran/wrapper_input_format.f90',
     'fortran/wrapper_input.f90',
     'fortran/wrapper_input_control.f90',
-    'fortran/wrapper_river.f90'
+    'fortran/wrapper_river.f90',
+    'fortran/wrapper_thornthwaite_reservoir.f90',
+    'fortran/wrapper_edijatno_reservoir.f90',
+    'fortran/wrapper_transfer_reservoir.f90',
+    'fortran/wrapper_groundwater_reservoir.f90',
+    'fortran/wrapper_correction.f90',
+    'fortran/wrapper_overflow.f90',
+    'fortran/wrapper_groundwater.f90',
+    'fortran/wrapper_storage.f90',
+    'fortran/wrapper_degree_day.f90',
+    'fortran/wrapper_snow_correction.f90',
+    'fortran/wrapper_snow_reservoir.f90',
+    'fortran/wrapper_pumping_reservoir.f90',
+    'fortran/wrapper_pumping.f90',
 ])
 
 libwrapper_static = static_library(
@@ -24,17 +37,30 @@ libwrapper_static = static_library(
 
 # Python extensions
 components = {
+  'thorn_res':'thorn_res.pyx',
+  'prog_res':'prog_res.pyx',
+  'transfer_res':'transfer_res.pyx',
+  'gw_res':'gw_res.pyx',
+  'snow_res':'snow_res.pyx',
   'serde_error':'serde_error.pyx',
   'mod_main':'mod_main.pyx',
   'parameter':'parameter.pyx',
   'river':'river.pyx',
+  'correction':'correction.pyx',
   #'criteria':'criteria.pyx',
   #'output':'output.pyx',
   #'output_control':'output_control.pyx',
   'datetime_f':'datetime_f.pyx',
   'input_format':'input_format.pyx',
   'input':'input.pyx',
-  'input_control':'input_control.pyx'
+  'input_control':'input_control.pyx',
+  'overflow':'overflow.pyx',
+  'groundwater':'groundwater.pyx',
+  'storage':'storage.pyx',
+  'degree_day':'degree_day.pyx',
+  'snow_correction':'snow_correction.pyx',
+  'pumping_res':'pumping_res.pyx',
+  'pumping':'pumping.pyx',
 }
 
 incdir_numpy = run_command(py,
@@ -62,6 +88,7 @@ endforeach
 
 python_sources = [
   '__init__.py',
+  'utils.py'
 ]
 
 py.install_sources(

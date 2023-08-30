@@ -4,7 +4,7 @@ module wrapper_outputs_control
     use datetime_module
 
     use mod_output
-    use mod_outputs_control
+    use mod_output_control
     use mod_criteria
 
 contains

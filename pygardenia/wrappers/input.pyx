@@ -76,7 +76,7 @@ cdef class Input:
                 t1 = Datetime_f(alloc=False)
                 t1._ptr = ptr1[i]
                 arr[i] = t1.getDatetime()
-            free(ptr1)
+        free(ptr1)
         cdef ndarray arr1 = np.reshape(arr, (arr_size))
         return pd.DatetimeIndex(arr1)
     

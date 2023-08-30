@@ -4,7 +4,7 @@ from base import BaseClass
 import pygardenia as pg
 
 class TestInput(BaseClass):
-    def test_input_constructor(self):
+    def test_constructor(self):
         foo = pg.Input(self.data_rainfall)
         np.testing.assert_array_equal(foo.data, self.data_rainfall)
         np.testing.assert_array_equal(foo.dates, self.default_dates)

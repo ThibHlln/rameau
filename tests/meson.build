@@ -4,7 +4,20 @@ python_sources = [
   'test_input.py',
   'test_input_control.py',
   'test_parameter.py',
-  'test_river.py'
+  'test_river.py',
+  'test_thorn_res.py',
+  'test_prog_res.py',
+  'test_gw_res.py',
+  'test_transfer_res.py',
+  'test_correction.py',
+  'test_overflow.py',
+  'test_storage.py',
+  'test_groundwater.py',
+  'test_degreeday.py',
+  'test_snow_correction.py',
+  'test_snow_res.py',
+  'test_pumping_res.py',
+  'test_pumping.py',
 ]
 
 py.install_sources(

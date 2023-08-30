@@ -17,7 +17,8 @@ class InputControl(winput.InputControl):
             riverpumping: None | np.ndarray | pg.Input | pd.Series | pd.DataFrame = None,
             groundwaterobs: None | np.ndarray | pg.Input | pd.Series | pd.DataFrame = None,
             groundwaterpumping: None | np.ndarray | pg.Input | pd.Series | pd.DataFrame = None,
-            dates: None | pd.DatetimeIndex = None
+            dates: None | pd.DatetimeIndex = None,
+            **kwargs
         ):
         super().__init__()
 
