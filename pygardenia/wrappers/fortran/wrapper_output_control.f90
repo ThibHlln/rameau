@@ -8,21 +8,21 @@ module wrapper_outputs_control
     use mod_criteria
 
 contains
-    subroutine outputs_control_alloc(ptr) bind(c)
+    subroutine output_control_alloc(ptr) bind(c)
         type(c_ptr), intent(out) :: ptr
         type(output_control), pointer :: t
         allocate(t)
         ptr = c_loc(t)
     end subroutine
   
-    subroutine outputs_control_dealloc(ptr) bind(c)
+    subroutine output_control_dealloc(ptr) bind(c)
         type(c_ptr), intent(in) :: ptr
         type(output_control), pointer :: t
         call c_f_pointer(ptr, t)
         deallocate(t)
     end subroutine
 
-    subroutine outputs_control_get_dates_size(ptr, d, alloc) bind(c)
+    subroutine output_control_get_dates_size(ptr, d, alloc) bind(c)
         type(c_ptr), intent(in) :: ptr
         integer(c_int), intent(out) :: d
         integer(c_int), intent(out) :: alloc
@@ -39,7 +39,7 @@ contains
         endif
     end subroutine
 
-    subroutine outputs_control_get_dates(ptr, ptr1, d) bind(C)
+    subroutine output_control_get_dates(ptr, ptr1, d) bind(C)
         type(c_ptr), intent(in) :: ptr
         integer(c_int), intent(in) :: d
         type(c_ptr), intent(out), target :: ptr1(d)
@@ -55,7 +55,7 @@ contains
         enddo
     end subroutine
 
-    subroutine outputs_control_get_crit_gw(ptr, ptr1, d) bind(c)
+    subroutine output_control_get_crit_gw(ptr, ptr1, d) bind(c)
         type(c_ptr), intent(in) :: ptr
         integer(c_int64_t), intent(in) :: d
         type(c_ptr), intent(out), target :: ptr1(d)
@@ -71,7 +71,7 @@ contains
         enddo
     end subroutine
     
-    subroutine outputs_control_get_crit_gw_size(ptr, d, alloc) bind(c)
+    subroutine output_control_get_crit_gw_size(ptr, d, alloc) bind(c)
         type(c_ptr), intent(in) :: ptr
         integer(c_int), intent(out) :: d
         integer(c_int), intent(out) :: alloc
@@ -88,7 +88,7 @@ contains
         endif
     end subroutine
 
-    subroutine outputs_control_get_crit_riv(ptr, ptr1, d) bind(c)
+    subroutine output_control_get_crit_riv(ptr, ptr1, d) bind(c)
         type(c_ptr), intent(in) :: ptr
         integer(c_int64_t), intent(in) :: d
         type(c_ptr), intent(out), target :: ptr1(d)
@@ -102,7 +102,7 @@ contains
         enddo
     end subroutine
     
-    subroutine outputs_control_get_crit_riv_size(ptr, d, alloc) bind(c)
+    subroutine output_control_get_crit_riv_size(ptr, d, alloc) bind(c)
         type(c_ptr), intent(in) :: ptr
         integer(c_int), intent(out) :: d
         integer(c_int), intent(out) :: alloc
@@ -119,7 +119,7 @@ contains
         endif
     end subroutine
 
-    subroutine outputs_control_get_riverflow(ptr, ptr1) bind(C)
+    subroutine output_control_get_riverflow(ptr, ptr1) bind(C)
         type(c_ptr), intent(in) :: ptr
         type(c_ptr), intent(out), target :: ptr1
         type(output_control), pointer :: t
@@ -129,7 +129,7 @@ contains
         ptr1 = c_loc(t1)
     end subroutine
 
-    subroutine outputs_control_get_watertable(ptr, ptr1) bind(C)
+    subroutine output_control_get_watertable(ptr, ptr1) bind(C)
         type(c_ptr), intent(in) :: ptr
         type(c_ptr), intent(out), target :: ptr1
         type(output_control), pointer :: t
@@ -139,7 +139,7 @@ contains
         ptr1 = c_loc(t1)
     end subroutine
 
-    subroutine outputs_control_get_forecast_results_size(ptr, arr_size, alloc) bind(C)
+    subroutine output_control_get_forecast_results_size(ptr, arr_size, alloc) bind(C)
         type(c_ptr), intent(in) :: ptr
         integer(c_int64_t), intent(out) :: arr_size(4)
         integer(c_int), intent(out) :: alloc
@@ -154,7 +154,7 @@ contains
         endif
     end subroutine
   
-    subroutine outputs_control_get_forecast_results(ptr, d, arr) bind(C)
+    subroutine output_control_get_forecast_results(ptr, d, arr) bind(C)
         type(c_ptr), intent(in) :: ptr
         integer(c_int64_t), intent(in) :: d(4)
         real(c_float), intent(out) :: arr(d(1), d(2), d(3), d(4))

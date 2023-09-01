@@ -1,8 +1,8 @@
 import pygardenia.wrappers.storage as wrapper
-from pygardenia.core.base import BaseParam
+from pygardenia.core.base import _construct_type
 import pygardenia as pg
 
-class Storage(BaseParam, wrapper.Storage):
+class Storage(wrapper.Storage):
     def __new__(cls, **kwargs):
         return super().__new__(cls, **kwargs)
 
@@ -14,7 +14,8 @@ class Storage(BaseParam, wrapper.Storage):
         ):
         super().__init__()
 
-        self._construct_parameter(coefficient, "coefficient")
+        if coefficient is not None:
+            self.coefficient = _construct_type(coefficient, pg.Parameter)
 
         if isinstance(regression, bool):
             self.regression = regression

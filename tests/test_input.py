@@ -13,3 +13,8 @@ class TestInput(BaseClass):
         foo = pg.Input(self.data_rainfall, dates=self.dates)
         pd.testing.assert_index_equal(foo.dates, self.dates)
     
+    def test_empty(self):
+        foo = pg.Input(np.array([[]]))
+        np.testing.assert_array_equal(foo.data, [[]])
+
+    

@@ -1,21 +1,21 @@
 import pandas as pd
 import numpy as np
-import pygardenia.wrappers.input as winput
+import pygardenia.wrappers.input as wrapper
 
-class Input(winput.Input):
+class Input(wrapper.Input):
     def __new__(cls, *args, **kwargs):
         return super().__new__(cls, **kwargs)
 
     def __init__(
             self,
-            data: np.ndarray,
-            dates: None | pd.DatetimeIndex = None,
+            data: np.ndarray[int | float],
+            dates: pd.DatetimeIndex = None,
             **kwargs
         ):
         super().__init__()
         
         if isinstance(data, np.ndarray):
-            self.data = data
+            self.data = data.astype(np.float32)
             self.nbasin = self.data.shape[1]
             self.ntimestep = self.data.shape[0]
         else:
@@ -26,12 +26,7 @@ class Input(winput.Input):
                 "1900-1-1", periods=self.ntimestep, freq="D"
             )
         else:
-            if isinstance(dates, pd.DatetimeIndex):
-                self.dates = dates
-            else:
-                raise TypeError(
-                    "dates must be a pandas.DatetimeIndex."
-                )
+            self.dates = dates
         
         if self.dates.shape[0] != self.ntimestep:
             raise ValueError("Shapes mismatch.")

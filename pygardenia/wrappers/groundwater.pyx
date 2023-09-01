@@ -46,13 +46,13 @@ cdef class Groundwater:
 
     @property
     def watertable(self):
-        var = Parameter(alloc=False)
-        gw_get_watertable(&self._ptr, &var._ptr)
-        return convert_cytopy_param(var)
+        cdef int var
+        gw_get_watertable(&self._ptr, &var)
+        return var
 
     @watertable.setter
-    def watertable(self, Parameter var):
-        gw_set_watertable(&self._ptr, &var._ptr)
+    def watertable(self, int var):
+        gw_set_watertable(&self._ptr, &var)
 
     @property
     def storage(self):

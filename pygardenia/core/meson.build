@@ -19,6 +19,9 @@ python_sources = [
   'snow_res.py',
   'pumping_res.py',
   'pumping.py',
+  'meteo.py',
+  'basin.py',
+  'tree.py'
 ]
 
 py.install_sources(

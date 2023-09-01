@@ -39,26 +39,20 @@ cdef class Input:
 
     @property
     def data(self):
-        cdef ndarray arr_size = np.empty((2, ), np.int32)
+        cdef ndarray d = np.empty((2, ), dtype=np.int32)
         cdef bint alloc
-        input_get_data_size(&self._ptr, <int32_t *> arr_size.data, &alloc)
-        cdef ndarray var = np.empty(tuple(arr_size), dtype=np.float32)
+        input_get_data_size(&self._ptr, <int *> d.data, &alloc)
+        cdef ndarray var = np.empty(tuple(d), dtype=np.float32)
         if alloc:
-            input_get_data(&self._ptr, <int32_t *> arr_size.data, <float32_t *> var.data)
-        if any(arr_size  == 0):
-            raise Exception("0-size data not allowed.")
+            input_get_data(&self._ptr, <int *> d.data, <float *> var.data)
         return np.array(var)
-    
-    @data.setter
-    def data(self, var):
-        var = var.astype(np.float32)
-        self._data(var)
 
-    def _data(self, ndarray[float32_t, ndim=2] var):
-        cdef ndarray arr_size = np.empty((var.ndim, ), np.int32)
+    @data.setter
+    def data(self, ndarray[float, ndim=2] var):
+        cdef ndarray d = np.empty((var.ndim, ), dtype=np.int32)
         for i in range(var.ndim):
-            arr_size[i] = np.int32(var.shape[i])
-        input_set_data(&self._ptr, <int32_t *> arr_size.data, <float32_t *> var.data)
+            d[i] = np.int32(var.shape[i])
+        input_set_data(&self._ptr, <int *> d.data, <float *> var.data)
     
 
     @property

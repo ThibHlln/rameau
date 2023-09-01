@@ -18,6 +18,7 @@ module mod_basin
         character(len=:), allocatable :: name
         integer :: id_basin
         integer :: ibasin
+        integer :: id_downstream
         integer :: idownstream
         integer, allocatable :: iupstream(:)
 

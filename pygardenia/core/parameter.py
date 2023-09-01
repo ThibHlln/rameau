@@ -15,17 +15,17 @@ class Parameter(wrapper.Parameter):
         ):
         super().__init__()
 
-        self._construct_data(value, "value")
-        self._construct_data(min, "min")
-        self._construct_data(max, "max")
-        self._construct_data(opti, "opti")
-        self._construct_data(sameas, "sameas")
-    
-    def _construct_data(self, var, name):
-        if isinstance(var, (int, float)):
-            var = float(var)
-            setattr(self, name, var)
-    
+        if value is not None:
+            self.value = float(value)
+        if min is not None:
+            self.min = float(min)
+        if max is not None:
+            self.max = float(max)
+        if opti is not None:
+            self.opti = int(opti)
+        if sameas is not None:
+            self.sameas = int(sameas)
+
     def to_dict(self):
         return {
             "value":self.value,

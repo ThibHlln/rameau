@@ -1,8 +1,8 @@
 import pygardenia.wrappers.snow_res as wrapper
-from pygardenia.core.base import BaseParam
+from pygardenia.core.base import _construct_type
 import pygardenia as pg
 
-class SnowReservoir(BaseParam, wrapper.SnowReservoir):
+class SnowReservoir(wrapper.SnowReservoir):
     def __new__(cls, **kwargs):
         return super().__new__(cls, **kwargs)
 
@@ -16,7 +16,11 @@ class SnowReservoir(BaseParam, wrapper.SnowReservoir):
         ):
         super().__init__()
 
-        self._construct_parameter(retention, "retention")
-        self._construct_parameter(melting, "melting")
-        self._construct_degreeday(degreeday, "degreeday")
-        self._construct_snowcorrection(correction, "correction")
+        if retention is not None:
+            self.retention = _construct_type(retention, pg.Parameter)
+        if melting is not None:
+            self.melting = _construct_type(melting, pg.Parameter)
+        if degreeday is not None:
+            self.degreeday = _construct_type(degreeday, pg.Degreeday)
+        if correction is not None:
+            self.correction = _construct_type(correction, pg.SnowCorrection)

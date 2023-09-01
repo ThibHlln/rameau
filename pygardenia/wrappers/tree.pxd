@@ -1,0 +1,17 @@
+
+cdef class Tree:
+    cdef void *_ptr
+    cdef bint _destroy 
+
+cdef extern:
+    cdef void tree_alloc(void *ptr)
+    cdef void tree_dealloc(void *ptr)
+    cdef void tree_get_basins_size(void *ptr, int* d, bint* alloc)
+    cdef void tree_get_basins(void *ptr, void *ptr1, int* d)
+    cdef void tree_set_basins(void *ptr, void *ptr1, int *d)
+    cdef void tree_get_nbasin(void *ptr, int *d)
+    cdef void tree_set_nbasin(void *ptr, int *d)
+    cdef void tree_sub_set_nconfl(void *ptr)
+    cdef void tree_sub_set_ngw_reservoir(void *ptr)
+    cdef void tree_sub_set_strahler_order(void *ptr)
+    cdef void tree_sub_set_meteo(void *ptr)

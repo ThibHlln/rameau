@@ -1,8 +1,8 @@
 import pygardenia.wrappers.pumping_res as wrapper
-from pygardenia.core.base import BaseParam
+from pygardenia.core.base import _construct_type
 import pygardenia as pg
 
-class PumpingReservoir(BaseParam, wrapper.PumpingReservoir):
+class PumpingReservoir(wrapper.PumpingReservoir):
     def __new__(cls, **kwargs):
         return super().__new__(cls, **kwargs)
 
@@ -15,6 +15,9 @@ class PumpingReservoir(BaseParam, wrapper.PumpingReservoir):
         ):
         super().__init__()
 
-        self._construct_parameter(coefficient, "coefficient")
-        self._construct_parameter(halflife_rise, "halflife_rise")
-        self._construct_parameter(halflife_fall, "halflife_fall")
+        if coefficient is not None:
+            self.coefficient = _construct_type(coefficient, pg.Parameter)
+        if halflife_rise is not None:
+            self.halflife_rise = _construct_type(halflife_rise, pg.Parameter)
+        if halflife_fall is not None:
+            self.halflife_fall = _construct_type(halflife_fall, pg.Parameter)

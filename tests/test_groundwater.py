@@ -23,7 +23,6 @@ class TestGroundwater(unittest.TestCase):
                 regression=True
             ),
             baselevel=dict(opti=1),
-            watertable=dict(value=1)
         )
         self.assertEqual(foo.storage.coefficient.value, 1)
         self.assertEqual(foo.baselevel.opti, 1)
@@ -50,7 +49,6 @@ class TestGroundwater(unittest.TestCase):
                 regression=True
             ),
             baselevel=dict(opti=1),
-            watertable=dict(value=1)
         )
         self.assertEqual(foo.storage.coefficient.value, 1)
         self.assertEqual(foo.baselevel.opti, 1)
@@ -77,8 +75,12 @@ class TestGroundwater(unittest.TestCase):
                 regression=True
             ),
             baselevel=dict(opti=1),
-            watertable=dict(value=1)
+            watertable=2
         )
         self.assertEqual(foo.storage.coefficient.value, 1)
         self.assertEqual(foo.baselevel.opti, 1)
         self.assertEqual(foo.reservoir[1].halflife_baseflow.value, 2)
+
+    def test_watertable(self):
+        foo = pg.Groundwater(reservoir=[pg.GroundwaterReservoir()])
+        self.assertEqual(foo.watertable, 1)

@@ -15,5 +15,8 @@ from pygardenia.core.snow_correction import SnowCorrection
 from pygardenia.core.snow_res import SnowReservoir
 from pygardenia.core.pumping_res import PumpingReservoir
 from pygardenia.core.pumping import Pumping
+from pygardenia.core.meteo import Meteo
+from pygardenia.core.basin import Basin
+from pygardenia.core.tree import Tree
 #from pygardenia.core import create_model
 #from pygardenia.core.helpers import convert_param_eros_v73c

@@ -26,6 +26,9 @@ sources = files([
     'fortran/wrapper_snow_reservoir.f90',
     'fortran/wrapper_pumping_reservoir.f90',
     'fortran/wrapper_pumping.f90',
+    'fortran/wrapper_meteo.f90',
+    'fortran/wrapper_basin.f90',
+    'fortran/wrapper_tree.f90',
 ])
 
 libwrapper_static = static_library(
@@ -61,6 +64,9 @@ components = {
   'snow_correction':'snow_correction.pyx',
   'pumping_res':'pumping_res.pyx',
   'pumping':'pumping.pyx',
+  'meteo':'meteo.pyx',
+  'basin':'basin.pyx',
+  'tree':'tree.pyx',
 }
 
 incdir_numpy = run_command(py,

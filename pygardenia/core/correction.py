@@ -1,8 +1,8 @@
 import pygardenia.wrappers.correction as wrapper
-from pygardenia.core.base import BaseParam
+from pygardenia.core.base import _construct_type
 import pygardenia as pg
 
-class Correction(BaseParam, wrapper.Correction):
+class Correction(wrapper.Correction):
     def __new__(cls, **kwargs):
         return super().__new__(cls, **kwargs)
 
@@ -15,6 +15,9 @@ class Correction(BaseParam, wrapper.Correction):
         ):
         super().__init__()
 
-        self._construct_parameter(area, "area")
-        self._construct_parameter(rainfall, "rainfall")
-        self._construct_parameter(pet, "pet")
+        if area is not None:
+            self.area = _construct_type(area, pg.Parameter)
+        if rainfall is not None:
+            self.rainfall = _construct_type(rainfall, pg.Parameter)
+        if pet is not None:
+            self.pet = _construct_type(pet, pg.Parameter)

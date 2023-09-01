@@ -1,8 +1,8 @@
 import pygardenia.wrappers.degree_day as wrapper
-from pygardenia.core.base import BaseParam
+from pygardenia.core.base import _construct_type
 import pygardenia as pg
 
-class Degreeday(BaseParam, wrapper.Degreeday):
+class Degreeday(wrapper.Degreeday):
     def __new__(cls, **kwargs):
         return super().__new__(cls, **kwargs)
 
@@ -14,5 +14,7 @@ class Degreeday(BaseParam, wrapper.Degreeday):
         ):
         super().__init__()
 
-        self._construct_parameter(coefficient, "coefficient")
-        self._construct_parameter(temperature, "temperature")
+        if coefficient is not None:
+            self.coefficient = _construct_type(coefficient, pg.Parameter)
+        if temperature is not None:
+            self.temperature = _construct_type(temperature, pg.Parameter)

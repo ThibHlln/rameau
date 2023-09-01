@@ -1,8 +1,8 @@
 import pygardenia.wrappers.snow_correction as wrapper
-from pygardenia.core.base import BaseParam
+from pygardenia.core.base import _construct_type
 import pygardenia as pg
 
-class SnowCorrection(BaseParam, wrapper.SnowCorrection):
+class SnowCorrection(wrapper.SnowCorrection):
     def __new__(cls, **kwargs):
         return super().__new__(cls, **kwargs)
 
@@ -15,6 +15,9 @@ class SnowCorrection(BaseParam, wrapper.SnowCorrection):
         ):
         super().__init__()
 
-        self._construct_parameter(temperature, "temperature")
-        self._construct_parameter(rainfall, "rainfall")
-        self._construct_parameter(pet, "pet")
+        if rainfall is not None:
+            self.rainfall = _construct_type(rainfall, pg.Parameter)
+        if temperature is not None:
+            self.temperature = _construct_type(temperature, pg.Parameter)
+        if pet is not None:
+            self.pet = _construct_type(pet, pg.Parameter)

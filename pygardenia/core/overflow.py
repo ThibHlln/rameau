@@ -1,8 +1,8 @@
 import pygardenia.wrappers.overflow as wrapper
-from pygardenia.core.base import BaseParam
+from pygardenia.core.base import _construct_type
 import pygardenia as pg
 
-class Overflow(BaseParam, wrapper.Overflow):
+class Overflow(wrapper.Overflow):
     def __new__(cls, **kwargs):
         return super().__new__(cls, **kwargs)
 
@@ -15,8 +15,10 @@ class Overflow(BaseParam, wrapper.Overflow):
         ):
         super().__init__()
 
-        self._construct_parameter(threshold, "threshold")
-        self._construct_parameter(halflife, "halflife")
+        if threshold is not None:
+            self.threshold = _construct_type(threshold, pg.Parameter)
+        if halflife is not None:
+            self.halflife = _construct_type(halflife, pg.Parameter)
 
         if isinstance(loss, str):
             self.loss = loss.encode("utf-8")

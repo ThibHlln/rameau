@@ -1,0 +1,149 @@
+module wrapper_tree
+    use iso_c_binding
+    use mod_basin, only : basin
+    use mod_tree
+
+    implicit none
+  
+    public
+
+contains
+  
+    subroutine tree_alloc(ptr) bind(c)
+        type(c_ptr), intent(out) :: ptr
+
+        type(tree), pointer :: var
+        allocate(var)
+        ptr = c_loc(var)
+    end subroutine
+  
+    subroutine tree_dealloc(ptr) bind(c)
+        type(c_ptr), intent(in) :: ptr
+
+        type(tree), pointer :: var
+        call c_f_pointer(ptr, var)
+        deallocate(var)
+    end subroutine
+
+    subroutine tree_set_basins(ptr, ptr1, d) bind(c)
+        type(c_ptr), intent(in) :: ptr
+        integer(c_int), intent(in) :: d
+        type(c_ptr), intent(in) :: ptr1(1:d)
+
+        integer :: i
+        type(tree), pointer :: var
+        type(basin), pointer :: var2
+
+        call c_f_pointer(ptr, var)
+        if (allocated(var%basins)) deallocate(var%basins)
+        allocate(var%basins(d))
+        do i=1, d
+            call c_f_pointer(ptr1(i), var2)
+            var%basins(i) = var2
+        enddo
+    end subroutine
+
+    subroutine tree_get_basins_size(ptr, d, alloc) bind(c)
+        type(c_ptr), intent(in) :: ptr
+        integer(c_int), intent(out) :: d
+        integer(c_int), intent(out) :: alloc
+
+        integer :: ds(1)
+        type(tree), pointer :: var
+
+        call c_f_pointer(ptr, var)
+        if (allocated(var%basins)) then
+            ds = size(var%basins)
+            d = ds(1)
+            alloc = 1
+        else
+            d = 0
+            alloc = 0
+        endif
+            
+    end subroutine
+
+    subroutine tree_get_basins(ptr, ptr1, d) bind(c)
+        type(c_ptr), intent(in) :: ptr
+        integer(c_int), intent(in) :: d
+        type(c_ptr), target, intent(out) :: ptr1(d)
+
+        integer :: i
+        type(tree), pointer :: var
+        type(basin), pointer :: var1(:)
+
+        call c_f_pointer(ptr, var)
+        var1(1:d) => var%basins(:)
+        do i=1, d
+            ptr1(i) = c_loc(var1(i))
+        enddo
+    end subroutine
+
+    subroutine tree_set_nbasin(ptr, val) bind(c)
+        type(c_ptr), intent(in) :: ptr
+        integer(c_int), intent(in) :: val
+
+        type(tree), pointer :: var
+        call c_f_pointer(ptr, var)
+        var%nbasin = val
+    end subroutine
+
+    subroutine tree_get_nbasin(ptr, val) bind(c)
+        type(c_ptr), intent(in) :: ptr
+        integer(c_int), intent(out) :: val
+
+        type(tree), pointer :: var
+        call c_f_pointer(ptr, var)
+        val = var%nbasin
+    end subroutine
+
+    subroutine tree_set_nconfl(ptr, val) bind(c)
+        type(c_ptr), intent(in) :: ptr
+        integer(c_int), intent(in) :: val
+
+        type(tree), pointer :: var
+        call c_f_pointer(ptr, var)
+        var%nconfl = val
+    end subroutine
+
+    subroutine tree_get_nconfl(ptr, val) bind(c)
+        type(c_ptr), intent(in) :: ptr
+        integer(c_int), intent(out) :: val
+
+        type(tree), pointer :: var
+        call c_f_pointer(ptr, var)
+        val = var%nconfl
+    end subroutine
+
+    subroutine tree_sub_set_nconfl(ptr) bind(c)
+        type(c_ptr), intent(in) :: ptr
+
+        type(tree), pointer :: var
+        call c_f_pointer(ptr, var)
+        call var%set_nconfl()
+    end subroutine
+
+    subroutine tree_sub_set_ngw_reservoir(ptr) bind(c)
+        type(c_ptr), intent(in) :: ptr
+
+        type(tree), pointer :: var
+        call c_f_pointer(ptr, var)
+        call var%set_ngw_reservoir()
+    end subroutine
+
+    subroutine tree_sub_set_strahler_order(ptr) bind(c)
+        type(c_ptr), intent(in) :: ptr
+
+        type(tree), pointer :: var
+        call c_f_pointer(ptr, var)
+        call var%set_strahler_order()
+    end subroutine
+
+    subroutine tree_sub_set_meteo(ptr) bind(c)
+        type(c_ptr), intent(in) :: ptr
+
+        type(tree), pointer :: var
+        call c_f_pointer(ptr, var)
+        call var%set_meteo()
+    end subroutine
+end module

@@ -6,53 +6,24 @@ module mod_tree
 
     implicit none
 
-    private
-    private :: deallocate
-
-    integer, allocatable :: id_basin(:)
-        !! Id of each basin
-    integer, allocatable :: id_downstream(:)
-        !! Downstream basins connected to the basin
-    integer, allocatable :: iconfl(:)
-        !! 1 if the basin is a confluence, 0 otherwise
-    character(len=1024), allocatable :: names_basin(:)
-
     type, public :: tree
         integer :: nbasin
         integer :: nconfl
         type(basin), allocatable :: basins(:)
         integer :: ngw_reservoir = 0
     contains
-        procedure :: allocate
         procedure :: set_nbasin_from_file
         procedure :: set_nconfl
         procedure :: read_tree_from_file
         procedure :: config_from_file
         procedure :: set_strahler_order
         procedure :: set_ngw_reservoir
+        procedure :: set_meteo
         procedure :: get_basin_states
         procedure :: set_basin_states
     end type
 
 contains
-    subroutine allocate(self)
-        class(tree), intent(inout) :: self
-        allocate(names_basin(self%nbasin))
-        allocate(id_basin(self%nbasin))
-        allocate(id_downstream(self%nbasin))
-        allocate(iconfl(self%nbasin))
-        names_basin(:) = ''
-        id_basin(:) = 0
-        id_downstream(:) = 0
-        iconfl(:) = 0
-    end subroutine allocate
-
-    subroutine deallocate()
-        deallocate(names_basin)
-        deallocate(id_basin)
-        deallocate(id_downstream)
-        deallocate(iconfl)
-    end subroutine deallocate
 
     subroutine config_from_file(self, file, error)
         class(tree), intent(inout) :: self
@@ -61,8 +32,6 @@ contains
 
         call self%set_nbasin_from_file(file, error)
         if (allocated(error)) return
-
-        call self%allocate()
 
         if (allocated(self%basins)) deallocate(self%basins)
         allocate(self%basins(self%nbasin))
@@ -73,8 +42,6 @@ contains
         call self%set_nconfl()
 
         call self%set_strahler_order()
-
-        call deallocate()
     end subroutine config_from_file
 
     subroutine set_nbasin_from_file(self, file, error)
@@ -92,7 +59,7 @@ contains
 
         allocate(mask(self%nbasin))
         mask(:) = .false.
-        where(iconfl(:) == 1) mask(:) = .true.
+        where(self%basins(:)%is_confluence) mask(:) = .true.
         self%nconfl = count(mask)
         deallocate(mask)
     end subroutine set_nconfl
@@ -109,6 +76,23 @@ contains
             endif
         enddo
     end subroutine set_ngw_reservoir
+
+    subroutine set_meteo(self)
+        class(tree), intent(inout) :: self
+
+        integer :: i
+
+        do i = 1, size(self%basins)
+            if (.not. allocated(self%basins(i)%meteo%zones)) then
+                allocate(self%basins(i)%meteo%zones(1))
+                self%basins(i)%meteo%zones(1) = self%basins(i)%ibasin
+            endif
+            if (.not. allocated(self%basins(i)%meteo%weights)) then
+                allocate(self%basins(i)%meteo%weights(1))
+                self%basins(i)%meteo%weights(1) = self%basins(i)%ibasin
+            endif
+        enddo
+    end subroutine
 
     subroutine get_basin_states(self, states)
         class(tree), intent(inout) :: self
@@ -161,6 +145,19 @@ contains
         integer :: i
         integer :: iul
         character(len=1024) :: message
+        integer, allocatable :: iconfl(:)
+        character(len=1024), allocatable :: names_basin(:)
+        integer, allocatable :: id_basin(:)
+        integer, allocatable :: id_downstream(:)
+
+        allocate(id_basin(self%nbasin))
+        allocate(iconfl(self%nbasin))
+        allocate(names_basin(self%nbasin))
+        allocate(id_downstream(self%nbasin))
+        iconfl(:) = 0
+        names_basin(:) = ''
+        id_basin(:) = 0
+        id_downstream(:) = 0
 
         call open_file(file, iul, 1, error)
         if (allocated(error)) return
@@ -171,6 +168,7 @@ contains
             self%basins(i)%name = trim(names_basin(i))
             self%basins(i)%id_basin = id_basin(i)
             self%basins(i)%ibasin = i
+            self%basins(i)%id_downstream = id_downstream(i)
             if (iconfl(i) /= 0) then
                 self%basins(i)%is_confluence = .true.
             endif
@@ -186,6 +184,10 @@ contains
         end do
 
         close(iul)
+        deallocate(iconfl)
+        deallocate(names_basin)
+        deallocate(id_basin)
+        deallocate(id_downstream)
     end subroutine read_tree_from_file
 
     subroutine set_strahler_order(self)
@@ -203,6 +205,8 @@ contains
 
         integer :: order_max
 
+        associate(id_basin => self%basins(:)%id_basin, &
+            id_downstream => self%basins(:)%id_downstream)
         ! Definition of downstream/upstream basins for each basin
         jsource = 0
         do i = 1, self%nbasin
@@ -265,6 +269,8 @@ contains
             enddo
         enddo
         deallocate(id_sources)
+        
+        end associate
     end subroutine set_strahler_order
 
 end module mod_tree

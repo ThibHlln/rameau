@@ -551,8 +551,8 @@ contains
                     nums(n) = m
                 endif
             enddo
-                ! size(nums) = number of gw reservoirs
 
+            ! size(nums) = number of gw reservoirs
             call ord_sort(nums)
             do i = 1, size(nums)
                 if (i /= nums(i)) then
@@ -562,6 +562,7 @@ contains
                 endif
             enddo
 
+            ! Allocate gw reservoirs
             do i = 1, size(input)
                 if (.not. any(input(i)%watertable_reservoir == nums(:))) then
                     write(message, "(A, I0, A)") "Error: watertable number", &
@@ -583,7 +584,6 @@ contains
                     allocate(input(i)%res(size(nums)))
                 endif
             enddo
-                ! Allocate gw reservoirs
             
             do i = 1, size(nums)
                 write(str, '(I0)') nums(i)
@@ -745,9 +745,6 @@ contains
         do i = 1, size(input)
             if (associated(array)) then
                 call get_value(array, input(i)%meteo%zones)
-            else if (.not. allocated(input(i)%meteo%zones)) then
-                allocate(input(i)%meteo%zones(1))
-                input(i)%meteo%zones(1) = input(i)%ibasin
             endif
         enddo
     end subroutine read_zones
@@ -763,9 +760,6 @@ contains
         do i = 1, size(input)
             if (associated(array)) then
                 call get_value(array, input(i)%meteo%weights)
-            else if (.not. allocated(input(i)%meteo%weights)) then
-                allocate(input(i)%meteo%weights(1))
-                input(i)%meteo%weights(1) = 1.
             endif
         enddo
     end subroutine read_weights

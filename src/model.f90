@@ -95,6 +95,7 @@ contains
         if (allocated(error)) return
 
         call bas%basin_tree%set_ngw_reservoir()
+        call bas%basin_tree%set_meteo()
     end subroutine
 
     subroutine dump_bas_and_com(file_toml, com, bas)

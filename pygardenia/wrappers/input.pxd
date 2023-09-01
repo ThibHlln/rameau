@@ -1,5 +1,3 @@
-from numpy cimport float32_t, int32_t
-
 cdef class Input:
     cdef void *_ptr
     cdef bint _destroy 
@@ -11,9 +9,9 @@ cdef extern:
     cdef void input_set_nbasin(void *ptr, int *val)
     cdef void input_get_ntimestep(void *ptr, int *val)
     cdef void input_set_ntimestep(void *ptr, int *val)
-    cdef void input_get_data_size(void *ptr, int32_t *d, bint *alloc)
-    cdef void input_get_data(void *ptr, int32_t *d, float32_t *val)
-    cdef void input_set_data(void *ptr, int32_t *d, float32_t *val)
+    cdef void input_get_data_size(void *ptr, int *d, bint *alloc)
+    cdef void input_get_data(void *ptr, int *d, float *val)
+    cdef void input_set_data(void *ptr, int *d, float *val)
     cdef void input_get_dates_size(void *ptr, int *d, bint *alloc)
     cdef void input_get_dates(void *ptr, void *ptr1, int *d)
     cdef void input_set_dates(void *ptr, void *ptr1, int *d)

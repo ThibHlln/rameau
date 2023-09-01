@@ -1,8 +1,8 @@
 import pygardenia.wrappers.pumping as wrapper
-from pygardenia.core.base import BaseParam
+from pygardenia.core.base import _construct_type
 import pygardenia as pg
 
-class Pumping(BaseParam, wrapper.Pumping):
+class Pumping(wrapper.Pumping):
     def __new__(cls, **kwargs):
         return super().__new__(cls, **kwargs)
 
@@ -14,6 +14,8 @@ class Pumping(BaseParam, wrapper.Pumping):
         ):
         super().__init__()
 
-        self._construct_pumping_res(river, "river")
-        self._construct_pumping_res(groundwater, "groundwater")
+        if river is not None:
+            self.river = _construct_type(river, pg.PumpingReservoir)
+        if groundwater is not None:
+            self.groundwater = _construct_type(groundwater, pg.PumpingReservoir)
 

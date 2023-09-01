@@ -1,8 +1,8 @@
 import pygardenia.wrappers.gw_res as wrapper
-from pygardenia.core.base import BaseParam
+from pygardenia.core.base import _construct_type
 import pygardenia as pg
 
-class GroundwaterReservoir(BaseParam, wrapper.GroundwaterReservoir):
+class GroundwaterReservoir(wrapper.GroundwaterReservoir):
     def __new__(cls, **kwargs):
         return super().__new__(cls, **kwargs)
 
@@ -16,7 +16,11 @@ class GroundwaterReservoir(BaseParam, wrapper.GroundwaterReservoir):
         ):
         super().__init__()
 
-        self._construct_parameter(halflife_baseflow, "halflife_baseflow")
-        self._construct_parameter(halflife_drainage, "halflife_drainage")
-        self._construct_parameter(exchanges, "exchanges")
-        self._construct_overflow(overflow, "overflow")
+        if halflife_baseflow is not None:
+            self.halflife_baseflow = _construct_type(halflife_baseflow, pg.Parameter)
+        if halflife_drainage is not None:
+            self.halflife_drainage = _construct_type(halflife_drainage, pg.Parameter)
+        if exchanges is not None:
+            self.exchanges = _construct_type(exchanges, pg.Parameter)
+        if overflow is not None:
+            self.overflow = _construct_type(overflow, pg.Overflow)

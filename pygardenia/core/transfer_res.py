@@ -1,8 +1,8 @@
 import pygardenia.wrappers.transfer_res as wrapper
-from pygardenia.core.base import BaseParam
+from pygardenia.core.base import _construct_type
 import pygardenia as pg
 
-class TransferReservoir(BaseParam, wrapper.TransferReservoir):
+class TransferReservoir(wrapper.TransferReservoir):
     def __new__(cls, **kwargs):
         return super().__new__(cls, **kwargs)
 
@@ -15,6 +15,9 @@ class TransferReservoir(BaseParam, wrapper.TransferReservoir):
         ):
         super().__init__()
 
-        self._construct_parameter(runsee, "runsee")
-        self._construct_parameter(halflife, "halflife")
-        self._construct_overflow(overflow, "overflow")
+        if runsee is not None:
+            self.runsee = _construct_type(runsee, pg.Parameter)
+        if halflife is not None:
+            self.halflife = _construct_type(halflife, pg.Parameter)
+        if overflow is not None:
+            self.overflow = _construct_type(overflow, pg.Overflow)

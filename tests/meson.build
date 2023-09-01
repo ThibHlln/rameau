@@ -18,6 +18,9 @@ python_sources = [
   'test_snow_res.py',
   'test_pumping_res.py',
   'test_pumping.py',
+  'test_meteo.py',
+  'test_basin.py',
+  'test_tree.py'
 ]
 
 py.install_sources(
