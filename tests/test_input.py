@@ -17,4 +17,7 @@ class TestInput(BaseClass):
         foo = pg.Input(np.array([[]]))
         np.testing.assert_array_equal(foo.data, [[]])
 
+    def test_input_nan(self):
+        foo = pg.Input(np.array([[np.nan, 2]]))
+        np.testing.assert_array_equal(foo.data, [[np.nan, 2]])
     

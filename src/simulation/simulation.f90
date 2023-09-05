@@ -52,7 +52,7 @@ contains
         self%name = name
         self%outputc = outputc
         self%basin_tree = basin_tree
-
+        
         if (allocated(self%area)) deallocate(self%area)
         allocate(self%area(self%basin_tree%nbasin))
         self%area(:) = self%basin_tree%basins(:)%river%area%value 

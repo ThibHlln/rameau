@@ -1,4 +1,5 @@
 import datetime
+import warnings
 
 cdef class Datetime_f:
     def __cinit__(self, bint alloc = True):
@@ -26,11 +27,15 @@ cdef class Datetime_f:
             &self._ptr, &year, &month, &day,
             &hour, &minute, &second, &millisecond
         )
-        date = datetime.datetime(year=year, day=day, month=month,
-            hour=hour, minute=minute, second=second,
-            microsecond=millisecond*1000
-        )
-        return date
+        if 0 < year <= 9999:
+            date = datetime.datetime(year=year, day=day, month=month,
+                hour=hour, minute=minute, second=second,
+                microsecond=millisecond*1000
+            )
+            return date
+        else:
+            warnings.warn("Incompatibility between fortran and python datetime", RuntimeWarning)
+            return None
     
     def setDatetime(self, date):
         cdef int year

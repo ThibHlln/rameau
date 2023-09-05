@@ -1,9 +1,10 @@
 import pandas as pd
 import numpy as np
 import pygardenia as pg
-import pygardenia.wrappers.input_control as winput
+import pygardenia.wrappers.input_control as wrapper
+from pygardenia.core.base import _check_kwargs
 
-class InputControl(winput.InputControl):
+class InputControl(wrapper.InputControl):
     def __new__(cls, *args, **kwargs):
         return super().__new__(cls, **kwargs)
 
@@ -22,36 +23,45 @@ class InputControl(winput.InputControl):
         ):
         super().__init__()
 
-        self._construct_data(rainfall, "rainfall", dates)
+        _check_kwargs(
+            kwargs,
+            [
+                "rainfall", "pet", "snow", "temperature", "riverobs", "riverpumping",
+                "groundwaterobs", "groundwaterpumping", "dates"
+            ]
+        )
 
-        self._construct_data(pet, "pet", dates)
+        self.rainfall = self._construct_data(rainfall, dates)
+
+        self.pet = self._construct_data(pet, dates)
         self._check_timesteps(self.pet)
 
         if snow is not None:
-            self._construct_data(snow, "snow", dates)
+            self.snow = self._construct_data(snow, dates)
             self._check_timesteps(self.snow)
 
         if temperature is not None:
-            self._construct_data(temperature, "temperature", dates)
+            self.temperature = self._construct_data(temperature, dates)
             self._check_timesteps(self.temperature)
 
         if riverobs is not None:
-            self._construct_data(riverobs, "riverobs", dates)
+            self.riverobs = self._construct_data(riverobs, dates)
             self._check_timesteps(self.riverobs)
 
         if groundwaterobs is not None:
-            self._construct_data(groundwaterobs, "groundwaterobs", dates)
+            self.groundwaterobs = self._construct_data(groundwaterobs, dates)
             self._check_timesteps(self.groundwaterobs)
+            self.groundwaterobs.nodata = 9999
 
         if riverpumping is not None:
-            self._construct_data(riverpumping, "riverpumping", dates)
+            self.riverpumping = self._construct_data(riverpumping, dates)
             self._check_timesteps(self.riverpumping)
 
         if groundwaterpumping is not None:
-            self._construct_data(groundwaterpumping, "groundwaterpumping", dates)
+            self.groundwaterpumping = self._construct_data(groundwaterpumping, dates)
             self._check_timesteps(self.groundwaterpumping)
 
-    def _construct_data(self, var, name, dates):
+    def _construct_data(self, var, dates):
         if isinstance(var, np.ndarray):
             svar = pg.Input(var)
         elif isinstance(var, pg.Input):
@@ -77,5 +87,5 @@ class InputControl(winput.InputControl):
                 raise TypeError(
                     "dates must be a pandas.DatetimeIndex."
                 )
-        setattr(self, name, svar)
+        return svar
 

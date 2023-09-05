@@ -21,7 +21,10 @@ python_sources = [
   'pumping.py',
   'meteo.py',
   'basin.py',
-  'tree.py'
+  'tree.py',
+  'model.py',
+  'optimization.py',
+  'forecast.py',
 ]
 
 py.install_sources(

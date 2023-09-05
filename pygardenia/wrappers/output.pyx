@@ -1,6 +1,6 @@
 import numpy as np
-from numpy cimport ndarray
 cimport numpy as np
+from numpy cimport ndarray
 
 cdef class Output:
     def __cinit__(self, bint alloc = True):
@@ -16,10 +16,10 @@ cdef class Output:
     
     @property
     def data(self):
-        cdef ndarray arr_size = np.empty((2, ), int)
+        cdef ndarray d = np.empty((2, ), np.int32)
         cdef bint alloc
-        output_get_data_size(&self._ptr, <int *> arr_size.data, &alloc)
-        cdef ndarray var = np.zeros(tuple(arr_size), dtype=np.float32, order='F')
+        output_get_data_size(&self._ptr, <int *> d.data, &alloc)
+        cdef ndarray var = np.zeros(tuple(d), dtype=np.float32, order='F')
         if alloc:
-            output_get_data(&self._ptr, <int *> arr_size.data, <float *> var.data)
+            output_get_data(&self._ptr, <int *> d.data, <float *> var.data)
         return np.array(var)

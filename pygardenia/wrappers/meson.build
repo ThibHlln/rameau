@@ -1,16 +1,14 @@
 # Fortran library
 sources = files([
     'fortran/utils_strings.f90',
-    #'fortran/wrapper_criteria.f90',
     'fortran/wrapper_datetime.f90',
     'fortran/wrapper_parameter.f90',
-    #'fortran/wrapper_forecast_control.f90',
     'fortran/wrapper_mod_main.f90',
-    #'fortran/wrapper_output.f90',
-    #'fortran/wrapper_output_control.f90',
+    'fortran/wrapper_output_control.f90',
     'fortran/wrapper_serde_error.f90',
     'fortran/wrapper_input_format.f90',
     'fortran/wrapper_input.f90',
+    'fortran/wrapper_output.f90',
     'fortran/wrapper_input_control.f90',
     'fortran/wrapper_river.f90',
     'fortran/wrapper_thornthwaite_reservoir.f90',
@@ -29,6 +27,12 @@ sources = files([
     'fortran/wrapper_meteo.f90',
     'fortran/wrapper_basin.f90',
     'fortran/wrapper_tree.f90',
+    'fortran/wrapper_simulation.f90',
+    'fortran/wrapper_criteria.f90',
+    'fortran/wrapper_output_control.f90',
+    'fortran/wrapper_model.f90',
+    'fortran/wrapper_optimization.f90',
+    'fortran/wrapper_forecast.f90',
 ])
 
 libwrapper_static = static_library(
@@ -50,12 +54,11 @@ components = {
   'parameter':'parameter.pyx',
   'river':'river.pyx',
   'correction':'correction.pyx',
-  #'criteria':'criteria.pyx',
-  #'output':'output.pyx',
-  #'output_control':'output_control.pyx',
+  'output_control':'output_control.pyx',
   'datetime_f':'datetime_f.pyx',
   'input_format':'input_format.pyx',
   'input':'input.pyx',
+  'output':'output.pyx',
   'input_control':'input_control.pyx',
   'overflow':'overflow.pyx',
   'groundwater':'groundwater.pyx',
@@ -67,6 +70,11 @@ components = {
   'meteo':'meteo.pyx',
   'basin':'basin.pyx',
   'tree':'tree.pyx',
+  'simulation':'simulation.pyx',
+  'criteria':'criteria.pyx',
+  'model':'model.pyx',
+  'optimization':'optimization.pyx',
+  'forecast':'forecast.pyx',
 }
 
 incdir_numpy = run_command(py,

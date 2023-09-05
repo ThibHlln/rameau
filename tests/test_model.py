@@ -1,45 +1,127 @@
 import pygardenia as pg
-from base import BaseClass
+import pandas as pd
+import unittest
+import datetime
 
-class BaseTest(BaseClass):
-    def test_model(self):
-        inputs = pg.InputControl(
-            rainfall=self.data_rainfall,
-            pet=self.data_pet,
-            dates=self.dates
+class BaseClass(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.rainfall = pd.read_csv(
+            "pygardenia/tests/data/selle_morvillers/pluv_moy_9_stat_selle_1985_2003.prn",
+            sep="\t",
+            parse_dates=True,
+            dayfirst=True,
+            index_col=0
         )
-        basins = []
-        for basin in range(12):
-            meteo=pg.Meteo(weights=[1,0.5], columns=[1, 2])
-            river = pg.River(weight=1, area=pg.Param(value=254))
-            thorn = pg.Thornthwaite(capacity=pg.Param(value=2, opti=1))
-            trans = pg.Transfer(
-                runoffseepage=pg.Param(value=2, opti=1), 
-                overflow=pg.Overflow(
-                    loss="no",
-                    threshold=pg.Parameter(value=2, opti=1)
-                )
-            )
-            gw_res = [
-                pg.GroundwaterReservoir(
-                    exchanges=pg.Parameter(value=0, opti=1)
-                )
-            ]
-            gws = pg.Groundwater(
-                weight=1,
-                reservoirs=pg.GroundwaterReservoir
-                )
-            basin = pg.Basin(
-                river=river
-                thornthwaite=thorn
-                transfer=trans
-            )
-        basin = pg.Tree(
-            basins=basins
-            
+        cls.pet = pd.read_csv(
+            "pygardenia/tests/data/selle_morvillers/etp_moy_9_stat_selle_1985_2003.prn",
+            sep="\t",
+            parse_dates=True,
+            dayfirst=True,
+            index_col=0
+        )
+        cls.niv = pd.read_csv(
+            "pygardenia/tests/data/selle_morvillers/niv_morvillers_00608X0028_1985_2003.prn",
+            sep="\t",
+            parse_dates=True,
+            dayfirst=True,
+            index_col=0
+        )
+        cls.deb = pd.read_csv(
+            "pygardenia/tests/data/selle_morvillers/debit_selle_plachy_1985_2003.prn",
+            sep="\t",
+            parse_dates=True,
+            dayfirst=True,
+            index_col=0
+        )
+        cls.basin = {
+            "river" : {
+                "weight": 1,
+                "area": dict(value=524),
+                "concentration": dict(value=0, opti=1, min=0.1, max=45),
+                "propagation": dict(value=0, opti=0),
+            },
+            "thornthwaite_reservoir" : {
+                "capacity": dict(value=0, opti=1, min=0.1, max=350)
+            },
+            "progressive_reservoir" : {
+                "capacity": dict(value=180, opti=1, min=0.1, max=650)
+            },
+            "transfer_reservoir" : {
+                "runsee": dict(value=600, opti=1, min=5, max=9999),
+                "halflife": dict(value=5, opti=1, min=0.15, max=50),
+            },
+            "groundwater" : {
+                "watertable": 1,
+                "weight" : 1,
+                "baselevel" : dict(value=125, opti=1),
+                "storage" : {
+                    "regression": True,
+                    "coefficient": dict(value=1, opti=1, min=0.02, max=50)
+                },
+                "reservoir":[
+                    {
+                        "halflife_baseflow": dict(value=20, opti=1, min=0.1, max=70),
+                    }
+                ]
+            }
+        }
+
+class TestModel(BaseClass):
+    def test_simulation(self):
+        inputs = pg.InputControl(
+            rainfall=self.rainfall, pet=self.pet,
+            groundwaterobs=self.niv, riverobs=self.deb
+        )
+        tree = pg.Tree(
+            basins=[self.basin],
         )
         model = pg.Model(
-            tree=basin_tree,
-            inputc=inputs,
+            input_control=inputs,
+            tree=tree
         )
-        model.run()
+        sim = model.run_simulation("selle_morvillers")
+        oc = sim.output_control
+        self.assertGreaterEqual(oc.crit_riv[0].nash, 0.63)
+    
+    def test_optimization(self):
+        inputs = pg.InputControl(
+            rainfall=self.rainfall, pet=self.pet,
+            groundwaterobs=self.niv, riverobs=self.deb
+        )
+        tree = pg.Tree(
+            basins=[self.basin],
+        )
+        model = pg.Model(
+            input_control=inputs,
+            tree=tree,
+            opt=dict(
+                maxit=200,
+                starting_date=datetime.datetime(
+                    1985, 1, 1
+                )
+            )
+        )
+        sim = model.run_optimization("selle_morvillers")
+        oc = sim.output_control
+        self.assertGreaterEqual(oc.crit_opti_riv[0].nash, 0.7)
+        self.assertGreaterEqual(oc.crit_opti_gw[0].nash, 0.7)
+
+    def test_forecast(self):
+        inputs = pg.InputControl(
+            rainfall=self.rainfall, pet=self.pet,
+            groundwaterobs=self.niv, riverobs=self.deb
+        )
+        tree = pg.Tree(
+            basins=[self.basin],
+        )
+        model = pg.Model(
+            input_control=inputs,
+            tree=tree,
+            forecast=dict(
+                scope=datetime.timedelta(2)
+            )
+        )
+        sim = model.run_forecast("selle_morvillers")
+        oc = sim.output_control
+        self.assertEqual(oc.forecast_results.shape, (2, 1, 18, 2))

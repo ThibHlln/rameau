@@ -1,5 +1,5 @@
 import pygardenia.wrappers.groundwater as wrapper
-from pygardenia.core.base import _construct_type
+from pygardenia.core.base import _construct_type, _check_kwargs
 import pygardenia as pg
 import numpy as np
 
@@ -18,6 +18,11 @@ class Groundwater(wrapper.Groundwater):
             **kwargs
         ):
         super().__init__()
+
+        _check_kwargs(
+            kwargs,
+            ["reservoir", "weight", "baselevel", "watertable", "storage"]
+        )
 
         if baselevel is not None:
             self.baselevel = _construct_type(baselevel, pg.Parameter)

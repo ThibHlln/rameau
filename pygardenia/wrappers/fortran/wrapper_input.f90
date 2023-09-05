@@ -18,6 +18,24 @@ contains
         deallocate(t)
     end subroutine
 
+    subroutine input_get_nodata(ptr, val) bind(c)
+        type(c_ptr), intent(in) :: ptr
+        integer(c_int), intent(out) :: val
+
+        type(input), pointer :: var
+        call c_f_pointer(ptr, var)
+        val = var%nodata
+    end subroutine
+
+    subroutine input_set_nodata(ptr, val) bind(c)
+        type(c_ptr), intent(in) :: ptr
+        integer(c_int), intent(in) :: val
+
+        type(input), pointer :: var
+        call c_f_pointer(ptr, var)
+        var%nodata = val
+    end subroutine
+
     subroutine input_get_nbasin(ptr, val) bind(c)
         type(c_ptr), intent(in) :: ptr
         integer(c_int), intent(out) :: val

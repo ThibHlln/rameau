@@ -1,0 +1,12 @@
+cdef class Forecast:
+    cdef void *_ptr
+    cdef bint _destroy 
+
+cdef extern:
+    cdef void forecast_alloc(void *ptr)
+    cdef void forecast_dealloc(void *ptr)
+    cdef void forecast_get_emission_date(void *ptr, void *ptr1)
+    cdef void forecast_set_emission_date(void *ptr, void *ptr1)
+    cdef void forecast_set_default_emission_date(void *ptr)
+    cdef void forecast_get_scope(void *ptr, int *val)
+    cdef void forecast_set_scope(void *ptr, int *val)

@@ -5,6 +5,8 @@ cdef class Input:
 cdef extern:
     cdef void input_alloc(void *ptr)
     cdef void input_dealloc(void *ptr)
+    cdef void input_get_nodata(void *ptr, int *val)
+    cdef void input_set_nodata(void *ptr, int *val)
     cdef void input_get_nbasin(void *ptr, int *val)
     cdef void input_set_nbasin(void *ptr, int *val)
     cdef void input_get_ntimestep(void *ptr, int *val)

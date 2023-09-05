@@ -75,7 +75,7 @@ contains
         if ((self%opt%objective_function /= 'nse') .and. &
             (self%opt%objective_function /= 'kge') .and. &
             (self%opt%objective_function /= 'kge_2012')) then
-            write(fmt, *)"Error: objective function ", self%opt%objective_function," is not available."
+            write(fmt, *)"Objective function ", self%opt%objective_function," is not available."
             call fatal_error(error, trim(fmt))
             return
         endif
@@ -755,8 +755,6 @@ contains
         if (any(bas(:)%gw%weight /= 0.)) then
             objective = objective - sum(na_gw * bas(:)%gw%weight / tmp, mask=na_gw(:) /= 1e+20)
         endif
-
-        print*, sum(na_river) / size(na_river), sum(na_gw) / size(na_gw)
 
         end associate
 

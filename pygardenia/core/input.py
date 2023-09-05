@@ -1,6 +1,7 @@
 import pandas as pd
 import numpy as np
 import pygardenia.wrappers.input as wrapper
+from pygardenia.core.base import _check_kwargs
 
 class Input(wrapper.Input):
     def __new__(cls, *args, **kwargs):
@@ -14,6 +15,11 @@ class Input(wrapper.Input):
         ):
         super().__init__()
         
+        _check_kwargs(
+            kwargs,
+            ["data", "dates"]
+        )
+
         if isinstance(data, np.ndarray):
             self.data = data.astype(np.float32)
             self.nbasin = self.data.shape[1]

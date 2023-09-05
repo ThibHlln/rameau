@@ -63,3 +63,29 @@ class TestInputControl(BaseClass):
         )
         np.testing.assert_array_almost_equal(foo.riverobs.data, self.data_riverobs)
         pd.testing.assert_index_equal(foo.groundwaterpumping.dates, self.dates)
+
+    def test_gw_nan(self):
+        data = np.array([[0.2, 0.4], [np.nan, 5], [3, 3]])
+        foo = pg.InputControl(
+            rainfall=self.data_rainfall,
+            pet=self.data_pet,
+            groundwaterobs=data,
+            dates=self.dates
+        )
+        data = np.array([[0.2, 0.4], [9999, 5], [3, 3]])
+        np.testing.assert_array_almost_equal(
+            foo.groundwaterobs.data, data
+        )
+
+    def test_river_nan(self):
+        data = np.array([[0.2, 0.4], [np.nan, 5], [3, 3]])
+        foo = pg.InputControl(
+            rainfall=self.data_rainfall,
+            pet=self.data_pet,
+            riverobs=data,
+            dates=self.dates
+        )
+        data = np.array([[0.2, 0.4], [-2, 5], [3, 3]])
+        np.testing.assert_array_almost_equal(
+            foo.riverobs.data, data
+        )

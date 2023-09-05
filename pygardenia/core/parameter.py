@@ -1,4 +1,5 @@
 import pygardenia.wrappers.parameter as wrapper
+from pygardenia.core.base import _check_kwargs
 
 class Parameter(wrapper.Parameter):
     def __new__(cls, **kwargs):
@@ -14,6 +15,11 @@ class Parameter(wrapper.Parameter):
             **kwargs
         ):
         super().__init__()
+
+        _check_kwargs(
+            kwargs,
+            ["value", "min", "max", "opti", "sameas"]
+        )
 
         if value is not None:
             self.value = float(value)

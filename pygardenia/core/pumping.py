@@ -1,5 +1,5 @@
 import pygardenia.wrappers.pumping as wrapper
-from pygardenia.core.base import _construct_type
+from pygardenia.core.base import _construct_type, _check_kwargs
 import pygardenia as pg
 
 class Pumping(wrapper.Pumping):
@@ -13,6 +13,11 @@ class Pumping(wrapper.Pumping):
             **kwargs
         ):
         super().__init__()
+
+        _check_kwargs(
+            kwargs,
+            ["river", "groundwater"]
+        )
 
         if river is not None:
             self.river = _construct_type(river, pg.PumpingReservoir)

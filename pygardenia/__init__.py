@@ -17,6 +17,12 @@ from pygardenia.core.pumping_res import PumpingReservoir
 from pygardenia.core.pumping import Pumping
 from pygardenia.core.meteo import Meteo
 from pygardenia.core.basin import Basin
+from pygardenia.wrappers.simulation import Simulation
+from pygardenia.wrappers.output import Output
+from pygardenia.wrappers.criteria import CriteriaRiverflow, CriteriaGroundwater
 from pygardenia.core.tree import Tree
+from pygardenia.core.optimization import Optimization
+from pygardenia.core.forecast import Forecast
+from pygardenia.core.model import Model
 #from pygardenia.core import create_model
 #from pygardenia.core.helpers import convert_param_eros_v73c

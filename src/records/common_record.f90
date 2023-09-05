@@ -150,7 +150,6 @@ contains
 
         emission_default = datetime(huge(stat), 1, 1, 0, 0, 0)
 
-        
         call get_value(table, "forecast", input%forecast, &
             .false., stat, origin)
         if (stat /= 0) then
@@ -345,6 +344,15 @@ contains
             return
         end if
         if (allocated(error)) return
+
+        call get_value(table, "toml", input%toml, .true., &
+            stat=stat, origin=origin)
+        if (stat /= 0) then
+            call fatal_error(error, context%report( &
+                "Cannot read toml", origin, "expected boolean"))
+            return
+        end if
+        if (allocated(error)) return
     end subroutine read_output_format
 
     subroutine read_files(context, error, input, table)
@@ -426,7 +434,6 @@ contains
         type(optimization), intent(out) :: input
         type(toml_table), intent(inout) :: table
 
-        type(toml_table), pointer :: child
         integer :: stat, origin
 
         call get_value(table, "maxit", input%maxit, 0, stat=stat, origin=origin)
@@ -479,15 +486,6 @@ contains
                 "Cannot read river-objective-function", origin, "expected string value"))
             return
         end if
-
-        call get_value(table, "output-format", child, stat=stat, origin=origin)
-        if (.not. associated(child)) then
-            call fatal_error(error, context%report( &
-                "Cannot read output-format", origin, "expected table"))
-            return
-        endif
-        call read_output_format(context, error, input%output_fmt, child)
-        if (allocated(error)) return
     end subroutine read_optimization
 
     subroutine dump_to_toml(self, table)
@@ -547,8 +545,6 @@ contains
             call set_value(child, "river-objective-function", &
                 input%objective_function)
         endif
-
-        call write_output_format(table, input%output_fmt)
     end subroutine write_optimization
 
     subroutine write_forecast(table, input)
@@ -627,6 +623,10 @@ contains
 
         if (.not. input%parameters) then
             call set_value(child, "parameters", input%parameters)
+        endif
+
+        if (.not. input%parameters) then
+            call set_value(child, "toml", input%toml)
         endif
 
     end subroutine write_output_format

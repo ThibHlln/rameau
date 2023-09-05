@@ -1,5 +1,5 @@
 import pygardenia.wrappers.snow_res as wrapper
-from pygardenia.core.base import _construct_type
+from pygardenia.core.base import _construct_type, _check_kwargs
 import pygardenia as pg
 
 class SnowReservoir(wrapper.SnowReservoir):
@@ -15,6 +15,11 @@ class SnowReservoir(wrapper.SnowReservoir):
             **kwargs
         ):
         super().__init__()
+
+        _check_kwargs(
+            kwargs,
+            ["retention", "melting", "degreeday", "correction"]
+        )
 
         if retention is not None:
             self.retention = _construct_type(retention, pg.Parameter)

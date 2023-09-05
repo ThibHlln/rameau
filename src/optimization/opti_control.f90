@@ -64,6 +64,7 @@ contains
 
         ! Last run with the latest computed parameters
         call sim%run()
+        call sim%set_criteria()
         call sim%set_opti_criteria(rosen%iopti_start, rosen%iopti_end)
     end subroutine
 

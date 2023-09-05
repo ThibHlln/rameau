@@ -1,85 +1,123 @@
-import numpy as np
-from numpy cimport ndarray 
-from libc.stdlib cimport malloc, free
-
 from pygardenia.wrappers.criteria cimport CriteriaGroundwater, CriteriaRiverflow
 from pygardenia.wrappers.output cimport Output
 from pygardenia.wrappers.datetime_f cimport Datetime_f
 
+import numpy as np
+cimport numpy as np
+from numpy cimport ndarray 
+from libc.stdlib cimport malloc, free
+
 cdef class OutputControl:
     def __cinit__(self, bint alloc = True):
         if alloc:
-            outputs_control_alloc(&self._ptr)
+            output_control_alloc(&self._ptr)
             self._destroy = True
         else:
             self._destroy = False
 
     def __dealloc__(self):
         if self._destroy:
-            outputs_control_dealloc(&self._ptr)
+            output_control_dealloc(&self._ptr)
 
     @property
     def dates(self):
         cdef int arr_size
         cdef bint alloc
-        outputs_control_get_dates_size(&self._ptr, &arr_size, &alloc)
-        cdef ndarray arr = np.empty((arr_size,), dtype=object, order='F')
+        output_control_get_dates_size(&self._ptr, &arr_size, &alloc)
+        cdef ndarray arr = np.empty((arr_size,), dtype=object)
         cdef void **ptr1 = <void **> malloc(arr_size * sizeof(void *))
         if not ptr1:
             raise Exception("malloc failed!")
         if alloc:
-            outputs_control_get_dates(&self._ptr, ptr1, &arr_size)
+            output_control_get_dates(&self._ptr, ptr1, &arr_size)
             for i in range(arr_size):
                 t1 = Datetime_f(alloc=False)
                 t1._ptr = ptr1[i]
                 arr[i] = t1.getDatetime()
             free(ptr1)
-        cdef ndarray arr1 = np.reshape(arr, (arr_size), order="F")
+        cdef ndarray arr1 = np.reshape(arr, (arr_size))
         return arr1
     
     @property
     def crit_gw(self):
         cdef int arr_size
         cdef bint alloc
-        outputs_control_get_crit_gw_size(&self._ptr, &arr_size, &alloc)
-        cdef ndarray arr = np.empty((arr_size,), dtype=object, order='F')
+        output_control_get_crit_gw_size(&self._ptr, &arr_size, &alloc)
+        cdef ndarray arr = np.empty((arr_size,), dtype=object)
         cdef void **ptr1 = <void **> malloc(arr_size * sizeof(void *))
         if not ptr1:
             raise Exception("malloc failed!")
         if alloc:
-            outputs_control_get_crit_gw(&self._ptr, ptr1, &arr_size)
+            output_control_get_crit_gw(&self._ptr, ptr1, &arr_size)
             for i in range(arr_size):
                 t1 = CriteriaGroundwater(alloc=False)
                 t1._ptr = ptr1[i]
                 arr[i] = t1
             free(ptr1)
-        cdef ndarray arr1 = np.reshape(arr, (arr_size), order="F")
+        cdef ndarray arr1 = np.reshape(arr, (arr_size))
         return arr1
-
 
     @property
     def crit_riv(self):
         cdef int arr_size
         cdef bint alloc
-        outputs_control_get_crit_riv_size(&self._ptr, &arr_size, &alloc)
+        output_control_get_crit_riv_size(&self._ptr, &arr_size, &alloc)
         cdef void **ptr1 = <void **> malloc(arr_size * sizeof(void *))
         if not ptr1:
             raise Exception("malloc failed!")
-        cdef ndarray arr = np.empty((arr_size,), dtype=object, order='F')
+        cdef ndarray arr = np.empty((arr_size,), dtype=object)
         if alloc:
-            outputs_control_get_crit_riv(&self._ptr, ptr1, &arr_size)
+            output_control_get_crit_riv(&self._ptr, ptr1, &arr_size)
             for i in range(arr_size):
                 t1 = CriteriaRiverflow(alloc=False)
                 t1._ptr = ptr1[i]
                 arr[i] = t1
             free(ptr1)
-        cdef ndarray arr1 = np.reshape(arr, (arr_size), order="F")
+        cdef ndarray arr1 = np.reshape(arr, (arr_size))
+        return arr1
+
+    @property
+    def crit_opti_gw(self):
+        cdef int arr_size
+        cdef bint alloc
+        output_control_get_crit_opti_gw_size(&self._ptr, &arr_size, &alloc)
+        cdef ndarray arr = np.empty((arr_size,), dtype=object)
+        cdef void **ptr1 = <void **> malloc(arr_size * sizeof(void *))
+        if not ptr1:
+            raise Exception("malloc failed!")
+        if alloc:
+            output_control_get_crit_opti_gw(&self._ptr, ptr1, &arr_size)
+            for i in range(arr_size):
+                t1 = CriteriaGroundwater(alloc=False)
+                t1._ptr = ptr1[i]
+                arr[i] = t1
+            free(ptr1)
+        cdef ndarray arr1 = np.reshape(arr, (arr_size))
+        return arr1
+
+    @property
+    def crit_opti_riv(self):
+        cdef int arr_size
+        cdef bint alloc
+        output_control_get_crit_opti_riv_size(&self._ptr, &arr_size, &alloc)
+        cdef void **ptr1 = <void **> malloc(arr_size * sizeof(void *))
+        if not ptr1:
+            raise Exception("malloc failed!")
+        cdef ndarray arr = np.empty((arr_size,), dtype=object)
+        if alloc:
+            output_control_get_crit_opti_riv(&self._ptr, ptr1, &arr_size)
+            for i in range(arr_size):
+                t1 = CriteriaRiverflow(alloc=False)
+                t1._ptr = ptr1[i]
+                arr[i] = t1
+            free(ptr1)
+        cdef ndarray arr1 = np.reshape(arr, (arr_size))
         return arr1
 
     @property
     def riverflow(self):
         cdef void *ptr
-        outputs_control_get_riverflow(&self._ptr, &ptr)
+        output_control_get_riverflow(&self._ptr, &ptr)
         var = Output(alloc=False)
         var._ptr = ptr
         return var
@@ -87,7 +125,7 @@ cdef class OutputControl:
     @property
     def watertable(self):
         cdef void *ptr
-        outputs_control_get_watertable(&self._ptr, &ptr)
+        output_control_get_watertable(&self._ptr, &ptr)
         var = Output(alloc=False)
         var._ptr = ptr
         return var
@@ -96,8 +134,8 @@ cdef class OutputControl:
     def forecast_results(self):
         cdef ndarray arr_size = np.empty((4, ), int)
         cdef bint alloc
-        outputs_control_get_forecast_results_size(&self._ptr, <int *> arr_size.data, &alloc)
-        cdef ndarray var = np.zeros(tuple(arr_size), np.float32, order='F')
+        output_control_get_forecast_results_size(&self._ptr, <int *> arr_size.data, &alloc)
+        cdef ndarray var = np.zeros(tuple(arr_size), np.float32)
         if alloc:
-            outputs_control_get_forecast_results(&self._ptr, <int *> arr_size.data, <float *> var.data)
+            output_control_get_forecast_results(&self._ptr, <int *> arr_size.data, <float *> var.data)
         return np.array(var)

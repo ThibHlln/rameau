@@ -154,11 +154,19 @@ contains
         type(c_ptr), intent(in) :: ptr
         type(c_ptr), intent(in) :: ptr1
 
+        integer :: i, j
         type(input_control), pointer :: val
         type(input), pointer :: val1
 
         call c_f_pointer(ptr, val)
         call c_f_pointer(ptr1, val1)
+        do i=1, size(val1%data, dim=1)
+            do j=1, size(val1%data, dim=2)
+                if (isnan(val1%data(i, j))) then
+                    val1%data(i, j) = -2
+                endif
+            enddo
+        enddo
         val%riverobs = val1
     end subroutine
 
@@ -198,11 +206,19 @@ contains
         type(c_ptr), intent(in) :: ptr
         type(c_ptr), intent(in) :: ptr1
 
+        integer :: i,j
         type(input_control), pointer :: val
         type(input), pointer :: val1
 
         call c_f_pointer(ptr, val)
         call c_f_pointer(ptr1, val1)
+        do i=1, size(val1%data, dim=1)
+            do j=1, size(val1%data, dim=2)
+                if (isnan(val1%data(i, j))) then
+                    val1%data(i, j) = 9999.
+                endif
+            enddo
+        enddo
         val%groundwaterobs = val1
     end subroutine
 
@@ -239,6 +255,15 @@ contains
         call c_f_pointer(ptr1, val1)
 
         call val%check_timesteps(val1, error)
+    end subroutine
+
+    subroutine input_control_allocate_all_meteo_inputs(ptr) bind(c)
+        type(c_ptr), intent(in) :: ptr
+
+        type(input_control), pointer :: val
+
+        call c_f_pointer(ptr, val)
+        call val%allocate_all_meteo_inputs()
     end subroutine
 
     subroutine get_process(val, ptr1)

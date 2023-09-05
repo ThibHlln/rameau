@@ -1,5 +1,5 @@
 import pygardenia.wrappers.transfer_res as wrapper
-from pygardenia.core.base import _construct_type
+from pygardenia.core.base import _construct_type, _check_kwargs
 import pygardenia as pg
 
 class TransferReservoir(wrapper.TransferReservoir):
@@ -14,6 +14,11 @@ class TransferReservoir(wrapper.TransferReservoir):
             **kwargs
         ):
         super().__init__()
+
+        _check_kwargs(
+            kwargs,
+            ["runsee", "halflife", "overflow"]
+        )
 
         if runsee is not None:
             self.runsee = _construct_type(runsee, pg.Parameter)

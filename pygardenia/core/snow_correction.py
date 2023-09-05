@@ -1,5 +1,5 @@
 import pygardenia.wrappers.snow_correction as wrapper
-from pygardenia.core.base import _construct_type
+from pygardenia.core.base import _construct_type, _check_kwargs
 import pygardenia as pg
 
 class SnowCorrection(wrapper.SnowCorrection):
@@ -14,6 +14,11 @@ class SnowCorrection(wrapper.SnowCorrection):
             **kwargs
         ):
         super().__init__()
+
+        _check_kwargs(
+            kwargs,
+            ["rainfall", "pet", "temperature"]
+        )
 
         if rainfall is not None:
             self.rainfall = _construct_type(rainfall, pg.Parameter)

@@ -1,6 +1,7 @@
 import pygardenia.wrappers.meteo as wrapper
 import pygardenia as pg
 import numpy as np
+from pygardenia.core.base import _check_kwargs
 
 class Meteo(wrapper.Meteo):
     def __new__(cls, **kwargs):
@@ -13,6 +14,11 @@ class Meteo(wrapper.Meteo):
             **kwargs
         ):
         super().__init__()
+
+        _check_kwargs(
+            kwargs,
+            ["zones", "weights"]
+        )
 
         if isinstance(zones, list):
             self.zones = np.array(zones).astype(np.int32)

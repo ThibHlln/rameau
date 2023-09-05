@@ -14,6 +14,8 @@ cdef class InputControl:
             self._destroy = True
         else:
             self._destroy = False
+        
+        input_control_allocate_all_meteo_inputs(&self._ptr)
 
     def __dealloc__(self):
         if self._destroy:

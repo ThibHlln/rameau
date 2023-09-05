@@ -1,7 +1,7 @@
 import pygardenia.wrappers.tree as wrapper
 import pygardenia as pg
 import numpy as np
-
+from pygardenia.core.base import _check_kwargs
 
 class Tree(wrapper.Tree):
     def __new__(cls, **kwargs):
@@ -17,10 +17,15 @@ class Tree(wrapper.Tree):
         ):
         super().__init__()
 
+        _check_kwargs(
+            kwargs,
+            ["basins", "connection"]
+        )
+
         if len(basins) == 1 and connection is None:
             connection = {1:0}
         elif len(basins) > 1 and connection is None:
-            raise ValueError("Connection required.")
+            raise ValueError("Connection keyword required.")
         
         if len(connection) != len(basins):
             raise ValueError("Mismatched size between basins and connection.")

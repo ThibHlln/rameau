@@ -1,5 +1,5 @@
 import pygardenia.wrappers.gw_res as wrapper
-from pygardenia.core.base import _construct_type
+from pygardenia.core.base import _construct_type, _check_kwargs
 import pygardenia as pg
 
 class GroundwaterReservoir(wrapper.GroundwaterReservoir):
@@ -15,6 +15,11 @@ class GroundwaterReservoir(wrapper.GroundwaterReservoir):
             **kwargs
         ):
         super().__init__()
+
+        _check_kwargs(
+            kwargs,
+            ["halflife_baseflow", "halflife_drainage", "exchanges", "overflow"]
+        )
 
         if halflife_baseflow is not None:
             self.halflife_baseflow = _construct_type(halflife_baseflow, pg.Parameter)

@@ -270,7 +270,6 @@ contains
         type(error_type), allocatable, intent(out) :: error
 
         character(len=:), allocatable :: name
-        type(datetime), allocatable :: dates(:)
 
         name = trim(dir)//'/riverflow.csv'
         call sim%outputc%write_riverflow( &

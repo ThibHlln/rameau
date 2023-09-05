@@ -1,5 +1,5 @@
 import pygardenia.wrappers.correction as wrapper
-from pygardenia.core.base import _construct_type
+from pygardenia.core.base import _construct_type, _check_kwargs
 import pygardenia as pg
 
 class Correction(wrapper.Correction):
@@ -14,6 +14,11 @@ class Correction(wrapper.Correction):
             **kwargs
         ):
         super().__init__()
+
+        _check_kwargs(
+            kwargs,
+            ["area", "rainfall", "pet"]
+        )
 
         if area is not None:
             self.area = _construct_type(area, pg.Parameter)

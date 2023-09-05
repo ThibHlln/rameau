@@ -20,7 +20,10 @@ python_sources = [
   'test_pumping.py',
   'test_meteo.py',
   'test_basin.py',
-  'test_tree.py'
+  'test_tree.py',
+  'test_model.py',
+  'test_optimization.py',
+  'test_forecast.py',
 ]
 
 py.install_sources(

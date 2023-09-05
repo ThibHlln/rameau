@@ -1,5 +1,5 @@
 import pygardenia.wrappers.river as wrapper
-from pygardenia.core.base import _construct_type
+from pygardenia.core.base import _construct_type, _check_kwargs
 import pygardenia as pg
 
 class River(wrapper.River):
@@ -16,6 +16,11 @@ class River(wrapper.River):
             **kwargs
         ):
         super().__init__()
+
+        _check_kwargs(
+            kwargs,
+            ["area", "minimum_riverflow", "concentration", "propagation"]
+        )
 
         if area is not None:
             self.area = _construct_type(area, pg.Parameter)

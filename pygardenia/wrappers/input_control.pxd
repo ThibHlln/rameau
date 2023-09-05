@@ -24,3 +24,4 @@ cdef extern:
     cdef void input_control_get_groundwaterpumping(void *ptr, void *ptr1)
     cdef void input_control_set_groundwaterpumping(void *ptr, void *ptr1)
     cdef void input_control_check_timesteps(void *ptr, void *ptr1)
+    cdef void input_control_allocate_all_meteo_inputs(void *ptr)

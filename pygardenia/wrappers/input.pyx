@@ -16,6 +16,16 @@ cdef class Input:
     def __dealloc__(self):
         if self._destroy:
             input_dealloc(&self._ptr)
+
+    @property
+    def nodata(self):
+        cdef int val
+        input_get_nodata(&self._ptr, &val)
+        return val
+        
+    @nodata.setter
+    def nodata(self, int val):
+        input_set_nodata(&self._ptr,  &val)
     
     @property
     def nbasin(self):
@@ -54,7 +64,6 @@ cdef class Input:
             d[i] = np.int32(var.shape[i])
         input_set_data(&self._ptr, <int *> d.data, <float *> var.data)
     
-
     @property
     def dates(self):
         cdef int arr_size
