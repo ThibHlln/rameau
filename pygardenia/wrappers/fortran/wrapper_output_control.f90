@@ -57,7 +57,7 @@ contains
 
     subroutine output_control_get_crit_gw(ptr, ptr1, d) bind(c)
         type(c_ptr), intent(in) :: ptr
-        integer(c_int64_t), intent(in) :: d
+        integer(c_int), intent(in) :: d
         type(c_ptr), intent(out), target :: ptr1(d)
 
         integer :: i
@@ -90,7 +90,7 @@ contains
 
     subroutine output_control_get_crit_riv(ptr, ptr1, d) bind(c)
         type(c_ptr), intent(in) :: ptr
-        integer(c_int64_t), intent(in) :: d
+        integer(c_int), intent(in) :: d
         type(c_ptr), intent(out), target :: ptr1(d)
         integer :: i
         type(output_control), pointer :: t
@@ -121,7 +121,7 @@ contains
 
     subroutine output_control_get_crit_opti_gw(ptr, ptr1, d) bind(c)
         type(c_ptr), intent(in) :: ptr
-        integer(c_int64_t), intent(in) :: d
+        integer(c_int), intent(in) :: d
         type(c_ptr), intent(out), target :: ptr1(d)
 
         integer :: i
@@ -154,7 +154,7 @@ contains
 
     subroutine output_control_get_crit_opti_riv(ptr, ptr1, d) bind(c)
         type(c_ptr), intent(in) :: ptr
-        integer(c_int64_t), intent(in) :: d
+        integer(c_int), intent(in) :: d
         type(c_ptr), intent(out), target :: ptr1(d)
         integer :: i
         type(output_control), pointer :: t
@@ -205,7 +205,7 @@ contains
 
     subroutine output_control_get_forecast_results_size(ptr, arr_size, alloc) bind(C)
         type(c_ptr), intent(in) :: ptr
-        integer(c_int64_t), intent(out) :: arr_size(4)
+        integer(c_int), intent(out) :: arr_size(4)
         integer(c_int), intent(out) :: alloc
         type(output_control), pointer :: t
         call c_f_pointer(ptr, t)
@@ -220,7 +220,7 @@ contains
   
     subroutine output_control_get_forecast_results(ptr, d, arr) bind(C)
         type(c_ptr), intent(in) :: ptr
-        integer(c_int64_t), intent(in) :: d(4)
+        integer(c_int), intent(in) :: d(4)
         real(c_float), intent(out) :: arr(d(1), d(2), d(3), d(4))
         type(output_control), pointer :: t
         call c_f_pointer(ptr, t)

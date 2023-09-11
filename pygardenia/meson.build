@@ -1,4 +1,3 @@
-subdir('core')
 subdir('wrappers')
 
 python_sources = [

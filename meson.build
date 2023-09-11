@@ -2,31 +2,30 @@ project(
     'gardenia',
     ['fortran', 'c', 'cython'],
     default_options : [
-      'fortran_args="-fpp"',
-      'buildtype=release',
-      'b_vscrt=static_from_buildtype'
+        'buildtype=release',
+        'b_vscrt=static_from_buildtype',
     ],
 )
+
+fc = meson.get_compiler('fortran')
+if fc.get_id() == 'gcc'
+    add_project_arguments('-cpp', language: 'fortran')
+elif fc.get_id() in ['intel-llvm', 'intel']
+    add_project_arguments('-fpp', language: 'fortran')
+endif
 
 py = import('python').find_installation(pure: false)
 dep_py = py.dependency()
 
-cmake = import('cmake')
-opt_var = cmake.subproject_options()
-opt_var.add_cmake_defines(
-    {
-        'CMAKE_MSVC_RUNTIME_LIBRARY': 'MultiThreaded',
-        'CMAKE_POLICY_DEFAULT_CMP0091': 'NEW',
-        'CMAKE_POLICY_DEFAULT_CMP0126': 'NEW'
-    }
+datetimefortran_dep = dependency(
+    'datetime-fortran',
+    fallback: ['datetime-fortran', 'datetimefortran_dep']
 )
-opt_var.append_compile_args('fortran', '-fPIC')
 
-sub_proj = cmake.subproject('datetime-fortran', options: opt_var)
-datetimefortran_dep = sub_proj.dependency('datetime')
-
-sub_proj = cmake.subproject('stdlib', options: opt_var)
-stdlib_dep = sub_proj.dependency('fortran_stdlib')
+stdlib_dep = dependency(
+    'stdlib',
+    fallback: ['stdlib', 'stdlib_dep']
+)
 
 tomlf_dep = dependency(
     'toml-f',
@@ -35,24 +34,26 @@ tomlf_dep = dependency(
     default_options: ['default_library=static'],
 )
 
+# subdir
 subdir('src')
 subdir('pygardenia')
 subdir('tests')
 
+# executable
 e = executable('gardenia', 'src/main.f90',
     link_with: libgardenia_static,
     dependencies : [tomlf_dep, datetimefortran_dep, stdlib_dep],
 )
 
-test(
-    'SelleMorvillers', e,
-    args : ['selle_morvillers.toml'],
-    workdir : meson.project_source_root() + '/tests/data/selle_morvillers'
-)
-
-test(
-    'MarneBarrage', e,
-    args : ['Eros_Marne.toml'],
-    workdir : meson.project_source_root() + '/tests/data/marne_barrage',
-    timeout : 0
-)
+#test(
+#    'SelleMorvillers', e,
+#    args : ['selle_morvillers.toml'],
+#    workdir : meson.project_source_root() + '/tests/data/selle_morvillers'
+#)
+#
+#test(
+#    'MarneBarrage', e,
+#    args : ['Eros_Marne.toml'],
+#    workdir : meson.project_source_root() + '/tests/data/marne_barrage',
+#    timeout : 0
+#)

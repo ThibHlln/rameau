@@ -35,9 +35,8 @@ contains
         class(snow_reservoir), intent(inout) :: self
         type(timedelta), intent(in) :: deltat(:)
 
-        if (.not. allocated(self%svalue)) then
-            allocate(self%svalue(size(deltat)))
-        endif
+        if (allocated(self%svalue)) deallocate(self%svalue)
+        allocate(self%svalue(size(deltat)))
 
         self%svalue(:) = self%soil_melting%value * deltat(:)%total_seconds() / 86400. / 10.
         self%mvalue = self%max_retention%value * 0.01
@@ -61,8 +60,6 @@ contains
         real, intent(out) :: upet
 
         real :: h0
-        real :: tmp
-        real :: frac
         real :: tempmelt
         real :: rainmelt
 

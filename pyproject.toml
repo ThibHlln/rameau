@@ -10,8 +10,7 @@ authors = [
 ]
 dependencies = [
   "numpy",
-  "pandas",
-  "datetime"
+  "pandas"
 ]
 
 [project.optional-dependencies]
@@ -22,7 +21,15 @@ build = [
 
 [build-system]
 build-backend = 'mesonpy'
-requires = ['meson-python', 'cython']
+requires = [
+  'meson-python',
+  'cython',
+  'meson',
+  'numpy',
+  'pandas',
+  'fypp',
+  'ninja'
+]
 
 [tool.spin]
 package = 'pygardenia'
@@ -35,3 +42,13 @@ Build = [
 
 [tool.pytest.ini_options]
 addopts = "-s" 
+
+[tool.meson-python.args]
+install = ['--tags=runtime, python-runtime']
+
+#[tool.cibuildwheel]
+#build = "cp310-*"
+#
+#[tool.cibuildwheel.linux]
+#archs = ["x86_m4"]
+#manylinux-x86_64-image = "manylinux2014"

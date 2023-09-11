@@ -94,8 +94,8 @@ contains
         real(c_float), intent(out) :: var(d(1), d(2))
 
         type(input), pointer :: t
-        call c_f_pointer(ptr, t)
 
+        call c_f_pointer(ptr, t)
         if (allocated(t%data)) then
             var(:, :) = t%data(:, :)
         endif

@@ -30,7 +30,6 @@ contains
 
         type(parameter), pointer :: var
         call c_f_pointer(ptr, var)
-
         var%value = val
     end subroutine
 

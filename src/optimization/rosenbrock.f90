@@ -95,28 +95,28 @@ contains
 
         if ((.not.allocated(self%sim%inputc%groundwaterobs%data)) .and. &
             (.not. allocated(self%sim%inputc%riverobs%data))) then
-            call fatal_error(error, "Error: observations needed for optimization.")
+            call fatal_error(error, "Observations needed for optimization.")
             return
         endif
 
         if (any(bas(:)%river%weight /= 0.) .and. &
             (.not. allocated(self%sim%inputc%riverobs%data))) then
-            call fatal_error(error, "Error: river observations needed for optimization.")
+            call fatal_error(error, "River observations needed for optimization.")
             return
         endif
 
         if (any(bas(:)%gw%weight /= 0.) .and. &
             (.not. allocated(self%sim%inputc%groundwaterobs%data))) then
-            call fatal_error(error, "Error: groundwater observations needed for optimization.")
+            call fatal_error(error, "Groundwater observations needed for optimization.")
             return
         endif
 
         if (any(bas(:)%river%area%opti == 1)) then
             allocate(dt(size(sim%deltat)))
-            dt = sim%deltat%total_seconds()
+            dt = real(sim%deltat%total_seconds())
             if (.not. all(sim%deltat%total_seconds() == dt)) then
-                call fatal_error(error, ("Error: area optimisation through regression &
-                                   is not possible with variable timesteps"))
+                call fatal_error(error, ("Area optimisation through regression &
+                                   & is not possible with variable timesteps"))
                 return
             endif
         endif
@@ -185,8 +185,8 @@ contains
 
             if (iopti == 0) then
                 call fatal_error(error, &
-                    'Error: starting or ending date of optimization &
-                     not included in the simulation timesteps' &
+                    'Starting or ending date of optimization &
+                    & not included in the simulation timesteps.' &
                 )
                 return
             endif
@@ -232,8 +232,7 @@ contains
 
         if (all(bas(tmp(:))%river%weight == 0.) .and. &
             all(bas(tmp(:))%gw%weight == 0.)) then
-            message = "Error: all weights are equal to zero &
-                for optimization of basins:"
+            message = "All weights are equal to zero for optimization of basins:"
             do i = 1, size(tmp)
                 write(ybasin, '(A, X, I0)') tmp(i)
                 message = message // trim(ybasin)
@@ -263,8 +262,7 @@ contains
         end associate
 
         if (self%skip) then
-            message = 'Error: no observations available for optimization &
-                of basins:'
+            message = 'No observations available for optimization of basins:'
             do i = 1, size(tmp)
                 write(ybasin, '(X, I0)') tmp(i)
                 message = message // trim(ybasin)
@@ -279,7 +277,7 @@ contains
     subroutine regressions(self)
         class(rosenbrock), intent(inout) :: self
 
-        integer :: i, j, k
+        integer :: i, j
 
         do i = 1, self%sim%basin_tree%nbasin
             call self%correlation_watertable( &
@@ -338,10 +336,9 @@ contains
         integer, intent(in) :: nodata
 
         type(ridge_regression) :: ridge
-        real, allocatable :: x(:, :)
         real, allocatable :: tmp(:)
         integer :: n, m
-        integer :: i, j
+        integer :: i
         integer :: ipos_area = 0
         integer :: ipos_pump_coef = 0
         integer :: ipos_min_flow = 0
@@ -400,9 +397,9 @@ contains
         if (ipos_area > 0) then
             ridge%x(ipos_area)%value = tmp
         else
-        ! If no area optimization, remove the contribution
+            ! If no area optimization, remove the contribution
             ridge%y%value(:) = ridge%y%value(:) - &
-                basins(ibas)%river%area%value * 1e+3 * tmp(:) / dt ! mm/dt => m3/s and km2 => m2
+                basins(ibas)%river%area%value * 1e+3 * tmp(:) / real(dt(1)) ! mm/dt => m3/s and km2 => m2
         endif
 
         if (allocated(self%sim%riverpumping%data)) then
@@ -439,7 +436,7 @@ contains
             call ridge%destandardize()
 
             if (basins(ibas)%river%area%opti == 1) then
-                basins(ibas)%river%area%value = ridge%s(ipos_area)  * 1e-3 * dt(1) ! m3/mm to km2
+                basins(ibas)%river%area%value = ridge%s(ipos_area)  * 1e-3 * real(dt(1)) ! m3/mm to km2
             endif
             if (basins(ibas)%river%minimum_riverflow%opti == 1) then
                 basins(ibas)%river%minimum_riverflow%value = max(ridge%s(ipos_min_flow), 0.)
@@ -459,10 +456,9 @@ contains
         integer, intent(in) :: nodata
 
         type(ridge_regression) :: ridge
-        real, allocatable :: x(:, :)
         real, allocatable :: tmp(:)
         integer :: n, m
-        integer :: i, j
+        integer :: i
         integer :: ipos_storage = 0
         integer :: ipos_base_level = 0
         integer :: ipos_pump_coef = 0
@@ -577,7 +573,7 @@ contains
     subroutine get_param(self)
         class(rosenbrock), intent(inout) :: self
 
-        integer :: i, j, k
+        integer :: i, k
         integer :: nres
         integer :: itmp
 
@@ -715,7 +711,6 @@ contains
         real, allocatable :: na_gw(:)
         type(output) :: tmp_out
 
-        integer :: i
         real :: tmp
 
         associate(bas => self%sim%basin_tree%basins, &
@@ -724,9 +719,10 @@ contains
         
         tmp = 0
         objective = 0
+        allocate(na_gw(self%sim%basin_tree%nbasin))
+        allocate(na_river(self%sim%basin_tree%nbasin))
 
         if (any(bas(:)%river%weight /= 0.)) then
-            allocate(na_river(self%sim%basin_tree%nbasin))
             tmp_out = oc%riverflow
             call tmp_out%transform(self%opt%transformation)
             na_river = fobj_riv( &
@@ -738,7 +734,6 @@ contains
         endif
             
         if (any(bas(:)%gw%weight /= 0.)) then
-            allocate(na_gw(self%sim%basin_tree%nbasin))
             tmp_out = oc%watertable
             na_gw = nash( &
                 ic%groundwaterobs%data(self%iopti_start:self%iopti_end, :), &

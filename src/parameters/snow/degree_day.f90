@@ -20,9 +20,8 @@ contains
         class(degree_day), intent(inout) :: self
         type(timedelta), intent(in) :: deltat(:)
 
-        if (.not. allocated(self%cvalue)) then
-            allocate(self%cvalue(size(deltat)))
-        endif
+        if (allocated(self%cvalue)) deallocate(self%cvalue)
+        allocate(self%cvalue(size(deltat)))
 
         self%cvalue(:) = self%coefficient%value * deltat(:)%total_seconds() / 86400.
     end subroutine init_degree_day

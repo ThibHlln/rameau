@@ -34,7 +34,7 @@ cdef class OutputControl:
                 t1 = Datetime_f(alloc=False)
                 t1._ptr = ptr1[i]
                 arr[i] = t1.getDatetime()
-            free(ptr1)
+        free(ptr1)
         cdef ndarray arr1 = np.reshape(arr, (arr_size))
         return arr1
     
@@ -53,7 +53,7 @@ cdef class OutputControl:
                 t1 = CriteriaGroundwater(alloc=False)
                 t1._ptr = ptr1[i]
                 arr[i] = t1
-            free(ptr1)
+        free(ptr1)
         cdef ndarray arr1 = np.reshape(arr, (arr_size))
         return arr1
 
@@ -72,7 +72,7 @@ cdef class OutputControl:
                 t1 = CriteriaRiverflow(alloc=False)
                 t1._ptr = ptr1[i]
                 arr[i] = t1
-            free(ptr1)
+        free(ptr1)
         cdef ndarray arr1 = np.reshape(arr, (arr_size))
         return arr1
 
@@ -91,7 +91,7 @@ cdef class OutputControl:
                 t1 = CriteriaGroundwater(alloc=False)
                 t1._ptr = ptr1[i]
                 arr[i] = t1
-            free(ptr1)
+        free(ptr1)
         cdef ndarray arr1 = np.reshape(arr, (arr_size))
         return arr1
 
@@ -110,29 +110,25 @@ cdef class OutputControl:
                 t1 = CriteriaRiverflow(alloc=False)
                 t1._ptr = ptr1[i]
                 arr[i] = t1
-            free(ptr1)
+        free(ptr1)
         cdef ndarray arr1 = np.reshape(arr, (arr_size))
         return arr1
 
     @property
     def riverflow(self):
-        cdef void *ptr
-        output_control_get_riverflow(&self._ptr, &ptr)
         var = Output(alloc=False)
-        var._ptr = ptr
+        output_control_get_riverflow(&self._ptr, &var._ptr)
         return var
 
     @property
     def watertable(self):
-        cdef void *ptr
-        output_control_get_watertable(&self._ptr, &ptr)
         var = Output(alloc=False)
-        var._ptr = ptr
+        output_control_get_watertable(&self._ptr, &var._ptr)
         return var
 
     @property
     def forecast_results(self):
-        cdef ndarray arr_size = np.empty((4, ), int)
+        cdef ndarray arr_size = np.empty((4, ), dtype=np.int32)
         cdef bint alloc
         output_control_get_forecast_results_size(&self._ptr, <int *> arr_size.data, &alloc)
         cdef ndarray var = np.zeros(tuple(arr_size), np.float32)

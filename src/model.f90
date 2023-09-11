@@ -52,7 +52,7 @@ contains
         integer :: i
         logical :: ex
 
-        inquire(directory=trim(yname), exist=ex)
+        inquire(file=trim(yname), exist=ex)
 
         if (.not. ex) then
             i = mkdir(yname//C_NULL_CHAR, int(o'770', c_int16_t))
@@ -154,8 +154,6 @@ contains
         type(common_record) :: com
         type(basin_record) :: bas
 
-        integer :: iul
-
         com%name = sim%name
         com%input_fmt = self%inputc%fmt
         com%output_fmt = self%output_fmt
@@ -197,18 +195,18 @@ contains
 
         if (self%output_fmt%criteria) then
             name = trim(dir)//'/criteria_watertable.csv'
-            call sim%outputc%write_criteria_watertable( &
+            call write_criteria_watertable( &
                 name, sim%outputc%crit_gw &
             )
             name = trim(dir)//'/criteria_riverflow.csv'
-            call sim%outputc%write_criteria_riverflow( &
+            call write_criteria_riverflow( &
                 name, sim%outputc%crit_river &
             )
         endif
 
         if (self%output_fmt%parameters) then
             name = trim(dir)//'/parameters.csv'
-            call sim%outputc%write_parameters(name, sim%basin_tree)
+            call write_parameters(name, sim%basin_tree)
         endif
 
         if (self%output_fmt%toml) then
@@ -218,9 +216,9 @@ contains
 
         if (self%optic%opt%maxit > 0) then
             name = trim(dir)//'/criteria_optimization_watertable.csv'
-            call sim%outputc%write_criteria(name, sim%outputc%crit_opti_gw)
+            call write_criteria(name, sim%outputc%crit_opti_gw)
             name = trim(dir)//'/criteria_optimization_riverflow.csv'
-            call sim%outputc%write_criteria( &
+            call write_criteria( &
                 name, sim%outputc%crit_opti_river &
             )
         endif
@@ -263,7 +261,6 @@ contains
         class(simulation), intent(out) :: sim
 
         type(output_control) :: outputc
-        character(len=1024) :: fmt
 
         ! Init ouputc 
         call outputc%init( &

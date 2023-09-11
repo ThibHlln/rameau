@@ -30,12 +30,14 @@ contains
         integer(c_int), intent(in) :: val
 
         type(input_format), pointer :: var
+
+        call c_f_pointer(ptr, var)
+    
         if (val == 0) then
             var%meteo_files = .false.
         else
             var%meteo_files = .true.
         endif
-        call c_f_pointer(ptr, var)
     end subroutine
     
     subroutine input_format_get_meteo_files(ptr, val) bind(c)

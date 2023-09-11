@@ -4,15 +4,15 @@ from base import BaseClass
 import pygardenia as pg
 
 class TestInputControl(BaseClass):
-    def test_input(self):
+    def test_constructor(self):
         rainfall = pg.Input(self.data_rainfall, self.dates)
         pet = pg.Input(self.data_pet, self.dates)
-        foo = pg.InputControl( rainfall=rainfall, pet=pet)
+        foo = pg.InputControl(rainfall=rainfall, pet=pet)
         np.testing.assert_array_almost_equal(foo.rainfall.data, self.data_rainfall)
         np.testing.assert_array_almost_equal(foo.pet.data, self.data_pet)
         pd.testing.assert_index_equal(foo.rainfall.dates, self.dates)
 
-    def test_input_with_dates(self):
+    def test_with_dates(self):
         rainfall = pg.Input(self.data_rainfall)
         pet = pg.Input(self.data_pet)
         foo = pg.InputControl( rainfall=rainfall, pet=pet, dates=self.dates)

@@ -1,36 +1,55 @@
 from pygardenia.wrappers.parameter cimport Parameter
-from pygardenia.wrappers.utils import convert_cytopy_param
-import pygardenia as pg
+cimport pygardenia.wrappers.storage as wrapper
+from pygardenia.wrappers.utils import _check_kwargs, _construct_type
 
 cdef class Storage:
-    def __cinit__(self, bint alloc = True, **kwargs):
+    def __cinit__(self, **kwargs):
+        alloc = kwargs.get("alloc", True)
         if alloc:
-            storage_alloc(&self._ptr)
+            wrapper.storage_alloc(&self._ptr)
             self._destroy = True
         else:
             self._destroy = False
     
     def __dealloc__(self):
         if self._destroy:
-            storage_dealloc(&self._ptr)
+            wrapper.storage_dealloc(&self._ptr)
+
+    def __init__(
+            self,
+            coefficient: dict | Parameter = None,
+            regression: bool = None,
+            **kwargs
+        ):
+
+        _check_kwargs(
+            kwargs,
+            ["coefficient", "regression"]
+        )
+
+        if coefficient is not None:
+            self.coefficient = _construct_type(coefficient, Parameter)
+
+        if isinstance(regression, bool):
+            self.regression = regression
 
     @property
     def regression(self):
         cdef bint val
-        storage_get_regression(&self._ptr, &val)
+        wrapper.storage_get_regression(&self._ptr, &val)
         return val
         
     @regression.setter
     def regression(self, bint val):
-        storage_set_regression(&self._ptr,  &val)
+        wrapper.storage_set_regression(&self._ptr,  &val)
     
     @property
     def coefficient(self):
         var = Parameter(alloc=False)
-        storage_get_coefficient(&self._ptr, &var._ptr)
-        return convert_cytopy_param(var)
+        wrapper.storage_get_coefficient(&self._ptr, &var._ptr)
+        return var
 
     @coefficient.setter
     def coefficient(self, Parameter var):
-        storage_set_coefficient(&self._ptr, &var._ptr)
+        wrapper.storage_set_coefficient(&self._ptr, &var._ptr)
     

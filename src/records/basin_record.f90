@@ -77,6 +77,7 @@ contains
         integer :: ipos
         logical :: is_basin
 
+
         call table%get_keys(list)
 
         do i = 1, size(list)
@@ -730,7 +731,7 @@ contains
                 "Cannot read weights", origin, "expected arrays"))
             return
         end if
-        call read_weights(context, input, array)
+        call read_weights(input, array)
 
     end subroutine read_meteo
 
@@ -739,7 +740,6 @@ contains
         type(basin), intent(inout) :: input(:)
         type(toml_array), pointer, intent(inout) :: array
 
-        integer :: stat, origin
         integer :: i
 
         do i = 1, size(input)
@@ -749,12 +749,10 @@ contains
         enddo
     end subroutine read_zones
 
-    subroutine read_weights(context, input, array)
-        type(toml_context) :: context
+    subroutine read_weights(input, array)
         type(basin), intent(inout) :: input(:)
         type(toml_array), pointer, intent(inout) :: array
 
-        integer :: stat, origin
         integer :: i
 
         do i = 1, size(input)
@@ -1046,8 +1044,6 @@ contains
         type(parameter), intent(inout) :: input(:)
         type(toml_table), intent(inout) :: table
 
-        type(toml_table), pointer ::  child
-
         type(toml_key), allocatable :: list(:)
 
         integer :: stat, origin
@@ -1067,7 +1063,7 @@ contains
             if (list(i)%key == 'value') then
                 input(:)%value = val
             else if (list(i)%key == 'opti') then
-                input(:)%opti = val
+                input(:)%opti = int(val)
             else if (list(i)%key == 'min') then
                 input(:)%min  = val
             else if (list(i)%key == 'max') then
@@ -1118,7 +1114,6 @@ contains
         character(len=*), intent(in) :: label
         logical, intent(in) :: switch
 
-        integer :: nres
         integer :: i, j
         character(len=1000) :: tmp
         type(parameter), allocatable :: ttime(:)
@@ -1126,78 +1121,78 @@ contains
         associate(b => self%basin_tree%basins)
 
         call write_value( &
-            child, trim(label), (/"meteo", "columns"/), &
+            child, trim(label), (/"meteo  ", "columns"/), &
             rbas%meteo%zones, &
             abas%meteo%zones, switch &
         )
 
         call write_value( &
-            child, trim(label),  (/"meteo", "weights"/), &
+            child, trim(label),  (/"meteo  ", "weights"/), &
             rbas%meteo%weights, &
             abas%meteo%weights, switch &
         )
 
         call write_value( &
-            child, trim(label), (/"correction", "area"/), &
+            child, trim(label), (/"correction", "area      "/), &
             rbas%correction%area, &
             b%correction%area, switch &
         )
         call write_value( &
-            child, trim(label), (/"correction", "rainfall"/), &
+            child, trim(label), (/"correction", "rainfall  "/), &
             rbas%correction%rainfall, &
             b%correction%rainfall, switch &
         )
         call write_value( &
-            child, trim(label), (/"correction", "pet"/), &
+            child, trim(label), (/"correction", "pet       "/), &
             rbas%correction%pet, &
             b%correction%pet, switch &
         )
 
         call write_value( &
-            child,  trim(label), (/"river", "weight"/), &
+            child,  trim(label), (/"river ", "weight"/), &
             rbas%river%weight, &
             b%river%weight, switch &
         )
         call write_value( &
-            child,  trim(label), (/"river", "area"/), &
+            child,  trim(label), (/"river", "area "/), &
             rbas%river%area, &
             b%river%area, switch &
         )
         call write_value( &
-            child,  trim(label), (/"river", "minimum"/), &
+            child,  trim(label), (/"river  ", "minimum"/), &
             rbas%river%minimum_riverflow, &
             b%river%minimum_riverflow, switch &
         )
         call write_value( &
-            child,  trim(label), (/"river", "concentration"/), &
+            child,  trim(label), (/"river        ", "concentration"/), &
             rbas%river%concentration%time, &
             b%river%concentration%time, switch &
         )
         call write_value( &
-            child,  trim(label), (/"river", "propagation"/), &
+            child,  trim(label), (/"river      ", "propagation"/), &
             rbas%river%propagation%time, &
             b%river%propagation%time, switch &
         )
 
         call write_value( &
-            child,  trim(label), (/"thornthwaite", "capacity"/), &
+            child,  trim(label), (/"thornthwaite", "capacity    "/), &
             rbas%thornthwaite%capacity, &
             b%thornthwaite%capacity, switch &
         )
 
         call write_value( &
-            child,  trim(label), (/"progressive", "pet-decrease"/), &
+            child,  trim(label), (/"progressive ", "pet-decrease"/), &
             rbas%edijatno%pet_decrease, &
             b%edijatno%pet_decrease, switch &
         )
         call write_value( &
-            child,  trim(label), (/"progressive", "capacity"/), &
+            child,  trim(label), (/"progressive", "capacity   "/), &
             rbas%edijatno%capacity, &
             b%edijatno%capacity, switch &
         )
 
         call write_value( &
-            child,  trim(label), (/"transfer", "runsee"/), &
+            child,  trim(label), (/"transfer", "runsee  "/), &
             rbas%transfer%runoffseepage, &
             b%transfer%runoffseepage, switch &
         )
@@ -1207,12 +1202,12 @@ contains
             b%transfer%halflife%time, switch &
         )
         call write_value( &
-            child,  trim(label), (/"transfer", "overflow", "loss"/), &
+            child,  trim(label), (/"transfer", "overflow", "loss    "/), &
             rbas%transfer%overflow%loss, &
             b%transfer%overflow%loss, switch &
         )
         call write_value( &
-            child,  trim(label), (/"transfer", "overflow", "threshold"/), &
+            child,  trim(label), (/"transfer ", "overflow ", "threshold"/), &
             rbas%transfer%overflow%threshold, &
             b%transfer%overflow%threshold, switch &
         )
@@ -1223,27 +1218,27 @@ contains
         )
 
         call write_value( &
-            child,  trim(label), (/"groundwater", "weight"/), &
+            child,  trim(label), (/"groundwater", "weight     "/), &
             rbas%gw%weight, &
             b%gw%weight, switch &
         )
         call write_value( &
-            child,  trim(label), (/"groundwater", "baselevel"/), &
+            child,  trim(label), (/"groundwater", "baselevel  "/), &
             rbas%gw%base_level, &
             b%gw%base_level, switch &
         )
         call write_value( &
-            child,  trim(label), (/"groundwater", "watertable"/), &
+            child,  trim(label), (/"groundwater", "watertable "/), &
             rbas%gw%watertable_reservoir, &
             b%gw%watertable_reservoir, switch &
         )
         call write_value( &
-            child,  trim(label), (/"groundwater", "storage", "regression"/), &
+            child,  trim(label), (/"groundwater", "storage    ", "regression "/), &
             rbas%gw%storage%regression, &
             b%gw%storage%regression, switch &
         )
         call write_value( &
-            child,  trim(label), (/"groundwater", "storage", "coefficient"/), &
+            child,  trim(label), (/"groundwater", "storage    ", "coefficient"/), &
             rbas%gw%storage%coefficient, &
             b%gw%storage%coefficient, switch &
         )
@@ -1282,69 +1277,69 @@ contains
         enddo
 
         call write_value( &
-            child,  trim(label), (/"snow", "correction", "temperature"/), &
+            child,  trim(label), (/"snow       ", "correction ", "temperature"/), &
             rbas%snow%correction%temperature, &
             b%snow%correction%temperature, switch &
         )
         call write_value( &
-            child,  trim(label), (/"snow", "correction", "pet"/), &
+            child,  trim(label), (/"snow      ", "correction", "pet       "/), &
             rbas%snow%correction%evaporation, &
             b%snow%correction%evaporation, switch &
         )
         call write_value( &
-            child,  trim(label), (/"snow", "correction", "rainfall"/), &
+            child,  trim(label), (/"snow      ", "correction", "rainfall  "/), &
             rbas%snow%correction%rainfall_melting, &
             b%snow%correction%rainfall_melting, switch &
         )
         call write_value( &
-            child,  trim(label), (/"snow", "degreeday", "coefficient"/), &
+            child,  trim(label), (/"snow       ", "degreeday  ", "coefficient"/), &
             rbas%snow%degree_day%coefficient, &
             b%snow%degree_day%coefficient, switch &
         )
         call write_value( &
-            child,  trim(label), (/"snow", "degreeday", "temperature"/), &
+            child,  trim(label), (/"snow       ", "degreeday  ", "temperature"/), &
             rbas%snow%degree_day%temperature, &
             b%snow%degree_day%temperature, switch &
         )
         call write_value( &
-            child,  trim(label), (/"snow", "retention"/), &
+            child,  trim(label), (/"snow     ", "retention"/), &
             rbas%snow%max_retention, &
             b%snow%max_retention, switch &
         )
         call write_value( &
-            child,  trim(label), (/"snow", "melting"/), &
+            child,  trim(label), (/"snow   ", "melting"/), &
             rbas%snow%soil_melting, &
             b%snow%soil_melting, switch &
         )
 
         call write_value( &
-            child,  trim(label), (/"pumping", "river", "coefficient"/), &
+            child,  trim(label), (/"pumping    ", "river      ", "coefficient"/), &
             rbas%pumping%river%coefficient, &
             b%pumping%river%coefficient, switch &
         )
         call write_value( &
-            child,  trim(label), (/"pumping", "river", "halflife-rise"/), &
+            child,  trim(label), (/"pumping      ", "river        ", "halflife-rise"/), &
             rbas%pumping%river%halflife_rise%time, &
             b%pumping%river%halflife_rise%time, switch &
         )
         call write_value( &
-            child,  trim(label), (/"pumping", "river", "halflife-fall"/), &
+            child,  trim(label), (/"pumping      ", "river        ", "halflife-fall"/), &
             rbas%pumping%river%halflife_fall%time, &
             b%pumping%river%halflife_fall%time, switch &
         )
 
         call write_value( &
-            child,  trim(label), (/"pumping", "groundwater", "coefficient"/), &
+            child,  trim(label), (/"pumping    ", "groundwater", "coefficient"/), &
             rbas%pumping%gw%coefficient, &
             b%pumping%gw%coefficient, switch &
         )
         call write_value( &
-            child,  trim(label), (/"pumping", "groundwater", "halflife-rise"/), &
+            child,  trim(label), (/"pumping      ", "groundwater  ", "halflife-rise"/), &
             rbas%pumping%gw%halflife_rise%time, &
             b%pumping%gw%halflife_rise%time, switch &
         )
         call write_value( &
-            child,  trim(label), (/"pumping", "groundwater", "halflife-fall"/), &
+            child,  trim(label), (/"pumping      ", "groundwater  ", "halflife-fall"/), &
             rbas%pumping%gw%halflife_fall%time, &
             b%pumping%gw%halflife_fall%time, switch &
         )

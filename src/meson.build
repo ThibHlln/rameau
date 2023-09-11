@@ -58,3 +58,6 @@ libgardenia_static = static_library(
     sources,
     dependencies : [tomlf_dep, datetimefortran_dep, stdlib_dep],
 )
+libgardenia_dep = declare_dependency(
+    link_with : libgardenia_static,
+)

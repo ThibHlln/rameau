@@ -38,8 +38,10 @@ sources = files([
 libwrapper_static = static_library(
     'wrapper_gardenia',
     sources,
-    link_with : libgardenia_static,
-    dependencies : [tomlf_dep, datetimefortran_dep],
+    dependencies : [libgardenia_dep, datetimefortran_dep, tomlf_dep],
+)
+libwrapper_dep = declare_dependency(
+    link_with:libwrapper_static,
 )
 
 # Python extensions
@@ -92,17 +94,15 @@ foreach name, source : components
     name,
     [source],
     include_directories : [inc_np],
-    link_with : [libwrapper_static],
-    dependencies : [dep_py],
-    override_options : ['buildtype=release'],
+    dependencies : [dep_py, libwrapper_dep],
     install : true,
-    subdir : 'pygardenia/wrappers'
+    subdir : 'pygardenia/wrappers',
   )
 endforeach
 
 python_sources = [
   '__init__.py',
-  'utils.py'
+  'utils.py',
 ]
 
 py.install_sources(

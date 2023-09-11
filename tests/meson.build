@@ -28,7 +28,8 @@ python_sources = [
 
 py.install_sources(
   python_sources,
-  subdir: 'pygardenia/tests'
+  subdir: 'pygardenia/tests',
+  install_tag: 'test'
 )
 
 # Selle et Morvillers
@@ -41,7 +42,8 @@ install_data(
     './data/selle_morvillers/selle_et_morvillers.csv',
     './data/selle_morvillers/selle_morvillers.toml',
   ],
-  install_dir : py.get_install_dir() + 'pygardenia/tests/data/selle_morvillers'
+  install_dir : py.get_install_dir() + 'pygardenia/tests/data/selle_morvillers',
+  install_tag: 'test'
 )
 
 # Marne barrage
@@ -54,5 +56,6 @@ install_data(
     './data/marne_barrage/Eros_Marne.csv',
     './data/marne_barrage/Eros_Marne.toml',
   ],
-  install_dir : py.get_install_dir() + 'pygardenia/tests/data/marne_barrage'
+  install_dir : py.get_install_dir() + 'pygardenia/tests/data/marne_barrage',
+  install_tag: 'test'
 )

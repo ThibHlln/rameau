@@ -35,9 +35,6 @@ module mod_forecast_control
         procedure :: emit_ensemble_forecast
         procedure, private :: read_field
         procedure, private :: check_input_forecast
-        procedure, private :: reallocate_input_control
-        procedure, private :: reallocate_input
-        procedure, private :: find_date_pos
         procedure :: write_forecast
     end type
 
@@ -149,13 +146,13 @@ contains
         if (allocated(error)) return
 
         ! Find iemssion
-        call self%find_date_pos( &
+        call find_date_pos( &
             self%fcast%emission_date, &
             inputc%rainfall%dates, &
             self%iemission &
         )
         ! Reajuste self%inputc until iemission
-        call self%reallocate_input_control( & 
+        call reallocate_input_control( & 
             inputc, 1, self%iemission, error &
         )
         if (allocated(error)) return
@@ -206,7 +203,7 @@ contains
         type(input_control) :: inputc_local
         type(datetime) :: start_date
         type(datetime) :: end_date
-        integer :: i, j
+        integer :: i
         integer :: istart
         integer :: iend
 
@@ -232,15 +229,15 @@ contains
                 hour=hour, minute=minute, second=second, &
                 millisecond=millisecond &
             )
-            call self%find_date_pos( &
+            call find_date_pos( &
                 start_date + self%deltat, &
                 self%inputcf%rainfall%dates, istart &
             )
             end_date = start_date + self%fcast%scope
-            call self%find_date_pos( &
+            call find_date_pos( &
                 end_date, self%inputcf%rainfall%dates, iend &
             )
-            call self%reallocate_input_control( &
+            call reallocate_input_control( &
                 inputc_local, &
                 istart, iend, &
                 error, self%dates &
@@ -280,24 +277,22 @@ contains
             name, sim%basin_tree, 1, self%iemission &
         )
 
-        call sim%outputc%write_forecasts( &
+        call write_forecasts( &
             sim%basin_tree, &
             sim%outputc%forecast_results(:, :, :, 1), &
             dir, &
             "riverflow", &
             self%fcast%year_members, &
-            self%dates, &
-            error &
+            self%dates &
         )
         if (allocated(error)) return
-        call sim%outputc%write_forecasts( &
+        call write_forecasts( &
             sim%basin_tree, &
             sim%outputc%forecast_results(:, :, :, 2), &
             dir, &
             "watertable", &
             self%fcast%year_members, &
-            self%dates, &
-            error &
+            self%dates &
         )
         if (allocated(error)) return
     end subroutine
@@ -311,8 +306,6 @@ contains
         type(tree), intent(in) :: basin_tree
         logical, intent(in) :: check
         type(error_type), allocatable, intent(out) :: error
-
-        integer :: i
 
         call self%inputcf%allocate_meteo_input(field)
         if (filename /= '') then
@@ -350,8 +343,8 @@ contains
             end_date = start_date + self%fcast%scope
             if (.not. (any(field%dates == start_date) .and. &
                 any(field%dates == end_date))) then
-                call fatal_error(error, "Error: forecast scope outside of the &
-                    forecast ensemble members")
+                call fatal_error(error, "Forecast scope outside of the &
+                    & forecast ensemble members.")
                 return
             endif
         enddo
@@ -359,44 +352,42 @@ contains
         ! Check the input
         deltat = field%dates(2:) - field%dates(:size(field%dates) - 1)
         if (any(deltat%total_seconds() /= deltat(1)%total_seconds())) then
-            call fatal_error(error, "Error: forecast only available with &
-                uniform timestep meteorological inputs")
+            call fatal_error(error, "Forecast only available with &
+                & uniform timestep meteorological inputs.")
             return
         endif
     end subroutine check_input_forecast
 
-    subroutine reallocate_input_control(self, inputc, istart, iend, error, dates)
-        class(forecast_control), intent(inout) :: self
+    subroutine reallocate_input_control(inputc, istart, iend, error, dates)
         type(input_control), intent(inout) :: inputc
         integer, intent(in) :: istart
         integer, intent(in) :: iend
         type(error_type), allocatable, intent(out) :: error
         type(datetime), optional, intent(in) :: dates(:)
 
-        call self%reallocate_input(inputc%rainfall, istart, iend)
+        call reallocate_input(inputc%rainfall, istart, iend)
         if (present(dates)) inputc%rainfall%dates(:) = dates(:)
-        call self%reallocate_input(inputc%pet, istart, iend)
+        call reallocate_input(inputc%pet, istart, iend)
         if (present(dates)) inputc%pet%dates(:) = dates(:)
         call inputc%check_timesteps(inputc%pet, error)
         if (allocated(error)) return
 
         if (allocated(inputc%snow%data)) then
-            call self%reallocate_input(inputc%snow, istart, iend)
+            call reallocate_input(inputc%snow, istart, iend)
             if (present(dates)) inputc%snow%dates(:) = dates(:)
             call inputc%check_timesteps(inputc%snow, error)
             if (allocated(error)) return
         endif
 
         if (allocated(inputc%temperature%data)) then
-            call self%reallocate_input(inputc%temperature, istart, iend)
+            call reallocate_input(inputc%temperature, istart, iend)
             if (present(dates)) inputc%temperature%dates(:) = dates(:)
             call inputc%check_timesteps(inputc%temperature, error)
             if (allocated(error)) return
         endif
     end subroutine reallocate_input_control
 
-    subroutine reallocate_input(self, field, istart, iend)
-        class(forecast_control), intent(inout) :: self
+    subroutine reallocate_input(field, istart, iend)
         class(input), allocatable, intent(inout) :: field
         integer, intent(in) :: istart
         integer, intent(in) :: iend
@@ -421,8 +412,7 @@ contains
         endif
     end subroutine reallocate_input
 
-    subroutine find_date_pos(self, date, dates, ipos)
-        class(forecast_control), intent(in) :: self
+    subroutine find_date_pos(date, dates, ipos)
         type(datetime), intent(in) :: date
         type(datetime), intent(in) :: dates(:)
         integer, intent(out) :: ipos

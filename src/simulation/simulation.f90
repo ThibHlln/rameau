@@ -150,11 +150,11 @@ contains
             call basins(i)%pumping%gw%halflife_rise%init(self%deltat)
             call basins(i)%transfer%halflife%init(self%deltat)
             call basins(i)%transfer%overflow%halflife%init(self%deltat, "nomonth")
+            call basins(i)%snow%init(self%deltat)
             do j = 1, size(basins(i)%gw%res)
                 call basins(i)%gw%res(j)%halflife%init(self%deltat)
                 call basins(i)%gw%res(j)%overflow%halflife%init(self%deltat)
             enddo
-            call basins(i)%snow%init(self%deltat)
         enddo
 
         do i = 1, self%ntimestep
@@ -259,8 +259,6 @@ contains
         real :: runoff_soil
         real :: upet_soil
 
-        real :: pet_snow
-        real :: rain_snow
         real :: aet_snow
         real :: soil_melt_snow
         real :: melt_snow
@@ -384,7 +382,7 @@ contains
     subroutine riverflow_accumulation(self)
         class(simulation), intent(inout) :: self
 
-        integer :: i, j, k
+        integer :: i, j
 
         associate(basins => self%basin_tree%basins, &
             oc => self%outputc)
@@ -428,7 +426,7 @@ contains
             oc => self%outputc &
         )
 
-        flow = basins(ibas)%river%area%value * 1e+3 * oc%riverflow_local%data(:, ibas) / dt ! mm/dt => m3/s and km2 => m2
+        flow = basins(ibas)%river%area%value * 1e+3 * oc%riverflow_local%data(:, ibas) / dt(:)! mm/dt => m3/s and km2 => m2
         if (allocated(self%riverpumping%data)) then
             flow = flow + &
                 basins(ibas)%pumping%river%coefficient%value * self%riverpumping%data(:, ibas)

@@ -4,7 +4,6 @@ python_sources = [
   'base.py',
   'input.py',
   'input_control.py',
-  'parameter.py',
   'river.py',
   'thorn_res.py',
   'prog_res.py',

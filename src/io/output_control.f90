@@ -42,11 +42,6 @@ module mod_output_control
         procedure :: write_output
         procedure :: write_riverflow
         procedure :: write_watertable
-        procedure :: write_parameters
-        procedure :: write_criteria
-        procedure :: write_criteria_watertable
-        procedure :: write_criteria_riverflow
-        procedure :: write_forecasts
         procedure :: write_budget
     end type output_control
 
@@ -60,7 +55,6 @@ contains
 
         integer :: nbasin
         integer :: i
-        integer :: m
 
         nbasin = basin_tree%nbasin
 
@@ -113,8 +107,7 @@ contains
         allocate(self%crit_opti_river(nbasin))
     end subroutine 
 
-    subroutine write_parameters(self, name, basin_tree)
-        class(output_control), intent(inout) :: self
+    subroutine write_parameters(name, basin_tree)
         character(len=*), intent(in) :: name
         type(tree), intent(in) :: basin_tree
 
@@ -222,24 +215,21 @@ contains
         close(iul)
     end subroutine write_parameters
 
-    subroutine write_criteria_watertable(self, name, crit)
-        class(output_control), intent(inout) :: self
+    subroutine write_criteria_watertable(name, crit)
         character(len=*), intent(in) :: name
         type(criteria_groundwater), intent(in) :: crit(:)
 
-        call self%write_criteria(name, crit)
+        call write_criteria(name, crit)
     end subroutine
 
-    subroutine write_criteria_riverflow(self, name, crit)
-        class(output_control), intent(inout) :: self
+    subroutine write_criteria_riverflow(name, crit)
         character(len=*), intent(in) :: name
         type(criteria_riverflow), intent(in) :: crit(:)
 
-        call self%write_criteria(name, crit)
+        call write_criteria(name, crit)
     end subroutine
 
-    subroutine write_criteria(self, name, crit)
-        class(output_control), intent(inout) :: self
+    subroutine write_criteria(name, crit)
         character(len=*), intent(in) :: name
         class(abstract_criteria), intent(in) :: crit(:)
 
@@ -248,6 +238,7 @@ contains
         character(len=32) :: fmt
         integer :: i
         integer :: iul, ierr
+        integer :: s
 
         select type(crit)
         class is (criteria_groundwater)
@@ -257,25 +248,31 @@ contains
         class is (criteria_riverflow)
             allocate(header(7))
             allocate(criteria(7))
-            header = ["Nash", "KGE", "KGE_2012", "Nash_sqrt", "KGE_sqrt",  &
-                "KGE_2012_sqrt", "Ratio"]
+            header(1) = "Nash"
+            header(2) = "KGE"
+            header(3) = "KGE_2012"
+            header(4) = "Nash_sqrt"
+            header(5) = "KGE_sqrt"
+            header(6) = "KGE_2012_sqrt"
+            header(7) = "Ratio"
         end select
 
         open(action='write', file=trim(name), iostat=ierr, newunit=iul)
 
-        if (size(header) == 1) then
+        s = size(header)
+        if (s == 1) then
             write(fmt, '("(A13)")')
         else
             write(fmt, '("(", I0, "(A13, ", A, "), A13)")') &
-                size(header) - 1, '";"'
+                s - 1, '";"'
         endif
-        write(iul, trim(fmt)) (trim(header(i)), i = 1, size(header))
+        write(iul, trim(fmt)) (trim(header(i)), i = 1, s)
             
-        if (size(header) == 1) then
+        if (s == 1) then
             write(fmt, '("(F13.2)")')
         else
             write(fmt, '("(", I0, "(F13.2, ", A, "), F13.2)")') &
-                size(header) - 1, '";"'
+                s - 1, '";"'
         endif
 
         do i = 1, size(crit)
@@ -327,7 +324,6 @@ contains
         integer, optional, intent(in) :: istart
         integer, optional, intent(in) :: iend
 
-        integer :: i
         integer :: kstart
         integer :: kend
 
@@ -357,7 +353,7 @@ contains
 
         character(len=1000) :: label
         character(len=100), allocatable :: header(:)
-        character(len=100) :: gw_header(4)
+        character(len=21) :: gw_header(4)
         character(len=32) :: fmt
         real, allocatable :: record(:)
 
@@ -365,15 +361,17 @@ contains
         allocate(header(n + 1 + 4 * basin_tree%ngw_reservoir))
         allocate(record(n + 4 * basin_tree%ngw_reservoir))
 
-        gw_header = (/ &
-            "Baseflow.", "Drainage.", "Exchanges.", "Groundwater_overflow." &
-        /)
+        gw_header(1) = "Baseflow."
+        gw_header(2) = "Drainage."
+        gw_header(3) = "Exchanges."
+        gw_header(4) = "Groundwater_overflow."
 
         ! Per basins
-        header(1:n + 1) = (/ &
-            "Date", "Total_runoff", "Runoff", "Seepage", &
-            "Runoff_overflow" &
-        /)
+        header(1) = "Date"
+        header(2) = "Total_runoff"
+        header(3) = "Runoff"
+        header(4) = "Seepage"
+        header(5) = "Runoff_overflow"
         do i = 1, basin_tree%ngw_reservoir
             do j = 1, size(gw_header)
                 write(header((n + 1) * i + j), "(A, I0)") trim(gw_header(j)), i
@@ -411,16 +409,14 @@ contains
         enddo
     end subroutine write_budget
 
-    subroutine write_forecasts(self, basin_tree, results, &
-        dir, variable, years, dates, error)
-        class(output_control), intent(inout) :: self
+    subroutine write_forecasts(basin_tree, results, &
+        dir, variable, years, dates)
         type(tree), intent(in) :: basin_tree
         character(len=*), intent(in) :: dir
         character(len=*), intent(in) :: variable
         real, intent(in) :: results(:, :, :)
         integer, intent(in) :: years(:)
         type(datetime), intent(in) :: dates(:)
-        type(error_type), allocatable, intent(out) :: error
 
         integer :: i, j
         integer :: iul, ierr
