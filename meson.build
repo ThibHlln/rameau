@@ -9,9 +9,9 @@ project(
 
 fc = meson.get_compiler('fortran')
 if fc.get_id() == 'gcc'
-    add_project_arguments('-cpp', language: 'fortran')
-elif fc.get_id() in ['intel-llvm', 'intel']
-    add_project_arguments('-fpp', language: 'fortran')
+    add_global_arguments('-cpp', language: 'fortran')
+elif fc.get_id() in ['intel-llvm', 'intel', 'intel-llvm-cl', 'intel-cl']
+    add_global_arguments('-fpp', language: 'fortran')
 endif
 
 py = import('python').find_installation(pure: false)
