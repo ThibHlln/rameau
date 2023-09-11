@@ -2,5 +2,5 @@
 directory = datetime-fortran
 url = https://github.com/wavebitscientific/datetime-fortran
 revision = v1.7.0
-patch_filename = datetime_fortran_patch.tar.gz
-patch_hash = 921b47dcdc624a0be77eb20230ffa2b6c9f23e671762296e07e0b868d892b966
+patch_filename = datetime_fortran_patch.zip
+patch_hash = 053d507a4016e66a787fa829229ac4b3eb39edc68294a5285b679f82c0e994ff

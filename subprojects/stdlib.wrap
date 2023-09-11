@@ -3,5 +3,5 @@
 directory = stdlib
 url = https://github.com/fortran-lang/stdlib
 revision = v0.2.1
-patch_filename = stdlib_patch.tar.gz
-patch_hash = 436ae0a38171c1a2e42af58cf6e4ecfc4caf1ad4df1f14555f2dd0674593fe85
+patch_filename = stdlib_patch.zip
+patch_hash = 6b40f528a4e50aebcae3d7902f0cc3b49cea4c70d4d3515262555d95b4ab31c0
