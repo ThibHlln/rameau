@@ -89,6 +89,14 @@ incdir_numpy = run_command(py,
 
 inc_np = include_directories(incdir_numpy)
 
+link_args = []
+
+if host_machine.system() == 'windows'
+    if fc.get_id() == 'gcc'
+        link_args += ['-static', '-static-libgcc', '-lquadmath']
+    endif
+endif
+
 foreach name, source : components
   py.extension_module(
     name,
@@ -97,6 +105,7 @@ foreach name, source : components
     dependencies : [dep_py, libwrapper_dep],
     install : true,
     subdir : 'pygardenia/wrappers',
+    link_args : link_args
   )
 endforeach
 

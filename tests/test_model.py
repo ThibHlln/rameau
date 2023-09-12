@@ -125,3 +125,18 @@ class TestModel(BaseClass):
         sim = model.run_forecast("selle_morvillers")
         oc = sim.output_control
         self.assertEqual(oc.forecast_results.shape, (2, 1, 18, 2))
+
+    def test_input_control(self):
+        inputs = pg.InputControl(
+            rainfall=self.rainfall, pet=self.pet,
+        )
+        tree = pg.Tree(
+            basins=[self.basin],
+        )
+        model = pg.Model(
+            input_control=inputs,
+            tree=tree,
+        )
+        model.input_control.rainfall
+        self.assertEqual(model.input_control.rainfall.data.shape, (6786, 1))
+

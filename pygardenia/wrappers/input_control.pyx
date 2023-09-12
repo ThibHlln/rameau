@@ -12,11 +12,11 @@ cdef class InputControl:
         alloc = kwargs.get("alloc", True)
         if alloc:
             wrapper.input_control_alloc(&self._ptr)
+            wrapper.input_control_allocate_all_meteo_inputs(&self._ptr)
             self._destroy = True
         else:
             self._destroy = False
         
-        wrapper.input_control_allocate_all_meteo_inputs(&self._ptr)
 
     def __dealloc__(self):
         if self._destroy:
@@ -24,8 +24,8 @@ cdef class InputControl:
 
     def __init__(
             self,
-            rainfall: np.ndarray | Input | pd.Series | pd.DataFrame,
-            pet: np.ndarray | Input | pd.Series | pd.DataFrame,
+            rainfall: np.ndarray | Input | pd.Series | pd.DataFrame = None,
+            pet: np.ndarray | Input | pd.Series | pd.DataFrame = None,
             snow: None | np.ndarray | Input | pd.Series | pd.DataFrame = None,
             temperature: None | np.ndarray | Input | pd.Series | pd.DataFrame = None,
             riverobs: None | np.ndarray | Input | pd.Series | pd.DataFrame = None,
@@ -40,40 +40,48 @@ cdef class InputControl:
         _check_kwargs(
             kwargs,
             [
-                "rainfall", "pet", "snow", "temperature", "riverobs", "riverpumping",
+                "alloc", "rainfall", "pet", "snow", "temperature", "riverobs", "riverpumping",
                 "groundwaterobs", "groundwaterpumping", "dates"
             ]
         )
 
-        self.rainfall = self._construct_data(rainfall, dates)
+        alloc = kwargs.get("alloc", True)
+        if alloc:
+            if rainfall is not None:
+                self.rainfall = self._construct_data(rainfall, dates)
+            else:
+                raise ValueError("rainfall keyword is mandatory.")
 
-        self.pet = self._construct_data(pet, dates)
-        self._check_timesteps(self.pet)
+            if pet is not None:
+                self.pet = self._construct_data(pet, dates)
+                self._check_timesteps(self.pet)
+            else:
+                raise ValueError("pet keyword is mandatory.")
 
-        if snow is not None:
-            self.snow = self._construct_data(snow, dates)
-            self._check_timesteps(self.snow)
+            if snow is not None:
+                self.snow = self._construct_data(snow, dates)
+                self._check_timesteps(self.snow)
 
-        if temperature is not None:
-            self.temperature = self._construct_data(temperature, dates)
-            self._check_timesteps(self.temperature)
+            if temperature is not None:
+                self.temperature = self._construct_data(temperature, dates)
+                self._check_timesteps(self.temperature)
 
-        if riverobs is not None:
-            self.riverobs = self._construct_data(riverobs, dates)
-            self._check_timesteps(self.riverobs)
+            if riverobs is not None:
+                self.riverobs = self._construct_data(riverobs, dates)
+                self._check_timesteps(self.riverobs)
 
-        if groundwaterobs is not None:
-            self.groundwaterobs = self._construct_data(groundwaterobs, dates)
-            self._check_timesteps(self.groundwaterobs)
-            self.groundwaterobs.nodata = 9999
+            if groundwaterobs is not None:
+                self.groundwaterobs = self._construct_data(groundwaterobs, dates)
+                self._check_timesteps(self.groundwaterobs)
+                self.groundwaterobs.nodata = 9999
 
-        if riverpumping is not None:
-            self.riverpumping = self._construct_data(riverpumping, dates)
-            self._check_timesteps(self.riverpumping)
+            if riverpumping is not None:
+                self.riverpumping = self._construct_data(riverpumping, dates)
+                self._check_timesteps(self.riverpumping)
 
-        if groundwaterpumping is not None:
-            self.groundwaterpumping = self._construct_data(groundwaterpumping, dates)
-            self._check_timesteps(self.groundwaterpumping)
+            if groundwaterpumping is not None:
+                self.groundwaterpumping = self._construct_data(groundwaterpumping, dates)
+                self._check_timesteps(self.groundwaterpumping)
 
     def _construct_data(self, var, dates):
         if isinstance(var, np.ndarray):

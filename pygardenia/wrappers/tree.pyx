@@ -18,22 +18,24 @@ cdef class Tree:
             self,
             basins: list[Basin | dict] |
                 np.ndarray[Basin | dict] |
-                dict[int:[Basin | dict]],
+                dict[int:[Basin | dict]] = None,
             connection: dict[int:int] = None,
             **kwargs
         ):
 
         _check_kwargs(
             kwargs,
-            ["basins", "connection"]
+            ["alloc", "basins", "connection"]
         )
 
         alloc = kwargs.get("alloc", True)
         if alloc:
+            if basins is None:
+                raise ValueError("basins keyword is required.")
             if len(basins) == 1 and connection is None:
                 connection = {1:0}
             elif len(basins) > 1 and connection is None:
-                raise ValueError("Connection keyword required.")
+                raise ValueError("connection keyword required.")
         
             if len(connection) != len(basins):
                 raise ValueError("Mismatched size between basins and connection.")

@@ -31,9 +31,10 @@ cdef class Model:
             **kwargs
         ):
 
+        alloc = kwargs.get("alloc", True)
         _check_kwargs(
             kwargs,
-            ["tree", "input_control", "opt", "forecast"]
+            ["alloc", "tree", "input_control", "opt", "forecast"]
         )
 
         self.tree = _construct_type(tree, Tree)
