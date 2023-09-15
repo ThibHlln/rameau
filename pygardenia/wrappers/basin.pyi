@@ -17,6 +17,16 @@ class Basin:
     :param groundwater: Default to None.
     :param meteo: Default to None.
     """
+    name: str
+    river: pg.River
+    correction: pg.Correction
+    thornthwaite_reservoir: pg.ThornthwaiteReservoir
+    progressive_reservoir: pg.ProgressiveReservoir
+    transfer_reservoir: pg.TransferReservoir
+    snow_reservoir: pg.SnowReservoir
+    pumping: pg.Pumping
+    groundwater: pg.Groundwater
+    meteo: pg.Meteo
     def __init__(
             self,
             name: str = None,
@@ -30,15 +40,5 @@ class Basin:
             pumping: Optional[dict | pg.Pumping] = None,
             groundwater: Optional[dict | pg.Groundwater] = None,
             meteo: Optional[dict | pg.Meteo] = None,
-        ) -> None:
-        self.name: str
-        self.river: pg.River
-        self.correction: pg.Correction
-        self.thornthwaite_reservoir: pg.ThornthwaiteReservoir
-        self.progressive_reservoir: pg.ProgressiveReservoir
-        self.transfer_reservoir: pg.TransferReservoir
-        self.snow_reservoir: pg.SnowReservoir
-        self.pumping: pg.Pumping
-        self.groundwater: pg.Groundwater
-        self.meteo: pg.Meteo
+        ) -> None: ...
     

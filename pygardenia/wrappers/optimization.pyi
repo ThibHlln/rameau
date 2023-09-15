@@ -14,6 +14,13 @@ class Optimization:
     :param transformation: Defaults to 'no'.
     :param objective_function:  Defaults to 'nse'.
     """
+    maxit: int
+    cycles: int
+    starting_date: datetime
+    ending_date: datetime
+    method: str
+    transformation: str
+    objective_function: str
     def __init__(
             self,
             maxit: int = 0,
@@ -23,12 +30,4 @@ class Optimization:
             method: str = "all",
             transformation: str = "no",
             objective_function: str = "nse",
-        ) -> None:
-        self.maxit: int
-        self.cycles: int
-        self.starting_date: datetime
-        self.ending_date: datetime
-        self.method: str
-        self.transformation: str
-        self.objective_function: str
-    
+        ) -> None: ...

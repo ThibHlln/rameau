@@ -8,11 +8,11 @@ class ProgressiveReservoir:
     :param capacity: Defaults to None.
     :param pet_decrease: Defaults to False.
     """
+    capacity: pg.Parameter
+    pet_decrease: bool
     def __init__(
             self,
             capacity: Optional(dict | pg.Parameter) = None,
             pet_decrease: bool = False,
-        ) -> None:
-        self.capacity: pg.Parameter
-        self.pet_decrease: bool
+        ) -> None: ...
     

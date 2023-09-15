@@ -8,11 +8,11 @@ class Input:
     :param data: Default to empty array.
     :param dates: Default to None.
     """
+    data: np.ndarray[float]
+    dates: pd.DatetimeIndex
     def __init__(
             self,
             data: np.ndarray[float] = np.array([[]]),
             dates: pd.DatetimeIndex = None,
-        ) -> None:
-        self.data: np.ndarray[float]
-        self.dates: pd.DatetimeIndex
+        ) -> None: ...
     

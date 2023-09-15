@@ -10,10 +10,10 @@ class Storage:
         through regression rather than by boundary-based optimization.
         Default to True.
     """
+    coefficient: pg.Parameter
+    regression: bool
     def __init__(
             self,
             coefficient: Optional[dict | pg.Parameter] = None,
             regression: bool = True,
-        ) -> None:
-        self.coefficient: pg.Parameter
-        self.regression: bool
+        ) -> None: ...

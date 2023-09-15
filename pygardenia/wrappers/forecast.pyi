@@ -11,11 +11,11 @@ class Forecast:
         of the simulation.
     :param scope: Forecast scope.
     """
+    emission_date: datetime
+    scope: timedelta 
     def __init__(
             self,
             emission_date: Optional[dict | pg.Parameter] = None,
             scope: Union[int, float] = timedelta(1)
-        ) -> None:
-        self.emission_date: datetime
-        self.scope: timedelta 
+        ) -> None: ...
     

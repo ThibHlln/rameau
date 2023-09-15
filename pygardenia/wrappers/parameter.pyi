@@ -8,6 +8,11 @@ class Parameter:
     :param upper: Upper bound value in case of optimization, defaults to 0.
     :param sameas: Not implemented yet.
     """
+    value: float
+    lower: float
+    upper: float
+    opti: bool
+    sameas: int
     def __init__(
             self,
             value: float = 0,
@@ -15,11 +20,6 @@ class Parameter:
             lower: float = 0,
             upper: float = 0,
             sameas: int = 0
-        ) -> None:
-        self.value: float
-        self.lower: float
-        self.upper: float
-        self.opti: bool
-        self.sameas: int
+        ) -> None: ...
     
     def to_dict(self) -> dict: ...

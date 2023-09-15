@@ -11,6 +11,11 @@ class River:
     :param propagation: Defaults to None.
     :param weight: Defaults to 1.
     """
+    area: pg.Parameter
+    minimum_riverflow: pg.Parameter
+    concentration: pg.Parameter
+    propagation: pg.Parameter
+    weight: float
     def __init__(
             self,
             area: Optional(dict | pg.Parameter) = None,
@@ -18,10 +23,5 @@ class River:
             concentration: Optional(dict | pg.Parameter) = None,
             propagation: Optional(dict | pg.Parameter) = None,
             weight : float = 1,
-        ) -> None:
-        self.area: pg.Parameter
-        self.minimum_riverflow: pg.Parameter
-        self.concentration: pg.Parameter
-        self.propagation: pg.Parameter
-        self.weight: float
+        ) -> None: ...
     

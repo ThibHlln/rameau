@@ -16,6 +16,11 @@ class Groundwater:
         observed groundwater level. Defaults to 1.
     :param storage: Store coefficient parameter. Defaults to None.
     """
+    reservoir: np.ndarray[pg.GroundwaterReservoir]
+    weight: float
+    baselevel: pg.Parameter
+    watertable: int
+    storage: pg.Storage
     def __init__(
             self,
             reservoir: Union(list[pg.GroundwaterReservoir | dict],
@@ -25,10 +30,5 @@ class Groundwater:
             baselevel: Optional(dict | pg.Parameter) = None,
             watertable: Optional(int |float) = 1,
             storage: Optional(dict | pg.Storage) = None,
-        ) -> None:
-        self.reservoir: np.ndarray[pg.GroundwaterReservoir]
-        self.weight: float
-        self.baselevel: pg.Parameter
-        self.watertable: int
-        self.storage: pg.Storage
+        ) -> None: ...
     

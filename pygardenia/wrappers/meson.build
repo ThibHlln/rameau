@@ -136,6 +136,9 @@ python_sources = [
   'model.pyi',
   'optimization.pyi',
   'tree.pyi',
+  'output_control.pyi',
+  'output.pyi',
+  'criteria.pyi',
 ]
 
 py.install_sources(

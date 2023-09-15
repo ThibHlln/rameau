@@ -8,11 +8,11 @@ class Pumping:
     :param river: Defaults to None.
     :param groundwater: Defaults to None.
     """
+    river: pg.PumpingReservoir
+    groundwater: pg.PumpingReservoir
     def __init__(
             self,
             river: Optional(dict | pg.PumpingReservoir) = None,
             groundwater: Optional(dict | pg.PumpingReservoir) = None,
-        ) -> None:
-        self.river: pg.PumpingReservoir
-        self.groundwater: pg.PumpingReservoir
+        ) -> None: ...
     

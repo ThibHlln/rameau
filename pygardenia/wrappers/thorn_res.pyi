@@ -7,9 +7,9 @@ class ThornthwaiteReservoir:
     
     :param capacity: Defaults to None.
     """
+    capacity: pg.Parameter
     def __init__(
             self,
             capacity: Optional(dict | pg.Parameter) = None,
-        ) -> None:
-        self.capacity: pg.Parameter
+        ) -> None: ...
     
