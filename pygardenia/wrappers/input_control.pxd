@@ -1,8 +1,10 @@
 cdef class InputControl:
     cdef void *_ptr
-    cdef bint _destroy 
+    cdef bint _alloc 
+    @staticmethod
+    cdef InputControl _no_alloc()
 
-cdef extern:
+cdef extern from '':
     cdef void input_control_alloc(void *ptr)
     cdef void input_control_dealloc(void *ptr)
     cdef void input_control_get_nbasin(void *ptr, int *val)

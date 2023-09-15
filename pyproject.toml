@@ -18,6 +18,12 @@ build = [
   'spin==0.3.0',
   'pytest'
 ]
+doc = [
+  'sphinx',
+  'sphinx-autoapi',
+  'pydata-sphinx-theme'
+]
+
 
 [build-system]
 build-backend = 'mesonpy'
@@ -38,6 +44,7 @@ package = 'pygardenia'
 Build = [
     'spin.cmds.meson.build',
     'spin.cmds.meson.test',
+    'spin.cmds.meson.docs',
 ]
 
 [tool.pytest.ini_options]

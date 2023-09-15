@@ -1,8 +1,10 @@
 cdef class Optimization:
     cdef void *_ptr
-    cdef bint _destroy 
+    cdef bint _alloc
+    @staticmethod
+    cdef Optimization _no_alloc()
 
-cdef extern:
+cdef extern from '':
     cdef void optimization_alloc(void *ptr)
     cdef void optimization_dealloc(void *ptr)
     cdef void optimization_get_starting_date(void *ptr, void *ptr1)

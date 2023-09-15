@@ -1,8 +1,10 @@
 cdef class Simulation:
     cdef void *_ptr
-    cdef bint _destroy 
+    cdef bint _alloc 
+    @staticmethod
+    cdef Simulation _no_alloc()
 
-cdef extern:
+cdef extern from '':
     cdef void simulation_alloc(void *ptr)
     cdef void simulation_dealloc(void *ptr)
     cdef void simulation_set_name(void *ptr, char *name)

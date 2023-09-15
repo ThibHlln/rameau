@@ -1,35 +1,24 @@
 from pygardenia.wrappers.parameter cimport Parameter
 cimport pygardenia.wrappers.river as wrapper
-from pygardenia.wrappers.utils import _check_kwargs, _construct_type
+from pygardenia.wrappers._utils import _construct_type
 
 cdef class River:
-    def __cinit__(self, **kwargs):
-        alloc = kwargs.get("alloc", True)
-        if alloc:
+    def __cinit__(self, *args, **kwargs):
+        self._alloc = kwargs.get("_alloc", True)
+        if self._alloc:
             wrapper.river_alloc(&self._ptr)
-            self._destroy = True
-        else:
-            self._destroy = False
     
     def __dealloc__(self):
-        if self._destroy:
+        if self._alloc:
             wrapper.river_dealloc(&self._ptr)
 
-    def __init__(
-            self,
-            area: dict | Parameter = None,
-            minimum_riverflow: dict | Parameter = None,
-            concentration: dict | Parameter = None,
-            propagation: dict | Parameter = None,
-            weight : int | float = None,
-            **kwargs
+    def __init__(self,
+            area=None,
+            minimum_riverflow=None,
+            concentration=None,
+            propagation=None,
+            weight=1,
         ):
-
-        _check_kwargs(
-            kwargs,
-            ["alloc", "area", "minimum_riverflow", "concentration", "propagation"]
-        )
-
         if area is not None:
             self.area = _construct_type(area, Parameter)
         if minimum_riverflow is not None:
@@ -39,8 +28,12 @@ cdef class River:
         if propagation is not None:
             self.propagation = _construct_type(propagation, Parameter)
 
-        if isinstance(weight, (int, float)):
-            self.weight = float(weight)
+        self.weight = weight
+
+    @staticmethod
+    cdef River _no_alloc():
+        cdef River wrapper = River.__new__(River, _alloc=False)
+        return wrapper
 
     @property
     def weight(self):
@@ -54,7 +47,7 @@ cdef class River:
     
     @property
     def area(self):
-        var = Parameter(alloc=False)
+        var = Parameter._no_alloc()
         wrapper.river_get_area(&self._ptr, &var._ptr)
         return var
 
@@ -64,7 +57,7 @@ cdef class River:
     
     @property
     def minimum_riverflow(self):
-        var = Parameter(alloc=False)
+        var = Parameter._no_alloc()
         wrapper.river_get_minimum_riverflow(&self._ptr, &var._ptr)
         return var
 
@@ -74,7 +67,7 @@ cdef class River:
     
     @property
     def concentration(self):
-        var = Parameter(alloc=False)
+        var = Parameter._no_alloc()
         wrapper.river_get_concentration(&self._ptr, &var._ptr)
         return var
 
@@ -84,7 +77,7 @@ cdef class River:
 
     @property
     def propagation(self):
-        var = Parameter(alloc=False)
+        var = Parameter._no_alloc()
         wrapper.river_get_propagation(&self._ptr, &var._ptr)
         return var
 

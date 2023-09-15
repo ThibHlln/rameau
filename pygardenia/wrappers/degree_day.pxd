@@ -1,8 +1,10 @@
 cdef class Degreeday:
     cdef void *_ptr
-    cdef bint _destroy 
+    cdef bint _alloc
+    @staticmethod
+    cdef Degreeday _no_alloc()
 
-cdef extern:
+cdef extern from '':
     cdef void degree_day_alloc(void *ptr)
     cdef void degree_day_dealloc(void *ptr)
     cdef void degree_day_get_coefficient(void *ptr, void *ptr1)

@@ -1,8 +1,10 @@
 cdef class Meteo:
     cdef void *_ptr
-    cdef bint _destroy 
+    cdef bint _alloc 
+    @staticmethod
+    cdef Meteo _no_alloc()
 
-cdef extern:
+cdef extern from '':
     cdef void meteo_alloc(void *ptr)
     cdef void meteo_dealloc(void *ptr)
     cdef void meteo_get_zones_size(void *ptr, int *d, bint *alloc)

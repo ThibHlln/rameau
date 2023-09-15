@@ -1,43 +1,33 @@
 from pygardenia.wrappers.parameter cimport Parameter
 cimport pygardenia.wrappers.correction as wrapper
-from pygardenia.wrappers.utils import _check_kwargs, _construct_type
+from pygardenia.wrappers._utils import _construct_type
 
 cdef class Correction:
-    def __cinit__(self, **kwargs):
-        alloc = kwargs.get("alloc", True)
-        if alloc:
+    def __cinit__(self, *args, **kwargs):
+        self._alloc = kwargs.get("_alloc", True)
+        if self._alloc:
             wrapper.correction_alloc(&self._ptr)
-            self._destroy = True
-        else:
-            self._destroy = False
     
     def __dealloc__(self):
-        if self._destroy:
+        if self._alloc:
             wrapper.correction_dealloc(&self._ptr)
 
-    def __init__(
-            self,
-            area: dict | Parameter = None,
-            rainfall: dict | Parameter = None,
-            pet: dict | Parameter = None,
-            **kwargs
-        ):
-
-        _check_kwargs(
-            kwargs,
-            ["area", "rainfall", "pet"]
-        )
-
+    def __init__(self, area=None, rainfall=None, pet=None):
         if area is not None:
             self.area = _construct_type(area, Parameter)
         if rainfall is not None:
             self.rainfall = _construct_type(rainfall, Parameter)
         if pet is not None:
             self.pet = _construct_type(pet, Parameter)
+
+    @staticmethod
+    cdef Correction _no_alloc():
+        cdef Correction wrapper = Correction.__new__(Correction, _alloc=False)
+        return wrapper
     
     @property
     def area(self):
-        var = Parameter(alloc=False)
+        var = Parameter._no_alloc()
         wrapper.correction_get_area(&self._ptr, &var._ptr)
         return var
 
@@ -47,7 +37,7 @@ cdef class Correction:
     
     @property
     def rainfall(self):
-        var = Parameter(alloc=False)
+        var = Parameter._no_alloc()
         wrapper.correction_get_rainfall(&self._ptr, &var._ptr)
         return var
 
@@ -57,7 +47,7 @@ cdef class Correction:
 
     @property
     def pet(self):
-        var = Parameter(alloc=False)
+        var = Parameter._no_alloc()
         wrapper.correction_get_pet(&self._ptr, &var._ptr)
         return var
 

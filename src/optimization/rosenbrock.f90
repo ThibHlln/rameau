@@ -111,7 +111,7 @@ contains
             return
         endif
 
-        if (any(bas(:)%river%area%opti == 1)) then
+        if (any(bas(:)%river%area%opti)) then
             allocate(dt(size(sim%deltat)))
             dt = real(sim%deltat%total_seconds())
             if (.not. all(sim%deltat%total_seconds() == dt)) then
@@ -133,9 +133,9 @@ contains
         endif
 
         do i = 1, self%sim%basin_tree%nbasin
-            if(bas(i)%gw%storage%regression .and. (bas(i)%gw%storage%coefficient%opti == 1)) then
+            if(bas(i)%gw%storage%regression .and. (bas(i)%gw%storage%coefficient%opti)) then
                 bas(i)%gw%storage%opti_regression = .true.
-                bas(i)%gw%storage%coefficient%opti = 0
+                bas(i)%gw%storage%coefficient%opti = .false.
             endif
         enddo
 
@@ -207,7 +207,7 @@ contains
 
         param(:) = parameter()
         call self%get_param()
-        self%n = count(param%opti == 1)
+        self%n = count(param%opti)
     end subroutine update_mask
 
     subroutine check_opti_obs(self, error)
@@ -352,18 +352,18 @@ contains
 
         n = 0
 
-        if (basins(ibas)%river%area%opti == 1) then
+        if (basins(ibas)%river%area%opti) then
             n = n + 1
             ipos_area = n
         endif
-        if (basins(ibas)%pumping%river%coefficient%opti == 1) then
+        if (basins(ibas)%pumping%river%coefficient%opti) then
             n = n + 1
             ipos_pump_coef = n
         endif
-        if (basins(ibas)%river%minimum_riverflow%opti == 1) then
+        if (basins(ibas)%river%minimum_riverflow%opti) then
             n = n + 1
             ipos_min_flow = n
-            if (basins(ibas)%river%area%opti == 0) then
+            if (.not. basins(ibas)%river%area%opti) then
                 n = n + 1
                 ipos_area = n
             endif
@@ -435,13 +435,13 @@ contains
             endif
             call ridge%destandardize()
 
-            if (basins(ibas)%river%area%opti == 1) then
+            if (basins(ibas)%river%area%opti) then
                 basins(ibas)%river%area%value = ridge%s(ipos_area)  * 1e-3 * real(dt(1)) ! m3/mm to km2
             endif
-            if (basins(ibas)%river%minimum_riverflow%opti == 1) then
+            if (basins(ibas)%river%minimum_riverflow%opti) then
                 basins(ibas)%river%minimum_riverflow%value = max(ridge%s(ipos_min_flow), 0.)
             endif
-            if (basins(ibas)%pumping%river%coefficient%opti == 1) then
+            if (basins(ibas)%pumping%river%coefficient%opti) then
                 basins(ibas)%pumping%river%coefficient%value = ridge%s(ipos_pump_coef)
             endif
         endif
@@ -476,11 +476,11 @@ contains
             n = n + 1
             ipos_storage = n
         endif
-        if (basins(ibas)%pumping%gw%coefficient%opti == 1) then
+        if (basins(ibas)%pumping%gw%coefficient%opti) then
             n = n + 1
             ipos_pump_coef = n
         endif
-        if (basins(ibas)%gw%base_level%opti == 1) then
+        if (basins(ibas)%gw%base_level%opti) then
             n = n + 1
             ipos_base_level = n
             if (.not. basins(ibas)%gw%storage%opti_regression) then
@@ -556,13 +556,13 @@ contains
             endif
             call ridge%destandardize()
 
-            if (basins(ibas)%gw%base_level%opti == 1) then
+            if (basins(ibas)%gw%base_level%opti) then
                 basins(ibas)%gw%base_level%value = ridge%s(ipos_base_level)
             endif
             if (basins(ibas)%gw%storage%opti_regression) then
                 basins(ibas)%gw%storage%coefficient%value = max(1. / (1000 * ridge%s(ipos_storage)), 0.) * 100
             endif
-            if (basins(ibas)%pumping%gw%coefficient%opti == 1) then
+            if (basins(ibas)%pumping%gw%coefficient%opti) then
                 basins(ibas)%pumping%gw%coefficient%value = ridge%s(ipos_pump_coef)
             endif
         endif
@@ -633,7 +633,7 @@ contains
 
         j = 1
         do i = 1, size(param)
-            if (param(i)%opti == 1) then
+            if (param(i)%opti) then
                 param_opti(j) = param(i)
                 j = j + 1
             endif
@@ -652,7 +652,7 @@ contains
 
         j = 1
         do i = 1, size(param)
-            if (param(i)%opti == 1) then
+            if (param(i)%opti) then
                 param(i) = param_opti(j)
                 j = j + 1
             endif
@@ -855,7 +855,7 @@ contains
                     xp(l) = xpar(l)
                     xpar(l)%value = xpar(l)%value + e(j) * v(l,j)
                     ! Limitation des paramètres par les bornes
-                    xpar(l)%value = min(max(xpar(l)%value, xpar(l)%min), xpar(l)%max )
+                    xpar(l)%value = min(max(xpar(l)%value, xpar(l)%lower), xpar(l)%upper )
                 enddo
                 ! Itération suivante
                 call self%foptim(xpar, .false., f1, xprim)
@@ -864,10 +864,10 @@ contains
                 ! Test si les bornes sont atteintes => LH = 1
                 do l = 1, n
                     if (abs(v(l, j)) <= (tol*tol)) cycle
-                    if ( (abs(xprim(l)%value - xprim(l)%min) <= tol).or. &
-                         (abs(xprim(l)%value - xprim(l)%min) <= tol * abs(xprim(l)%min)).or. &
-                         (abs(xprim(l)%value - xprim(l)%max) <= tol).or. &
-                         (abs(xprim(l)%value - xprim(l)%max) <= tol * abs(xprim(l)%max)) ) lh = 1
+                    if ( (abs(xprim(l)%value - xprim(l)%lower) <= tol).or. &
+                         (abs(xprim(l)%value - xprim(l)%lower) <= tol * abs(xprim(l)%lower)).or. &
+                         (abs(xprim(l)%value - xprim(l)%upper) <= tol).or. &
+                         (abs(xprim(l)%value - xprim(l)%upper) <= tol * abs(xprim(l)%upper)) ) lh = 1
                 enddo
                 if (f1 > (f0 + tol)) then
                     ! Échec franc : Détérioration de plus de TOL
@@ -893,8 +893,8 @@ contains
                             ! => On choisit le pas de recherche E(J) pour s'en écarter
                             ! On repart avec un incrément égal à 0.1
                             e(j) = sign(0.1 , e(j))
-                            if (xprim(l)%value >= xprim(l)%max) e(j) = -sign(0.1 , v(l,j))
-                            if (xprim(l)%value <= xprim(l)%min) e(j) =  sign(0.1 , v(l,j))
+                            if (xprim(l)%value >= xprim(l)%upper) e(j) = -sign(0.1 , v(l,j))
+                            if (xprim(l)%value <= xprim(l)%lower) e(j) =  sign(0.1 , v(l,j))
                             iexit = 1
                             exit
                         endif

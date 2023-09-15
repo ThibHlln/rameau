@@ -1,18 +1,21 @@
 import datetime
 import warnings
+cimport pygardenia.wrappers.datetime_f as wrapper
 
 cdef class Datetime_f:
-    def __cinit__(self, bint alloc = True):
-        if alloc:
-            datetime_alloc(&self._ptr)
-            self._destroy = True
-        else:
-            self._destroy = False
+    def __cinit__(self, *args, **kwargs):
+        self._alloc = kwargs.get("_alloc", True)
+        if self._alloc:
+            wrapper.datetime_alloc(&self._ptr)
 
     def __dealloc__(self):
-        if self._destroy:
-            datetime_dealloc(&self._ptr)
-            self._ptr = NULL
+        if self._alloc:
+            wrapper.datetime_dealloc(&self._ptr)
+
+    @staticmethod
+    cdef Datetime_f _no_alloc():
+        cdef Datetime_f wrapper = Datetime_f.__new__(Datetime_f, _alloc=False)
+        return wrapper
     
     def getDatetime(self):
         cdef int year
@@ -23,7 +26,7 @@ cdef class Datetime_f:
         cdef int second
         cdef int millisecond
 
-        datetime_get_datetime(
+        wrapper.datetime_get_datetime(
             &self._ptr, &year, &month, &day,
             &hour, &minute, &second, &millisecond
         )

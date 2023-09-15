@@ -1,35 +1,19 @@
 from numpy cimport ndarray
 import numpy as np
 cimport numpy as np
-from pygardenia.wrappers.utils import _check_kwargs
 cimport pygardenia.wrappers.meteo as wrapper
 
 cdef class Meteo:
-    def __cinit__(self, **kwargs):
-        alloc = kwargs.get("alloc", True)
-        if alloc:
+    def __cinit__(self, *args, **kwargs):
+        self._alloc = kwargs.get("_alloc", True)
+        if self._alloc:
             wrapper.meteo_alloc(&self._ptr)
-            self._destroy = True
-        else:
-            self._destroy = False
     
     def __dealloc__(self):
-        if self._destroy:
+        if self._alloc:
             wrapper.meteo_dealloc(&self._ptr)
 
-    def __init__(
-            self,
-            zones: list[int | float] | np.ndarray[int | float] = None,
-            weights: list[int | float] | np.ndarray[int | float] = None,
-            **kwargs
-        ):
-        super().__init__()
-
-        _check_kwargs(
-            kwargs,
-            ["zones", "weights"]
-        )
-
+    def __init__(self, zones=None, weights=None):
         if isinstance(zones, list):
             self.zones = np.array(zones).astype(np.int32)
         elif isinstance(zones, np.ndarray):
@@ -39,6 +23,11 @@ cdef class Meteo:
             self.weights = np.array(weights).astype(np.float32)
         elif isinstance(weights, np.ndarray):
             self.weights = weights.astype(np.float32)
+
+    @staticmethod
+    cdef Meteo _no_alloc():
+        cdef Meteo wrapper = Meteo.__new__(Meteo, _alloc=False)
+        return wrapper
 
     @property
     def zones(self):

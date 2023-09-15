@@ -42,41 +42,41 @@ contains
         val = var%value
     end subroutine
 
-    subroutine parameter_set_min(ptr, val) bind(c)
+    subroutine parameter_set_lower(ptr, val) bind(c)
         type(c_ptr), intent(in) :: ptr
         real(c_float), intent(in) :: val
 
         type(parameter), pointer :: var
         call c_f_pointer(ptr, var)
 
-        var%min = val
+        var%lower = val
     end subroutine
 
-    subroutine parameter_get_min(ptr, val) bind(c)
+    subroutine parameter_get_lower(ptr, val) bind(c)
         type(c_ptr), intent(in) :: ptr
         real(c_float), intent(out) :: val
 
         type(parameter), pointer :: var
         call c_f_pointer(ptr, var)
-        val = var%min
+        val = var%lower
     end subroutine
 
-    subroutine parameter_set_max(ptr, val) bind(c)
+    subroutine parameter_set_upper(ptr, val) bind(c)
         type(c_ptr), intent(in) :: ptr
         real(c_float), intent(in) :: val
 
         type(parameter), pointer :: var
         call c_f_pointer(ptr, var)
-        var%max = val
+        var%upper = val
     end subroutine
 
-    subroutine parameter_get_max(ptr, val) bind(c)
+    subroutine parameter_get_upper(ptr, val) bind(c)
         type(c_ptr), intent(in) :: ptr
         real(c_float), intent(out) :: val
 
         type(parameter), pointer :: var
         call c_f_pointer(ptr, var)
-        val = var%max
+        val = var%upper
     end subroutine
 
     subroutine parameter_set_opti(ptr, val) bind(c)
@@ -85,7 +85,11 @@ contains
 
         type(parameter), pointer :: var
         call c_f_pointer(ptr, var)
-        var%opti = val
+        if (val /= 0) then
+            var%opti = .true.
+        else
+            var%opti = .false.
+        endif
     end subroutine
 
     subroutine parameter_get_opti(ptr, val) bind(c)
@@ -94,7 +98,11 @@ contains
 
         type(parameter), pointer :: var
         call c_f_pointer(ptr, var)
-        val = var%opti
+        if (var%opti) then
+            val = 1
+        else
+            val = 0
+        endif
     end subroutine
 
     subroutine parameter_set_sameas(ptr, val) bind(c)

@@ -10,10 +10,10 @@ module mod_snow_reservoir
         type(snow_correction) :: correction
         type(degree_day) :: degree_day
         type(parameter) :: max_retention = parameter( &
-            value=0, min=0, max=0, opti=0, sameas=0 &
+            value=0, lower=0, upper=0, opti=.false., sameas=0 &
         )
         type(parameter) :: soil_melting = parameter( &
-            value=0, min=0, max=0, opti=0, sameas=0 &
+            value=0, lower=0, upper=0, opti=.false., sameas=0 &
         )
         real, allocatable :: svalue(:)
         real :: mvalue 

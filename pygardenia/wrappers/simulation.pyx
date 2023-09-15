@@ -1,47 +1,47 @@
 from pygardenia.wrappers.tree cimport Tree
 from pygardenia.wrappers.output_control cimport OutputControl
+cimport pygardenia.wrappers.simulation as wrapper
 
 cdef class Simulation:
-    def __cinit__(self, bint alloc = True, **kwargs):
-        if alloc:
-            simulation_alloc(&self._ptr)
-            self._destroy = True
-        else:
-            self._destroy = False
+    def __cinit__(self, *args, **kwargs):
+        self._alloc = kwargs.get("_alloc", True)
+        if self._alloc:
+            wrapper.simulation_alloc(&self._ptr)
     
     def __dealloc__(self):
-        if self._destroy:
-            simulation_dealloc(&self._ptr)
+        if self._alloc:
+            wrapper.simulation_dealloc(&self._ptr)
         
+    @staticmethod
+    cdef Simulation _no_alloc():
+        cdef Simulation wrapper = Simulation.__new__(Simulation, _alloc=False)
+        return wrapper
+
     @property
     def name(self):
-        cdef char var[1000+1]
-        simulation_get_name(&self._ptr, var)
+        cdef char var[1001]
+        wrapper.simulation_get_name(&self._ptr, var)
         return var.encode("utf-8")
 
     @name.setter
     def name(self, var1):
-        cdef char var[1000+1]
+        cdef char var[1001]
         var = var1.decode('utf-8')
-        simulation_get_name(&self._ptr, var)
+        wrapper.simulation_get_name(&self._ptr, var)
     
     @property
     def tree(self):
-        cdef void* ptr1
-        simulation_get_basin_tree(&self._ptr, &ptr1)
-        var = Tree(alloc=False)
-        var._ptr = ptr1
+        var = Tree._no_alloc()
+        wrapper.simulation_get_basin_tree(&self._ptr, &var._ptr)
         return var
     
     @tree.setter
     def tree(self, Tree var):
-        simulation_set_basin_tree(&self._ptr, &var._ptr)
+        wrapper.simulation_set_basin_tree(&self._ptr, &var._ptr)
 
     @property
     def output_control(self):
-        cdef void *ptr1
-        simulation_get_output_control(&self._ptr, &ptr1)
-        var = OutputControl(alloc=False)
-        var._ptr = ptr1
+        var = OutputControl._no_alloc()
+        wrapper.simulation_get_output_control(&self._ptr, &var._ptr)
         return var
     

@@ -2,12 +2,16 @@ program main
     use mod_main
     use serde_error
 
+    use mod_keywords
+
     implicit none
 
     integer :: ilength
     integer :: ierr = 0
 
     character(len=1024) :: file_toml
+
+    call init_keywords()
 
     call get_command_argument(1, file_toml, ilength, ierr)
     if (ierr /= 0) then

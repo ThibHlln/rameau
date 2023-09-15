@@ -1,25 +1,29 @@
 import numpy as np
 cimport numpy as np
 from numpy cimport ndarray
+cimport pygardenia.wrappers.output as wrapper
 
 cdef class Output:
-    def __cinit__(self, bint alloc = True):
-        if alloc:
-            output_alloc(&self._ptr)
-            self._destroy = True
-        else:
-            self._destroy = False
+    def __cinit__(self, *args, **kwargs):
+        self._alloc = kwargs.get("_alloc", True)
+        if self._alloc:
+            wrapper.output_alloc(&self._ptr)
 
     def __dealloc__(self):
-        if self._destroy:
-            output_dealloc(&self._ptr)
+        if self._alloc:
+            wrapper.output_dealloc(&self._ptr)
+
+    @staticmethod
+    cdef Output _no_alloc():
+        cdef Output wrapper = Output.__new__(Output, _alloc=False)
+        return wrapper
     
     @property
     def data(self):
         cdef ndarray d = np.empty((2, ), np.int32)
         cdef bint alloc
-        output_get_data_size(&self._ptr, <int *> d.data, &alloc)
+        wrapper.output_get_data_size(&self._ptr, <int *> d.data, &alloc)
         cdef ndarray var = np.zeros(tuple(d), dtype=np.float32, order='F')
         if alloc:
-            output_get_data(&self._ptr, <int *> d.data, <float *> var.data)
+            wrapper.output_get_data(&self._ptr, <int *> d.data, <float *> var.data)
         return np.array(var)

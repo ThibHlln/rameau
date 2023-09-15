@@ -1,8 +1,10 @@
 cdef class OutputControl:
     cdef void *_ptr
-    cdef bint _destroy 
+    cdef bint _alloc
+    @staticmethod
+    cdef OutputControl _no_alloc()
 
-cdef extern:
+cdef extern from '':
     cdef void output_control_alloc(void *ptr)
     cdef void output_control_dealloc(void *ptr)
     cdef void output_control_get_dates_size(void *ptr, int *val, bint *alloc)

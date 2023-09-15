@@ -1,34 +1,18 @@
 from pygardenia.wrappers.parameter cimport Parameter
-from pygardenia.wrappers.utils import _check_kwargs, _construct_type
+from pygardenia.wrappers._utils import _construct_type
 cimport pygardenia.wrappers.overflow as wrapper
 
 cdef class Overflow:
-    def __cinit__(self, **kwargs):
-        alloc = kwargs.get("alloc", True)
-        if alloc:
+    def __cinit__(self, *args, **kwargs):
+        self._alloc = kwargs.get("_alloc", True)
+        if self._alloc:
             wrapper.overflow_alloc(&self._ptr)
-            self._destroy = True
-        else:
-            self._destroy = False
     
     def __dealloc__(self):
-        if self._destroy:
+        if self._alloc:
             wrapper.overflow_dealloc(&self._ptr)
 
-    def __init__(
-            self,
-            threshold: dict | Parameter = None,
-            halflife: dict | Parameter = None,
-            loss: str = None,
-            **kwargs
-        ):
-        super().__init__()
-
-        _check_kwargs(
-            kwargs,
-            ["alloc", "threshold", "halflife", "loss"]
-        )
-
+    def __init__(self, threshold=None, halflife=None, loss=None):
         if threshold is not None:
             self.threshold = _construct_type(threshold, Parameter)
         if halflife is not None:
@@ -37,9 +21,14 @@ cdef class Overflow:
         if isinstance(loss, str):
             self.loss = loss.encode("utf-8")
 
+    @staticmethod
+    cdef Overflow _no_alloc():
+        cdef Overflow wrapper = Overflow.__new__(Overflow, _alloc=False)
+        return wrapper
+
     @property
     def threshold(self):
-        var = Parameter(alloc=False)
+        var = Parameter._no_alloc()
         wrapper.overflow_get_threshold(&self._ptr, &var._ptr)
         return var
 
@@ -49,7 +38,7 @@ cdef class Overflow:
     
     @property
     def halflife(self):
-        var = Parameter(alloc=False)
+        var = Parameter._no_alloc()
         wrapper.overflow_get_halflife(&self._ptr, &var._ptr)
         return var
 

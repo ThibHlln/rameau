@@ -3,8 +3,8 @@ import pygardenia as pg
 
 class TestSnow(unittest.TestCase):
     def test_constructor(self):
-        max = pg.Parameter(value=5, max=10)
-        melt = pg.Parameter(value=5, max=10)
+        max = pg.Parameter(value=5, upper=10)
+        melt = pg.Parameter(value=5, upper=10)
         dd = pg.Degreeday(
             coefficient=pg.Parameter(value=4),
             temperature=pg.Parameter(value=2)
@@ -22,8 +22,8 @@ class TestSnow(unittest.TestCase):
         self.assertEqual(foo.correction.rainfall.value, 7)
 
     def test_dict(self):
-        max = pg.Parameter(value=5, max=10)
-        melt = pg.Parameter(value=5, max=10)
+        max = pg.Parameter(value=5, upper=10)
+        melt = pg.Parameter(value=5, upper=10)
         dd = pg.Degreeday(
             coefficient=pg.Parameter(value=4),
             temperature=pg.Parameter(value=2)

@@ -1,8 +1,10 @@
 cdef class TransferReservoir:
     cdef void *_ptr
-    cdef bint _destroy 
+    cdef bint _alloc 
+    @staticmethod
+    cdef TransferReservoir _no_alloc()
 
-cdef extern:
+cdef extern from '':
     cdef void transfer_alloc(void *ptr)
     cdef void transfer_dealloc(void *ptr)
     cdef void transfer_get_halflife(void *ptr, void *ptr1)

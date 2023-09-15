@@ -1,8 +1,10 @@
 cdef class Datetime_f:
     cdef void *_ptr
-    cdef bint _destroy 
+    cdef bint _alloc
+    @staticmethod
+    cdef Datetime_f _no_alloc()
 
-cdef extern:
+cdef extern from '':
     cdef void datetime_alloc(void *ptr)
     cdef void datetime_dealloc(void *ptr)
     cdef void datetime_get_datetime(void *ptr, int *year,

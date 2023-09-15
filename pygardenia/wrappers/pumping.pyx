@@ -1,41 +1,31 @@
-from pygardenia.wrappers.parameter cimport Parameter
 from pygardenia.wrappers.pumping_res cimport PumpingReservoir
-from pygardenia.wrappers.utils import _check_kwargs, _construct_type
+from pygardenia.wrappers._utils import _construct_type
 cimport pygardenia.wrappers.pumping as wrapper
 
 cdef class Pumping:
-    def __cinit__(self, **kwargs):
-        alloc = kwargs.get("alloc", True)
-        if alloc:
+    def __cinit__(self, *args, **kwargs):
+        self._alloc = kwargs.get("_alloc", True)
+        if self._alloc:
             wrapper.pumping_alloc(&self._ptr)
-            self._destroy = True
-        else:
-            self._destroy = False
     
     def __dealloc__(self):
-        if self._destroy:
+        if self._alloc:
             wrapper.pumping_dealloc(&self._ptr)
 
-    def __init__(
-            self,
-            river: dict | PumpingReservoir = None,
-            groundwater: dict | PumpingReservoir = None,
-            **kwargs
-        ):
-
-        _check_kwargs(
-            kwargs,
-            ["river", "groundwater"]
-        )
-
+    def __init__(self, river=None, groundwater=None):
         if river is not None:
             self.river = _construct_type(river, PumpingReservoir)
         if groundwater is not None:
             self.groundwater = _construct_type(groundwater, PumpingReservoir)
 
+    @staticmethod
+    cdef Pumping _no_alloc():
+        cdef Pumping wrapper = Pumping.__new__(Pumping, _alloc=False)
+        return wrapper
+
     @property
     def river(self):
-        var = PumpingReservoir(alloc=False)
+        var = PumpingReservoir._no_alloc()
         wrapper.pumping_get_river(&self._ptr, &var._ptr)
         return var
 
@@ -45,7 +35,7 @@ cdef class Pumping:
     
     @property
     def groundwater(self):
-        var = PumpingReservoir(alloc=False)
+        var = PumpingReservoir._no_alloc()
         wrapper.pumping_get_groundwater(&self._ptr, &var._ptr)
         return var
 

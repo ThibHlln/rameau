@@ -1,58 +1,40 @@
 from pygardenia.wrappers.datetime_f cimport Datetime_f
 cimport pygardenia.wrappers.forecast as wrapper
-from pygardenia.wrappers.utils import _check_kwargs
 import datetime
-from libc.stdlib cimport malloc, free
 
 cdef class Forecast:
-    def __cinit__(self, **kwargs):
-        alloc = kwargs.get("alloc", True)
-        if alloc:
+    def __cinit__(self, *args, **kwargs):
+        self._alloc = kwargs.get("_alloc", True)
+        if self._alloc:
             wrapper.forecast_alloc(&self._ptr)
-            self._destroy = True
-        else:
-            self._destroy = False
         
     def __dealloc__(self):
-        if self._destroy:
+        if self._alloc:
             wrapper.forecast_dealloc(&self._ptr)
 
-    def __init__(
-            self,
-            emission_date: datetime.datetime = None,
-            scope: datetime.timedelta = datetime.timedelta(1),
-            **kwargs
-        ):
-
-        _check_kwargs(
-            kwargs,
-            [
-                "emission_date", "scope"
-            ]
-        )
-
-
-        alloc = kwargs.get("alloc", True)
-        if alloc:
+    def __init__(self, emission_date=None, scope=datetime.timedelta(1)):
+        if emission_date is not None:
             self.emission_date = emission_date
-            self.scope = scope
+        else:
+            wrapper.forecast_set_default_emission_date(&self._ptr)
+        self.scope = scope
+
+    @staticmethod
+    cdef Forecast _no_alloc():
+        cdef Forecast wrapper = Forecast.__new__(Forecast, _alloc=False)
+        return wrapper
 
     @property
     def emission_date(self):
-        cdef void *ptr
-        wrapper.forecast_get_emission_date(&self._ptr, &ptr)
-        date = Datetime_f(alloc=False)
-        date._ptr = ptr
+        date = Datetime_f._no_alloc()
+        wrapper.forecast_get_emission_date(&self._ptr, &date._ptr)
         return date.getDatetime()
         
     @emission_date.setter
     def emission_date(self, date):
-        if date is not None:
-            date_f = Datetime_f()
-            date_f.setDatetime(date)
-            wrapper.forecast_set_emission_date(&self._ptr, &date_f._ptr)
-        else:
-            wrapper.forecast_set_default_emission_date(&self._ptr)
+        date_f = Datetime_f()
+        date_f.setDatetime(date)
+        wrapper.forecast_set_emission_date(&self._ptr, &date_f._ptr)
 
     @property
     def scope(self):

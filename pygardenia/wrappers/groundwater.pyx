@@ -1,74 +1,63 @@
 from pygardenia.wrappers.parameter cimport Parameter
 from pygardenia.wrappers.gw_res cimport GroundwaterReservoir
 from pygardenia.wrappers.storage cimport Storage
-import pygardenia as pg
-from pygardenia.wrappers.utils import _check_kwargs, _construct_type
+from pygardenia.wrappers._utils import _construct_type
 cimport pygardenia.wrappers.groundwater as wrapper
 from numpy cimport ndarray
 import numpy as np
 from libc.stdlib cimport malloc, free
 
 cdef class Groundwater:
-    def __cinit__(self, **kwargs):
-        alloc = kwargs.get("alloc", True)
-        if alloc:
+    def __cinit__(self, *args, **kwargs):
+        self._alloc = kwargs.get("_alloc", True)
+        if self._alloc:
             wrapper.gw_alloc(&self._ptr)
-            self._destroy = True
-        else:
-            self._destroy = False
     
     def __dealloc__(self):
-        if self._destroy:
+        if self._alloc:
             wrapper.gw_dealloc(&self._ptr)
 
     def __init__(
             self,
-            reservoir: list[GroundwaterReservoir | dict] |
-                np.ndarray[GroundwaterReservoir | dict] = None,
-            weight : int | float = None,
-            baselevel: dict | Parameter = None,
-            watertable: int |float = None,
-            storage: dict | Storage = None,
-            **kwargs
+            reservoir=np.array([GroundwaterReservoir()]),
+            weight=1,
+            baselevel=None,
+            watertable=1,
+            storage=None,
         ):
+        if baselevel is not None:
+            self.baselevel = _construct_type(baselevel, Parameter)
+        if storage is not None:
+            self.storage = _construct_type(storage, Storage)
+        if watertable is not None:
+            self.watertable = int(watertable)
 
-        _check_kwargs(
-            kwargs,
-            ["reservoir", "weight", "baselevel", "watertable", "storage"]
-        )
-
-        alloc = kwargs.get("alloc", True)
-        if alloc:
-            if baselevel is not None:
-                self.baselevel = _construct_type(baselevel, Parameter)
-            if storage is not None:
-                self.storage = _construct_type(storage, Storage)
-            if watertable is not None:
-                self.watertable = int(watertable)
-
-            if isinstance(weight, (int, float)):
-                self.weight = float(weight)
+        if isinstance(weight, (int, float)):
+            self.weight = float(weight)
         
-            if isinstance(reservoir, list):
-                if not bool(reservoir):
-                    raise ValueError("Empty list not allowed!")
-                for i, res in enumerate(reservoir):
-                    if isinstance(res, dict):
-                        reservoir[i] = GroundwaterReservoir(**res)
-                self.reservoir = np.array(reservoir)
-            elif isinstance(reservoir, np.ndarray):
-                if reservoir.size == 0:
-                    raise ValueError("Empty numpy.ndarray not allowed!")
-                for i, res in enumerate(reservoir):
-                    if isinstance(res, dict):
-                        reservoir[i] = GroundwaterReservoir(**res)
-                self.reservoir = reservoir
-            else:
-                self.reservoir = np.array([GroundwaterReservoir()])
+        if isinstance(reservoir, list):
+            if not bool(reservoir):
+                raise ValueError("Empty list not allowed!")
+            for i, res in enumerate(reservoir):
+                if isinstance(res, dict):
+                    reservoir[i] = GroundwaterReservoir(**res)
+            self.reservoir = np.array(reservoir)
+        elif isinstance(reservoir, np.ndarray):
+            if reservoir.size == 0:
+                raise ValueError("Empty numpy.ndarray not allowed!")
+            for i, res in enumerate(reservoir):
+                if isinstance(res, dict):
+                    reservoir[i] = GroundwaterReservoir(**res)
+            self.reservoir = reservoir
         
-            if self.watertable > len(reservoir) or self.watertable <= 0:
-                raise ValueError("Inconsistent value of watertable reservoir")
+        if self.watertable > len(reservoir) or self.watertable <= 0:
+            raise ValueError("Inconsistent value of watertable reservoir")
 
+    @staticmethod
+    cdef Groundwater _no_alloc():
+        cdef Groundwater wrapper = Groundwater.__new__(Groundwater, _alloc=False)
+        return wrapper
+    
     @property
     def weight(self):
         cdef float var
@@ -81,7 +70,7 @@ cdef class Groundwater:
     
     @property
     def baselevel(self):
-        var = Parameter(alloc=False)
+        var = Parameter._no_alloc()
         wrapper.gw_get_baselevel(&self._ptr, &var._ptr)
         return var
 
@@ -101,7 +90,7 @@ cdef class Groundwater:
 
     @property
     def storage(self):
-        var = Storage(alloc=False)
+        var = Storage._no_alloc()
         wrapper.gw_get_storage(&self._ptr, &var._ptr)
         return var
 
@@ -121,7 +110,7 @@ cdef class Groundwater:
         if alloc:
             wrapper.gw_get_reservoir(&self._ptr, ptr1, &d)
             for i in range(d):
-                var1 = GroundwaterReservoir(alloc=False)
+                var1 = GroundwaterReservoir._no_alloc()
                 var1._ptr = ptr1[i]
                 var[i] = var1
         free(ptr1)

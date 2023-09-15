@@ -1,8 +1,10 @@
 cdef class ProgressiveReservoir:
     cdef void *_ptr
-    cdef bint _destroy 
+    cdef bint _alloc 
+    @staticmethod
+    cdef ProgressiveReservoir _no_alloc()
 
-cdef extern:
+cdef extern from '':
     cdef void edijatno_alloc(void *ptr)
     cdef void edijatno_dealloc(void *ptr)
     cdef void edijatno_get_capacity(void *ptr, void *ptr1)

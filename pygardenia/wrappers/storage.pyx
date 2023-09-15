@@ -1,37 +1,27 @@
 from pygardenia.wrappers.parameter cimport Parameter
 cimport pygardenia.wrappers.storage as wrapper
-from pygardenia.wrappers.utils import _check_kwargs, _construct_type
+from pygardenia.wrappers._utils import _construct_type
 
 cdef class Storage:
-    def __cinit__(self, **kwargs):
-        alloc = kwargs.get("alloc", True)
-        if alloc:
+    def __cinit__(self, *args, **kwargs):
+        self._alloc = kwargs.get("_alloc", True)
+        if self._alloc:
             wrapper.storage_alloc(&self._ptr)
-            self._destroy = True
-        else:
-            self._destroy = False
     
     def __dealloc__(self):
-        if self._destroy:
+        if self._alloc:
             wrapper.storage_dealloc(&self._ptr)
 
-    def __init__(
-            self,
-            coefficient: dict | Parameter = None,
-            regression: bool = None,
-            **kwargs
-        ):
-
-        _check_kwargs(
-            kwargs,
-            ["coefficient", "regression"]
-        )
-
+    def __init__(self, coefficient=None, regression=True):
         if coefficient is not None:
             self.coefficient = _construct_type(coefficient, Parameter)
 
-        if isinstance(regression, bool):
-            self.regression = regression
+        self.regression = regression
+
+    @staticmethod
+    cdef Storage _no_alloc():
+        cdef Storage wrapper = Storage.__new__(Storage, _alloc=False)
+        return wrapper
 
     @property
     def regression(self):
@@ -45,7 +35,7 @@ cdef class Storage:
     
     @property
     def coefficient(self):
-        var = Parameter(alloc=False)
+        var = Parameter._no_alloc()
         wrapper.storage_get_coefficient(&self._ptr, &var._ptr)
         return var
 

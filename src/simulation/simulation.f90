@@ -4,6 +4,7 @@ module mod_simulation
     use mod_output_control
     use mod_input_control
     use mod_criteria
+    use datetime_module
 
     implicit none
 
@@ -87,17 +88,17 @@ contains
         if (allocated(self%inputc%riverpumping%data)) then
             self%riverpumping = self%inputc%riverpumping
         else
-            self%basin_tree%basins(:)%pumping%river%coefficient%opti = 0
-            self%basin_tree%basins(:)%pumping%river%halflife_fall%time%opti = 0
-            self%basin_tree%basins(:)%pumping%river%halflife_rise%time%opti = 0
+            self%basin_tree%basins(:)%pumping%river%coefficient%opti = .false.
+            self%basin_tree%basins(:)%pumping%river%halflife_fall%time%opti = .false.
+            self%basin_tree%basins(:)%pumping%river%halflife_rise%time%opti = .false.
         endif
 
         if (allocated(self%inputc%groundwaterpumping%data)) then
             self%groundwaterpumping = self%inputc%groundwaterpumping
         else
-            self%basin_tree%basins(:)%pumping%gw%coefficient%opti = 0
-            self%basin_tree%basins(:)%pumping%gw%halflife_fall%time%opti = 0
-            self%basin_tree%basins(:)%pumping%gw%halflife_rise%time%opti = 0
+            self%basin_tree%basins(:)%pumping%gw%coefficient%opti = .false.
+            self%basin_tree%basins(:)%pumping%gw%halflife_fall%time%opti = .false.
+            self%basin_tree%basins(:)%pumping%gw%halflife_rise%time%opti = .false.
         endif
 
         if (allocated(self%inputc%temperature%data)) then
@@ -106,13 +107,13 @@ contains
                 self%snow = self%inputc%snow
             endif
         else
-            self%basin_tree%basins(:)%snow%correction%temperature%opti = 0
-            self%basin_tree%basins(:)%snow%correction%evaporation%opti = 0
-            self%basin_tree%basins(:)%snow%correction%rainfall_melting%opti = 0
-            self%basin_tree%basins(:)%snow%degree_day%coefficient%opti = 0
-            self%basin_tree%basins(:)%snow%degree_day%temperature%opti = 0
-            self%basin_tree%basins(:)%snow%max_retention%opti = 0
-            self%basin_tree%basins(:)%snow%soil_melting%opti = 0
+            self%basin_tree%basins(:)%snow%correction%temperature%opti = .false.
+            self%basin_tree%basins(:)%snow%correction%evaporation%opti = .false.
+            self%basin_tree%basins(:)%snow%correction%rainfall_melting%opti = .false.
+            self%basin_tree%basins(:)%snow%degree_day%coefficient%opti = .false.
+            self%basin_tree%basins(:)%snow%degree_day%temperature%opti = .false.
+            self%basin_tree%basins(:)%snow%max_retention%opti = .false.
+            self%basin_tree%basins(:)%snow%soil_melting%opti = .false.
         endif
     end subroutine update_inputc
 
@@ -191,7 +192,7 @@ contains
             endif
         endif
 
-        where(basins(:)%river%area%opti == 0.0) basins(:)%river%area%value = &
+        where(.not. basins(:)%river%area%opti) basins(:)%river%area%value = &
             self%area * basins(:)%correction%area%value
 
         end associate

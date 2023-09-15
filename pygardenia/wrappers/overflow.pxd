@@ -1,8 +1,10 @@
 cdef class Overflow:
     cdef void *_ptr
-    cdef bint _destroy 
+    cdef bint _alloc
+    @staticmethod
+    cdef Overflow _no_alloc()
 
-cdef extern:
+cdef extern from '':
     cdef void overflow_alloc(void *ptr)
     cdef void overflow_dealloc(void *ptr)
     cdef void overflow_get_threshold(void *ptr, void *ptr1)

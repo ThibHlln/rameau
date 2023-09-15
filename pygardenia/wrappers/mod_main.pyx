@@ -2,7 +2,7 @@
 #from pygardenia.wrappers.output_control cimport OutputControl
 
 #cpdef update_to_toml(str var1, str var2):
-#    error = ErrorType(alloc=False)
+#    error = ErrorType(_alloc=False)
 #    tmp1 = var1.encode('utf-8')
 #    tmp2 = var2.encode('utf-8')
 #    cdef char* old_file = tmp1
@@ -14,7 +14,7 @@
 #
 #cdef class BaseModel():
 #    def __init__(self):
-#        self.error = ErrorType(alloc=False)
+#        self.error = ErrorType(_alloc=False)
 #
 #    cpdef load_model_from_toml(self, str var):
 #        tmp = var.encode('utf-8')
@@ -55,7 +55,7 @@
 #        mod_main_get_error(&self.error._ptr)
 #        if self.error.stat != 0:
 #            raise RuntimeError(self.error.message)
-#        oc = OutputControl(alloc=False)
+#        oc = OutputControl(_alloc=False)
 #        oc._ptr = ptr
 #        return oc
 #
@@ -65,6 +65,6 @@
 #        mod_main_get_error(&self.error._ptr)
 #        if self.error.stat != 0:
 #            raise RuntimeError(self.error.message)
-#        oc = OutputControl(alloc=False)
+#        oc = OutputControl(_alloc=False)
 #        oc._ptr = ptr
 #        return oc

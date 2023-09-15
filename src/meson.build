@@ -39,6 +39,7 @@ sources = files([
     'parameters/tree.f90',
     'records/basin_record.f90',
     'records/common_record.f90',
+    'records/keywords.f90',
     'records/serde_class.f90',
     'records/serde_error.f90',
     'records/maxcount.f90',

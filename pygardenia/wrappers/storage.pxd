@@ -1,8 +1,10 @@
 cdef class Storage:
     cdef void *_ptr
-    cdef bint _destroy 
+    cdef bint _alloc 
+    @staticmethod
+    cdef Storage _no_alloc()
 
-cdef extern:
+cdef extern from '':
     cdef void storage_alloc(void *ptr)
     cdef void storage_dealloc(void *ptr)
     cdef void storage_get_coefficient(void *ptr, void *ptr1)

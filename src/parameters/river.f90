@@ -4,17 +4,17 @@ module mod_river
 
     type :: river
 
-        type(parameter) :: area = parameter(value=1, opti=0)
-        type(parameter) :: minimum_riverflow = parameter(value=0, opti=0)
+        type(parameter) :: area = parameter(value=1, opti=.false.)
+        type(parameter) :: minimum_riverflow = parameter(value=0, opti=.false.)
 
         type(delay_flow) :: concentration = delay_flow( &
             time = parameter( &
-                value=0, opti=0, min=0, max=10, sameas=0 &
+                value=0, opti=.false., lower=0, upper=10, sameas=0 &
             ) &
         )
         type(delay_flow) :: propagation = delay_flow( &
             time = parameter( &
-                value=0, opti=0, min=0, max=45, sameas=0 &
+                value=0, opti=.false., lower=0, upper=45, sameas=0 &
             ) &
         )
         real :: weight = 1.

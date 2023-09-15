@@ -1,9 +1,11 @@
 
 cdef class Tree:
     cdef void *_ptr
-    cdef bint _destroy 
+    cdef bint _alloc 
+    @staticmethod
+    cdef Tree _no_alloc()
 
-cdef extern:
+cdef extern from '':
     cdef void tree_alloc(void *ptr)
     cdef void tree_dealloc(void *ptr)
     cdef void tree_get_basins_size(void *ptr, int* d, bint* alloc)

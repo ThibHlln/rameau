@@ -38,30 +38,30 @@ class BaseClass(unittest.TestCase):
             "river" : {
                 "weight": 1,
                 "area": dict(value=524),
-                "concentration": dict(value=0, opti=1, min=0.1, max=45),
-                "propagation": dict(value=0, opti=0),
+                "concentration": dict(value=0, opti=True, lower=0.1, upper=45),
+                "propagation": dict(value=0, opti=False),
             },
             "thornthwaite_reservoir" : {
-                "capacity": dict(value=0, opti=1, min=0.1, max=350)
+                "capacity": dict(value=0, opti=True, lower=0.1, upper=350)
             },
             "progressive_reservoir" : {
-                "capacity": dict(value=180, opti=1, min=0.1, max=650)
+                "capacity": dict(value=180, opti=True, lower=0.1, upper=650)
             },
             "transfer_reservoir" : {
-                "runsee": dict(value=600, opti=1, min=5, max=9999),
-                "halflife": dict(value=5, opti=1, min=0.15, max=50),
+                "runsee": dict(value=600, opti=True, lower=5, upper=9999),
+                "halflife": dict(value=5, opti=True, lower=0.15, upper=50),
             },
             "groundwater" : {
                 "watertable": 1,
                 "weight" : 1,
-                "baselevel" : dict(value=125, opti=1),
+                "baselevel" : dict(value=125, opti=True),
                 "storage" : {
                     "regression": True,
-                    "coefficient": dict(value=1, opti=1, min=0.02, max=50)
+                    "coefficient": dict(value=1, opti=True, lower=0.02, upper=50)
                 },
                 "reservoir":[
                     {
-                        "halflife_baseflow": dict(value=20, opti=1, min=0.1, max=70),
+                        "halflife_baseflow": dict(value=20, opti=True, lower=0.1, upper=70),
                     }
                 ]
             }

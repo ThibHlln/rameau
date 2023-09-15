@@ -1,8 +1,10 @@
 cdef class Model:
     cdef void *_ptr
-    cdef bint _destroy 
+    cdef bint _alloc
+    @staticmethod
+    cdef Model _no_alloc()
 
-cdef extern:
+cdef extern from '':
     cdef void model_alloc(void *ptr)
     cdef void model_dealloc(void *ptr)
     cdef void model_set_input_control(void *ptr, void *ptr1)

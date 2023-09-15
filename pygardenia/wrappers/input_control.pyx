@@ -2,86 +2,69 @@ import pandas as pd
 import numpy as np
 
 from pygardenia.wrappers.input cimport Input
-from pygardenia.wrappers.utils import _check_kwargs
+from pygardenia.wrappers._utils import _check_kwargs
 cimport pygardenia.wrappers.mod_main as mod_main
 from pygardenia.wrappers.serde_error cimport ErrorType
 cimport pygardenia.wrappers.input_control as wrapper
 
 cdef class InputControl:
     def __cinit__(self, *args, **kwargs):
-        alloc = kwargs.get("alloc", True)
-        if alloc:
+        self._alloc = kwargs.get("_alloc", True)
+        if self._alloc:
             wrapper.input_control_alloc(&self._ptr)
             wrapper.input_control_allocate_all_meteo_inputs(&self._ptr)
-            self._destroy = True
-        else:
-            self._destroy = False
-        
 
     def __dealloc__(self):
-        if self._destroy:
+        if self._alloc:
             wrapper.input_control_dealloc(&self._ptr)
 
     def __init__(
             self,
-            rainfall: np.ndarray | Input | pd.Series | pd.DataFrame = None,
-            pet: np.ndarray | Input | pd.Series | pd.DataFrame = None,
-            snow: None | np.ndarray | Input | pd.Series | pd.DataFrame = None,
-            temperature: None | np.ndarray | Input | pd.Series | pd.DataFrame = None,
-            riverobs: None | np.ndarray | Input | pd.Series | pd.DataFrame = None,
-            riverpumping: None | np.ndarray | Input | pd.Series | pd.DataFrame = None,
-            groundwaterobs: None | np.ndarray | Input | pd.Series | pd.DataFrame = None,
-            groundwaterpumping: None | np.ndarray | Input | pd.Series | pd.DataFrame = None,
-            dates: None | pd.DatetimeIndex = None,
-            *args,
-            **kwargs
+            rainfall,
+            pet,
+            snow=None,
+            temperature=None,
+            riverobs=None,
+            riverpumping=None,
+            groundwaterobs=None,
+            groundwaterpumping=None,
+            dates=None,
         ):
 
-        _check_kwargs(
-            kwargs,
-            [
-                "alloc", "rainfall", "pet", "snow", "temperature", "riverobs", "riverpumping",
-                "groundwaterobs", "groundwaterpumping", "dates"
-            ]
-        )
+        self.rainfall = self._construct_data(rainfall, dates)
 
-        alloc = kwargs.get("alloc", True)
-        if alloc:
-            if rainfall is not None:
-                self.rainfall = self._construct_data(rainfall, dates)
-            else:
-                raise ValueError("rainfall keyword is mandatory.")
+        self.pet = self._construct_data(pet, dates)
+        self._check_timesteps(self.pet)
 
-            if pet is not None:
-                self.pet = self._construct_data(pet, dates)
-                self._check_timesteps(self.pet)
-            else:
-                raise ValueError("pet keyword is mandatory.")
+        if snow is not None:
+            self.snow = self._construct_data(snow, dates)
+            self._check_timesteps(self.snow)
 
-            if snow is not None:
-                self.snow = self._construct_data(snow, dates)
-                self._check_timesteps(self.snow)
+        if temperature is not None:
+            self.temperature = self._construct_data(temperature, dates)
+            self._check_timesteps(self.temperature)
 
-            if temperature is not None:
-                self.temperature = self._construct_data(temperature, dates)
-                self._check_timesteps(self.temperature)
+        if riverobs is not None:
+            self.riverobs = self._construct_data(riverobs, dates)
+            self._check_timesteps(self.riverobs)
 
-            if riverobs is not None:
-                self.riverobs = self._construct_data(riverobs, dates)
-                self._check_timesteps(self.riverobs)
+        if groundwaterobs is not None:
+            self.groundwaterobs = self._construct_data(groundwaterobs, dates)
+            self._check_timesteps(self.groundwaterobs)
+            self.groundwaterobs.nodata = 9999
 
-            if groundwaterobs is not None:
-                self.groundwaterobs = self._construct_data(groundwaterobs, dates)
-                self._check_timesteps(self.groundwaterobs)
-                self.groundwaterobs.nodata = 9999
+        if riverpumping is not None:
+            self.riverpumping = self._construct_data(riverpumping, dates)
+            self._check_timesteps(self.riverpumping)
 
-            if riverpumping is not None:
-                self.riverpumping = self._construct_data(riverpumping, dates)
-                self._check_timesteps(self.riverpumping)
+        if groundwaterpumping is not None:
+            self.groundwaterpumping = self._construct_data(groundwaterpumping, dates)
+            self._check_timesteps(self.groundwaterpumping)
 
-            if groundwaterpumping is not None:
-                self.groundwaterpumping = self._construct_data(groundwaterpumping, dates)
-                self._check_timesteps(self.groundwaterpumping)
+    @staticmethod
+    cdef InputControl _no_alloc():
+        cdef InputControl wrapper = InputControl.__new__(InputControl, _alloc=False)
+        return wrapper
 
     def _construct_data(self, var, dates):
         if isinstance(var, np.ndarray):
@@ -113,7 +96,7 @@ cdef class InputControl:
 
     def _check_timesteps(self, Input var):
         wrapper.input_control_check_timesteps(&self._ptr, &var._ptr)
-        error = ErrorType(alloc=False)
+        error = ErrorType._no_alloc()
         mod_main.mod_main_get_error(&error._ptr)
         if error.stat != 0:
             raise RuntimeError(error.message.decode("utf-8"))
@@ -130,7 +113,7 @@ cdef class InputControl:
     
     @property
     def rainfall(self):
-        var = Input(alloc=False)
+        var = Input._no_alloc()
         wrapper.input_control_get_rainfall(&self._ptr, &var._ptr)
         return var
 
@@ -140,7 +123,7 @@ cdef class InputControl:
     
     @property
     def pet(self):
-        var = Input(alloc=False)
+        var = Input._no_alloc()
         wrapper.input_control_get_pet(&self._ptr, &var._ptr)
         return var
 
@@ -150,7 +133,7 @@ cdef class InputControl:
 
     @property
     def snow(self):
-        var = Input(alloc=False)
+        var = Input._no_alloc()
         wrapper.input_control_get_snow(&self._ptr, &var._ptr)
         return var
 
@@ -160,7 +143,7 @@ cdef class InputControl:
 
     @property
     def temperature(self):
-        var = Input(alloc=False)
+        var = Input._no_alloc()
         wrapper.input_control_get_temperature(&self._ptr, &var._ptr)
         return var
 
@@ -170,7 +153,7 @@ cdef class InputControl:
 
     @property
     def riverobs(self):
-        var = Input(alloc=False)
+        var = Input._no_alloc()
         wrapper.input_control_get_riverobs(&self._ptr, &var._ptr)
         return var
 
@@ -180,7 +163,7 @@ cdef class InputControl:
 
     @property
     def riverpumping(self):
-        var = Input(alloc=False)
+        var = Input._no_alloc()
         wrapper.input_control_get_riverpumping(&self._ptr, &var._ptr)
         return var
 
@@ -190,7 +173,7 @@ cdef class InputControl:
 
     @property
     def groundwaterobs(self):
-        var = Input(alloc=False)
+        var = Input._no_alloc()
         wrapper.input_control_get_groundwaterobs(&self._ptr, &var._ptr)
         return var
 
@@ -200,7 +183,7 @@ cdef class InputControl:
 
     @property
     def groundwaterpumping(self):
-        var = Input(alloc=False)
+        var = Input._no_alloc()
         wrapper.input_control_get_groundwaterpumping(&self._ptr, &var._ptr)
         return var
 

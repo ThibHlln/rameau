@@ -7,11 +7,11 @@ module mod_transfer_reservoir
 
     type :: transfer_reservoir
         type(parameter) :: runoffseepage = parameter( &
-            value=100, opti=0, sameas=0, min=1, max=9999. &
+            value=100, opti=.false., sameas=0, lower=1, upper=9999. &
         )
         type(halflife) :: halflife = halflife( &
             time=parameter( &
-                value=0.5, opti=1, sameas=0, min=0.05, max=10 &
+                value=0.5, opti=.true., sameas=0, lower=0.05, upper=10 &
             ) &
         )
         type(overflow) :: overflow

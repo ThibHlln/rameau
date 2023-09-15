@@ -1,8 +1,10 @@
 cdef class Input:
     cdef void *_ptr
-    cdef bint _destroy 
+    cdef bint _alloc
+    @staticmethod
+    cdef Input _no_alloc()
 
-cdef extern:
+cdef extern from '':
     cdef void input_alloc(void *ptr)
     cdef void input_dealloc(void *ptr)
     cdef void input_get_nodata(void *ptr, int *val)

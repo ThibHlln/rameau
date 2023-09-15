@@ -1,6 +1,7 @@
 module mod_write_value
     use mod_parameter
     use tomlf
+    use mod_keywords
 
     implicit none
 
@@ -54,25 +55,25 @@ contains
         if (write_all) then
             if ( &
                 all(b(:)%value == value%value) .or. &
-                all(b(:)%min == value%min) .or. &
-                all(b(:)%max == value%max) .or. &
-                all(b(:)%opti == value%opti) .or.&
+                all(b(:)%lower == value%lower) .or. &
+                all(b(:)%upper == value%upper) .or. &
+                all(b(:)%opti .eqv. value%opti) .or.&
                 all(b(:)%sameas == value%sameas)  &
             ) then
                 call define_childs(table, label, key, size(key) + 1, childs)
                 childs(size(key) + 1)%p%inline = .true.
             endif
             if (all(b(:)%value == value%value)) then
-                call set_value(childs(size(key) + 1)%p, "value", anint(value%value * 1e5)/1e5)
+                call set_value(childs(size(key) + 1)%p, yval, anint(value%value * 1e5)/1e5)
             endif
-            if (all(b(:)%min == value%min)) then
-                call set_value(childs(size(key) + 1)%p, "min", anint(value%min * 1e5)/1e5)
+            if (all(b(:)%lower == value%lower)) then
+                call set_value(childs(size(key) + 1)%p, ymin, anint(value%lower * 1e5)/1e5)
             endif
-            if (all(b(:)%max == value%max)) then
-                call set_value(childs(size(key) + 1)%p, "max", anint(value%max * 1e5)/1e5)
+            if (all(b(:)%upper == value%upper)) then
+                call set_value(childs(size(key) + 1)%p, ymax, anint(value%upper * 1e5)/1e5)
             endif
-            if (all(b(:)%opti == value%opti)) then
-                call set_value(childs(size(key) + 1)%p, "opti", int(value%opti))
+            if (all(b(:)%opti .eqv. value%opti)) then
+                call set_value(childs(size(key) + 1)%p, yopti, value%opti)
             endif
             if (all(b(:)%sameas == value%sameas)) then
                 call set_value(childs(size(key) + 1)%p, "sameas", int(value%sameas))
@@ -80,25 +81,25 @@ contains
         else
             if ( &
                 (.not. all(b(:)%value == value%value)) .or. &
-                (.not. all(b(:)%min == value%min)) .or. &
-                (.not. all(b(:)%max == value%max)) .or. &
-                (.not. all(b(:)%opti == value%opti)) .or.&
+                (.not. all(b(:)%lower == value%lower)) .or. &
+                (.not. all(b(:)%upper == value%upper)) .or. &
+                (.not. all(b(:)%opti .eqv. value%opti)) .or.&
                 (.not. all(b(:)%sameas == value%sameas))  &
             ) then
                 call define_childs(table, label, key, size(key) + 1, childs)
                 childs(size(key) + 1)%p%inline = .true.
             endif
             if (.not. all(b(:)%value == value%value)) then
-                call set_value(childs(size(key) + 1)%p, "value", anint(value%value * 1e5)/1e5)
+                call set_value(childs(size(key) + 1)%p, yval, anint(value%value * 1e5)/1e5)
             endif
-            if (.not. all(b(:)%min == value%min)) then
-                call set_value(childs(size(key) + 1)%p, "min", anint(value%min * 1e5)/1e5)
+            if (.not. all(b(:)%lower == value%lower)) then
+                call set_value(childs(size(key) + 1)%p, ymin, anint(value%lower* 1e5)/1e5)
             endif
-            if (.not. all(b(:)%max == value%max)) then
-                call set_value(childs(size(key) + 1)%p, "max", anint(value%max * 1e5)/1e5)
+            if (.not. all(b(:)%upper == value%upper)) then
+                call set_value(childs(size(key) + 1)%p, ymax, anint(value%upper * 1e5)/1e5)
             endif
-            if (.not. all(b(:)%opti == value%opti)) then
-                call set_value(childs(size(key) + 1)%p, "opti", int(value%opti))
+            if (.not. all(b(:)%opti .eqv. value%opti)) then
+                call set_value(childs(size(key) + 1)%p, yopti, value%opti)
             endif
             if (.not. all(b(:)%sameas == value%sameas)) then
                 call set_value(childs(size(key) + 1)%p, "sameas", int(value%sameas))

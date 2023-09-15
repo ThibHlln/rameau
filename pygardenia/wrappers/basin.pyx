@@ -9,95 +9,83 @@ from pygardenia.wrappers.groundwater cimport Groundwater
 from pygardenia.wrappers.gw_res cimport GroundwaterReservoir
 from pygardenia.wrappers.meteo cimport Meteo
 cimport pygardenia.wrappers.basin as wrapper
-from pygardenia.wrappers.utils import _check_kwargs, _construct_type
+from pygardenia.wrappers._utils import _check_kwargs, _construct_type
 from libc.stdlib cimport malloc, free
 
 cdef class Basin:
-    def __cinit__(self, **kwargs):
-        alloc = kwargs.get("alloc", True)
-        if alloc:
+    def __cinit__(self, *args, **kwargs):
+        self._alloc = kwargs.get("_alloc", True)
+        if self._alloc:
             wrapper.basin_alloc(&self._ptr)
-            self._destroy = True
-        else:
-            self._destroy = False
     
     def __dealloc__(self):
-        if self._destroy:
+        if self._alloc:
             wrapper.basin_dealloc(&self._ptr)
 
     def __init__(
             self,
-            name: str = None,
-            is_confluence: bool = None,
-            river: dict | River = None,
-            correction: dict | Correction = None,
-            thornthwaite_reservoir: dict | ThornthwaiteReservoir = None,
-            progressive_reservoir: dict | ProgressiveReservoir = None,
-            transfer_reservoir: dict | TransferReservoir = None,
-            snow_reservoir: dict | SnowReservoir = None,
-            pumping: dict | Pumping = None,
-            groundwater: dict | Groundwater = None,
-            meteo: dict | Meteo = None,
-            **kwargs
+            name=None,
+            is_confluence =None,
+            river=None,
+            correction=None,
+            thornthwaite_reservoir=None,
+            progressive_reservoir=None,
+            transfer_reservoir=None,
+            snow_reservoir=None,
+            pumping=None,
+            groundwater=None,
+            meteo=None,
         ):
 
-        _check_kwargs(
-            kwargs,
-            [
-                "name", "is_confluence", "river",
-                "correction", "thornthwaite_reservoir",
-                "progressive_reservoir", "transfer_reservoir",
-                "snow_reservoir", "pumping",
-                'groundwater', "meteo"
-            ]
-        )
-
-        alloc = kwargs.get("alloc", True)
-        if alloc:
-            if name is not None:
-                self.name = name.encode("utf-8")
-            if is_confluence is not None:
-                self.is_confluence = is_confluence
-            if river is not None:
-                self.river = _construct_type(river, River)
-            if correction is not None:
-                self.correction = _construct_type(correction, Correction)
-            if thornthwaite_reservoir is not None:
-                self.thornthwaite_reservoir = _construct_type(
-                    thornthwaite_reservoir, ThornthwaiteReservoir
-                )
-            if progressive_reservoir is not None:
-                self.progressive_reservoir = _construct_type(
-                    progressive_reservoir, ProgressiveReservoir
-                )
-            if transfer_reservoir is not None:
-                self.transfer_reservoir = _construct_type(
-                    transfer_reservoir, TransferReservoir
-                )
-            if snow_reservoir is not None:
-                self.snow_reservoir = _construct_type(
-                    snow_reservoir, SnowReservoir
-                )
-            if pumping is not None:
-                self.pumping = _construct_type(
-                    pumping, Pumping
-                )
-            if groundwater is not None:
-                self.groundwater = _construct_type(
-                    groundwater, Groundwater
-                )
-            else:
-                self.groundwater = Groundwater(
-                    reservoir=[GroundwaterReservoir()]
-                )
-            if meteo is not None:
-                self.meteo = _construct_type(
-                    meteo, Meteo
-                )
+        if name is not None:
+            self.name = name.encode("utf-8")
+        if is_confluence is not None:
+            self.is_confluence = is_confluence
+        if river is not None:
+            self.river = _construct_type(river, River)
+        if correction is not None:
+            self.correction = _construct_type(correction, Correction)
+        if thornthwaite_reservoir is not None:
+            self.thornthwaite_reservoir = _construct_type(
+                thornthwaite_reservoir, ThornthwaiteReservoir
+            )
+        if progressive_reservoir is not None:
+            self.progressive_reservoir = _construct_type(
+                progressive_reservoir, ProgressiveReservoir
+            )
+        if transfer_reservoir is not None:
+            self.transfer_reservoir = _construct_type(
+                transfer_reservoir, TransferReservoir
+            )
+        if snow_reservoir is not None:
+            self.snow_reservoir = _construct_type(
+                snow_reservoir, SnowReservoir
+            )
+        if pumping is not None:
+            self.pumping = _construct_type(
+                pumping, Pumping
+            )
+        if groundwater is not None:
+            self.groundwater = _construct_type(
+                groundwater, Groundwater
+            )
+        else:
+            self.groundwater = Groundwater(
+                reservoir=[GroundwaterReservoir()]
+            )
+        if meteo is not None:
+            self.meteo = _construct_type(
+                meteo, Meteo
+            )
+            
+    @staticmethod
+    cdef Basin _no_alloc():
+        cdef Basin wrapper = Basin.__new__(Basin, _alloc=False)
+        return wrapper
     
     @property
     def river(self):
-        var = River(alloc=False)
+        var = River._no_alloc()
         wrapper.basin_get_river(&self._ptr, &var._ptr)
         return var
 
@@ -107,7 +95,7 @@ cdef class Basin:
     
     @property
     def correction(self):
-        var = Correction(alloc=False)
+        var = Correction._no_alloc()
         wrapper.basin_get_correction(&self._ptr, &var._ptr)
         return var
 
@@ -117,7 +105,7 @@ cdef class Basin:
 
     @property
     def thornthwaite_reservoir(self):
-        var = ThornthwaiteReservoir(alloc=False)
+        var = ThornthwaiteReservoir._no_alloc()
         wrapper.basin_get_thornthwaite_reservoir(&self._ptr, &var._ptr)
         return var
 
@@ -127,7 +115,7 @@ cdef class Basin:
 
     @property
     def progressive_reservoir(self):
-        var = ProgressiveReservoir(alloc=False)
+        var = ProgressiveReservoir._no_alloc()
         wrapper.basin_get_progressive_reservoir(&self._ptr, &var._ptr)
         return var
 
@@ -137,7 +125,7 @@ cdef class Basin:
 
     @property
     def transfer_reservoir(self):
-        var = TransferReservoir(alloc=False)
+        var = TransferReservoir._no_alloc()
         wrapper.basin_get_transfer_reservoir(&self._ptr, &var._ptr)
         return var
 
@@ -147,7 +135,7 @@ cdef class Basin:
 
     @property
     def snow_reservoir(self):
-        var = SnowReservoir(alloc=False)
+        var = SnowReservoir._no_alloc()
         wrapper.basin_get_snow_reservoir(&self._ptr, &var._ptr)
         return var
 
@@ -157,7 +145,7 @@ cdef class Basin:
 
     @property
     def pumping(self):
-        var = Pumping(alloc=False)
+        var = Pumping._no_alloc()
         wrapper.basin_get_pumping(&self._ptr, &var._ptr)
         return var
 
@@ -167,7 +155,7 @@ cdef class Basin:
 
     @property
     def groundwater(self):
-        var = Groundwater(alloc=False)
+        var = Groundwater._no_alloc()
         wrapper.basin_get_groundwater(&self._ptr, &var._ptr)
         return var
 
@@ -177,7 +165,7 @@ cdef class Basin:
 
     @property
     def meteo(self):
-        var = Meteo(alloc=False)
+        var = Meteo._no_alloc()
         wrapper.basin_get_meteo(&self._ptr, &var._ptr)
         return var
 
@@ -204,7 +192,7 @@ cdef class Basin:
 
     @property
     def meteo(self):
-        var = Meteo(alloc=False)
+        var = Meteo._no_alloc()
         wrapper.basin_get_meteo(&self._ptr, &var._ptr)
         return var
 

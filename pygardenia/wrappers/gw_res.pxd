@@ -1,8 +1,10 @@
 cdef class GroundwaterReservoir:
     cdef void *_ptr
-    cdef bint _destroy 
+    cdef bint _alloc
+    @staticmethod
+    cdef GroundwaterReservoir _no_alloc()
 
-cdef extern:
+cdef extern from '':
     cdef void gw_res_alloc(void *ptr)
     cdef void gw_res_dealloc(void *ptr)
     cdef void gw_res_get_halflife_baseflow(void *ptr, void *ptr1)

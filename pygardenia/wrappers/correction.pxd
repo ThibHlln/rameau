@@ -1,8 +1,10 @@
 cdef class Correction:
     cdef void *_ptr
-    cdef bint _destroy 
+    cdef bint _alloc
+    @staticmethod
+    cdef Correction _no_alloc()
 
-cdef extern:
+cdef extern from '':
     cdef void correction_alloc(void *ptr)
     cdef void correction_dealloc(void *ptr)
     cdef void correction_get_area(void *ptr, void *ptr1)

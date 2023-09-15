@@ -8,7 +8,7 @@ module mod_thornthwaite_reservoir
 
     type :: thornthwaite_reservoir
         type(parameter) :: capacity = parameter(&
-            value=0, min=0, max=500., opti=0, sameas=0)
+            value=0, lower=0, upper=500., opti=.false., sameas=0)
             !! Soil water holding capacity (mm)
         real :: sw = 0
             !! Water content of the soil (mm)

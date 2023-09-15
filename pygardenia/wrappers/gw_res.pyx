@@ -1,34 +1,25 @@
 from pygardenia.wrappers.parameter cimport Parameter
 from pygardenia.wrappers.overflow cimport Overflow
-from pygardenia.wrappers.utils import _check_kwargs, _construct_type
+from pygardenia.wrappers._utils import _construct_type
 cimport pygardenia.wrappers.gw_res as wrapper
 
 cdef class GroundwaterReservoir:
-    def __cinit__(self, **kwargs):
-        alloc = kwargs.get("alloc", True)
-        if alloc:
+    def __cinit__(self, *args, **kwargs):
+        self._alloc = kwargs.get("_alloc", True)
+        if self._alloc:
             wrapper.gw_res_alloc(&self._ptr)
-            self._destroy = True
-        else:
-            self._destroy = False
     
     def __dealloc__(self):
-        if self._destroy:
+        if self._alloc:
             wrapper.gw_res_dealloc(&self._ptr)
 
     def __init__(
             self,
-            halflife_baseflow: dict | Parameter = None,
-            halflife_drainage: dict | Parameter = None,
-            exchanges: dict | Parameter = None,
-            overflow: dict | Overflow = None,
-            **kwargs
+            halflife_baseflow=None,
+            halflife_drainage=None,
+            exchanges=None,
+            overflow=None,
         ):
-
-        _check_kwargs(
-            kwargs,
-            ["halflife_baseflow", "halflife_drainage", "exchanges", "overflow"]
-        )
 
         if halflife_baseflow is not None:
             self.halflife_baseflow = _construct_type(halflife_baseflow, Parameter)
@@ -39,9 +30,14 @@ cdef class GroundwaterReservoir:
         if overflow is not None:
             self.overflow = _construct_type(overflow, Overflow)
     
+    @staticmethod
+    cdef GroundwaterReservoir _no_alloc():
+        cdef GroundwaterReservoir wrapper = GroundwaterReservoir.__new__(GroundwaterReservoir, _alloc=False)
+        return wrapper
+    
     @property
     def halflife_baseflow(self):
-        var = Parameter(alloc=False)
+        var = Parameter._no_alloc()
         wrapper.gw_res_get_halflife_baseflow(&self._ptr, &var._ptr)
         return var
 
@@ -51,7 +47,7 @@ cdef class GroundwaterReservoir:
 
     @property
     def halflife_drainage(self):
-        var = Parameter(alloc=False)
+        var = Parameter._no_alloc()
         wrapper.gw_res_get_halflife_drainage(&self._ptr, &var._ptr)
         return var
 
@@ -61,7 +57,7 @@ cdef class GroundwaterReservoir:
 
     @property
     def exchanges(self):
-        var = Parameter(alloc=False)
+        var = Parameter._no_alloc()
         wrapper.gw_res_get_exchanges(&self._ptr, &var._ptr)
         return var
 
@@ -71,7 +67,7 @@ cdef class GroundwaterReservoir:
 
     @property
     def overflow(self):
-        var = Overflow(alloc=False)
+        var = Overflow._no_alloc()
         wrapper.gw_res_get_overflow(&self._ptr, &var._ptr)
         return var
 

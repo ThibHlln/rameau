@@ -1,20 +1,16 @@
 from pygardenia.wrappers.datetime_f cimport Datetime_f
 cimport pygardenia.wrappers.optimization as wrapper
-from pygardenia.wrappers.utils import _check_kwargs
 import datetime
 from libc.stdlib cimport malloc, free
 
 cdef class Optimization:
-    def __cinit__(self, **kwargs):
-        alloc = kwargs.get("alloc", True)
-        if alloc:
+    def __cinit__(self, *args, **kwargs):
+        self._alloc = kwargs.get("_alloc", True)
+        if self._alloc:
             wrapper.optimization_alloc(&self._ptr)
-            self._destroy = True
-        else:
-            self._destroy = False
         
     def __dealloc__(self):
-        if self._destroy:
+        if self._alloc:
             wrapper.optimization_dealloc(&self._ptr)
 
     def __init__(
@@ -26,35 +22,37 @@ cdef class Optimization:
             method: str = "all",
             transformation: str = "no",
             objective_function: str = "nse",
-            **kwargs
         ):
 
-        _check_kwargs(
-            kwargs,
-            [
-                "maxit", "cycles", "starting_date", "ending_date", 
-                "transformation", "method", "objective_function"
-            ]
-        )
+        self.maxit = int(maxit)
+        self.cycles = int(cycles)
 
-        alloc = kwargs.get("alloc", True)
-        if alloc:
-            self.maxit = int(maxit)
-            self.cycles = int(cycles)
+        if starting_date is not None:
             self.starting_date = starting_date
+        else:
+            wrapper.optimization_set_default_starting_date(&self._ptr)
+
+        if ending_date is not None:
             self.ending_date = ending_date
+        else:
+            wrapper.optimization_set_default_ending_date(&self._ptr)
 
-            if transformation not in ["no", "square root", "inverse", "fifth root", "log"]:
-                raise ValueError("Incorrect value for transformation argument.")
-            self.transformation = transformation.encode("utf-8")
+        if transformation not in ["no", "square root", "inverse", "fifth root", "log"]:
+            raise ValueError("Incorrect value for transformation argument.")
+        self.transformation = transformation.encode("utf-8")
 
-            if method not in ["all", "strahler", "independent"]:
-                raise ValueError("Incorrect value for method argument.")
-            self.method = method.encode("utf-8")
+        if method not in ["all", "strahler", "independent"]:
+            raise ValueError("Incorrect value for method argument.")
+        self.method = method.encode("utf-8")
 
-            if objective_function not in ["nse", "kge", "kge_2012"]:
-                raise ValueError("Incorrect value for objective_function argument.")
-            self.objective_function = objective_function.encode("utf-8")
+        if objective_function not in ["nse", "kge", "kge_2012"]:
+            raise ValueError("Incorrect value for objective_function argument.")
+        self.objective_function = objective_function.encode("utf-8")
+
+    @staticmethod
+    cdef Optimization _no_alloc():
+        cdef Optimization wrapper = Optimization.__new__(Optimization, _alloc=False)
+        return wrapper
 
     @property
     def maxit(self):
@@ -70,36 +68,27 @@ cdef class Optimization:
     def starting_date(self):
         cdef void *ptr
         wrapper.optimization_get_starting_date(&self._ptr, &ptr)
-        date = Datetime_f(alloc=False)
+        date = Datetime_f._no_alloc()
         date._ptr = ptr
         return date.getDatetime()
         
     @starting_date.setter
     def starting_date(self, date):
-        if date is not None:
-            date_f = Datetime_f()
-            date_f.setDatetime(date)
-            wrapper.optimization_set_starting_date(&self._ptr, &date_f._ptr)
-        else:
-            wrapper.optimization_set_default_starting_date(&self._ptr)
+        date_f = Datetime_f()
+        date_f.setDatetime(date)
+        wrapper.optimization_set_starting_date(&self._ptr, &date_f._ptr)
 
     @property
     def ending_date(self):
-        cdef void *ptr
-        wrapper.optimization_get_ending_date(&self._ptr, &ptr)
-        date = Datetime_f(alloc=False)
-        date._ptr = ptr
+        date = Datetime_f._no_alloc()
+        wrapper.optimization_get_ending_date(&self._ptr, &date._ptr)
         return date.getDatetime()
         
     @ending_date.setter
     def ending_date(self, date):
-        if date is not None:
-            date_f = Datetime_f()
-            date_f.setDatetime(date)
-            wrapper.optimization_set_ending_date(&self._ptr, &date_f._ptr)
-        else:
-            wrapper.optimization_set_default_ending_date(&self._ptr)
-
+        date_f = Datetime_f()
+        date_f.setDatetime(date)
+        wrapper.optimization_set_ending_date(&self._ptr, &date_f._ptr)
 
     @property
     def cycles(self):

@@ -1,8 +1,10 @@
 cdef class Forecast:
     cdef void *_ptr
-    cdef bint _destroy 
+    cdef bint _alloc
+    @staticmethod
+    cdef Forecast _no_alloc()
 
-cdef extern:
+cdef extern from '':
     cdef void forecast_alloc(void *ptr)
     cdef void forecast_dealloc(void *ptr)
     cdef void forecast_get_emission_date(void *ptr, void *ptr1)

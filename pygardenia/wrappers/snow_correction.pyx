@@ -1,33 +1,18 @@
 from pygardenia.wrappers.parameter cimport Parameter
-from pygardenia.wrappers.utils import _check_kwargs, _construct_type
+from pygardenia.wrappers._utils import _construct_type
 cimport pygardenia.wrappers.snow_correction as wrapper
 
 cdef class SnowCorrection:
-    def __cinit__(self, **kwargs):
-        alloc = kwargs.get("alloc", True)
-        if alloc:
+    def __cinit__(self,  *args, **kwargs):
+        self._alloc = kwargs.get("_alloc", True)
+        if self._alloc:
             wrapper.snow_correction_alloc(&self._ptr)
-            self._destroy = True
-        else:
-            self._destroy = False
     
     def __dealloc__(self):
-        if self._destroy:
+        if self._alloc:
             wrapper.snow_correction_dealloc(&self._ptr)
     
-    def __init__(
-            self,
-            rainfall: dict | Parameter = None,
-            pet: dict | Parameter = None,
-            temperature: dict | Parameter = None,
-            **kwargs
-        ):
-
-        _check_kwargs(
-            kwargs,
-            ["rainfall", "pet", "temperature"]
-        )
-
+    def __init__(self, rainfall=None, pet=None, temperature=None):
         if rainfall is not None:
             self.rainfall = _construct_type(rainfall, Parameter)
         if temperature is not None:
@@ -35,9 +20,14 @@ cdef class SnowCorrection:
         if pet is not None:
             self.pet = _construct_type(pet, Parameter)
 
+    @staticmethod
+    cdef SnowCorrection _no_alloc():
+        cdef SnowCorrection wrapper = SnowCorrection.__new__(SnowCorrection, _alloc=False)
+        return wrapper
+
     @property
     def temperature(self):
-        var = Parameter(alloc=False)
+        var = Parameter._no_alloc()
         wrapper.snow_correction_get_temperature(&self._ptr, &var._ptr)
         return var
 
@@ -47,7 +37,7 @@ cdef class SnowCorrection:
     
     @property
     def rainfall(self):
-        var = Parameter(alloc=False)
+        var = Parameter._no_alloc()
         wrapper.snow_correction_get_rainfall(&self._ptr, &var._ptr)
         return var
 
@@ -57,7 +47,7 @@ cdef class SnowCorrection:
 
     @property
     def pet(self):
-        var = Parameter(alloc=False)
+        var = Parameter._no_alloc()
         wrapper.snow_correction_get_pet(&self._ptr, &var._ptr)
         return var
 

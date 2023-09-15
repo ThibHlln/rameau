@@ -156,10 +156,10 @@ contains
 
         val = maxcount(x%value)
         opt = maxcount(x%opti)
-        min = maxcount(x%min)
-        max = maxcount(x%max)
+        min = maxcount(x%lower)
+        max = maxcount(x%upper)
         sameas = maxcount(x%sameas)
-        par_maxcount = parameter(value=val, opti=opt, min=min, max=max, sameas=sameas)
+        par_maxcount = parameter(value=val, opti=opt, lower=min, upper=max, sameas=sameas)
     end function
 
 end module mod_maxcount

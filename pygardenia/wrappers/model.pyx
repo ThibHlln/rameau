@@ -7,36 +7,19 @@ from pygardenia.wrappers.mod_main cimport mod_main_get_error
 from pygardenia.wrappers.tree cimport Tree
 from pygardenia.wrappers.serde_error cimport ErrorType
 cimport pygardenia.wrappers.model as wrapper
-from pygardenia.wrappers.utils import _check_kwargs, _construct_type
+from pygardenia.wrappers._utils import _construct_type
 
 cdef class Model:
-    def __cinit__(self, **kwargs):
-        alloc = kwargs.get("alloc", True)
-        if alloc:
+    def __cinit__(self, *args, **kwargs):
+        self._alloc = kwargs.get("_alloc", True)
+        if self._alloc:
             wrapper.model_alloc(&self._ptr)
-            self._destroy = True
-        else:
-            self._destroy = False
     
     def __dealloc__(self):
-        if self._destroy:
+        if self._alloc:
             wrapper.model_dealloc(&self._ptr)
 
-    def __init__(
-            self,
-            tree: dict | Tree,
-            input_control: dict | InputControl,
-            opt: dict | Optimization = None,
-            forecast: dict | Forecast = None,
-            **kwargs
-        ):
-
-        alloc = kwargs.get("alloc", True)
-        _check_kwargs(
-            kwargs,
-            ["alloc", "tree", "input_control", "opt", "forecast"]
-        )
-
+    def __init__(self, tree, input_control, opt=None, forecast=None):
         self.tree = _construct_type(tree, Tree)
         self.input_control = _construct_type(input_control, InputControl)
         if opt is not None:
@@ -47,6 +30,11 @@ cdef class Model:
             self.forecast = _construct_type(forecast, Forecast)
         else:
             self.forecast = Forecast()
+
+    @staticmethod
+    cdef Model _no_alloc():
+        cdef Model wrapper = Model.__new__(Model, _alloc=False)
+        return wrapper
     
     def run_simulation(self, name):
         return self._run_simulation(name.encode("utf-8"))
@@ -62,10 +50,8 @@ cdef class Model:
     
     @property
     def input_control(self):
-        cdef void* ptr1
-        wrapper.model_get_input_control(&self._ptr, &ptr1)
-        var = InputControl(alloc=False)
-        var._ptr = ptr1
+        var = InputControl._no_alloc()
+        wrapper.model_get_input_control(&self._ptr, &var._ptr)
         return var
     
     @input_control.setter
@@ -74,10 +60,8 @@ cdef class Model:
 
     @property
     def tree(self):
-        cdef void* ptr1
-        wrapper.model_get_tree(&self._ptr, &ptr1)
-        var = Tree(alloc=False)
-        var._ptr = ptr1
+        var = Tree._no_alloc()
+        wrapper.model_get_tree(&self._ptr, &var._ptr)
         return var
     
     @tree.setter
@@ -86,10 +70,8 @@ cdef class Model:
 
     @property
     def opt(self):
-        cdef void* ptr1
-        wrapper.model_get_opt(&self._ptr, &ptr1)
-        var = Optimization(alloc=False)
-        var._ptr = ptr1
+        var = Optimization._no_alloc()
+        wrapper.model_get_opt(&self._ptr, &var._ptr)
         return var
     
     @opt.setter
@@ -98,10 +80,8 @@ cdef class Model:
     
     @property
     def forecast(self):
-        cdef void* ptr1
-        wrapper.model_get_forecast(&self._ptr, &ptr1)
-        var = Forecast(alloc=False)
-        var._ptr = ptr1
+        var = Forecast._no_alloc()
+        wrapper.model_get_forecast(&self._ptr, &var._ptr)
         return var
     
     @forecast.setter
@@ -111,8 +91,8 @@ cdef class Model:
     def _run_simulation(self, char name[1001]):
         sim = Simulation()
         wrapper.model_run_simulation(&self._ptr, name, &sim._ptr)
-        error = ErrorType(alloc=False)
-        wrapper.mod_main_get_error(&error._ptr)
+        error = ErrorType._no_alloc()
+        mod_main_get_error(&error._ptr)
         if error.stat != 0:
             raise RuntimeError(error.message.decode("utf-8"))
         return sim
@@ -120,16 +100,16 @@ cdef class Model:
     def _run_optimization(self, char name[1001]):
         sim = Simulation()
         wrapper.model_run_optimization(&self._ptr, name, &sim._ptr)
-        error = ErrorType(alloc=False)
+        error = ErrorType._no_alloc()
         mod_main_get_error(&error._ptr)
         if error.stat != 0:
             raise RuntimeError(error.message.decode("utf-8"))
         return sim
 
-    def _run_forecast(self, char name[10001]):
+    def _run_forecast(self, char name[1001]):
         sim = Simulation()
         wrapper.model_run_forecast(&self._ptr, name, &sim._ptr)
-        error = ErrorType(alloc=False)
+        error = ErrorType._no_alloc()
         mod_main_get_error(&error._ptr)
         if error.stat != 0:
             raise RuntimeError(error.message.decode("utf-8"))

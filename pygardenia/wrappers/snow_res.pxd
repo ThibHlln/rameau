@@ -1,8 +1,10 @@
 cdef class SnowReservoir:
     cdef void *_ptr
-    cdef bint _destroy 
+    cdef bint _alloc 
+    @staticmethod
+    cdef SnowReservoir _no_alloc()
 
-cdef extern:
+cdef extern from '':
     cdef void snow_res_alloc(void *ptr)
     cdef void snow_res_dealloc(void *ptr)
     cdef void snow_res_get_retention(void *ptr, void *ptr1)

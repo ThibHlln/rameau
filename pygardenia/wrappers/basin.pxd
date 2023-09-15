@@ -1,8 +1,10 @@
 cdef class Basin:
     cdef void *_ptr
-    cdef bint _destroy 
+    cdef bint _alloc
+    @staticmethod
+    cdef Basin _no_alloc()
 
-cdef extern:
+cdef extern from '':
     cdef void basin_alloc(void *ptr)
     cdef void basin_dealloc(void *ptr)
     cdef void basin_get_river(void *ptr, void *ptr1)

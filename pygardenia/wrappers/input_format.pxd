@@ -2,7 +2,7 @@ cdef class InputFormat:
     cdef void *_ptr
     cdef bint _destroy 
 
-cdef extern:
+cdef extern from '':
     cdef void input_format_alloc(void *ptr)
     cdef void input_format_dealloc(void *ptr)
     cdef void input_format_get_meteo_files(void *ptr, bint *val)

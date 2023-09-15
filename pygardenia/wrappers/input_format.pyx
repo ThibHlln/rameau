@@ -2,8 +2,8 @@ from pygardenia.wrappers.datetime_f cimport Datetime_f
 import datetime
 
 cdef class InputFormat:
-    def __cinit__(self, bint alloc=True, **kwargs):
-        if alloc:
+    def __cinit__(self, _alloc=True, **kwargs):
+        if _alloc:
             input_format_alloc(&self._ptr)
             self._destroy = True
         else:
@@ -37,7 +37,7 @@ cdef class InputFormat:
         cdef void *ptr
         cdef Datetime_f date
         input_format_get_starting_date(&self._ptr, &ptr)
-        date = Datetime_f(alloc=False)
+        date = Datetime_f(_alloc=False)
         date._ptr = ptr
         return date.getDatetime()
         

@@ -3,7 +3,7 @@ import pygardenia as pg
 
 class TestThornthwaite(unittest.TestCase):
     def test_constructor(self):
-        cap = pg.Parameter(value=5, max=10)
+        cap = pg.Parameter(value=5, upper=10)
         foo = pg.ThornthwaiteReservoir(
             capacity=cap,
         )

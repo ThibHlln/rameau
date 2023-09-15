@@ -111,7 +111,31 @@ endforeach
 
 python_sources = [
   '__init__.py',
-  'utils.py',
+  '_utils.py',
+  'parameter.pyi',
+  'correction.pyi',
+  'degree_day.pyi',
+  'datetime_f.pyi',
+  'forecast.pyi',
+  'groundwater.pyi',
+  'gw_res.pyi',
+  'overflow.pyi',
+  'storage.pyi',
+  'prog_res.pyi',
+  'thorn_res.pyi',
+  'transfer_res.pyi',
+  'snow_correction.pyi',
+  'snow_res.pyi',
+  'river.pyi',
+  'pumping_res.pyi',
+  'pumping.pyi',
+  'meteo.pyi',
+  'basin.pyi',
+  'input_control.pyi',
+  'input.pyi',
+  'model.pyi',
+  'optimization.pyi',
+  'tree.pyi',
 ]
 
 py.install_sources(

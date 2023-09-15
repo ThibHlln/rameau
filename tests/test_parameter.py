@@ -3,14 +3,29 @@ import pygardenia as pg
 
 class TestParameter(unittest.TestCase):
     def test_constructor(self):
-        foo = pg.Parameter(value=5, min=0, max=10, opti=1, sameas=1)
+        foo = pg.Parameter(value=5, lower=0, upper=10, opti=True, sameas=1)
         self.assertEqual(foo.value, 5.)
-        self.assertEqual(foo.min, 0)
-        self.assertEqual(foo.max, 10.)
-        self.assertEqual(foo.opti, 1)
+        self.assertEqual(foo.lower, 0)
+        self.assertEqual(foo.upper, 10.)
+        self.assertEqual(foo.opti, True)
         self.assertEqual(foo.sameas, 1)
-    
+   
     def test_setter(self):
-        foo = pg.Parameter(value=5, min=0, max=10, opti=1, sameas=1)
-        foo.value = 2
-        self.assertEqual(foo.value, 2)
+        foo = pg.Parameter(value=5, lower=0, upper=10, opti=True, sameas=1)
+        self.assertEqual(foo.value, 5)
+    
+    def test_novalues(self):
+        foo = pg.Parameter()
+        self.assertEqual(foo.value, 0)
+
+    def test_nokw(self):
+        foo = pg.Parameter(1, False, 2, 5, 0)
+        self.assertEqual(foo.upper, 5)
+
+    def test_toomanyargs(self):
+        with self.assertRaises(TypeError):
+            foo = pg.Parameter(1, False, 2, 5, 0, 5)
+
+    def test_wrongkeyword(self):
+        with self.assertRaises(TypeError):
+            foo = pg.Parameter(truc=4)

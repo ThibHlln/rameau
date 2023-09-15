@@ -1,12 +1,16 @@
 cdef class CriteriaGroundwater:
     cdef void *_ptr
-    cdef bint _destroy 
+    cdef bint _alloc
+    @staticmethod
+    cdef CriteriaGroundwater _no_alloc()
 
 cdef class CriteriaRiverflow:
     cdef void *_ptr
-    cdef bint _destroy 
+    cdef bint _alloc
+    @staticmethod
+    cdef CriteriaRiverflow _no_alloc()
 
-cdef extern:
+cdef extern from '':
     cdef void criteria_groundwater_alloc(void *ptr)
     cdef void criteria_groundwater_dealloc(void *ptr)
     cdef void criteria_groundwater_get_nash(void *ptr, float *val)

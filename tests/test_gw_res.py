@@ -3,8 +3,8 @@ import pygardenia as pg
 
 class TestGroundwater(unittest.TestCase):
     def test_constructor(self):
-        rs = pg.Parameter(value=5, max=10)
-        hl = pg.Parameter(value=5, max=10)
+        rs = pg.Parameter(value=5, upper=10)
+        hl = pg.Parameter(value=5, upper=10)
         of = pg.Overflow(
             threshold=pg.Parameter(
                 value=2

@@ -25,6 +25,8 @@ module mod_basin_record
     use mod_maxcount
     use mod_write_value
 
+    use mod_keywords
+
     implicit none
     private
 
@@ -52,12 +54,10 @@ contains
 
         integer :: stat, origin
 
-        call get_value(table, "basin", child, stat=stat, origin=origin)
-        if (stat /= 0) then
-            call fatal_error(error, context%report( &
-                "Cannot read basin", origin, "expected table"))
-            return
-        end if
+        call get_value(table, ybasin, child, stat=stat, origin=origin)
+        call error_message(ybasin, 'table', stat, origin, context, error)
+        if (allocated(error)) return
+
         call read_basins(context, error, self%basin_tree, child)
         if (allocated(error)) return
 
@@ -82,11 +82,8 @@ contains
 
         do i = 1, size(list)
             call get_value(table, list(i)%key, child, stat=stat, origin=origin)
-            if (stat /= 0) then
-                call fatal_error(error, context%report( &
-                    "Cannot read "//list(i)%key, origin, "expected table"))
-                return
-            end if
+            call error_message(list(i)%key, 'table', stat, origin, context, error)
+            if (allocated(error)) return
             if (list(i)%key == 'all') then
                 call read_basin(context, error, input%basins, child)
                 if (allocated(error)) return
@@ -96,11 +93,8 @@ contains
         do i = 1, size(list)
             is_basin = .false.
             call get_value(table, list(i)%key, child, stat=stat, origin=origin)
-            if (stat /= 0) then
-                call fatal_error(error, context%report( &
-                    "Cannot read "//list(i)%key, origin, "expected table"))
-                return
-            end if
+            call error_message(list(i)%key, 'table', stat, origin, context, error)
+            if (allocated(error)) return
             if (list(i)%key /= 'all') then
                 call basin_exists(input, list(i)%key, is_basin, ipos)
                 if (is_basin) then
@@ -157,98 +151,87 @@ contains
 
         integer :: stat, origin
 
-        call get_value(table, "river", child, requested=.false., stat=stat, origin=origin)
-        if (stat /= 0) then
-            call fatal_error(error, context%report( &
-                "Cannot read river", origin, "expected table"))
-            return
-        end if
+        call get_value(table, yriver, child, requested=.false., stat=stat, origin=origin)
+        call error_message(yriver, 'table', stat, origin, context, error)
+        if (allocated(error)) return
+
         if (associated(child)) then
             call read_river(context, error, input%river, child)
             if (allocated(error)) return
         end if
 
-        call get_value(table, "meteo", child, origin=origin)
-            ! "meteo" requested since zones and weights need to be allocated.
+        ! "meteo" requested since zones and weights need to be allocated.
+        call get_value(table, ymeteo, child, origin=origin)
         if (.not. associated(child)) then
-            call fatal_error(error, context%report( &
-                "Cannot read meteo", origin, "expected table"))
-            return
+            call error_message(ymeteo, 'table', 1, origin, context, error)
+            if (allocated(error)) return
         end if
         call read_meteo(context, error, input, child)
         if (allocated(error)) return
 
-        call get_value(table, "thornthwaite", child, requested=.false., stat=stat, origin=origin)
-        if (stat /= 0) then
-            call fatal_error(error, context%report( &
-                "Cannot read thornthwaite", origin, "expected table"))
-            return
-        end if
+        call get_value(table, ythornthwaite, child, requested=.false., &
+            stat=stat, origin=origin)
+        call error_message(ythornthwaite, 'table', stat, origin, context, error)
+        if (allocated(error)) return
+
         if (associated(child)) then
             call read_thornthwaite(context, error, input%thornthwaite, child)
             if (allocated(error)) return
         end if
 
-        call get_value(table, "progressive", child, requested=.false., stat=stat, origin=origin)
-        if (stat /= 0) then
-            call fatal_error(error, context%report( &
-                "Cannot read progressive", origin, "expected table"))
-            return
-        end if
+        call get_value(table, yprogressive, child, requested=.false., &
+            stat=stat, origin=origin)
+        call error_message(yprogressive, 'table', stat, origin, context, error)
+        if (allocated(error)) return
+
         if (associated(child)) then
             call read_edijatno(context, error, input%edijatno, child)
             if (allocated(error)) return
         end if
 
-        call get_value(table, "transfer", child, requested=.false., stat=stat, origin=origin)
-        if (stat /= 0) then
-            call fatal_error(error, context%report( &
-                "Cannot read transfer", origin, "expected table"))
-            return
-        end if
+        call get_value(table, ytransfer, child, requested=.false., &
+            stat=stat, origin=origin)
+        call error_message(ytransfer, 'table', stat, origin, context, error)
+        if (allocated(error)) return
+
         if (associated(child)) then
             call read_transfer(context, error, input%transfer, child)
             if (allocated(error)) return
         end if
 
-        call get_value(table, "correction", child, requested=.false., stat=stat, origin=origin)
-        if (stat /= 0) then
-            call fatal_error(error, context%report( &
-                "Cannot read correction", origin, "expected table"))
-            return
-        end if
+        call get_value(table, ycorrection, child, requested=.false., &
+            stat=stat, origin=origin)
+        call error_message(ycorrection, 'table', stat, origin, context, error)
+        if (allocated(error)) return
+
         if (associated(child)) then
             call read_correction(context, error, input%correction, child)
             if (allocated(error)) return
         end if
 
-        call get_value(table, "pumping", child, requested=.false., stat=stat, origin=origin)
-        if (stat /= 0) then
-            call fatal_error(error, context%report( &
-                "Cannot read pumping", origin, "expected table"))
-            return
-        end if
+        call get_value(table, ypumping, child, requested=.false., &
+            stat=stat, origin=origin)
+        call error_message(ypumping, 'table', stat, origin, context, error)
+        if (allocated(error)) return
+
         if (associated(child)) then
             call read_pumping(context, error, input%pumping, child)
             if (allocated(error)) return
         end if
 
-        call get_value(table, "groundwater", child, stat=stat, origin=origin)
-            ! Requested since groundwater reservoirs need to be allocated.
-        if (stat /= 0) then
-            call fatal_error(error, context%report( &
-                "Cannot read groundwater", origin, "expected table"))
-            return
-        end if
+        ! Requested since groundwater reservoirs need to be allocated.
+        call get_value(table, ygroundwater, child, stat=stat, origin=origin)
+        call error_message(ygroundwater, 'table', stat, origin, context, error)
+        if (allocated(error)) return
+
         call read_groundwater(context, error, input%gw, child)
         if (allocated(error)) return
 
-        call get_value(table, "snow", child, requested=.false., stat=stat, origin=origin)
-        if (stat /= 0) then
-            call fatal_error(error, context%report( &
-                "Cannot read snow", origin, "expected table"))
-            return
-        end if
+        call get_value(table, ysnow, child, requested=.false., &
+            stat=stat, origin=origin)
+        call error_message(ysnow, 'table', stat, origin, context, error)
+        if (allocated(error)) return
+
         if (associated(child)) then
             call read_snow(context, error, input%snow, child)
             if (allocated(error)) return
@@ -266,45 +249,37 @@ contains
 
         integer :: stat, origin
 
-        call get_value(table, "melting", child, requested=.false., stat=stat, origin=origin)
-        if (stat /= 0) then
-            call fatal_error(error, context%report( &
-                "Cannot read melting", origin, "expected table"))
-            return
-        end if
+        call get_value(table, ymelting, child, requested=.false., stat=stat, origin=origin)
+        call error_message(ymelting, 'table', stat, origin, context, error)
+        if (allocated(error)) return
+
         if (associated(child)) then
             call read_parameter(context, error, input%soil_melting, child)
             if (allocated(error)) return
         end if
 
-        call get_value(table, "retention", child, requested=.false., stat=stat, origin=origin)
-        if (stat /= 0) then
-            call fatal_error(error, context%report( &
-                "Cannot read retention", origin, "expected table"))
-            return
-        end if
+        call get_value(table, yretention, child, requested=.false., stat=stat, origin=origin)
+        call error_message(yretention, 'table', stat, origin, context, error)
+        if (allocated(error)) return
+
         if (associated(child)) then
             call read_parameter(context, error, input%max_retention, child)
             if (allocated(error)) return
         end if
 
-        call get_value(table, "degreeday", child, requested=.false., stat=stat, origin=origin)
-        if (stat /= 0) then
-            call fatal_error(error, context%report( &
-                "Cannot read degreeday", origin, "expected table"))
-            return
-        end if
+        call get_value(table, ydegreeday, child, requested=.false., stat=stat, origin=origin)
+        call error_message(ydegreeday, 'table', stat, origin, context, error)
+        if (allocated(error)) return
+
         if (associated(child)) then
             call read_degree_day(context, error, input%degree_day, child)
             if (allocated(error)) return
         end if
 
-        call get_value(table, "correction", child, requested=.false., stat=stat, origin=origin)
-        if (stat /= 0) then
-            call fatal_error(error, context%report( &
-                "Cannot read correction", origin, "expected table"))
-            return
-        end if
+        call get_value(table, ycorrection, child, requested=.false., stat=stat, origin=origin)
+        call error_message(ycorrection, 'table', stat, origin, context, error)
+        if (allocated(error)) return
+
         if (associated(child)) then
             call read_snow_correction(context, error, input%correction, child)
             if (allocated(error)) return
@@ -321,34 +296,31 @@ contains
 
         integer :: stat, origin
 
-        call get_value(table, "temperature", child, requested=.false., stat=stat, origin=origin)
-        if (stat /= 0) then
-            call fatal_error(error, context%report( &
-                "Cannot read temperature", origin, "expected table"))
-            return
-        end if
+        call get_value(table, ytemperature, child, requested=.false., &
+            stat=stat, origin=origin)
+        call error_message(ytemperature, 'table', stat, origin, context, error)
+        if (allocated(error)) return
+
         if (associated(child)) then
             call read_parameter(context, error, input%temperature, child)
             if (allocated(error)) return
         end if
 
-        call get_value(table, "pet", child, requested=.false., stat=stat, origin=origin)
-        if (stat /= 0) then
-            call fatal_error(error, context%report( &
-                "Cannot read pet", origin, "expected table"))
-            return
-        end if
+        call get_value(table, ypet, child, requested=.false., &
+            stat=stat, origin=origin)
+        call error_message(ypet, 'table', stat, origin, context, error)
+        if (allocated(error)) return
+
         if (associated(child)) then
             call read_parameter(context, error, input%evaporation, child)
             if (allocated(error)) return
         end if
 
-        call get_value(table, "rainfall", child, requested=.false., stat=stat, origin=origin)
-        if (stat /= 0) then
-            call fatal_error(error, context%report( &
-                "Cannot read rainfall", origin, "expected table"))
-            return
-        end if
+        call get_value(table, yrainfall, child, requested=.false., &
+            stat=stat, origin=origin)
+        call error_message(yrainfall, 'table', stat, origin, context, error)
+        if (allocated(error)) return
+
         if (associated(child)) then
             call read_parameter(context, error, input%rainfall_melting, child)
             if (allocated(error)) return
@@ -365,23 +337,20 @@ contains
 
         integer :: stat, origin
 
-        call get_value(table, "coefficient", child, requested=.false., stat=stat, origin=origin)
-        if (stat /= 0) then
-            call fatal_error(error, context%report( &
-                "Cannot read coefficient", origin, "expected table"))
-            return
-        end if
+        call get_value(table, ycoefficient, child, requested=.false., &
+            stat=stat, origin=origin)
+        call error_message(ycoefficient, 'table', stat, origin, context, error)
+        if (allocated(error)) return
+
         if (associated(child)) then
             call read_parameter(context, error, input%coefficient, child)
             if (allocated(error)) return
         end if
 
-        call get_value(table, "temperature", child, requested=.false., stat=stat, origin=origin)
-        if (stat /= 0) then
-            call fatal_error(error, context%report( &
-                "Cannot read temperature", origin, "expected table"))
-            return
-        end if
+        call get_value(table, ytemperature, child, requested=.false., &
+            stat=stat, origin=origin)
+        call error_message(ytemperature, 'table', stat, origin, context, error)
+
         if (associated(child)) then
             call read_parameter(context, error, input%temperature, child)
             if (allocated(error)) return
@@ -404,56 +373,50 @@ contains
         call table%get_keys(list)
 
         do i = 1, size(list)
-            if (list(i)%key == 'weight') then
-                call get_value(table, "weight", val, stat=stat, origin=origin)
-                if (stat /= 0) then
-                    call fatal_error(error, context%report( &
-                        "Cannot read weight", origin, "expected real val"))
-                    return
-                end if
+            if (list(i)%key == yweight) then
+                call get_value(table, yweight, val, stat=stat, origin=origin)
+                call error_message(yweight, 'real value', stat, &
+                    origin, context, error)
+                if (allocated(error)) return
                 input(:)%weight = val
             endif
         enddo
 
-        call get_value(table, "area", child, requested=.false., stat=stat, origin=origin)
-        if (stat /= 0) then
-            call fatal_error(error, context%report( &
-                "Cannot read area", origin, "expected table"))
-            return
-        end if
+        call get_value(table, yarea, child, requested=.false., &
+            stat=stat, origin=origin)
+        call error_message(yarea, 'table', stat, origin, context, error)
+        if (allocated(error)) return
+
         if (associated(child)) then
             call read_parameter(context, error, input%area, child)
             if (allocated(error)) return
         end if
 
-        call get_value(table, "minimum", child, requested=.false., stat=stat, origin=origin)
-        if (stat /= 0) then
-            call fatal_error(error, context%report( &
-                "Cannot read minimum", origin, "expected table"))
-            return
-        end if
+        call get_value(table, yminimum, child, requested=.false., &
+            stat=stat, origin=origin)
+        call error_message(yminimum, 'table', stat, origin, context, error)
+        if (allocated(error)) return
+
         if (associated(child)) then
             call read_parameter(context, error, input%minimum_riverflow, child)
             if (allocated(error)) return
         end if
 
-        call get_value(table, "concentration", child, requested=.false., stat=stat, origin=origin)
-        if (stat /= 0) then
-            call fatal_error(error, context%report( &
-                "Cannot read concentration", origin, "expected table"))
-            return
-        end if
+        call get_value(table, yconc, child, requested=.false., &
+            stat=stat, origin=origin)
+        call error_message(yconc, 'table', stat, origin, context, error)
+        if (allocated(error)) return
+
         if (associated(child)) then
             call read_parameter(context, error, input%concentration%time, child)
             if (allocated(error)) return
         end if
 
-        call get_value(table, "propagation", child, requested=.false., stat=stat, origin=origin)
-        if (stat /= 0) then
-            call fatal_error(error, context%report( &
-                "Cannot read propagation", origin, "expected table"))
-            return
-        end if
+        call get_value(table, yprop, child, requested=.false., &
+            stat=stat, origin=origin)
+        call error_message(yprop, 'table', stat, origin, context, error)
+        if (allocated(error)) return
+
         if (associated(child)) then
             call read_parameter(context, error, input%propagation%time, child)
             if (allocated(error)) return
@@ -487,46 +450,41 @@ contains
         call table%get_keys(list)
 
         do i = 1, size(list)
-            if (list(i)%key == "weight") then
-                call get_value(table, "weight", val, &
+            if (list(i)%key == yweight) then
+                call get_value(table, yweight, val, &
                     stat=stat, origin=origin)
-                if (stat /= 0) then
-                    call fatal_error(error, context%report( &
-                        "Cannot read weight", origin, "expected real value"))
-                    return
-                end if
+                call error_message(yweight, 'real value', stat, &
+                    origin, context, error)
+                if (allocated(error)) return
                 input(:)%weight = val
             endif
-            if (list(i)%key == "watertable") then
-                call get_value(table, "watertable", val_int, &
+            if (list(i)%key == ywatertable) then
+                call get_value(table, ywatertable, val_int, &
                     stat=stat, origin=origin)
-                if (stat /= 0) then
-                    call fatal_error(error, context%report( &
-                        "Cannot read watertable", origin, "expected real value"))
-                    return
-                end if
+                call error_message(ywatertable, 'integer value', stat, &
+                    origin, context, error)
+                if (allocated(error)) return
                 input(:)%watertable_reservoir = val_int
             endif
         enddo
 
-        call get_value(table, "storage", child, requested=.false., &
+        call get_value(table, ystorage, child, requested=.false., &
             stat=stat, origin=origin)
-        if (stat /= 0) then
-            call fatal_error(error, context%report( &
-                "Cannot read storage", origin, "expected table"))
-            return
-        end if
+        call error_message(ystorage, 'table', stat, &
+            origin, context, error)
+        if (allocated(error)) return
+
         if (associated(child)) then
             call read_storage(context, error, input%storage, child)
             if (allocated(error)) return
         end if
 
-        call get_value(table, "baselevel", child, requested=.false., stat=stat, origin=origin)
-        if (stat /= 0) then
-            call fatal_error(error, context%report( &
-                "Cannot read baselvel", origin, "expected table"))
-            return
-        end if
+        call get_value(table, ybaselevel, child, requested=.false., &
+            stat=stat, origin=origin)
+        call error_message(ybaselevel, 'table', stat, &
+            origin, context, error)
+        if (allocated(error)) return
+
         if (associated(child)) then
             call read_parameter(context, error, input%base_level, child)
             if (allocated(error)) return
@@ -566,7 +524,8 @@ contains
             ! Allocate gw reservoirs
             do i = 1, size(input)
                 if (.not. any(input(i)%watertable_reservoir == nums(:))) then
-                    write(message, "(A, I0, A)") "Error: watertable number", &
+                    write(message, "(A, A, I0, A)") &
+                        ywatertable," number", &
                         input(i)%watertable_reservoir, &
                         "not defined"
                     call fatal_error(error, trim(message))
@@ -588,12 +547,12 @@ contains
             
             do i = 1, size(nums)
                 write(str, '(I0)') nums(i)
-                call get_value(table, trim(str), child, requested=.false., stat=stat, origin=origin)
-                if (stat /= 0) then
-                    call fatal_error(error, context%report( &
-                        "Cannot read "//trim(str), origin, "expected table"))
-                    return
-                end if
+                call get_value(table, trim(str), child, requested=.false., &
+                    stat=stat, origin=origin)
+                call error_message(trim(str), 'table', stat, &
+                    origin, context, error)
+                if (allocated(error)) return
+                
                 if (associated(child)) then
                     do j = 1, size(input)
                         call read_groundwater_reservoir(context, error, input(j)%res(i:i), child)
@@ -620,45 +579,45 @@ contains
 
         type(toml_table), pointer :: child
 
-        call get_value(table, "halflife-baseflow", child, requested=.false., stat=stat, origin=origin)
-        if (stat /= 0) then
-            call fatal_error(error, context%report( &
-                "Cannot read halflife-baseflow", origin, "expected table"))
-            return
-        end if
+        call get_value(table, ybaseflow, child, requested=.false., &
+            stat=stat, origin=origin)
+        call error_message(ybaseflow, 'table', stat, &
+            origin, context, error)
+        if (allocated(error)) return
+
         if (associated(child)) then
             call read_parameter(context, error, input%halflife%tbaseflow, child)
             if (allocated(error)) return
         end if
 
-        call get_value(table, "halflife-drainage", child, requested=.false., stat=stat, origin=origin)
-        if (stat /= 0) then
-            call fatal_error(error, context%report( &
-                "Cannot read halflife-drainage", origin, "expected table"))
-            return
-        end if
+        call get_value(table, ydrainage, child, requested=.false., &
+            stat=stat, origin=origin)
+        call error_message(ydrainage, 'table', stat, &
+            origin, context, error)
+        if (allocated(error)) return
+
         if (associated(child)) then
             call read_parameter(context, error, input%halflife%tdrain, child)
             if (allocated(error)) return
         end if
 
-        call get_value(table, "exchanges", child, requested=.false., stat=stat, origin=origin)
-        if (stat /= 0) then
-            call fatal_error(error, context%report( &
-                "Cannot read exchanges", origin, "expected table"))
-            return
-        end if
+        call get_value(table, yexchanges, child, requested=.false., &
+            stat=stat, origin=origin)
+        call error_message(yexchanges, 'table', stat, &
+            origin, context, error)
+        if (allocated(error)) return
+
         if (associated(child)) then
             call read_parameter(context, error, input%exchanges, child)
             if (allocated(error)) return
         end if
 
-        call get_value(table, "overflow", child, requested=.false., stat=stat, origin=origin)
-        if (stat /= 0) then
-            call fatal_error(error, context%report( &
-                "Cannot read overflow", origin, "expected table"))
-            return
-        end if
+        call get_value(table, yoverflow, child, requested=.false., &
+            stat=stat, origin=origin)
+        call error_message(yoverflow, 'table', stat, &
+            origin, context, error)
+        if (allocated(error)) return
+
         if (associated(child)) then
             call read_overflow(context, error, input%overflow, child)
             if (allocated(error)) return
@@ -681,24 +640,22 @@ contains
         call table%get_keys(list)
 
         do i = 1, size(list)
-            if (list(i)%key == "regression") then
-                call get_value(table, "regression", toggle, &
+            if (list(i)%key == yregression) then
+                call get_value(table, yregression, toggle, &
                     stat=stat, origin=origin)
-                if (stat /= 0) then
-                    call fatal_error(error, context%report( &
-                        "Cannot read regression", origin, "expected boolean value"))
-                    return
-                end if
+                call error_message(yregression, 'boolean value', stat, &
+                    origin, context, error)
+                if (allocated(error)) return
                 input(:)%regression = toggle
             endif
         enddo
 
-        call get_value(table, "coefficient", child, requested=.false., stat=stat, origin=origin)
-        if (stat /= 0) then
-            call fatal_error(error, context%report( &
-                "Cannot read coefficient", origin, "expected table"))
-            return
-        end if
+        call get_value(table, ycoefficient, child, requested=.false., &
+            stat=stat, origin=origin)
+        call error_message(ycoefficient, 'table', stat, &
+            origin, context, error)
+        if (allocated(error)) return
+
         if (associated(child)) then
             call read_parameter(context, error, input%coefficient, child)
             if (allocated(error)) return
@@ -715,22 +672,20 @@ contains
 
         integer :: stat, origin
 
-        call get_value(table, "columns", array, requested=.false., stat=stat, origin=origin)
-            ! Requested = .false. since array can be unassociated
-        if (stat /= 0) then
-            call fatal_error(error, context%report( &
-                "Cannot read columns", origin, "expected arrays"))
-            return
-        end if
+        ! Requested = .false. since array can be unassociated
+        call get_value(table, yzones, array,&
+            requested=.false., stat=stat, origin=origin)
+        call error_message(yzones, 'array', stat, &
+            origin, context, error)
+        if (allocated(error)) return
         call read_zones(context, input, array)
 
-        call get_value(table, "weights", array, requested=.false., stat=stat, origin=origin)
-            ! Requested = .false. since array can be unassociated
-        if (stat /= 0) then
-            call fatal_error(error, context%report( &
-                "Cannot read weights", origin, "expected arrays"))
-            return
-        end if
+        ! Requested = .false. since array can be unassociated
+        call get_value(table, yweights, array, &
+            requested=.false., stat=stat, origin=origin)
+        call error_message(yzones, 'array', stat, &
+            origin, context, error)
+        if (allocated(error)) return
         call read_weights(input, array)
 
     end subroutine read_meteo
@@ -772,23 +727,23 @@ contains
 
         integer :: stat, origin
 
-        call get_value(table, "river", child, requested=.false., stat=stat, origin=origin)
-        if (stat /= 0) then
-            call fatal_error(error, context%report( &
-                "Cannot read river", origin, "expected table"))
-            return
-        end if
+        call get_value(table, yriver, child, requested=.false., &
+            stat=stat, origin=origin)
+        call error_message(yriver, 'table', stat, &
+            origin, context, error)
+        if (allocated(error)) return
+
         if (associated(child)) then
             call read_pumping_river(context, error, input%river, child)
             if (allocated(error)) return
         end if
 
-        call get_value(table, "groundwater", child, requested=.false., stat=stat, origin=origin)
-        if (stat /= 0) then
-            call fatal_error(error, context%report( &
-                "Cannot read groundwater", origin, "expected table"))
-            return
-        end if
+        call get_value(table, ygroundwater, child, requested=.false., &
+            stat=stat, origin=origin)
+        call error_message(ygroundwater, 'table', stat, &
+            origin, context, error)
+        if (allocated(error)) return
+
         if (associated(child)) then
             call read_pumping_river(context, error, input%gw, child)
             if (allocated(error)) return
@@ -805,34 +760,34 @@ contains
 
         integer :: stat, origin
 
-        call get_value(table, "coefficient", child, requested=.false., stat=stat, origin=origin)
-        if (stat /= 0) then
-            call fatal_error(error, context%report( &
-                "Cannot read coefficient", origin, "expected table"))
-            return
-        end if
+        call get_value(table, ycoefficient, child, requested=.false., &
+            stat=stat, origin=origin)
+        call error_message(ycoefficient, 'table', stat, &
+            origin, context, error)
+        if (allocated(error)) return
+
         if (associated(child)) then
             call read_parameter(context, error, input%coefficient, child)
             if (allocated(error)) return
         end if
 
-        call get_value(table, "halflife-rise", child, requested=.false., stat=stat, origin=origin)
-        if (stat /= 0) then
-            call fatal_error(error, context%report( &
-                "Cannot read halflife-rise", origin, "expected table"))
-            return
-        end if
+        call get_value(table, yrise, child, requested=.false., &
+            stat=stat, origin=origin)
+        call error_message(yrise, 'table', stat, &
+            origin, context, error)
+        if (allocated(error)) return
+
         if (associated(child)) then
             call read_parameter(context, error, input%halflife_rise%time, child)
             if (allocated(error)) return
         end if
 
-        call get_value(table, "halflife-fall", child, requested=.false., stat=stat, origin=origin)
-        if (stat /= 0) then
-            call fatal_error(error, context%report( &
-                "Cannot read halflife-fall", origin, "expected table"))
-            return
-        end if
+        call get_value(table, yfall, child, requested=.false., &
+            stat=stat, origin=origin)
+        call error_message(yfall, 'table', stat, &
+            origin, context, error)
+        if (allocated(error)) return
+
         if (associated(child)) then
             call read_parameter(context, error, input%halflife_fall%time, child)
             if (allocated(error)) return
@@ -850,34 +805,34 @@ contains
 
         integer :: stat, origin
 
-        call get_value(table, "area", child, requested=.false., stat=stat, origin=origin)
-        if (stat /= 0) then
-            call fatal_error(error, context%report( &
-                "Cannot read area", origin, "expected table"))
-            return
-        end if
+        call get_value(table, yarea, child, requested=.false., &
+            stat=stat, origin=origin)
+        call error_message(yarea, 'table', stat, &
+            origin, context, error)
+        if (allocated(error)) return
+
         if (associated(child)) then
             call read_parameter(context, error, input%area, child)
             if (allocated(error)) return
         end if
 
-        call get_value(table, "rainfall", child, requested=.false., stat=stat, origin=origin)
-        if (stat /= 0) then
-            call fatal_error(error, context%report( &
-                "Cannot read rainfall", origin, "expected table"))
-            return
-        end if
+        call get_value(table, yrainfall, child, requested=.false., &
+            stat=stat, origin=origin)
+        call error_message(yrainfall, 'table', stat, &
+            origin, context, error)
+        if (allocated(error)) return
+
         if (associated(child)) then
             call read_parameter(context, error, input%rainfall, child)
             if (allocated(error)) return
         end if
 
-        call get_value(table, "pet", child, requested=.false., stat=stat, origin=origin)
-        if (stat /= 0) then
-            call fatal_error(error, context%report( &
-                "Cannot read pet", origin, "expected table"))
-            return
-        end if
+        call get_value(table, ypet, child, requested=.false., &
+            stat=stat, origin=origin)
+        call error_message(ypet, 'table', stat, &
+            origin, context, error)
+        if (allocated(error)) return
+
         if (associated(child)) then
             call read_parameter(context, error, input%pet, child)
             if (allocated(error)) return
@@ -894,12 +849,12 @@ contains
 
         integer :: stat, origin
 
-        call get_value(table, "capacity", child, requested=.false., stat=stat, origin=origin)
-        if (stat /= 0) then
-            call fatal_error(error, context%report( &
-                "Cannot read capacity", origin, "expected table"))
-            return
-        end if
+        call get_value(table, ycap, child, requested=.false., &
+            stat=stat, origin=origin)
+        call error_message(ycap, 'table', stat, &
+            origin, context, error)
+        if (allocated(error)) return
+
         if (associated(child)) then
             call read_parameter(context, error, input%capacity, child)
             if (allocated(error)) return
@@ -922,23 +877,22 @@ contains
         call table%get_keys(list)
 
         do i = 1, size(list)
-            if (list(i)%key == "pet-decrease") then
-                call get_value(table, "pet-decrease", toggle, stat=stat, origin=origin)
-                if (stat /= 0) then
-                    call fatal_error(error, context%report( &
-                        "Cannot read pet-decrease", origin, "expected boolean value"))
-                    return
-                end if
+            if (list(i)%key == ypet_decrease) then
+                call get_value(table, ypet_decrease, toggle, &
+                    stat=stat, origin=origin)
+                call error_message(ycap, 'boolean value', stat, &
+                    origin, context, error)
+                if (allocated(error)) return
                 input(:)%pet_decrease = toggle
             endif
         enddo
 
-        call get_value(table, "capacity", child, requested=.false., stat=stat, origin=origin)
-        if (stat /= 0) then
-            call fatal_error(error, context%report( &
-                "Cannot read capacity", origin, "expected table"))
-            return
-        end if
+        call get_value(table, ycap, child, requested=.false., &
+            stat=stat, origin=origin)
+        call error_message(ycap, 'table', stat, &
+            origin, context, error)
+        if (allocated(error)) return
+
         if (associated(child)) then
             call read_parameter(context, error, input%capacity, child)
             if (allocated(error)) return
@@ -955,34 +909,34 @@ contains
 
         integer :: stat, origin
 
-        call get_value(table, "runsee", child, requested=.false., stat=stat, origin=origin)
-        if (stat /= 0) then
-            call fatal_error(error, context%report( &
-                "Cannot read runsee", origin, "expected table"))
-            return
-        end if
+        call get_value(table, yrunsee, child, requested=.false., &
+            stat=stat, origin=origin)
+        call error_message(yrunsee, 'table', stat, &
+            origin, context, error)
+        if (allocated(error)) return
+
         if (associated(child)) then
             call read_parameter(context, error, input%runoffseepage, child)
             if (allocated(error)) return
         end if
 
-        call get_value(table, "halflife", child, requested=.false., stat=stat, origin=origin)
-        if (stat /= 0) then
-            call fatal_error(error, context%report( &
-                "Cannot read halflife", origin, "expected table"))
-            return
-        end if
+        call get_value(table, yhalflife, child, requested=.false., &
+            stat=stat, origin=origin)
+        call error_message(yhalflife, 'table', stat, &
+            origin, context, error)
+        if (allocated(error)) return
+
         if (associated(child)) then
             call read_parameter(context, error, input%halflife%time, child)
             if (allocated(error)) return
         end if
 
-        call get_value(table, "overflow", child, requested=.false., stat=stat, origin=origin)
-        if (stat /= 0) then
-            call fatal_error(error, context%report( &
-                "Cannot read overflow", origin, "expected table"))
-            return
-        end if
+        call get_value(table, yoverflow, child, requested=.false., &
+            stat=stat, origin=origin)
+        call error_message(yoverflow, 'table', stat, &
+            origin, context, error)
+        if (allocated(error)) return
+
         if (associated(child)) then
             call read_overflow(context, error, input%overflow, child)
             if (allocated(error)) return
@@ -1002,23 +956,23 @@ contains
         integer :: stat, origin
         character(len=:), allocatable :: loss
 
-        call get_value(table, "halflife", child, requested=.false., stat=stat, origin=origin)
-        if (stat /= 0) then
-            call fatal_error(error, context%report( &
-                "Cannot read halflife", origin, "expected table"))
-            return
-        end if
+        call get_value(table, yhalflife, child, requested=.false., &
+            stat=stat, origin=origin)
+        call error_message(yhalflife, 'table', stat, &
+            origin, context, error)
+        if (allocated(error)) return
+
         if (associated(child)) then
             call read_parameter(context, error, input%halflife%time, child)
             if (allocated(error)) return
         end if
 
-        call get_value(table, "threshold", child, requested=.false., stat=stat, origin=origin)
-        if (stat /= 0) then
-            call fatal_error(error, context%report( &
-                "Cannot read threshold", origin, "expected table"))
-            return
-        end if
+        call get_value(table, ythreshold, child, requested=.false., &
+            stat=stat, origin=origin)
+        call error_message(ythreshold, 'table', stat, &
+            origin, context, error)
+        if (allocated(error)) return
+
         if (associated(child)) then
             call read_parameter(context, error, input%threshold, child)
             if (allocated(error)) return
@@ -1026,13 +980,11 @@ contains
 
         call table%get_keys(list)
         do i = 1, size(list)
-            if (list(i)%key == "loss") then
-                call get_value(table, "loss", loss, stat=stat, origin=origin)
-                if (stat /= 0) then
-                    call fatal_error(error, context%report( &
-                        "Cannot read loss", origin, "expected string value"))
-                    return
-                end if
+            if (list(i)%key == yloss) then
+                call get_value(table, yloss, loss, stat=stat, origin=origin)
+                call error_message(yloss, 'string value', stat, &
+                    origin, context, error)
+                if (allocated(error)) return
                 input%loss = loss
             endif
         enddo
@@ -1049,27 +1001,33 @@ contains
         integer :: stat, origin
         integer :: i
         real :: val
+        logical :: val2
 
         call table%get_keys(list)
 
-        do i = 1, size(list)
-            call get_value(table, list(i)%key, val, stat=stat, origin=origin)
-            if (stat /= 0) then
-                call fatal_error(error, context%report( &
-                    "Cannot read "//list(i)%key, origin, "expected real value"))
-                return
-            end if
+        call get_value(table, yval, val, stat=stat, origin=origin)
+        call error_message(yval, 'real value', stat, &
+            origin, context, error)
+        if (allocated(error)) return
+        input(:)%value = val
 
-            if (list(i)%key == 'value') then
-                input(:)%value = val
-            else if (list(i)%key == 'opti') then
-                input(:)%opti = int(val)
-            else if (list(i)%key == 'min') then
-                input(:)%min  = val
-            else if (list(i)%key == 'max') then
-                input(:)%max  = val
-            endif
-        enddo
+        call get_value(table, ymin, val, stat=stat, origin=origin)
+        call error_message(ymin, 'real value', stat, &
+            origin, context, error)
+        if (allocated(error)) return
+        input(:)%lower  = val
+
+        call get_value(table, ymax, val, stat=stat, origin=origin)
+        call error_message(ymax, 'real value', stat, &
+            origin, context, error)
+        if (allocated(error)) return
+        input(:)%upper  = val
+
+        call get_value(table, yopti, val2, stat=stat, origin=origin)
+        call error_message(yopti, 'boolean value', stat, &
+            origin, context, error)
+        if (allocated(error)) return
+        input(:)%opti = val2
 
     end subroutine read_parameter
 
@@ -1090,7 +1048,7 @@ contains
         character(len=1000) :: label
         type(basin) :: abas
 
-        call get_value(table, "basin", child)
+        call get_value(table, ybasin, child)
         child%implicit = .true.
 
         call self%create_all_basin(abas)
@@ -1121,124 +1079,124 @@ contains
         associate(b => self%basin_tree%basins)
 
         call write_value( &
-            child, trim(label), (/"meteo  ", "columns"/), &
+            child, trim(label), (/ymeteo, yzones/), &
             rbas%meteo%zones, &
             abas%meteo%zones, switch &
         )
 
         call write_value( &
-            child, trim(label),  (/"meteo  ", "weights"/), &
+            child, trim(label),  (/ymeteo, yweights/), &
             rbas%meteo%weights, &
             abas%meteo%weights, switch &
         )
 
         call write_value( &
-            child, trim(label), (/"correction", "area      "/), &
+            child, trim(label), (/ycorrection, yarea/), &
             rbas%correction%area, &
             b%correction%area, switch &
         )
         call write_value( &
-            child, trim(label), (/"correction", "rainfall  "/), &
+            child, trim(label), (/ycorrection, yarea/), &
             rbas%correction%rainfall, &
             b%correction%rainfall, switch &
         )
         call write_value( &
-            child, trim(label), (/"correction", "pet       "/), &
+            child, trim(label), (/ycorrection, ypet/), &
             rbas%correction%pet, &
             b%correction%pet, switch &
         )
 
         call write_value( &
-            child,  trim(label), (/"river ", "weight"/), &
+            child,  trim(label), (/yriver, yweight/), &
             rbas%river%weight, &
             b%river%weight, switch &
         )
         call write_value( &
-            child,  trim(label), (/"river", "area "/), &
+            child,  trim(label), (/yriver, yarea/), &
             rbas%river%area, &
             b%river%area, switch &
         )
         call write_value( &
-            child,  trim(label), (/"river  ", "minimum"/), &
+            child,  trim(label), (/yriver, yminimum/), &
             rbas%river%minimum_riverflow, &
             b%river%minimum_riverflow, switch &
         )
         call write_value( &
-            child,  trim(label), (/"river        ", "concentration"/), &
+            child,  trim(label), (/yriver, yconc/), &
             rbas%river%concentration%time, &
             b%river%concentration%time, switch &
         )
         call write_value( &
-            child,  trim(label), (/"river      ", "propagation"/), &
+            child,  trim(label), (/yriver, yprop/), &
             rbas%river%propagation%time, &
             b%river%propagation%time, switch &
         )
 
         call write_value( &
-            child,  trim(label), (/"thornthwaite", "capacity    "/), &
+            child,  trim(label), (/ythornthwaite, ycap/), &
             rbas%thornthwaite%capacity, &
             b%thornthwaite%capacity, switch &
         )
 
         call write_value( &
-            child,  trim(label), (/"progressive ", "pet-decrease"/), &
+            child,  trim(label), (/yprogressive, ypet_decrease/), &
             rbas%edijatno%pet_decrease, &
             b%edijatno%pet_decrease, switch &
         )
         call write_value( &
-            child,  trim(label), (/"progressive", "capacity   "/), &
+            child,  trim(label), (/yprogressive, ycap/), &
             rbas%edijatno%capacity, &
             b%edijatno%capacity, switch &
         )
 
         call write_value( &
-            child,  trim(label), (/"transfer", "runsee  "/), &
+            child,  trim(label), (/ytransfer, yrunsee/), &
             rbas%transfer%runoffseepage, &
             b%transfer%runoffseepage, switch &
         )
         call write_value( &
-            child,  trim(label), (/"transfer", "halflife"/), &
+            child,  trim(label), (/ytransfer, yhalflife/), &
             rbas%transfer%halflife%time, &
             b%transfer%halflife%time, switch &
         )
         call write_value( &
-            child,  trim(label), (/"transfer", "overflow", "loss    "/), &
+            child,  trim(label), (/ytransfer, yoverflow, yloss/), &
             rbas%transfer%overflow%loss, &
             b%transfer%overflow%loss, switch &
         )
         call write_value( &
-            child,  trim(label), (/"transfer ", "overflow ", "threshold"/), &
+            child,  trim(label), (/ytransfer, yoverflow, ythreshold/), &
             rbas%transfer%overflow%threshold, &
             b%transfer%overflow%threshold, switch &
         )
         call write_value( &
-            child,  trim(label), (/"transfer", "overflow", "halflife"/), &
+            child,  trim(label), (/ytransfer, yoverflow, yhalflife/), &
             rbas%transfer%overflow%halflife%time, &
             b%transfer%overflow%halflife%time, switch &
         )
 
         call write_value( &
-            child,  trim(label), (/"groundwater", "weight     "/), &
+            child,  trim(label), (/ygroundwater, yweight/), &
             rbas%gw%weight, &
             b%gw%weight, switch &
         )
         call write_value( &
-            child,  trim(label), (/"groundwater", "baselevel  "/), &
+            child,  trim(label), (/ygroundwater, ybaselevel/), &
             rbas%gw%base_level, &
             b%gw%base_level, switch &
         )
         call write_value( &
-            child,  trim(label), (/"groundwater", "watertable "/), &
+            child,  trim(label), (/ygroundwater, ywatertable/), &
             rbas%gw%watertable_reservoir, &
             b%gw%watertable_reservoir, switch &
         )
         call write_value( &
-            child,  trim(label), (/"groundwater", "storage    ", "regression "/), &
+            child,  trim(label), (/ygroundwater, ystorage, yregression/), &
             rbas%gw%storage%regression, &
             b%gw%storage%regression, switch &
         )
         call write_value( &
-            child,  trim(label), (/"groundwater", "storage    ", "coefficient"/), &
+            child,  trim(label), (/ygroundwater, ystorage, ycoefficient/), &
             rbas%gw%storage%coefficient, &
             b%gw%storage%coefficient, switch &
         )
@@ -1250,96 +1208,96 @@ contains
             ttime = [(b(j)%gw%res(i)%halflife%tbaseflow, j = 1, size(b))]
             call write_value( &
                 child,  trim(label), &
-                (/"groundwater", trim(tmp), "halflife-baseflow"/), &
+                (/ygroundwater, trim(tmp), ybaseflow/), &
                 rbas%gw%res(i)%halflife%tbaseflow, ttime, switch &
             )
             ttime = [(b(j)%gw%res(i)%halflife%tdrain, j = 1, size(b))]
             call write_value( &
                 child,  trim(label), &
-                (/"groundwater", trim(tmp), "halflife-drainage"/), &
+                (/ygroundwater, trim(tmp), ydrainage/), &
                 rbas%gw%res(i)%halflife%tdrain, ttime, switch &
             )
             ttime = [(b(j)%gw%res(i)%exchanges, j = 1, size(b))]
             call write_value( &
-                child,  trim(label), (/"groundwater", trim(tmp), "exchanges"/), &
+                child,  trim(label), (/ygroundwater, trim(tmp), yexchanges/), &
                 rbas%gw%res(i)%exchanges, ttime, switch &
             )
             ttime = [(b(j)%gw%res(i)%overflow%threshold, j = 1, size(b))]
             call write_value( &
-                child,  trim(label), (/"groundwater", trim(tmp), "overflow", "threshold"/), &
+                child,  trim(label), (/ygroundwater, trim(tmp), yoverflow, ythreshold/), &
                 rbas%gw%res(i)%overflow%threshold, ttime, switch &
             )
             ttime = [(b(j)%gw%res(i)%overflow%halflife%time, j = 1, size(b))]
             call write_value( &
-                child,  trim(label), (/"groundwater", trim(tmp), "overflow", "halflife"/), &
+                child,  trim(label), (/ygroundwater, trim(tmp), yoverflow, yhalflife/), &
                 rbas%gw%res(i)%overflow%halflife%time, ttime, switch &
             )
         enddo
 
         call write_value( &
-            child,  trim(label), (/"snow       ", "correction ", "temperature"/), &
+            child,  trim(label), (/ysnow, ycorrection, ytemperature/), &
             rbas%snow%correction%temperature, &
             b%snow%correction%temperature, switch &
         )
         call write_value( &
-            child,  trim(label), (/"snow      ", "correction", "pet       "/), &
+            child,  trim(label), (/ysnow, ycorrection, ypet/), &
             rbas%snow%correction%evaporation, &
             b%snow%correction%evaporation, switch &
         )
         call write_value( &
-            child,  trim(label), (/"snow      ", "correction", "rainfall  "/), &
+            child,  trim(label), (/ysnow, ycorrection, yrainfall/), &
             rbas%snow%correction%rainfall_melting, &
             b%snow%correction%rainfall_melting, switch &
         )
         call write_value( &
-            child,  trim(label), (/"snow       ", "degreeday  ", "coefficient"/), &
+            child,  trim(label), (/ysnow, ydegreeday, ycoefficient/), &
             rbas%snow%degree_day%coefficient, &
             b%snow%degree_day%coefficient, switch &
         )
         call write_value( &
-            child,  trim(label), (/"snow       ", "degreeday  ", "temperature"/), &
+            child,  trim(label), (/ysnow, ydegreeday, ytemperature/), &
             rbas%snow%degree_day%temperature, &
             b%snow%degree_day%temperature, switch &
         )
         call write_value( &
-            child,  trim(label), (/"snow     ", "retention"/), &
+            child,  trim(label), (/ysnow, yretention/), &
             rbas%snow%max_retention, &
             b%snow%max_retention, switch &
         )
         call write_value( &
-            child,  trim(label), (/"snow   ", "melting"/), &
+            child,  trim(label), (/ysnow, ymelting/), &
             rbas%snow%soil_melting, &
             b%snow%soil_melting, switch &
         )
 
         call write_value( &
-            child,  trim(label), (/"pumping    ", "river      ", "coefficient"/), &
+            child,  trim(label), (/ypumping, yriver, ycoefficient/), &
             rbas%pumping%river%coefficient, &
             b%pumping%river%coefficient, switch &
         )
         call write_value( &
-            child,  trim(label), (/"pumping      ", "river        ", "halflife-rise"/), &
+            child,  trim(label), (/ypumping, yriver, yrise/), &
             rbas%pumping%river%halflife_rise%time, &
             b%pumping%river%halflife_rise%time, switch &
         )
         call write_value( &
-            child,  trim(label), (/"pumping      ", "river        ", "halflife-fall"/), &
+            child,  trim(label), (/ypumping, yriver, yfall/), &
             rbas%pumping%river%halflife_fall%time, &
             b%pumping%river%halflife_fall%time, switch &
         )
 
         call write_value( &
-            child,  trim(label), (/"pumping    ", "groundwater", "coefficient"/), &
+            child,  trim(label), (/ypumping, ygroundwater, ycoefficient/), &
             rbas%pumping%gw%coefficient, &
             b%pumping%gw%coefficient, switch &
         )
         call write_value( &
-            child,  trim(label), (/"pumping      ", "groundwater  ", "halflife-rise"/), &
+            child,  trim(label), (/ypumping, ygroundwater, yrise/), &
             rbas%pumping%gw%halflife_rise%time, &
             b%pumping%gw%halflife_rise%time, switch &
         )
         call write_value( &
-            child,  trim(label), (/"pumping      ", "groundwater  ", "halflife-fall"/), &
+            child,  trim(label), (/ypumping, ygroundwater, yfall/), &
             rbas%pumping%gw%halflife_fall%time, &
             b%pumping%gw%halflife_fall%time, switch &
         )

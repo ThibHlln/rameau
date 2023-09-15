@@ -4,9 +4,9 @@ module mod_parameter
 
     type :: parameter
         real :: value = 0.
-        real :: min = 0.
-        real :: max = 0.
-        integer :: opti = 0
+        real :: lower = 0.
+        real :: upper = 0.
+        logical :: opti = .false.
         integer :: sameas = 0
     end type parameter
 
@@ -25,8 +25,8 @@ contains
         real, intent(in) :: const
 
         res%value = t1%value * const
-        res%min = t1%min * const
-        res%max = t1%max * const
+        res%lower = t1%lower * const
+        res%upper = t1%upper * const
         res%opti = t1%opti
         res%sameas = t1%sameas
     end function
@@ -36,8 +36,8 @@ contains
         class(parameter), intent(in) :: t2
 
         res%value = t1%value * t2%value
-        res%min = t1%min * t2%min
-        res%max = t1%max * t2%max
+        res%lower = t1%lower * t2%lower
+        res%upper = t1%upper * t2%upper
         res%opti = t1%opti
         res%sameas = t1%sameas
     end function
@@ -48,9 +48,9 @@ contains
         pos = .false.
         if ( &
             (t1%value == t2%value) .and. &
-            (t1%min == t2%min) .and. &
-            (t1%max == t2%max) .and. &
-            (t1%opti == t2%opti) .and. &
+            (t1%lower == t2%lower) .and. &
+            (t1%upper == t2%upper) .and. &
+            (t1%opti .eqv. t2%opti) .and. &
             (t1%sameas == t2%sameas)  &
         ) then
             pos = .true.

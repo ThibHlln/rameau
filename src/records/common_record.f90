@@ -11,6 +11,8 @@ module mod_common_record
     use mod_output_format
     use mod_forecast
 
+    use mod_keywords
+
     implicit none
 
     private
@@ -37,62 +39,49 @@ contains
     subroutine load_from_toml(self, table, context, error)
         class(common_record), intent(inout) :: self
         type(toml_table), intent(inout) :: table
-        type(toml_context), intent(out) :: context
         type(error_type), allocatable, intent(out) :: error
+        type(toml_context), intent(out) :: context
 
         type(toml_table), pointer :: child
 
         integer :: stat, origin
 
-        call get_value(table, "name", self%name, "simulation", stat=stat, origin=origin)
-        if (stat /= 0) then
-            call fatal_error(error, context%report( &
-                "Cannot read simulation", origin, "expected string"))
-            return
-        end if
+        call get_value(table, yname, self%name, "simulation", stat=stat, origin=origin)
+        call error_message(yname, 'string value', stat, origin, context, error)
+        if (allocated(error)) return
 
-        call get_value(table, "input-format", child, stat=stat, origin=origin)
-        if (.not. associated(child)) then
-            call fatal_error(error, context%report( &
-                "Cannot read input-format", origin, "expected table"))
-            return
-        endif
+        call get_value(table, yinput_format, child, stat=stat, origin=origin)
+        call error_message(yinput_format, 'table', stat, origin, context, error)
+        if (allocated(error)) return
+
         call read_input_format(context, error, self%input_fmt, child)
         if (allocated(error)) return
 
-        call get_value(table, "output-format", child, stat=stat, origin=origin)
-        if (.not. associated(child)) then
-            call fatal_error(error, context%report( &
-                "Cannot read output-format", origin, "expected table"))
-            return
-        endif
+        call get_value(table, youtput_format, child, stat=stat, origin=origin)
+        call error_message(youtput_format, 'table', stat, origin, context, error)
+        if (allocated(error)) return
+
         call read_output_format(context, error, self%output_fmt, child)
         if (allocated(error)) return
 
-        call get_value(table, "forecast", child, stat=stat, origin=origin)
-        if (.not. associated(child)) then
-            call fatal_error(error, context%report( &
-                "Cannot read forecast", origin, "expected table"))
-            return
-        endif
+        call get_value(table, yforecast, child, stat=stat, origin=origin)
+        call error_message(yforecast, 'table', stat, origin, context, error)
+        if (allocated(error)) return
+
         call read_forecast(context, error, self%forecast, child)
         if (allocated(error)) return
 
-        call get_value(table, "optimization", child, stat=stat, origin=origin)
-        if (.not. associated(child)) then
-            call fatal_error(error, context%report( &
-                "Cannot read optimization", origin, "expected table"))
-            return
-        endif
+        call get_value(table, yoptimization, child, stat=stat, origin=origin)
+        call error_message(yoptimization, 'table', stat, origin, context, error)
+        if (allocated(error)) return
+
         call read_optimization(context, error, self%opt, child)
         if (allocated(error)) return
 
-        call get_value(table, "files", child, requested=.false., stat=stat, origin=origin)
-        if (stat /= 0) then
-            call fatal_error(error, context%report( &
-                "Cannot read files", origin, "expected table"))
-            return
-        endif
+        call get_value(table, yfiles, child, requested=.false., stat=stat, origin=origin)
+        call error_message(yfiles, 'table', stat, origin, context, error)
+        if (allocated(error)) return
+
         if (associated(child)) then
             call read_files(context, error, self%filenames, child)
             if (allocated(error)) return
@@ -108,30 +97,21 @@ contains
         integer :: stat, origin
         integer :: days, hours, minutes, seconds
 
-        call get_value(table, "days", days, 1, stat=stat, origin=origin)
-        if (stat /= 0) then
-            call fatal_error(error, context%report( &
-                "Cannot read days", origin, "expected integer value"))
-            return
-        end if
-        call get_value(table, "hours", hours, 0, stat=stat, origin=origin)
-        if (stat /= 0) then
-            call fatal_error(error, context%report( &
-                "Cannot read hours", origin, "expected integer value"))
-            return
-        end if
-        call get_value(table, "minutes", minutes, 0, stat=stat, origin=origin)
-        if (stat /= 0) then
-            call fatal_error(error, context%report( &
-                "Cannot read minutes", origin, "expected integer value"))
-            return
-        end if
-        call get_value(table, "seconds", seconds, 0, stat=stat, origin=origin)
-        if (stat /= 0) then
-            call fatal_error(error, context%report( &
-                "Cannot read seconds", origin, "expected integer value"))
-            return
-        end if
+        call get_value(table, ydays, days, 1, stat=stat, origin=origin)
+        call error_message(ydays, 'integer value', stat, origin, context, error)
+        if (allocated(error)) return
+
+        call get_value(table, yhours, hours, 0, stat=stat, origin=origin)
+        call error_message(yhours, 'integer value', stat, origin, context, error)
+        if (allocated(error)) return
+
+        call get_value(table, yminutes, minutes, 0, stat=stat, origin=origin)
+        call error_message(yminutes, 'integer value', stat, origin, context, error)
+        if (allocated(error)) return
+
+        call get_value(table, yseconds, seconds, 0, stat=stat, origin=origin)
+        call error_message(yseconds, 'integer value', stat, origin, context, error)
+        if (allocated(error)) return
 
         input = timedelta(days, hours, minutes, seconds, 0)
     end subroutine
@@ -150,60 +130,48 @@ contains
 
         emission_default = datetime(huge(stat), 1, 1, 0, 0, 0)
 
-        call get_value(table, "forecast", input%forecast, &
+        call get_value(table, yforecast, input%forecast, &
             .false., stat, origin)
-        if (stat /= 0) then
-            call fatal_error(error, context%report( &
-                "Cannot read forecast", origin, "expected logical value"))
-            return
-        end if
+        call error_message(yforecast, 'logical value', stat, origin, context, error)
+        if (allocated(error)) return
 
-        call get_value(table, "emission-date", input%emission_date, &
+        call get_value(table, yemission, input%emission_date, &
             emission_default, stat, origin)
-        if (stat /= 0) then
-            call fatal_error(error, context%report( &
-                "Cannot read emission-date", origin, "expected datetime"))
-            return
-        end if
+        call error_message(yemission, 'datetime value', stat, origin, context, error)
 
-        call get_value(table, "scope", child, stat=stat, origin=origin)
+        call get_value(table, yscope, child, stat=stat, origin=origin)
         if (.not. associated(child)) then
-            call fatal_error(error, context%report( &
-                "Cannot read scope", origin, "expected table"))
-            return
+            call error_message(yscope, 'table', 1, origin, context, error)
+            if (allocated(error)) return
         endif
         call read_time_step(context, error, input%scope, child)
         if (allocated(error)) return
 
-        call get_value(table, "year-members", child, stat=stat, origin=origin)
+        call get_value(table, ymembers, child, stat=stat, origin=origin)
         if (.not. associated(child)) then
-            call get_value(table, "year-members", array, stat=stat, origin=origin)
-            if (stat /= 0) then
-                call fatal_error(error, context%report( &
-                    "Cannot read year-members", origin, "expected table or array"))
-                return
-            endif
+            call get_value(table, ymembers, array, stat=stat, origin=origin)
+            call error_message(ymembers, 'table or array', &
+                stat, origin, context, error)
+            if (allocated(error)) return
             call read_year_members_array(context, input, array)
         else
             call read_year_members_table(context, error, input, child)
             if (allocated(error)) return
         endif
 
-        call get_value(table, "input-format", child, stat=stat, origin=origin)
+        call get_value(table, yinput_format, child, stat=stat, origin=origin)
         if (.not. associated(child)) then
-            call fatal_error(error, context%report( &
-                "Cannot read input-format", origin, "expected table"))
-            return
+            call error_message(yinput_format, 'table', 1, origin, context, error)
+            if (allocated(error)) return
         endif
         call read_input_format(context, error, input%input_fmt, child)
         if (allocated(error)) return
 
-        call get_value(table, "files", child, requested=.false., stat=stat, origin=origin)
-        if (stat /= 0) then
-            call fatal_error(error, context%report( &
-                "Cannot read files", origin, "expected table"))
-            return
-        endif
+        call get_value(table, yfiles, child, requested=.false., &
+            stat=stat, origin=origin)
+        call error_message(yfiles, 'table', stat, origin, context, error)
+        if (allocated(error)) return
+
         if (associated(child)) then
             call read_files(context, error, input%files, child)
             if (allocated(error)) return
@@ -239,28 +207,23 @@ contains
 
         def = huge(first)
 
-        call get_value(table, "first", first, def, &
+        call get_value(table, yfirst, first, def, &
             stat=stat, origin=origin)
-        if (stat /= 0) then
-            call fatal_error(error, context%report( &
-                "Cannot read first", origin, "expected integer value"))
-            return
-        end if
+        call error_message(yfirst, 'integer value', &
+            stat, origin, context, error)
+        if (allocated(error)) return
 
-        call get_value(table, "last", last, def, &
+        call get_value(table, ylast, last, def, &
             stat=stat, origin=origin)
-        if (stat /= 0) then
-            call fatal_error(error, context%report( &
-                "Cannot read last", origin, "expected integer value"))
-            return
-        end if
+        call error_message(ylast, 'integer value', &
+            stat, origin, context, error)
+        if (allocated(error)) return
 
-        call get_value(table, "step", step, 1, stat=stat, origin=origin)
-        if (stat /= 0) then
-            call fatal_error(error, context%report( &
-                "Cannot read step", origin, "expected integer value"))
-            return
-        end if
+        call get_value(table, ystep, last, 1, &
+            stat=stat, origin=origin)
+        call error_message(ystep, 'integer value', &
+            stat, origin, context, error)
+        if (allocated(error)) return
 
         if ((first /= def) .and. (last /= def) .and. (last > first)) then
             real_year = (last-first) / step
@@ -284,26 +247,23 @@ contains
 
         start_default = datetime(1900, 1, 1, 0, 0, 0)
 
-        call get_value(table, "multiple-meteo-files", input%meteo_files, .false., stat=stat, origin=origin)
-        if (stat /= 0) then
-            call fatal_error(error, context%report( &
-                "Cannot read multiple-meteo-files", origin, "expected boolean"))
-            return
-        end if
+        call get_value(table, ymeteo_files, input%meteo_files, .false., &
+            stat=stat, origin=origin)
+        call error_message(ymeteo_files, 'boolean value', stat, origin, &
+            context, error)
+        if (allocated(error)) return
 
-        call get_value(table, "starting-date", input%starting_date, start_default, &
-            stat, origin)
-        if (stat /= 0) then
-            call fatal_error(error, context%report( &
-                "Cannot read starting-date", origin, "expected datetime"))
-            return
-        end if
+        call get_value(table, ystarting_date, input%starting_date, &
+            start_default, stat, origin)
+        call error_message(ystarting_date, 'datetime value', stat, origin, &
+            context, error)
+        if (allocated(error)) return
 
-        call get_value(table, "time-step", child, stat=stat, origin=origin)
+        call get_value(table, ytstep, child, stat=stat, origin=origin)
         if (.not. associated(child)) then
-            call fatal_error(error, context%report( &
-                "Cannot read time-step", origin, "expected table"))
-            return
+            call error_message(ytstep, 'table', 1, origin, &
+                context, error)
+            if (allocated(error)) return
         endif
         call read_time_step(context, error, input%tstep, child)
         if (allocated(error)) return
@@ -318,40 +278,28 @@ contains
 
         integer :: stat, origin
 
-        call get_value(table, "budget", input%budget, .false., &
+        call get_value(table, ybudget, input%budget, .false., &
             stat=stat, origin=origin)
-        if (stat /= 0) then
-            call fatal_error(error, context%report( &
-                "Cannot read budget", origin, "expected boolean"))
-            return
-        end if
+        call error_message(ybudget, 'boolean value', stat, origin, &
+            context, error)
         if (allocated(error)) return
 
-        call get_value(table, "criteria", input%criteria, .true., &
+        call get_value(table, ycriteria, input%criteria, .true., &
             stat=stat, origin=origin)
-        if (stat /= 0) then
-            call fatal_error(error, context%report( &
-                "Cannot read criteria", origin, "expected boolean"))
-            return
-        end if
+        call error_message(ybudget, 'boolean value', stat, origin, &
+            context, error)
         if (allocated(error)) return
 
-        call get_value(table, "parameters", input%parameters, .true., &
+        call get_value(table, yparameters, input%parameters, .true., &
             stat=stat, origin=origin)
-        if (stat /= 0) then
-            call fatal_error(error, context%report( &
-                "Cannot read parameters", origin, "expected boolean"))
-            return
-        end if
+        call error_message(yparameters, 'boolean value', stat, origin, &
+            context, error)
         if (allocated(error)) return
 
-        call get_value(table, "toml", input%toml, .true., &
+        call get_value(table, ytoml, input%toml, .true., &
             stat=stat, origin=origin)
-        if (stat /= 0) then
-            call fatal_error(error, context%report( &
-                "Cannot read toml", origin, "expected boolean"))
-            return
-        end if
+        call error_message(ytoml, 'boolean value', stat, origin, &
+            context, error)
         if (allocated(error)) return
     end subroutine read_output_format
 
@@ -363,68 +311,57 @@ contains
 
         integer :: stat, origin
 
-        call get_value(table, "rainfall", input%rainfall, stat=stat, origin=origin)
-        if (stat /= 0) then
-            call fatal_error(error, context%report( &
-                "Cannot read rainfall", origin, "expected string value"))
-            return
-        end if
+        call get_value(table, yrainfall, input%rainfall, stat=stat, &
+            origin=origin)
+        call error_message(yrainfall, 'string value', stat, origin, &
+            context, error)
+        if (allocated(error)) return
 
-        call get_value(table, "pet", input%pet, stat=stat, origin=origin)
-        if (stat /= 0) then
-            call fatal_error(error, context%report( &
-                "Cannot read pet", origin, "expected string value"))
-            return
-        end if
+        call get_value(table, ypet, input%pet, stat=stat, origin=origin)
+        call error_message(ypet, 'string value', stat, origin, &
+            context, error)
+        if (allocated(error)) return
 
-        call get_value(table, "snow", input%snow, stat=stat, origin=origin)
-        if (stat /= 0) then
-            call fatal_error(error, context%report( &
-                "Cannot read snow", origin, "expected string value"))
-            return
-        end if
+        call get_value(table, ysnow, input%snow, stat=stat, origin=origin)
+        call error_message(ysnow, 'string value', stat, origin, &
+            context, error)
+        if (allocated(error)) return
 
-        call get_value(table, "temperature", input%temperature, stat=stat, origin=origin)
-        if (stat /= 0) then
-            call fatal_error(error, context%report( &
-                "Cannot read temperature", origin, "expected string value"))
-            return
-        end if
+        call get_value(table, ytemperature, input%temperature, &
+            stat=stat, origin=origin)
+        call error_message(ytemperature, 'string value', stat, origin, &
+            context, error)
+        if (allocated(error)) return
 
-        call get_value(table, "tree", input%tree, stat=stat, origin=origin)
-        if (stat /= 0) then
-            call fatal_error(error, context%report( &
-                "Cannot read tree", origin, "expected string value"))
-            return
-        end if
+        call get_value(table, ytree, input%tree, &
+            stat=stat, origin=origin)
+        call error_message(ytree, 'string value', stat, origin, &
+            context, error)
+        if (allocated(error)) return
 
-        call get_value(table, "riverobs", input%riverobs, stat=stat, origin=origin)
-        if (stat /= 0) then
-            call fatal_error(error, context%report( &
-                "Cannot read riverobs", origin, "expected string value"))
-            return
-        end if
+        call get_value(table, yriverobs, input%riverobs, &
+            stat=stat, origin=origin)
+        call error_message(yriverobs, 'string value', stat, origin, &
+            context, error)
+        if (allocated(error)) return
 
-        call get_value(table, "riverpumping", input%riverpumping, stat=stat, origin=origin)
-        if (stat /= 0) then
-            call fatal_error(error, context%report( &
-                "Cannot read riverpumping", origin, "expected string value"))
-            return
-        end if
+        call get_value(table, yriverpumping, input%riverpumping, &
+            stat=stat, origin=origin)
+        call error_message(yriverpumping, 'string value', stat, origin, &
+            context, error)
+        if (allocated(error)) return
 
-        call get_value(table, "groundwaterobs", input%groundwaterobs, stat=stat, origin=origin)
-        if (stat /= 0) then
-            call fatal_error(error, context%report( &
-                "Cannot read groundwaterobs", origin, "expected string value"))
-            return
-        end if
+        call get_value(table, ygwobs, input%groundwaterobs, &
+            stat=stat, origin=origin)
+        call error_message(ygwobs, 'string value', stat, origin, &
+            context, error)
+        if (allocated(error)) return
 
-        call get_value(table, "groundwaterpumping", input%groundwaterpumping, stat=stat, origin=origin)
-        if (stat /= 0) then
-            call fatal_error(error, context%report( &
-                "Cannot read groundwaterpumping", origin, "expected string value"))
-            return
-        end if
+        call get_value(table, ygwpumping, input%groundwaterpumping, &
+            stat=stat, origin=origin)
+        call error_message(ygwpumping, 'string value', stat, origin, &
+            context, error)
+        if (allocated(error)) return
 
     end subroutine
 
@@ -436,63 +373,52 @@ contains
 
         integer :: stat, origin
 
-        call get_value(table, "maxit", input%maxit, 0, stat=stat, origin=origin)
-        if (stat /= 0) then
-            call fatal_error(error, context%report( &
-                "Cannot read maxit", origin, "expected integer value"))
-            return
-        end if
+        call get_value(table, ymaxit, input%maxit, 0, stat=stat, origin=origin)
+        call error_message(ymaxit, 'integer value', stat, origin, &
+            context, error)
+        if (allocated(error)) return
 
-        call get_value(table, "starting-cycles", input%cycles, 0, stat=stat, origin=origin)
-        if (stat /= 0) then
-            call fatal_error(error, context%report( &
-                "Cannot read starting-cycles", origin, "expected integer value"))
-            return
-        end if
+        call get_value(table, ycycles, input%cycles, 0, stat=stat, origin=origin)
+        call error_message(ycycles, 'integer value', stat, origin, &
+            context, error)
+        if (allocated(error)) return
 
-        call get_value(table, "starting-date", input%starting_date, &
+        call get_value(table, ystarting_date, input%starting_date, &
             datetime(huge(stat), 1, 1, 0, 0, 0), stat=stat, origin=origin)
-        if (stat /= 0) then
-            call fatal_error(error, context%report( &
-                "Cannot read starting-date", origin, "expected datetime value"))
-            return
-        end if
+        call error_message(ystarting_date, 'datetime value', stat, origin, &
+            context, error)
+        if (allocated(error)) return
 
-        call get_value(table, "ending-date", input%ending_date, &
+        call get_value(table, yending_date, input%ending_date, &
             datetime(huge(stat), 1, 1, 0, 0, 0), stat=stat, origin=origin)
-        if (stat /= 0) then
-            call fatal_error(error, context%report( &
-                "Cannot read ending-date", origin, "expected datetime value"))
-            return
-        end if
+        call error_message(yending_date, 'datetime value', stat, origin, &
+            context, error)
+        if (allocated(error)) return
 
-        call get_value(table, "transformation", input%transformation, "no", stat=stat, origin=origin)
-        if (stat /= 0) then
-            call fatal_error(error, context%report( &
-                "Cannot read transformation", origin, "expected string value"))
-            return
-        end if
+        call get_value(table, ytransformation, input%transformation, &
+            "no", stat=stat, origin=origin)
+        call error_message(ytransformation, 'string value', stat, origin, &
+            context, error)
+        if (allocated(error)) return
 
-        call get_value(table, "method", input%selected_basins, "all", stat=stat, origin=origin)
-        if (stat /= 0) then
-            call fatal_error(error, context%report( &
-                "Cannot read method", origin, "expected string value"))
-            return
-        end if
+        call get_value(table, yselected_basins, input%selected_basins, &
+            "all", stat=stat, origin=origin)
+        call error_message(yselected_basins, 'string value', stat, origin, &
+            context, error)
+        if (allocated(error)) return
 
-        call get_value(table, "river-objective-function", input%objective_function, "nse", stat=stat, origin=origin)
-        if (stat /= 0) then
-            call fatal_error(error, context%report( &
-                "Cannot read river-objective-function", origin, "expected string value"))
-            return
-        end if
+        call get_value(table, yobjective_function, input%objective_function, &
+            "nse", stat=stat, origin=origin)
+        call error_message(yobjective_function, 'string value', stat, origin, &
+            context, error)
+        if (allocated(error)) return
     end subroutine read_optimization
 
     subroutine dump_to_toml(self, table)
         class(common_record), intent(inout) :: self
         type(toml_table), intent(inout) :: table
 
-        call set_value(table, "name", self%name)
+        call set_value(table, yname, self%name)
 
         call write_files(table, self%filenames)
 
@@ -515,34 +441,34 @@ contains
 
         def = huge(i)
 
-        call get_value(table, "optimization", child)
+        call get_value(table, yoptimization, child)
 
         if (input%maxit > 0) then
-            call set_value(child, "maxit", input%maxit)
+            call set_value(child, ymaxit, input%maxit)
         endif
 
         if (input%starting_date%getYear() /= def) then
-            call set_value(child, "starting-date", input%starting_date)
+            call set_value(child, ystarting_date, input%starting_date)
         endif
 
         if (input%ending_date%getYear() /= def) then
-            call set_value(child, "ending-date", input%ending_date)
+            call set_value(child, yending_date, input%ending_date)
         endif
 
         if (input%cycles > 0) then
-            call set_value(child, "starting-cycles", input%cycles)
+            call set_value(child, ycycles, input%cycles)
         endif
 
         if (input%transformation /= "no") then
-            call set_value(child, "transformation", input%transformation)
+            call set_value(child, ytransformation, input%transformation)
         endif
 
         if (input%selected_basins /= "all") then
-            call set_value(child, "method", input%selected_basins)
+            call set_value(child, yselected_basins, input%selected_basins)
         endif
 
         if (input%objective_function /= "nse") then
-            call set_value(child, "river-objective-function", &
+            call set_value(child, yobjective_function, &
                 input%objective_function)
         endif
     end subroutine write_optimization
@@ -558,14 +484,14 @@ contains
 
         emission_default = datetime(huge(n), 1, 1, 0, 0, 0)
 
-        call get_value(table, "forecast", child)
+        call get_value(table, yforecast, child)
 
         if (input%forecast) then
-            call set_value(child, "forecast", input%forecast)
+            call set_value(child, yforecast, input%forecast)
         endif
 
         if (input%emission_date /= emission_default) then
-            call set_value(child, "emission-date", input%emission_date)
+            call set_value(child, yemission, input%emission_date)
         endif
 
         if (input%scope%total_seconds() /= 86400.) then
@@ -589,14 +515,14 @@ contains
 
         start_default = datetime(1900, 1, 1, 0, 0, 0)
 
-        call get_value(table, "input-format", child)
+        call get_value(table, yinput_format, child)
 
         if (input%meteo_files) then
-            call set_value(child, "multiple-meteo-files", input%meteo_files)
+            call set_value(child, ymeteo_files, input%meteo_files)
         endif
 
         if (input%starting_date /= start_default) then
-            call set_value(child, "starting-date", input%starting_date)
+            call set_value(child, ystarting_date, input%starting_date)
         endif
 
         if (input%tstep%total_seconds() /= 86400.) then
@@ -611,22 +537,22 @@ contains
 
         type(toml_table), pointer :: child
 
-        call get_value(table, "output-format", child)
+        call get_value(table, youtput_format, child)
 
         if (input%budget) then
-            call set_value(child, "budget", input%budget)
+            call set_value(child, ybudget, input%budget)
         endif
 
         if (.not. input%criteria) then
-            call set_value(child, "criteria", input%criteria)
+            call set_value(child, ycriteria, input%criteria)
         endif
 
         if (.not. input%parameters) then
-            call set_value(child, "parameters", input%parameters)
+            call set_value(child, yparameters, input%parameters)
         endif
 
         if (.not. input%parameters) then
-            call set_value(child, "toml", input%toml)
+            call set_value(child, ytoml, input%toml)
         endif
 
     end subroutine write_output_format
@@ -637,42 +563,42 @@ contains
 
         type(toml_table), pointer :: child
 
-        call get_value(table, "files", child)
+        call get_value(table, yfiles, child)
 
         if (input%pet /= "") then
-            call set_value(child, "pet", input%pet)
+            call set_value(child, ypet, input%pet)
         endif
 
         if (input%rainfall /= "") then
-            call set_value(child, "rainfall", input%rainfall)
+            call set_value(child, yrainfall, input%rainfall)
         endif
 
         if (input%snow /= "") then
-            call set_value(child, "snow", input%snow)
+            call set_value(child, ysnow, input%snow)
         endif
 
         if (input%temperature /= "") then
-            call set_value(child, "temperature", input%temperature)
+            call set_value(child, ytemperature, input%temperature)
         endif
 
         if (input%tree /= "") then
-            call set_value(child, "tree", input%tree)
+            call set_value(child, ytree, input%tree)
         endif
 
         if (input%riverobs /= "") then
-            call set_value(child, "riverobs", input%riverobs)
+            call set_value(child, yriverobs, input%riverobs)
         endif
 
         if (input%riverpumping /= "") then
-            call set_value(child, "riverpumping", input%riverpumping)
+            call set_value(child, yriverpumping, input%riverpumping)
         endif
 
         if (input%groundwaterobs /= "") then
-            call set_value(child, "groundwaterobs", input%groundwaterobs)
+            call set_value(child, ygwobs, input%groundwaterobs)
         endif
 
         if (input%groundwaterpumping /= "") then
-            call set_value(child, "groundwaterpumping", input%groundwaterpumping)
+            call set_value(child, ygwpumping, input%groundwaterpumping)
         endif
     end subroutine
 
@@ -682,20 +608,20 @@ contains
 
         type(toml_table), pointer :: child
 
-        call get_value(table, "time-step", child)
+        call get_value(table, ytstep, child)
         child%inline = .true.
 
         if (input%getDays() > 0) then
-            call set_value(child, "days", input%getDays())
+            call set_value(child, ydays, input%getDays())
         endif
         if (input%getHours() > 0) then
-            call set_value(child, "hours", input%getHours())
+            call set_value(child, yhours, input%getHours())
         endif
         if (input%getMinutes() > 0) then
-            call set_value(child, "minutes", input%getMinutes())
+            call set_value(child, yminutes, input%getMinutes())
         endif
         if (input%getSeconds() > 0) then
-            call set_value(child, "seconds", input%getSeconds())
+            call set_value(child, yseconds, input%getSeconds())
         endif
 
     end subroutine write_time_step
@@ -706,7 +632,7 @@ contains
 
         type(toml_array), pointer :: array
 
-        call get_value(table, "year_members", array)
+        call get_value(table, ymembers, array)
         call set_value(array, input)
 
     end subroutine write_year_members

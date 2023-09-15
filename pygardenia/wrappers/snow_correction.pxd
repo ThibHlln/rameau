@@ -1,8 +1,10 @@
 cdef class SnowCorrection:
     cdef void *_ptr
-    cdef bint _destroy 
+    cdef bint _alloc 
+    @staticmethod
+    cdef SnowCorrection _no_alloc()
 
-cdef extern:
+cdef extern from '':
     cdef void snow_correction_alloc(void *ptr)
     cdef void snow_correction_dealloc(void *ptr)
     cdef void snow_correction_get_temperature(void *ptr, void *ptr1)

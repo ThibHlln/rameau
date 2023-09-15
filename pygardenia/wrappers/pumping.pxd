@@ -1,8 +1,10 @@
 cdef class Pumping:
     cdef void *_ptr
-    cdef bint _destroy 
+    cdef bint _alloc
+    @staticmethod
+    cdef Pumping _no_alloc()
 
-cdef extern:
+cdef extern from '':
     cdef void pumping_alloc(void *ptr)
     cdef void pumping_dealloc(void *ptr)
     cdef void pumping_get_river(void *ptr, void *ptr1)

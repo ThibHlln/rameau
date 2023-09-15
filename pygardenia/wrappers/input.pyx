@@ -5,48 +5,37 @@ from libc.stdlib cimport malloc, free
 
 from pygardenia.wrappers.datetime_f cimport Datetime_f
 cimport pygardenia.wrappers.input as wrapper
-from pygardenia.wrappers.utils import _check_kwargs
+from pygardenia.wrappers._utils import _check_kwargs
 
 cdef class Input:
     def __cinit__(self, *args, **kwargs):
-        alloc = kwargs.get("alloc", True)
-        if alloc:
+        self._alloc = kwargs.get("_alloc", True)
+        if self._alloc:
             wrapper.input_alloc(&self._ptr)
-            self._destroy = True
-        else:
-            self._destroy = False
     
     def __dealloc__(self):
-        if self._destroy:
+        if self._alloc:
             wrapper.input_dealloc(&self._ptr)
 
-    def __init__(
-            self,
-            data: np.ndarray[int | float] = np.array([[]]),
-            dates: pd.DatetimeIndex = None,
-            **kwargs
-        ):
+    def __init__(self, data= np.array([[]]), dates=None):
+        self.data = data.astype(np.float32)
+        self.nbasin = self.data.shape[1]
+        self.ntimestep = self.data.shape[0]
         
-        _check_kwargs(
-            kwargs,
-            ["data", "dates"]
-        )
+        if dates is None:
+            self.dates = pd.date_range(
+                "1900-1-1", periods=self.ntimestep, freq="D"
+            )
+        else:
+            self.dates = dates
+        
+        if self.dates.shape[0] != self.ntimestep:
+            raise ValueError("Shapes mismatch.")
 
-        alloc = kwargs.get("alloc", True)
-        if alloc:
-            self.data = data.astype(np.float32)
-            self.nbasin = self.data.shape[1]
-            self.ntimestep = self.data.shape[0]
-        
-            if dates is None:
-                self.dates = pd.date_range(
-                    "1900-1-1", periods=self.ntimestep, freq="D"
-                )
-            else:
-                self.dates = dates
-        
-            if self.dates.shape[0] != self.ntimestep:
-                raise ValueError("Shapes mismatch.")
+    @staticmethod
+    cdef Input _no_alloc():
+        cdef Input wrapper = Input.__new__(Input, _alloc=False)
+        return wrapper
 
     @property
     def nodata(self):
@@ -107,7 +96,7 @@ cdef class Input:
         if alloc:
             wrapper.input_get_dates(&self._ptr, ptr1, &arr_size)
             for i in range(arr_size):
-                t1 = Datetime_f(alloc=False)
+                t1 = Datetime_f._no_alloc()
                 t1._ptr = ptr1[i]
                 arr[i] = t1.getDatetime()
         free(ptr1)

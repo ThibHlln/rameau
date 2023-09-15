@@ -1,38 +1,29 @@
 from pygardenia.wrappers.parameter cimport Parameter
-from pygardenia.wrappers.utils import _check_kwargs, _construct_type
+from pygardenia.wrappers._utils import _construct_type
 cimport pygardenia.wrappers.thorn_res as wrapper
 
 cdef class ThornthwaiteReservoir:
-    def __cinit__(self, **kwargs):
-        alloc = kwargs.get("alloc", True)
-        if alloc:
+    def __cinit__(self, *args, **kwargs):
+        self._alloc = kwargs.get("_alloc", True)
+        if self._alloc:
             wrapper.thorn_res_alloc(&self._ptr)
-            self._destroy = True
-        else:
-            self._destroy = False
 
-    def __init__(
-            self,
-            capacity: dict | Parameter = None,
-            **kwargs
-        ):
-        super().__init__()
-
-        _check_kwargs(
-            kwargs,
-            ["alloc", "capacity"]
-        )
-
+    def __init__(self, capacity=None):
         if capacity is not None:
             self.capacity = _construct_type(capacity, Parameter)
     
     def __dealloc__(self):
-        if self._destroy:
+        if self._alloc:
             wrapper.thorn_res_dealloc(&self._ptr)
+
+    @staticmethod
+    cdef ThornthwaiteReservoir _no_alloc():
+        cdef ThornthwaiteReservoir wrapper = ThornthwaiteReservoir.__new__(ThornthwaiteReservoir, _alloc=False)
+        return wrapper
     
     @property
     def capacity(self):
-        var = Parameter(alloc=False)
+        var = Parameter._no_alloc()
         wrapper.thorn_res_get_capacity(&self._ptr, &var._ptr)
         return var
 

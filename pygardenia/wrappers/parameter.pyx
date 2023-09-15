@@ -1,50 +1,33 @@
-from pygardenia.wrappers.utils import _check_kwargs
 cimport pygardenia.wrappers.parameter as cparameter
+from pygardenia.wrappers._utils import _check_kwargs
 
 cdef class Parameter:
-    def __cinit__(self, **kwargs):
-        alloc = kwargs.get("alloc", True)
-        if alloc:
+    def __cinit__(self, *args, **kwargs):
+        self._alloc = kwargs.get("_alloc", True)
+        if self._alloc:
             cparameter.parameter_alloc(&self._ptr)
-            self._destroy = True
-        else:
-            self._destroy = False
     
     def __dealloc__(self):
-        if self._destroy:
+        if self._alloc:
             cparameter.parameter_dealloc(&self._ptr)
 
-    def __init__(
-            self,
-            value: int | float = None,
-            min: int | float  = None,
-            max: int | float  = None,
-            opti: int | float  = None,
-            sameas: int | float  = None,
-            **kwargs
-        ):
-
-        _check_kwargs(
-            kwargs,
-            ["alloc", "value", "min", "max", "opti", "sameas"]
-        )
-
-        if value is not None:
-            self.value = float(value)
-        if min is not None:
-            self.min = float(min)
-        if max is not None:
-            self.max = float(max)
-        if opti is not None:
-            self.opti = int(opti)
-        if sameas is not None:
-            self.sameas = int(sameas)
-
+    def __init__(self, value=0, opti=False, lower=0, upper=0, sameas=0):
+        self.value = value
+        self.opti = opti
+        self.lower = lower
+        self.upper = upper
+        self.sameas = sameas
+    
+    @staticmethod
+    cdef Parameter _no_alloc():
+        cdef Parameter wrapper = Parameter.__new__(Parameter, _alloc=False)
+        return wrapper
+    
     def to_dict(self):
         return {
             "value":self.value,
-            "min":self.min,
-            "max":self.max,
+            "lower":self.lower,
+            "upper":self.upper,
             "opti":self.opti,
             "saemas":self.sameas
         }
@@ -60,33 +43,33 @@ cdef class Parameter:
         cparameter.parameter_set_value(&self._ptr, &var)
 
     @property
-    def min(self):
+    def lower(self):
         cdef float var
-        cparameter.parameter_get_min(&self._ptr, &var)
+        cparameter.parameter_get_lower(&self._ptr, &var)
         return var
     
-    @min.setter
-    def min(self, float var):
-        cparameter.parameter_set_min(&self._ptr, &var)
+    @lower.setter
+    def lower(self, float var):
+        cparameter.parameter_set_lower(&self._ptr, &var)
 
     @property
-    def max(self):
+    def upper(self):
         cdef float var
-        cparameter.parameter_get_max(&self._ptr, &var)
+        cparameter.parameter_get_upper(&self._ptr, &var)
         return var
     
-    @max.setter
-    def max(self, float var):
-        cparameter.parameter_set_max(&self._ptr, &var)
+    @upper.setter
+    def upper(self, float var):
+        cparameter.parameter_set_upper(&self._ptr, &var)
 
     @property
     def opti(self):
-        cdef int var
+        cdef bint var
         cparameter.parameter_get_opti(&self._ptr, &var)
         return var
     
     @opti.setter
-    def opti(self, int var):
+    def opti(self, bint var):
         cparameter.parameter_set_opti(&self._ptr, &var)
 
     @property

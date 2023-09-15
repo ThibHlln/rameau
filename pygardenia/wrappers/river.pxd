@@ -1,8 +1,10 @@
 cdef class River:
     cdef void *_ptr
-    cdef bint _destroy 
+    cdef bint _alloc 
+    @staticmethod
+    cdef River _no_alloc()
 
-cdef extern:
+cdef extern from '':
     cdef void river_alloc(void *ptr)
     cdef void river_dealloc(void *ptr)
     cdef void river_get_area(void *ptr, void *ptr1)
