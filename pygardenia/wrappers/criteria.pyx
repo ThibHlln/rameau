@@ -10,7 +10,6 @@ cdef class CriteriaGroundwater:
         if self._alloc:
             wrapper.criteria_groundwater_dealloc(&self._ptr)
 
-
     @staticmethod
     cdef CriteriaGroundwater _no_alloc():
         cdef CriteriaGroundwater wrapper = CriteriaGroundwater.__new__(CriteriaGroundwater, _alloc=False)

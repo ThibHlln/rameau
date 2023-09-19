@@ -146,22 +146,23 @@ contains
         self%output_fmt = com%output_fmt
     end subroutine
 
-    subroutine dump_to_toml(self, file_toml, sim)
+    subroutine dump_to_toml(self, file_toml, name, basin_tree)
         class(model), intent(inout) :: self
         character(len=*), intent(in) :: file_toml
-        class(simulation), intent(in) :: sim
+        character(len=*), intent(in) :: name
+        type(tree), intent(in) :: basin_tree
 
         type(common_record) :: com
         type(basin_record) :: bas
 
-        com%name = sim%name
+        com%name = name
         com%input_fmt = self%inputc%fmt
         com%output_fmt = self%output_fmt
         com%filenames = self%filenames
         com%opt = self%optic%opt
         com%forecast = self%forecastc%fcast
 
-        bas%basin_tree = sim%basin_tree
+        bas%basin_tree = basin_tree
 
         call dump_bas_and_com(file_toml, com, bas)
     end subroutine
@@ -211,7 +212,7 @@ contains
 
         if (self%output_fmt%toml) then
             write(name, *) trim(dir)//"/parameters.toml"
-            call self%dump_to_toml(dir, sim)
+            call self%dump_to_toml(name, sim%name, sim%basin_tree)
         endif
 
         if (self%optic%opt%maxit > 0) then

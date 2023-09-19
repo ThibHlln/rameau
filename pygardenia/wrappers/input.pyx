@@ -5,7 +5,6 @@ from libc.stdlib cimport malloc, free
 
 from pygardenia.wrappers.datetime_f cimport Datetime_f
 cimport pygardenia.wrappers.input as wrapper
-from pygardenia.wrappers._utils import _check_kwargs
 
 cdef class Input:
     def __cinit__(self, *args, **kwargs):

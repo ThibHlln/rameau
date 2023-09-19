@@ -1,25 +1,18 @@
-import unittest
 import pygardenia as pg
+from base import BaseTestCase
 
-class TestCorrection(unittest.TestCase):
-    def test_constructor(self):
-        area = pg.Parameter(value=5, upper=10)
-        rain = pg.Parameter(value=4, lower=10)
-        pet = pg.Parameter(value=3, opti=False)
-        foo = pg.Correction(
-            rainfall=rain,
-            area=area,
-            pet=pet
-        )
-        self.assertEqual(foo.area.value, 5)
-        self.assertEqual(foo.rainfall.lower, 10)
-        self.assertEqual(foo.pet.opti, False)
+
+class TestCorrection(BaseTestCase.BaseParamClass):
+    def setUp(self):
+        self.obj = pg.Correction
+        self.keys = {
+            "rainfall":self.param,
+            "area":self.param,
+            "pet":self.param
+        }
 
     def test_assign_parameter(self):
-        rain = pg.Parameter(value=4, lower=10)
-        foo = pg.Correction(
-            rainfall=rain,
-        )
-        rain = pg.Parameter(value=2, lower=10)
-        foo.rainfall = rain
-        self.assertEqual(foo.rainfall.value, 2)
+        foo = pg.Correction()
+        foo.rainfall = self.param
+        self.assertEqual(foo.rainfall, self.param)
+    

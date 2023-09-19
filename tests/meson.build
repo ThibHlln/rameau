@@ -24,6 +24,7 @@ python_sources = [
   'test_model.py',
   'test_optimization.py',
   'test_forecast.py',
+  'test_keywords.py',
 ]
 
 py.install_sources(

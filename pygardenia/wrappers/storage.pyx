@@ -1,6 +1,6 @@
 from pygardenia.wrappers.parameter cimport Parameter
 cimport pygardenia.wrappers.storage as wrapper
-from pygardenia.wrappers._utils import _construct_type
+from pygardenia.wrappers._utils import _construct_type, _check_bool
 
 cdef class Storage:
     def __cinit__(self, *args, **kwargs):
@@ -16,7 +16,14 @@ cdef class Storage:
         if coefficient is not None:
             self.coefficient = _construct_type(coefficient, Parameter)
 
+        _check_bool(regression)
         self.regression = regression
+    
+    def __eq__(self, Storage other):
+        return (
+            self.regression == other.regression and
+            self.coefficient == other.coefficient
+        )
 
     @staticmethod
     cdef Storage _no_alloc():

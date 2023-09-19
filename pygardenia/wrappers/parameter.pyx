@@ -1,5 +1,5 @@
 cimport pygardenia.wrappers.parameter as cparameter
-from pygardenia.wrappers._utils import _check_kwargs
+from pygardenia.wrappers._utils import _check_bool
 
 cdef class Parameter:
     def __cinit__(self, *args, **kwargs):
@@ -13,10 +13,20 @@ cdef class Parameter:
 
     def __init__(self, value=0, opti=False, lower=0, upper=0, sameas=0):
         self.value = value
+        _check_bool(opti)
         self.opti = opti
         self.lower = lower
         self.upper = upper
         self.sameas = sameas
+
+    def __eq__(self, Parameter other):
+        return (
+            self.value == other.value and
+            self.opti == other.opti and
+            self.lower == other.lower and
+            self.upper == other.upper and
+            self.sameas == other.sameas
+        )
     
     @staticmethod
     cdef Parameter _no_alloc():

@@ -1,7 +1,8 @@
 from typing import Optional
 import pygardenia as pg
+from pydantic import BaseModel
 
-class Correction:
+class Correction(BaseModel):
     """
     Correction class.
 
@@ -9,13 +10,7 @@ class Correction:
     :param rainfall: Rainfall correction factor (%)
     :param pet: PET correction factor (%)
     """
-    area: pg.Parameter
-    rainfall : pg.Parameter
-    pet : pg.Parameter
-    def __init__(
-            self,
-            area: Optional[dict | pg.Parameter] = None,
-            rainfall: Optional[dict | pg.Parameter] = None,
-            pet: Optional[dict | pg.Parameter] = None
-        ) -> None: ...
+    area: Optional[dict | pg.Parameter] = None
+    rainfall: Optional[dict | pg.Parameter] = None
+    pet: Optional[dict | pg.Parameter] = None
     

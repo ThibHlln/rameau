@@ -1,86 +1,29 @@
-import unittest
 import pygardenia as pg
+import numpy as np
+from base import BaseTestCase
 
-class TestGroundwater(unittest.TestCase):
-    def test_constructor(self):
-        gw1 = pg.GroundwaterReservoir(
-            halflife_baseflow=dict(
-                value=1, opti=True
-            ),
-            halflife_drainage=dict(
-                value=1, opti=True
-            ),
+class TestGroundwater(BaseTestCase.BaseParamClass):
+    def setUp(self):
+        of = pg.Overflow(threshold=self.param)
+        res = pg.GroundwaterReservoir(
+            halflife_baseflow=self.param,
+            halflife_drainage=self.param,
+            exchanges=self.param,
+            overflow=of
         )
-        gw2 = pg.GroundwaterReservoir(
-            halflife_baseflow=dict(
-                value=1, opti=True
-            ),
+        sto = pg.Storage(
+            coefficient=self.param
         )
-        foo = pg.Groundwater(
-            reservoir=[gw1, gw2],
-            storage=dict(
-                coefficient=dict(value=1),
-                regression=True
-            ),
-            baselevel=dict(opti=True),
-        )
-        self.assertEqual(foo.storage.coefficient.value, 1)
-        self.assertEqual(foo.baselevel.opti, True)
-        self.assertEqual(foo.reservoir[0].halflife_baseflow.value, 1)
+
+        self.keys = {
+            'weight':1.2,
+            'reservoir':np.array([res, res]),
+            'storage':sto,
+            'baselevel':self.param,
+            'watertable':1
+        }
+        self.obj = pg.Groundwater
     
-    def test_gwres_dict(self):
-        gw1 = pg.GroundwaterReservoir(
-            halflife_baseflow=dict(
-                value=1, opti=True
-            ),
-            halflife_drainage=dict(
-                value=1, opti=True
-            ),
-        )
-        gw2 = dict(
-            halflife_baseflow=dict(
-                value=1, opti=True
-            ),
-        )
-        foo = pg.Groundwater(
-            reservoir=[gw1, gw2],
-            storage=dict(
-                coefficient=dict(value=1),
-                regression=True
-            ),
-            baselevel=dict(opti=True),
-        )
-        self.assertEqual(foo.storage.coefficient.value, 1)
-        self.assertEqual(foo.baselevel.opti, True)
-        self.assertEqual(foo.reservoir[0].halflife_baseflow.value, 1)
-
-    def test_full_dict(self):
-        gw1 = dict(
-            halflife_baseflow=dict(
-                value=1, opti=True
-            ),
-            halflife_drainage=dict(
-                value=1, opti=True
-            ),
-        )
-        gw2 = dict(
-            halflife_baseflow=dict(
-                value=2, opti=True
-            ),
-        )
-        foo = pg.Groundwater(
-            reservoir=[gw1, gw2],
-            storage=dict(
-                coefficient=dict(value=1),
-                regression=True
-            ),
-            baselevel=dict(opti=True),
-            watertable=2
-        )
-        self.assertEqual(foo.storage.coefficient.value, 1)
-        self.assertEqual(foo.baselevel.opti, True)
-        self.assertEqual(foo.reservoir[1].halflife_baseflow.value, 2)
-
-    def test_watertable(self):
+    def test_default_watertable(self):
         foo = pg.Groundwater(reservoir=[pg.GroundwaterReservoir()])
         self.assertEqual(foo.watertable, 1)

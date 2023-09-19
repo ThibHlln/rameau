@@ -1,5 +1,5 @@
 from pygardenia.wrappers.parameter cimport Parameter
-from pygardenia.wrappers._utils import _construct_type
+from pygardenia.wrappers._utils import _construct_type, _check_str
 cimport pygardenia.wrappers.overflow as wrapper
 
 cdef class Overflow:
@@ -12,14 +12,21 @@ cdef class Overflow:
         if self._alloc:
             wrapper.overflow_dealloc(&self._ptr)
 
-    def __init__(self, threshold=None, halflife=None, loss=None):
+    def __init__(self, threshold=None, halflife=None, loss='no'):
         if threshold is not None:
             self.threshold = _construct_type(threshold, Parameter)
         if halflife is not None:
             self.halflife = _construct_type(halflife, Parameter)
 
-        if isinstance(loss, str):
-            self.loss = loss.encode("utf-8")
+        _check_str(loss)
+        self.loss = loss.encode("utf-8")
+    
+    def __eq__(self, Overflow other):
+        return (
+            self.threshold == other.threshold and
+            self.halflife == other.halflife and
+            self.loss == other.loss
+        )
 
     @staticmethod
     cdef Overflow _no_alloc():

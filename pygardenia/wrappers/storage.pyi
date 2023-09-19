@@ -1,7 +1,8 @@
 from typing import Optional
 import pygardenia as pg
+from pydantic import BaseModel
 
-class Storage:
+class Storage(BaseModel):
     """
     Storage class.
 
@@ -10,10 +11,5 @@ class Storage:
         through regression rather than by boundary-based optimization.
         Default to True.
     """
-    coefficient: pg.Parameter
-    regression: bool
-    def __init__(
-            self,
-            coefficient: Optional[dict | pg.Parameter] = None,
-            regression: bool = True,
-        ) -> None: ...
+    coefficient: Optional[dict | pg.Parameter] = None
+    regression: bool = True

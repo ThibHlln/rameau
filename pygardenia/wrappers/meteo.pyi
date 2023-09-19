@@ -1,18 +1,13 @@
-from typing import Optional
+from typing import Union
 import numpy as np
+from pydantic import BaseModel
 
-class Meteo:
+class Meteo(BaseModel):
     """
     Meteo class.
 
     :param zones: Default to None.
     :param weights: Default to None.
     """
-    zones: np.ndarray[int]
-    weights: np.ndarray[float]
-    def __init__(
-            self,
-            zones: Optional(list[int | float] | np.ndarray[int | float]) = None,
-            weights: Optional(list[int | float] | np.ndarray[int | float]) = None
-        ) -> None: ...
-    
+    zones: Union[list[int | float],  np.ndarray[int | float]] 
+    weights: Union[list[int | float], np.ndarray[int | float]]

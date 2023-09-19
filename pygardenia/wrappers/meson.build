@@ -33,6 +33,7 @@ sources = files([
     'fortran/wrapper_model.f90',
     'fortran/wrapper_optimization.f90',
     'fortran/wrapper_forecast.f90',
+    'fortran/wrapper_keywords.f90',
 ])
 
 libwrapper_static = static_library(
@@ -77,6 +78,7 @@ components = {
   'model':'model.pyx',
   'optimization':'optimization.pyx',
   'forecast':'forecast.pyx',
+  '_keywords':'_keywords.pyx',
 }
 
 incdir_numpy = run_command(py,

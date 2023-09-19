@@ -20,6 +20,13 @@ cdef class SnowCorrection:
         if pet is not None:
             self.pet = _construct_type(pet, Parameter)
 
+    def __eq__(self, SnowCorrection other):
+        return (
+            self.rainfall == other.rainfall and
+            self.temperature == other.temperature and
+            self.pet == other.pet
+        )
+
     @staticmethod
     cdef SnowCorrection _no_alloc():
         cdef SnowCorrection wrapper = SnowCorrection.__new__(SnowCorrection, _alloc=False)

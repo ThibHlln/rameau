@@ -1,31 +1,47 @@
 import unittest
 import pygardenia as pg
+from unittest import mock
 
 class TestParameter(unittest.TestCase):
-    def test_constructor(self):
-        foo = pg.Parameter(value=5, lower=0, upper=10, opti=True, sameas=1)
-        self.assertEqual(foo.value, 5.)
-        self.assertEqual(foo.lower, 0)
-        self.assertEqual(foo.upper, 10.)
-        self.assertEqual(foo.opti, True)
-        self.assertEqual(foo.sameas, 1)
-   
-    def test_setter(self):
-        foo = pg.Parameter(value=5, lower=0, upper=10, opti=True, sameas=1)
-        self.assertEqual(foo.value, 5)
-    
-    def test_novalues(self):
+    def test_instance(self):
         foo = pg.Parameter()
-        self.assertEqual(foo.value, 0)
+        self.assertIsInstance(foo, pg.Parameter)
+    
+    def test_default_keywords(self):
+        default_values = {
+            'value':0, 'opti':False, 'lower':0, 'upper':0
+        }
+        foo = pg.Parameter()
+        for key, value in default_values.items():
+            with self.subTest(key):
+                self.assertEqual(getattr(foo, key), value)
+    
+    def test_keyvalues(self):
+        keyvalues = {
+            'value':1.2, 'opti':True, 'lower':0.2, 'upper':15
+        }
+        foo = pg.Parameter(**keyvalues)
+        for key, value in keyvalues.items():
+            with self.subTest(key):
+                self.assertAlmostEqual(getattr(foo, key), value)
 
-    def test_nokw(self):
-        foo = pg.Parameter(1, False, 2, 5, 0)
-        self.assertEqual(foo.upper, 5)
+    def test_mixedkeywords(self):
+        foo = pg.Parameter(1.4, True, upper=1.2)
+        self.assertAlmostEqual(foo.value, 1.4)
+        self.assertEqual(foo.opti, True)
+        self.assertAlmostEqual(foo.upper, 1.2)
 
     def test_toomanyargs(self):
         with self.assertRaises(TypeError):
-            foo = pg.Parameter(1, False, 2, 5, 0, 5)
+            pg.Parameter(1, False, 2, 5, 0, 5)
 
     def test_wrongkeyword(self):
         with self.assertRaises(TypeError):
-            foo = pg.Parameter(truc=4)
+            pg.Parameter(truc=4)
+    
+    def test_type_error(self):
+        keys = ['value', 'opti', 'lower', 'upper', 'sameas']
+        for key in keys:
+            with self.subTest(key):
+                with self.assertRaises(TypeError):
+                    pg.Parameter(**{key:'foo'})

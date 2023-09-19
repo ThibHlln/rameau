@@ -1,20 +1,16 @@
 from typing import Optional, Union
 import pygardenia as pg
 import numpy as np
+from pydantic import BaseModel
 
-class Tree:
+class Tree(BaseModel):
     """
     Tree class.
     
     :param basins: Defaults to None.
     :param connection: Defaults to None.
     """
-    basins: np.ndarray[pg.Basin]
-    connection: dict[int:int]
-    def __init__(
-            self,
-            basins: Union[list[pg.Basin | dict],
-                np.ndarray[pg.Basin | dict],
-                dict[int:[pg.Basin | dict]]] = None,
-            connection: Optional(dict[int:int]) = None,
-        ) -> None: ...
+    basins: Union[list[pg.Basin | dict],
+        np.ndarray[pg.Basin | dict],
+        dict[int:[pg.Basin | dict]]] = None
+    connection: Optional(dict[int:int]) = None

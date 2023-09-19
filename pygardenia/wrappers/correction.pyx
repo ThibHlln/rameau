@@ -20,6 +20,13 @@ cdef class Correction:
         if pet is not None:
             self.pet = _construct_type(pet, Parameter)
 
+    def __eq__(self, Correction other):
+        return (
+            self.area == other.area and
+            self.pet == other.pet and
+            self.rainfall == other.rainfall
+        )
+
     @staticmethod
     cdef Correction _no_alloc():
         cdef Correction wrapper = Correction.__new__(Correction, _alloc=False)

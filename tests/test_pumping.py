@@ -1,16 +1,16 @@
 import unittest
 import pygardenia as pg
+from base import BaseTestCase
 
-class TestPumping(unittest.TestCase):
-    def test_constructor(self):
-        coef = pg.Parameter(value=5, upper=10)
-        hlfrise = pg.Parameter(value=1, upper=9)
-        foo = pg.PumpingReservoir(
-            coefficient=coef,
-            halflife_rise=hlfrise
+class TestPumping(BaseTestCase.BaseParamClass):
+    def setUp(self):
+        pump = pg.PumpingReservoir(
+            halflife_fall=self.param,
+            halflife_rise=self.param,
+            coefficient=self.param
         )
-        foo2 = pg.Pumping(
-            river=foo
-        )
-        self.assertEqual(foo2.river.coefficient.value, 5)
-        self.assertEqual(foo2.river.halflife_rise.upper, 9)
+        self.keys = {
+            "river":pump,
+            "groundwater":pump,
+        }
+        self.obj = pg.Pumping

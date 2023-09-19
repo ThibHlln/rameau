@@ -1,15 +1,12 @@
 from typing import Optional
 import pygardenia as pg
+from pydantic import BaseModel
 
-class ThornthwaiteReservoir:
+class ThornthwaiteReservoir(BaseModel):
     """
     ThornwaiteReservoir Reservoir.
     
     :param capacity: Defaults to None.
     """
-    capacity: pg.Parameter
-    def __init__(
-            self,
-            capacity: Optional(dict | pg.Parameter) = None,
-        ) -> None: ...
+    capacity: Optional[dict | pg.Parameter] = None
     

@@ -8,6 +8,7 @@ from pygardenia.wrappers.tree cimport Tree
 from pygardenia.wrappers.serde_error cimport ErrorType
 cimport pygardenia.wrappers.model as wrapper
 from pygardenia.wrappers._utils import _construct_type
+from libc.stdlib cimport malloc, free
 
 cdef class Model:
     def __cinit__(self, *args, **kwargs):
@@ -114,3 +115,8 @@ cdef class Model:
         if error.stat != 0:
             raise RuntimeError(error.message.decode("utf-8"))
         return sim
+    
+    def dump_to_toml(self, file_toml, char name[1001], Tree tree, encoding='utf-8'):
+        file_toml = bytes(file_toml, encoding=encoding)
+        cdef int len1 = len(file_toml)
+        wrapper.model_dump_to_toml(&self._ptr, file_toml, name, &tree._ptr, &len1)

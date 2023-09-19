@@ -1,7 +1,8 @@
 from typing import Optional
 import pygardenia as pg
+from pydantic import BaseModel
 
-class Overflow:
+class Overflow(BaseModel):
     """
     Overflow class.
     
@@ -14,13 +15,7 @@ class Overflow:
         added to the infiltrattion toward the groundwater reservoir, and
         ``loss='loss'`` means the flow quits the system. Defaults to 'no'.
     """
-    threshold: pg.Parameter
-    halflife: pg.Parameter
-    loss: str
-    def __init__(
-            self,
-            threshold: Optional(dict | pg.Parameter) = None,
-            halflife: Optional(dict | pg.Parameter) = None,
-            loss: str = None,
-        ) -> None: ...
+    threshold: Optional[dict | pg.Parameter] = None
+    halflife: Optional[dict | pg.Parameter] = None
+    loss: str = 'no'
     

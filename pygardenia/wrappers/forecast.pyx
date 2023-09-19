@@ -1,4 +1,5 @@
 from pygardenia.wrappers.datetime_f cimport Datetime_f
+from pygardenia.wrappers._utils import _check_datetime, _check_timedelta
 cimport pygardenia.wrappers.forecast as wrapper
 import datetime
 
@@ -14,10 +15,18 @@ cdef class Forecast:
 
     def __init__(self, emission_date=None, scope=datetime.timedelta(1)):
         if emission_date is not None:
+            _check_datetime(emission_date)
             self.emission_date = emission_date
         else:
             wrapper.forecast_set_default_emission_date(&self._ptr)
+        _check_timedelta(scope)
         self.scope = scope
+    
+    def __eq__(self, Forecast other):
+        return (
+            self.emission_date == other.emission_date and
+            self.scope == other.scope
+        )
 
     @staticmethod
     cdef Forecast _no_alloc():

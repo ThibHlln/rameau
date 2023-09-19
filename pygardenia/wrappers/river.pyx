@@ -30,6 +30,15 @@ cdef class River:
 
         self.weight = weight
 
+    def __eq__(self, River other):
+        return (
+            self.area == other.area and
+            self.minimum_riverflow == other.minimum_riverflow and
+            self.concentration == other.concentration and
+            self.propagation == other.propagation and
+            self.weight == self.weight
+        )
+
     @staticmethod
     cdef River _no_alloc():
         cdef River wrapper = River.__new__(River, _alloc=False)
@@ -39,7 +48,7 @@ cdef class River:
     def weight(self):
         cdef float val
         wrapper.river_get_weight(&self._ptr, &val)
-        return val
+        return round(val, 2)
         
     @weight.setter
     def weight(self, float val):

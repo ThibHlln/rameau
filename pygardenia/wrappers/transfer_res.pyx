@@ -1,7 +1,7 @@
 from pygardenia.wrappers.parameter cimport Parameter
 from pygardenia.wrappers.overflow cimport Overflow
 cimport pygardenia.wrappers.transfer_res as wrapper
-from pygardenia.wrappers._utils import _check_kwargs, _construct_type
+from pygardenia.wrappers._utils import _construct_type
 
 cdef class TransferReservoir:
     def __cinit__(self, **kwargs):
@@ -20,6 +20,13 @@ cdef class TransferReservoir:
             self.halflife = _construct_type(halflife, Parameter)
         if overflow is not None:
             self.overflow = _construct_type(overflow, Overflow)
+
+    def __eq__(self, TransferReservoir other):
+        return (
+            self.runsee == other.runsee and
+            self.halflife == other.halflife and
+            self.overflow == other.overflow
+        )
 
     @staticmethod
     cdef TransferReservoir _no_alloc():

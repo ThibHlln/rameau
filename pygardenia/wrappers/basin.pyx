@@ -9,7 +9,7 @@ from pygardenia.wrappers.groundwater cimport Groundwater
 from pygardenia.wrappers.gw_res cimport GroundwaterReservoir
 from pygardenia.wrappers.meteo cimport Meteo
 cimport pygardenia.wrappers.basin as wrapper
-from pygardenia.wrappers._utils import _check_kwargs, _construct_type
+from pygardenia.wrappers._utils import _construct_type, _check_bool, _check_str
 from libc.stdlib cimport malloc, free
 
 cdef class Basin:
@@ -38,8 +38,10 @@ cdef class Basin:
         ):
 
         if name is not None:
+            _check_str(name)
             self.name = name.encode("utf-8")
         if is_confluence is not None:
+            _check_bool(is_confluence)
             self.is_confluence = is_confluence
         if river is not None:
             self.river = _construct_type(river, River)
@@ -77,6 +79,22 @@ cdef class Basin:
             self.meteo = _construct_type(
                 meteo, Meteo
             )
+    
+    def __eq__(self, Basin other):
+        return (
+            self.name == other.name and
+            self.is_confluence == other.is_confluence and
+            self.river == other.river and
+            self.correction == other.correction and
+            self.thornthwaite_reservoir == other.thornthwaite_reservoir and
+            self.progressive_reservoir == other.progressive_reservoir and
+            self.transfer_reservoir == other.transfer_reservoir and
+            self.snow_reservoir == other.snow_reservoir and
+            self.pumping == other.pumping and
+            self.groundwater == other.groundwater and
+            self.meteo == self.meteo
+        )
+    
             
     @staticmethod
     cdef Basin _no_alloc():

@@ -26,6 +26,13 @@ cdef class PumpingReservoir:
         if halflife_fall is not None:
             self.halflife_fall = _construct_type(halflife_fall, Parameter)
 
+    def __eq__(self, PumpingReservoir other):
+        return (
+            self.coefficient == other.coefficient and
+            self.halflife_rise == other.halflife_rise and
+            self.halflife_fall == other.halflife_fall
+        )
+
     @staticmethod
     cdef PumpingReservoir _no_alloc():
         cdef PumpingReservoir wrapper = PumpingReservoir.__new__(PumpingReservoir, _alloc=False)

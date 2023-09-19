@@ -18,3 +18,4 @@ cdef extern from '':
     cdef void model_run_simulation(void *ptr, char *var, void *ptr1)
     cdef void model_run_optimization(void *ptr, char *var, void *ptr1)
     cdef void model_run_forecast(void *ptr, char *var, void *ptr1)
+    cdef void model_dump_to_toml(void *ptr, char *file_toml, char *name, void *ptr1, int *len1)

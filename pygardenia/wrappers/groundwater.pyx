@@ -1,7 +1,7 @@
 from pygardenia.wrappers.parameter cimport Parameter
 from pygardenia.wrappers.gw_res cimport GroundwaterReservoir
 from pygardenia.wrappers.storage cimport Storage
-from pygardenia.wrappers._utils import _construct_type
+from pygardenia.wrappers._utils import _construct_type, _check_scalar
 cimport pygardenia.wrappers.groundwater as wrapper
 from numpy cimport ndarray
 import numpy as np
@@ -32,8 +32,8 @@ cdef class Groundwater:
         if watertable is not None:
             self.watertable = int(watertable)
 
-        if isinstance(weight, (int, float)):
-            self.weight = float(weight)
+        _check_scalar(weight)
+        self.weight = float(weight)
         
         if isinstance(reservoir, list):
             if not bool(reservoir):
@@ -53,6 +53,15 @@ cdef class Groundwater:
         if self.watertable > len(reservoir) or self.watertable <= 0:
             raise ValueError("Inconsistent value of watertable reservoir")
 
+    def __eq__(self, Groundwater other):
+        return (
+            (self.reservoir == other.reservoir).all() and
+            self.weight == other.weight and
+            self.baselevel == other.baselevel and
+            self.watertable == other.watertable and
+            self.storage == other.storage
+        )
+
     @staticmethod
     cdef Groundwater _no_alloc():
         cdef Groundwater wrapper = Groundwater.__new__(Groundwater, _alloc=False)
@@ -62,7 +71,7 @@ cdef class Groundwater:
     def weight(self):
         cdef float var
         wrapper.gw_get_weight(&self._ptr, &var)
-        return var
+        return round(var, 2)
 
     @weight.setter
     def weight(self, float var):

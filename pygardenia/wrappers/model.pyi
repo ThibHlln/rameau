@@ -5,7 +5,7 @@ class Model:
     """
     Model class.
 
-    :param tree:
+    :param tree: Basin tree.
     :param input_control:
     :param opt: Default to None.
     :param forecast: Default to None.
@@ -20,5 +20,15 @@ class Model:
             input_control: Union[dict, pg.InputControl],
             opt: Optional[dict | pg.Optimization] = None,
             forecast: Optional[dict | pg.Forecast] = None,
+        ) -> None: ...
+    def run_optimization(self, name: str) -> pg.Simulation: ...
+    def run_simulation(self, name: str) -> pg.Simulation: ...
+    def run_forecast(self, name: str) -> pg.Simulation: ...
+    def dump_to_toml(
+            self,
+            path: str,
+            name: str,
+            tree: pg.Tree,
+            encoding: str = 'utf-8'
         ) -> None: ...
     

@@ -13,16 +13,26 @@ cdef class Meteo:
         if self._alloc:
             wrapper.meteo_dealloc(&self._ptr)
 
-    def __init__(self, zones=None, weights=None):
+    def __init__(self, zones, weights):
         if isinstance(zones, list):
             self.zones = np.array(zones).astype(np.int32)
         elif isinstance(zones, np.ndarray):
             self.zones = zones.astype(np.int32)
+        else:
+            raise TypeError(f"Type {type(zones)} not allowed.")
 
         if isinstance(weights, list):
             self.weights = np.array(weights).astype(np.float32)
         elif isinstance(weights, np.ndarray):
             self.weights = weights.astype(np.float32)
+        else:
+            raise TypeError(f"Type {type(weights)} not allowed.")
+    
+    def __eq__(self, Meteo other):
+        return (
+            (self.zones == other.zones).all() and
+            (self.weights == other.weights).all()
+        )
 
     @staticmethod
     cdef Meteo _no_alloc():

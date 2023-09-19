@@ -16,6 +16,9 @@ cdef class ThornthwaiteReservoir:
         if self._alloc:
             wrapper.thorn_res_dealloc(&self._ptr)
 
+    def __eq__(self, ThornthwaiteReservoir other):
+        return self.capacity == other.capacity
+
     @staticmethod
     cdef ThornthwaiteReservoir _no_alloc():
         cdef ThornthwaiteReservoir wrapper = ThornthwaiteReservoir.__new__(ThornthwaiteReservoir, _alloc=False)

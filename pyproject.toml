@@ -10,20 +10,22 @@ authors = [
 ]
 dependencies = [
   "numpy",
-  "pandas"
+  "pandas",
 ]
 
 [project.optional-dependencies]
+test = [
+  'pytest',
+  'pytest-subtests'
+]
 build = [
   'spin==0.3.0',
-  'pytest'
 ]
 doc = [
   'sphinx',
   'sphinx-autoapi',
   'pydata-sphinx-theme'
 ]
-
 
 [build-system]
 build-backend = 'mesonpy'

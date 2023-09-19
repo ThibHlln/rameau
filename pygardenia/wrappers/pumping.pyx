@@ -18,6 +18,12 @@ cdef class Pumping:
         if groundwater is not None:
             self.groundwater = _construct_type(groundwater, PumpingReservoir)
 
+    def __eq__(self, Pumping other):
+        return (
+            self.river == other.river and
+            self.groundwater == other.groundwater
+        )
+
     @staticmethod
     cdef Pumping _no_alloc():
         cdef Pumping wrapper = Pumping.__new__(Pumping, _alloc=False)

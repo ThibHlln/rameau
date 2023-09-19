@@ -173,4 +173,23 @@ contains
         call copy_string_ctof(name, name1)
         call var%run_forecast(name1, sim, error)
     end subroutine
+
+    subroutine model_dump_to_toml(ptr, file_toml, name, ptr1, len1) bind(c)
+        type(c_ptr), intent(in) :: ptr
+        integer(c_int), intent(in) :: len1
+        character(kind=c_char), intent(in) :: file_toml(len1 + 1)
+        character(kind=c_char), intent(in) :: name(1001)
+        type(c_ptr), intent(in) :: ptr1
+
+        type(model), pointer :: var
+        type(tree), pointer :: basin_tree
+        character(len=len1) :: file_toml1
+        character(len=1000) :: name1
+
+        call c_f_pointer(ptr, var)
+        call c_f_pointer(ptr1, basin_tree)
+        call copy_string_ctof(name, name1)
+        call copy_string_ctof(file_toml, file_toml1)
+        call var%dump_to_toml(file_toml1, name1, basin_tree)
+    end subroutine
 end module

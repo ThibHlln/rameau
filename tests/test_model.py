@@ -83,6 +83,7 @@ class TestModel(BaseClass):
         sim = model.run_simulation("selle_morvillers")
         oc = sim.output_control
         self.assertGreaterEqual(oc.crit_riv[0].nash, 0.63)
+        self.assertEqual(sim.name, "selle_morvillers")
     
     def test_optimization(self):
         inputs = pg.InputControl(
@@ -139,4 +140,21 @@ class TestModel(BaseClass):
         )
         model.input_control.rainfall
         self.assertEqual(model.input_control.rainfall.data.shape, (6786, 1))
+
+    #def test_dump_to_toml(self):
+    #    inputs = pg.InputControl(
+    #        rainfall=self.rainfall, pet=self.pet,
+    #        groundwaterobs=self.niv, riverobs=self.deb
+    #    )
+    #    tree = pg.Tree(
+    #        basins=[self.basin],
+    #    )
+    #    model = pg.Model(
+    #        input_control=inputs,
+    #        tree=tree,
+    #        forecast=dict(
+    #            scope=datetime.timedelta(2)
+    #        )
+    #    )
+    #    model.dump_to_toml('toto.toml', 'toto', model.tree)
 

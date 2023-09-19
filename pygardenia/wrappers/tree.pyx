@@ -1,5 +1,4 @@
 from pygardenia.wrappers.basin cimport Basin
-from pygardenia.wrappers._utils import _check_kwargs
 cimport pygardenia.wrappers.tree as wrapper
 from libc.stdlib cimport malloc, free
 import numpy as np
@@ -61,13 +60,16 @@ cdef class Tree:
                 values.append(value)
             self.basins = np.array(values)
         else:
-            raise ValueError("Input constructor not properly called!")
+            raise TypeError(f"Type {type(basins)} not allowed.")
         
         self.nbasin = len(self.basins)
         self.set_nconfl()
         self.set_strahler_order()
         self.set_ngw_reservoir()
         self.set_meteo()
+    
+    def __eq__(self, Tree other):
+        return (self.basins == other.basins).all()
 
     @staticmethod
     cdef Tree _no_alloc():

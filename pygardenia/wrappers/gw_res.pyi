@@ -1,7 +1,8 @@
 from typing import Optional
 import pygardenia as pg
+from pydantic import BaseModel
 
-class GroundwaterReservoir:
+class GroundwaterReservoir(BaseModel):
     """
     GroundwaterReservoir class.
 
@@ -15,14 +16,7 @@ class GroundwaterReservoir:
         to the reservoir outlet flow. Default to None.
     :param overflow: Parameters controlling a possible flow above a threshold.
     """
-    halflife_baseflow: pg.Parameter
-    halflife_drainage: pg.Parameter
-    exchanges: pg.Parameter
-    overflow: pg.Overflow
-    def __init__(
-            self,
-            halflife_baseflow: Optional(dict | pg.Parameter) = None,
-            halflife_drainage: Optional(dict | pg.Parameter) = None,
-            exchanges: Optional(dict | pg.Parameter) = None,
-            overflow: Optional(dict | pg.Overflow)= None,
-        ) -> None: ...
+    halflife_baseflow: Optional[dict | pg.Parameter] = None
+    halflife_drainage: Optional[dict | pg.Parameter] = None
+    exchanges: Optional[dict | pg.Parameter] = None
+    overflow: Optional[dict | pg.Overflow]= None

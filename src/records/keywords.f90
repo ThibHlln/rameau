@@ -86,6 +86,7 @@ module mod_keywords
 contains
 
     subroutine init_keywords()
+        ypet_decrease = 'pet_decrease'
         yfirst = 'first'
         ylast = 'last'
         ystep = 'step'

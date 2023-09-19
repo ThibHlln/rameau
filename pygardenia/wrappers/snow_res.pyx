@@ -24,6 +24,14 @@ cdef class SnowReservoir:
         if correction is not None:
             self.correction = _construct_type(correction, SnowCorrection)
 
+    def __eq__(self, SnowReservoir other):
+        return (
+            self.retention == other.retention and
+            self.melting == other.melting and
+            self.degreeday == other.degreeday and
+            self.correction == other.correction
+        )
+
     @staticmethod
     cdef SnowReservoir _no_alloc():
         cdef SnowReservoir wrapper = SnowReservoir.__new__(SnowReservoir, _alloc=False)

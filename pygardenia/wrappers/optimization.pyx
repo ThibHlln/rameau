@@ -1,7 +1,8 @@
 from pygardenia.wrappers.datetime_f cimport Datetime_f
 cimport pygardenia.wrappers.optimization as wrapper
-import datetime
 from libc.stdlib cimport malloc, free
+from pygardenia.wrappers._utils import _check_literal, _check_datetime
+import datetime
 
 cdef class Optimization:
     def __cinit__(self, *args, **kwargs):
@@ -15,39 +16,55 @@ cdef class Optimization:
 
     def __init__(
             self,
-            maxit: int | float = 0,
-            cycles: int | float = 0,
-            starting_date: datetime.datetime = None,
-            ending_date: datetime.datetime = None,
-            method: str = "all",
-            transformation: str = "no",
-            objective_function: str = "nse",
+            maxit=0,
+            cycles=0,
+            starting_date=None,
+            ending_date=None,
+            method="all",
+            transformation="no",
+            objective_function="nse",
         ):
 
         self.maxit = int(maxit)
         self.cycles = int(cycles)
 
         if starting_date is not None:
+            _check_datetime(starting_date)
             self.starting_date = starting_date
         else:
             wrapper.optimization_set_default_starting_date(&self._ptr)
 
         if ending_date is not None:
+            _check_datetime(ending_date)
             self.ending_date = ending_date
         else:
             wrapper.optimization_set_default_ending_date(&self._ptr)
-
-        if transformation not in ["no", "square root", "inverse", "fifth root", "log"]:
-            raise ValueError("Incorrect value for transformation argument.")
+        
+        _check_literal(
+            transformation, ["no", "square root", "inverse", "fifth root", "log"]
+        )
         self.transformation = transformation.encode("utf-8")
 
-        if method not in ["all", "strahler", "independent"]:
-            raise ValueError("Incorrect value for method argument.")
+        _check_literal(
+            method, ["all", "strahler", "independent"]
+        )
         self.method = method.encode("utf-8")
 
-        if objective_function not in ["nse", "kge", "kge_2012"]:
-            raise ValueError("Incorrect value for objective_function argument.")
+        _check_literal(
+            objective_function, ["nse", "kge", "kge_2012"]
+        )
         self.objective_function = objective_function.encode("utf-8")
+
+    def __eq__(self, Optimization other):
+        return (
+            self.maxit == other.maxit and
+            self.cycles == other.cycles and
+            self.starting_date == other.starting_date and
+            self.ending_date == other.ending_date and
+            self.method == other.method and
+            self.transformation == other.transformation and
+            self.objective_function == other.objective_function
+        )
 
     @staticmethod
     cdef Optimization _no_alloc():
@@ -66,10 +83,8 @@ cdef class Optimization:
 
     @property
     def starting_date(self):
-        cdef void *ptr
-        wrapper.optimization_get_starting_date(&self._ptr, &ptr)
         date = Datetime_f._no_alloc()
-        date._ptr = ptr
+        wrapper.optimization_get_starting_date(&self._ptr, &date._ptr)
         return date.getDatetime()
         
     @starting_date.setter
@@ -94,12 +109,11 @@ cdef class Optimization:
     def cycles(self):
         cdef int val
         wrapper.optimization_get_cycles(&self._ptr, &val)
-        return datetime.timedelta(seconds=val)
+        return val
         
     @cycles.setter
     def cycles(self, int val):
-        cdef int var
-        wrapper.optimization_set_cycles(&self._ptr,  &var)
+        wrapper.optimization_set_cycles(&self._ptr,  &val)
 
     @property
     def transformation(self):

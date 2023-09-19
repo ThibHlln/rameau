@@ -21,7 +21,7 @@ cdef class Simulation:
     def name(self):
         cdef char var[1001]
         wrapper.simulation_get_name(&self._ptr, var)
-        return var.encode("utf-8")
+        return var.decode("utf-8")
 
     @name.setter
     def name(self, var1):

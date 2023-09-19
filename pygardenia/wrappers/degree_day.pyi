@@ -1,7 +1,8 @@
 from typing import Optional
 import pygardenia as pg
+from pydantic import BaseModel
 
-class Degreeday:
+class Degreeday(BaseModel):
     """
     Degreeday class.
 
@@ -12,10 +13,5 @@ class Degreeday:
     :param coefficient: Degree-day factor or melt coefficient (:math:`mm.°C^{-1}.day^{-1}`).
     :param temperature: Temperature threshold for snowmelt (°C).
     """
-    coefficient: pg.Parameter
-    temperature: pg.Parameter
-    def __init__(
-            self,
-            coefficient: Optional[dict | pg.Parameter] = None,
-            temperature: Optional[dict | pg.Parameter] = None,
-        ) -> None: ...
+    coefficient: Optional[dict | pg.Parameter] = None
+    temperature: Optional[dict | pg.Parameter] = None

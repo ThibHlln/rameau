@@ -2,7 +2,6 @@ import pandas as pd
 import numpy as np
 
 from pygardenia.wrappers.input cimport Input
-from pygardenia.wrappers._utils import _check_kwargs
 cimport pygardenia.wrappers.mod_main as mod_main
 from pygardenia.wrappers.serde_error cimport ErrorType
 cimport pygardenia.wrappers.input_control as wrapper
@@ -84,14 +83,11 @@ cdef class InputControl:
             if isinstance(var.index, pd.DatetimeIndex):
                 svar.dates = var.index
         else:
-            raise ValueError("InputControl constructor not properly called!")
+            raise TypeError(f"Type {type(var)} not allowed.")
         if dates is not None:
-            if isinstance(dates, pd.DatetimeIndex):
-                svar.dates = dates
-            else:
-                raise TypeError(
-                    "dates must be a pandas.DatetimeIndex."
-                )
+            if not isinstance(dates, pd.DatetimeIndex):
+                raise TypeError(f"Type {type(var)} not allowed.")
+            svar.dates = dates
         return svar
 
     def _check_timesteps(self, Input var):

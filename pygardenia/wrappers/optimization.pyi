@@ -1,8 +1,8 @@
-from typing import Optional, Union
-import pygardenia as pg
-from datetime import timedelta, datetime
+from datetime import datetime
+from typing import Literal
+from pydantic import BaseModel
 
-class Optimization:
+class Optimization(BaseModel):
     """
     Forecast class.
 
@@ -14,20 +14,10 @@ class Optimization:
     :param transformation: Defaults to 'no'.
     :param objective_function:  Defaults to 'nse'.
     """
-    maxit: int
-    cycles: int
-    starting_date: datetime
-    ending_date: datetime
-    method: str
-    transformation: str
-    objective_function: str
-    def __init__(
-            self,
-            maxit: int = 0,
-            cycles: int = 0,
-            starting_date: datetime = None,
-            ending_date: datetime = None,
-            method: str = "all",
-            transformation: str = "no",
-            objective_function: str = "nse",
-        ) -> None: ...
+    maxit: int = 0
+    cycles: int = 0
+    starting_date: datetime = None
+    ending_date: datetime = None
+    method: Literal["all", "strahler", "independent"] = "all"
+    transformation: Literal["no", "square root", "inverse", "fifth root", "log"] = "no",
+    objective_function: Literal["nse", "kge", "kge_2012"] = 'nse'

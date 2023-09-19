@@ -1,6 +1,7 @@
 from pygardenia.wrappers.parameter cimport Parameter
 from pygardenia.wrappers._utils import _construct_type
 cimport pygardenia.wrappers.prog_res as wrapper
+from pygardenia.wrappers._utils import _check_bool
 
 cdef class ProgressiveReservoir:
     def __cinit__(self, *args, **kwargs):
@@ -16,7 +17,14 @@ cdef class ProgressiveReservoir:
         if capacity is not None:
             self.capacity = _construct_type(capacity, Parameter)
 
+        _check_bool(pet_decrease)
         self.pet_decrease = pet_decrease
+
+    def __eq__(self, ProgressiveReservoir other):
+        return (
+            self.capacity == other.capacity and
+            self.pet_decrease == other.pet_decrease
+        )
 
     @staticmethod
     cdef ProgressiveReservoir _no_alloc():

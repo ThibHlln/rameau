@@ -29,6 +29,15 @@ cdef class GroundwaterReservoir:
             self.exchanges = _construct_type(exchanges, Parameter)
         if overflow is not None:
             self.overflow = _construct_type(overflow, Overflow)
+
+    def __eq__(self, GroundwaterReservoir other):
+        return (
+            self.halflife_baseflow == other.halflife_baseflow and
+            self.halflife_drainage == other.halflife_drainage and
+            self.exchanges == other.exchanges and
+            self.overflow == other.overflow
+        )
+
     
     @staticmethod
     cdef GroundwaterReservoir _no_alloc():

@@ -1,67 +1,12 @@
-import unittest
 import pygardenia as pg
+from base import BaseTestCase
 
-class TestTransfer(unittest.TestCase):
-    def test_constructor(self):
-        rs = pg.Parameter(value=5, upper=10)
-        hl = pg.Parameter(value=5, upper=10)
-        of = pg.Overflow(
-            threshold=pg.Parameter(
-                value=2
-            )
-        )
-        foo = pg.TransferReservoir(
-            runsee=rs,
-            halflife=hl,
-            overflow=of
-        )
-        self.assertEqual(foo.runsee.value, 5)
-        self.assertEqual(foo.overflow.threshold.value, 2)
-
-    def test_dict(self):
-        rs = pg.Parameter(value=5, upper=10)
-        hl = pg.Parameter(value=5, upper=10)
-        of = dict(
-            threshold=pg.Parameter(
-                value=2
-            )
-        )
-        foo = pg.TransferReservoir(
-            runsee=rs,
-            halflife=hl,
-            overflow=of
-        )
-        self.assertEqual(foo.runsee.value, 5)
-        self.assertEqual(foo.overflow.threshold.value, 2)
-
-    def test_dict2(self):
-        rs = pg.Parameter(value=5, upper=10)
-        hl = pg.Parameter(value=5, upper=10)
-        of = dict(
-            threshold=dict(
-                value=2
-            )
-        )
-        foo = pg.TransferReservoir(
-            runsee=rs,
-            halflife=hl,
-            overflow=of
-        )
-        self.assertEqual(foo.runsee.value, 5)
-        self.assertEqual(foo.overflow.threshold.value, 2)
-
-    def test_dict3(self):
-        rs = pg.Parameter(value=5, upper=10)
-        hl = pg.Parameter(value=5, upper=10)
-        of = dict(
-            threshold=pg.Parameter(
-                value=2
-            )
-        )
-        foo = pg.TransferReservoir(
-            runsee=rs,
-            halflife=hl,
-            overflow=of
-        )
-        self.assertEqual(foo.runsee.value, 5)
-        self.assertEqual(foo.overflow.threshold.value, 2)
+class TestTransfer(BaseTestCase.BaseParamClass):
+    def setUp(self):
+        self.obj = pg.TransferReservoir
+        of = pg.Overflow(threshold=self.param)
+        self.keys = {
+            "runsee":self.param,
+            "halflife":self.param,
+            "overflow":of
+        }

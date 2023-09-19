@@ -18,6 +18,12 @@ cdef class Degreeday:
         if temperature is not None:
             self.temperature = _construct_type(temperature, Parameter)
 
+    def __eq__(self, Degreeday other):
+        return (
+            self.coefficient == other.coefficient and
+            self.temperature == other.temperature
+        )
+
     @staticmethod
     cdef Degreeday _no_alloc():
         cdef Degreeday wrapper = Degreeday.__new__(Degreeday, _alloc=False)

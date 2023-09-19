@@ -1,14 +1,28 @@
-import unittest
 import pygardenia as pg
 import numpy as np
+from base import BaseTestCase
 
-class TestTree(unittest.TestCase):
-    def test_constructor(self):
-        tree = pg.Tree(
-            basins=[pg.Basin()],
-        )
-        self.assertEqual(tree.basins[0].strahler_order, 1)
-        self.assertEqual(len(tree.basins[0].groundwater.reservoir), 1)
+class TestTree(BaseTestCase.BaseBasinClass):
+    def setUp(self):
+        basin_keys = {
+            "name":"foo",
+            "is_confluence":True,
+            "river":self.river,
+            "correction":self.correction,
+            "thornthwaite_reservoir":self.thorn,
+            "progressive_reservoir":self.prog,
+            "transfer_reservoir":self.trans,
+            "transfer_reservoir":self.trans,
+            "snow_reservoir":self.snow,
+            "pumping":self.pump,
+            "groundwater":self.gw,
+            "meteo":self.meteo,
+        }
+        basin = pg.Basin(**basin_keys)
+        self.keys = {
+            'basins':np.array([basin]),
+        }
+        self.obj = pg.Tree
 
     def test_three_basin(self):
         tree = pg.Tree(
@@ -32,11 +46,11 @@ class TestTree(unittest.TestCase):
                 3:0,
             }
         )
-        self.assertEqual(tree.basins[0].strahler_order, 1)
-        self.assertEqual(tree.basins[1].strahler_order, 1)
-        self.assertEqual(tree.basins[2].strahler_order, 2)
-        self.assertEqual(len(tree.basins[0].groundwater.reservoir), 1)
-        self.assertEqual(len(tree.basins[1].groundwater.reservoir), 2)
+        strahl = [1, 1, 2]
+        gw_res = [1, 2, 1]
+        for i in range(3):
+            self.assertEqual(tree.basins[i].strahler_order, strahl[i])
+            self.assertEqual(len(tree.basins[i].groundwater.reservoir), gw_res[i])
     
     def test_three_basin_dict(self):
         tree = pg.Tree(
@@ -60,9 +74,8 @@ class TestTree(unittest.TestCase):
                 14:0
             }
         )
-        self.assertEqual(tree.basins[0].strahler_order, 1)
-        self.assertEqual(tree.basins[1].strahler_order, 1)
-        self.assertEqual(tree.basins[2].strahler_order, 2)
-        self.assertEqual(len(tree.basins[0].groundwater.reservoir), 1)
-        self.assertEqual(len(tree.basins[1].groundwater.reservoir), 2)
-    
+        strahl = [1, 1, 2]
+        gw_res = [1, 2, 1]
+        for i in range(3):
+            self.assertEqual(tree.basins[i].strahler_order, strahl[i])
+            self.assertEqual(len(tree.basins[i].groundwater.reservoir), gw_res[i])
