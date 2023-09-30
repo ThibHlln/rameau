@@ -18,11 +18,13 @@ from pygardenia.wrappers.pumping import Pumping
 from pygardenia.wrappers.meteo import Meteo
 from pygardenia.wrappers.basin import Basin
 from pygardenia.wrappers.tree import Tree
-from pygardenia.wrappers.simulation import Simulation
+from pygardenia.wrappers.simulation import Simulation, OptiSimulation, ForecastSimulation
 from pygardenia.wrappers.output import Output
+from pygardenia.wrappers.output_control import OutputControl
+from pygardenia.wrappers.forecast_output_control import ForecastOutputControl
 from pygardenia.wrappers.criteria import CriteriaRiverflow, CriteriaGroundwater
 from pygardenia.wrappers.optimization import Optimization
 from pygardenia.wrappers.forecast import Forecast
 from pygardenia.wrappers.model import Model
-#from pygardenia.core import create_model
-#from pygardenia.core.helpers import convert_param_eros_v73c
+from pygardenia.wrappers.files import Files
+from pygardenia.wrappers.input_format import InputFormat

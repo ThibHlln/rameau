@@ -4,6 +4,7 @@ module mod_model
 
     use mod_simulation
     use mod_opti_simulation
+    use mod_forecast_simulation
     use mod_tree
     use mod_output_format
     use mod_input_control
@@ -12,6 +13,8 @@ module mod_model
     use mod_forecast_control
     use mod_common_record
     use mod_basin_record
+    use mod_forecast
+    use mod_optimization
 
     implicit none
 
@@ -26,38 +29,37 @@ module mod_model
 
     type :: model
         character(len=:), allocatable :: name
-        type(files) :: filenames
         type(tree) :: basin_tree
         type(output_format) :: output_fmt
         type(input_control) :: inputc
         type(opti_control) :: optic
         type(forecast_control) :: forecastc
     contains
+        procedure :: check_nbasins
         procedure :: load_from_toml
         procedure :: dump_to_toml
+        procedure :: write_simulation
         procedure :: write_outputs_from_toml
         procedure :: run_simulation
         procedure :: run_optimization
-        procedure :: run_optimization_from_toml
         procedure :: run_forecast
-        procedure :: run_forecast_from_toml
     end type
 
 contains
 
-    subroutine create_directory(yname, error)
-        character(len=*), intent(in) :: yname
+    subroutine create_directory(name, error)
+        character(len=*), intent(in) :: name
         type(error_type), allocatable, intent(out) :: error
 
         integer :: i
         logical :: ex
 
-        inquire(file=trim(yname), exist=ex)
+        inquire(file=trim(name), exist=ex)
 
         if (.not. ex) then
-            i = mkdir(yname//C_NULL_CHAR, int(o'770', c_int16_t))
+            i = mkdir(trim(name)//C_NULL_CHAR, int(o'770', c_int16_t))
             if (i /= 0) then
-                call fatal_error(error, "Cannot create "//trim(yname)//" directory")
+                call fatal_error(error, "Cannot create "//trim(name)//" directory")
                 return
             endif
         endif
@@ -112,6 +114,16 @@ contains
         close(iul)
     end subroutine
 
+    subroutine check_nbasins(self, error)
+        class(model), intent(inout) :: self
+        type(error_type), allocatable, intent(out) :: error
+
+        if (size(self%inputc%rainfall%data, dim=2) /= self%basin_tree%nbasin) then
+            call fatal_error(error, "Number of columns in input files inconsistent with number of watershed.")
+            return 
+        endif
+    end subroutine
+
     subroutine load_from_toml(self, file_toml, error)
         class(model), intent(inout) :: self
         character(len=*), intent(in) :: file_toml
@@ -134,15 +146,18 @@ contains
         call self%inputc%read_observation_from_files(com%filenames, error)
         if (allocated(error)) return
 
+        self%basin_tree = bas%basin_tree
+        call self%check_nbasins(error)
+        if (allocated(error)) return
+
         ! Init optic
         call self%optic%init(com%opt)
 
         ! Init forecastc
         call self%forecastc%init(com%forecast)
 
-        self%basin_tree = bas%basin_tree
         self%name = com%name
-        self%filenames = com%filenames
+        self%inputc%filenames = com%filenames
         self%output_fmt = com%output_fmt
     end subroutine
 
@@ -158,7 +173,7 @@ contains
         com%name = name
         com%input_fmt = self%inputc%fmt
         com%output_fmt = self%output_fmt
-        com%filenames = self%filenames
+        com%filenames = self%inputc%filenames
         com%opt = self%optic%opt
         com%forecast = self%forecastc%fcast
 
@@ -167,19 +182,14 @@ contains
         call dump_bas_and_com(file_toml, com, bas)
     end subroutine
 
-    subroutine write_outputs_from_toml(self, sim, error)
+    subroutine write_simulation(self, dir, sim, error)
         class(model), intent(inout) :: self
+        character(len=1000), intent(in) :: dir
         class(simulation), intent(inout) :: sim
         type(error_type), allocatable, intent(out) :: error
 
         character(len=:), allocatable :: name
-        character(len=1000) :: dir
         character(len=1000) :: dir2
-
-        write(dir, '("outputs-", A)') trim(sim%name)
-
-        call create_directory(dir, error)
-        if (allocated(error)) return
 
         name = trim(dir)//'/riverflow.csv'
         call sim%outputc%write_riverflow(name, sim%basin_tree)
@@ -211,49 +221,58 @@ contains
         endif
 
         if (self%output_fmt%toml) then
-            write(name, *) trim(dir)//"/parameters.toml"
+            name = trim(dir)//"/parameters.toml"
             call self%dump_to_toml(name, sim%name, sim%basin_tree)
         endif
-
-        if (self%optic%opt%maxit > 0) then
-            name = trim(dir)//'/criteria_optimization_watertable.csv'
-            call write_criteria(name, sim%outputc%crit_opti_gw)
-            name = trim(dir)//'/criteria_optimization_riverflow.csv'
-            call write_criteria( &
-                name, sim%outputc%crit_opti_river &
-            )
-        endif
-
-        if (self%forecastc%fcast%forecast) then
-            dir2 = trim(dir)//'/forecast'
-            call create_directory(dir2, error)
-            if (allocated(error)) return
-
-            call self%forecastc%write_forecast(dir2, sim, error)
-            if (allocated(error)) return
-        endif
+    
     end subroutine
 
-    subroutine run_optimization_from_toml(self, sim, error)
-        class(model), intent(inout) :: self
-        type(opti_simulation), intent(inout) :: sim
-        type(error_type), allocatable, intent(out) :: error
-
-        if (self%optic%opt%maxit > 0) then
-            call self%run_optimization(self%name, sim, error)
-            if (allocated(error)) return
-        endif
-    end subroutine
-
-    subroutine run_forecast_from_toml(self, sim, error)
+    subroutine write_outputs_from_toml(self, sim, error)
         class(model), intent(inout) :: self
         class(simulation), intent(inout) :: sim
         type(error_type), allocatable, intent(out) :: error
 
-        if (self%forecastc%fcast%forecast) then
-            call self%run_forecast(self%name, sim, error)
+        character(len=:), allocatable :: name
+        character(len=1000) :: dir
+        character(len=1000) :: dir2
+
+        write(dir, '("outputs-", A)') trim(sim%name)
+
+        call create_directory(dir, error)
+        if (allocated(error)) return
+
+        ! Only simulation (no optimization nor forecast)
+        select type(sim)
+        type is (simulation)
+            call self%write_simulation(dir, sim, error)
             if (allocated(error)) return
-        endif
+        end select
+
+        ! Optimization or forecast. Optimization allows if forecast.
+        select type(sim)
+        class is (opti_simulation)
+            if (self%optic%opt%maxit > 0) then
+                call self%write_simulation(dir, sim, error)
+                if (allocated(error)) return
+
+                name = trim(dir)//'/criteria_optimization_watertable.csv'
+                call write_criteria(name, sim%outputc%crit_opti_gw)
+                name = trim(dir)//'/criteria_optimization_riverflow.csv'
+                call write_criteria( &
+                    name, sim%outputc%crit_opti_river &
+                )
+            endif
+        end select
+
+        ! Only forecast (no optimizaion nor simulation)
+        select type (sim)
+        type is (forecast_simulation)
+            dir2 = trim(dir)//'/forecast'
+            call create_directory(dir2, error)
+            if (allocated(error)) return
+
+            call self%forecastc%write_forecast(dir2, sim)
+        end select
     end subroutine
 
     subroutine run_simulation(self, name, sim)
@@ -275,52 +294,81 @@ contains
         call sim%set_criteria()
     end subroutine
 
-    subroutine run_optimization(self, name, sim, error)
+    subroutine run_optimization(self, name, sim, error, opt)
         !! Optimize the model parameters using the Rosenbrock algorithm
         !! (Rosenbrock, 1960)
         class(model), intent(inout) :: self
         character(len=*), intent(in) :: name
-        type(opti_simulation), intent(out) :: sim
+        class(simulation), intent(out) :: sim
         type(error_type), allocatable, intent(out) :: error
+        type(optimization), intent(in), optional :: opt
 
         type(output_control) :: outputc
+        type(optimization) :: opt_save
 
         call outputc%init( &
             self%inputc%rainfall%ntimestep, &
             self%inputc%rainfall%dates, &
             self%basin_tree &
         )
-        call sim%init(name, self%inputc, outputc, self%basin_tree)
-        call self%optic%optimize(sim, error)
-        if (allocated(error)) return
+        select type (sim)
+        class is(opti_simulation)
+            call sim%init(name, self%inputc, outputc, self%basin_tree)
+            if (present(opt)) then
+                opt_save = self%optic%opt
+                call self%optic%init(opt)
+            endif
+            call self%optic%optimize(sim, error)
+            if (present(opt)) then
+                call self%optic%init(opt_save)
+            endif
+            if (allocated(error)) return
+        end select
     end subroutine 
 
-    subroutine run_forecast(self, name, sim, error)
+    subroutine run_forecast(self, name, sim, error, fcast)
         class(model), intent(inout) :: self
         character(len=*), intent(in) :: name
         class(simulation), intent(out) :: sim
         type(error_type), allocatable, intent(out) :: error
+        type(forecast), intent(in), optional :: fcast
 
         real, allocatable :: states(:, :)
 
         type(input_control) :: inputc
         type(output_control) :: outputc
+        type(forecast) :: fcast_save
 
         inputc = self%inputc
 
-        call self%forecastc%config_forecast( &
-            inputc, outputc, &
-            self%basin_tree, &
-            error &
-        )
-        if (allocated(error)) return
-        call sim%init(name, inputc, outputc, self%basin_tree)
+        if (present(fcast)) then
+            fcast_save = self%forecastc%fcast
+            call self%forecastc%init(fcast)
+        endif
 
-        allocate( &
-            states(self%basin_tree%nbasin, 5 + self%basin_tree%ngw_reservoir) &
-        )
-        call self%forecastc%get_emission_states(sim, states)
-        call self%forecastc%emit_ensemble_forecast(sim, states, error)
+        select type(sim)
+        type is (forecast_simulation)
+            call self%forecastc%config_forecast( &
+                sim, &
+                inputc, &
+                outputc, &
+                self%basin_tree, &
+                error &
+            )
+            if (allocated(error)) return
+
+            call sim%init(name, inputc, outputc, self%basin_tree)
+
+            allocate( &
+                states(self%basin_tree%nbasin, 5 + self%basin_tree%ngw_reservoir) &
+            )
+            call self%forecastc%get_emission_states(sim, states)
+            call self%forecastc%emit_ensemble_forecast(sim, states, error)
+        end select
+
+        if (present(fcast)) then
+            call self%forecastc%init(fcast_save)
+        endif
         if (allocated(error)) return
     end subroutine
 end module mod_model

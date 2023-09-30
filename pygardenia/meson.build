@@ -1,4 +1,5 @@
 subdir('wrappers')
+subdir('helpers')
 
 python_sources = [
   '__init__.py',

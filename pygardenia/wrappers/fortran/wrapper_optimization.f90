@@ -32,7 +32,7 @@ contains
         integer :: i
         type(optimization), pointer :: var
         call c_f_pointer(ptr, var)
-        var%starting_date = datetime(huge(i), 1, 1, 0, 0, 0)
+        var%starting_date = datetime(1900, 1, 1, 0, 0, 0)
     end subroutine
 
     subroutine optimization_set_default_ending_date(ptr) bind(c)
@@ -41,7 +41,7 @@ contains
         integer :: i
         type(optimization), pointer :: var
         call c_f_pointer(ptr, var)
-        var%ending_date = datetime(huge(i), 1, 1, 0, 0, 0)
+        var%ending_date = datetime(1900, 1, 1, 0, 0, 0)
     end subroutine
   
     subroutine optimization_set_starting_date(ptr, ptr1) bind(c)

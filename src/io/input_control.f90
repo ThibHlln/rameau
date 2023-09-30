@@ -12,6 +12,7 @@ module mod_input_control
 
     type :: input_control
         integer :: nbasin
+        type(files) :: filenames
         type(input_format) :: fmt
         class(input), allocatable :: rainfall
         class(input), allocatable :: pet
@@ -28,7 +29,7 @@ module mod_input_control
         procedure :: read_meteo_from_files
         procedure :: read_observation_from_files
         procedure :: read_input_from_file
-        procedure :: check_timesteps
+        procedure :: check_size
         procedure :: apply_meteo_weights
     end type
 
@@ -118,7 +119,7 @@ contains
             )
             if (allocated(error)) return
         else
-            call fatal_error(error, "Error: rainfall data required")
+            call fatal_error(error, "Rainfall required.")
             return
         endif
 
@@ -128,7 +129,7 @@ contains
             )
             if (allocated(error)) return
         else
-            call fatal_error(error, "Error: potential evapotranspiration data required")
+            call fatal_error(error, "PET required.")
             return
         endif
 
@@ -194,7 +195,7 @@ contains
         lcheck = .true.
         if (present(check)) lcheck = check
 
-        call myinput%initialize( &
+        call myinput%init( &
             self%nbasin, self%fmt%starting_date, &
             int(self%fmt%tstep%total_seconds()) &
         )
@@ -203,18 +204,25 @@ contains
         call myinput%read_data(file, error)
         if (allocated(error)) return
         if (lcheck) then
-            call self%check_timesteps(myinput, error)
+            call self%check_size(myinput, error)
             if (allocated(error)) return
         endif
     end subroutine read_input_from_file
 
-    subroutine check_timesteps(self, field, error)
+    subroutine check_size(self, field, error)
         class(input_control), intent(inout) :: self
         class(input), intent(in) :: field
         type(error_type), allocatable, intent(out) :: error
 
         logical, allocatable :: mask(:)
         character(len=256) :: label
+
+        write(label, *) 'Inconsistent basin number between meteorological inputs.'
+
+        if (size(self%rainfall%data, dim=2) /= size(field%data, dim=2)) then
+            call fatal_error(error, trim(label))
+            return
+        endif
 
         allocate(mask(self%rainfall%ntimestep))
 
@@ -232,7 +240,7 @@ contains
             return
         endif
 
-    end subroutine check_timesteps
+    end subroutine check_size
 
     subroutine apply_meteo_weights(self, basin_tree, error)
         class(input_control), intent(inout) :: self
@@ -250,13 +258,17 @@ contains
         endif
 
         if (allocated(self%temperature)) then
-            call apply_weights(self%temperature%data, basin_tree, error)
-            if (allocated(error)) return
+            if (allocated(self%temperature%data)) then
+                call apply_weights(self%temperature%data, basin_tree, error)
+                if (allocated(error)) return
+            endif
         endif
 
         if (allocated(self%snow)) then
-            call apply_weights(self%snow%data, basin_tree, error)
-            if (allocated(error)) return
+            if (allocated(self%snow%data)) then
+                call apply_weights(self%snow%data, basin_tree, error)
+                if (allocated(error)) return
+            endif
         endif
     end subroutine apply_meteo_weights
 
@@ -277,15 +289,12 @@ contains
                     (size(basin_tree%basins(j)%meteo%zones) > size(arr, dim=2)) .or. &
                     (maxval(basin_tree%basins(j)%meteo%zones) > size(arr, dim=2)) .or. &
                     (minval(basin_tree%basins(j)%meteo%zones) < 1)) then
-                        write(message, "(A, I0)") "Error: error in meteo.columns for basin ", j
+                        write(message, "(A, I0)") "Error in meteo.zones for basin ", j
                         call fatal_error(error, trim(message))
                         return
                 endif
-                if ( &
-                    (size(basin_tree%basins(j)%meteo%weights) > size(arr, dim=2)) .or. &
-                    (maxval(basin_tree%basins(j)%meteo%weights) > size(arr, dim=2)) .or. &
-                    (minval(basin_tree%basins(j)%meteo%weights) < 1)) then
-                        write(message, "(A, I0)") "Error: error in meteo.weights for basin ", j
+                if (size(basin_tree%basins(j)%meteo%weights) /= size(basin_tree%basins(j)%meteo%zones)) then
+                        write(message, "(A, I0)") "Error in meteo.weights for basin ", j
                         call fatal_error(error, trim(message))
                         return
                 endif

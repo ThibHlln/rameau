@@ -8,14 +8,12 @@ class DummyType:
     pass
 
 class BaseTestCase:
-    class BaseParamClass(unittest.TestCase):
+    class BaseInput(unittest.TestCase):
         keys = {}
         obj = object
         @classmethod
         def setUpClass(cls):
-            cls.param = pg.Parameter(
-                value=1.2, lower=-0.2, upper=5, opti=True
-            )
+            cls.dates = pd.date_range("2000-1-1", "2000-1-3")
 
         def test_construct_type(self):
             foo = self.obj(**{key:value for key, value in self.keys.items()})
@@ -30,6 +28,10 @@ class BaseTestCase:
                         np.testing.assert_array_equal(
                             getattr(foo, key), value
                         )
+                    elif type(value) is pd.DatetimeIndex:
+                        pd.testing.assert_index_equal(
+                            getattr(foo, key), value
+                        )
                     else:
                         self.assertEqual(getattr(foo, key), value)
 
@@ -38,6 +40,15 @@ class BaseTestCase:
                 with self.subTest(key):
                     with self.assertRaises(TypeError):
                         self.obj(**{key:DummyType()})
+
+    class BaseParamClass(BaseInput):
+        @classmethod
+        def setUpClass(cls):
+            super().setUpClass()
+            cls.param = pg.Parameter(
+                value=1.2, lower=-0.2, upper=5, opti=True
+            )
+            cls.data = pg.Input(data=np.array([[1.2, 4], [2.2, 5], [3, 6.3]]))
 
     class BaseBasinClass(BaseParamClass):
         @classmethod
@@ -88,18 +99,3 @@ class BaseTestCase:
                 watertable=2,
                 storage=pg.Storage(coefficient=cls.param, regression=False)
             )
-
-class BaseClass(unittest.TestCase):
-    @classmethod
-    def setUpClass(cls):
-        cls.nbasin = 2
-        cls.data_rainfall = np.array([[1, 4], [2, 5], [3, 6]])
-        cls.data_pet = np.array([[0.2, 4], [2, 5], [3, 6]])
-        cls.data_snow = np.array([[0.2, 0.4], [2, 5], [3, 6]])
-        cls.data_temperature = np.array([[0.2, 0.4], [0.1, 5], [3, 6]])
-        cls.data_riverobs = np.array([[0.2, 0.4], [0.1, 5], [3, 3]])
-        cls.data_riverpumping = np.array([[0.2, 0.4], [0.1, 5], [2, 3]])
-        cls.data_groundwaterobs = np.array([[0.2, 0.4], [0.1, 5], [3, 3]])
-        cls.data_groundwaterpumping = np.array([[0.2, 0.4], [0.1, 5], [2, 3]])
-        cls.dates = pd.date_range("2000-8-1", "2000-8-3", freq='D')
-        cls.default_dates = pd.date_range("1900-1-1", "1900-1-3", freq='D')

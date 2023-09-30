@@ -100,39 +100,6 @@ class TestWrapperModel(unittest.TestCase):
         except RuntimeError as err:
             self.fail(str(err))
 
-    def test_optimize_model(self):
-        model = pygardenia.create_model(self.toml)
-        model.init_model()
-        try:
-            model.optimize_model()
-        except RuntimeError as err:
-            self.fail(str(err))
-
-    def test_two_optimize_model(self):
-        model = pygardenia.create_model(self.toml)
-        model.init_model()
-        try:
-            model.optimize_model()
-            model.optimize_model()
-        except RuntimeError as err:
-            self.fail(str(err))
-
-    def test_run_model(self):
-        model = pygardenia.create_model(self.toml)
-        model.init_model()
-        try:
-            model.run_model()
-        except RuntimeError as err:
-            self.fail(str(err))
-
-    def test_two_run_model(self):
-        model = pygardenia.create_model(self.toml)
-        model.init_model()
-        try:
-            model.run_model()
-            model.run_model()
-        except RuntimeError as err:
-            self.fail(str(err))
 
     
     def test_get_outputs(self):
@@ -157,23 +124,6 @@ class TestWrapperForecast(unittest.TestCase):
         self.toml["forecast"]["year-members"] = [1985, 1986, 1987]
         self.cwd = os.getcwd()
         os.chdir(os.path.dirname(TOML_FILENAME))
-
-    def test_forecast_model(self):
-        model = pygardenia.create_model(self.toml)
-        model.init_model()
-        try:
-            model.forecast_model()
-        except RuntimeError as err:
-            self.fail(str(err))
-
-    def test_two_forecast_model(self):
-        model = pygardenia.create_model(self.toml)
-        model.init_model()
-        try:
-            model.forecast_model()
-            model.forecast_model()
-        except RuntimeError as err:
-            self.fail(str(err))
 
     def test_forecast_outputs(self):
         model = pygardenia.create_model(self.toml)

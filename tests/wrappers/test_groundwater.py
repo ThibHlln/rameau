@@ -5,8 +5,14 @@ from base import BaseTestCase
 class TestGroundwater(BaseTestCase.BaseParamClass):
     def setUp(self):
         of = pg.Overflow(threshold=self.param)
-        res = pg.GroundwaterReservoir(
+        res1 = pg.GroundwaterReservoir(
             halflife_baseflow=self.param,
+            halflife_drainage=self.param,
+            exchanges=self.param,
+            overflow=of
+        )
+        res2 = pg.GroundwaterReservoir(
+            halflife_baseflow=dict(value=2.2),
             halflife_drainage=self.param,
             exchanges=self.param,
             overflow=of
@@ -17,7 +23,7 @@ class TestGroundwater(BaseTestCase.BaseParamClass):
 
         self.keys = {
             'weight':1.2,
-            'reservoir':np.array([res, res]),
+            'reservoir':np.array([res1, res2]),
             'storage':sto,
             'baselevel':self.param,
             'watertable':1

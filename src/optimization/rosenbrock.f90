@@ -33,6 +33,7 @@ module mod_rosenbrock
         integer, allocatable :: npara(:)
     contains
         procedure :: init => init_rosen
+        procedure :: finalize => finalize_rosen
         procedure :: foptim
         procedure :: check_opti_obs
         procedure :: check_opti_date
@@ -152,6 +153,25 @@ contains
 
     end subroutine init_rosen
 
+    subroutine finalize_rosen(self, sim)
+        class(rosenbrock), intent(inout) :: self
+        type(opti_simulation), intent(inout) :: sim
+
+        integer :: i
+
+        associate(bas => self%sim%basin_tree%basins)
+
+        do i = 1, self%sim%basin_tree%nbasin
+            if (bas(i)%gw%storage%opti_regression) then
+                bas(i)%gw%storage%coefficient%opti = .true.
+            endif
+        enddo
+
+        sim%basin_tree%basins(:) = self%sim%basin_tree%basins(:)
+
+        end associate
+    end subroutine
+
     subroutine check_opti_date(self, date, iopti, error)
         class(rosenbrock), intent(inout) :: self
         type(datetime), intent(in) :: date
@@ -162,7 +182,7 @@ contains
         integer :: iopti_river = 0
         integer :: i
 
-        if (date%getYear() /= huge(i)) then
+        if (date%getYear() /= 1900) then
             if (allocated(self%sim%inputc%riverobs%dates)) then
                 do i = 1, size(self%sim%inputc%riverobs%dates)
                     if (self%sim%inputc%riverobs%dates(i) == date) then
@@ -208,6 +228,12 @@ contains
         param(:) = parameter()
         call self%get_param()
         self%n = count(param%opti)
+        if (self%n == 0) then
+                call fatal_error(error, &
+                    'No parameters to optimize!' &
+                )
+                return
+        endif
     end subroutine update_mask
 
     subroutine check_opti_obs(self, error)
@@ -217,7 +243,7 @@ contains
         integer, allocatable :: tmp(:)
         integer :: i, j 
         character(len=:), allocatable :: message
-        character(len=1000) :: ybasin
+        character(len=1000) :: yybasin
 
         associate(bas => self%sim%basin_tree%basins)
 
@@ -234,8 +260,8 @@ contains
             all(bas(tmp(:))%gw%weight == 0.)) then
             message = "All weights are equal to zero for optimization of basins:"
             do i = 1, size(tmp)
-                write(ybasin, '(A, X, I0)') tmp(i)
-                message = message // trim(ybasin)
+                write(yybasin, '(A, X, I0)') tmp(i)
+                message = message // trim(yybasin)
             enddo
             call fatal_error(error, trim(message))
             return
@@ -264,8 +290,8 @@ contains
         if (self%skip) then
             message = 'No observations available for optimization of basins:'
             do i = 1, size(tmp)
-                write(ybasin, '(X, I0)') tmp(i)
-                message = message // trim(ybasin)
+                write(yybasin, '(X, I0)') tmp(i)
+                message = message // trim(yybasin)
             enddo
             call fatal_error(error, trim(message))
             return
@@ -279,15 +305,17 @@ contains
 
         integer :: i, j
 
-        do i = 1, self%sim%basin_tree%nbasin
-            call self%correlation_watertable( &
-                i, &
-                self%sim%inputc%groundwaterobs%data(:, i), &
-                self%sim%inputc%groundwaterobs%nodata &
-            )
-        enddo
+        if (allocated(self%sim%inputc%groundwaterobs%data)) then
+            do i = 1, self%sim%basin_tree%nbasin
+                call self%correlation_watertable( &
+                    i, &
+                    self%sim%inputc%groundwaterobs%data(:, i), &
+                    self%sim%inputc%groundwaterobs%nodata &
+                )
+            enddo
 
-        call self%sim%watertable_simulation()
+            call self%sim%watertable_simulation()
+        endif
 
         associate(basins => self%sim%basin_tree%basins, &
             oc => self%sim%outputc)

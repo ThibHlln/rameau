@@ -128,7 +128,7 @@ contains
         type(datetime) :: emission_default
         integer :: stat, origin
 
-        emission_default = datetime(huge(stat), 1, 1, 0, 0, 0)
+        emission_default = datetime(1900, 1, 1, 0, 0, 0)
 
         call get_value(table, yforecast, input%forecast, &
             .false., stat, origin)
@@ -205,7 +205,7 @@ contains
 
         integer :: def
 
-        def = huge(first)
+        def = 1900
 
         call get_value(table, yfirst, first, def, &
             stat=stat, origin=origin)
@@ -384,13 +384,13 @@ contains
         if (allocated(error)) return
 
         call get_value(table, ystarting_date, input%starting_date, &
-            datetime(huge(stat), 1, 1, 0, 0, 0), stat=stat, origin=origin)
+            datetime(1900, 1, 1, 0, 0, 0), stat=stat, origin=origin)
         call error_message(ystarting_date, 'datetime value', stat, origin, &
             context, error)
         if (allocated(error)) return
 
         call get_value(table, yending_date, input%ending_date, &
-            datetime(huge(stat), 1, 1, 0, 0, 0), stat=stat, origin=origin)
+            datetime(1900, 1, 1, 0, 0, 0), stat=stat, origin=origin)
         call error_message(yending_date, 'datetime value', stat, origin, &
             context, error)
         if (allocated(error)) return
@@ -418,7 +418,7 @@ contains
         class(common_record), intent(inout) :: self
         type(toml_table), intent(inout) :: table
 
-        call set_value(table, yname, self%name)
+        call set_value(table, yname, trim(self%name))
 
         call write_files(table, self%filenames)
 
@@ -439,13 +439,13 @@ contains
 
         integer :: i, def
 
-        def = huge(i)
+        def = 1900
 
         call get_value(table, yoptimization, child)
 
-        if (input%maxit > 0) then
-            call set_value(child, ymaxit, input%maxit)
-        endif
+        !if (input%maxit > 0) then
+        call set_value(child, ymaxit, input%maxit)
+        !endif
 
         if (input%starting_date%getYear() /= def) then
             call set_value(child, ystarting_date, input%starting_date)
@@ -455,22 +455,22 @@ contains
             call set_value(child, yending_date, input%ending_date)
         endif
 
-        if (input%cycles > 0) then
+        !if (input%cycles > 0) then
             call set_value(child, ycycles, input%cycles)
-        endif
+        !endif
 
-        if (input%transformation /= "no") then
+        !if (input%transformation /= "no") then
             call set_value(child, ytransformation, input%transformation)
-        endif
+        !endif
 
-        if (input%selected_basins /= "all") then
+        !if (input%selected_basins /= "all") then
             call set_value(child, yselected_basins, input%selected_basins)
-        endif
+        !endif
 
-        if (input%objective_function /= "nse") then
+        !if (input%objective_function /= "nse") then
             call set_value(child, yobjective_function, &
                 input%objective_function)
-        endif
+        !endif
     end subroutine write_optimization
 
     subroutine write_forecast(table, input)
@@ -482,13 +482,13 @@ contains
 
         integer :: n
 
-        emission_default = datetime(huge(n), 1, 1, 0, 0, 0)
+        emission_default = datetime(1900, 1, 1, 0, 0, 0)
 
         call get_value(table, yforecast, child)
 
-        if (input%forecast) then
+        !if (input%forecast) then
             call set_value(child, yforecast, input%forecast)
-        endif
+        !endif
 
         if (input%emission_date /= emission_default) then
             call set_value(child, yemission, input%emission_date)
@@ -499,11 +499,11 @@ contains
         endif
 
         if (allocated(input%year_members)) then
-            call write_year_members(child, input%year_members)
+           call write_year_members(child, input%year_members)
         endif
 
         call write_input_format(child, input%input_fmt)
-        call write_files(child, input%files)
+        call write_files_forecast(child, input%files)
     end subroutine
 
     subroutine write_input_format(table, input)
@@ -517,9 +517,9 @@ contains
 
         call get_value(table, yinput_format, child)
 
-        if (input%meteo_files) then
+        !if (input%meteo_files) then
             call set_value(child, ymeteo_files, input%meteo_files)
-        endif
+        !endif
 
         if (input%starting_date /= start_default) then
             call set_value(child, ystarting_date, input%starting_date)
@@ -539,23 +539,48 @@ contains
 
         call get_value(table, youtput_format, child)
 
-        if (input%budget) then
+        !if (input%budget) then
             call set_value(child, ybudget, input%budget)
-        endif
+        !endif
 
-        if (.not. input%criteria) then
+        !if (.not. input%criteria) then
             call set_value(child, ycriteria, input%criteria)
-        endif
+        !endif
 
-        if (.not. input%parameters) then
+        !if (.not. input%parameters) then
             call set_value(child, yparameters, input%parameters)
-        endif
+        !endif
 
-        if (.not. input%parameters) then
+        !if (.not. input%parameters) then
             call set_value(child, ytoml, input%toml)
-        endif
+        !endif
 
     end subroutine write_output_format
+
+    subroutine write_files_forecast(table, input)
+        type(toml_table), intent(inout) :: table
+        type(files), intent(in) :: input
+
+        type(toml_table), pointer :: child
+
+        call get_value(table, yfiles, child)
+
+        !if (input%pet /= "") then
+            call set_value(child, ypet, input%pet)
+        !endif
+
+        !if (input%rainfall /= "") then
+            call set_value(child, yrainfall, input%rainfall)
+        !endif
+
+        !if (input%snow /= "") then
+            call set_value(child, ysnow, input%snow)
+        !endif
+
+        !if (input%temperature /= "") then
+            call set_value(child, ytemperature, input%temperature)
+        !endif
+    end subroutine
 
     subroutine write_files(table, input)
         type(toml_table), intent(inout) :: table
@@ -565,41 +590,41 @@ contains
 
         call get_value(table, yfiles, child)
 
-        if (input%pet /= "") then
+        !if (input%pet /= "") then
             call set_value(child, ypet, input%pet)
-        endif
+        !endif
 
-        if (input%rainfall /= "") then
+        !if (input%rainfall /= "") then
             call set_value(child, yrainfall, input%rainfall)
-        endif
+        !endif
 
-        if (input%snow /= "") then
+        !if (input%snow /= "") then
             call set_value(child, ysnow, input%snow)
-        endif
+        !endif
 
-        if (input%temperature /= "") then
+        !if (input%temperature /= "") then
             call set_value(child, ytemperature, input%temperature)
-        endif
+        !endif
 
-        if (input%tree /= "") then
+        !if (input%tree /= "") then
             call set_value(child, ytree, input%tree)
-        endif
+        !endif
 
-        if (input%riverobs /= "") then
+        !if (input%riverobs /= "") then
             call set_value(child, yriverobs, input%riverobs)
-        endif
+        !endif
 
-        if (input%riverpumping /= "") then
+        !if (input%riverpumping /= "") then
             call set_value(child, yriverpumping, input%riverpumping)
-        endif
+        !endif
 
-        if (input%groundwaterobs /= "") then
+        !if (input%groundwaterobs /= "") then
             call set_value(child, ygwobs, input%groundwaterobs)
-        endif
+        !endif
 
-        if (input%groundwaterpumping /= "") then
+        !if (input%groundwaterpumping /= "") then
             call set_value(child, ygwpumping, input%groundwaterpumping)
-        endif
+        !endif
     end subroutine
 
     subroutine write_time_step(table, input)

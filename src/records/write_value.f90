@@ -26,12 +26,13 @@ contains
     subroutine define_childs(table, label, key, size_key, childs)
         type(toml_table), intent(inout) :: table
         character(len=*), intent(in) :: label
-        character(len=*), intent(in) :: key(:)
+        character(len=100), intent(in) :: key(:)
         integer, intent(in) :: size_key
         type(childsptr), intent(inout), allocatable :: childs(:)
 
         integer :: i
 
+        if (allocated(childs)) deallocate(childs)
         allocate(childs(size_key))
         call get_value(table, trim(label), childs(1)%p)
         do i = 1, size_key - 1
@@ -44,7 +45,7 @@ contains
     subroutine write_parameter(table, label, key, value, b, write_all)
         type(toml_table), intent(inout) :: table
         character(len=*), intent(in) :: label
-        character(len=*), intent(in) :: key(:)
+        character(len=100), intent(in) :: key(:)
         type(parameter), intent(in) :: value
         type(parameter), intent(in) :: b(:)
         logical, intent(in) :: write_all
@@ -110,7 +111,7 @@ contains
     subroutine write_real(table, label, key, value, b, write_all)
         type(toml_table), intent(inout) :: table
         character(len=*), intent(in) :: label
-        character(len=*), intent(in) :: key(:)
+        character(len=100), intent(in) :: key(:)
         real, intent(in) :: value
         real, intent(in) :: b(:)
         logical, intent(in) :: write_all
@@ -134,7 +135,7 @@ contains
     subroutine write_integer(table, label, key, value, b, write_all)
         type(toml_table), intent(inout) :: table
         character(len=*), intent(in) :: label
-        character(len=*), intent(in) :: key(:)
+        character(len=100), intent(in) :: key(:)
         integer, intent(in) :: value
         integer, intent(in) :: b(:)
         logical, intent(in) :: write_all
@@ -158,7 +159,7 @@ contains
     subroutine write_logical(table, label, key, value, b, write_all)
         type(toml_table), intent(inout) :: table
         character(len=*), intent(in) :: label
-        character(len=*), intent(in) :: key(:)
+        character(len=100), intent(in) :: key(:)
         logical, intent(in) :: value
         logical, intent(in) :: b(:)
         logical, intent(in) :: write_all
@@ -181,7 +182,7 @@ contains
     subroutine write_char(table, label, key, value, b, write_all)
         type(toml_table), intent(inout) :: table
         character(len=*), intent(in) :: label
-        character(len=*), intent(in) :: key(:)
+        character(len=100), intent(in) :: key(:)
         character(len=*), intent(in) :: value
         character(len=*), intent(in) :: b(:)
         logical, intent(in) :: write_all
@@ -204,7 +205,7 @@ contains
     subroutine write_array_real(table, label, key, value, b, write_all)
         type(toml_table), intent(inout) :: table
         character(len=*), intent(in) :: label
-        character(len=*), intent(in) :: key(:)
+        character(len=100), intent(in) :: key(:)
         real, intent(in) :: value(:)
         real, allocatable, intent(in) :: b(:)
         logical, intent(in) :: write_all
@@ -215,13 +216,13 @@ contains
         if (write_all) then
             if (allocated(b)) then
                 call define_childs(table, label, key, size(key), childs)
-                call get_value(childs(size(key))%p, key(size(key)),  array)
+                call get_value(childs(size(key))%p, trim(key(size(key))), array)
                 call set_value(array, value)
             endif
         else
             if (.not. allocated(b)) then
                 call define_childs(table, label, key, size(key), childs)
-                call get_value(childs(size(key))%p, key(size(key)),  array)
+                call get_value(childs(size(key))%p, trim(key(size(key))),  array)
                 call set_value(array, value)
             endif
         endif
@@ -231,7 +232,7 @@ contains
     subroutine write_array_integer(table, label, key, value, b, write_all)
         type(toml_table), intent(inout) :: table
         character(len=*), intent(in) :: label
-        character(len=*), intent(in) :: key(:)
+        character(len=100), intent(in) :: key(:)
         integer, intent(in) :: value(:)
         integer, allocatable, intent(in) :: b(:)
         logical, intent(in) :: write_all
@@ -242,13 +243,13 @@ contains
         if (write_all) then
             if (allocated(b)) then
                 call define_childs(table, label, key, size(key), childs)
-                call get_value(childs(size(key))%p, key(size(key)),  array)
+                call get_value(childs(size(key))%p, trim(key(size(key))),  array)
                 call set_value(array, value)
             endif
         else
             if (.not. allocated(b)) then
                 call define_childs(table, label, key, size(key), childs)
-                call get_value(childs(size(key))%p, key(size(key)),  array)
+                call get_value(childs(size(key))%p, trim(key(size(key))),  array)
                 call set_value(array, value)
             endif
         endif

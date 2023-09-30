@@ -61,7 +61,7 @@ contains
         pindice = 0
         do i = 1, nlines
             read(iul, *, iostat=ierr) file2
-            call local%initialize( &
+            call local%init( &
                 self%nbasin, self%start, self%delta &
             )
             call local%allocate_from_file(file2, error)

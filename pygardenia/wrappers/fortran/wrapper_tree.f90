@@ -1,7 +1,9 @@
 module wrapper_tree
     use iso_c_binding
-    use mod_basin, only : basin
+    use mod_basin, only: basin
     use mod_tree
+    use mod_main, only: error
+    use mod_utils_strings
 
     implicit none
   
@@ -145,5 +147,18 @@ contains
         type(tree), pointer :: var
         call c_f_pointer(ptr, var)
         call var%set_meteo()
+    end subroutine
+
+    subroutine tree_read_tree_from_file(ptr, file, len1) bind(c)
+        type(c_ptr), intent(in) :: ptr
+        integer(c_int), intent(in) :: len1
+        character(kind=c_char), intent(in) :: file(len1 + 1)
+
+        type(tree), pointer :: var
+        character(len=len1) :: var1
+        call c_f_pointer(ptr, var)
+        call copy_string_ctof(file, var1)
+        call var%read_tree_from_file(var1, error)
+        if (allocated(error)) return
     end subroutine
 end module

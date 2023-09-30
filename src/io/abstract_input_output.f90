@@ -12,23 +12,11 @@ module mod_abstract_input_output
         type(datetime) :: start ! Only needed if read from file
         integer :: delta ! Only needed if read from file
     contains
-        procedure :: initialize
         procedure :: allocate_from_integer
         procedure :: transform
     end type
 
 contains
-
-    subroutine initialize(self, nbasin, start, delta)
-        class(abstract_input_output), intent(inout) :: self
-        integer, intent(in) :: nbasin
-        type(datetime), intent(in) :: start
-        integer, intent(in) :: delta
-
-        self%nbasin = nbasin
-        self%start = start
-        self%delta = delta
-    end subroutine initialize
 
     subroutine allocate_from_integer(self, ntimestep)
         class(abstract_input_output), intent(inout) :: self

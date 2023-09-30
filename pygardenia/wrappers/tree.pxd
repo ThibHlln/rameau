@@ -17,3 +17,4 @@ cdef extern from '':
     cdef void tree_sub_set_ngw_reservoir(void *ptr)
     cdef void tree_sub_set_strahler_order(void *ptr)
     cdef void tree_sub_set_meteo(void *ptr)
+    cdef void tree_read_tree_from_file(void *ptr, char *var, int *len1)

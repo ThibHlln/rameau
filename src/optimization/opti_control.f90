@@ -37,7 +37,6 @@ contains
 
         if (self%opt%selected_basins == "all") then
             call rosen%rosace_argum_tol_opt(1e-6)
-            sim%basin_tree%basins(:) = rosen%sim%basin_tree%basins(:)
         else if (self%opt%selected_basins == "independent") then
             do i = 1, sim%basin_tree%nbasin
                 mask_basin(:) = .false.
@@ -45,8 +44,6 @@ contains
                 call rosen%update_mask(mask_basin, error)
                 if (allocated(error)) return
                 call rosen%rosace_argum_tol_opt(1e-6)
-                sim%basin_tree%basins(i) = &
-                    rosen%sim%basin_tree%basins(i)
             enddo
         else if (self%opt%selected_basins == "strahler") then
             do i = 1, maxval(sim%basin_tree%basins(:)%strahler_order)
@@ -56,11 +53,10 @@ contains
                 call rosen%update_mask(mask_basin, error)
                 if (allocated(error)) return
                 call rosen%rosace_argum_tol_opt(1e-6)
-                where(sim%basin_tree%basins(:)%strahler_order == i) &
-                    sim%basin_tree%basins(:) = &
-                        rosen%sim%basin_tree%basins(:)
             enddo
         endif
+
+        call rosen%finalize(sim)
 
         ! Last run with the latest computed parameters
         call sim%run()

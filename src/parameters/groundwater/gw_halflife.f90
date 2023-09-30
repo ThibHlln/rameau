@@ -11,6 +11,7 @@ module mod_gw_halflife
         )
     contains
         procedure :: init => init_gw_halflife
+        procedure :: init_gw_halflife
     end type gw_halflife
 
 contains

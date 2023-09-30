@@ -31,8 +31,6 @@ module mod_output_control
         type(output), allocatable :: gw_state(:)
         type(datetime), allocatable :: dates(:)
 
-        real, allocatable :: forecast_results(:, :, :, :)
-
         type(criteria_riverflow), allocatable :: crit_river(:)
         type(criteria_groundwater), allocatable :: crit_gw(:)
         type(criteria_riverflow), allocatable :: crit_opti_river(:)
@@ -408,50 +406,4 @@ contains
             close(iul)
         enddo
     end subroutine write_budget
-
-    subroutine write_forecasts(basin_tree, results, &
-        dir, variable, years, dates)
-        type(tree), intent(in) :: basin_tree
-        character(len=*), intent(in) :: dir
-        character(len=*), intent(in) :: variable
-        real, intent(in) :: results(:, :, :)
-        integer, intent(in) :: years(:)
-        type(datetime), intent(in) :: dates(:)
-
-        integer :: i, j
-        integer :: iul, ierr
-        character(len=1000) :: label
-        character(len=32) :: fmt
-
-        do i = 1, basin_tree%nbasin
-            write(label, "(A, I0, A)") dir//"/"//trim(variable)//"_basin_", &
-                basin_tree%basins(i)%id_basin, ".csv"
-
-            open(action='write', file=trim(label), iostat=ierr, newunit=iul)
-
-            ! Header
-            if (size(years) == 1) then
-                write(fmt, '("(A19,", A, " I15)")') '";"'
-            else
-                write(fmt, '("(A19,", A, I0, "(I15, ", A, "), I15)")') &
-                    '";"', size(years) - 1, '";"'
-            endif
-            write(iul, trim(fmt)) "Date", years
-
-            ! Data
-            if (size(years) == 1) then
-                write(fmt, '("(A,", A, " F15.5)")') '";"'
-            else
-                write(fmt, '("(A, ", A, I0, "(F15.5, ", A, "), F15.5)")') &
-                    '";"', size(years) - 1, '";"'
-            endif
-
-            do j = 1, size(results, dim=1)
-                write(iul, trim(fmt)) dates(j)%strftime("%FT%H:%M:%S"), &
-                    results(j, i, :)
-            enddo
-            
-            close(iul)
-        enddo
-    end subroutine write_forecasts
 end module mod_output_control

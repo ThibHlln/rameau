@@ -151,7 +151,7 @@ contains
         allocate(var%res(d))
         do i = 1, d
             call c_f_pointer(ptr1(i), tmp1)
-            var%res = tmp1
+            var%res(i) = tmp1
         enddo
     end subroutine
 end module

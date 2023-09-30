@@ -5,9 +5,9 @@ module mod_delay_flow
 
     type :: delay_flow
         type(parameter) :: time
-        integer, private :: ifloor = 0
-        integer, private :: iceiling = 0
-        real, private :: xrest = 0
+        integer :: ifloor = 0
+        integer :: iceiling = 0
+        real :: xrest = 0
     contains
         procedure :: init
         procedure :: delayed_flow
@@ -20,19 +20,19 @@ contains
         self%ifloor = floor(self%time%value)
         self%iceiling = ceiling(self%time%value)
         self%xrest = self%time%value - self%ifloor
-
     end subroutine init
     
     real function delayed_flow(self, flow, current_step)
         class(delay_flow), intent(inout) :: self
-        real :: flow(*)
+        real :: flow(:)
         integer :: current_step
 
         if (self%time%value > 0) then
             if (current_step - self%ifloor > 0) then
-                delayed_flow = &
-                    self%xrest * flow(current_step - self%ifloor) + &
-                    (1 - self%xrest) * flow(current_step - self%iceiling)
+                delayed_flow =  self%xrest * flow(current_step - self%ifloor)
+                if (current_step - self%iceiling > 0) then
+                    delayed_flow = delayed_flow + (1 - self%xrest) * flow(current_step - self%iceiling)
+                endif
             else
                 delayed_flow = 0.0
             endif

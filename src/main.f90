@@ -3,6 +3,9 @@ program main
     use serde_error
 
     use mod_keywords
+    use mod_simulation
+    use mod_opti_simulation
+    use mod_forecast_simulation
 
     implicit none
 
@@ -23,21 +26,34 @@ program main
         error stop error%message
     endif
 
-    if (my_model%optic%opt%maxit > 0) then
-        call my_model%run_optimization_from_toml(my_sim, error)
+    if (my_model%forecastc%fcast%forecast) then
+        allocate(forecast_simulation::my_sim)
+    else if (my_model%optic%opt%maxit > 0) then
+        allocate(opti_simulation::my_sim)
     else
-        call my_model%run_simulation(my_model%name, my_sim)
-    endif
-    if (allocated(error)) then
-        error stop error%message
+        allocate(simulation::my_sim)
     endif
 
-    if (my_model%forecastc%fcast%forecast) then
-        call my_model%run_forecast_from_toml(my_sim, error)
+    select type(my_sim)
+    class is (opti_simulation)
+        if (my_model%optic%opt%maxit > 0) then
+            call my_model%run_optimization(my_model%name, my_sim, error)
+            if (allocated(error)) then
+                error stop error%message
+            endif
+            my_model%basin_tree = my_sim%basin_tree
+        endif
+    type is (simulation)
+        call my_model%run_simulation(my_model%name, my_sim)
+    end select
+
+    select type(my_sim)
+    type is (forecast_simulation)
+        call my_model%run_forecast(my_model%name, my_sim, error)
         if (allocated(error)) then
             error stop error%message
         endif
-    endif
+    end select
 
     call my_model%write_outputs_from_toml(my_sim, error)
     if (allocated(error)) then

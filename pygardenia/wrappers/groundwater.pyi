@@ -17,7 +17,7 @@ class Groundwater(BaseModel):
         observed groundwater level. Defaults to 1.
     :param storage: Store coefficient parameter. Defaults to None.
     """
-    weight : Optional[int | float] = 1
+    weight : Optional[int | float] = 0
     reservoir: Union[list[pg.GroundwaterReservoir | dict],
         numpy.ndarray[pg.GroundwaterReservoir | dict]] = numpy.ndarray[
             pg.GroundwaterReservoir()]

@@ -2,7 +2,7 @@ module wrapper_mod_main
     use iso_c_binding
 
     use mod_utils_strings
-    use mod_main
+    use mod_main, only: error
     use serde_error
 
 contains

@@ -19,5 +19,3 @@ cdef extern from '':
     cdef void output_control_get_crit_opti_riv(void *ptr, void *ptr1, int *val)
     cdef void output_control_get_riverflow(void *ptr, void *ptr1)
     cdef void output_control_get_watertable(void *ptr, void *ptr1)
-    cdef void output_control_get_forecast_results_size(void *ptr, int *val, bint *alloc)
-    cdef void output_control_get_forecast_results(void *ptr, int *val, float *var)

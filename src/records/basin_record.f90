@@ -31,7 +31,7 @@ module mod_basin_record
     private
 
     public :: basin_record
-    
+
     type, extends(serde_record) :: basin_record
         type(tree) :: basin_tree
     contains
@@ -224,7 +224,7 @@ contains
         call error_message(ygroundwater, 'table', stat, origin, context, error)
         if (allocated(error)) return
 
-        call read_groundwater(context, error, input%gw, child)
+        call read_groundwater(context, error, input, child)
         if (allocated(error)) return
 
         call get_value(table, ysnow, child, requested=.false., &
@@ -426,7 +426,7 @@ contains
     subroutine read_groundwater(context, error, input, table)
         type(toml_context), intent(out) :: context
         type(error_type), allocatable, intent(out) :: error
-        type(groundwater), intent(inout) :: input(:)
+        type(basin), intent(inout) :: input(:)
         type(toml_table), intent(inout) :: table
 
         type(toml_table), pointer :: child
@@ -456,7 +456,7 @@ contains
                 call error_message(yweight, 'real value', stat, &
                     origin, context, error)
                 if (allocated(error)) return
-                input(:)%weight = val
+                input(:)%gw%weight = val
             endif
             if (list(i)%key == ywatertable) then
                 call get_value(table, ywatertable, val_int, &
@@ -464,7 +464,7 @@ contains
                 call error_message(ywatertable, 'integer value', stat, &
                     origin, context, error)
                 if (allocated(error)) return
-                input(:)%watertable_reservoir = val_int
+                input(:)%gw%watertable_reservoir = val_int
             endif
         enddo
 
@@ -475,7 +475,7 @@ contains
         if (allocated(error)) return
 
         if (associated(child)) then
-            call read_storage(context, error, input%storage, child)
+            call read_storage(context, error, input%gw%storage, child)
             if (allocated(error)) return
         end if
 
@@ -486,18 +486,17 @@ contains
         if (allocated(error)) return
 
         if (associated(child)) then
-            call read_parameter(context, error, input%base_level, child)
+            call read_parameter(context, error, input%gw%base_level, child)
             if (allocated(error)) return
         end if
 
-
+        ! Count the number of groundwater reservoir n
         do i = 1, size(list)
             read(list(i)%key, *, iostat=stat) m
             if (stat == 0) then
                 n = n + 1
             endif
         enddo
-            ! Count the number of groundwater reservoir n
 
         if (n /= 0) then
 
@@ -523,25 +522,25 @@ contains
 
             ! Allocate gw reservoirs
             do i = 1, size(input)
-                if (.not. any(input(i)%watertable_reservoir == nums(:))) then
+                if (.not. any(input(i)%gw%watertable_reservoir == nums(:))) then
                     write(message, "(A, A, I0, A)") &
                         ywatertable," number", &
-                        input(i)%watertable_reservoir, &
+                        input(i)%gw%watertable_reservoir, &
                         "not defined"
                     call fatal_error(error, trim(message))
                     return
                 endif
-                if (allocated(input(i)%res)) then
-                    if (size(input(i)%res) < size(nums)) then
-                        allocate(res_save(size(input(i)%res)))
-                        res_save(:) = input(i)%res(:)
-                        deallocate(input(i)%res)
-                        allocate(input(i)%res(size(nums)))
-                        input(i)%res(:size(res_save)) = res_save
+                if (allocated(input(i)%gw%res)) then
+                    if (size(input(i)%gw%res) < size(nums)) then
+                        allocate(res_save(size(input(i)%gw%res)))
+                        res_save(:) = input(i)%gw%res(:)
+                        deallocate(input(i)%gw%res)
+                        allocate(input(i)%gw%res(size(nums)))
+                        input(i)%gw%res(:size(res_save)) = res_save
                         deallocate(res_save)
                     endif
                 else
-                    allocate(input(i)%res(size(nums)))
+                    allocate(input(i)%gw%res(size(nums)))
                 endif
             enddo
             
@@ -555,7 +554,7 @@ contains
                 
                 if (associated(child)) then
                     do j = 1, size(input)
-                        call read_groundwater_reservoir(context, error, input(j)%res(i:i), child)
+                        call read_groundwater_reservoir(context, error, input(j)%gw%res(i:i), child)
                         if (allocated(error)) return
                     enddo
                 end if
@@ -563,11 +562,12 @@ contains
             deallocate(nums)
         else
             do i = 1, size(input)
-                if (.not. allocated(input(i)%res)) then
-                    allocate(input(i)%res(1))
+                if (.not. allocated(input(i)%gw%res)) then
+                    allocate(input(i)%gw%res(1))
                 endif
             enddo
         endif
+
     end subroutine read_groundwater
 
     subroutine read_groundwater_reservoir(context, error, input, table)
@@ -1005,29 +1005,39 @@ contains
 
         call table%get_keys(list)
 
-        call get_value(table, yval, val, stat=stat, origin=origin)
-        call error_message(yval, 'real value', stat, &
-            origin, context, error)
-        if (allocated(error)) return
-        input(:)%value = val
+        do i = 1, size(list)
+            if (list(i)%key == yval) then
+                call get_value(table, yval, val, stat=stat, origin=origin)
+                call error_message(yval, 'real value', stat, &
+                    origin, context, error)
+                if (allocated(error)) return
+                input(:)%value = val
+            endif
 
-        call get_value(table, ymin, val, stat=stat, origin=origin)
-        call error_message(ymin, 'real value', stat, &
-            origin, context, error)
-        if (allocated(error)) return
-        input(:)%lower  = val
+            if (list(i)%key == ymin) then
+                call get_value(table, ymin, val, stat=stat, origin=origin)
+                call error_message(ymin, 'real value', stat, &
+                    origin, context, error)
+                if (allocated(error)) return
+                input(:)%lower  = val
+            endif
 
-        call get_value(table, ymax, val, stat=stat, origin=origin)
-        call error_message(ymax, 'real value', stat, &
-            origin, context, error)
-        if (allocated(error)) return
-        input(:)%upper  = val
+            if (list(i)%key == ymax) then
+                call get_value(table, ymax, val, stat=stat, origin=origin)
+                call error_message(ymax, 'real value', stat, &
+                    origin, context, error)
+                if (allocated(error)) return
+                input(:)%upper  = val
+            endif
 
-        call get_value(table, yopti, val2, stat=stat, origin=origin)
-        call error_message(yopti, 'boolean value', stat, &
-            origin, context, error)
-        if (allocated(error)) return
-        input(:)%opti = val2
+            if (list(i)%key == yopti) then
+                call get_value(table, yopti, val2, stat=stat, origin=origin)
+                call error_message(yopti, 'boolean value', stat, &
+                    origin, context, error)
+                if (allocated(error)) return
+                input(:)%opti = val2
+            endif
+        enddo
 
     end subroutine read_parameter
 
@@ -1075,128 +1085,181 @@ contains
         integer :: i, j
         character(len=1000) :: tmp
         type(parameter), allocatable :: ttime(:)
+    
+        character(len=100) :: keys2(2)
+        character(len=100) :: keys3(3)
+        character(len=100) :: keys4(4)
 
         associate(b => self%basin_tree%basins)
 
+        keys2(1) = ymeteo
+        keys2(2) = yzones
         call write_value( &
-            child, trim(label), (/ymeteo, yzones/), &
+            child, trim(label), keys2, &
             rbas%meteo%zones, &
             abas%meteo%zones, switch &
         )
 
+        keys2(2) = yweights
         call write_value( &
-            child, trim(label),  (/ymeteo, yweights/), &
+            child, trim(label), keys2, &
             rbas%meteo%weights, &
             abas%meteo%weights, switch &
         )
 
+        keys2(1)= ycorrection
+        keys2(2)= yarea
         call write_value( &
-            child, trim(label), (/ycorrection, yarea/), &
+            child, trim(label), keys2, &
             rbas%correction%area, &
             b%correction%area, switch &
         )
+
+        keys2(2)= yrainfall
         call write_value( &
-            child, trim(label), (/ycorrection, yarea/), &
+            child, trim(label), keys2, &
             rbas%correction%rainfall, &
             b%correction%rainfall, switch &
         )
+
+        keys2(2)= ypet
         call write_value( &
-            child, trim(label), (/ycorrection, ypet/), &
+            child, trim(label), keys2, &
             rbas%correction%pet, &
             b%correction%pet, switch &
         )
 
+        keys2(1)= yriver
+        keys2(2)= yweight
         call write_value( &
-            child,  trim(label), (/yriver, yweight/), &
+            child,  trim(label), keys2, &
             rbas%river%weight, &
             b%river%weight, switch &
         )
+
+        keys2(2)= yarea
         call write_value( &
-            child,  trim(label), (/yriver, yarea/), &
+            child,  trim(label), keys2, &
             rbas%river%area, &
             b%river%area, switch &
         )
+
+        keys2(2)= yminimum
         call write_value( &
-            child,  trim(label), (/yriver, yminimum/), &
+            child,  trim(label), keys2, &
             rbas%river%minimum_riverflow, &
             b%river%minimum_riverflow, switch &
         )
+
+        keys2(2)= yconc
         call write_value( &
-            child,  trim(label), (/yriver, yconc/), &
+            child,  trim(label), keys2, &
             rbas%river%concentration%time, &
             b%river%concentration%time, switch &
         )
+
+        keys2(2)= yprop
         call write_value( &
-            child,  trim(label), (/yriver, yprop/), &
+            child,  trim(label), keys2, &
             rbas%river%propagation%time, &
             b%river%propagation%time, switch &
         )
 
+        keys2(1) = ythornthwaite
+        keys2(2) = ycap
         call write_value( &
-            child,  trim(label), (/ythornthwaite, ycap/), &
+            child,  trim(label), keys2, &
             rbas%thornthwaite%capacity, &
             b%thornthwaite%capacity, switch &
         )
 
+        keys2(1) = yprogressive
+        keys2(2) = ypet_decrease
         call write_value( &
-            child,  trim(label), (/yprogressive, ypet_decrease/), &
+            child,  trim(label), keys2, &
             rbas%edijatno%pet_decrease, &
             b%edijatno%pet_decrease, switch &
         )
+
+        keys2(2) = ycap
         call write_value( &
-            child,  trim(label), (/yprogressive, ycap/), &
+            child,  trim(label), keys2, &
             rbas%edijatno%capacity, &
             b%edijatno%capacity, switch &
         )
 
+        keys2(1) = ytransfer
+        keys2(2) = yrunsee
         call write_value( &
-            child,  trim(label), (/ytransfer, yrunsee/), &
+            child,  trim(label), keys2, &
             rbas%transfer%runoffseepage, &
             b%transfer%runoffseepage, switch &
         )
+
+        keys2(2) = yhalflife
         call write_value( &
-            child,  trim(label), (/ytransfer, yhalflife/), &
+            child,  trim(label), keys2, &
             rbas%transfer%halflife%time, &
             b%transfer%halflife%time, switch &
         )
+
+        keys3(1) = ytransfer
+        keys3(2) = yoverflow
+        keys3(3) = yloss
         call write_value( &
-            child,  trim(label), (/ytransfer, yoverflow, yloss/), &
+            child,  trim(label), keys3, &
             rbas%transfer%overflow%loss, &
             b%transfer%overflow%loss, switch &
         )
+
+        keys3(3) = ythreshold
         call write_value( &
-            child,  trim(label), (/ytransfer, yoverflow, ythreshold/), &
+            child,  trim(label), keys3, &
             rbas%transfer%overflow%threshold, &
             b%transfer%overflow%threshold, switch &
         )
+
+        keys3(3) = yhalflife
         call write_value( &
-            child,  trim(label), (/ytransfer, yoverflow, yhalflife/), &
+            child,  trim(label), keys3, &
             rbas%transfer%overflow%halflife%time, &
             b%transfer%overflow%halflife%time, switch &
         )
 
+        keys2(1) = ygroundwater
+        keys2(2) = yweight
         call write_value( &
-            child,  trim(label), (/ygroundwater, yweight/), &
+            child,  trim(label), keys2, &
             rbas%gw%weight, &
             b%gw%weight, switch &
         )
+
+        keys2(2) = ybaselevel
         call write_value( &
-            child,  trim(label), (/ygroundwater, ybaselevel/), &
+            child,  trim(label), keys2, &
             rbas%gw%base_level, &
             b%gw%base_level, switch &
         )
+
+        keys2(2) = ywatertable
         call write_value( &
-            child,  trim(label), (/ygroundwater, ywatertable/), &
+            child,  trim(label), keys2, &
             rbas%gw%watertable_reservoir, &
             b%gw%watertable_reservoir, switch &
         )
+
+        keys3(1) = ygroundwater
+        keys3(2) = ystorage
+        keys3(3) = yregression
         call write_value( &
-            child,  trim(label), (/ygroundwater, ystorage, yregression/), &
+            child,  trim(label), keys3, &
             rbas%gw%storage%regression, &
             b%gw%storage%regression, switch &
         )
+
+        keys3(3) = ycoefficient
         call write_value( &
-            child,  trim(label), (/ygroundwater, ystorage, ycoefficient/), &
+            child,  trim(label), keys3, &
             rbas%gw%storage%coefficient, &
             b%gw%storage%coefficient, switch &
         )
@@ -1206,98 +1269,137 @@ contains
             ! b%gw%res(i) is always allocated since size(rbas%gw%res) <= size(b%gw%res)
             write(tmp, "(I0)") i
             ttime = [(b(j)%gw%res(i)%halflife%tbaseflow, j = 1, size(b))]
+            keys3(2) = trim(tmp)
+            keys3(3) = ybaseflow
             call write_value( &
-                child,  trim(label), &
-                (/ygroundwater, trim(tmp), ybaseflow/), &
+                child,  trim(label), keys3,&
                 rbas%gw%res(i)%halflife%tbaseflow, ttime, switch &
             )
             ttime = [(b(j)%gw%res(i)%halflife%tdrain, j = 1, size(b))]
+            keys3(3) = ydrainage
             call write_value( &
-                child,  trim(label), &
-                (/ygroundwater, trim(tmp), ydrainage/), &
+                child,  trim(label), keys3, &
                 rbas%gw%res(i)%halflife%tdrain, ttime, switch &
             )
             ttime = [(b(j)%gw%res(i)%exchanges, j = 1, size(b))]
+            keys3(3) = yexchanges
             call write_value( &
-                child,  trim(label), (/ygroundwater, trim(tmp), yexchanges/), &
+                child,  trim(label), keys3, &
                 rbas%gw%res(i)%exchanges, ttime, switch &
             )
             ttime = [(b(j)%gw%res(i)%overflow%threshold, j = 1, size(b))]
+            keys4(1) = ygroundwater
+            keys4(2) = trim(tmp)
+            keys4(3) = yoverflow
+            keys4(4) = ythreshold
             call write_value( &
-                child,  trim(label), (/ygroundwater, trim(tmp), yoverflow, ythreshold/), &
+                child,  trim(label), keys4, &
                 rbas%gw%res(i)%overflow%threshold, ttime, switch &
             )
             ttime = [(b(j)%gw%res(i)%overflow%halflife%time, j = 1, size(b))]
+            keys4(4) = yhalflife
             call write_value( &
-                child,  trim(label), (/ygroundwater, trim(tmp), yoverflow, yhalflife/), &
+                child,  trim(label), keys4, &
                 rbas%gw%res(i)%overflow%halflife%time, ttime, switch &
             )
         enddo
 
+        keys3(1) = ysnow
+        keys3(2) = ycorrection
+        keys3(3) = ytemperature
         call write_value( &
-            child,  trim(label), (/ysnow, ycorrection, ytemperature/), &
+            child,  trim(label), keys3, &
             rbas%snow%correction%temperature, &
             b%snow%correction%temperature, switch &
         )
+
+        keys3(3) = ypet
         call write_value( &
-            child,  trim(label), (/ysnow, ycorrection, ypet/), &
+            child,  trim(label), keys3, &
             rbas%snow%correction%evaporation, &
             b%snow%correction%evaporation, switch &
         )
+
+        keys3(3) = yrainfall
         call write_value( &
-            child,  trim(label), (/ysnow, ycorrection, yrainfall/), &
+            child,  trim(label), keys3, &
             rbas%snow%correction%rainfall_melting, &
             b%snow%correction%rainfall_melting, switch &
         )
+
+        keys3(2) = ydegreeday
+        keys3(3) = ycoefficient
         call write_value( &
-            child,  trim(label), (/ysnow, ydegreeday, ycoefficient/), &
+            child,  trim(label), keys3, &
             rbas%snow%degree_day%coefficient, &
             b%snow%degree_day%coefficient, switch &
         )
+
+        keys3(2) = ydegreeday
+        keys3(3) = ytemperature
         call write_value( &
-            child,  trim(label), (/ysnow, ydegreeday, ytemperature/), &
+            child,  trim(label), keys3, &
             rbas%snow%degree_day%temperature, &
             b%snow%degree_day%temperature, switch &
         )
+
+        keys2(1) = ysnow
+        keys2(2) = yretention
         call write_value( &
-            child,  trim(label), (/ysnow, yretention/), &
+            child,  trim(label), keys2, &
             rbas%snow%max_retention, &
             b%snow%max_retention, switch &
         )
+
+        keys2(1) = ysnow
+        keys2(2) = ymelting
         call write_value( &
-            child,  trim(label), (/ysnow, ymelting/), &
+            child,  trim(label), keys2, &
             rbas%snow%soil_melting, &
             b%snow%soil_melting, switch &
         )
 
+        keys3(1) = ypumping
+        keys3(2) = yriver
+        keys3(3) = ycoefficient
         call write_value( &
-            child,  trim(label), (/ypumping, yriver, ycoefficient/), &
+            child,  trim(label), keys3, &
             rbas%pumping%river%coefficient, &
             b%pumping%river%coefficient, switch &
         )
+
+        keys3(3) = yrise
         call write_value( &
-            child,  trim(label), (/ypumping, yriver, yrise/), &
+            child,  trim(label), keys3, &
             rbas%pumping%river%halflife_rise%time, &
             b%pumping%river%halflife_rise%time, switch &
         )
+
+        keys3(3) = yfall
         call write_value( &
-            child,  trim(label), (/ypumping, yriver, yfall/), &
+            child,  trim(label), keys3, &
             rbas%pumping%river%halflife_fall%time, &
             b%pumping%river%halflife_fall%time, switch &
         )
 
+        keys3(2) = ygroundwater
+        keys3(3) = ycoefficient
         call write_value( &
-            child,  trim(label), (/ypumping, ygroundwater, ycoefficient/), &
+            child,  trim(label), keys3, &
             rbas%pumping%gw%coefficient, &
             b%pumping%gw%coefficient, switch &
         )
+
+        keys3(3) = yrise
         call write_value( &
-            child,  trim(label), (/ypumping, ygroundwater, yrise/), &
+            child,  trim(label), keys3, &
             rbas%pumping%gw%halflife_rise%time, &
             b%pumping%gw%halflife_rise%time, switch &
         )
+
+        keys3(3) = yfall
         call write_value( &
-            child,  trim(label), (/ypumping, ygroundwater, yfall/), &
+            child,  trim(label), keys3, &
             rbas%pumping%gw%halflife_fall%time, &
             b%pumping%gw%halflife_fall%time, switch &
         )

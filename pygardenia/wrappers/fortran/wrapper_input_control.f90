@@ -4,7 +4,10 @@ module wrapper_input_control
     use datetime_module
     use mod_input_control, only : input_control
     use mod_input, only : input
+    use mod_input_format
     use mod_main, only : error
+    use mod_files
+    use mod_tree
 
     implicit none
   
@@ -244,7 +247,29 @@ contains
         val%groundwaterpumping = val1
     end subroutine
 
-    subroutine input_control_check_timesteps(ptr, ptr1) bind(c)
+    subroutine input_control_get_input_format(ptr, ptr1) bind(c)
+        type(c_ptr), intent(in) :: ptr
+        type(c_ptr), intent(out) :: ptr1
+
+        type(input_control), pointer :: val
+
+        call c_f_pointer(ptr, val)
+        ptr1 = c_loc(val%fmt)
+    end subroutine
+
+    subroutine input_control_set_input_format(ptr, ptr1) bind(c)
+        type(c_ptr), intent(in) :: ptr
+        type(c_ptr), intent(in) :: ptr1
+
+        type(input_control), pointer :: val
+        type(input_format), pointer :: val1
+
+        call c_f_pointer(ptr, val)
+        call c_f_pointer(ptr1, val1)
+        val%fmt = val1
+    end subroutine
+
+    subroutine input_control_check_size(ptr, ptr1) bind(c)
         type(c_ptr), intent(in) :: ptr
         type(c_ptr), intent(in) :: ptr1
 
@@ -254,7 +279,8 @@ contains
         call c_f_pointer(ptr, val)
         call c_f_pointer(ptr1, val1)
 
-        call val%check_timesteps(val1, error)
+        call val%check_size(val1, error)
+        if (allocated(error)) return
     end subroutine
 
     subroutine input_control_allocate_all_meteo_inputs(ptr) bind(c)
@@ -288,6 +314,56 @@ contains
         type is (input)
             q = val1
         end select
+    end subroutine
+
+    subroutine input_control_set_filenames(ptr, ptr1) bind(c)
+        type(c_ptr), intent(in) :: ptr
+        type(c_ptr), intent(in) :: ptr1
+
+        type(input_control), pointer :: var
+        type(files), pointer :: var1
+
+        call c_f_pointer(ptr, var)
+        call c_f_pointer(ptr1, var1)
+        var%filenames = var1
+    end subroutine
+
+    subroutine input_control_get_filenames(ptr, ptr1) bind(c)
+        type(c_ptr), intent(in) :: ptr
+        type(c_ptr), intent(out) :: ptr1
+
+        type(input_control), pointer :: var
+        type(files), pointer :: var1
+
+        call c_f_pointer(ptr, var)
+        var1 => var%filenames
+        ptr1 = c_loc(var1)
+    end subroutine
+
+    subroutine input_control_read_data_from_files(ptr, ptr1) bind(c)
+        type(c_ptr), intent(in) :: ptr
+        type(c_ptr), intent(in) :: ptr1
+
+        type(input_control), pointer :: val
+        type(files), pointer :: val1
+
+        call c_f_pointer(ptr, val)
+        call c_f_pointer(ptr1, val1)
+        call val%read_meteo_from_files(val1, error)
+        if (allocated(error)) return
+        call val%read_observation_from_files(val1, error)
+        if (allocated(error)) return
+    end subroutine
+
+    subroutine input_control_apply_meteo_weights(ptr, ptr1) bind(c)
+        type(c_ptr), intent(in) :: ptr
+        type(c_ptr), intent(in) :: ptr1
+
+        type(input_control), pointer :: var
+        type(tree), pointer :: var1
+        call c_f_pointer(ptr, var)
+        call c_f_pointer(ptr1, var1)
+        call var%apply_meteo_weights(var1, error)
     end subroutine
 
 end module

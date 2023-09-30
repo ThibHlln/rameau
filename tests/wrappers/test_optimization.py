@@ -15,11 +15,6 @@ class TestOptimization(BaseTestCase.BaseParamClass):
             "objective_function":"kge",
         }
     
-    def test_nodate(self):
-        foo = pg.Optimization()
-        with self.assertWarns(RuntimeWarning):
-            foo.starting_date
-    
     def test_bad_options(self):
         keys = ["method", "transformation", "objective_function"]
         for key in keys:

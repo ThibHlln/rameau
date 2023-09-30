@@ -1,7 +1,7 @@
 from typing import Optional, Union
-import pygardenia as pg
-from datetime import timedelta
+from datetime import timedelta, datetime
 from pydantic import BaseModel
+import pygardenia as pg
 
 class Forecast(BaseModel):
     """
@@ -12,6 +12,8 @@ class Forecast(BaseModel):
         of the simulation.
     :param scope: Forecast scope.
     """
-    emission_date: Optional[dict | pg.Parameter] = None
+    emission_date: Optional[datetime] = None
     scope: Union[int, float] = timedelta(1)
+    input_format: Optional[Union[dict, pg.InputFormat]] = None
+    files: Optional[Union[dict, pg.Files]] = None
     

@@ -1,5 +1,6 @@
 from pygardenia.wrappers.tree cimport Tree
 from pygardenia.wrappers.output_control cimport OutputControl
+from pygardenia.wrappers.forecast_output_control cimport ForecastOutputControl
 cimport pygardenia.wrappers.simulation as wrapper
 
 cdef class Simulation:
@@ -43,5 +44,33 @@ cdef class Simulation:
     def output_control(self):
         var = OutputControl._no_alloc()
         wrapper.simulation_get_output_control(&self._ptr, &var._ptr)
+        return var
+
+cdef class OptiSimulation(Simulation):
+    def __cinit__(self, *args, **kwargs):
+        self._alloc = kwargs.get("_alloc", True)
+        if self._alloc:
+            wrapper.opti_simulation_alloc(&self._ptr)
+
+    @staticmethod
+    cdef OptiSimulation _no_alloc():
+        cdef OptiSimulation wrapper = OptiSimulation.__new__(OptiSimulation, _alloc=False)
+        return wrapper
+
+cdef class ForecastSimulation(OptiSimulation):
+    def __cinit__(self, *args, **kwargs):
+        self._alloc = kwargs.get("_alloc", True)
+        if self._alloc:
+            wrapper.forecast_simulation_alloc(&self._ptr)
+
+    @staticmethod
+    cdef ForecastSimulation _no_alloc():
+        cdef ForecastSimulation wrapper = ForecastSimulation.__new__(ForecastSimulation, _alloc=False)
+        return wrapper
+
+    @property
+    def forecast_output_control(self):
+        var = ForecastOutputControl._no_alloc()
+        wrapper.forecast_simulation_get_forecast_output_control(&self._ptr, &var._ptr)
         return var
     

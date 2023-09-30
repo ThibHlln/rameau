@@ -8,6 +8,8 @@ module mod_forecast_control
     use mod_input_control
     use mod_output_control
     use mod_simulation
+    use mod_forecast_output_control
+    use mod_forecast_simulation
 
     implicit none
 
@@ -21,9 +23,8 @@ module mod_forecast_control
     integer :: month
 
     type, public :: forecast_control
-        type(input_control) :: inputcf
+        type(input_control) :: fcast_inputc
         type(forecast) :: fcast
-        type(simulation) :: sim
         integer :: iemission
         integer :: ntimestep
         type(timedelta) :: deltat
@@ -46,8 +47,9 @@ contains
         self%fcast = fcast
     end subroutine
 
-    subroutine config_forecast(self, inputc, outputc, basin_tree, error)
+    subroutine config_forecast(self, sim, inputc, outputc, basin_tree, error)
         class(forecast_control), intent(inout) :: self
+        type(forecast_simulation), intent(inout) :: sim
         type(input_control), intent(inout) :: inputc
         type(output_control), intent(inout) :: outputc
         type(tree), intent(in) :: basin_tree
@@ -60,11 +62,11 @@ contains
         integer :: year
         type(datetime), allocatable :: dates(:)
 
-        call self%inputcf%init(self%fcast%input_fmt, basin_tree%nbasin)
+        call self%fcast_inputc%init(self%fcast%input_fmt, basin_tree%nbasin)
 
         ! Define forecast rainfall
         call self%read_field( &
-            self%inputcf%rainfall, & ! Forecast field to defined
+            self%fcast_inputc%rainfall, & ! Forecast field to defined
             self%fcast%files%rainfall, & ! Optional forecast filename
             inputc%rainfall, & ! Default forecast field
             basin_tree, &
@@ -72,8 +74,29 @@ contains
         )
         if (allocated(error)) return
 
+        ! Define forecast pet - assume same size than rainfall
+        call self%read_field( &
+            self%fcast_inputc%pet, self%fcast%files%pet, &
+            inputc%pet, basin_tree,  .true., error &
+        )
+        if (allocated(error)) return
+
+        ! (optional) Snow
+        call self%read_field( &
+            self%fcast_inputc%snow, self%fcast%files%snow, &
+            inputc%snow, basin_tree, .true., error &
+        )
+        if (allocated(error)) return
+
+        ! (optional) Temperature
+        call self%read_field( &
+            self%fcast_inputc%temperature, self%fcast%files%temperature, &
+            inputc%temperature, basin_tree,  .true., error &
+        )
+        if (allocated(error)) return
+
         ! If necessary define the year_members
-        associate(years => self%inputcf%rainfall%dates%getYear())
+        associate(years => self%fcast_inputc%rainfall%dates%getYear())
         if (.not. allocated(self%fcast%year_members)) then
             year_first = minval(years)
             year_last = maxval(years)
@@ -98,14 +121,14 @@ contains
 
         ! Compute scope in terms of number of timesteps assuming a constant time
         ! step
-        self%deltat = self%inputcf%rainfall%dates(2) - &
-            self%inputcf%rainfall%dates(1)
+        self%deltat = self%fcast_inputc%rainfall%dates(2) - &
+            self%fcast_inputc%rainfall%dates(1)
         self%ntimestep = floor( &
             self%fcast%scope%total_seconds() / self%deltat%total_seconds() &
         )
 
         ! If necessary, define the forecast emission date
-        if (self%fcast%emission_date%getYear() == huge(i)) then
+        if (self%fcast%emission_date%getYear() == 1900) then
             self%fcast%emission_date =  inputc%rainfall%dates( &
                 size(inputc%rainfall%dates) &
             )
@@ -120,28 +143,7 @@ contains
         ! Check if forecast rainfall has constant
         ! time step and if forecast scope is available
         call self%check_input_forecast( &
-            self%inputcf%rainfall, error &
-        )
-        if (allocated(error)) return
-
-        ! Define forecast pet - assume same size than rainfall
-        call self%read_field( &
-            self%inputcf%pet, self%fcast%files%pet, &
-            inputc%pet, basin_tree,  .true., error &
-        )
-        if (allocated(error)) return
-
-        ! (optional) Snow
-        call self%read_field( &
-            self%inputcf%snow, self%fcast%files%snow, &
-            inputc%snow, basin_tree, .true., error &
-        )
-        if (allocated(error)) return
-
-        ! (optional) Temperature
-        call self%read_field( &
-            self%inputcf%temperature, self%fcast%files%temperature, &
-            inputc%temperature, basin_tree,  .true., error &
+            self%fcast_inputc%rainfall, error &
         )
         if (allocated(error)) return
 
@@ -151,7 +153,7 @@ contains
             inputc%rainfall%dates, &
             self%iemission &
         )
-        ! Reajuste self%inputc until iemission
+        ! Reajuste inputc until iemission
         call reallocate_input_control( & 
             inputc, 1, self%iemission, error &
         )
@@ -170,23 +172,38 @@ contains
             dates, basin_tree &
         )
 
-        ! Allocate forecast dates
-        if (allocated(self%dates)) deallocate(self%dates)
-        allocate(self%dates(self%ntimestep))
-        self%dates(1) = self%fcast%emission_date + self%deltat
+        ! Initialize forecast_output of simulation
+        associate(fc => sim%fcast_outputc)
+
+        if (allocated(fc%dates)) deallocate(fc%dates)
+        allocate(fc%dates(self%ntimestep))
+        fc%dates(1) = self%fcast%emission_date + self%deltat
         do j = 2, self%ntimestep
-            self%dates(j) = self%dates(j-1) + self%deltat
+            fc%dates(j) = fc%dates(j-1) + self%deltat
         end do
+
+        if (allocated(fc%riverflow)) deallocate(fc%riverflow)
+        allocate(fc%riverflow(size(self%fcast%year_members)))
+        if (allocated(fc%watertable)) deallocate(fc%watertable)
+        allocate(fc%watertable(size(self%fcast%year_members)))
+
+        do i = 1, size(self%fcast%year_members)
+            call fc%riverflow(i)%init(self%ntimestep, basin_tree%nbasin)
+            call fc%watertable(i)%init(self%ntimestep, basin_tree%nbasin)
+        enddo
+
+        end associate
+
     end subroutine 
 
     subroutine get_emission_states(self, sim, states)
         !! Run the model in local and retrieve the model states at the forecast
         !! emission date
         class(forecast_control), intent(inout) :: self
-        type(simulation), intent(inout) :: sim
+        type(forecast_simulation), intent(inout) :: sim
         real, intent(out) :: states(:, :)
 
-        ! Run jusqu'à la date d'émission et écriture
+        ! Run until emission date
         call sim%run(1, self%iemission)
         ! Get emission states
         call sim%basin_tree%get_basin_states(states)
@@ -195,7 +212,7 @@ contains
     subroutine emit_ensemble_forecast(self, sim, states, error)
         !! Emit the ensemble forecast
         class(forecast_control), intent(inout) :: self
-        type(simulation), intent(inout) :: sim
+        type(forecast_simulation), intent(inout) :: sim
         real, intent(in) :: states(:, :)
         type(error_type), allocatable, intent(out) :: error
 
@@ -209,38 +226,32 @@ contains
 
         associate(oc => sim%outputc)
 
-        if (allocated(oc%forecast_results)) deallocate(oc%forecast_results)
-        allocate( &
-            oc%forecast_results( &
-                self%ntimestep, &
-                sim%basin_tree%nbasin, &
-                size(self%fcast%year_members), &
-                2 &
-            ) &
-        )
-
         inputc_save = sim%inputc
         do i = 1, size(self%fcast%year_members)
             ! For each member, update of the scope while keeeping the dates
-            inputc_local = self%inputcf
+            inputc_local = self%fcast_inputc
             start_date = datetime( &
                 year=self%fcast%year_members(i), &
                 month=month, day=day,&
                 hour=hour, minute=minute, second=second, &
                 millisecond=millisecond &
             )
+            ! Find indice of first forecast time step
             call find_date_pos( &
                 start_date + self%deltat, &
-                self%inputcf%rainfall%dates, istart &
+                self%fcast_inputc%rainfall%dates, istart &
             )
             end_date = start_date + self%fcast%scope
+            ! Find indice of last forecast time step
             call find_date_pos( &
-                end_date, self%inputcf%rainfall%dates, iend &
+                end_date, self%fcast_inputc%rainfall%dates, iend &
             )
+            ! Adjust inputc_local
             call reallocate_input_control( &
                 inputc_local, &
                 istart, iend, &
-                error, self%dates &
+                error, &
+                sim%fcast_outputc%dates &
             )
             if (allocated(error)) return
             inputc_local = inputc_save + inputc_local
@@ -249,10 +260,11 @@ contains
             call sim%run( &
                 self%iemission + 1, self%iemission + self%ntimestep &
             )
-            oc%forecast_results(:, :, i, 1) = oc%riverflow%data( &
+
+            sim%fcast_outputc%riverflow(i)%data(:, :) = oc%riverflow%data( &
                 self%iemission + 1:self%iemission + self%ntimestep, : &
             )
-            oc%forecast_results(:, :, i, 2) = oc%watertable%data( &
+            sim%fcast_outputc%watertable(i)%data(:, :) = oc%watertable%data( &
                 self%iemission + 1:self%iemission + self%ntimestep, : &
             )
         enddo
@@ -260,11 +272,10 @@ contains
         end associate
     end subroutine emit_ensemble_forecast
 
-    subroutine write_forecast(self, dir, sim, error)
+    subroutine write_forecast(self, dir, sim)
         class(forecast_control), intent(inout) :: self
         character(len=*), intent(in) :: dir
-        type(simulation), intent(inout) :: sim
-        type(error_type), allocatable, intent(out) :: error
+        type(forecast_simulation), intent(inout) :: sim
 
         character(len=:), allocatable :: name
 
@@ -277,24 +288,12 @@ contains
             name, sim%basin_tree, 1, self%iemission &
         )
 
-        call write_forecasts( &
-            sim%basin_tree, &
-            sim%outputc%forecast_results(:, :, :, 1), &
-            dir, &
-            "riverflow", &
-            self%fcast%year_members, &
-            self%dates &
+        call sim%fcast_outputc%write_riverflow_members( &
+            dir, sim%basin_tree, self%fcast%year_members &
         )
-        if (allocated(error)) return
-        call write_forecasts( &
-            sim%basin_tree, &
-            sim%outputc%forecast_results(:, :, :, 2), &
-            dir, &
-            "watertable", &
-            self%fcast%year_members, &
-            self%dates &
+        call sim%fcast_outputc%write_watertable_members( &
+            dir, sim%basin_tree, self%fcast%year_members &
         )
-        if (allocated(error)) return
     end subroutine
 
     subroutine read_field(self, field, filename, default_field, &
@@ -307,9 +306,9 @@ contains
         logical, intent(in) :: check
         type(error_type), allocatable, intent(out) :: error
 
-        call self%inputcf%allocate_meteo_input(field)
+        call self%fcast_inputc%allocate_meteo_input(field)
         if (filename /= '') then
-            call self%inputcf%read_input_from_file( &
+            call self%fcast_inputc%read_input_from_file( &
                 field, filename, error, check &
             ) 
             if (allocated(error)) return
@@ -369,20 +368,20 @@ contains
         if (present(dates)) inputc%rainfall%dates(:) = dates(:)
         call reallocate_input(inputc%pet, istart, iend)
         if (present(dates)) inputc%pet%dates(:) = dates(:)
-        call inputc%check_timesteps(inputc%pet, error)
+        call inputc%check_size(inputc%pet, error)
         if (allocated(error)) return
 
         if (allocated(inputc%snow%data)) then
             call reallocate_input(inputc%snow, istart, iend)
             if (present(dates)) inputc%snow%dates(:) = dates(:)
-            call inputc%check_timesteps(inputc%snow, error)
+            call inputc%check_size(inputc%snow, error)
             if (allocated(error)) return
         endif
 
         if (allocated(inputc%temperature%data)) then
             call reallocate_input(inputc%temperature, istart, iend)
             if (present(dates)) inputc%temperature%dates(:) = dates(:)
-            call inputc%check_timesteps(inputc%temperature, error)
+            call inputc%check_size(inputc%temperature, error)
             if (allocated(error)) return
         endif
     end subroutine reallocate_input_control

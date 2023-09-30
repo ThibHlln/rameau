@@ -1,6 +1,7 @@
 import pygardenia as pg
 import numpy as np
 from base import BaseTestCase
+import tempfile
 
 class TestTree(BaseTestCase.BaseBasinClass):
     def setUp(self):
@@ -79,3 +80,73 @@ class TestTree(BaseTestCase.BaseBasinClass):
         for i in range(3):
             self.assertEqual(tree.basins[i].strahler_order, strahl[i])
             self.assertEqual(len(tree.basins[i].groundwater.reservoir), gw_res[i])
+    
+    def test_to_csv(self):
+        tree = pg.Tree(
+            basins=dict(
+                {
+                    10:pg.Basin(name="foo"),
+                    9:pg.Basin(
+                        groundwater=pg.Groundwater(
+                            reservoir=[
+                                pg.GroundwaterReservoir(),
+                                pg.GroundwaterReservoir()
+                            ]
+                        )
+                    ),
+                    14:pg.Basin(name='hého')
+                }
+            ),
+            connection={
+                10:14,
+                9:14,
+                14:0
+            }
+        )
+        ref = (
+            'Basin Upstream Confluence Name\n'
+            '10 14 0 "foo"\n'
+            '9 14 0 ""\n'
+            '14 0 0 "hého"'
+        )
+
+
+        with tempfile.TemporaryDirectory() as tmpdirname:
+            fname = tmpdirname + '/foo'
+            tree.to_csv(fname)
+            with open(fname, 'r') as ff:
+                self.assertEqual(ff.read(), ref)
+    
+    def test_from_csv(self):
+        ref = (
+            'Basin Upstream Confluence Name\n'
+            '10 14 0 "foo"\n'
+            '9 14 0 ""\n'
+            '14 0 0 "hého"'
+        )
+        with tempfile.TemporaryDirectory() as tmpdirname:
+            fname = tmpdirname + '/foo'
+            with open(fname, 'w') as f:
+                f.write(ref)
+            tree = pg.Tree.from_csv(
+                fname,
+                basins=dict(
+                    {
+                        10:pg.Basin(),
+                        9:pg.Basin(
+                            groundwater=pg.Groundwater(
+                                reservoir=[
+                                    pg.GroundwaterReservoir(),
+                                    pg.GroundwaterReservoir()
+                                ]
+                            )
+                        ),
+                        14:pg.Basin()
+                    }
+                )
+            )
+            strahl = [1, 1, 2]
+            gw_res = [1, 2, 1]
+            for i in range(3):
+                self.assertEqual(tree.basins[i].strahler_order, strahl[i])
+                self.assertEqual(len(tree.basins[i].groundwater.reservoir), gw_res[i])

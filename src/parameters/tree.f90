@@ -89,7 +89,7 @@ contains
             endif
             if (.not. allocated(self%basins(i)%meteo%weights)) then
                 allocate(self%basins(i)%meteo%weights(1))
-                self%basins(i)%meteo%weights(1) = self%basins(i)%ibasin
+                self%basins(i)%meteo%weights(1) = 1
             endif
         enddo
     end subroutine
@@ -173,11 +173,11 @@ contains
                 self%basins(i)%is_confluence = .true.
             endif
             if (ierr > 0) then
-                write(message, *) 'Error: Reading "', file, " line ", i + 1
+                write(message, *) 'Error in reading "', file, " line ", i + 1
                 call fatal_error(error, trim(message))
                 return
             else if (ierr < 0) then
-                write(message, *) 'Error: End of file "', file, " encountered"
+                write(message, *) 'End of file "', file, " encountered"
                 call fatal_error(error, trim(message))
                 return
             endif

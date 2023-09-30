@@ -21,7 +21,7 @@ cdef class Optimization:
             starting_date=None,
             ending_date=None,
             method="all",
-            transformation="no",
+            transformation=None,
             objective_function="nse",
         ):
 
@@ -40,6 +40,8 @@ cdef class Optimization:
         else:
             wrapper.optimization_set_default_ending_date(&self._ptr)
         
+        if transformation is None:
+            transformation = "no"
         _check_literal(
             transformation, ["no", "square root", "inverse", "fifth root", "log"]
         )

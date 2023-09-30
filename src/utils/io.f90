@@ -27,21 +27,26 @@ contains
         ierr = 0
         inquire(file=file_name, exist=file_exists)
         if (.not. file_exists) then
-            write(message, '(3a)')'Error: "', file_name, '" not found'
+            write(message, '(3a)')'"', file_name, '" not found.'
             call fatal_error(error, trim(message))
             return
         end if
 
         open (action='read', file=file_name, iostat=ierr, newunit=iul)
         if (ierr /= 0) then
-            write(message, '(3a)')'Error: "', file_name, '" not found'
+            write(message, '(3a)')'"', file_name, '" not found.'
             call fatal_error(error, trim(message))
             return
         end if
 
         if (skip > 0) then
             do i = 1, skip
-                read(iul, *)
+                read(iul, *, iostat=ierr)
+                if (ierr /= 0) then
+                    write(message, '(3a)')'Error in reading "', file_name, '".'
+                    call fatal_error(error, trim(message))
+                    return
+                end if
             enddo
         endif
     end subroutine open_file

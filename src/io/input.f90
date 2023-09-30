@@ -12,6 +12,7 @@ module mod_input
 
     type, extends(abstract_input_output), public :: input
     contains
+        procedure :: init => initialize_input
         procedure :: allocate_from_file
         procedure :: read_data => read_one_file
         procedure, private :: parse_dates
@@ -42,6 +43,17 @@ contains
         pos%dates(size(t1%dates) + 1:) = t2%dates(:)
         pos%ntimestep = t1%ntimestep + t2%ntimestep
     end function
+
+    subroutine initialize_input(self, nbasin, start, delta)
+        class(input), intent(inout) :: self
+        integer, intent(in) :: nbasin
+        type(datetime), intent(in) :: start
+        integer, intent(in) :: delta
+
+        self%nbasin = nbasin
+        self%start = start
+        self%delta = delta
+    end subroutine initialize_input
 
     subroutine allocate_from_file(self, file, error)
         class(input), intent(inout) :: self

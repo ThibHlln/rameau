@@ -12,3 +12,7 @@ cdef extern from '':
     cdef void forecast_set_default_emission_date(void *ptr)
     cdef void forecast_get_scope(void *ptr, int *val)
     cdef void forecast_set_scope(void *ptr, int *val)
+    cdef void forecast_get_files(void *ptr, void *ptr1)
+    cdef void forecast_set_files(void *ptr, void *ptr1)
+    cdef void forecast_get_input_format(void *ptr, void *ptr1)
+    cdef void forecast_set_input_format(void *ptr, void *ptr1)

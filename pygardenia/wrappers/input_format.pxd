@@ -1,6 +1,8 @@
 cdef class InputFormat:
     cdef void *_ptr
-    cdef bint _destroy 
+    cdef bint _alloc 
+    @staticmethod
+    cdef InputFormat _no_alloc()
 
 cdef extern from '':
     cdef void input_format_alloc(void *ptr)

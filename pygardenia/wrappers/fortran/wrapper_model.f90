@@ -4,11 +4,17 @@ module wrapper_model
     use mod_input_control, only : input_control
     use mod_output_control, only : output_control
     use mod_tree, only: tree
+    use mod_simulation
     use mod_opti_simulation
+    use mod_forecast_simulation
     use mod_main, only: error
     use mod_utils_strings
     use mod_optimization
     use mod_forecast
+    use mod_files
+    use mod_keywords
+
+    use wrapper_simulation, only: ptr_sim
 
     implicit none
   
@@ -21,6 +27,9 @@ contains
 
         type(model), pointer :: var
         allocate(var)
+
+        call init_keywords()
+
         ptr = c_loc(var)
     end subroutine
   
@@ -32,6 +41,15 @@ contains
         deallocate(var)
     end subroutine
 
+    subroutine model_check_nbasins(ptr) bind(c)
+        type(c_ptr), intent(in) :: ptr
+
+        type(model), pointer :: var
+
+        call c_f_pointer(ptr, var)
+        call var%check_nbasins(error)
+    end subroutine
+    
     subroutine model_set_input_control(ptr, ptr1) bind(c)
         type(c_ptr), intent(in) :: ptr
         type(c_ptr), intent(in) :: ptr1
@@ -135,50 +153,65 @@ contains
         type(c_ptr), intent(in) :: ptr1
 
         type(model), pointer :: var
-        type(opti_simulation), pointer :: sim
+        type(ptr_sim), pointer :: sim
         character(len=1000) :: name1
 
         call c_f_pointer(ptr, var)
         call c_f_pointer(ptr1, sim)
         call copy_string_ctof(name, name1)
-        call var%run_simulation(name1, sim)
+        select type(p => sim%ptr)
+        type is (simulation)
+            call var%run_simulation(name1, sim%ptr)
+        end select
     end subroutine
 
-    subroutine model_run_optimization(ptr, name, ptr1) bind(c)
+    subroutine model_run_optimization(ptr, name, ptr1, ptr2) bind(c)
         type(c_ptr), intent(in) :: ptr
         character(kind=c_char), intent(in) :: name(1001)
         type(c_ptr), intent(in) :: ptr1
+        type(c_ptr), intent(in) :: ptr2
 
         type(model), pointer :: var
-        type(opti_simulation), pointer :: sim
+        type(ptr_sim), pointer :: sim
+        type(optimization), pointer :: opt
         character(len=1000) :: name1
 
         call c_f_pointer(ptr, var)
         call c_f_pointer(ptr1, sim)
+        call c_f_pointer(ptr2, opt)
         call copy_string_ctof(name, name1)
-        call var%run_optimization(name1, sim, error)
+        select type(p => sim%ptr)
+        type is (opti_simulation)
+            call var%run_optimization(name1, sim%ptr, error, opt)
+        end select
     end subroutine
 
-    subroutine model_run_forecast(ptr, name, ptr1) bind(c)
+    subroutine model_run_forecast(ptr, name, ptr1, ptr2) bind(c)
         type(c_ptr), intent(in) :: ptr
         character(kind=c_char), intent(in) :: name(1001)
         type(c_ptr), intent(in) :: ptr1
+        type(c_ptr), intent(in) :: ptr2
 
         type(model), pointer :: var
-        type(opti_simulation), pointer :: sim
+        type(ptr_sim), pointer :: sim
+        type(forecast), pointer :: fcast
         character(len=1000) :: name1
 
         call c_f_pointer(ptr, var)
         call c_f_pointer(ptr1, sim)
+        call c_f_pointer(ptr2, fcast)
         call copy_string_ctof(name, name1)
-        call var%run_forecast(name1, sim, error)
+        select type(p => sim%ptr)
+        type is (forecast_simulation)
+            call var%run_forecast(name1, sim%ptr, error, fcast)
+        end select
     end subroutine
 
     subroutine model_dump_to_toml(ptr, file_toml, name, ptr1, len1) bind(c)
         type(c_ptr), intent(in) :: ptr
         integer(c_int), intent(in) :: len1
         character(kind=c_char), intent(in) :: file_toml(len1 + 1)
-        character(kind=c_char), intent(in) :: name(1001)
+        character(kind=c_char), intent(in) :: name(1000 + 1)
         type(c_ptr), intent(in) :: ptr1
 
         type(model), pointer :: var
@@ -191,5 +224,19 @@ contains
         call copy_string_ctof(name, name1)
         call copy_string_ctof(file_toml, file_toml1)
         call var%dump_to_toml(file_toml1, name1, basin_tree)
+    end subroutine
+
+    subroutine model_load_from_toml(ptr, file_toml, len1) bind(c)
+        type(c_ptr), intent(in) :: ptr
+        integer(c_int), intent(in) :: len1
+        character(kind=c_char), intent(in) :: file_toml(len1 + 1)
+
+        type(model), pointer :: var
+        character(len=len1) :: file_toml1
+
+        call c_f_pointer(ptr, var)
+        call copy_string_ctof(file_toml, file_toml1)
+        call var%load_from_toml(file_toml1, error)
+        if (allocated(error)) return
     end subroutine
 end module

@@ -3,6 +3,8 @@ module wrapper_forecast
     use datetime_module
     use mod_forecast, only : forecast
     use mod_utils_strings
+    use mod_input_format
+    use mod_files
 
     implicit none
   
@@ -15,6 +17,7 @@ contains
 
         type(forecast), pointer :: var
         allocate(var)
+        var%forecast = .false.
         ptr = c_loc(var)
     end subroutine
   
@@ -32,7 +35,7 @@ contains
         integer :: i
         type(forecast), pointer :: var
         call c_f_pointer(ptr, var)
-        var%emission_date = datetime(huge(i), 1, 1, 0, 0, 0)
+        var%emission_date = datetime(1900, 1, 1, 0, 0, 0)
     end subroutine
 
   
@@ -74,4 +77,52 @@ contains
         call c_f_pointer(ptr, var)
         val = int(var%scope%total_seconds())
     end subroutine
+
+    subroutine forecast_get_input_format(ptr, ptr1) bind(c)
+        type(c_ptr), intent(in) :: ptr
+        type(c_ptr), intent(out) :: ptr1
+
+        type(forecast), pointer :: val
+        type(input_format), pointer :: val1
+
+        call c_f_pointer(ptr, val)
+        ptr1 = c_loc(val%input_fmt)
+    end subroutine
+
+    subroutine forecast_set_input_format(ptr, ptr1) bind(c)
+        type(c_ptr), intent(in) :: ptr
+        type(c_ptr), intent(in) :: ptr1
+
+        type(forecast), pointer :: val
+        type(input_format), pointer :: val1
+
+        call c_f_pointer(ptr, val)
+        call c_f_pointer(ptr1, val1)
+        val%input_fmt = val1
+    end subroutine
+
+    subroutine forecast_set_files(ptr, ptr1) bind(c)
+        type(c_ptr), intent(in) :: ptr
+        type(c_ptr), intent(in) :: ptr1
+
+        type(forecast), pointer :: var
+        type(files), pointer :: var1
+
+        call c_f_pointer(ptr, var)
+        call c_f_pointer(ptr1, var1)
+        var%files = var1
+    end subroutine
+
+    subroutine forecast_get_files(ptr, ptr1) bind(c)
+        type(c_ptr), intent(in) :: ptr
+        type(c_ptr), intent(out) :: ptr1
+
+        type(forecast), pointer :: var
+        type(files), pointer :: var1
+
+        call c_f_pointer(ptr, var)
+        var1 => var%files
+        ptr1 = c_loc(var1)
+    end subroutine
+
 end module

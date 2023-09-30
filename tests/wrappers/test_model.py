@@ -1,0 +1,179 @@
+import pygardenia as pg
+import datetime
+from base import BaseTestCase
+import numpy as np
+import pandas as pd
+import unittest
+import os
+import tempfile
+
+class TestModel(BaseTestCase.BaseBasinClass):
+    def setUp(self):
+        inputs = pg.InputControl(
+            rainfall=self.data, pet=self.data,
+            riverobs=self.data, dates=self.dates,
+        )
+        self.obj = pg.Model
+        basin_keys = {
+            "name":"foo",
+            "river":self.river,
+            "correction":self.correction,
+            "thornthwaite_reservoir":self.thorn,
+            "progressive_reservoir":self.prog,
+            "transfer_reservoir":self.trans,
+            "transfer_reservoir":self.trans,
+            "snow_reservoir":self.snow,
+            "pumping":self.pump,
+            "groundwater":self.gw,
+            "meteo":self.meteo,
+        }
+        basin = pg.Basin(**basin_keys)
+        tree = pg.Tree([basin, basin], connection={1:2, 2:0})
+        inputs.apply_meteo_weights(tree)
+        self.keys = {
+            'tree':tree,
+            'input_control':inputs,
+        }
+
+    def test_run_simulation(self):
+        model = pg.Model(**self.keys)
+        sim = model.run_simulation("test")
+        self.assertIsInstance(sim, pg.Simulation)
+    
+    def test_two_run_simulation(self):
+        model = pg.Model(**self.keys)
+        sim = model.run_simulation("test")
+        sim = model.run_simulation("test")
+        self.assertIsInstance(sim, pg.Simulation)
+    
+    def test_run_optimization(self):
+        model = pg.Model(**self.keys)
+        sim = model.run_optimization(
+            "test",
+            maxit=2,
+            starting_date=datetime.datetime(2000, 1, 1),
+            ending_date=datetime.datetime(2000, 1, 2)
+        )
+        self.assertIsInstance(sim, pg.Simulation)
+
+    def test_two_run_optimization(self):
+        model = pg.Model(**self.keys)
+        sim = model.run_optimization(
+            "test",
+            maxit=2,
+            starting_date=datetime.datetime(2000, 1, 1),
+            ending_date=datetime.datetime(2000, 1, 2)
+        )
+        sim = model.run_optimization(
+            "test",
+            maxit=2,
+            starting_date=datetime.datetime(2000, 1, 1),
+            ending_date=datetime.datetime(2000, 1, 2)
+        )
+        self.assertIsInstance(sim, pg.Simulation)
+
+    def test_forecast_1_scope(self):
+        dates = pd.date_range('1990-1-1', '2002-7-31')
+        data = np.random.random(size=len(dates)*2)
+        data = np.reshape(data, (len(dates), 2))
+        keys = self.keys.copy()
+        inputs = pg.InputControl(
+            rainfall=data, pet=data,
+            riverobs=data, dates=dates,
+        )
+        keys["input_control"] = inputs
+        model = pg.Model(**keys)
+        sim = model.run_forecast(
+            "test",
+        )
+        self.assertIsInstance(sim, pg.Simulation)
+
+    def test_run_forecast(self):
+        model = pg.Model(**self.keys)
+        sim = model.run_forecast(
+            "test",
+            emission_date=datetime.datetime(2000, 1, 1),
+            input_format={
+                'starting_date':datetime.datetime(2000, 1, 1),
+            },
+            scope=datetime.timedelta(days=2)
+        )
+        self.assertIsInstance(sim, pg.Simulation)
+    
+    def test_two_run_forecast(self):
+        model = pg.Model(**self.keys)
+        sim = model.run_forecast(
+            "test",
+            emission_date=datetime.datetime(2000, 1, 1),
+            input_format={
+                'starting_date':datetime.datetime(2000, 1, 1),
+            },
+            scope=datetime.timedelta(days=2)
+        )
+        sim = model.run_forecast(
+            "test",
+            emission_date=datetime.datetime(2000, 1, 1),
+            input_format={
+                'starting_date':datetime.datetime(2000, 1, 1),
+            },
+            scope=datetime.timedelta(days=2)
+        )
+        self.assertIsInstance(sim, pg.Simulation)
+    
+    def test_to_toml(self):
+        TOML_FILENAME = os.path.join(os.path.dirname(__file__),
+            'wrappers/data/data_test_dump_to_toml.toml')
+        with open(TOML_FILENAME) as f:
+            ref = f.read()
+
+        model = pg.Model(**self.keys)
+        opt = pg.Optimization(
+            maxit=2,
+            starting_date=datetime.datetime(2000, 1, 1),
+            ending_date=datetime.datetime(2000, 1, 2)
+        )
+        fcast = pg.Forecast(
+            emission_date=datetime.datetime(2000, 1, 1),
+            input_format={
+                'starting_date':datetime.datetime(2000, 1, 1),
+            },
+            scope=datetime.timedelta(days=2),
+            files={
+                'rainfall':'foo'
+            }
+        )
+        model.forecast = fcast
+        model.optimization = opt
+        model.input_control.files = pg.Files(rainfall='foo/f o o/féo')
+        with tempfile.TemporaryDirectory() as tmpdirname:
+            fname = tmpdirname + '/foo'
+            model.to_toml(fname, "foo")
+            with open(fname) as ff:
+                self.assertEqual(ff.read(), ref)
+    
+    # TO DO : test_from_toml
+    
+class TestModelExceptions(unittest.TestCase):
+    def setUp(self):
+        self.data = np.array([[1, 2, 3]]).T
+        self.dates = pd.date_range("2000-1-1", "2000-1-3")
+        inputs = pg.InputControl(
+            rainfall=self.data, pet=self.data,
+            riverobs=self.data, dates=self.dates
+        )
+        basin_keys = {
+            "name":"foo",
+        }
+        basin = pg.Basin(**basin_keys)
+        tree = pg.Tree([basin, basin], connection={1:2, 2:0})
+        self.keys = {
+            'tree':tree,
+            'input_control':inputs,
+        }
+    
+    def test_missing_columns(self):
+        with self.assertRaises(RuntimeError):
+            self.model = pg.Model(**self.keys)
+        
+
+

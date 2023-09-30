@@ -258,7 +258,11 @@ recursive subroutine visit_table(visitor, table)
    type(toml_key), allocatable :: list(:)
    logical, allocatable :: defer(:)
    character(kind=tfc, len=:), allocatable :: key
-   integer :: i, n
+   integer :: i, j, n
+
+   logical:: is_visited
+
+   is_visited = .False.
 
    call table%get_keys(list)
 
@@ -308,7 +312,13 @@ recursive subroutine visit_table(visitor, table)
             if (i /= n) write(visitor%unit, '(",")', advance='no')
             if (i == n) write(visitor%unit, '(1x,"}")')
          else
+            if (is_visited .and. (visitor%top >= 3)) then
+               do j = 3, visitor%top
+                  write(visitor%unit, '(a,".")', advance='no') visitor%stack(j)%key
+               end do
+            endif
             call ptr%accept(visitor)
+            is_visited = .true.
          endif
       class is(toml_array)
          if (visitor%inline_array) then
@@ -324,10 +334,16 @@ recursive subroutine visit_table(visitor, table)
             else
                visitor%inline_array = .true.
                call ptr%get_key(key)
+               if (is_visited .and. (visitor%top >= 3)) then
+                  do j = 3, visitor%top
+                     write(visitor%unit, '(a,".")', advance='no') visitor%stack(j)%key
+                  end do
+               endif
                write(visitor%unit, '(a,1x,"=")', advance='no') key
                call ptr%accept(visitor)
                visitor%inline_array = .false.
                write(visitor%unit, '(a)')
+               is_visited = .true.
             end if
          end if
       class is(toml_table)

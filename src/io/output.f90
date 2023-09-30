@@ -25,7 +25,7 @@ contains
         self%ntimestep = ntimestep
         if (allocated(self%data)) deallocate(self%data)
         allocate(self%data(self%ntimestep, self%nbasin))
-        self%data(:, :) = 0
+        self%data(:, :) = 0.0
     end subroutine initialize_output
 
     subroutine write(self, file, basins, dates, istart, iend)

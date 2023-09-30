@@ -30,6 +30,7 @@ module mod_simulation
         procedure :: input_correction
         procedure :: update_inputc
         procedure :: local_run
+        procedure :: local_riverflow_sum
         procedure :: run
         procedure :: production_function
         procedure :: transfer_function
@@ -88,6 +89,9 @@ contains
         if (allocated(self%inputc%riverpumping%data)) then
             self%riverpumping = self%inputc%riverpumping
         else
+            if (allocated(self%riverpumping%data)) then
+                deallocate(self%riverpumping%data)
+            endif
             self%basin_tree%basins(:)%pumping%river%coefficient%opti = .false.
             self%basin_tree%basins(:)%pumping%river%halflife_fall%time%opti = .false.
             self%basin_tree%basins(:)%pumping%river%halflife_rise%time%opti = .false.
@@ -96,6 +100,9 @@ contains
         if (allocated(self%inputc%groundwaterpumping%data)) then
             self%groundwaterpumping = self%inputc%groundwaterpumping
         else
+            if (allocated(self%groundwaterpumping%data)) then
+                deallocate(self%groundwaterpumping%data)
+            endif
             self%basin_tree%basins(:)%pumping%gw%coefficient%opti = .false.
             self%basin_tree%basins(:)%pumping%gw%halflife_fall%time%opti = .false.
             self%basin_tree%basins(:)%pumping%gw%halflife_rise%time%opti = .false.
@@ -192,18 +199,46 @@ contains
             endif
         endif
 
-        where(.not. basins(:)%river%area%opti) basins(:)%river%area%value = &
-            self%area * basins(:)%correction%area%value
+        where(.not. basins(:)%river%area%opti) self%area(:) = &
+            basins(:)%river%area%value  * basins(:)%correction%area%value
 
         end associate
     end subroutine input_correction
+
+    subroutine local_riverflow_sum(self, i, j, tmp)
+        class(simulation), intent(inout) :: self
+        integer, intent(in) :: i, j
+        real, intent(inout) :: tmp(:)
+
+        integer :: k
+
+        associate( &
+            oc => self%outputc, &
+            bas => self%basin_tree%basins(j) &
+        )
+
+        tmp(i) = oc%runoff%data(i, j)
+
+        if ((trim(bas%transfer%overflow%loss) /= "loss") .and. &
+            (trim(bas%transfer%overflow%loss) /= "groundwater")) then
+            tmp(i) = tmp(i) + oc%runoff_overflow%data(i, j)
+        endif
+
+        do k = 1, size(oc%baseflow)
+            tmp(i) = tmp(i) + oc%baseflow(k)%data(i,j)
+            tmp(i) = tmp(i) + oc%gw_overflow(k)%data(i,j)
+            tmp(i) = tmp(i) + oc%exchanges_flow(k)%data(i,j)
+        enddo
+
+        end associate
+    end subroutine
 
     subroutine local_run(self, istart, iend)
         class(simulation), intent(inout) :: self
         integer, intent(in) :: istart
         integer, intent(in) :: iend
 
-        integer :: i, j, k
+        integer :: i, j
         real, allocatable :: tmp(:)
 
         associate(oc => self%outputc)
@@ -219,22 +254,15 @@ contains
                 associate( &
                     bas => self%basin_tree%basins(j), &
                     nres => self%basin_tree%basins(j)%gw%watertable_reservoir)
+                if (istart > 1) then
+                    do i = 1, istart - 1
+                        call self%local_riverflow_sum(i, j, tmp)
+                    enddo
+                endif
                 do i = istart, iend
                     call self%production_function(i, j)
                     call self%transfer_function(i, j)
-
-                    tmp(i) = oc%runoff%data(i, j)
-
-                    if ((trim(bas%transfer%overflow%loss) /= "loss") .and. &
-                        (trim(bas%transfer%overflow%loss) /= "groundwater")) then
-                        tmp(i) = tmp(i) + oc%runoff_overflow%data(i, j)
-                    endif
-
-                    do k = 1, size(oc%baseflow)
-                        tmp(i) = tmp(i) + oc%baseflow(k)%data(i,j)
-                        tmp(i) = tmp(i) + oc%gw_overflow(k)%data(i,j)
-                        tmp(i) = tmp(i) + oc%exchanges_flow(k)%data(i,j)
-                    enddo
+                    call self%local_riverflow_sum(i, j, tmp)
 
                     oc%riverflow_local%data(i, j) = &
                         bas%river%concentration%delayed_flow(tmp, i)
@@ -412,7 +440,6 @@ contains
                 enddo
             enddo
         enddo
-
         end associate
     end subroutine riverflow_accumulation
 
@@ -427,7 +454,7 @@ contains
             oc => self%outputc &
         )
 
-        flow = basins(ibas)%river%area%value * 1e+3 * oc%riverflow_local%data(:, ibas) / dt(:)! mm/dt => m3/s and km2 => m2
+        flow = self%area(ibas) * 1e+3 * oc%riverflow_local%data(:, ibas) / dt(:)! mm/dt => m3/s and km2 => m2
         if (allocated(self%riverpumping%data)) then
             flow = flow + &
                 basins(ibas)%pumping%river%coefficient%value * self%riverpumping%data(:, ibas)

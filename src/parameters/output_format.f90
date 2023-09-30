@@ -1,8 +1,8 @@
 module mod_output_format
     type :: output_format
-        logical :: budget
-        logical :: criteria
-        logical :: parameters
-        logical :: toml
+        logical :: budget = .false.
+        logical :: criteria = .true.
+        logical :: parameters = .true.
+        logical :: toml = .true.
     end type
 end module mod_output_format

@@ -7,6 +7,7 @@ cdef class Model:
 cdef extern from '':
     cdef void model_alloc(void *ptr)
     cdef void model_dealloc(void *ptr)
+    cdef void model_check_nbasins(void *ptr)
     cdef void model_set_input_control(void *ptr, void *ptr1)
     cdef void model_get_input_control(void *ptr, void *ptr1)
     cdef void model_set_tree(void *ptr, void *ptr1)
@@ -16,6 +17,7 @@ cdef extern from '':
     cdef void model_set_forecast(void *ptr, void *ptr1)
     cdef void model_get_forecast(void *ptr, void *ptr1)
     cdef void model_run_simulation(void *ptr, char *var, void *ptr1)
-    cdef void model_run_optimization(void *ptr, char *var, void *ptr1)
-    cdef void model_run_forecast(void *ptr, char *var, void *ptr1)
+    cdef void model_run_optimization(void *ptr, char *var, void *ptr1, void *ptr2)
+    cdef void model_run_forecast(void *ptr, char *var, void *ptr1, void *ptr2)
     cdef void model_dump_to_toml(void *ptr, char *file_toml, char *name, void *ptr1, int *len1)
+    cdef void model_load_from_toml(void *ptr, char *file_toml, int *len1)

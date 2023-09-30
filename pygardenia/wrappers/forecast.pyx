@@ -1,7 +1,12 @@
 from pygardenia.wrappers.datetime_f cimport Datetime_f
-from pygardenia.wrappers._utils import _check_datetime, _check_timedelta
+from pygardenia.wrappers.input_format cimport InputFormat
+from pygardenia.wrappers.files cimport Files
+from pygardenia.wrappers._utils import(
+    _check_datetime, _check_timedelta, _construct_type
+)
 cimport pygardenia.wrappers.forecast as wrapper
 import datetime
+import pygardenia as pg
 
 cdef class Forecast:
     def __cinit__(self, *args, **kwargs):
@@ -13,19 +18,39 @@ cdef class Forecast:
         if self._alloc:
             wrapper.forecast_dealloc(&self._ptr)
 
-    def __init__(self, emission_date=None, scope=datetime.timedelta(1)):
+    def __init__(
+        self,
+        emission_date=None,
+        scope=datetime.timedelta(1),
+        input_format=None,
+        files=None
+        ):
+
         if emission_date is not None:
             _check_datetime(emission_date)
             self.emission_date = emission_date
         else:
             wrapper.forecast_set_default_emission_date(&self._ptr)
+
         _check_timedelta(scope)
         self.scope = scope
+
+        if input_format is not None:
+            self.input_format = _construct_type(input_format, pg.InputFormat)
+        else:
+            self.input_format = pg.InputFormat()
+        
+        if files is not None:
+            self.files = _construct_type(files, pg.Files)
+        else:
+            self.files = pg.Files()
     
     def __eq__(self, Forecast other):
         return (
             self.emission_date == other.emission_date and
-            self.scope == other.scope
+            self.scope == other.scope and
+            self.input_format == other.input_format and
+            self.files == other.files
         )
 
     @staticmethod
@@ -56,3 +81,23 @@ cdef class Forecast:
         cdef int var
         var = int(val.total_seconds())
         wrapper.forecast_set_scope(&self._ptr,  &var)
+
+    @property
+    def input_format(self):
+        val = InputFormat._no_alloc()
+        wrapper.forecast_get_input_format(&self._ptr, &val._ptr)
+        return val
+        
+    @input_format.setter
+    def input_format(self, InputFormat val):
+        wrapper.forecast_set_input_format(&self._ptr, &val._ptr)
+
+    @property
+    def files(self):
+        val = Files._no_alloc()
+        wrapper.forecast_get_files(&self._ptr, &val._ptr)
+        return val
+        
+    @files.setter
+    def files(self, Files val):
+        wrapper.forecast_set_files(&self._ptr, &val._ptr)

@@ -11,6 +11,7 @@ from pygardenia.wrappers.meteo cimport Meteo
 cimport pygardenia.wrappers.basin as wrapper
 from pygardenia.wrappers._utils import _construct_type, _check_bool, _check_str
 from libc.stdlib cimport malloc, free
+import pygardenia as pg
 
 cdef class Basin:
     def __cinit__(self, *args, **kwargs):
@@ -25,7 +26,7 @@ cdef class Basin:
     def __init__(
             self,
             name=None,
-            is_confluence =None,
+            is_confluence=None,
             river=None,
             correction=None,
             thornthwaite_reservoir=None,
@@ -199,8 +200,7 @@ cdef class Basin:
         wrapper.basin_get_name(&self._ptr, var, &d)
         cdef bytes py_string
         py_string = var
-        if var:
-            free(var)
+        free(var)
         return py_string.decode("utf-8")
     
     @name.setter

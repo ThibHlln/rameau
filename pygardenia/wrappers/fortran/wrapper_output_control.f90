@@ -202,28 +202,4 @@ contains
         t1 => t%watertable
         ptr1 = c_loc(t1)
     end subroutine
-
-    subroutine output_control_get_forecast_results_size(ptr, arr_size, alloc) bind(C)
-        type(c_ptr), intent(in) :: ptr
-        integer(c_int), intent(out) :: arr_size(4)
-        integer(c_int), intent(out) :: alloc
-        type(output_control), pointer :: t
-        call c_f_pointer(ptr, t)
-        if (allocated(t%forecast_results)) then
-            arr_size = shape(t%forecast_results)
-            alloc = 1
-        else
-            arr_size = 0
-            alloc = 0
-        endif
-    end subroutine
-  
-    subroutine output_control_get_forecast_results(ptr, d, arr) bind(C)
-        type(c_ptr), intent(in) :: ptr
-        integer(c_int), intent(in) :: d(4)
-        real(c_float), intent(out) :: arr(d(1), d(2), d(3), d(4))
-        type(output_control), pointer :: t
-        call c_f_pointer(ptr, t)
-        arr = t%forecast_results
-    end subroutine
 end module wrapper_outputs_control

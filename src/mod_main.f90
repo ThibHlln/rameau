@@ -7,7 +7,7 @@ module mod_main
 
     type(error_type), allocatable, target :: error
     type(model) :: my_model
-    type(opti_simulation) :: my_sim
+    class(simulation), allocatable :: my_sim
 
 !contains
 

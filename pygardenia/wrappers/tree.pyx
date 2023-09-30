@@ -1,8 +1,11 @@
 from pygardenia.wrappers.basin cimport Basin
 cimport pygardenia.wrappers.tree as wrapper
+cimport pygardenia.wrappers.mod_main as mod_main
+from pygardenia.wrappers.serde_error cimport ErrorType
 from libc.stdlib cimport malloc, free
 import numpy as np
 from numpy cimport ndarray
+import pygardenia as pg
 
 cdef class Tree:
     def __cinit__(self, *args, **kwargs):
@@ -70,6 +73,70 @@ cdef class Tree:
     
     def __eq__(self, Tree other):
         return (self.basins == other.basins).all()
+
+    @staticmethod
+    def from_csv(path, basins=None):
+        cdef Tree tree = Tree.__new__(Tree)
+        cdef int len1 = len(path)
+        if basins is None:
+            raise ValueError("basins keyword is required.")
+        if isinstance(basins, list):
+            if not bool(basins):
+                raise ValueError("Empty list not allowed!")
+            for i, res in enumerate(basins):
+                if isinstance(res, dict):
+                    basins[i] = Basin(**res)
+            tree.basins = np.array(basins)
+        elif isinstance(basins, np.ndarray):
+            if basins.size == 0:
+                raise ValueError("Empty numpy.ndarray not allowed!")
+            for i, res in enumerate(basins):
+                if isinstance(res, dict):
+                    basins[i] = Basin(**res)
+            tree.basins = basins
+        elif isinstance(basins, dict):
+            if not basins.keys():
+                raise ValueError("Empty dict not allowed!")
+            values = []
+            for i, (key, value) in enumerate(basins.items()):
+                if isinstance(value, dict):
+                    value = Basin(**value)
+                if key <= 0:
+                    raise ValueError("Basin id needs to be greater than 0!")
+                values.append(value)
+            tree.basins = np.array(values)
+        else:
+            raise TypeError(f"Type {type(basins)} not allowed.")
+        tree.nbasin = len(basins)
+        wrapper.tree_read_tree_from_file(
+            &tree._ptr, path.encode('utf-8'), &len1
+        )
+        error = ErrorType._no_alloc()
+        mod_main.mod_main_get_error(&error._ptr)
+        if error.stat != 0:
+            raise RuntimeError(error.message.decode("utf-8"))
+        tree.set_nconfl()
+        tree.set_strahler_order()
+        tree.set_ngw_reservoir()
+        tree.set_meteo()
+        return tree
+    
+    def to_csv(self, path):
+        header = "Basin Upstream Confluence Name\n"
+        with open(path, 'w') as f:
+            f.write(header)
+            for i, basin in enumerate(self.basins):
+                line = ' '.join(
+                    [
+                        str(basin.id_basin),
+                        str(basin.id_downstream),
+                        str(int(basin.is_confluence)),
+                        '"' + basin.name + '"'
+                    ]
+                )
+                f.write(line)
+                if i != len(self.basins) - 1:
+                    f.write('\n')
 
     @staticmethod
     cdef Tree _no_alloc():

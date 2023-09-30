@@ -1,4 +1,5 @@
 import numpy as np
+cimport numpy as np
 import pandas as pd
 from numpy cimport ndarray
 from libc.stdlib cimport malloc, free
@@ -16,7 +17,10 @@ cdef class Input:
         if self._alloc:
             wrapper.input_dealloc(&self._ptr)
 
-    def __init__(self, data= np.array([[]]), dates=None):
+    def __init__(self, data, dates=None):
+        if not isinstance(data, np.ndarray):
+            raise TypeError(f"Type {type(data)} not allowed.")
+
         self.data = data.astype(np.float32)
         self.nbasin = self.data.shape[1]
         self.ntimestep = self.data.shape[0]
@@ -26,10 +30,18 @@ cdef class Input:
                 "1900-1-1", periods=self.ntimestep, freq="D"
             )
         else:
+            if not isinstance(dates, pd.DatetimeIndex):
+                raise TypeError(f"Type {type(dates)} not allowed.")
             self.dates = dates
         
         if self.dates.shape[0] != self.ntimestep:
             raise ValueError("Shapes mismatch.")
+
+    def __eq__(self, Input other):
+        return (
+            (self.data == other.data).all() and
+            (self.dates == other.dates).all()
+        )
 
     @staticmethod
     cdef Input _no_alloc():
@@ -71,13 +83,14 @@ cdef class Input:
         cdef ndarray d = np.empty((2, ), dtype=np.int32)
         cdef bint alloc
         wrapper.input_get_data_size(&self._ptr, <int *> d.data, &alloc)
-        cdef ndarray var = np.empty(tuple(d), dtype=np.float32)
+        cdef ndarray var = np.empty(tuple(d), dtype=np.float32, order='F')
         if alloc:
             wrapper.input_get_data(&self._ptr, <int *> d.data, <float *> var.data)
         return np.array(var)
 
     @data.setter
     def data(self, ndarray[float, ndim=2] var):
+        var = np.asfortranarray(var)
         cdef ndarray d = np.empty((var.ndim, ), dtype=np.int32)
         for i in range(var.ndim):
             d[i] = np.int32(var.shape[i])

@@ -20,7 +20,7 @@ cdef class Groundwater:
     def __init__(
             self,
             reservoir=np.array([GroundwaterReservoir()]),
-            weight=1,
+            weight=0,
             baselevel=None,
             watertable=1,
             storage=None,
@@ -35,20 +35,27 @@ cdef class Groundwater:
         _check_scalar(weight)
         self.weight = float(weight)
         
+        tmp = []
         if isinstance(reservoir, list):
             if not bool(reservoir):
                 raise ValueError("Empty list not allowed!")
-            for i, res in enumerate(reservoir):
+            for res in reservoir:
                 if isinstance(res, dict):
-                    reservoir[i] = GroundwaterReservoir(**res)
-            self.reservoir = np.array(reservoir)
+                    tmp.append(GroundwaterReservoir(**res))
+                else:
+                    tmp.append(res)
+            self.reservoir = np.array(tmp)
         elif isinstance(reservoir, np.ndarray):
             if reservoir.size == 0:
                 raise ValueError("Empty numpy.ndarray not allowed!")
-            for i, res in enumerate(reservoir):
+            for res in reservoir:
                 if isinstance(res, dict):
-                    reservoir[i] = GroundwaterReservoir(**res)
-            self.reservoir = reservoir
+                    tmp.append(GroundwaterReservoir(**res))
+                else:
+                    tmp.append(res)
+            self.reservoir = np.array(tmp)
+        else:
+            raise TypeError(f"Type {type(reservoir)} not allowed.")
         
         if self.watertable > len(reservoir) or self.watertable <= 0:
             raise ValueError("Inconsistent value of watertable reservoir")
@@ -112,7 +119,7 @@ cdef class Groundwater:
         cdef int d
         cdef bint alloc
         wrapper.gw_get_reservoir_size(&self._ptr, &d, &alloc)
-        cdef ndarray var = np.empty((d, ), dtype=object)
+        cdef ndarray var = np.empty((d, ), dtype=object, order='F')
         cdef void **ptr1 = <void **> malloc(d * sizeof(void *))
         if not ptr1:
             raise Exception("Malloc failed.")
@@ -127,6 +134,7 @@ cdef class Groundwater:
 
     @reservoir.setter
     def reservoir(self, ndarray[object, ndim=1] var):
+        var = np.asfortranarray(var)
         cdef int d
         d = var.shape[0]
         cdef void **ptr1 = <void **> malloc(d* sizeof(void *))

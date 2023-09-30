@@ -47,7 +47,7 @@ cdef class OutputControl:
         cdef int arr_size
         cdef bint alloc
         wrapper.output_control_get_crit_gw_size(&self._ptr, &arr_size, &alloc)
-        cdef ndarray arr = np.empty((arr_size,), dtype=object)
+        cdef ndarray arr = np.empty((arr_size,), dtype=object, order='F')
         cdef void **ptr1 = <void **> malloc(arr_size * sizeof(void *))
         if not ptr1:
             raise Exception("malloc failed!")
@@ -69,7 +69,7 @@ cdef class OutputControl:
         cdef void **ptr1 = <void **> malloc(arr_size * sizeof(void *))
         if not ptr1:
             raise Exception("malloc failed!")
-        cdef ndarray arr = np.empty((arr_size,), dtype=object)
+        cdef ndarray arr = np.empty((arr_size,), dtype=object, order='F')
         if alloc:
             wrapper.output_control_get_crit_riv(&self._ptr, ptr1, &arr_size)
             for i in range(arr_size):
@@ -85,7 +85,7 @@ cdef class OutputControl:
         cdef int arr_size
         cdef bint alloc
         wrapper.output_control_get_crit_opti_gw_size(&self._ptr, &arr_size, &alloc)
-        cdef ndarray arr = np.empty((arr_size,), dtype=object)
+        cdef ndarray arr = np.empty((arr_size,), dtype=object, order='F')
         cdef void **ptr1 = <void **> malloc(arr_size * sizeof(void *))
         if not ptr1:
             raise Exception("malloc failed!")
@@ -107,7 +107,7 @@ cdef class OutputControl:
         cdef void **ptr1 = <void **> malloc(arr_size * sizeof(void *))
         if not ptr1:
             raise Exception("malloc failed!")
-        cdef ndarray arr = np.empty((arr_size,), dtype=object)
+        cdef ndarray arr = np.empty((arr_size,), dtype=object, order='F')
         if alloc:
             wrapper.output_control_get_crit_opti_riv(&self._ptr, ptr1, &arr_size)
             for i in range(arr_size):
@@ -129,13 +129,3 @@ cdef class OutputControl:
         var = Output._no_alloc()
         wrapper.output_control_get_watertable(&self._ptr, &var._ptr)
         return var
-
-    @property
-    def forecast_results(self):
-        cdef ndarray arr_size = np.empty((4, ), dtype=np.int32)
-        cdef bint alloc
-        wrapper.output_control_get_forecast_results_size(&self._ptr, <int *> arr_size.data, &alloc)
-        cdef ndarray var = np.zeros(tuple(arr_size), np.float32)
-        if alloc:
-            wrapper.output_control_get_forecast_results(&self._ptr, <int *> arr_size.data, <float *> var.data)
-        return np.array(var)
