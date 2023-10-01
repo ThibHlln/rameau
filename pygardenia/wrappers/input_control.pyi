@@ -18,6 +18,7 @@ class InputControl(BaseModel):
     :param groundwaterpumping: Defaults to None. 
     :param dates: Defaults to None. 
     """
+    input_format: ClassVar[pg.InputFormat]
     rainfall: Union[np.ndarray, pg.Input, pd.Series, pd.DataFrame]
     pet: Union[np.ndarray, pg.Input, pd.Series, pd.DataFrame]
     snow: Optional[Union[np.ndarray, pg.Input, pd.Series, pd.DataFrame]] = None
@@ -27,6 +28,5 @@ class InputControl(BaseModel):
     groundwaterobs: Optional[Union[np.ndarray, pg.Input, pd.Series, pd.DataFrame]] = None
     groundwaterpumping: Optional[Union[np.ndarray, pg.Input, pd.Series, pd.DataFrame]] = None
     dates: Optional[pd.DatetimeIndex] = None
-    input_format: Optional[Union[dict, pg.InputFormat]] = None
     def from_files(*args, **kwargs) -> InputControl: ...
     def apply_meteo_weights(var: pg.Tree) -> None: ...

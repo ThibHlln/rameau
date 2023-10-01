@@ -1,5 +1,6 @@
 from pygardenia.wrappers.datetime_f cimport Datetime_f
 from pygardenia.wrappers.input_format cimport InputFormat
+from pygardenia.wrappers.input_control cimport InputControl
 from pygardenia.wrappers.files cimport Files
 from pygardenia.wrappers._utils import(
     _check_datetime, _check_timedelta, _construct_type
@@ -22,8 +23,7 @@ cdef class Forecast:
         self,
         emission_date=None,
         scope=datetime.timedelta(1),
-        input_format=None,
-        files=None
+        input_control=None
         ):
 
         if emission_date is not None:
@@ -35,22 +35,20 @@ cdef class Forecast:
         _check_timedelta(scope)
         self.scope = scope
 
-        if input_format is not None:
-            self.input_format = _construct_type(input_format, pg.InputFormat)
+        if input_control is not None:
+            self.input_control = _construct_type(input_control, InputControl)
+            self.input_format = self.input_control.input_format
+            self.files = self.input_control.files
         else:
+            self.input_control = None
             self.input_format = pg.InputFormat()
-        
-        if files is not None:
-            self.files = _construct_type(files, pg.Files)
-        else:
             self.files = pg.Files()
-    
+        
     def __eq__(self, Forecast other):
         return (
             self.emission_date == other.emission_date and
             self.scope == other.scope and
-            self.input_format == other.input_format and
-            self.files == other.files
+            self.input_control == other.input_control
         )
 
     @staticmethod

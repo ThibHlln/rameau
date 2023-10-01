@@ -93,9 +93,6 @@ class TestModel(BaseTestCase.BaseBasinClass):
         sim = model.run_forecast(
             "test",
             emission_date=datetime.datetime(2000, 1, 1),
-            input_format={
-                'starting_date':datetime.datetime(2000, 1, 1),
-            },
             scope=datetime.timedelta(days=2)
         )
         self.assertIsInstance(sim, pg.Simulation)
@@ -105,17 +102,11 @@ class TestModel(BaseTestCase.BaseBasinClass):
         sim = model.run_forecast(
             "test",
             emission_date=datetime.datetime(2000, 1, 1),
-            input_format={
-                'starting_date':datetime.datetime(2000, 1, 1),
-            },
             scope=datetime.timedelta(days=2)
         )
         sim = model.run_forecast(
             "test",
             emission_date=datetime.datetime(2000, 1, 1),
-            input_format={
-                'starting_date':datetime.datetime(2000, 1, 1),
-            },
             scope=datetime.timedelta(days=2)
         )
         self.assertIsInstance(sim, pg.Simulation)
@@ -134,13 +125,13 @@ class TestModel(BaseTestCase.BaseBasinClass):
         )
         fcast = pg.Forecast(
             emission_date=datetime.datetime(2000, 1, 1),
-            input_format={
-                'starting_date':datetime.datetime(2000, 1, 1),
-            },
-            scope=datetime.timedelta(days=2),
-            files={
-                'rainfall':'foo'
-            }
+            scope=datetime.timedelta(days=2)
+        )
+        fcast.input_format = pg.InputFormat(
+            starting_date=datetime.datetime(2000, 1, 1)
+        )
+        fcast.files = pg.Files(
+            rainfall='foo'
         )
         model.forecast = fcast
         model.optimization = opt

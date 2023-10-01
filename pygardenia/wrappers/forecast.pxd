@@ -1,6 +1,8 @@
+from pygardenia.wrappers.input_control cimport InputControl
 cdef class Forecast:
     cdef void *_ptr
     cdef bint _alloc
+    cdef public InputControl input_control
     @staticmethod
     cdef Forecast _no_alloc()
 

@@ -105,13 +105,11 @@ cdef class Model:
         name,
         emission_date=None,
         scope=datetime.timedelta(1),
-        input_format=None,
-        files=None
+        input_control=None
         ):
         attrs = {
             "emission_date":emission_date, "scope":scope,
-            "input_format":input_format,
-            "files":files
+            "input_control":input_control
         }
         kwargs = {}
         for key, value in attrs.items():
@@ -189,6 +187,10 @@ cdef class Model:
 
     def _run_forecast(self, char name[1001], Forecast fcast):
         sim = ForecastSimulation()
+        if fcast.input_control is not None:
+            wrapper.model_set_inputc_forecast(&self._ptr, &fcast.input_control._ptr)
+        else:
+            wrapper.model_set_default_inputc_forecast(&self._ptr)
         wrapper.model_run_forecast(&self._ptr, name, &sim._ptr, &fcast._ptr)
         error = ErrorType._no_alloc()
         mod_main.mod_main_get_error(&error._ptr)

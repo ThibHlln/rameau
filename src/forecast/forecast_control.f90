@@ -31,6 +31,7 @@ module mod_forecast_control
         type(datetime), allocatable, private :: dates(:)
     contains
         procedure :: init => init_forecast
+        procedure :: init_inputc_from_files
         procedure :: config_forecast
         procedure :: get_emission_states
         procedure :: emit_ensemble_forecast
@@ -47,20 +48,11 @@ contains
         self%fcast = fcast
     end subroutine
 
-    subroutine config_forecast(self, sim, inputc, outputc, basin_tree, error)
+    subroutine init_inputc_from_files(self, inputc, basin_tree, error)
         class(forecast_control), intent(inout) :: self
-        type(forecast_simulation), intent(inout) :: sim
         type(input_control), intent(inout) :: inputc
-        type(output_control), intent(inout) :: outputc
         type(tree), intent(in) :: basin_tree
         type(error_type), allocatable, intent(out) :: error
-
-        integer :: i
-        integer :: j
-        integer :: year_first
-        integer :: year_last
-        integer :: year
-        type(datetime), allocatable :: dates(:)
 
         call self%fcast_inputc%init(self%fcast%input_fmt, basin_tree%nbasin)
 
@@ -94,6 +86,22 @@ contains
             inputc%temperature, basin_tree,  .true., error &
         )
         if (allocated(error)) return
+    end subroutine
+
+    subroutine config_forecast(self, sim, inputc, outputc, basin_tree, error)
+        class(forecast_control), intent(inout) :: self
+        type(forecast_simulation), intent(inout) :: sim
+        type(input_control), intent(inout) :: inputc
+        type(output_control), intent(inout) :: outputc
+        type(tree), intent(in) :: basin_tree
+        type(error_type), allocatable, intent(out) :: error
+
+        integer :: i
+        integer :: j
+        integer :: year_first
+        integer :: year_last
+        integer :: year
+        type(datetime), allocatable :: dates(:)
 
         ! If necessary define the year_members
         associate(years => self%fcast_inputc%rainfall%dates%getYear())

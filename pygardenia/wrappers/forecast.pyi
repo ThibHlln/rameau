@@ -14,6 +14,5 @@ class Forecast(BaseModel):
     """
     emission_date: Optional[datetime] = None
     scope: Union[int, float] = timedelta(1)
-    input_format: Optional[Union[dict, pg.InputFormat]] = None
-    files: Optional[Union[dict, pg.Files]] = None
+    input_control: Optional[Union[dict, pg.InputControl]] = None
     

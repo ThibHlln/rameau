@@ -154,7 +154,13 @@ contains
         call self%optic%init(com%opt)
 
         ! Init forecastc
-        call self%forecastc%init(com%forecast)
+        if (com%forecast%forecast) then
+            call self%forecastc%init(com%forecast)
+            call self%forecastc%init_inputc_from_files( &
+                self%inputc, bas%basin_tree, error &
+            )
+            if (allocated(error)) return
+        endif
 
         self%name = com%name
         self%inputc%filenames = com%filenames

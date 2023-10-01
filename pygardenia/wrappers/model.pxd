@@ -21,3 +21,5 @@ cdef extern from '':
     cdef void model_run_forecast(void *ptr, char *var, void *ptr1, void *ptr2)
     cdef void model_dump_to_toml(void *ptr, char *file_toml, char *name, void *ptr1, int *len1)
     cdef void model_load_from_toml(void *ptr, char *file_toml, int *len1)
+    cdef void model_set_inputc_forecast(void *ptr, void *ptr1)
+    cdef void model_set_default_inputc_forecast(void *ptr)

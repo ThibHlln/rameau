@@ -207,6 +207,50 @@ contains
         end select
     end subroutine
 
+    subroutine model_set_inputc_forecast(ptr, ptr1) bind(c)
+        type(c_ptr), intent(in) :: ptr
+        type(c_ptr), intent(in) :: ptr1
+
+        type(model), pointer :: var
+        type(input_control), pointer :: var1
+
+        call c_f_pointer(ptr, var)
+        call c_f_pointer(ptr1, var1)
+
+        call var%forecastc%fcast_inputc%allocate_all_meteo_inputs()
+        if (allocated(var1%rainfall%data)) then
+            var%forecastc%fcast_inputc%rainfall = var1%rainfall
+        endif
+        if (allocated(var1%pet%data)) then
+            var%forecastc%fcast_inputc%pet = var1%pet
+        endif
+        if (allocated(var1%snow%data)) then
+            var%forecastc%fcast_inputc%snow = var1%snow
+        endif
+        if (allocated(var1%temperature%data)) then
+            var%forecastc%fcast_inputc%temperature = var1%temperature
+        endif
+    end subroutine
+
+    subroutine model_set_default_inputc_forecast(ptr) bind(c)
+        type(c_ptr), intent(in) :: ptr
+
+        type(model), pointer :: var
+
+        call c_f_pointer(ptr, var)
+
+        call var%forecastc%fcast_inputc%allocate_all_meteo_inputs()
+        var%forecastc%fcast_inputc%rainfall = var%inputc%rainfall
+        var%forecastc%fcast_inputc%pet = var%inputc%pet
+        if (allocated(var%inputc%snow%data)) then
+            var%forecastc%fcast_inputc%snow = var%inputc%snow
+        endif
+        if (allocated(var%inputc%temperature%data)) then
+            var%forecastc%fcast_inputc%temperature = var%inputc%temperature
+        endif
+    end subroutine
+
+
     subroutine model_dump_to_toml(ptr, file_toml, name, ptr1, len1) bind(c)
         type(c_ptr), intent(in) :: ptr
         integer(c_int), intent(in) :: len1
