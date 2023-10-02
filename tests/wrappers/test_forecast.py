@@ -1,7 +1,7 @@
-import unittest
 import datetime
 import pygardenia as pg
 from base import BaseTestCase
+import numpy as np
 
 class TestForecast(BaseTestCase.BaseParamClass):
     def setUp(self):
@@ -10,7 +10,8 @@ class TestForecast(BaseTestCase.BaseParamClass):
             "scope":datetime.timedelta(30),
             "input_control":pg.InputControl(
                 rainfall=self.data, pet=self.data,
-            )
+            ),
+            "year_members":np.array([1992, 1993, 1994])
         }
         self.obj = pg.Forecast
     

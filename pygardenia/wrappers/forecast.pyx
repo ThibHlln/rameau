@@ -8,6 +8,9 @@ from pygardenia.wrappers._utils import(
 cimport pygardenia.wrappers.forecast as wrapper
 import datetime
 import pygardenia as pg
+import numpy as np
+cimport numpy as np
+from numpy cimport ndarray
 
 cdef class Forecast:
     def __cinit__(self, *args, **kwargs):
@@ -23,7 +26,8 @@ cdef class Forecast:
         self,
         emission_date=None,
         scope=datetime.timedelta(1),
-        input_control=None
+        input_control=None,
+        year_members=None
         ):
 
         if emission_date is not None:
@@ -44,11 +48,20 @@ cdef class Forecast:
             self.input_format = pg.InputFormat()
             self.files = pg.Files()
         
+        if year_members is not None:
+            if isinstance(year_members, list):
+                self.year_members = np.array(year_members).astype(np.int32)
+            elif isinstance(year_members, np.ndarray):
+                self.year_members = year_members.astype(np.int32)
+            else:
+                raise TypeError(f"Type {type(year_members)} not allowed.")
+        
     def __eq__(self, Forecast other):
         return (
             self.emission_date == other.emission_date and
             self.scope == other.scope and
-            self.input_control == other.input_control
+            self.input_control == other.input_control and
+            (self.year_members == other.year_members).all()
         )
 
     @staticmethod
@@ -99,3 +112,21 @@ cdef class Forecast:
     @files.setter
     def files(self, Files val):
         wrapper.forecast_set_files(&self._ptr, &val._ptr)
+    
+    @property
+    def year_members(self):
+        cdef int d
+        cdef bint alloc
+        wrapper.forecast_get_year_members_size(&self._ptr, &d, &alloc)
+        cdef ndarray var = np.empty((d, ), dtype=np.int32)
+        if alloc:
+            wrapper.forecast_get_year_members(&self._ptr, <int *>var.data, &d)
+            return np.array(var).astype(int)
+        else:
+            return None
+
+    @year_members.setter
+    def year_members(self, ndarray[int, ndim=1] val):
+        cdef int d
+        d = val.shape[0]
+        wrapper.forecast_set_year_members(&self._ptr, <int *> val.data, &d)

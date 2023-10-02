@@ -18,3 +18,6 @@ cdef extern from '':
     cdef void forecast_set_files(void *ptr, void *ptr1)
     cdef void forecast_get_input_format(void *ptr, void *ptr1)
     cdef void forecast_set_input_format(void *ptr, void *ptr1)
+    cdef void forecast_get_year_members_size(void *ptr, int *d, bint *alloc)
+    cdef void forecast_get_year_members(void *ptr, int *val, int *d)
+    cdef void forecast_set_year_members(void *ptr, int *val, int *d)

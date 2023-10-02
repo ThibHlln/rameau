@@ -105,11 +105,12 @@ cdef class Model:
         name,
         emission_date=None,
         scope=datetime.timedelta(1),
-        input_control=None
+        input_control=None,
+        year_members=None
         ):
         attrs = {
             "emission_date":emission_date, "scope":scope,
-            "input_control":input_control
+            "input_control":input_control, "year_members":year_members
         }
         kwargs = {}
         for key, value in attrs.items():

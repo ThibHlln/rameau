@@ -47,7 +47,7 @@ cdef class Meteo:
         cdef ndarray var = np.empty((d, ), dtype=np.int32)
         if alloc:
             wrapper.meteo_get_zones(&self._ptr, <int *>var.data, &d)
-        return np.array(var).astype(np.float64)
+        return np.array(var).astype(int)
 
     @zones.setter
     def zones(self, ndarray[int, ndim=1] val):

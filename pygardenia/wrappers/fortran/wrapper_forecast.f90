@@ -125,4 +125,45 @@ contains
         ptr1 = c_loc(var1)
     end subroutine
 
+    subroutine forecast_get_year_members_size(ptr, d, alloc) bind(c)
+        type(c_ptr), intent(in) :: ptr
+        integer(c_int), intent(out) :: d
+        integer(c_int), intent(out) :: alloc
+
+        type(forecast), pointer :: var
+
+        call c_f_pointer(ptr, var)
+        if (allocated(var%year_members)) then
+            d = size(var%year_members)
+            alloc = 1
+        else
+            d = 0
+            alloc = 0
+        endif
+    end subroutine
+
+    subroutine forecast_get_year_members(ptr, val, d) bind(c)
+        type(c_ptr), intent(in) :: ptr
+        integer(c_int), intent(in) :: d
+        integer(c_int), intent(out) :: val(d)
+
+        type(forecast), pointer :: var
+
+        call c_f_pointer(ptr, var)
+        val(:) = var%year_members
+    end subroutine
+
+    subroutine forecast_set_year_members(ptr, val, d) bind(c)
+        type(c_ptr), intent(in) :: ptr
+        integer(c_int), intent(in) :: d
+        integer(c_int), intent(in) :: val(d)
+
+        type(forecast), pointer :: var
+
+        call c_f_pointer(ptr, var)
+        if (allocated(var%year_members)) deallocate(var%year_members)
+        allocate(var%year_members(d))
+        var%year_members(:) = val(:)
+    end subroutine
+
 end module

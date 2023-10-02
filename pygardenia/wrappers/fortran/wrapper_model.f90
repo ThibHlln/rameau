@@ -160,7 +160,7 @@ contains
         call c_f_pointer(ptr1, sim)
         call copy_string_ctof(name, name1)
         select type(p => sim%ptr)
-        type is (simulation)
+        class is (simulation)
             call var%run_simulation(name1, sim%ptr)
         end select
     end subroutine
@@ -181,7 +181,7 @@ contains
         call c_f_pointer(ptr2, opt)
         call copy_string_ctof(name, name1)
         select type(p => sim%ptr)
-        type is (opti_simulation)
+        class is (opti_simulation)
             call var%run_optimization(name1, sim%ptr, error, opt)
         end select
     end subroutine
@@ -202,7 +202,7 @@ contains
         call c_f_pointer(ptr2, fcast)
         call copy_string_ctof(name, name1)
         select type(p => sim%ptr)
-        type is (forecast_simulation)
+        class is (forecast_simulation)
             call var%run_forecast(name1, sim%ptr, error, fcast)
         end select
     end subroutine
@@ -249,7 +249,6 @@ contains
             var%forecastc%fcast_inputc%temperature = var%inputc%temperature
         endif
     end subroutine
-
 
     subroutine model_dump_to_toml(ptr, file_toml, name, ptr1, len1) bind(c)
         type(c_ptr), intent(in) :: ptr

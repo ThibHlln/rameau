@@ -353,7 +353,7 @@ contains
         endif
 
         select type(sim)
-        type is (forecast_simulation)
+        class is (forecast_simulation)
             call self%forecastc%config_forecast( &
                 sim, &
                 inputc, &

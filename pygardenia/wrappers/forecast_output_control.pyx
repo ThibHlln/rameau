@@ -46,7 +46,7 @@ cdef class ForecastOutputControl:
         cdef int d
         cdef bint alloc
         wrapper.forecast_output_control_get_riverflow_size(&self._ptr, &d, &alloc)
-        cdef ndarray arr = np.empty((d,), dtype=object)
+        cdef ndarray var = np.empty((d,), dtype=object)
         cdef void **ptr1 = <void **> malloc(d * sizeof(void *))
         if not ptr1:
             raise Exception("malloc failed!")
@@ -55,17 +55,16 @@ cdef class ForecastOutputControl:
             for i in range(d):
                 t1 = Output._no_alloc()
                 t1._ptr = ptr1[i]
-                arr[i] = t1.getDatetime()
+                var[i] = t1
         free(ptr1)
-        cdef ndarray arr1 = np.reshape(arr, (d))
-        return arr1
+        return np.array(var)
 
     @property
     def watertable(self):
         cdef int d
         cdef bint alloc
         wrapper.forecast_output_control_get_watertable_size(&self._ptr, &d, &alloc)
-        cdef ndarray arr = np.empty((d,), dtype=object)
+        cdef ndarray var = np.empty((d,), dtype=object)
         cdef void **ptr1 = <void **> malloc(d * sizeof(void *))
         if not ptr1:
             raise Exception("malloc failed!")
@@ -74,7 +73,6 @@ cdef class ForecastOutputControl:
             for i in range(d):
                 t1 = Output._no_alloc()
                 t1._ptr = ptr1[i]
-                arr[i] = t1.getDatetime()
+                var[i] = t1
         free(ptr1)
-        cdef ndarray arr1 = np.reshape(arr, (d))
-        return arr1
+        return np.array(var)
