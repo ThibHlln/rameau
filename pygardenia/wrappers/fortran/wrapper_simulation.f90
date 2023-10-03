@@ -7,6 +7,8 @@ module wrapper_simulation
     use mod_output_control
     use mod_forecast_output_control
     use mod_tree
+    use mod_forecast
+    use mod_optimization
 
     implicit none
   
@@ -121,4 +123,35 @@ contains
             ptr1 = c_loc(var1)
         end select
     end subroutine
+
+    subroutine forecast_simulation_get_forecast(ptr, ptr1) bind(c)
+        type(c_ptr), intent(in) :: ptr
+        type(c_ptr), intent(out) :: ptr1
+
+        type(ptr_sim), pointer :: var
+        type(forecast), pointer :: var1
+
+        call c_f_pointer(ptr, var)
+        select type(p => var%ptr)
+        type is (forecast_simulation)
+            var1 => p%fcast
+            ptr1 = c_loc(var1)
+        end select
+    end subroutine
+
+    subroutine opti_simulation_get_optimization(ptr, ptr1) bind(c)
+        type(c_ptr), intent(in) :: ptr
+        type(c_ptr), intent(out) :: ptr1
+
+        type(ptr_sim), pointer :: var
+        type(optimization), pointer :: var1
+
+        call c_f_pointer(ptr, var)
+        select type(p => var%ptr)
+        class is (opti_simulation)
+            var1 => p%opt
+            ptr1 = c_loc(var1)
+        end select
+    end subroutine
+
 end module

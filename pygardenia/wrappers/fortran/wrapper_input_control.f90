@@ -366,4 +366,12 @@ contains
         call var%apply_meteo_weights(var1, error)
     end subroutine
 
+    subroutine input_control_set_deltat(ptr) bind(c)
+        type(c_ptr), intent(in) :: ptr
+
+        type(input_control), pointer :: var
+        call c_f_pointer(ptr, var)
+        call var%set_deltat()
+    end subroutine
+
 end module

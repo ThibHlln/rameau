@@ -57,12 +57,12 @@ contains
         logical, intent(in) :: mask_basin(:)
         type(error_type), allocatable, intent(out) :: error
 
-        real, allocatable :: dt(:)
+        real :: dt
         integer :: i, j
         character(len=1024) :: fmt
 
         if (.not. associated(sim%inputc)) then
-            write(fmt, *)"Error: simulation needs to be initialized"
+            write(fmt, *) "No inputs for simulation"
             call fatal_error(error, trim(fmt))
             return
         endif
@@ -113,11 +113,10 @@ contains
         endif
 
         if (any(bas(:)%river%area%opti)) then
-            allocate(dt(size(sim%deltat)))
-            dt = real(sim%deltat%total_seconds())
+            dt = real(sim%deltat(1)%total_seconds())
             if (.not. all(sim%deltat%total_seconds() == dt)) then
-                call fatal_error(error, ("Area optimisation through regression &
-                                   & is not possible with variable timesteps"))
+                call fatal_error(error, ("Area optimization through regression &
+                                   & not allowed with variable timesteps"))
                 return
             endif
         endif

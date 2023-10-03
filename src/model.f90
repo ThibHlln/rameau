@@ -325,6 +325,7 @@ contains
                 call self%optic%init(opt)
             endif
             call self%optic%optimize(sim, error)
+            sim%opt = opt
             if (present(opt)) then
                 call self%optic%init(opt_save)
             endif
@@ -370,6 +371,10 @@ contains
             )
             call self%forecastc%get_emission_states(sim, states)
             call self%forecastc%emit_ensemble_forecast(sim, states, error)
+            call sim%update_inputc(inputc)
+            call self%forecastc%reallocate_output_control(sim)
+            sim%fcast = fcast
+
         end select
 
         if (present(fcast)) then

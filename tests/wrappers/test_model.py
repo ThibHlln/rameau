@@ -54,7 +54,13 @@ class TestModel(BaseTestCase.BaseBasinClass):
             starting_date=datetime.datetime(2000, 1, 1),
             ending_date=datetime.datetime(2000, 1, 2)
         )
+        opt = pg.Optimization(
+            maxit=2,
+            starting_date=datetime.datetime(2000, 1, 1),
+            ending_date=datetime.datetime(2000, 1, 2)
+        )
         self.assertIsInstance(sim, pg.Simulation)
+        self.assertEqual(sim.optimization, opt)
 
     def test_two_run_optimization(self):
         model = pg.Model(**self.keys)
@@ -95,7 +101,12 @@ class TestModel(BaseTestCase.BaseBasinClass):
             emission_date=datetime.datetime(2000, 1, 1),
             scope=datetime.timedelta(days=2)
         )
+        fcast = pg.Forecast(
+            emission_date=datetime.datetime(2000, 1, 1),
+            scope=datetime.timedelta(days=2)
+        )
         self.assertIsInstance(sim, pg.Simulation)
+        self.assertEqual(sim.forecast, fcast)
     
     def test_two_run_forecast(self):
         model = pg.Model(**self.keys)

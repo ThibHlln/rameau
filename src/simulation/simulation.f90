@@ -74,17 +74,14 @@ contains
 
         self%ntimestep = self%inputc%rainfall%ntimestep
 
+        if (allocated(self%deltat)) deallocate(self%deltat)
+        allocate(self%deltat(self%ntimestep))
+        self%deltat(:) = self%inputc%deltat(:)
+
         if (allocated(self%rdelay)) deallocate(self%rdelay)
         if (allocated(self%delayed_riverflow)) deallocate(self%delayed_riverflow)
         allocate(self%rdelay(self%ntimestep, self%basin_tree%nbasin))
         allocate(self%delayed_riverflow(self%ntimestep))
-
-        if (allocated(self%deltat)) deallocate(self%deltat)
-        allocate(self%deltat(self%ntimestep))
-        self%deltat(:self%ntimestep - 1) = &
-            self%inputc%rainfall%dates(2:) - &
-            self%inputc%rainfall%dates(:self%ntimestep-1)
-        self%deltat(self%ntimestep) = self%deltat(self%ntimestep - 1)
 
         if (allocated(self%inputc%riverpumping%data)) then
             self%riverpumping = self%inputc%riverpumping

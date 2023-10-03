@@ -1,4 +1,6 @@
 from pygardenia.wrappers.tree cimport Tree
+from pygardenia.wrappers.forecast cimport Forecast
+from pygardenia.wrappers.optimization cimport Optimization
 from pygardenia.wrappers.output_control cimport OutputControl
 from pygardenia.wrappers.forecast_output_control cimport ForecastOutputControl
 cimport pygardenia.wrappers.simulation as wrapper
@@ -56,6 +58,12 @@ cdef class OptiSimulation(Simulation):
     cdef OptiSimulation _no_alloc():
         cdef OptiSimulation wrapper = OptiSimulation.__new__(OptiSimulation, _alloc=False)
         return wrapper
+    
+    @property
+    def optimization(self):
+        var = Optimization._no_alloc()
+        wrapper.opti_simulation_get_optimization(&self._ptr, &var._ptr)
+        return var
 
 cdef class ForecastSimulation(OptiSimulation):
     def __cinit__(self, *args, **kwargs):
@@ -72,5 +80,11 @@ cdef class ForecastSimulation(OptiSimulation):
     def forecast_output_control(self):
         var = ForecastOutputControl._no_alloc()
         wrapper.forecast_simulation_get_forecast_output_control(&self._ptr, &var._ptr)
+        return var
+
+    @property
+    def forecast(self):
+        var = Forecast._no_alloc()
+        wrapper.forecast_simulation_get_forecast(&self._ptr, &var._ptr)
         return var
     

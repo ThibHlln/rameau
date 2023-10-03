@@ -17,7 +17,6 @@ cdef class InputControl:
         self._alloc = kwargs.get("_alloc", True)
         if self._alloc:
             wrapper.input_control_alloc(&self._ptr)
-            wrapper.input_control_allocate_all_meteo_inputs(&self._ptr)
 
     def __dealloc__(self):
         if self._alloc:
@@ -35,6 +34,9 @@ cdef class InputControl:
             groundwaterpumping=None,
             dates=None,
         ):
+
+        self.input_format = pg.InputFormat()
+        wrapper.input_control_allocate_all_meteo_inputs(&self._ptr)
 
         self.rainfall = self._construct_data(rainfall, dates)
 
@@ -66,7 +68,7 @@ cdef class InputControl:
             self.groundwaterpumping = self._construct_data(groundwaterpumping, dates)
             self._check_size(self.groundwaterpumping)
 
-        self.input_format = pg.InputFormat()
+        wrapper.input_control_set_deltat(&self._ptr)
 
     def __eq__(self, InputControl other):
         return (
@@ -131,18 +133,25 @@ cdef class InputControl:
             input_format=None
         ):
         cdef InputControl var = InputControl.__new__(InputControl)
+
         if input_format is not None:
             var.input_format = _construct_type(input_format, pg.InputFormat)
         else:
             var.input_format = pg.InputFormat()
+
         files = Files(
             rainfall, pet, temperature, snow,
             riverobs, riverpumping, groundwaterobs,
             groundwaterpumping
         )
         var.files = files
+
         var.nbasin = nbasin
+
+        wrapper.input_control_allocate_all_meteo_inputs(&var._ptr)
         wrapper.input_control_read_data_from_files(&var._ptr, &files._ptr)
+        wrapper.input_control_set_deltat(&var._ptr)
+
         error = ErrorType._no_alloc()
         mod_main.mod_main_get_error(&error._ptr)
         if error.stat != 0:

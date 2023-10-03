@@ -35,6 +35,7 @@ module mod_forecast_control
         procedure :: config_forecast
         procedure :: get_emission_states
         procedure :: emit_ensemble_forecast
+        procedure :: reallocate_output_control
         procedure, private :: read_field
         procedure, private :: check_input_forecast
         procedure :: write_forecast
@@ -86,6 +87,7 @@ contains
             inputc%temperature, basin_tree,  .true., error &
         )
         if (allocated(error)) return
+        call self%fcast_inputc%set_deltat()
     end subroutine
 
     subroutine config_forecast(self, sim, inputc, outputc, basin_tree, error)
@@ -102,6 +104,7 @@ contains
         integer :: year_last
         integer :: year
         type(datetime), allocatable :: dates(:)
+        real :: dt
 
         ! If necessary define the year_members
         associate(years => self%fcast_inputc%rainfall%dates%getYear())
@@ -129,6 +132,11 @@ contains
 
         ! Compute scope in terms of number of timesteps assuming a constant time
         ! step
+        dt = real(self%fcast_inputc%deltat(1)%total_seconds())
+        if (.not. all(self%fcast_inputc%deltat%total_seconds() == dt)) then
+            call fatal_error(error, "Forecast not allowed with variable timesteps")
+            return
+        endif
         self%deltat = self%fcast_inputc%rainfall%dates(2) - &
             self%fcast_inputc%rainfall%dates(1)
         self%ntimestep = floor( &
@@ -280,6 +288,46 @@ contains
         end associate
     end subroutine emit_ensemble_forecast
 
+    subroutine reallocate_output_control(self, sim)
+        class(forecast_control), intent(inout) :: self
+        type(forecast_simulation), intent(inout) :: sim
+
+        type(output_control) :: outputc
+
+        integer :: i
+
+        call outputc%init( &
+            self%iemission, &
+            sim%inputc%rainfall%dates(1:self%iemission), &
+            sim%basin_tree &
+        )
+        associate(soc => sim%outputc, &
+            oc => outputc)
+
+        oc%total_runoff%data(:, :) = soc%total_runoff%data(1:self%iemission, :)
+        oc%aet%data(:, :) = soc%aet%data(1:self%iemission, :)
+        oc%upet%data(:, :) = soc%upet%data(1:self%iemission, :)
+
+        oc%runoff%data(:, :) = soc%runoff%data(1:self%iemission, :)
+        oc%seepage%data(:, :) = soc%seepage%data(1:self%iemission, :)
+        oc%runoff_overflow%data(:, :) = soc%runoff_overflow%data(1:self%iemission, :)
+
+        oc%riverflow%data(:, :) = soc%riverflow%data(1:self%iemission, :)
+        oc%riverflow_local%data(:, :) = soc%riverflow_local%data(1:self%iemission, :)
+
+        oc%watertable%data(:, :) = soc%watertable%data(1:self%iemission, :)
+        do i = 1, sim%basin_tree%ngw_reservoir
+            oc%gw_state(i)%data(:, :) = soc%gw_state(i)%data(1:self%iemission, :)
+            oc%baseflow(i)%data(:, :) = soc%baseflow(i)%data(1:self%iemission, :)
+            oc%exchanges_flow(i)%data(:, :) = soc%exchanges_flow(i)%data(1:self%iemission, :)
+            oc%drainage(i)%data(:, :) = soc%drainage(i)%data(1:self%iemission, :)
+            oc%gw_overflow(i)%data(:, :) = soc%gw_overflow(i)%data(1:self%iemission, :)
+        enddo
+
+        sim%outputc = outputc
+        end associate
+    end subroutine
+
     subroutine write_forecast(self, dir, sim)
         class(forecast_control), intent(inout) :: self
         character(len=*), intent(in) :: dir
@@ -314,7 +362,6 @@ contains
         logical, intent(in) :: check
         type(error_type), allocatable, intent(out) :: error
 
-        call self%fcast_inputc%allocate_meteo_input(field)
         if (filename /= '') then
             call self%fcast_inputc%read_input_from_file( &
                 field, filename, error, check &
@@ -372,6 +419,8 @@ contains
         type(error_type), allocatable, intent(out) :: error
         type(datetime), optional, intent(in) :: dates(:)
 
+        type(timedelta), allocatable :: tmp(:)
+
         call reallocate_input(inputc%rainfall, istart, iend)
         if (present(dates)) inputc%rainfall%dates(:) = dates(:)
         call reallocate_input(inputc%pet, istart, iend)
@@ -392,6 +441,12 @@ contains
             call inputc%check_size(inputc%temperature, error)
             if (allocated(error)) return
         endif
+
+        allocate(tmp(iend - istart + 1))
+        tmp(:) = inputc%deltat(istart:iend)
+        deallocate(inputc%deltat)
+        allocate(inputc%deltat(size(tmp)))
+        inputc%deltat(:) = tmp(:)
     end subroutine reallocate_input_control
 
     subroutine reallocate_input(field, istart, iend)

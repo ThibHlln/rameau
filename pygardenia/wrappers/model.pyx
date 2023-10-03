@@ -9,6 +9,8 @@ cimport pygardenia.wrappers.model as wrapper
 from pygardenia.wrappers._utils import _construct_type
 import pygardenia as pg
 import datetime
+import numpy as np
+cimport numpy as np
 
 cdef class Model:
     def __cinit__(self, *args, **kwargs):
@@ -108,6 +110,16 @@ cdef class Model:
         input_control=None,
         year_members=None
         ):
+        if year_members is None:
+            if input_control is None:
+                year_members = np.unique(
+                    self.input_control.rainfall.dates.year
+                )[:-1]
+            else:
+                year_members = np.unique(
+                    input_control.rainfall.dates.year
+                )[:-1]
+
         attrs = {
             "emission_date":emission_date, "scope":scope,
             "input_control":input_control, "year_members":year_members

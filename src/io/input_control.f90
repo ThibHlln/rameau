@@ -1,5 +1,5 @@
 module mod_input_control
-    use datetime_module, only: datetime
+    use datetime_module, only: datetime, timedelta
 
     use serde_error
     use mod_tree
@@ -22,10 +22,12 @@ module mod_input_control
         type(input) :: riverpumping
         type(input) :: groundwaterobs
         type(input) :: groundwaterpumping
+        type(timedelta), allocatable :: deltat(:)
     contains
         procedure :: init => init_inputs
         procedure :: allocate_meteo_input
         procedure :: allocate_all_meteo_inputs
+        procedure :: set_deltat
         procedure :: read_meteo_from_files
         procedure :: read_observation_from_files
         procedure :: read_input_from_file
@@ -41,6 +43,8 @@ contains
 
     type(input_control) function add(t1, t2) result(pos)
         type(input_control), intent(in) :: t1, t2
+
+        integer :: s1, s2
 
         pos%nbasin = t1%nbasin
         allocate(input::pos%rainfall)
@@ -73,6 +77,11 @@ contains
             pos%groundwaterpumping = t1%groundwaterpumping + &
                 t2%groundwaterpumping
         endif
+        s1 = size(t1%deltat)
+        s2 = size(t2%deltat)
+        allocate(pos%deltat(s1 + s2))
+        pos%deltat(1:s1) = t1%deltat(:)
+        pos%deltat(s1 + 1:s1 + s2) = t2%deltat(:)
     end function
 
     subroutine init_inputs(self, input_fmt, nbasin)
@@ -82,7 +91,18 @@ contains
 
         self%fmt = input_fmt
         self%nbasin = nbasin
+
+        call self%allocate_all_meteo_inputs()
     end subroutine init_inputs
+
+    subroutine allocate_all_meteo_inputs(self)
+        class(input_control), intent(inout) :: self
+
+        call self%allocate_meteo_input(self%rainfall)
+        call self%allocate_meteo_input(self%pet)
+        call self%allocate_meteo_input(self%snow)
+        call self%allocate_meteo_input(self%temperature)
+    end subroutine
 
     subroutine allocate_meteo_input(self, field)
         class(input_control), intent(inout) :: self
@@ -97,21 +117,10 @@ contains
         endif
     end subroutine allocate_meteo_input
 
-    subroutine allocate_all_meteo_inputs(self)
-        class(input_control), intent(inout) :: self
-
-        call self%allocate_meteo_input(self%rainfall)
-        call self%allocate_meteo_input(self%pet)
-        call self%allocate_meteo_input(self%snow)
-        call self%allocate_meteo_input(self%temperature)
-    end subroutine
-
     subroutine read_meteo_from_files(self, filenames, error)
         class(input_control), intent(inout) :: self
         type(files), intent(in) :: filenames
         type(error_type), allocatable, intent(out) :: error
-
-        call self%allocate_all_meteo_inputs()
         
         if (filenames%rainfall /= "") then
             call self%read_input_from_file( &
@@ -146,6 +155,8 @@ contains
             )
             if (allocated(error)) return
         endif
+
+        call self%set_deltat()
     end subroutine read_meteo_from_files
 
     subroutine read_observation_from_files(self, filenames, error)
@@ -209,6 +220,22 @@ contains
         endif
     end subroutine read_input_from_file
 
+    subroutine set_deltat(self)
+        class(input_control), intent(inout) :: self
+
+        integer :: ntimestep
+
+        ntimestep = self%rainfall%ntimestep
+        if (allocated(self%deltat)) deallocate(self%deltat)
+        allocate(self%deltat(ntimestep))
+
+        self%deltat(:ntimestep - 1) = &
+            self%rainfall%dates(2:) - &
+            self%rainfall%dates(:ntimestep-1)
+        self%deltat(ntimestep) = self%deltat(ntimestep - 1)
+
+    end subroutine
+
     subroutine check_size(self, field, error)
         class(input_control), intent(inout) :: self
         class(input), intent(in) :: field
@@ -239,7 +266,6 @@ contains
             call fatal_error(error, trim(label))
             return
         endif
-
     end subroutine check_size
 
     subroutine apply_meteo_weights(self, basin_tree, error)

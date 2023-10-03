@@ -6,6 +6,7 @@ module mod_opti_simulation
     implicit none
 
     type, extends(simulation) :: opti_simulation
+        type(optimization) :: opt
     contains
         procedure :: set_opti_criteria
     end type

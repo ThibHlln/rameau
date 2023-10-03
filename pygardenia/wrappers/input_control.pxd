@@ -33,3 +33,4 @@ cdef extern from '':
     cdef void input_control_allocate_all_meteo_inputs(void *ptr)
     cdef void input_control_read_data_from_files(void *ptr, void *ptr1)
     cdef void input_control_apply_meteo_weights(void *ptr, void *ptr1)
+    cdef void input_control_set_deltat(void *ptr)

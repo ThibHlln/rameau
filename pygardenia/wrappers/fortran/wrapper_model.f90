@@ -230,6 +230,7 @@ contains
         if (allocated(var1%temperature%data)) then
             var%forecastc%fcast_inputc%temperature = var1%temperature
         endif
+        call var%forecastc%fcast_inputc%set_deltat()
     end subroutine
 
     subroutine model_set_default_inputc_forecast(ptr) bind(c)
@@ -248,6 +249,7 @@ contains
         if (allocated(var%inputc%temperature%data)) then
             var%forecastc%fcast_inputc%temperature = var%inputc%temperature
         endif
+        call var%forecastc%fcast_inputc%set_deltat()
     end subroutine
 
     subroutine model_dump_to_toml(ptr, file_toml, name, ptr1, len1) bind(c)
