@@ -531,6 +531,8 @@ contains
         integer :: jstart, jend
         type(input) :: sqrt_riverobs
         type(output) :: sqrt_riverflow
+        type(input) :: log_riverobs
+        type(output) :: log_riverflow
 
         associate( oc => self%outputc, &
             ic => self%inputc)
@@ -579,10 +581,35 @@ contains
                 sqrt_riverflow%data(jstart:jend, :), &
                 -2 &
             )
+            log_riverobs = ic%riverobs
+            call log_riverobs%transform("log")
+            log_riverflow = oc%riverflow
+            call log_riverflow%transform("log")
+            crit_river(:)%nash_log = nash( &
+                log_riverobs%data(jstart:jend, :), &
+                log_riverflow%data(jstart:jend, :), &
+                -2 &
+            )
+            crit_river(:)%kge_log = kge( &
+                log_riverobs%data(jstart:jend, :), &
+                log_riverflow%data(jstart:jend, :), &
+                -2 &
+            )
+            crit_river(:)%kge_2012_log = kge_2012( &
+                log_riverobs%data(jstart:jend, :), &
+                log_riverflow%data(jstart:jend, :), &
+                -2 &
+            )
         else
             crit_river(:)%nash = 1e+20
             crit_river(:)%kge = 1e+20
             crit_river(:)%kge_2012 = 1e+20
+            crit_river(:)%nash_sqrt = 1e+20
+            crit_river(:)%kge_sqrt = 1e+20
+            crit_river(:)%kge_2012_sqrt = 1e+20
+            crit_river(:)%nash_log = 1e+20
+            crit_river(:)%kge_log = 1e+20
+            crit_river(:)%kge_2012_log = 1e+20
         endif
 
         if (allocated(self%inputc%groundwaterobs%data)) then

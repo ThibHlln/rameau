@@ -1,8 +1,8 @@
 from typing import Optional
-from pydantic import BaseModel
 import pygardenia as pg
+from pygardenia.wrappers._base_wrapper_class import BaseWrapperClass
 
-class SnowCorrection(BaseModel):
+class SnowCorrection(BaseWrapperClass):
     """
     SnowCorrection class.
 
@@ -10,6 +10,12 @@ class SnowCorrection(BaseModel):
     :param pet: Default to None.
     :param temperature: Default to None.
     """
-    rainfall: Optional[dict | pg.Parameter] = None
-    pet: Optional[dict | pg.Parameter] = None
-    temperature: Optional[dict | pg.Parameter] = None
+    def __init__(
+        self,
+        rainfall: Optional[dict | pg.Parameter] = None,
+        pet: Optional[dict | pg.Parameter] = None,
+        temperature: Optional[dict | pg.Parameter] = None
+    ) -> None:
+        self.rainfall: pg.Parameter
+        self.pet: pg.Parameter
+        self.temperature: pg.Parameter

@@ -1,3 +1,10 @@
+import datetime
+import numpy as np
+cimport numpy as np
+
+import pygardenia as pg
+
+from pygardenia.wrappers._base_wrapper_class cimport BaseWrapperClass
 from pygardenia.wrappers.simulation cimport Simulation, ForecastSimulation, OptiSimulation
 from pygardenia.wrappers.input_control cimport InputControl
 from pygardenia.wrappers.optimization cimport Optimization
@@ -6,13 +13,10 @@ from pygardenia.wrappers.tree cimport Tree
 cimport pygardenia.wrappers.mod_main as mod_main
 from pygardenia.wrappers.serde_error cimport ErrorType
 cimport pygardenia.wrappers.model as wrapper
-from pygardenia.wrappers._utils import _construct_type
-import pygardenia as pg
-import datetime
-import numpy as np
-cimport numpy as np
+from pygardenia.wrappers._utils import _build_type
 
-cdef class Model:
+cdef class Model(BaseWrapperClass):
+    __slots__ = ("tree", "input_control", "optimization", "forecast")
     def __cinit__(self, *args, **kwargs):
         self._alloc = kwargs.get("_alloc", True)
         if self._alloc:
@@ -23,19 +27,13 @@ cdef class Model:
             wrapper.model_dealloc(&self._ptr)
 
     def __init__(self, tree, input_control):
-        self.tree = _construct_type(tree, pg.Tree)
-        self.input_control = _construct_type(input_control, pg.InputControl)
+        self.tree = _build_type(tree, pg.Tree)
+        self.input_control = _build_type(input_control, pg.InputControl)
         self._check_nbasins()
         self.optimization = pg.Optimization()
         self.forecast = pg.Forecast()
         self.input_control.apply_meteo_weights(self.tree)
     
-    def __eq__(self, Model other):
-        return (
-            self.tree == other.tree and
-            self.input_control == other.input_control
-        )
-
     @staticmethod
     cdef Model _no_alloc():
         cdef Model wrapper = Model.__new__(Model, _alloc=False)

@@ -4,7 +4,7 @@ from base import BaseTestCase
 class TestBasin(BaseTestCase.BaseBasinClass):
     def setUp(self):
         self.keys = {
-            "name":"foo",
+            "name":"foé",
             "is_confluence":True,
             "river":self.river,
             "correction":self.correction,

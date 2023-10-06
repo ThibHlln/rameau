@@ -1,10 +1,16 @@
+from libc.stdlib cimport malloc, free
+
+from pygardenia.wrappers._base_wrapper_class cimport BaseWrapperClass
 from pygardenia.wrappers.datetime_f cimport Datetime_f
 cimport pygardenia.wrappers.optimization as wrapper
-from libc.stdlib cimport malloc, free
 from pygardenia.wrappers._utils import _check_literal, _check_datetime
-import datetime
 
-cdef class Optimization:
+cdef class Optimization(BaseWrapperClass):
+    __slots__ = (
+        "maxit", "cycles", "starting_date",
+        "ending_date", "method", "transformation",
+        "objective_function"
+    )
     def __cinit__(self, *args, **kwargs):
         self._alloc = kwargs.get("_alloc", True)
         if self._alloc:
@@ -45,28 +51,17 @@ cdef class Optimization:
         _check_literal(
             transformation, ["no", "square root", "inverse", "fifth root", "log"]
         )
-        self.transformation = transformation.encode("utf-8")
+        self.transformation = transformation
 
         _check_literal(
             method, ["all", "strahler", "independent"]
         )
-        self.method = method.encode("utf-8")
+        self.method = method
 
         _check_literal(
             objective_function, ["nse", "kge", "kge_2012"]
         )
-        self.objective_function = objective_function.encode("utf-8")
-
-    def __eq__(self, Optimization other):
-        return (
-            self.maxit == other.maxit and
-            self.cycles == other.cycles and
-            self.starting_date == other.starting_date and
-            self.ending_date == other.ending_date and
-            self.method == other.method and
-            self.transformation == other.transformation and
-            self.objective_function == other.objective_function
-        )
+        self.objective_function = objective_function
 
     @staticmethod
     cdef Optimization _no_alloc():
@@ -129,9 +124,12 @@ cdef class Optimization:
         return py_string.decode("utf-8")
     
     @transformation.setter
-    def transformation(self, char *var):
-        cdef int d = len(var)
-        wrapper.optimization_set_transformation(&self._ptr, var, &d)
+    def transformation(self, str var):
+        bvar = var.encode("utf-8")
+        cdef char* cvar
+        cvar = bvar
+        cdef int d = len(cvar)
+        wrapper.optimization_set_transformation(&self._ptr, cvar, &d)
 
     @property
     def objective_function(self):
@@ -145,9 +143,12 @@ cdef class Optimization:
         return py_string.decode("utf-8")
     
     @objective_function.setter
-    def objective_function(self, char *var):
-        cdef int d = len(var)
-        wrapper.optimization_set_objective_function(&self._ptr, var, &d)
+    def objective_function(self, str var):
+        bvar = var.encode("utf-8")
+        cdef char* cvar
+        cvar = bvar
+        cdef int d = len(cvar)
+        wrapper.optimization_set_objective_function(&self._ptr, cvar, &d)
 
     @property
     def method(self):
@@ -161,6 +162,9 @@ cdef class Optimization:
         return py_string.decode("utf-8")
     
     @method.setter
-    def method(self, char *var):
-        cdef int d = len(var)
-        wrapper.optimization_set_selected_basins(&self._ptr, var, &d)
+    def method(self, str var):
+        bvar = var.encode("utf-8")
+        cdef char* cvar
+        cvar = bvar
+        cdef int d = len(cvar)
+        wrapper.optimization_set_selected_basins(&self._ptr, cvar, &d)

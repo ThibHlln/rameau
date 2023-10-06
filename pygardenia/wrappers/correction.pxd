@@ -1,6 +1,5 @@
-cdef class Correction:
-    cdef void *_ptr
-    cdef bint _alloc
+from pygardenia.wrappers._base_wrapper_class cimport BaseWrapperClass
+cdef class Correction(BaseWrapperClass):
     @staticmethod
     cdef Correction _no_alloc()
 

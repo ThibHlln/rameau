@@ -27,6 +27,7 @@ python_sources = [
   'test_keywords.py',
   'test_files.py',
   'test_input_format.py',
+  'test_output.py',
 ]
 
 py.install_sources(

@@ -7,10 +7,13 @@ module mod_criteria
     end type
     type, extends(abstract_criteria) :: criteria_riverflow
         real :: nash_sqrt
+        real :: nash_log
         real :: kge
         real :: kge_sqrt
+        real :: kge_log
         real :: kge_2012
         real :: kge_2012_sqrt
+        real :: kge_2012_log
         real :: ratio
     end type
     type, extends(abstract_criteria) :: criteria_groundwater

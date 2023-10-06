@@ -75,10 +75,12 @@ contains
         type(basin), pointer :: var1(:)
 
         call c_f_pointer(ptr, var)
-        var1(1:d) => var%basins(:)
-        do i=1, d
-            ptr1(i) = c_loc(var1(i))
-        enddo
+        if (allocated(var%basins)) then
+            var1(1:d) => var%basins(:)
+            do i=1, d
+                ptr1(i) = c_loc(var1(i))
+            enddo
+        endif
     end subroutine
 
     subroutine tree_set_nbasin(ptr, val) bind(c)
@@ -115,6 +117,24 @@ contains
         type(tree), pointer :: var
         call c_f_pointer(ptr, var)
         val = var%nconfl
+    end subroutine
+
+    subroutine tree_set_ngw_reservoir(ptr, val) bind(c)
+        type(c_ptr), intent(in) :: ptr
+        integer(c_int), intent(in) :: val
+
+        type(tree), pointer :: var
+        call c_f_pointer(ptr, var)
+        var%ngw_reservoir = val
+    end subroutine
+
+    subroutine tree_get_ngw_reservoir(ptr, val) bind(c)
+        type(c_ptr), intent(in) :: ptr
+        integer(c_int), intent(out) :: val
+
+        type(tree), pointer :: var
+        call c_f_pointer(ptr, var)
+        val = var%ngw_reservoir
     end subroutine
 
     subroutine tree_sub_set_nconfl(ptr) bind(c)

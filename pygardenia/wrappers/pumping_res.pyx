@@ -1,8 +1,10 @@
+from pygardenia.wrappers._base_wrapper_class cimport BaseWrapperClass
 from pygardenia.wrappers.parameter cimport Parameter
 cimport pygardenia.wrappers.pumping_res as wrapper
-from pygardenia.wrappers._utils import _construct_type
+from pygardenia.wrappers._utils import _build_type
 
-cdef class PumpingReservoir:
+cdef class PumpingReservoir(BaseWrapperClass):
+    __slots__ =("coefficient", "halflife_rise", "halflife_fall")
     def __cinit__(self, *args, **kwargs):
         self._alloc = kwargs.get("_alloc", True)
         if self._alloc:
@@ -20,18 +22,11 @@ cdef class PumpingReservoir:
         ):
 
         if coefficient is not None:
-            self.coefficient = _construct_type(coefficient, Parameter)
+            self.coefficient = _build_type(coefficient, Parameter)
         if halflife_rise is not None:
-            self.halflife_rise = _construct_type(halflife_rise, Parameter)
+            self.halflife_rise = _build_type(halflife_rise, Parameter)
         if halflife_fall is not None:
-            self.halflife_fall = _construct_type(halflife_fall, Parameter)
-
-    def __eq__(self, PumpingReservoir other):
-        return (
-            self.coefficient == other.coefficient and
-            self.halflife_rise == other.halflife_rise and
-            self.halflife_fall == other.halflife_fall
-        )
+            self.halflife_fall = _build_type(halflife_fall, Parameter)
 
     @staticmethod
     cdef PumpingReservoir _no_alloc():

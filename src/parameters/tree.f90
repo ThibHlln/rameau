@@ -7,8 +7,8 @@ module mod_tree
     implicit none
 
     type, public :: tree
-        integer :: nbasin
-        integer :: nconfl
+        integer :: nbasin = 0
+        integer :: nconfl = 0
         type(basin), allocatable :: basins(:)
         integer :: ngw_reservoir = 0
     contains

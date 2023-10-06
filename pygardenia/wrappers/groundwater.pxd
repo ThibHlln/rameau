@@ -1,6 +1,5 @@
-cdef class Groundwater:
-    cdef void *_ptr
-    cdef bint _alloc
+from pygardenia.wrappers._base_wrapper_class cimport BaseWrapperClass
+cdef class Groundwater(BaseWrapperClass):
     @staticmethod
     cdef Groundwater _no_alloc()
 

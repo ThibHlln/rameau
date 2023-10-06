@@ -1,9 +1,9 @@
+from pygardenia.wrappers._base_wrapper_class import BaseWrapperClass
 from typing import Optional, Union
 import pygardenia as pg
 import numpy
-from pydantic import BaseModel
 
-class Groundwater(BaseModel):
+class Groundwater(BaseWrapperClass):
     """
     Groundwater class.
 
@@ -17,11 +17,19 @@ class Groundwater(BaseModel):
         observed groundwater level. Defaults to 1.
     :param storage: Store coefficient parameter. Defaults to None.
     """
-    weight : Optional[int | float] = 0
-    reservoir: Union[list[pg.GroundwaterReservoir | dict],
-        numpy.ndarray[pg.GroundwaterReservoir | dict]] = numpy.ndarray[
-            pg.GroundwaterReservoir()]
-    baselevel: Optional[dict | pg.Parameter] = None
-    watertable: Optional[int |float] = 1
-    storage: Optional[dict | pg.Storage] = None
+    def __init__(
+        self,
+        weight : Optional[int | float] = 0,
+        reservoir: Union[list[pg.GroundwaterReservoir | dict],
+            numpy.ndarray[pg.GroundwaterReservoir | dict]] = numpy.ndarray[
+                pg.GroundwaterReservoir()],
+        baselevel: Optional[dict | pg.Parameter] = None,
+        watertable: Optional[int |float] = 1,
+        storage: Optional[dict | pg.Storage] = None
+    ) -> None:
+        self.weight: float
+        self.reservoir: numpy.ndarray[pg.GroundwaterReservoir]
+        self.baselevel: pg.Parameter
+        self.watertable: int
+        self.storage: pg.Parameter
     

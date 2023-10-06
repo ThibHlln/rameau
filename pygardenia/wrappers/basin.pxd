@@ -1,6 +1,5 @@
-cdef class Basin:
-    cdef void *_ptr
-    cdef bint _alloc
+from pygardenia.wrappers._base_wrapper_class cimport BaseWrapperClass
+cdef class Basin(BaseWrapperClass):
     @staticmethod
     cdef Basin _no_alloc()
 
@@ -30,6 +29,8 @@ cdef extern from '':
     cdef void basin_set_name(void *ptr, char *var, int *d)
     cdef void basin_get_is_confluence(void *ptr, bint *val)
     cdef void basin_set_is_confluence(void *ptr, bint *val)
+    cdef void basin_get_is_source(void *ptr, bint *val)
+    cdef void basin_set_is_source(void *ptr, bint *val)
     cdef void basin_get_strahler_order(void *ptr, int *val)
     cdef void basin_set_strahler_order(void *ptr, int *val)
     cdef void basin_get_ibasin(void *ptr, int *val)
@@ -38,3 +39,6 @@ cdef extern from '':
     cdef void basin_set_id_basin(void *ptr, int *val)
     cdef void basin_get_id_downstream(void *ptr, int *val)
     cdef void basin_set_id_downstream(void *ptr, int *val)
+    cdef void basin_get_iupstream_size(void *ptr, int *d, bint *alloc)
+    cdef void basin_get_iupstream(void *ptr, int *val, int *d)
+    cdef void basin_set_iupstream(void *ptr, int *val, int *d)

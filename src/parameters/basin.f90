@@ -16,13 +16,13 @@ module mod_basin
 
     type :: basin
         character(len=:), allocatable :: name
-        integer :: id_basin
-        integer :: ibasin
-        integer :: id_downstream
-        integer :: idownstream
+        integer :: id_basin = 1
+        integer :: ibasin = 1
+        integer :: id_downstream = 0
+        integer :: idownstream = 0
         integer, allocatable :: iupstream(:)
 
-        integer :: strahler_order = 0
+        integer :: strahler_order = 1
 
         logical :: is_source = .false.
         logical :: is_confluence = .false.
@@ -39,8 +39,6 @@ module mod_basin
         type(groundwater) :: gw
         
         type(meteo) :: meteo
-
-        real :: area_cum
     end type
 
 end module mod_basin

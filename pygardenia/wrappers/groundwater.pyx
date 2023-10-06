@@ -1,13 +1,19 @@
-from pygardenia.wrappers.parameter cimport Parameter
-from pygardenia.wrappers.gw_res cimport GroundwaterReservoir
-from pygardenia.wrappers.storage cimport Storage
-from pygardenia.wrappers._utils import _construct_type, _check_scalar
-cimport pygardenia.wrappers.groundwater as wrapper
 from numpy cimport ndarray
 import numpy as np
 from libc.stdlib cimport malloc, free
 
-cdef class Groundwater:
+from pygardenia.wrappers._base_wrapper_class cimport BaseWrapperClass
+from pygardenia.wrappers.parameter cimport Parameter
+from pygardenia.wrappers.gw_res cimport GroundwaterReservoir
+from pygardenia.wrappers.storage cimport Storage
+cimport pygardenia.wrappers.groundwater as wrapper
+from pygardenia.wrappers._utils import _build_type, _check_scalar
+
+cdef class Groundwater(BaseWrapperClass):
+    __slots__ = (
+        "reservoir", "weight", "baselevel",
+        "watertable", "storage"
+    )
     def __cinit__(self, *args, **kwargs):
         self._alloc = kwargs.get("_alloc", True)
         if self._alloc:
@@ -26,9 +32,9 @@ cdef class Groundwater:
             storage=None,
         ):
         if baselevel is not None:
-            self.baselevel = _construct_type(baselevel, Parameter)
+            self.baselevel = _build_type(baselevel, Parameter)
         if storage is not None:
-            self.storage = _construct_type(storage, Storage)
+            self.storage = _build_type(storage, Storage)
         if watertable is not None:
             self.watertable = int(watertable)
 
@@ -59,15 +65,6 @@ cdef class Groundwater:
         
         if self.watertable > len(reservoir) or self.watertable <= 0:
             raise ValueError("Inconsistent value of watertable reservoir")
-
-    def __eq__(self, Groundwater other):
-        return (
-            (self.reservoir == other.reservoir).all() and
-            self.weight == other.weight and
-            self.baselevel == other.baselevel and
-            self.watertable == other.watertable and
-            self.storage == other.storage
-        )
 
     @staticmethod
     cdef Groundwater _no_alloc():
@@ -139,8 +136,9 @@ cdef class Groundwater:
         d = var.shape[0]
         cdef void **ptr1 = <void **> malloc(d* sizeof(void *))
         cdef GroundwaterReservoir tmp
-        for i in range(d):
-            tmp = var[i]
-            ptr1[i] = tmp._ptr
-        wrapper.gw_set_reservoir(&self._ptr, ptr1, &d)
+        if d > 0:
+            for i in range(d):
+                tmp = var[i]
+                ptr1[i] = tmp._ptr
+            wrapper.gw_set_reservoir(&self._ptr, ptr1, &d)
         free(ptr1)

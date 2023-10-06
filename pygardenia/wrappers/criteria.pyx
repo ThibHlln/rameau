@@ -1,6 +1,8 @@
+from pygardenia.wrappers._base_wrapper_class cimport BaseWrapperClass
 cimport pygardenia.wrappers.criteria as wrapper
 
-cdef class CriteriaGroundwater:
+cdef class CriteriaGroundwater(BaseWrapperClass):
+    __slots__ = ("nash",)
     def __cinit__(self, *args, **kwargs):
         self._alloc = kwargs.get("_alloc", True)
         if self._alloc:
@@ -26,7 +28,13 @@ cdef class CriteriaGroundwater:
         wrapper.criteria_groundwater_set_nash(&self._ptr, &var)
 
 
-cdef class CriteriaRiverflow:
+cdef class CriteriaRiverflow(BaseWrapperClass):
+    __slots__ = (
+        "nash", "kge", "kge_2012",
+        "nash_sqrt", "kge_sqrt", "kge_2012_sqrt",
+        "nash_log", "kge_log", "kge_2012_log",
+        "ratio"
+    )
     def __cinit__(self, *args, **kwargs):
         self._alloc = kwargs.get("_alloc", True)
         if self._alloc:
@@ -100,6 +108,36 @@ cdef class CriteriaRiverflow:
     @kge_2012_sqrt.setter
     def kge_2012_sqrt(self, float var):
         wrapper.criteria_riverflow_set_kge_2012_sqrt(&self._ptr, &var)
+
+    @property
+    def nash_log(self):
+        cdef float var
+        wrapper.criteria_riverflow_get_nash_log(&self._ptr, &var)
+        return var
+
+    @nash_log.setter
+    def nash_log(self, float var):
+        wrapper.criteria_riverflow_set_nash_log(&self._ptr, &var)
+
+    @property
+    def kge_log(self):
+        cdef float var
+        wrapper.criteria_riverflow_get_kge_log(&self._ptr, &var)
+        return var
+
+    @kge_log.setter
+    def kge_log(self, float var):
+        wrapper.criteria_riverflow_set_kge_log(&self._ptr, &var)
+
+    @property
+    def kge_2012_log(self):
+        cdef float var
+        wrapper.criteria_riverflow_get_kge_2012_log(&self._ptr, &var)
+        return var
+
+    @kge_2012_log.setter
+    def kge_2012_log(self, float var):
+        wrapper.criteria_riverflow_set_kge_2012_log(&self._ptr, &var)
 
     @property
     def ratio(self):

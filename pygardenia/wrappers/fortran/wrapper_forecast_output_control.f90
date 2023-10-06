@@ -48,10 +48,12 @@ contains
         type(datetime), pointer :: t1(:)
 
         call c_f_pointer(ptr, t)
-        t1(1:d) => t%dates(:)
-        do i = 1, d
-            ptr1(i) = c_loc(t1(i))
-        enddo
+        if (allocated(t%dates)) then
+            t1(1:d) => t%dates(:)
+            do i = 1, d
+                ptr1(i) = c_loc(t1(i))
+            enddo
+        endif
     end subroutine
 
     subroutine forecast_output_control_get_riverflow_size(ptr, d, alloc) bind(c)
@@ -81,10 +83,12 @@ contains
         type(member), pointer :: t1(:)
 
         call c_f_pointer(ptr, t)
-        t1(1:d) => t%riverflow(:)
-        do i = 1, d
-            ptr1(i) = c_loc(t1(i))
-        enddo
+        if (allocated(t%riverflow)) then
+            t1(1:d) => t%riverflow(:)
+            do i = 1, d
+                ptr1(i) = c_loc(t1(i))
+            enddo
+        endif
     end subroutine
 
     subroutine forecast_output_control_get_watertable_size(ptr, d, alloc) bind(c)
@@ -114,10 +118,12 @@ contains
         type(member), pointer :: t1(:)
 
         call c_f_pointer(ptr, t)
-        t1(1:d) => t%watertable(:)
-        do i = 1, d
-            ptr1(i) = c_loc(t1(i))
-        enddo
+        if (allocated(t%watertable)) then
+            t1(1:d) => t%watertable(:)
+            do i = 1, d
+                ptr1(i) = c_loc(t1(i))
+            enddo
+        endif
     end subroutine
 
 end module

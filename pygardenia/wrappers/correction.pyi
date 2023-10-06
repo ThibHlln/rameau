@@ -1,8 +1,8 @@
+from pygardenia.wrappers._base_wrapper_class import BaseWrapperClass
 from typing import Optional
 import pygardenia as pg
-from pydantic import BaseModel
 
-class Correction(BaseModel):
+class Correction(BaseWrapperClass):
     """
     Correction class.
 
@@ -10,7 +10,13 @@ class Correction(BaseModel):
     :param rainfall: Rainfall correction factor (%)
     :param pet: PET correction factor (%)
     """
-    area: Optional[dict | pg.Parameter] = None
-    rainfall: Optional[dict | pg.Parameter] = None
-    pet: Optional[dict | pg.Parameter] = None
+    def __init__(
+        self,
+        area: Optional[dict | pg.Parameter] = None,
+        rainfall: Optional[dict | pg.Parameter] = None,
+        pet: Optional[dict | pg.Parameter] = None
+    ) -> None:
+        self.area: pg.Parameter
+        self.rainfall: pg.Parameter
+        self.pet: pg.Parameter
     

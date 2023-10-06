@@ -1,26 +1,24 @@
 import pygardenia as pg
+from pygardenia.wrappers._base_wrapper_class import BaseWrapperClass
 
-class Simulation:
+class Simulation(BaseWrapperClass):
     """
     Simulation class.
     """
-    output_control: pg.OutputControl
-    tree: pg.Tree
-    name: str
+    def __init__(self) -> None:
+        self.output_control: pg.OutputControl
+        self.tree: pg.Tree
+        self.name: str
 
-class OptiSimulation:
+class OptiSimulation(Simulation):
     """
     OptiSimulation class.
     """
-    output_control: pg.OutputControl
-    tree: pg.Tree
-    name: str
+    pass
 
-class ForecastSimulation:
+class ForecastSimulation(OptiSimulation):
     """
     ForecastSimulation class.
     """
-    forecast_output_control: pg.ForecastOutputControl
-    output_control: pg.OutputControl
-    tree: pg.Tree
-    name: str
+    def __init__(self) -> None:
+        self.forecast_output_control: pg.ForecastOutputControl

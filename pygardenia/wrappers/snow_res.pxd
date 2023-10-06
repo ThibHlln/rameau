@@ -1,6 +1,5 @@
-cdef class SnowReservoir:
-    cdef void *_ptr
-    cdef bint _alloc 
+from pygardenia.wrappers._base_wrapper_class cimport BaseWrapperClass
+cdef class SnowReservoir(BaseWrapperClass):
     @staticmethod
     cdef SnowReservoir _no_alloc()
 

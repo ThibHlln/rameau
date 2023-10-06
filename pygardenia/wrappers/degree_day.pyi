@@ -1,8 +1,8 @@
+from pygardenia.wrappers._base_wrapper_class import BaseWrapperClass
 from typing import Optional
 import pygardenia as pg
-from pydantic import BaseModel
 
-class Degreeday(BaseModel):
+class Degreeday:
     """
     Degreeday class.
 
@@ -13,5 +13,10 @@ class Degreeday(BaseModel):
     :param coefficient: Degree-day factor or melt coefficient (:math:`mm.°C^{-1}.day^{-1}`).
     :param temperature: Temperature threshold for snowmelt (°C).
     """
-    coefficient: Optional[dict | pg.Parameter] = None
-    temperature: Optional[dict | pg.Parameter] = None
+    def __init__(
+        self,
+        coefficient: Optional[dict | pg.Parameter] = None,
+        temperature: Optional[dict | pg.Parameter] = None
+    ) -> None:
+        self.coefficient: pg.Parameter
+        self.temperature: pg.Parameter

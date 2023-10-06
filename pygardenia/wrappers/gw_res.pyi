@@ -1,8 +1,8 @@
+from pygardenia.wrappers._base_wrapper_class import BaseWrapperClass
 from typing import Optional
 import pygardenia as pg
-from pydantic import BaseModel
 
-class GroundwaterReservoir(BaseModel):
+class GroundwaterReservoir(BaseWrapperClass):
     """
     GroundwaterReservoir class.
 
@@ -16,7 +16,14 @@ class GroundwaterReservoir(BaseModel):
         to the reservoir outlet flow. Default to None.
     :param overflow: Parameters controlling a possible flow above a threshold.
     """
-    halflife_baseflow: Optional[dict | pg.Parameter] = None
-    halflife_drainage: Optional[dict | pg.Parameter] = None
-    exchanges: Optional[dict | pg.Parameter] = None
-    overflow: Optional[dict | pg.Overflow]= None
+    def __init__(
+        self,
+        halflife_baseflow: Optional[dict | pg.Parameter] = None,
+        halflife_drainage: Optional[dict | pg.Parameter] = None,
+        exchanges: Optional[dict | pg.Parameter] = None,
+        overflow: Optional[dict | pg.Overflow]= None
+    ) -> None:
+        self.halflife_baseflow: pg.Parameter
+        self.halflife_drainage: pg.Parameter
+        self.exchanges: pg.Parameter
+        self.overflow: pg.Parameter

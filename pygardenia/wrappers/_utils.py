@@ -3,7 +3,7 @@ import datetime
 def _raise_type_error(var):
     raise TypeError(f"Type {type(var)} not allowed.")
 
-def _construct_type(var, Partype):
+def _build_type(var, Partype):
     if isinstance(var, dict):
         svar = Partype(**var)
         return svar

@@ -1,8 +1,10 @@
+from pygardenia.wrappers._base_wrapper_class cimport BaseWrapperClass
 from pygardenia.wrappers.parameter cimport Parameter
-from pygardenia.wrappers._utils import _construct_type
+from pygardenia.wrappers._utils import _build_type
 cimport pygardenia.wrappers.thorn_res as wrapper
 
-cdef class ThornthwaiteReservoir:
+cdef class ThornthwaiteReservoir(BaseWrapperClass):
+    __slots__ = ("capacity",)
     def __cinit__(self, *args, **kwargs):
         self._alloc = kwargs.get("_alloc", True)
         if self._alloc:
@@ -10,14 +12,11 @@ cdef class ThornthwaiteReservoir:
 
     def __init__(self, capacity=None):
         if capacity is not None:
-            self.capacity = _construct_type(capacity, Parameter)
+            self.capacity = _build_type(capacity, Parameter)
     
     def __dealloc__(self):
         if self._alloc:
             wrapper.thorn_res_dealloc(&self._ptr)
-
-    def __eq__(self, ThornthwaiteReservoir other):
-        return self.capacity == other.capacity
 
     @staticmethod
     cdef ThornthwaiteReservoir _no_alloc():

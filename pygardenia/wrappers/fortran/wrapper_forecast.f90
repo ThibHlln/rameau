@@ -32,7 +32,6 @@ contains
     subroutine forecast_set_default_emission_date(ptr) bind(c)
         type(c_ptr), intent(in) :: ptr
 
-        integer :: i
         type(forecast), pointer :: var
         call c_f_pointer(ptr, var)
         var%emission_date = datetime(1900, 1, 1, 0, 0, 0)
@@ -83,7 +82,6 @@ contains
         type(c_ptr), intent(out) :: ptr1
 
         type(forecast), pointer :: val
-        type(input_format), pointer :: val1
 
         call c_f_pointer(ptr, val)
         ptr1 = c_loc(val%input_fmt)
@@ -150,7 +148,9 @@ contains
         type(forecast), pointer :: var
 
         call c_f_pointer(ptr, var)
-        val(:) = var%year_members
+        if (allocated(var%year_members)) then
+            val(:) = var%year_members
+        endif
     end subroutine
 
     subroutine forecast_set_year_members(ptr, val, d) bind(c)

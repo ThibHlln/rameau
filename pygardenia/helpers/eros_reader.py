@@ -9,7 +9,7 @@ import pygardenia as pg
 def convert_eros_to_gardenia9(path, name, encoding='latin-1'):
     model = create_model_from_eros(path, encoding)
     model.tree.to_csv(f"{name}.csv")
-    model.input_control.files.tree = f"{name}.csv".encode('utf-8')
+    model.input_control.files.tree = f"{name}.csv"
     model.to_toml(f"{name}.toml")
     return model
 
@@ -55,7 +55,7 @@ def create_model_from_eros(path, encoding='latin-1'):
     for key, value in is_c.items():
         basins[key - 1].is_confluence = value
     for key, value in name.items():
-        basins[key - 1].name = value.encode("utf-8")
+        basins[key - 1].name = value
     tree = pg.Tree(
         basins=basins,
         connection=con

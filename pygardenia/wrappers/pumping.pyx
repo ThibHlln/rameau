@@ -1,8 +1,10 @@
+from pygardenia.wrappers._base_wrapper_class cimport BaseWrapperClass
 from pygardenia.wrappers.pumping_res cimport PumpingReservoir
-from pygardenia.wrappers._utils import _construct_type
+from pygardenia.wrappers._utils import _build_type
 cimport pygardenia.wrappers.pumping as wrapper
 
-cdef class Pumping:
+cdef class Pumping(BaseWrapperClass):
+    __slots__ = ("river", "groundwater")
     def __cinit__(self, *args, **kwargs):
         self._alloc = kwargs.get("_alloc", True)
         if self._alloc:
@@ -14,15 +16,9 @@ cdef class Pumping:
 
     def __init__(self, river=None, groundwater=None):
         if river is not None:
-            self.river = _construct_type(river, PumpingReservoir)
+            self.river = _build_type(river, PumpingReservoir)
         if groundwater is not None:
-            self.groundwater = _construct_type(groundwater, PumpingReservoir)
-
-    def __eq__(self, Pumping other):
-        return (
-            self.river == other.river and
-            self.groundwater == other.groundwater
-        )
+            self.groundwater = _build_type(groundwater, PumpingReservoir)
 
     @staticmethod
     cdef Pumping _no_alloc():

@@ -1,8 +1,13 @@
+from pygardenia.wrappers._base_wrapper_class cimport BaseWrapperClass
 from pygardenia.wrappers.parameter cimport Parameter
 cimport pygardenia.wrappers.river as wrapper
-from pygardenia.wrappers._utils import _construct_type
+from pygardenia.wrappers._utils import _build_type
 
-cdef class River:
+cdef class River(BaseWrapperClass):
+    __slots__ = (
+        "area", "minimum_riverflow", "concentration",
+        "propagation", "weight"
+    )
     def __cinit__(self, *args, **kwargs):
         self._alloc = kwargs.get("_alloc", True)
         if self._alloc:
@@ -20,24 +25,15 @@ cdef class River:
             weight=1,
         ):
         if area is not None:
-            self.area = _construct_type(area, Parameter)
+            self.area = _build_type(area, Parameter)
         if minimum_riverflow is not None:
-            self.minimum_riverflow = _construct_type(minimum_riverflow, Parameter)
+            self.minimum_riverflow = _build_type(minimum_riverflow, Parameter)
         if concentration is not None:
-            self.concentration = _construct_type(concentration, Parameter)
+            self.concentration = _build_type(concentration, Parameter)
         if propagation is not None:
-            self.propagation = _construct_type(propagation, Parameter)
+            self.propagation = _build_type(propagation, Parameter)
 
         self.weight = weight
-
-    def __eq__(self, River other):
-        return (
-            self.area == other.area and
-            self.minimum_riverflow == other.minimum_riverflow and
-            self.concentration == other.concentration and
-            self.propagation == other.propagation and
-            self.weight == self.weight
-        )
 
     @staticmethod
     cdef River _no_alloc():

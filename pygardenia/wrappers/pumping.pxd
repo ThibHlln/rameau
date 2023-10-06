@@ -1,6 +1,5 @@
-cdef class Pumping:
-    cdef void *_ptr
-    cdef bint _alloc
+from pygardenia.wrappers._base_wrapper_class cimport BaseWrapperClass
+cdef class Pumping(BaseWrapperClass):
     @staticmethod
     cdef Pumping _no_alloc()
 

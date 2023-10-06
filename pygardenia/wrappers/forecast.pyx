@@ -1,18 +1,26 @@
+import datetime
+import numpy as np
+cimport numpy as np
+from numpy cimport ndarray
+
+import pygardenia as pg
+
+from pygardenia.wrappers._base_wrapper_class cimport BaseWrapperClass
 from pygardenia.wrappers.datetime_f cimport Datetime_f
 from pygardenia.wrappers.input_format cimport InputFormat
 from pygardenia.wrappers.input_control cimport InputControl
 from pygardenia.wrappers.files cimport Files
 from pygardenia.wrappers._utils import(
-    _check_datetime, _check_timedelta, _construct_type
+    _check_datetime, _check_timedelta, _build_type
 )
 cimport pygardenia.wrappers.forecast as wrapper
-import datetime
-import pygardenia as pg
-import numpy as np
-cimport numpy as np
-from numpy cimport ndarray
 
-cdef class Forecast:
+cdef class Forecast(BaseWrapperClass):
+    __slots__ = (
+        "emission_date", "scope",
+        "input_control", "year_members",
+        "input_format", "files"
+    )
     def __cinit__(self, *args, **kwargs):
         self._alloc = kwargs.get("_alloc", True)
         if self._alloc:
@@ -40,7 +48,7 @@ cdef class Forecast:
         self.scope = scope
 
         if input_control is not None:
-            self.input_control = _construct_type(input_control, InputControl)
+            self.input_control = _build_type(input_control, InputControl)
             self.input_format = self.input_control.input_format
             self.files = self.input_control.files
         else:
@@ -57,12 +65,7 @@ cdef class Forecast:
                 raise TypeError(f"Type {type(year_members)} not allowed.")
         
     def __eq__(self, Forecast other):
-        return (
-            self.emission_date == other.emission_date and
-            self.scope == other.scope and
-            self.input_control == other.input_control and
-            (self.year_members == other.year_members).all()
-        )
+        return super().__eq__(other)
 
     @staticmethod
     cdef Forecast _no_alloc():
@@ -121,12 +124,11 @@ cdef class Forecast:
         cdef ndarray var = np.empty((d, ), dtype=np.int32)
         if alloc:
             wrapper.forecast_get_year_members(&self._ptr, <int *>var.data, &d)
-            return np.array(var).astype(int)
-        else:
-            return None
+        return np.array(var)
 
     @year_members.setter
     def year_members(self, ndarray[int, ndim=1] val):
         cdef int d
         d = val.shape[0]
-        wrapper.forecast_set_year_members(&self._ptr, <int *> val.data, &d)
+        if d > 0:
+            wrapper.forecast_set_year_members(&self._ptr, <int *> val.data, &d)

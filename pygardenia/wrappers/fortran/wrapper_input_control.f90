@@ -163,13 +163,15 @@ contains
 
         call c_f_pointer(ptr, val)
         call c_f_pointer(ptr1, val1)
-        do i=1, size(val1%data, dim=1)
-            do j=1, size(val1%data, dim=2)
-                if (isnan(val1%data(i, j))) then
-                    val1%data(i, j) = -2
-                endif
+        if (allocated(val1%data)) then
+            do i=1, size(val1%data, dim=1)
+                do j=1, size(val1%data, dim=2)
+                    if (isnan(val1%data(i, j))) then
+                        val1%data(i, j) = -2
+                    endif
+                enddo
             enddo
-        enddo
+        endif
         val%riverobs = val1
     end subroutine
 
@@ -215,13 +217,15 @@ contains
 
         call c_f_pointer(ptr, val)
         call c_f_pointer(ptr1, val1)
-        do i=1, size(val1%data, dim=1)
-            do j=1, size(val1%data, dim=2)
-                if (isnan(val1%data(i, j))) then
-                    val1%data(i, j) = 9999.
-                endif
+        if (allocated(val1%data)) then
+            do i=1, size(val1%data, dim=1)
+                do j=1, size(val1%data, dim=2)
+                    if (isnan(val1%data(i, j))) then
+                        val1%data(i, j) = 9999.
+                    endif
+                enddo
             enddo
-        enddo
+        endif
         val%groundwaterobs = val1
     end subroutine
 
@@ -366,12 +370,57 @@ contains
         call var%apply_meteo_weights(var1, error)
     end subroutine
 
-    subroutine input_control_set_deltat(ptr) bind(c)
+    subroutine input_control_sub_set_deltat(ptr) bind(c)
         type(c_ptr), intent(in) :: ptr
 
         type(input_control), pointer :: var
         call c_f_pointer(ptr, var)
         call var%set_deltat()
+    end subroutine
+
+    subroutine input_control_get_deltat_size(ptr, d, alloc) bind(c)
+        type(c_ptr), intent(in) :: ptr
+        integer(c_int), intent(out) :: d
+        integer(c_int), intent(out) :: alloc
+
+        integer :: ds(1)
+        type(input_control), pointer :: var
+        call c_f_pointer(ptr, var)
+        if (allocated(var%deltat)) then
+            ds = size(var%deltat)
+            d = ds(1)
+            alloc = 1
+        else
+            d = 0
+            alloc = 0
+        endif
+    end subroutine
+
+    subroutine input_control_get_deltat(ptr, val, d) bind(c)
+        type(c_ptr), intent(in) :: ptr
+        integer(c_int), intent(in) :: d
+        integer(c_int), intent(out) :: val(d)
+
+        type(input_control), pointer :: var
+        call c_f_pointer(ptr, var)
+        if (allocated(var%deltat)) then
+            val = var%deltat(:)%total_seconds()
+        endif
+    end subroutine
+  
+    subroutine input_control_set_deltat(ptr, val, d) bind(c)
+        type(c_ptr), intent(in) :: ptr
+        integer(c_int), intent(in) :: d
+        integer(c_int), intent(in) :: val(d)
+
+        integer :: i
+        type(input_control), pointer :: var
+        call c_f_pointer(ptr, var)
+        if (allocated(var%deltat)) deallocate(var%deltat)
+        allocate(var%deltat(d))
+        do i = 1, d
+            var%deltat(i) = timedelta(seconds=val(i))
+        enddo
     end subroutine
 
 end module

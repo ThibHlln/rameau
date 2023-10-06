@@ -131,10 +131,12 @@ contains
         type(groundwater_reservoir), pointer :: var1(:)
 
         call c_f_pointer(ptr, var)
-        var1(1:d) => var%res(:)
-        do i = 1, d
-            ptr1(i) = c_loc(var1(i))
-        enddo
+        if (allocated(var%res)) then
+            var1(1:d) => var%res(:)
+            do i = 1, d
+                ptr1(i) = c_loc(var1(i))
+            enddo
+        endif
     end subroutine
 
     subroutine gw_set_reservoir(ptr, ptr1, d) bind(c)

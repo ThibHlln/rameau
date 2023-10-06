@@ -1,6 +1,5 @@
-cdef class Overflow:
-    cdef void *_ptr
-    cdef bint _alloc
+from pygardenia.wrappers._base_wrapper_class cimport BaseWrapperClass
+cdef class Overflow(BaseWrapperClass):
     @staticmethod
     cdef Overflow _no_alloc()
 

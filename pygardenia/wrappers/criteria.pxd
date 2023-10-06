@@ -1,12 +1,9 @@
-cdef class CriteriaGroundwater:
-    cdef void *_ptr
-    cdef bint _alloc
+from pygardenia.wrappers._base_wrapper_class cimport BaseWrapperClass
+cdef class CriteriaGroundwater(BaseWrapperClass):
     @staticmethod
     cdef CriteriaGroundwater _no_alloc()
 
-cdef class CriteriaRiverflow:
-    cdef void *_ptr
-    cdef bint _alloc
+cdef class CriteriaRiverflow(BaseWrapperClass):
     @staticmethod
     cdef CriteriaRiverflow _no_alloc()
 
@@ -29,5 +26,11 @@ cdef extern from '':
     cdef void criteria_riverflow_set_kge_sqrt(void *ptr, float *val)
     cdef void criteria_riverflow_get_kge_2012_sqrt(void *ptr, float *val)
     cdef void criteria_riverflow_set_kge_2012_sqrt(void *ptr, float *val)
+    cdef void criteria_riverflow_get_nash_log(void *ptr, float *val)
+    cdef void criteria_riverflow_set_nash_log(void *ptr, float *val)
+    cdef void criteria_riverflow_get_kge_log(void *ptr, float *val)
+    cdef void criteria_riverflow_set_kge_log(void *ptr, float *val)
+    cdef void criteria_riverflow_get_kge_2012_log(void *ptr, float *val)
+    cdef void criteria_riverflow_set_kge_2012_log(void *ptr, float *val)
     cdef void criteria_riverflow_get_ratio(void *ptr, float *val)
     cdef void criteria_riverflow_set_ratio(void *ptr, float *val)

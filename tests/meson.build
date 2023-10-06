@@ -1,6 +1,16 @@
 subdir('wrappers')
 subdir('helpers')
 
+python_sources = [
+  'test_multiprocessing.py'
+]
+
+py.install_sources(
+  python_sources,
+  subdir: 'pygardenia/tests',
+  install_tag: 'test'
+)
+
 # Selle et Morvillers
 install_data(
   [

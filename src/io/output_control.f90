@@ -244,15 +244,18 @@ contains
             allocate(criteria(1))
             header = ["Nash"]
         class is (criteria_riverflow)
-            allocate(header(7))
-            allocate(criteria(7))
+            allocate(header(10))
+            allocate(criteria(10))
             header(1) = "Nash"
             header(2) = "KGE"
             header(3) = "KGE_2012"
             header(4) = "Nash_sqrt"
             header(5) = "KGE_sqrt"
             header(6) = "KGE_2012_sqrt"
-            header(7) = "Ratio"
+            header(7) = "Nash_log"
+            header(8) = "KGE_log"
+            header(9) = "KGE_2012_log"
+            header(10) = "Ratio"
         end select
 
         open(action='write', file=trim(name), iostat=ierr, newunit=iul)
@@ -277,12 +280,15 @@ contains
             criteria(1) = crit(i)%nash
             select type(crit)
             class is (criteria_riverflow)
-                criteria(3) = crit(i)%kge
-                criteria(5) = crit(i)%kge_2012
-                criteria(2) = crit(i)%nash_sqrt
-                criteria(4) = crit(i)%kge_sqrt
+                criteria(2) = crit(i)%kge
+                criteria(3) = crit(i)%kge_2012
+                criteria(4) = crit(i)%nash_sqrt
+                criteria(5) = crit(i)%kge_sqrt
                 criteria(6) = crit(i)%kge_2012_sqrt
-                criteria(7) = crit(i)%ratio
+                criteria(7) = crit(i)%nash_log
+                criteria(8) = crit(i)%kge_log
+                criteria(9) = crit(i)%kge_2012_log
+                criteria(10) = crit(i)%ratio
             end select
             write(iul, trim(fmt)) criteria
         enddo

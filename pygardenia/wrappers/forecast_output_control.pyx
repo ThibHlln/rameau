@@ -1,13 +1,17 @@
-from pygardenia.wrappers.output cimport Output
-cimport pygardenia.wrappers.forecast_output_control as wrapper
-from pygardenia.wrappers.datetime_f cimport Datetime_f
-
 import numpy as np
 cimport numpy as np
 from numpy cimport ndarray 
 from libc.stdlib cimport malloc, free
 
-cdef class ForecastOutputControl:
+from pygardenia.wrappers._base_wrapper_class cimport BaseWrapperClass
+from pygardenia.wrappers.output cimport Output
+cimport pygardenia.wrappers.forecast_output_control as wrapper
+from pygardenia.wrappers.datetime_f cimport Datetime_f
+
+cdef class ForecastOutputControl(BaseWrapperClass):
+    __slots__ = (
+        "dates", "riverflow", "watertable"
+    )
     def __cinit__(self, *args, **kwargs):
         self._alloc = kwargs.get("_alloc", True)
         if self._alloc:

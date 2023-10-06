@@ -1,9 +1,11 @@
+from pygardenia.wrappers._base_wrapper_class cimport BaseWrapperClass
 from pygardenia.wrappers.parameter cimport Parameter
 from pygardenia.wrappers.overflow cimport Overflow
 cimport pygardenia.wrappers.transfer_res as wrapper
-from pygardenia.wrappers._utils import _construct_type
+from pygardenia.wrappers._utils import _build_type
 
-cdef class TransferReservoir:
+cdef class TransferReservoir(BaseWrapperClass):
+    __slots__ = ("runsee", "halflife", "overflow")
     def __cinit__(self, **kwargs):
         self._alloc = kwargs.get("_alloc", True)
         if self._alloc:
@@ -15,18 +17,11 @@ cdef class TransferReservoir:
 
     def __init__(self, runsee=None, halflife=None, overflow=None):
         if runsee is not None:
-            self.runsee = _construct_type(runsee, Parameter)
+            self.runsee = _build_type(runsee, Parameter)
         if halflife is not None:
-            self.halflife = _construct_type(halflife, Parameter)
+            self.halflife = _build_type(halflife, Parameter)
         if overflow is not None:
-            self.overflow = _construct_type(overflow, Overflow)
-
-    def __eq__(self, TransferReservoir other):
-        return (
-            self.runsee == other.runsee and
-            self.halflife == other.halflife and
-            self.overflow == other.overflow
-        )
+            self.overflow = _build_type(overflow, Overflow)
 
     @staticmethod
     cdef TransferReservoir _no_alloc():

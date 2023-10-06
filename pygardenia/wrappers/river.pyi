@@ -1,8 +1,8 @@
 from typing import Optional
 import pygardenia as pg
-from pydantic import BaseModel
+from pygardenia.wrappers._base_wrapper_class import BaseWrapperClass
 
-class River(BaseModel):
+class River(BaseWrapperClass):
     """
     River class.
     
@@ -12,9 +12,17 @@ class River(BaseModel):
     :param propagation: Defaults to None.
     :param weight: Defaults to 1.
     """
-    area: Optional[dict | pg.Parameter] = None
-    minimum_riverflow: Optional[dict | pg.Parameter] = None
-    concentration: Optional[dict | pg.Parameter] = None
-    propagation: Optional[dict | pg.Parameter] = None
-    weight : float = 1
+    def __init__(
+        self,
+        area: Optional[dict | pg.Parameter] = None,
+        minimum_riverflow: Optional[dict | pg.Parameter] = None,
+        concentration: Optional[dict | pg.Parameter] = None,
+        propagation: Optional[dict | pg.Parameter] = None,
+        weight : float = 1
+    ) -> None:
+        self.area: pg.Parameter
+        self.minimum_riverflow: pg.Parameter
+        self.concentration: pg.Parameter
+        self.propagation: pg.Parameter
+        self.weight: float
     

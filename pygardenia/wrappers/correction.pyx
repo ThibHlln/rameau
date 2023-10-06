@@ -1,8 +1,10 @@
+from pygardenia.wrappers._base_wrapper_class cimport BaseWrapperClass
 from pygardenia.wrappers.parameter cimport Parameter
 cimport pygardenia.wrappers.correction as wrapper
-from pygardenia.wrappers._utils import _construct_type
+from pygardenia.wrappers._utils import _build_type
 
-cdef class Correction:
+cdef class Correction(BaseWrapperClass):
+    __slots__ = ("area", "rainfall", "pet")
     def __cinit__(self, *args, **kwargs):
         self._alloc = kwargs.get("_alloc", True)
         if self._alloc:
@@ -14,18 +16,11 @@ cdef class Correction:
 
     def __init__(self, area=None, rainfall=None, pet=None):
         if area is not None:
-            self.area = _construct_type(area, Parameter)
+            self.area = _build_type(area, Parameter)
         if rainfall is not None:
-            self.rainfall = _construct_type(rainfall, Parameter)
+            self.rainfall = _build_type(rainfall, Parameter)
         if pet is not None:
-            self.pet = _construct_type(pet, Parameter)
-
-    def __eq__(self, Correction other):
-        return (
-            self.area == other.area and
-            self.pet == other.pet and
-            self.rainfall == other.rainfall
-        )
+            self.pet = _build_type(pet, Parameter)
 
     @staticmethod
     cdef Correction _no_alloc():

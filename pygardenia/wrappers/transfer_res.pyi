@@ -1,8 +1,8 @@
 from typing import Optional
 import pygardenia as pg
-from pydantic import BaseModel
+from pygardenia.wrappers._base_wrapper_class import BaseWrapperClass
 
-class TransferReservoir(BaseModel):
+class TransferReservoir(BaseWrapperClass):
     """
     Tranfser Reservoir.
     
@@ -10,6 +10,12 @@ class TransferReservoir(BaseModel):
     :param halflife: Defaults to None.
     :param overflow: Defaults to None.
     """
-    runsee: Optional[dict | pg.Parameter] = None
-    halflife: Optional[dict | pg.Parameter] = None
-    overflow: Optional[dict | pg.Overflow] = None
+    def __init__(
+        self,
+        runsee: Optional[dict | pg.Parameter] = None,
+        halflife: Optional[dict | pg.Parameter] = None,
+        overflow: Optional[dict | pg.Overflow] = None
+    ) -> None:
+        self.runsee: pg.Parameter
+        self.halflife: pg.Parameter
+        self.overflow: pg.Parameter

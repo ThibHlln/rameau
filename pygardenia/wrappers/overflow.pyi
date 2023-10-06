@@ -1,8 +1,8 @@
+from pygardenia.wrappers._base_wrapper_class import BaseWrapperClass
 from typing import Optional
 import pygardenia as pg
-from pydantic import BaseModel
 
-class Overflow(BaseModel):
+class Overflow(BaseWrapperClass):
     """
     Overflow class.
     
@@ -15,7 +15,13 @@ class Overflow(BaseModel):
         added to the infiltrattion toward the groundwater reservoir, and
         ``loss='loss'`` means the flow quits the system. Defaults to 'no'.
     """
-    threshold: Optional[dict | pg.Parameter] = None
-    halflife: Optional[dict | pg.Parameter] = None
-    loss: str = 'no'
+    def __init__(
+        self,
+        threshold: Optional[dict | pg.Parameter] = None,
+        halflife: Optional[dict | pg.Parameter] = None,
+        loss: str = 'no'
+    ) -> None:
+        self.threshold: pg.Parameter
+        self.halflife: pg.Parameter
+        self.loss: str
     

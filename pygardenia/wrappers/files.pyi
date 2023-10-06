@@ -1,8 +1,6 @@
-from typing import Optional
-import pygardenia as pg
-from pydantic import BaseModel
+from pygardenia.wrappers._base_wrapper_class import BaseWrapperClass
 
-class Files(BaseModel):
+class Files(BaseWrapperClass):
     """
     Files class.
 
@@ -16,13 +14,25 @@ class Files(BaseModel):
     :param groundwaterpumping: Defaults to ''.
     :param tree: Defaults to ''.
     """
-    rainfall: str = ''
-    pet: str = ''
-    temperature: str = ''
-    snow: str = ''
-    riverobs: str = ''
-    riverpumping: str = ''
-    groundwaterobs: str = ''
-    groundwaterpumping: str = ''
-    tree: str = ''
+    def __init__(
+        self,
+        rainfall: str = '',
+        pet: str = '',
+        temperature: str = '',
+        snow: str = '',
+        riverobs: str = '',
+        riverpumping: str = '',
+        groundwaterobs: str = '',
+        groundwaterpumping: str = '',
+        tree: str = ''
+    ) -> None:
+        self.rainfall: str
+        self.pet: str
+        self.snow: str
+        self.riverobs: str
+        self.riverpumping: str
+        self.groundwaterobs: str
+        self.groundwaterpumping: str
+        self.tree: str
+
     

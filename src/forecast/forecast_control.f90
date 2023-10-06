@@ -21,6 +21,7 @@ module mod_forecast_control
     integer :: hour
     integer :: day
     integer :: month
+    integer :: emit_year
 
     type, public :: forecast_control
         type(input_control) :: fcast_inputc
@@ -155,6 +156,7 @@ contains
         hour = self%fcast%emission_date%getHour()
         day = self%fcast%emission_date%getDay()
         month = self%fcast%emission_date%getMonth()
+        emit_year = self%fcast%emission_date%getYear()
 
         ! Check if forecast rainfall has constant
         ! time step and if forecast scope is available
@@ -246,6 +248,9 @@ contains
         do i = 1, size(self%fcast%year_members)
             ! For each member, update of the scope while keeeping the dates
             inputc_local = self%fcast_inputc
+            if (isLeapYear(emit_year) .and. (month == 2) .and. (day == 29)) then
+                day = 28
+            endif
             start_date = datetime( &
                 year=self%fcast%year_members(i), &
                 month=month, day=day,&
@@ -391,13 +396,16 @@ contains
         ! Check the scope availability in data
         do i = 1, size(self%fcast%year_members)
             year = self%fcast%year_members(i)
+            if (isLeapYear(emit_year) .and. (month == 2) .and. (day == 29)) then
+                day = 28
+            endif
             start_date = datetime(year=year, month=month, day=day,&
                 hour=hour, minute=minute, second=second, &
                 millisecond=millisecond)
             end_date = start_date + self%fcast%scope
             if (.not. (any(field%dates == start_date) .and. &
                 any(field%dates == end_date))) then
-                call fatal_error(error, "Forecast scope outside of the &
+                call fatal_error(error, "Forecast scope outside of the&
                     & forecast ensemble members.")
                 return
             endif

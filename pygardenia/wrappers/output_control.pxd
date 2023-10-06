@@ -1,6 +1,5 @@
-cdef class OutputControl:
-    cdef void *_ptr
-    cdef bint _alloc
+from pygardenia.wrappers._base_wrapper_class cimport BaseWrapperClass
+cdef class OutputControl(BaseWrapperClass):
     @staticmethod
     cdef OutputControl _no_alloc()
 

@@ -219,7 +219,7 @@ contains
             stat, origin, context, error)
         if (allocated(error)) return
 
-        call get_value(table, ystep, last, 1, &
+        call get_value(table, ystep, step, 1, &
             stat=stat, origin=origin)
         call error_message(ystep, 'integer value', &
             stat, origin, context, error)
@@ -437,9 +437,9 @@ contains
 
         type(toml_table), pointer :: child
 
-        integer :: i, def
+        type(datetime) :: default
 
-        def = 1900
+        default = datetime(1900, 1, 1, 0, 0, 0)
 
         call get_value(table, yoptimization, child)
 
@@ -447,11 +447,11 @@ contains
         call set_value(child, ymaxit, input%maxit)
         !endif
 
-        if (input%starting_date%getYear() /= def) then
+        if (input%starting_date /= default) then
             call set_value(child, ystarting_date, input%starting_date)
         endif
 
-        if (input%ending_date%getYear() /= def) then
+        if (input%ending_date /= default) then
             call set_value(child, yending_date, input%ending_date)
         endif
 
@@ -479,8 +479,6 @@ contains
 
         type(datetime) :: emission_default
         type(toml_table), pointer :: child
-
-        integer :: n
 
         emission_default = datetime(1900, 1, 1, 0, 0, 0)
 
@@ -633,20 +631,22 @@ contains
 
         type(toml_table), pointer :: child
 
-        call get_value(table, ytstep, child)
-        child%inline = .true.
+        if (input%total_seconds() > 0) then
+            call get_value(table, ytstep, child)
+            child%inline = .true.
 
-        if (input%getDays() > 0) then
-            call set_value(child, ydays, input%getDays())
-        endif
-        if (input%getHours() > 0) then
-            call set_value(child, yhours, input%getHours())
-        endif
-        if (input%getMinutes() > 0) then
-            call set_value(child, yminutes, input%getMinutes())
-        endif
-        if (input%getSeconds() > 0) then
-            call set_value(child, yseconds, input%getSeconds())
+            if (input%getDays() > 0) then
+                call set_value(child, ydays, input%getDays())
+            endif
+            if (input%getHours() > 0) then
+                call set_value(child, yhours, input%getHours())
+            endif
+            if (input%getMinutes() > 0) then
+                call set_value(child, yminutes, input%getMinutes())
+            endif
+            if (input%getSeconds() > 0) then
+                call set_value(child, yseconds, input%getSeconds())
+            endif
         endif
 
     end subroutine write_time_step

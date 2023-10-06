@@ -49,10 +49,12 @@ contains
         type(datetime), pointer :: t1(:)
 
         call c_f_pointer(ptr, t)
-        t1(1:d) => t%dates(:)
-        do i = 1, d
-            ptr1(i) = c_loc(t1(i))
-        enddo
+        if (allocated(t%dates)) then
+            t1(1:d) => t%dates(:)
+            do i = 1, d
+                ptr1(i) = c_loc(t1(i))
+            enddo
+        endif
     end subroutine
 
     subroutine output_control_get_crit_gw(ptr, ptr1, d) bind(c)
@@ -65,10 +67,12 @@ contains
         type(criteria_groundwater), pointer :: t1(:)
 
         call c_f_pointer(ptr, t)
-        t1(1:d) => t%crit_gw(:)
-        do i = 1, d
-            ptr1(i) = c_loc(t1(i))
-        enddo
+        if (allocated(t%crit_gw)) then
+            t1(1:d) => t%crit_gw(:)
+            do i = 1, d
+                ptr1(i) = c_loc(t1(i))
+            enddo
+        endif
     end subroutine
     
     subroutine output_control_get_crit_gw_size(ptr, d, alloc) bind(c)
@@ -96,10 +100,12 @@ contains
         type(output_control), pointer :: t
         type(criteria_riverflow), pointer :: t1(:)
         call c_f_pointer(ptr, t)
-        t1(1:d) => t%crit_river(:)
-        do i = 1, d
-            ptr1(i) = c_loc(t1(i))
-        enddo
+        if (allocated(t%crit_river)) then
+            t1(1:d) => t%crit_river(:)
+            do i = 1, d
+                ptr1(i) = c_loc(t1(i))
+            enddo
+        endif
     end subroutine
     
     subroutine output_control_get_crit_riv_size(ptr, d, alloc) bind(c)
@@ -129,10 +135,12 @@ contains
         type(criteria_groundwater), pointer :: t1(:)
 
         call c_f_pointer(ptr, t)
-        t1(1:d) => t%crit_opti_gw(:)
-        do i = 1, d
-            ptr1(i) = c_loc(t1(i))
-        enddo
+        if (allocated(t%crit_opti_gw)) then
+            t1(1:d) => t%crit_opti_gw(:)
+            do i = 1, d
+                ptr1(i) = c_loc(t1(i))
+            enddo
+        endif
     end subroutine
     
     subroutine output_control_get_crit_opti_gw_size(ptr, d, alloc) bind(c)
@@ -160,10 +168,12 @@ contains
         type(output_control), pointer :: t
         type(criteria_riverflow), pointer :: t1(:)
         call c_f_pointer(ptr, t)
-        t1(1:d) => t%crit_opti_river(:)
-        do i = 1, d
-            ptr1(i) = c_loc(t1(i))
-        enddo
+        if (allocated(t%crit_opti_river)) then
+            t1(1:d) => t%crit_opti_river(:)
+            do i = 1, d
+                ptr1(i) = c_loc(t1(i))
+            enddo
+        endif
     end subroutine
     
     subroutine output_control_get_crit_opti_riv_size(ptr, d, alloc) bind(c)

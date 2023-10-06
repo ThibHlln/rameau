@@ -6,8 +6,8 @@ module mod_abstract_input_output
     type :: abstract_input_output
         real, allocatable :: data(:, :)
         type(datetime), allocatable :: dates(:)
-        integer :: ntimestep
-        integer :: nbasin
+        integer :: ntimestep = 0
+        integer :: nbasin = 0
         integer :: nodata = -2
         type(datetime) :: start ! Only needed if read from file
         integer :: delta ! Only needed if read from file

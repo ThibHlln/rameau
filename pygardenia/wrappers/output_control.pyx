@@ -1,14 +1,21 @@
-from pygardenia.wrappers.criteria cimport CriteriaGroundwater, CriteriaRiverflow
-from pygardenia.wrappers.output cimport Output
-from pygardenia.wrappers.datetime_f cimport Datetime_f
-cimport pygardenia.wrappers.output_control as wrapper
-
 import numpy as np
 cimport numpy as np
 from numpy cimport ndarray 
 from libc.stdlib cimport malloc, free
 
-cdef class OutputControl:
+from pygardenia.wrappers._base_wrapper_class cimport BaseWrapperClass
+from pygardenia.wrappers.criteria cimport CriteriaGroundwater, CriteriaRiverflow
+from pygardenia.wrappers.output cimport Output
+from pygardenia.wrappers.datetime_f cimport Datetime_f
+cimport pygardenia.wrappers.output_control as wrapper
+
+
+cdef class OutputControl(BaseWrapperClass):
+    __slots__ = (
+        "dates", "crit_gw", "crit_riv",
+        "crit_opti_gw", "crit_opti_riv",
+        "riverflow", "watertable"
+    )
     def __cinit__(self, *args, **kwargs):
         self._alloc = kwargs.get("_alloc", True)
         if self._alloc:

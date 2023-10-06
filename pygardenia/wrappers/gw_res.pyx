@@ -1,9 +1,14 @@
+from pygardenia.wrappers._base_wrapper_class cimport BaseWrapperClass
 from pygardenia.wrappers.parameter cimport Parameter
 from pygardenia.wrappers.overflow cimport Overflow
-from pygardenia.wrappers._utils import _construct_type
+from pygardenia.wrappers._utils import _build_type
 cimport pygardenia.wrappers.gw_res as wrapper
 
-cdef class GroundwaterReservoir:
+cdef class GroundwaterReservoir(BaseWrapperClass):
+    __slots__ = (
+        "halflife_baseflow", "halflife_drainage",
+        "exchanges", "overflow"
+    )
     def __cinit__(self, *args, **kwargs):
         self._alloc = kwargs.get("_alloc", True)
         if self._alloc:
@@ -22,22 +27,13 @@ cdef class GroundwaterReservoir:
         ):
 
         if halflife_baseflow is not None:
-            self.halflife_baseflow = _construct_type(halflife_baseflow, Parameter)
+            self.halflife_baseflow = _build_type(halflife_baseflow, Parameter)
         if halflife_drainage is not None:
-            self.halflife_drainage = _construct_type(halflife_drainage, Parameter)
+            self.halflife_drainage = _build_type(halflife_drainage, Parameter)
         if exchanges is not None:
-            self.exchanges = _construct_type(exchanges, Parameter)
+            self.exchanges = _build_type(exchanges, Parameter)
         if overflow is not None:
-            self.overflow = _construct_type(overflow, Overflow)
-
-    def __eq__(self, GroundwaterReservoir other):
-        return (
-            self.halflife_baseflow == other.halflife_baseflow and
-            self.halflife_drainage == other.halflife_drainage and
-            self.exchanges == other.exchanges and
-            self.overflow == other.overflow
-        )
-
+            self.overflow = _build_type(overflow, Overflow)
     
     @staticmethod
     cdef GroundwaterReservoir _no_alloc():

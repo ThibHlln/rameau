@@ -1,9 +1,9 @@
-import pandas as pd
 import numpy as np
+from pygardenia.wrappers._base_wrapper_class import BaseWrapperClass
 
-class Output:
+class Output(BaseWrapperClass):
     """
-    OutputControl class.
+    Output class.
     """
-    dates: pd.DatetimeIndex
-    data: np.ndarray[float, float]
+    def __init__(self) -> None:
+        self.data: np.ndarray[float, float]

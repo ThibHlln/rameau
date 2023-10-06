@@ -151,6 +151,54 @@ contains
         val = t%ratio
     end subroutine
 
+    subroutine criteria_riverflow_get_nash_log(ptr, val) bind(c)
+        type(c_ptr), intent(in) :: ptr
+        real(c_float), intent(out) :: val
+        type(criteria_riverflow), pointer :: t
+        call c_f_pointer(ptr, t)
+        val = t%nash_log
+    end subroutine
+
+    subroutine criteria_riverflow_set_nash_log(ptr, val) bind(c)
+        type(c_ptr), intent(in) :: ptr
+        real(c_float), intent(in) :: val
+        type(criteria_riverflow), pointer :: t
+        call c_f_pointer(ptr, t)
+        t%nash_log = val
+    end subroutine
+
+    subroutine criteria_riverflow_get_kge_log(ptr, val) bind(c)
+        type(c_ptr), intent(in) :: ptr
+        real(c_float), intent(out) :: val
+        type(criteria_riverflow), pointer :: t
+        call c_f_pointer(ptr, t)
+        val = t%kge_log
+    end subroutine
+
+    subroutine criteria_riverflow_set_kge_log(ptr, val) bind(c)
+        type(c_ptr), intent(in) :: ptr
+        real(c_float), intent(in) :: val
+        type(criteria_riverflow), pointer :: t
+        call c_f_pointer(ptr, t)
+        t%kge_log = val
+    end subroutine
+
+    subroutine criteria_riverflow_get_kge_2012_log(ptr, val) bind(c)
+        type(c_ptr), intent(in) :: ptr
+        real(c_float), intent(out) :: val
+        type(criteria_riverflow), pointer :: t
+        call c_f_pointer(ptr, t)
+        val = t%kge_2012_log
+    end subroutine
+
+    subroutine criteria_riverflow_set_kge_2012_log(ptr, val) bind(c)
+        type(c_ptr), intent(in) :: ptr
+        real(c_float), intent(in) :: val
+        type(criteria_riverflow), pointer :: t
+        call c_f_pointer(ptr, t)
+        t%kge_2012_log = val
+    end subroutine
+
     subroutine criteria_riverflow_set_ratio(ptr, val) bind(c)
         type(c_ptr), intent(in) :: ptr
         real(c_float), intent(in) :: val

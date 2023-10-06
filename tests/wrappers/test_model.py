@@ -39,6 +39,7 @@ class TestModel(BaseTestCase.BaseBasinClass):
         model = pg.Model(**self.keys)
         sim = model.run_simulation("test")
         self.assertIsInstance(sim, pg.Simulation)
+        self.assertIsInstance(sim.output_control, pg.OutputControl)
     
     def test_two_run_simulation(self):
         model = pg.Model(**self.keys)
@@ -60,6 +61,8 @@ class TestModel(BaseTestCase.BaseBasinClass):
             ending_date=datetime.datetime(2000, 1, 2)
         )
         self.assertIsInstance(sim, pg.Simulation)
+        self.assertIsInstance(sim, pg.OptiSimulation)
+        self.assertIsInstance(sim.output_control, pg.OutputControl)
         self.assertEqual(sim.optimization, opt)
 
     def test_two_run_optimization(self):
@@ -106,6 +109,9 @@ class TestModel(BaseTestCase.BaseBasinClass):
             scope=datetime.timedelta(days=2)
         )
         self.assertIsInstance(sim, pg.Simulation)
+        self.assertIsInstance(sim, pg.ForecastSimulation)
+        self.assertIsInstance(sim.output_control, pg.OutputControl)
+        self.assertIsInstance(sim.forecast_output_control, pg.ForecastOutputControl)
         self.assertEqual(sim.forecast, fcast)
     
     def test_two_run_forecast(self):

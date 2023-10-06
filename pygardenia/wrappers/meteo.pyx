@@ -1,9 +1,12 @@
 from numpy cimport ndarray
 import numpy as np
 cimport numpy as np
+
+from pygardenia.wrappers._base_wrapper_class import BaseWrapperClass
 cimport pygardenia.wrappers.meteo as wrapper
 
-cdef class Meteo:
+cdef class Meteo(BaseWrapperClass):
+    __slots = ("zones", "weights")
     def __cinit__(self, *args, **kwargs):
         self._alloc = kwargs.get("_alloc", True)
         if self._alloc:
@@ -27,12 +30,6 @@ cdef class Meteo:
             self.weights = weights.astype(np.float32)
         else:
             raise TypeError(f"Type {type(weights)} not allowed.")
-    
-    def __eq__(self, Meteo other):
-        return (
-            (self.zones == other.zones).all() and
-            (self.weights == other.weights).all()
-        )
 
     @staticmethod
     cdef Meteo _no_alloc():
@@ -47,13 +44,14 @@ cdef class Meteo:
         cdef ndarray var = np.empty((d, ), dtype=np.int32)
         if alloc:
             wrapper.meteo_get_zones(&self._ptr, <int *>var.data, &d)
-        return np.array(var).astype(int)
+        return np.array(var).astype(np.int32)
 
     @zones.setter
     def zones(self, ndarray[int, ndim=1] val):
         cdef int d
         d = val.shape[0]
-        wrapper.meteo_set_zones(&self._ptr, <int *> val.data, &d)
+        if d > 0:
+            wrapper.meteo_set_zones(&self._ptr, <int *> val.data, &d)
     
     @property
     def weights(self):
@@ -69,5 +67,6 @@ cdef class Meteo:
     def weights(self, ndarray[float, ndim=1] val):
         cdef int d
         d = val.shape[0]
-        wrapper.meteo_set_weights(&self._ptr, <float *>val.data, &d)
+        if d > 0:
+            wrapper.meteo_set_weights(&self._ptr, <float *>val.data, &d)
     

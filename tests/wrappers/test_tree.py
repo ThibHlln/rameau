@@ -20,6 +20,10 @@ class TestTree(BaseTestCase.BaseBasinClass):
             "meteo":self.meteo,
         }
         basin = pg.Basin(**basin_keys)
+        basin.id_basin = 1
+        basin._ibasin = 1
+        basin.id_downstream = 0
+        basin.is_source = True
         self.keys = {
             'basins':np.array([basin]),
         }

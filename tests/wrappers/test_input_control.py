@@ -8,6 +8,7 @@ import tempfile
 class TestInputControl(BaseTestCase.BaseParamClass):
     def setUp(self):
         self.obj = pg.InputControl
+        data_gw = pg.Input(self.data.data, self.data.dates, nodata=9999)
         self.keys = {
             'rainfall': self.data,
             'pet': self.data,
@@ -15,7 +16,7 @@ class TestInputControl(BaseTestCase.BaseParamClass):
             'temperature': self.data,
             'riverobs': self.data,
             'riverpumping': self.data,
-            'groundwaterobs': self.data,
+            'groundwaterobs': data_gw,
             'groundwaterpumping': self.data,
         }
     

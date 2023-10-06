@@ -29,7 +29,6 @@ contains
     subroutine optimization_set_default_starting_date(ptr) bind(c)
         type(c_ptr), intent(in) :: ptr
 
-        integer :: i
         type(optimization), pointer :: var
         call c_f_pointer(ptr, var)
         var%starting_date = datetime(1900, 1, 1, 0, 0, 0)
@@ -38,7 +37,6 @@ contains
     subroutine optimization_set_default_ending_date(ptr) bind(c)
         type(c_ptr), intent(in) :: ptr
 
-        integer :: i
         type(optimization), pointer :: var
         call c_f_pointer(ptr, var)
         var%ending_date = datetime(1900, 1, 1, 0, 0, 0)

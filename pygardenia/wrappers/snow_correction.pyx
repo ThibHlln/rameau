@@ -1,8 +1,12 @@
+from pygardenia.wrappers._base_wrapper_class cimport BaseWrapperClass
 from pygardenia.wrappers.parameter cimport Parameter
-from pygardenia.wrappers._utils import _construct_type
+from pygardenia.wrappers._utils import _build_type
 cimport pygardenia.wrappers.snow_correction as wrapper
 
-cdef class SnowCorrection:
+cdef class SnowCorrection(BaseWrapperClass):
+    __slots__ = (
+        "rainfall", "temperature", "pet"
+    )
     def __cinit__(self,  *args, **kwargs):
         self._alloc = kwargs.get("_alloc", True)
         if self._alloc:
@@ -14,18 +18,11 @@ cdef class SnowCorrection:
     
     def __init__(self, rainfall=None, pet=None, temperature=None):
         if rainfall is not None:
-            self.rainfall = _construct_type(rainfall, Parameter)
+            self.rainfall = _build_type(rainfall, Parameter)
         if temperature is not None:
-            self.temperature = _construct_type(temperature, Parameter)
+            self.temperature = _build_type(temperature, Parameter)
         if pet is not None:
-            self.pet = _construct_type(pet, Parameter)
-
-    def __eq__(self, SnowCorrection other):
-        return (
-            self.rainfall == other.rainfall and
-            self.temperature == other.temperature and
-            self.pet == other.pet
-        )
+            self.pet = _build_type(pet, Parameter)
 
     @staticmethod
     cdef SnowCorrection _no_alloc():

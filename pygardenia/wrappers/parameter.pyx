@@ -1,7 +1,9 @@
+from pygardenia.wrappers._base_wrapper_class cimport BaseWrapperClass
 cimport pygardenia.wrappers.parameter as cparameter
 from pygardenia.wrappers._utils import _check_bool
 
-cdef class Parameter:
+cdef class Parameter(BaseWrapperClass):
+    __slots__ = ("value", "opti", "lower", "upper")
     def __cinit__(self, *args, **kwargs):
         self._alloc = kwargs.get("_alloc", True)
         if self._alloc:
@@ -19,6 +21,17 @@ cdef class Parameter:
         self.upper = upper
         self.sameas = sameas
 
+
+    def __eq__(self, Parameter other):
+        return (
+            self.value == other.value and
+            self.opti == other.opti and
+            self.lower == other.lower and
+            self.upper == other.upper and
+            self.sameas == other.sameas
+        )
+    
+    
     def __eq__(self, Parameter other):
         return (
             self.value == other.value and
@@ -32,15 +45,6 @@ cdef class Parameter:
     cdef Parameter _no_alloc():
         cdef Parameter wrapper = Parameter.__new__(Parameter, _alloc=False)
         return wrapper
-    
-    def to_dict(self):
-        return {
-            "value":self.value,
-            "lower":self.lower,
-            "upper":self.upper,
-            "opti":self.opti,
-            "saemas":self.sameas
-        }
     
     @property
     def value(self):

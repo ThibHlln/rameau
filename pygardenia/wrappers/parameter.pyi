@@ -1,6 +1,6 @@
-from pydantic import BaseModel
 
-class Parameter(BaseModel):
+from pygardenia.wrappers._base_wrapper_class import BaseWrapperClass
+class Parameter(BaseWrapperClass):
     """
     Parameter class.
 
@@ -10,10 +10,16 @@ class Parameter(BaseModel):
     :param upper: Upper bound value in case of optimization, defaults to 0.
     :param sameas: Not implemented yet.
     """
-    value: float = 0
-    opti: bool = False
-    lower: float = 0
-    upper: float = 0
-    sameas: int = 0
-    
-    def to_dict(self) -> dict: ...
+    def __init__(
+            self,
+            value: float = 0.0,
+            opti: bool = False,
+            lower: float = 0.0,
+            upper: float = 0.0,
+            sameas: int = 0
+        ) -> None: 
+        self.value: float
+        self.opti: bool
+        self.upper: float
+        self.lower: float
+        self.sameas: int

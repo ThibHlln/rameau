@@ -1,14 +1,23 @@
-class CriteriaGroundwater:
+from pygardenia.wrappers._base_wrapper_class import BaseWrapperClass
+class CriteriaGroundwater(BaseWrapperClass):
     """
     CriteriaGroundwater class.
     """
-    nash: float
+    def __init__(self) -> None:
+        self.nash: float
     
-class CriteriaRiverflow:
+class CriteriaRiverflow(BaseWrapperClass):
     """
     CriteriaRiverflow class.
     """
-    nash: float
-    ratio: float
-    kge: float
-    kge_2012: float
+    def __init__(self) -> None:
+        self.nash: float
+        self.kge: float
+        self.kge_2012: float
+        self.nash_sqrt: float
+        self.kge_sqrt: float
+        self.kge_2012_sqrt: float
+        self.nash_log: float
+        self.kge_log: float
+        self.kge_2012_log: float
+        self.ratio: float

@@ -176,12 +176,15 @@ contains
         type(datetime), intent(in) :: date
         integer, intent(out) :: iopti
         type(error_type), allocatable, intent(out) :: error
+        type(datetime) :: default
 
         integer :: iopti_gw = 0
         integer :: iopti_river = 0
         integer :: i
 
-        if (date%getYear() /= 1900) then
+        default = datetime(1900, 1, 1)
+
+        if (date /= default) then
             if (allocated(self%sim%inputc%riverobs%dates)) then
                 do i = 1, size(self%sim%inputc%riverobs%dates)
                     if (self%sim%inputc%riverobs%dates(i) == date) then

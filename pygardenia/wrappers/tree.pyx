@@ -1,13 +1,18 @@
+import numpy as np
+cimport numpy as np
+from numpy cimport ndarray
+from libc.stdlib cimport malloc, free
+
+import pygardenia as pg
+
+from pygardenia.wrappers._base_wrapper_class cimport BaseWrapperClass
 from pygardenia.wrappers.basin cimport Basin
 cimport pygardenia.wrappers.tree as wrapper
 cimport pygardenia.wrappers.mod_main as mod_main
 from pygardenia.wrappers.serde_error cimport ErrorType
-from libc.stdlib cimport malloc, free
-import numpy as np
-from numpy cimport ndarray
-import pygardenia as pg
 
-cdef class Tree:
+cdef class Tree(BaseWrapperClass):
+    __slots__ = ("basins", "nbasin", "nconfl", "ngw_reservoir")
     def __cinit__(self, *args, **kwargs):
         self._alloc = kwargs.get("_alloc", True)
         if self._alloc:
@@ -34,7 +39,7 @@ cdef class Tree:
             for i, res in enumerate(basins):
                 if isinstance(res, dict):
                     basins[i] = Basin(**res)
-                basins[i].ibasin = i + 1
+                basins[i]._ibasin = i + 1
                 basins[i].id_basin = i + 1
                 basins[i].id_downstream = connection[i + 1]
             self.basins = np.array(basins)
@@ -44,7 +49,7 @@ cdef class Tree:
             for i, res in enumerate(basins):
                 if isinstance(res, dict):
                     basins[i] = Basin(**res)
-                basins[i].ibasin = i + 1
+                basins[i]._ibasin = i + 1
                 basins[i].id_basin = i + 1
                 basins[i].id_downstream = connection[i + 1]
             self.basins = basins
@@ -57,7 +62,7 @@ cdef class Tree:
                     value = Basin(**value)
                 if key <= 0:
                     raise ValueError("Basin id needs to be greater than 0!")
-                value.ibasin = i + 1
+                value._ibasin = i + 1
                 value.id_basin = key
                 value.id_downstream = connection[key]
                 values.append(value)
@@ -66,14 +71,11 @@ cdef class Tree:
             raise TypeError(f"Type {type(basins)} not allowed.")
         
         self.nbasin = len(self.basins)
-        self.set_nconfl()
-        self.set_strahler_order()
-        self.set_ngw_reservoir()
-        self.set_meteo()
+        self._set_nconfl()
+        self._set_strahler_order()
+        self._set_ngw_reservoir()
+        self._set_meteo()
     
-    def __eq__(self, Tree other):
-        return (self.basins == other.basins).all()
-
     @staticmethod
     def from_csv(path, basins=None):
         cdef Tree tree = Tree.__new__(Tree)
@@ -115,10 +117,10 @@ cdef class Tree:
         mod_main.mod_main_get_error(&error._ptr)
         if error.stat != 0:
             raise RuntimeError(error.message.decode("utf-8"))
-        tree.set_nconfl()
-        tree.set_strahler_order()
-        tree.set_ngw_reservoir()
-        tree.set_meteo()
+        tree._set_nconfl()
+        tree._set_strahler_order()
+        tree._set_ngw_reservoir()
+        tree._set_meteo()
         return tree
     
     def to_csv(self, path):
@@ -154,6 +156,26 @@ cdef class Tree:
         wrapper.tree_set_nbasin(&self._ptr, &var)
 
     @property
+    def nconfl(self):
+        cdef int val
+        wrapper.tree_get_nconfl(&self._ptr, &val)
+        return val
+
+    @nconfl.setter
+    def nconfl(self, int var):
+        wrapper.tree_set_nconfl(&self._ptr, &var)
+
+    @property
+    def ngw_reservoir(self):
+        cdef int val
+        wrapper.tree_get_ngw_reservoir(&self._ptr, &val)
+        return val
+
+    @ngw_reservoir.setter
+    def ngw_reservoir(self, int var):
+        wrapper.tree_set_ngw_reservoir(&self._ptr, &var)
+
+    @property
     def basins(self):
         cdef int d
         cdef bint alloc
@@ -177,20 +199,21 @@ cdef class Tree:
         d = var.shape[0]
         cdef void **ptr1 = <void **> malloc(d* sizeof(void *))
         cdef Basin tmp
-        for i in range(d):
-            tmp = var[i]
-            ptr1[i] = tmp._ptr
-        wrapper.tree_set_basins(&self._ptr, ptr1, &d)
+        if d > 0:
+            for i in range(d):
+                tmp = var[i]
+                ptr1[i] = tmp._ptr
+            wrapper.tree_set_basins(&self._ptr, ptr1, &d)
         free(ptr1)
     
-    def set_nconfl(self):
+    def _set_nconfl(self):
         wrapper.tree_sub_set_nconfl(&self._ptr)
     
-    def set_ngw_reservoir(self):
+    def _set_ngw_reservoir(self):
         wrapper.tree_sub_set_ngw_reservoir(&self._ptr)
     
-    def set_strahler_order(self):
+    def _set_strahler_order(self):
         wrapper.tree_sub_set_strahler_order(&self._ptr)
 
-    def set_meteo(self):
+    def _set_meteo(self):
         wrapper.tree_sub_set_meteo(&self._ptr)

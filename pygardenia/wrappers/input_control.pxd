@@ -1,6 +1,5 @@
-cdef class InputControl:
-    cdef void *_ptr
-    cdef bint _alloc 
+from pygardenia.wrappers._base_wrapper_class cimport BaseWrapperClass
+cdef class InputControl(BaseWrapperClass):
     @staticmethod
     cdef InputControl _no_alloc()
 
@@ -33,4 +32,7 @@ cdef extern from '':
     cdef void input_control_allocate_all_meteo_inputs(void *ptr)
     cdef void input_control_read_data_from_files(void *ptr, void *ptr1)
     cdef void input_control_apply_meteo_weights(void *ptr, void *ptr1)
-    cdef void input_control_set_deltat(void *ptr)
+    cdef void input_control_get_deltat_size(void *ptr, int *d, bint *alloc)
+    cdef void input_control_get_deltat(void *ptr, int *val, int *d)
+    cdef void input_control_set_deltat(void *ptr, int *val, int *d)
+    cdef void input_control_sub_set_deltat(void *ptr)

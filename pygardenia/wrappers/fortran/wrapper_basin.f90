@@ -90,6 +90,47 @@ contains
         var%id_downstream = val
     end subroutine
 
+    subroutine basin_get_iupstream_size(ptr, d, alloc) bind(c)
+        type(c_ptr), intent(in) :: ptr
+        integer(c_int), intent(out) :: d
+        integer(c_int), intent(out) :: alloc
+
+        integer :: ds(1)
+        type(basin), pointer :: var
+        call c_f_pointer(ptr, var)
+        if (allocated(var%iupstream)) then
+            ds = size(var%iupstream)
+            d = ds(1)
+            alloc = 1
+        else
+            d = 0
+            alloc = 0
+        endif
+    end subroutine
+
+    subroutine basin_get_iupstream(ptr, val, d) bind(c)
+        type(c_ptr), intent(in) :: ptr
+        integer(c_int), intent(in) :: d
+        integer(c_int), intent(out) :: val(d)
+
+        type(basin), pointer :: var
+        call c_f_pointer(ptr, var)
+        if (allocated(var%iupstream)) then
+            val = var%iupstream
+        endif
+    end subroutine
+  
+    subroutine basin_set_iupstream(ptr, val, d) bind(c)
+        type(c_ptr), intent(in) :: ptr
+        integer(c_int), intent(in) :: d
+        integer(c_int), intent(in) :: val(d)
+
+        type(basin), pointer :: var
+        call c_f_pointer(ptr, var)
+        if (allocated(var%iupstream)) deallocate(var%iupstream)
+        allocate(var%iupstream(d))
+        var%iupstream = val
+    end subroutine
 
     subroutine basin_get_strahler_order(ptr, val) bind(c)
         type(c_ptr), intent(in) :: ptr
@@ -107,6 +148,33 @@ contains
         type(basin), pointer :: var
         call c_f_pointer(ptr, var)
         var%strahler_order = val
+    end subroutine
+
+    subroutine basin_get_is_source(ptr, val) bind(c)
+        type(c_ptr), intent(in) :: ptr
+        integer(c_int), intent(out) :: val
+
+        type(basin), pointer :: var
+        call c_f_pointer(ptr, var)
+        if (var%is_source) then
+            val = 1
+        else
+            val = 0
+        endif
+    end subroutine
+    
+    subroutine basin_set_is_source(ptr, val) bind(c)
+        type(c_ptr), intent(in) :: ptr
+        integer(c_int), intent(in) :: val
+
+        type(basin), pointer :: var
+        call c_f_pointer(ptr, var)
+
+        if (val /= 0) then
+            var%is_source = .true.
+        else
+            var%is_source = .false.
+        endif
     end subroutine
 
     subroutine basin_get_is_confluence(ptr, val) bind(c)

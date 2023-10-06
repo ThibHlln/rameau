@@ -241,8 +241,12 @@ contains
         call c_f_pointer(ptr, var)
 
         call var%forecastc%fcast_inputc%allocate_all_meteo_inputs()
-        var%forecastc%fcast_inputc%rainfall = var%inputc%rainfall
-        var%forecastc%fcast_inputc%pet = var%inputc%pet
+        if (allocated(var%inputc%rainfall%data)) then
+            var%forecastc%fcast_inputc%rainfall = var%inputc%rainfall
+        endif
+        if (allocated(var%inputc%pet%data)) then
+            var%forecastc%fcast_inputc%pet = var%inputc%pet
+        endif
         if (allocated(var%inputc%snow%data)) then
             var%forecastc%fcast_inputc%snow = var%inputc%snow
         endif

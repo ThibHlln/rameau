@@ -59,4 +59,5 @@ contains
         allocate(t%data(d(1), d(2)))
         t%data(:, :) = var(:, :)
     end subroutine
+
 end module wrapper_output

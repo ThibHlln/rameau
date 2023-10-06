@@ -1,3 +1,9 @@
+from libc.stdlib cimport malloc, free
+import numpy as np
+cimport numpy as np
+from numpy cimport ndarray
+
+from pygardenia.wrappers._base_wrapper_class cimport BaseWrapperClass
 from pygardenia.wrappers.river cimport River
 from pygardenia.wrappers.correction cimport Correction
 from pygardenia.wrappers.thorn_res cimport ThornthwaiteReservoir
@@ -9,11 +15,18 @@ from pygardenia.wrappers.groundwater cimport Groundwater
 from pygardenia.wrappers.gw_res cimport GroundwaterReservoir
 from pygardenia.wrappers.meteo cimport Meteo
 cimport pygardenia.wrappers.basin as wrapper
-from pygardenia.wrappers._utils import _construct_type, _check_bool, _check_str
-from libc.stdlib cimport malloc, free
-import pygardenia as pg
+from pygardenia.wrappers._utils import _build_type, _check_bool, _check_str
 
-cdef class Basin:
+
+cdef class Basin(BaseWrapperClass):
+    __slots__ = (
+        "name", "is_source", "is_confluence", "river",
+        "correction", "thornthwaite_reservoir",
+        "progressive_reservoir", "transfer_reservoir",
+        "snow_reservoir", "pumping", "groundwater",
+        "meteo", "strahler_order", "id_basin", 
+        "_ibasin", "id_downstream", "_iupstream",
+    )
     def __cinit__(self, *args, **kwargs):
         self._alloc = kwargs.get("_alloc", True)
         if self._alloc:
@@ -40,36 +53,38 @@ cdef class Basin:
 
         if name is not None:
             _check_str(name)
-            self.name = name.encode("utf-8")
+            self.name = name
+        else:
+            self.name = ''
         if is_confluence is not None:
             _check_bool(is_confluence)
             self.is_confluence = is_confluence
         if river is not None:
-            self.river = _construct_type(river, River)
+            self.river = _build_type(river, River)
         if correction is not None:
-            self.correction = _construct_type(correction, Correction)
+            self.correction = _build_type(correction, Correction)
         if thornthwaite_reservoir is not None:
-            self.thornthwaite_reservoir = _construct_type(
+            self.thornthwaite_reservoir = _build_type(
                 thornthwaite_reservoir, ThornthwaiteReservoir
             )
         if progressive_reservoir is not None:
-            self.progressive_reservoir = _construct_type(
+            self.progressive_reservoir = _build_type(
                 progressive_reservoir, ProgressiveReservoir
             )
         if transfer_reservoir is not None:
-            self.transfer_reservoir = _construct_type(
+            self.transfer_reservoir = _build_type(
                 transfer_reservoir, TransferReservoir
             )
         if snow_reservoir is not None:
-            self.snow_reservoir = _construct_type(
+            self.snow_reservoir = _build_type(
                 snow_reservoir, SnowReservoir
             )
         if pumping is not None:
-            self.pumping = _construct_type(
+            self.pumping = _build_type(
                 pumping, Pumping
             )
         if groundwater is not None:
-            self.groundwater = _construct_type(
+            self.groundwater = _build_type(
                 groundwater, Groundwater
             )
         else:
@@ -77,25 +92,9 @@ cdef class Basin:
                 reservoir=[GroundwaterReservoir()]
             )
         if meteo is not None:
-            self.meteo = _construct_type(
+            self.meteo = _build_type(
                 meteo, Meteo
             )
-    
-    def __eq__(self, Basin other):
-        return (
-            self.name == other.name and
-            self.is_confluence == other.is_confluence and
-            self.river == other.river and
-            self.correction == other.correction and
-            self.thornthwaite_reservoir == other.thornthwaite_reservoir and
-            self.progressive_reservoir == other.progressive_reservoir and
-            self.transfer_reservoir == other.transfer_reservoir and
-            self.snow_reservoir == other.snow_reservoir and
-            self.pumping == other.pumping and
-            self.groundwater == other.groundwater and
-            self.meteo == self.meteo
-        )
-    
             
     @staticmethod
     cdef Basin _no_alloc():
@@ -204,9 +203,12 @@ cdef class Basin:
         return py_string.decode("utf-8")
     
     @name.setter
-    def name(self, char *var):
-        cdef int d = len(var)
-        wrapper.basin_set_name(&self._ptr, var, &d)
+    def name(self, str var):
+        bvar = var.encode("utf-8")
+        cdef char* cvar
+        cvar = bvar
+        cdef int d = len(cvar)
+        wrapper.basin_set_name(&self._ptr, cvar, &d)
 
     @property
     def meteo(self):
@@ -229,6 +231,16 @@ cdef class Basin:
         wrapper.basin_set_is_confluence(&self._ptr, &var)
 
     @property
+    def is_source(self):
+        cdef bint val
+        wrapper.basin_get_is_source(&self._ptr, &val)
+        return val
+
+    @is_source.setter
+    def is_source(self, bint var):
+        wrapper.basin_set_is_source(&self._ptr, &var)
+
+    @property
     def strahler_order(self):
         cdef int val
         wrapper.basin_get_strahler_order(&self._ptr, &val)
@@ -249,13 +261,13 @@ cdef class Basin:
         wrapper.basin_set_id_basin(&self._ptr, &var)
 
     @property
-    def ibasin(self):
+    def _ibasin(self):
         cdef int val
         wrapper.basin_get_ibasin(&self._ptr, &val)
         return val
 
-    @ibasin.setter
-    def ibasin(self, int var):
+    @_ibasin.setter
+    def _ibasin(self, int var):
         wrapper.basin_set_ibasin(&self._ptr, &var)
 
     @property
@@ -267,3 +279,20 @@ cdef class Basin:
     @id_downstream.setter
     def id_downstream(self, int var):
         wrapper.basin_set_id_downstream(&self._ptr, &var)
+
+    @property
+    def _iupstream(self):
+        cdef int d
+        cdef bint alloc
+        wrapper.basin_get_iupstream_size(&self._ptr, &d, &alloc)
+        cdef ndarray var = np.empty((d, ), dtype=np.int32)
+        if alloc:
+            wrapper.basin_get_iupstream(&self._ptr, <int *>var.data, &d)
+        return np.array(var).astype(np.int32)
+
+    @_iupstream.setter
+    def _iupstream(self, ndarray[int, ndim=1] val):
+        cdef int d
+        d = val.shape[0]
+        if d > 0:
+            wrapper.basin_set_iupstream(&self._ptr, <int *> val.data, &d)

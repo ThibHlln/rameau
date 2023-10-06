@@ -1,8 +1,8 @@
+from pygardenia.wrappers._base_wrapper_class import BaseWrapperClass
 from typing import Optional
 import pygardenia as pg
-from pydantic import BaseModel
 
-class PumpingReservoir(BaseModel):
+class PumpingReservoir(BaseWrapperClass):
     """
     PumpingReservoir class.
     
@@ -10,7 +10,13 @@ class PumpingReservoir(BaseModel):
     :param halflife_rise: Defaults to None.
     :param halflife_fall: Defaults to None.
     """
-    coefficient: Optional[dict | pg.Parameter] = None
-    halflife_rise: Optional[dict | pg.Parameter] = None
-    halflife_fall: Optional[dict | pg.Parameter] = None
+    def __init__(
+        self,
+        coefficient: Optional[dict | pg.Parameter] = None,
+        halflife_rise: Optional[dict | pg.Parameter] = None,
+        halflife_fall: Optional[dict | pg.Parameter] = None
+    ) -> None:
+        self.coefficient: pg.Parameter
+        self.halflife_rise: pg.Parameter
+        self.halflife_fall: pg.Parameter
     

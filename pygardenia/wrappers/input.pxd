@@ -1,6 +1,5 @@
-cdef class Input:
-    cdef void *_ptr
-    cdef bint _alloc
+from pygardenia.wrappers._base_wrapper_class cimport BaseWrapperClass
+cdef class Input(BaseWrapperClass):
     @staticmethod
     cdef Input _no_alloc()
 

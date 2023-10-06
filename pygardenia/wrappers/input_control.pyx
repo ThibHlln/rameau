@@ -1,6 +1,11 @@
 import pandas as pd
 import numpy as np
+cimport numpy as np
+from numpy cimport ndarray
 
+import pygardenia as pg
+
+from pygardenia.wrappers._base_wrapper_class cimport BaseWrapperClass
 from pygardenia.wrappers.input cimport Input
 from pygardenia.wrappers.files cimport Files
 from pygardenia.wrappers.input_format cimport InputFormat
@@ -8,11 +13,15 @@ from pygardenia.wrappers.tree cimport Tree
 cimport pygardenia.wrappers.input_control as wrapper
 cimport pygardenia.wrappers.mod_main as mod_main
 from pygardenia.wrappers.serde_error cimport ErrorType
+from pygardenia.wrappers._utils import _build_type
 
-from pygardenia.wrappers._utils import _construct_type
-import pygardenia as pg
-
-cdef class InputControl:
+cdef class InputControl(BaseWrapperClass):
+    __slots__ = (
+        "rainfall", "pet", "snow", "temperature",
+        "riverobs", "riverpumping", "groundwaterobs",
+        "groundwaterpumping", "nbasin",
+        "files", "input_format", "_deltat"
+    )
     def __cinit__(self, *args, **kwargs):
         self._alloc = kwargs.get("_alloc", True)
         if self._alloc:
@@ -39,6 +48,7 @@ cdef class InputControl:
         wrapper.input_control_allocate_all_meteo_inputs(&self._ptr)
 
         self.rainfall = self._construct_data(rainfall, dates)
+        self.nbasin = self.rainfall.nbasin
 
         self.pet = self._construct_data(pet, dates)
         self._check_size(self.pet)
@@ -68,19 +78,7 @@ cdef class InputControl:
             self.groundwaterpumping = self._construct_data(groundwaterpumping, dates)
             self._check_size(self.groundwaterpumping)
 
-        wrapper.input_control_set_deltat(&self._ptr)
-
-    def __eq__(self, InputControl other):
-        return (
-            self.rainfall == other.rainfall and
-            self.pet == other.pet and
-            self.snow == other.snow and
-            self.temperature == other.temperature and
-            self.riverobs == other.riverobs and
-            self.riverpumping == other.riverpumping and
-            self.groundwaterobs == other.groundwaterobs and
-            self.groundwaterpumping == other.groundwaterpumping
-        )
+        wrapper.input_control_sub_set_deltat(&self._ptr)
 
     def _construct_data(self, var, dates):
         if isinstance(var, np.ndarray):
@@ -135,7 +133,7 @@ cdef class InputControl:
         cdef InputControl var = InputControl.__new__(InputControl)
 
         if input_format is not None:
-            var.input_format = _construct_type(input_format, pg.InputFormat)
+            var.input_format = _build_type(input_format, pg.InputFormat)
         else:
             var.input_format = pg.InputFormat()
 
@@ -150,7 +148,7 @@ cdef class InputControl:
 
         wrapper.input_control_allocate_all_meteo_inputs(&var._ptr)
         wrapper.input_control_read_data_from_files(&var._ptr, &files._ptr)
-        wrapper.input_control_set_deltat(&var._ptr)
+        wrapper.input_control_sub_set_deltat(&var._ptr)
 
         error = ErrorType._no_alloc()
         mod_main.mod_main_get_error(&error._ptr)
@@ -267,6 +265,23 @@ cdef class InputControl:
     @input_format.setter
     def input_format(self, InputFormat var):
         wrapper.input_control_set_input_format(&self._ptr, &var._ptr)
+    
+    @property
+    def _deltat(self):
+        cdef int d
+        cdef bint alloc
+        wrapper.input_control_get_deltat_size(&self._ptr, &d, &alloc)
+        cdef ndarray var = np.empty((d, ), dtype=np.int32)
+        if alloc:
+            wrapper.input_control_get_deltat(&self._ptr, <int *>var.data, &d)
+        return np.array(var).astype(np.int32)
+
+    @_deltat.setter
+    def _deltat(self, ndarray[int, ndim=1] val):
+        cdef int d
+        d = val.shape[0]
+        if d > 0:
+            wrapper.input_control_set_deltat(&self._ptr, <int *> val.data, &d)
 
     def apply_meteo_weights(self, Tree var):
         wrapper.input_control_apply_meteo_weights(&self._ptr, &var._ptr)

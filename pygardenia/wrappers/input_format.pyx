@@ -1,11 +1,14 @@
-from pygardenia.wrappers.datetime_f cimport Datetime_f
 import datetime
+
+from pygardenia.wrappers._base_wrapper_class cimport BaseWrapperClass
+from pygardenia.wrappers.datetime_f cimport Datetime_f
 cimport pygardenia.wrappers.input_format as wrapper
 from pygardenia.wrappers._utils import (
     _check_bool, _check_datetime, _check_timedelta
 )
 
-cdef class InputFormat:
+cdef class InputFormat(BaseWrapperClass):
+    __slots__ = ("meteo_files", "starting_date", "tstep")
     def __cinit__(self, *args, **kwargs):
         self._alloc = kwargs.get("_alloc", True)
         if self._alloc:
@@ -27,13 +30,6 @@ cdef class InputFormat:
         self.starting_date = starting_date
         _check_timedelta(tstep)
         self.tstep = tstep
-
-    def __eq__(self, InputFormat other):
-        return (
-            self.meteo_files == other.meteo_files and
-            self.starting_date == other.starting_date and
-            self.tstep == other.tstep
-        )
 
     @staticmethod
     cdef InputFormat _no_alloc():

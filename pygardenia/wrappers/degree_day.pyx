@@ -1,8 +1,10 @@
+from pygardenia.wrappers._base_wrapper_class cimport BaseWrapperClass
 from pygardenia.wrappers.parameter cimport Parameter
-from pygardenia.wrappers._utils import _construct_type
+from pygardenia.wrappers._utils import _build_type
 cimport pygardenia.wrappers.degree_day as wrapper
 
-cdef class Degreeday:
+cdef class Degreeday(BaseWrapperClass):
+    __slots__ = ("coefficient", "temperature")
     def __cinit__(self, *args, **kwargs):
         self._alloc = kwargs.get("_alloc", True)
         if self._alloc:
@@ -14,15 +16,9 @@ cdef class Degreeday:
     
     def __init__(self, coefficient=None, temperature=None):
         if coefficient is not None:
-            self.coefficient = _construct_type(coefficient, Parameter)
+            self.coefficient = _build_type(coefficient, Parameter)
         if temperature is not None:
-            self.temperature = _construct_type(temperature, Parameter)
-
-    def __eq__(self, Degreeday other):
-        return (
-            self.coefficient == other.coefficient and
-            self.temperature == other.temperature
-        )
+            self.temperature = _build_type(temperature, Parameter)
 
     @staticmethod
     cdef Degreeday _no_alloc():

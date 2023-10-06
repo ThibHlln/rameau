@@ -1,6 +1,5 @@
-cdef class Storage:
-    cdef void *_ptr
-    cdef bint _alloc 
+from pygardenia.wrappers._base_wrapper_class cimport BaseWrapperClass
+cdef class Storage(BaseWrapperClass):
     @staticmethod
     cdef Storage _no_alloc()
 

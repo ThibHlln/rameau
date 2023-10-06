@@ -1,6 +1,5 @@
-cdef class Degreeday:
-    cdef void *_ptr
-    cdef bint _alloc
+from pygardenia.wrappers._base_wrapper_class cimport BaseWrapperClass
+cdef class Degreeday(BaseWrapperClass):
     @staticmethod
     cdef Degreeday _no_alloc()
 

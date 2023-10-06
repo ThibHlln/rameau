@@ -49,7 +49,9 @@ contains
 
         type(meteo), pointer :: var
         call c_f_pointer(ptr, var)
-        val = var%zones
+        if (allocated(var%zones)) then
+            val = var%zones
+        endif
     end subroutine
   
     subroutine meteo_set_zones(ptr, val, d) bind(c)
@@ -89,7 +91,9 @@ contains
 
         type(meteo), pointer :: var
         call c_f_pointer(ptr, var)
-        val = var%weights
+        if (allocated(var%weights)) then
+            val = var%weights
+        endif
     end subroutine
   
     subroutine meteo_set_weights(ptr, val, d) bind(c)

@@ -154,8 +154,8 @@ contains
         call self%optic%init(com%opt)
 
         ! Init forecastc
+        call self%forecastc%init(com%forecast)
         if (com%forecast%forecast) then
-            call self%forecastc%init(com%forecast)
             call self%forecastc%init_inputc_from_files( &
                 self%inputc, bas%basin_tree, error &
             )
@@ -325,9 +325,11 @@ contains
                 call self%optic%init(opt)
             endif
             call self%optic%optimize(sim, error)
-            sim%opt = opt
             if (present(opt)) then
+                sim%opt = opt
                 call self%optic%init(opt_save)
+            else
+                sim%opt = self%optic%opt
             endif
             if (allocated(error)) return
         end select
@@ -373,13 +375,15 @@ contains
             call self%forecastc%emit_ensemble_forecast(sim, states, error)
             call sim%update_inputc(inputc)
             call self%forecastc%reallocate_output_control(sim)
-            sim%fcast = fcast
+            if (present(fcast)) then
+                sim%fcast = fcast
+                call self%forecastc%init(fcast_save)
+            else
+                sim%fcast = self%forecastc%fcast
+            endif
 
         end select
 
-        if (present(fcast)) then
-            call self%forecastc%init(fcast_save)
-        endif
         if (allocated(error)) return
     end subroutine
 end module mod_model

@@ -1,8 +1,12 @@
+from pygardenia.wrappers._base_wrapper_class cimport BaseWrapperClass
 from pygardenia.wrappers.parameter cimport Parameter
-from pygardenia.wrappers._utils import _construct_type, _check_str
+from pygardenia.wrappers._utils import _build_type, _check_str
 cimport pygardenia.wrappers.overflow as wrapper
 
-cdef class Overflow:
+cdef class Overflow(BaseWrapperClass):
+    __slots__ = (
+        "threshold", "halflife", "loss"
+    )
     def __cinit__(self, *args, **kwargs):
         self._alloc = kwargs.get("_alloc", True)
         if self._alloc:
@@ -14,20 +18,13 @@ cdef class Overflow:
 
     def __init__(self, threshold=None, halflife=None, loss='no'):
         if threshold is not None:
-            self.threshold = _construct_type(threshold, Parameter)
+            self.threshold = _build_type(threshold, Parameter)
         if halflife is not None:
-            self.halflife = _construct_type(halflife, Parameter)
+            self.halflife = _build_type(halflife, Parameter)
 
         _check_str(loss)
-        self.loss = loss.encode("utf-8")
+        self.loss = loss
     
-    def __eq__(self, Overflow other):
-        return (
-            self.threshold == other.threshold and
-            self.halflife == other.halflife and
-            self.loss == other.loss
-        )
-
     @staticmethod
     cdef Overflow _no_alloc():
         cdef Overflow wrapper = Overflow.__new__(Overflow, _alloc=False)
@@ -60,5 +57,7 @@ cdef class Overflow:
         return var.decode('utf-8')
 
     @loss.setter
-    def loss(self, char* var):
-        wrapper.overflow_set_loss(&self._ptr, var)
+    def loss(self, var):
+        bvar = var.encode("utf-8")
+        cdef char* cvar = bvar
+        wrapper.overflow_set_loss(&self._ptr, cvar)

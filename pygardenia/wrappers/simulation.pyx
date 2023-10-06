@@ -1,3 +1,4 @@
+from pygardenia.wrappers._base_wrapper_class cimport BaseWrapperClass
 from pygardenia.wrappers.tree cimport Tree
 from pygardenia.wrappers.forecast cimport Forecast
 from pygardenia.wrappers.optimization cimport Optimization
@@ -5,7 +6,10 @@ from pygardenia.wrappers.output_control cimport OutputControl
 from pygardenia.wrappers.forecast_output_control cimport ForecastOutputControl
 cimport pygardenia.wrappers.simulation as wrapper
 
-cdef class Simulation:
+cdef class Simulation(BaseWrapperClass):
+    __slots__ = (
+        "name", "tree", "output_control"
+    )
     def __cinit__(self, *args, **kwargs):
         self._alloc = kwargs.get("_alloc", True)
         if self._alloc:
@@ -49,6 +53,9 @@ cdef class Simulation:
         return var
 
 cdef class OptiSimulation(Simulation):
+    __slots__ = (
+        "name", "tree", "output_control", "optimization"
+    )
     def __cinit__(self, *args, **kwargs):
         self._alloc = kwargs.get("_alloc", True)
         if self._alloc:
@@ -66,6 +73,11 @@ cdef class OptiSimulation(Simulation):
         return var
 
 cdef class ForecastSimulation(OptiSimulation):
+    __slots__ = (
+        "name", "tree", "output_control",
+        "optimization", "forecast",
+        "forecast_output_control"
+    )
     def __cinit__(self, *args, **kwargs):
         self._alloc = kwargs.get("_alloc", True)
         if self._alloc:

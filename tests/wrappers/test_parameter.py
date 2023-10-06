@@ -1,6 +1,5 @@
 import unittest
 import pygardenia as pg
-from unittest import mock
 
 class TestParameter(unittest.TestCase):
     def test_instance(self):
@@ -45,3 +44,13 @@ class TestParameter(unittest.TestCase):
             with self.subTest(key):
                 with self.assertRaises(TypeError):
                     pg.Parameter(**{key:'foo'})
+    
+    def test_pickle(self):
+        import pickle
+        keyvalues = {
+            'value':1.2, 'opti':True, 'lower':0.2, 'upper':15
+        }
+        p = pg.Parameter(**keyvalues)
+        p_data = pickle.dumps(p)
+        p_new = pickle.loads(p_data)
+        self.assertEqual(p, p_new)

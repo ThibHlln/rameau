@@ -1,10 +1,14 @@
+from pygardenia.wrappers._base_wrapper_class cimport BaseWrapperClass
 from pygardenia.wrappers.parameter cimport Parameter
 from pygardenia.wrappers.degree_day cimport Degreeday
 from pygardenia.wrappers.snow_correction cimport SnowCorrection
 cimport pygardenia.wrappers.snow_res as wrapper
-from pygardenia.wrappers._utils import  _construct_type
+from pygardenia.wrappers._utils import  _build_type
 
-cdef class SnowReservoir:
+cdef class SnowReservoir(BaseWrapperClass):
+    __slots__ = (
+        "retention", "melting", "degreeday", "correction"
+    )
     def __cinit__(self, *args, **kwargs):
         self._alloc = kwargs.get("_alloc", True)
         if self._alloc:
@@ -16,21 +20,13 @@ cdef class SnowReservoir:
 
     def __init__(self, retention=None, melting=None, degreeday=None, correction=None):
         if retention is not None:
-            self.retention = _construct_type(retention, Parameter)
+            self.retention = _build_type(retention, Parameter)
         if melting is not None:
-            self.melting = _construct_type(melting, Parameter)
+            self.melting = _build_type(melting, Parameter)
         if degreeday is not None:
-            self.degreeday = _construct_type(degreeday, Degreeday)
+            self.degreeday = _build_type(degreeday, Degreeday)
         if correction is not None:
-            self.correction = _construct_type(correction, SnowCorrection)
-
-    def __eq__(self, SnowReservoir other):
-        return (
-            self.retention == other.retention and
-            self.melting == other.melting and
-            self.degreeday == other.degreeday and
-            self.correction == other.correction
-        )
+            self.correction = _build_type(correction, SnowCorrection)
 
     @staticmethod
     cdef SnowReservoir _no_alloc():

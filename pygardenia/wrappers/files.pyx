@@ -1,8 +1,16 @@
-cimport pygardenia.wrappers.files as wrapper
-from pygardenia.wrappers._utils import _check_str
 from libc.stdlib cimport malloc, free
 
-cdef class Files:
+from pygardenia.wrappers._base_wrapper_class cimport BaseWrapperClass
+cimport pygardenia.wrappers.files as wrapper
+from pygardenia.wrappers._utils import _check_str
+
+cdef class Files(BaseWrapperClass):
+    __slots__ = (
+        "rainfall", "pet", "temperature",
+        "snow", "riverobs", "riverpumping",
+        "groundwaterobs", "groundwaterpumping",
+        "tree"
+    )
     def __cinit__(self, *args, **kwargs):
         self._alloc = kwargs.get("_alloc", True)
         if self._alloc:
@@ -25,36 +33,23 @@ cdef class Files:
         tree='',
     ):
         _check_str(rainfall)
-        self.rainfall = rainfall.encode("utf-8")
+        self.rainfall = rainfall
         _check_str(pet)
-        self.pet = pet.encode("utf-8")
+        self.pet = pet
         _check_str(snow)
-        self.snow = snow.encode("utf-8")
+        self.snow = snow
         _check_str(temperature)
-        self.temperature = temperature.encode("utf-8")
+        self.temperature = temperature
         _check_str(tree)
-        self.tree = tree.encode("utf-8")
+        self.tree = tree
         _check_str(riverobs)
-        self.riverobs = riverobs.encode("utf-8")
+        self.riverobs = riverobs
         _check_str(riverpumping)
-        self.riverpumping = riverpumping.encode("utf-8")
+        self.riverpumping = riverpumping
         _check_str(groundwaterobs)
-        self.groundwaterobs = groundwaterobs.encode("utf-8")
+        self.groundwaterobs = groundwaterobs
         _check_str(groundwaterpumping)
-        self.groundwaterpumping = groundwaterpumping.encode("utf-8")
-
-    def __eq__(self, Files other):
-        return (
-            self.snow == other.snow and
-            self.pet == other.pet and
-            self.rainfall == other.rainfall and
-            self.temperature == other.temperature and
-            self.tree == other.tree and
-            self.riverobs == other.riverobs and
-            self.riverpumping == other.riverpumping and
-            self.groundwaterobs == other.groundwaterobs and
-            self.groundwaterpumping == other.groundwaterpumping
-        )
+        self.groundwaterpumping = groundwaterpumping
 
     @staticmethod
     cdef Files _no_alloc():
@@ -63,144 +58,171 @@ cdef class Files:
     
     @property
     def rainfall(self):
-        cdef int l
-        wrapper.files_get_rainfall_size(&self._ptr, &l)
-        cdef char* var = <char *> malloc((l + 1) * sizeof(char))
-        wrapper.files_get_rainfall(&self._ptr, var, &l)
+        cdef int d
+        wrapper.files_get_rainfall_size(&self._ptr, &d)
+        cdef char* var = <char *> malloc((d + 1) * sizeof(char))
+        wrapper.files_get_rainfall(&self._ptr, var, &d)
         cdef bytes py_string
         py_string = var
         free(var)
         return py_string.decode("utf-8")
 
     @rainfall.setter
-    def rainfall(self, char *var):
-        cdef int l = len(var)
-        wrapper.files_set_rainfall(&self._ptr, var, &l)
+    def rainfall(self, str var):
+        bvar = var.encode("utf-8")
+        cdef char* cvar
+        cvar = bvar
+        cdef int d = len(cvar)
+        wrapper.files_set_rainfall(&self._ptr, cvar, &d)
     
     @property
     def pet(self):
-        cdef int l
-        wrapper.files_get_pet_size(&self._ptr, &l)
-        cdef char* var = <char *> malloc((l + 1) * sizeof(char))
-        wrapper.files_get_pet(&self._ptr, var, &l)
+        cdef int d
+        wrapper.files_get_pet_size(&self._ptr, &d)
+        cdef char* var = <char *> malloc((d + 1) * sizeof(char))
+        wrapper.files_get_pet(&self._ptr, var, &d)
         cdef bytes py_string
         py_string = var
         free(var)
         return py_string.decode("utf-8")
 
     @pet.setter
-    def pet(self, char *var):
-        cdef int l = len(var)
-        wrapper.files_set_pet(&self._ptr, var, &l)
+    def pet(self, str var):
+        bvar = var.encode("utf-8")
+        cdef char* cvar
+        cvar = bvar
+        cdef int d = len(cvar)
+        wrapper.files_set_pet(&self._ptr, cvar, &d)
     
     @property
     def snow(self):
-        cdef int l
-        wrapper.files_get_snow_size(&self._ptr, &l)
-        cdef char* var = <char *> malloc((l + 1) * sizeof(char))
-        wrapper.files_get_snow(&self._ptr, var, &l)
+        cdef int d
+        wrapper.files_get_snow_size(&self._ptr, &d)
+        cdef char* var = <char *> malloc((d + 1) * sizeof(char))
+        wrapper.files_get_snow(&self._ptr, var, &d)
         cdef bytes py_string
         py_string = var
         free(var)
         return py_string.decode("utf-8")
 
     @snow.setter
-    def snow(self, char *var):
-        cdef int l = len(var)
-        wrapper.files_set_snow(&self._ptr, var, &l)
+    def snow(self, str var):
+        bvar = var.encode("utf-8")
+        cdef char* cvar
+        cvar = bvar
+        cdef int d = len(cvar)
+        wrapper.files_set_snow(&self._ptr, cvar, &d)
 
     @property
     def temperature(self):
-        cdef int l
-        wrapper.files_get_temperature_size(&self._ptr, &l)
-        cdef char* var = <char *> malloc((l + 1) * sizeof(char))
-        wrapper.files_get_temperature(&self._ptr, var, &l)
+        cdef int d
+        wrapper.files_get_temperature_size(&self._ptr, &d)
+        cdef char* var = <char *> malloc((d + 1) * sizeof(char))
+        wrapper.files_get_temperature(&self._ptr, var, &d)
         cdef bytes py_string
         py_string = var
         free(var)
         return py_string.decode("utf-8")
 
     @temperature.setter
-    def temperature(self, char *var):
-        cdef int l = len(var)
-        wrapper.files_set_temperature(&self._ptr, var, &l)
+    def temperature(self, str var):
+        bvar = var.encode("utf-8")
+        cdef char* cvar
+        cvar = bvar
+        cdef int d = len(cvar)
+        wrapper.files_set_temperature(&self._ptr, cvar, &d)
 
     @property
     def riverobs(self):
-        cdef int l
-        wrapper.files_get_riverobs_size(&self._ptr, &l)
-        cdef char* var = <char *> malloc((l + 1) * sizeof(char))
-        wrapper.files_get_riverobs(&self._ptr, var, &l)
+        cdef int d
+        wrapper.files_get_riverobs_size(&self._ptr, &d)
+        cdef char* var = <char *> malloc((d + 1) * sizeof(char))
+        wrapper.files_get_riverobs(&self._ptr, var, &d)
         cdef bytes py_string
         py_string = var
         free(var)
         return py_string.decode("utf-8")
 
     @riverobs.setter
-    def riverobs(self, char *var):
-        cdef int l = len(var)
-        wrapper.files_set_riverobs(&self._ptr, var, &l)
+    def riverobs(self, str var):
+        bvar = var.encode("utf-8")
+        cdef char* cvar
+        cvar = bvar
+        cdef int d = len(cvar)
+        wrapper.files_set_riverobs(&self._ptr, cvar, &d)
 
     @property
     def riverpumping(self):
-        cdef int l
-        wrapper.files_get_riverpumping_size(&self._ptr, &l)
-        cdef char* var = <char *> malloc((l + 1) * sizeof(char))
-        wrapper.files_get_riverpumping(&self._ptr, var, &l)
+        cdef int d
+        wrapper.files_get_riverpumping_size(&self._ptr, &d)
+        cdef char* var = <char *> malloc((d + 1) * sizeof(char))
+        wrapper.files_get_riverpumping(&self._ptr, var, &d)
         cdef bytes py_string
         py_string = var
         free(var)
         return py_string.decode("utf-8")
 
     @riverpumping.setter
-    def riverpumping(self, char *var):
-        cdef int l = len(var)
-        wrapper.files_set_riverpumping(&self._ptr, var, &l)
+    def riverpumping(self, str var):
+        bvar = var.encode("utf-8")
+        cdef char* cvar
+        cvar = bvar
+        cdef int d = len(cvar)
+        wrapper.files_set_riverpumping(&self._ptr, cvar, &d)
 
     @property
     def groundwaterobs(self):
-        cdef int l
-        wrapper.files_get_groundwaterobs_size(&self._ptr, &l)
-        cdef char* var = <char *> malloc((l + 1) * sizeof(char))
-        wrapper.files_get_groundwaterobs(&self._ptr, var, &l)
+        cdef int d
+        wrapper.files_get_groundwaterobs_size(&self._ptr, &d)
+        cdef char* var = <char *> malloc((d + 1) * sizeof(char))
+        wrapper.files_get_groundwaterobs(&self._ptr, var, &d)
         cdef bytes py_string
         py_string = var
         free(var)
         return py_string.decode("utf-8")
 
     @groundwaterobs.setter
-    def groundwaterobs(self, char *var):
-        cdef int l = len(var)
-        wrapper.files_set_groundwaterobs(&self._ptr, var, &l)
+    def groundwaterobs(self, str var):
+        bvar = var.encode("utf-8")
+        cdef char* cvar
+        cvar = bvar
+        cdef int d = len(cvar)
+        wrapper.files_set_groundwaterobs(&self._ptr, cvar, &d)
 
     @property
     def groundwaterpumping(self):
-        cdef int l
-        wrapper.files_get_groundwaterpumping_size(&self._ptr, &l)
-        cdef char* var = <char *> malloc((l + 1) * sizeof(char))
-        wrapper.files_get_groundwaterpumping(&self._ptr, var, &l)
+        cdef int d
+        wrapper.files_get_groundwaterpumping_size(&self._ptr, &d)
+        cdef char* var = <char *> malloc((d + 1) * sizeof(char))
+        wrapper.files_get_groundwaterpumping(&self._ptr, var, &d)
         cdef bytes py_string
         py_string = var
         free(var)
         return py_string.decode("utf-8")
 
     @groundwaterpumping.setter
-    def groundwaterpumping(self, char *var):
-        cdef int l = len(var)
-        wrapper.files_set_groundwaterpumping(&self._ptr, var, &l)
+    def groundwaterpumping(self, str var):
+        bvar = var.encode("utf-8")
+        cdef char* cvar
+        cvar = bvar
+        cdef int d = len(cvar)
+        wrapper.files_set_groundwaterpumping(&self._ptr, cvar, &d)
 
     @property
     def tree(self):
-        cdef int l
-        wrapper.files_get_tree_size(&self._ptr, &l)
-        cdef char* var = <char *> malloc((l + 1) * sizeof(char))
-        wrapper.files_get_tree(&self._ptr, var, &l)
+        cdef int d
+        wrapper.files_get_tree_size(&self._ptr, &d)
+        cdef char* var = <char *> malloc((d + 1) * sizeof(char))
+        wrapper.files_get_tree(&self._ptr, var, &d)
         cdef bytes py_string
         py_string = var
         free(var)
         return py_string.decode("utf-8")
 
     @tree.setter
-    def tree(self, char *var):
-        cdef int l = len(var)
-        wrapper.files_set_tree(&self._ptr, var, &l)
+    def tree(self, str var):
+        bvar = var.encode("utf-8")
+        cdef char* cvar
+        cvar = bvar
+        cdef int d = len(cvar)
+        wrapper.files_set_tree(&self._ptr, cvar, &d)

@@ -50,6 +50,7 @@ libwrapper_dep = declare_dependency(
 # Python extensions
 components = {
   '_keywords':'_keywords.pyx',
+  '_base_wrapper_class':'_base_wrapper_class.pyx',
   'basin':'basin.pyx',
   'correction':'correction.pyx',
   'criteria':'criteria.pyx',
@@ -117,6 +118,7 @@ endforeach
 
 python_sources = [
   '__init__.py',
+  '_base_wrapper_class.pyi',
   '_keywords.pyi',
   '_utils.py',
   'basin.pyi',

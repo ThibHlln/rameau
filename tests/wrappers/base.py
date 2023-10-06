@@ -2,7 +2,8 @@ import numpy as np
 import pandas as pd
 import unittest
 import pygardenia as pg
-from pygardenia.wrappers._utils import _construct_type
+from pygardenia.wrappers._utils import _build_type
+import pickle
 
 class DummyType:
     pass
@@ -15,31 +16,43 @@ class BaseTestCase:
         def setUpClass(cls):
             cls.dates = pd.date_range("2000-1-1", "2000-1-3")
 
-        def test_construct_type(self):
+        def test_build_type(self):
             foo = self.obj(**{key:value for key, value in self.keys.items()})
-            var = _construct_type(self.keys, self.obj)
+            var = _build_type(self.keys, self.obj)
             self.assertEqual(var, foo)
 
         def test_constructor(self):
             foo = self.obj(**{key:value for key, value in self.keys.items()})
             for key, value in self.keys.items():
                 with self.subTest(key):
-                    if type(value) is np.ndarray:
-                        np.testing.assert_array_equal(
-                            getattr(foo, key), value
-                        )
-                    elif type(value) is pd.DatetimeIndex:
+                    toto = getattr(foo, key)
+                    if type(toto) is np.ndarray:
+                        if toto.dtype == float or toto.dtype == int:
+                            np.testing.assert_array_almost_equal(
+                                toto, value
+                            )
+                        else:
+                            np.testing.assert_array_equal(
+                                toto, value
+                            )
+                    elif type(toto) is pd.DatetimeIndex:
                         pd.testing.assert_index_equal(
-                            getattr(foo, key), value
+                            toto, value
                         )
                     else:
-                        self.assertEqual(getattr(foo, key), value)
+                        self.assertEqual(toto, value)
 
         def test_type_error(self):
             for key in self.keys:
                 with self.subTest(key):
                     with self.assertRaises(TypeError):
                         self.obj(**{key:DummyType()})
+
+        def test_pickle(self):
+            foo = self.obj(**{key:value for key, value in self.keys.items()})
+            foo_data = pickle.dumps(foo)
+            foo_new = pickle.loads(foo_data)
+            self.assertEqual(foo, foo_new)
 
     class BaseParamClass(BaseInput):
         @classmethod
