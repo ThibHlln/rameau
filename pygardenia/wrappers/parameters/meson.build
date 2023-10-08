@@ -1,0 +1,52 @@
+subdir('groundwater')
+subdir('pumping')
+subdir('snow')
+subdir('surface')
+
+components = {
+  'basin':'basin.pyx',
+  'correction':'correction.pyx',
+  'files':'files.pyx',
+  'forecast':'forecast.pyx',
+  'input_format':'input_format.pyx',
+  'meteo':'meteo.pyx',
+  'optimization':'optimization.pyx',
+  'overflow':'overflow.pyx',
+  'parameter':'parameter.pyx',
+  'river':'river.pyx',
+  'transfer_reservoir':'transfer_reservoir.pyx', 
+  'tree':'tree.pyx', 
+}
+
+foreach name, source : components
+  py.extension_module(
+    name,
+    [source],
+    include_directories : [inc_np],
+    dependencies : [dep_py, libwrapper_dep],
+    install : true,
+    subdir : 'pygardenia/wrappers/parameters',
+    link_args : link_args
+  )
+endforeach
+
+python_sources = [
+  '__init__.py',
+  'basin.pyi',
+  'correction.pyi',
+  'files.pyi',
+  'forecast.pyi',
+  'input_format.pyi',
+  'meteo.pyi',
+  'optimization.pyi',
+  'overflow.pyi',
+  'parameter.pyi',
+  'river.pyi',
+  'transfer_reservoir.pyi',
+  'tree.pyi',
+]
+
+py.install_sources(
+  python_sources,
+  subdir: 'pygardenia/wrappers/parameters'
+)

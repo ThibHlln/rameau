@@ -5,13 +5,13 @@ cimport numpy as np
 import pygardenia as pg
 
 from pygardenia.wrappers._base_wrapper_class cimport BaseWrapperClass
-from pygardenia.wrappers.simulation cimport Simulation, ForecastSimulation, OptiSimulation
-from pygardenia.wrappers.input_control cimport InputControl
-from pygardenia.wrappers.optimization cimport Optimization
-from pygardenia.wrappers.forecast cimport Forecast
-from pygardenia.wrappers.tree cimport Tree
+from pygardenia.wrappers.simulation.simulation cimport Simulation, ForecastSimulation, OptiSimulation
+from pygardenia.wrappers.io.input_control cimport InputControl
+from pygardenia.wrappers.parameters.optimization cimport Optimization
+from pygardenia.wrappers.parameters.forecast cimport Forecast
+from pygardenia.wrappers.parameters.tree cimport Tree
 cimport pygardenia.wrappers.mod_main as mod_main
-from pygardenia.wrappers.serde_error cimport ErrorType
+from pygardenia.wrappers.records.serde_error cimport ErrorType
 cimport pygardenia.wrappers.model as wrapper
 from pygardenia.wrappers._utils import _build_type
 

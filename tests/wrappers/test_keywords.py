@@ -1,4 +1,4 @@
-from pygardenia.wrappers._keywords import get_keywords
+from pygardenia.wrappers.records._keywords import get_keywords
 import unittest
 
 class TestKeywords(unittest.TestCase):
