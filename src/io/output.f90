@@ -66,7 +66,7 @@ contains
                 '";"', self%nbasin - 1, '";"'
         endif
         do i = kstart, kend
-            write(iul, fmt) dates(i)%strftime("%FT%H:%M:%S"), self%data(i, :)
+            write(iul, fmt) dates(i)%strftime("%F %H:%M:%S"), self%data(i, :)
         enddo
         close(iul)
 

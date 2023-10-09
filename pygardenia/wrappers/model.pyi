@@ -1,6 +1,7 @@
 from pygardenia.wrappers._base_wrapper_class import BaseWrapperClass
 from typing import Optional, Union, Literal
 import pygardenia as pg
+import numpy as np
 import datetime
 
 class Model(BaseWrapperClass):
@@ -46,6 +47,6 @@ class Model(BaseWrapperClass):
         name: str,
         emission_date: Optional[datetime.datetime] = None,
         scope: Union[int, float] = datetime.timedelta(1),
-        input_format: Optional[Union[dict, pg.InputFormat]] = None,
-        files: Optional[Union[dict, pg.Files]] = None
+        input_control: Optional[pg.InputControl] = None,
+        year_members: Optional[np.ndarray[int]] = None
     ) -> pg.ForecastSimulation: ...
