@@ -3,7 +3,7 @@ module mod_forecast_control
     
     use mod_input
     use mod_multiple_inputs
-    use mod_forecast
+    use mod_forecast_options
     use mod_tree
     use mod_input_control
     use mod_output_control
@@ -25,7 +25,7 @@ module mod_forecast_control
 
     type, public :: forecast_control
         type(input_control) :: fcast_inputc
-        type(forecast) :: fcast
+        type(forecast_options) :: fcast
         integer :: iemission
         integer :: ntimestep
         type(timedelta) :: deltat
@@ -36,6 +36,7 @@ module mod_forecast_control
         procedure :: config_forecast
         procedure :: get_emission_states
         procedure :: emit_ensemble_forecast
+        procedure :: output_correction_halflife
         procedure :: reallocate_output_control
         procedure, private :: read_field
         procedure, private :: check_input_forecast
@@ -46,7 +47,7 @@ contains
     
     subroutine init_forecast(self, fcast)
         class(forecast_control), intent(inout) :: self
-        type(forecast), intent(in) :: fcast
+        type(forecast_options), intent(in) :: fcast
         self%fcast = fcast
     end subroutine
 
@@ -194,9 +195,10 @@ contains
         associate(fc => sim%fcast_outputc)
 
         if (allocated(fc%dates)) deallocate(fc%dates)
-        allocate(fc%dates(self%ntimestep))
-        fc%dates(1) = self%fcast%emission_date + self%deltat
-        do j = 2, self%ntimestep
+        allocate(fc%dates(self%ntimestep + 1))
+        fc%dates(1) = self%fcast%emission_date
+        fc%dates(2) = self%fcast%emission_date + self%deltat
+        do j = 3, self%ntimestep
             fc%dates(j) = fc%dates(j-1) + self%deltat
         end do
 
@@ -206,8 +208,8 @@ contains
         allocate(fc%watertable(size(self%fcast%year_members)))
 
         do i = 1, size(self%fcast%year_members)
-            call fc%riverflow(i)%init(self%ntimestep, basin_tree%nbasin)
-            call fc%watertable(i)%init(self%ntimestep, basin_tree%nbasin)
+            call fc%riverflow(i)%init(self%ntimestep + 1, basin_tree%nbasin)
+            call fc%watertable(i)%init(self%ntimestep + 1, basin_tree%nbasin)
         enddo
 
         end associate
@@ -259,7 +261,7 @@ contains
             )
             ! Find indice of first forecast time step
             call find_date_pos( &
-                start_date + self%deltat, &
+                start_date, &
                 self%fcast_inputc%rainfall%dates, istart &
             )
             end_date = start_date + self%fcast%scope
@@ -281,17 +283,43 @@ contains
             call sim%run( &
                 self%iemission + 1, self%iemission + self%ntimestep &
             )
-
             sim%fcast_outputc%riverflow(i)%data(:, :) = oc%riverflow%data( &
-                self%iemission + 1:self%iemission + self%ntimestep, : &
+                self%iemission:self%iemission + self%ntimestep, : &
             )
             sim%fcast_outputc%watertable(i)%data(:, :) = oc%watertable%data( &
-                self%iemission + 1:self%iemission + self%ntimestep, : &
+                self%iemission:self%iemission + self%ntimestep, : &
             )
         enddo
 
         end associate
     end subroutine emit_ensemble_forecast
+
+    subroutine output_correction_halflife(self, data_sim, data_obs, hl)
+        class(forecast_control), intent(inout) :: self
+        type(member), intent(inout) :: data_sim(:)
+        type(input), intent(in) :: data_obs
+        real, intent(in) :: hl(:)
+
+        real, allocatable :: error(:), coeff(:)
+        integer :: i, j
+
+        allocate(error(data_obs%nbasin))
+        allocate(coeff(data_obs%nbasin))
+
+        coeff(:) = 0.0
+        where(hl(:) /= 0.0) coeff(:) = exp(-log(2.0) / hl(:))
+
+        do i = 1, size(self%fcast%year_members)
+            error(:) = 0.0
+            where(data_obs%data(self%iemission, :) /= data_obs%nodata) &
+                error = data_sim(i)%data(1, :) - data_obs%data(self%iemission, :)
+            data_sim(i)%data(1, :) = data_sim(i)%data(1, :) - error(:)
+            do j = 2, self%ntimestep + 1
+                data_sim(i)%data(j, :) = data_sim(i)%data(j, :) - error(:) * coeff(:)
+                coeff(:) = coeff(:) * coeff(:)
+            end do
+        end do
+    end subroutine
 
     subroutine reallocate_output_control(self, sim)
         class(forecast_control), intent(inout) :: self

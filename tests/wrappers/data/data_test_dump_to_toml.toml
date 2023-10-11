@@ -19,6 +19,7 @@ toml = true
 [forecast]
 forecast = false
 emission-date = 2000-01-01 00:00:00.000
+correction = "no"
 time-step = { seconds = 172800 }
 [forecast.input-format]
 multiple-meteo-files = false
@@ -39,6 +40,8 @@ river-objective-function = "nse"
 [basin.all]
 meteo.columns = [ 1, 2 ]
 meteo.weights = [ 0.50000, 1.00000 ]
+forecast.river.halflife = 0.00000
+forecast.groundwater.halflife = 0.00000
 correction.area = { value = 1.00000, lower = 0.00100, upper = 7.00000, opti = false, sameas = 0 }
 correction.rainfall = { value = 1.20000, lower = -0.20000, upper = 5.00000, opti = true, sameas = 0 }
 correction.pet = { value = 1.20000, lower = -0.20000, upper = 5.00000, opti = true, sameas = 0 }

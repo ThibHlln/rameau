@@ -24,7 +24,9 @@ from pygardenia.wrappers.io.output_control import OutputControl
 from pygardenia.wrappers.forecast.forecast_output_control import ForecastOutputControl
 from pygardenia.wrappers.utils.criteria import CriteriaRiverflow, CriteriaGroundwater
 from pygardenia.wrappers.parameters.optimization import Optimization
-from pygardenia.wrappers.parameters.forecast import Forecast
+from pygardenia.wrappers.parameters.forecast_options import ForecastOptions
 from pygardenia.wrappers.model import Model
 from pygardenia.wrappers.parameters.files import Files
 from pygardenia.wrappers.parameters.input_format import InputFormat
+from pygardenia.wrappers.parameters.forecast.forecast_correction import ForecastCorrection
+from pygardenia.wrappers.parameters.forecast.forecast_parameters import ForecastParameters

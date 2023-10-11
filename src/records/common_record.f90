@@ -9,7 +9,7 @@ module mod_common_record
     use mod_optimization
     use mod_input_format
     use mod_output_format
-    use mod_forecast
+    use mod_forecast_options
 
     use mod_keywords
 
@@ -26,7 +26,7 @@ module mod_common_record
 
         type(files) :: filenames
         type(optimization) :: opt
-        type(forecast) :: forecast
+        type(forecast_options) :: forecast
     contains
         !> Read configuration data from TOML data structure
         procedure :: load_from_toml
@@ -119,7 +119,7 @@ contains
     subroutine read_forecast(context, error, input, table)
         type(toml_context), intent(out) :: context
         type(error_type), allocatable, intent(out) :: error
-        type(forecast), intent(out) :: input
+        type(forecast_options), intent(out) :: input
         type(toml_table), intent(inout) :: table
 
         type(toml_array), pointer :: array
@@ -177,11 +177,16 @@ contains
             if (allocated(error)) return
         end if
 
+        call get_value(table, ycorrection, input%correction, &
+            "no", stat, origin)
+        call error_message(yforecast, 'string value', stat, origin, context, error)
+        if (allocated(error)) return
+
     end subroutine read_forecast
 
     subroutine read_year_members_array(context, input, array)
         type(toml_context), intent(out) :: context
-        type(forecast), intent(inout) :: input
+        type(forecast_options), intent(inout) :: input
         type(toml_array), pointer, intent(inout) :: array
 
         if (associated(array)) then
@@ -194,7 +199,7 @@ contains
     subroutine read_year_members_table(context, error, input, table)
         type(toml_context), intent(out) :: context
         type(error_type), allocatable, intent(out) :: error
-        type(forecast), intent(inout) :: input
+        type(forecast_options), intent(inout) :: input
         type(toml_table), intent(inout) :: table
 
         integer :: stat, origin
@@ -475,7 +480,7 @@ contains
 
     subroutine write_forecast(table, input)
         type(toml_table), intent(inout) :: table
-        type(forecast), intent(in) :: input
+        type(forecast_options), intent(in) :: input
 
         type(datetime) :: emission_default
         type(toml_table), pointer :: child
@@ -502,6 +507,8 @@ contains
 
         call write_input_format(child, input%input_fmt)
         call write_files_forecast(child, input%files)
+
+        call set_value(child, ycorrection, input%correction)
     end subroutine
 
     subroutine write_input_format(table, input)

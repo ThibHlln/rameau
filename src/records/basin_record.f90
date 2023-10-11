@@ -22,6 +22,9 @@ module mod_basin_record
     use mod_gw_halflife
     use mod_degree_day
 
+    use mod_forecast_parameters
+    use mod_forecast_correction
+
     use mod_maxcount
     use mod_write_value
 
@@ -141,6 +144,52 @@ contains
         deallocate(mask)
     end subroutine basin_exists
 
+    subroutine read_forecast_correction(context, error, input, table)
+        type(toml_context), intent(out) :: context
+        type(error_type), allocatable, intent(out) :: error
+        type(forecast_correction), intent(inout) :: input(:)
+        type(toml_table), intent(inout) :: table
+
+        integer :: stat, origin
+
+        real :: val
+
+        call get_value(table, yhalflife, val, stat=stat, origin=origin)
+        call error_message(yhalflife, 'real value', stat, origin, context, error)
+        if (allocated(error)) return
+        input(:)%halflife = val
+    end subroutine
+
+    subroutine read_forecast(context, error, input, table)
+        type(toml_context), intent(out) :: context
+        type(error_type), allocatable, intent(out) :: error
+        type(forecast_parameters), intent(inout) :: input(:)
+        type(toml_table), intent(inout) :: table
+
+        type(toml_table), pointer :: child
+
+        integer :: stat, origin
+
+        call get_value(table, yriver, child, requested=.false., stat=stat, origin=origin)
+        call error_message(yriver, 'table', stat, origin, context, error)
+        if (allocated(error)) return
+
+        if (associated(child)) then
+            call read_forecast_correction(context, error, input%river, child)
+            if (allocated(error)) return
+        end if
+
+        call get_value(table, ygroundwater, child, requested=.false., stat=stat, origin=origin)
+        call error_message(ygroundwater, 'table', stat, origin, context, error)
+        if (allocated(error)) return
+
+        if (associated(child)) then
+            call read_forecast_correction(context, error, input%groundwater, child)
+            if (allocated(error)) return
+        end if
+
+    end subroutine
+
     subroutine read_basin(context, error, input, table)
         type(toml_context), intent(out) :: context
         type(error_type), allocatable, intent(out) :: error
@@ -150,6 +199,15 @@ contains
         type(toml_table), pointer :: child
 
         integer :: stat, origin
+
+        call get_value(table, yforecast, child, requested=.false., stat=stat, origin=origin)
+        call error_message(yforecast, 'table', stat, origin, context, error)
+        if (allocated(error)) return
+
+        if (associated(child)) then
+            call read_forecast(context, error, input%forecast, child)
+            if (allocated(error)) return
+        end if
 
         call get_value(table, yriver, child, requested=.false., stat=stat, origin=origin)
         call error_message(yriver, 'table', stat, origin, context, error)
@@ -1105,6 +1163,22 @@ contains
             child, trim(label), keys2, &
             rbas%meteo%weights, &
             abas%meteo%weights, switch &
+        )
+
+        keys3(1) = yforecast
+        keys3(2) = yriver
+        keys3(3) = yhalflife
+        call write_value( &
+            child, trim(label), keys3, &
+            rbas%forecast%river%halflife, &
+            b%forecast%river%halflife, switch &
+        )
+
+        keys3(2) = ygroundwater
+        call write_value( &
+            child, trim(label), keys3, &
+            rbas%forecast%groundwater%halflife, &
+            b%forecast%groundwater%halflife, switch &
         )
 
         keys2(1)= ycorrection

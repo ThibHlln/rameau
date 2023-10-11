@@ -151,7 +151,7 @@ contains
         real :: val
         real :: min
         real :: max
-        integer :: opt
+        logical :: opt
         integer :: sameas
 
         val = maxcount(x%value)

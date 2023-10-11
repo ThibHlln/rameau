@@ -1,3 +1,4 @@
+subdir('forecast')
 subdir('groundwater')
 subdir('pumping')
 subdir('snow')
@@ -7,7 +8,7 @@ components = {
   'basin':'basin.pyx',
   'correction':'correction.pyx',
   'files':'files.pyx',
-  'forecast':'forecast.pyx',
+  'forecast_options':'forecast_options.pyx',
   'input_format':'input_format.pyx',
   'meteo':'meteo.pyx',
   'optimization':'optimization.pyx',
@@ -35,7 +36,7 @@ python_sources = [
   'basin.pyi',
   'correction.pyi',
   'files.pyi',
-  'forecast.pyi',
+  'forecast_options.pyi',
   'input_format.pyi',
   'meteo.pyi',
   'optimization.pyi',

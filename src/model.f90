@@ -13,7 +13,7 @@ module mod_model
     use mod_forecast_control
     use mod_common_record
     use mod_basin_record
-    use mod_forecast
+    use mod_forecast_options
     use mod_optimization
 
     implicit none
@@ -340,13 +340,13 @@ contains
         character(len=*), intent(in) :: name
         class(simulation), intent(out) :: sim
         type(error_type), allocatable, intent(out) :: error
-        type(forecast), intent(in), optional :: fcast
+        type(forecast_options), intent(in), optional :: fcast
 
         real, allocatable :: states(:, :)
 
         type(input_control) :: inputc
         type(output_control) :: outputc
-        type(forecast) :: fcast_save
+        type(forecast_options) :: fcast_save
 
         inputc = self%inputc
 
@@ -371,10 +371,30 @@ contains
             allocate( &
                 states(self%basin_tree%nbasin, 5 + self%basin_tree%ngw_reservoir) &
             )
+
             call self%forecastc%get_emission_states(sim, states)
             call self%forecastc%emit_ensemble_forecast(sim, states, error)
+
+            if (self%forecastc%fcast%correction == 'halflife') then
+                call self%forecastc%output_correction_halflife( &
+                    sim%fcast_outputc%riverflow, &
+                    inputc%riverobs, &
+                    sim%basin_tree%basins(:)%forecast%river%halflife &
+                )
+
+                call self%forecastc%output_correction_halflife( &
+                    sim%fcast_outputc%watertable, &
+                    inputc%groundwaterobs, &
+                    sim%basin_tree%basins(:)%forecast%groundwater%halflife &
+                )
+            endif
+
+            ! Update the inputc pointer since it changes while emitting forecasts
             call sim%update_inputc(inputc)
+
+            ! Reallocate output_control in order to have only historic periods
             call self%forecastc%reallocate_output_control(sim)
+
             if (present(fcast)) then
                 sim%fcast = fcast
                 call self%forecastc%init(fcast_save)

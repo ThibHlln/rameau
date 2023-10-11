@@ -1,6 +1,6 @@
 from pygardenia.wrappers._base_wrapper_class cimport BaseWrapperClass
 from pygardenia.wrappers.parameters.tree cimport Tree
-from pygardenia.wrappers.parameters.forecast cimport Forecast
+from pygardenia.wrappers.parameters.forecast_options cimport ForecastOptions
 from pygardenia.wrappers.parameters.optimization cimport Optimization
 from pygardenia.wrappers.io.output_control cimport OutputControl
 from pygardenia.wrappers.forecast.forecast_output_control cimport ForecastOutputControl
@@ -75,7 +75,7 @@ cdef class OptiSimulation(Simulation):
 cdef class ForecastSimulation(OptiSimulation):
     __slots__ = (
         "name", "tree", "output_control",
-        "optimization", "forecast",
+        "optimization", "forecast_options",
         "forecast_output_control"
     )
     def __cinit__(self, *args, **kwargs):
@@ -95,8 +95,8 @@ cdef class ForecastSimulation(OptiSimulation):
         return var
 
     @property
-    def forecast(self):
-        var = Forecast._no_alloc()
-        wrapper.forecast_simulation_get_forecast(&self._ptr, &var._ptr)
+    def forecast_options(self):
+        var = ForecastOptions._no_alloc()
+        wrapper.forecast_simulation_get_forecast_options(&self._ptr, &var._ptr)
         return var
     

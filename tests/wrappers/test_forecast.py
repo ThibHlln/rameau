@@ -11,7 +11,8 @@ class TestForecast(BaseTestCase.BaseParamClass):
             "input_control":pg.InputControl(
                 rainfall=self.data, pet=self.data,
             ),
-            "year_members":np.array([1992, 1993, 1994])
+            "year_members":np.array([1992, 1993, 1994]),
+            "correction":'halflife'
         }
-        self.obj = pg.Forecast
+        self.obj = pg.ForecastOptions
     

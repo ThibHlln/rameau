@@ -21,7 +21,6 @@ class TestModel(BaseTestCase.BaseBasinClass):
             "thornthwaite_reservoir":self.thorn,
             "progressive_reservoir":self.prog,
             "transfer_reservoir":self.trans,
-            "transfer_reservoir":self.trans,
             "snow_reservoir":self.snow,
             "pumping":self.pump,
             "groundwater":self.gw,
@@ -104,7 +103,7 @@ class TestModel(BaseTestCase.BaseBasinClass):
             emission_date=datetime.datetime(2000, 1, 1),
             scope=datetime.timedelta(days=2)
         )
-        fcast = pg.Forecast(
+        fcast = pg.ForecastOptions(
             emission_date=datetime.datetime(2000, 1, 1),
             scope=datetime.timedelta(days=2)
         )
@@ -112,7 +111,7 @@ class TestModel(BaseTestCase.BaseBasinClass):
         self.assertIsInstance(sim, pg.ForecastSimulation)
         self.assertIsInstance(sim.output_control, pg.OutputControl)
         self.assertIsInstance(sim.forecast_output_control, pg.ForecastOutputControl)
-        self.assertEqual(sim.forecast, fcast)
+        self.assertEqual(sim.forecast_options, fcast)
     
     def test_two_run_forecast(self):
         model = pg.Model(**self.keys)
@@ -140,7 +139,7 @@ class TestModel(BaseTestCase.BaseBasinClass):
             starting_date=datetime.datetime(2000, 1, 1),
             ending_date=datetime.datetime(2000, 1, 2)
         )
-        fcast = pg.Forecast(
+        fcast = pg.ForecastOptions(
             emission_date=datetime.datetime(2000, 1, 1),
             scope=datetime.timedelta(days=2)
         )
@@ -150,7 +149,7 @@ class TestModel(BaseTestCase.BaseBasinClass):
         fcast.files = pg.Files(
             rainfall='foo'
         )
-        model.forecast = fcast
+        model.forecast_options = fcast
         model.optimization = opt
         model.input_control.files = pg.Files(rainfall='foo/f o o/féo')
         with tempfile.TemporaryDirectory() as tmpdirname:

@@ -6,6 +6,7 @@ module mod_basin
     use mod_transfer_reservoir
     use mod_snow_reservoir
     use mod_groundwater
+    use mod_forecast_parameters
 
     use mod_river
     use mod_meteo
@@ -26,8 +27,12 @@ module mod_basin
 
         logical :: is_source = .false.
         logical :: is_confluence = .false.
+        
+        type(meteo) :: meteo
+        type(forecast_parameters) :: forecast
 
         type(river) :: river
+        type(groundwater) :: gw
         
         type(correction) :: correction
         type(thornthwaite_reservoir) :: thornthwaite
@@ -35,10 +40,5 @@ module mod_basin
         type(transfer_reservoir) :: transfer
         type(snow_reservoir) :: snow
         type(pumping) :: pumping
-
-        type(groundwater) :: gw
-        
-        type(meteo) :: meteo
     end type
-
 end module mod_basin

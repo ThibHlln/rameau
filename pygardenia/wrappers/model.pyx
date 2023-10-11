@@ -8,7 +8,7 @@ from pygardenia.wrappers._base_wrapper_class cimport BaseWrapperClass
 from pygardenia.wrappers.simulation.simulation cimport Simulation, ForecastSimulation, OptiSimulation
 from pygardenia.wrappers.io.input_control cimport InputControl
 from pygardenia.wrappers.parameters.optimization cimport Optimization
-from pygardenia.wrappers.parameters.forecast cimport Forecast
+from pygardenia.wrappers.parameters.forecast_options cimport ForecastOptions
 from pygardenia.wrappers.parameters.tree cimport Tree
 cimport pygardenia.wrappers.mod_main as mod_main
 from pygardenia.wrappers.records.serde_error cimport ErrorType
@@ -16,7 +16,7 @@ cimport pygardenia.wrappers.model as wrapper
 from pygardenia.wrappers._utils import _build_type
 
 cdef class Model(BaseWrapperClass):
-    __slots__ = ("tree", "input_control", "optimization", "forecast")
+    __slots__ = ("tree", "input_control", "optimization", "forecast_options")
     def __cinit__(self, *args, **kwargs):
         self._alloc = kwargs.get("_alloc", True)
         if self._alloc:
@@ -31,7 +31,7 @@ cdef class Model(BaseWrapperClass):
         self.input_control = _build_type(input_control, pg.InputControl)
         self._check_nbasins()
         self.optimization = pg.Optimization()
-        self.forecast = pg.Forecast()
+        self.forecast_options = pg.ForecastOptions()
         self.input_control.apply_meteo_weights(self.tree)
     
     @staticmethod
@@ -106,7 +106,8 @@ cdef class Model(BaseWrapperClass):
         emission_date=None,
         scope=datetime.timedelta(1),
         input_control=None,
-        year_members=None
+        year_members=None,
+        correction=None,
         ):
         if year_members is None:
             if input_control is None:
@@ -120,15 +121,16 @@ cdef class Model(BaseWrapperClass):
 
         attrs = {
             "emission_date":emission_date, "scope":scope,
-            "input_control":input_control, "year_members":year_members
+            "input_control":input_control, "year_members":year_members,
+            "correction":correction
         }
         kwargs = {}
         for key, value in attrs.items():
             if value is not None:
                 kwargs[key] = value
             else:
-                kwargs[key] = getattr(self.forecast, key)
-        fcast = Forecast(**kwargs)
+                kwargs[key] = getattr(self.forecast_options, key)
+        fcast = ForecastOptions(**kwargs)
         return self._run_forecast(name.encode("utf-8"), fcast)
     
     @property
@@ -162,14 +164,14 @@ cdef class Model(BaseWrapperClass):
         wrapper.model_set_opt(&self._ptr, &var._ptr)
     
     @property
-    def forecast(self):
-        var = Forecast._no_alloc()
-        wrapper.model_get_forecast(&self._ptr, &var._ptr)
+    def forecast_options(self):
+        var = ForecastOptions._no_alloc()
+        wrapper.model_get_forecast_options(&self._ptr, &var._ptr)
         return var
     
-    @forecast.setter
-    def forecast(self, Forecast var):
-        wrapper.model_set_forecast(&self._ptr, &var._ptr)
+    @forecast_options.setter
+    def forecast_options(self, ForecastOptions var):
+        wrapper.model_set_forecast_options(&self._ptr, &var._ptr)
 
     def _check_nbasins(self):
         wrapper.model_check_nbasins(&self._ptr)
@@ -196,7 +198,7 @@ cdef class Model(BaseWrapperClass):
             raise RuntimeError(error.message.decode("utf-8"))
         return sim
 
-    def _run_forecast(self, char name[1001], Forecast fcast):
+    def _run_forecast(self, char name[1001], ForecastOptions fcast):
         sim = ForecastSimulation()
         if fcast.input_control is not None:
             wrapper.model_set_inputc_forecast(&self._ptr, &fcast.input_control._ptr)

@@ -34,7 +34,7 @@ def create_model_from_eros(path, encoding='latin-1'):
     optimization, input_format, basins = eros.read_parameter(
         files["ros"], gw_pump, riv_pump, encoding=encoding
     )
-    forecast = pg.Forecast()
+    forecast = pg.ForecastOptions()
     forecast.files = pg.Files(
         rainfall=files["forecast_rainfall"],
         pet=files["forecast_pet"],

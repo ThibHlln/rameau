@@ -19,7 +19,7 @@ class Model(BaseWrapperClass):
         self.tree: pg.Tree
         self.input_control: pg.InputControl
         self.optimization: pg.Optimization
-        self.forecast: pg.Forecast
+        self.forecast_options: pg.ForecastOptions
     @staticmethod
     def from_toml(path: str) -> pg.Model: ...
     def to_toml(
@@ -48,5 +48,6 @@ class Model(BaseWrapperClass):
         emission_date: Optional[datetime.datetime] = None,
         scope: Union[int, float] = datetime.timedelta(1),
         input_control: Optional[pg.InputControl] = None,
-        year_members: Optional[np.ndarray[int]] = None
+        year_members: Optional[np.ndarray[int]] = None,
+        correction: Optional[Literal["no", "halflife"]] = None
     ) -> pg.ForecastSimulation: ...

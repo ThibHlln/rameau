@@ -14,11 +14,13 @@ class OptiSimulation(Simulation):
     """
     OptiSimulation class.
     """
-    pass
+    def __init__(self) -> None:
+        self.optimization: pg.Optimization
 
 class ForecastSimulation(OptiSimulation):
     """
     ForecastSimulation class.
     """
     def __init__(self) -> None:
+        self.forecast_options: pg.ForecastOptions
         self.forecast_output_control: pg.ForecastOutputControl

@@ -1,10 +1,10 @@
 from pygardenia.wrappers._base_wrapper_class import BaseWrapperClass
-from typing import Optional, Union
+from typing import Optional, Union, Literal
 from datetime import timedelta, datetime
 import pygardenia as pg
 import numpy as np
 
-class Forecast(BaseWrapperClass):
+class ForecastOptions(BaseWrapperClass):
     """
     Forecast class.
 
@@ -20,11 +20,13 @@ class Forecast(BaseWrapperClass):
         emission_date: Optional[datetime] = None,
         scope: Union[int, float] = timedelta(1),
         input_control: Optional[Union[dict, pg.InputControl]] = None,
-        year_members: Optional[Union[np.ndarray[int], list[int]]] = np.array([])
+        year_members: Optional[Union[np.ndarray[int], list[int]]] = None,
+        correction: Optional[Literal["no", "halflife"]] = None
     ) -> None:
         self.emission_date: datetime
         self.scope: timedelta
         self.input_control: pg.InputControl
         self.year_members: np.ndarray[int]
+        self.correction: str
 
     

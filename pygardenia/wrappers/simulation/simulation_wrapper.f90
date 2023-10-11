@@ -7,7 +7,7 @@ module wrapper_simulation
     use mod_output_control
     use mod_forecast_output_control
     use mod_tree
-    use mod_forecast
+    use mod_forecast_options
     use mod_optimization
 
     implicit none
@@ -124,12 +124,12 @@ contains
         end select
     end subroutine
 
-    subroutine forecast_simulation_get_forecast(ptr, ptr1) bind(c)
+    subroutine forecast_simulation_get_forecast_options(ptr, ptr1) bind(c)
         type(c_ptr), intent(in) :: ptr
         type(c_ptr), intent(out) :: ptr1
 
         type(ptr_sim), pointer :: var
-        type(forecast), pointer :: var1
+        type(forecast_options), pointer :: var1
 
         call c_f_pointer(ptr, var)
         select type(p => var%ptr)

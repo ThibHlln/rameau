@@ -10,7 +10,7 @@ module wrapper_model
     use mod_main, only: error
     use mod_utils_strings
     use mod_optimization
-    use mod_forecast
+    use mod_forecast_options
     use mod_files
     use mod_keywords
 
@@ -122,24 +122,24 @@ contains
         ptr1 = c_loc(var1)
     end subroutine
 
-    subroutine model_set_forecast(ptr, ptr1) bind(c)
+    subroutine model_set_forecast_options(ptr, ptr1) bind(c)
         type(c_ptr), intent(in) :: ptr
         type(c_ptr), intent(in) :: ptr1
 
         type(model), pointer :: var
-        type(forecast), pointer :: var1
+        type(forecast_options), pointer :: var1
 
         call c_f_pointer(ptr, var)
         call c_f_pointer(ptr1, var1)
         var%forecastc%fcast = var1
     end subroutine
 
-    subroutine model_get_forecast(ptr, ptr1) bind(c)
+    subroutine model_get_forecast_options(ptr, ptr1) bind(c)
         type(c_ptr), intent(in) :: ptr
         type(c_ptr), intent(out) :: ptr1
 
         type(model), pointer :: var
-        type(forecast), pointer :: var1
+        type(forecast_options), pointer :: var1
 
         call c_f_pointer(ptr, var)
         var1 => var%forecastc%fcast
@@ -194,7 +194,7 @@ contains
 
         type(model), pointer :: var
         type(ptr_sim), pointer :: sim
-        type(forecast), pointer :: fcast
+        type(forecast_options), pointer :: fcast
         character(len=1000) :: name1
 
         call c_f_pointer(ptr, var)
