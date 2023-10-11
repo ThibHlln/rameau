@@ -1342,26 +1342,26 @@ contains
         do i = 1, size(rbas%gw%res)
             ! b%gw%res(i) is always allocated since size(rbas%gw%res) <= size(b%gw%res)
             write(tmp, "(I0)") i
-            ttime = [(b(j)%gw%res(i)%halflife%tbaseflow, j = 1, size(b))]
+            ttime = [(b(j)%gw%res(i)%halflife%tbaseflow, j = 1, self%basin_tree%nbasin)]
             keys3(2) = trim(tmp)
             keys3(3) = ybaseflow
             call write_value( &
                 child,  trim(label), keys3,&
                 rbas%gw%res(i)%halflife%tbaseflow, ttime, switch &
             )
-            ttime = [(b(j)%gw%res(i)%halflife%tdrain, j = 1, size(b))]
+            ttime = [(b(j)%gw%res(i)%halflife%tdrain, j = 1, self%basin_tree%nbasin)]
             keys3(3) = ydrainage
             call write_value( &
                 child,  trim(label), keys3, &
                 rbas%gw%res(i)%halflife%tdrain, ttime, switch &
             )
-            ttime = [(b(j)%gw%res(i)%exchanges, j = 1, size(b))]
+            ttime = [(b(j)%gw%res(i)%exchanges, j = 1, self%basin_tree%nbasin)]
             keys3(3) = yexchanges
             call write_value( &
                 child,  trim(label), keys3, &
                 rbas%gw%res(i)%exchanges, ttime, switch &
             )
-            ttime = [(b(j)%gw%res(i)%overflow%threshold, j = 1, size(b))]
+            ttime = [(b(j)%gw%res(i)%overflow%threshold, j = 1, self%basin_tree%nbasin)]
             keys4(1) = ygroundwater
             keys4(2) = trim(tmp)
             keys4(3) = yoverflow
@@ -1370,7 +1370,7 @@ contains
                 child,  trim(label), keys4, &
                 rbas%gw%res(i)%overflow%threshold, ttime, switch &
             )
-            ttime = [(b(j)%gw%res(i)%overflow%halflife%time, j = 1, size(b))]
+            ttime = [(b(j)%gw%res(i)%overflow%halflife%time, j = 1, self%basin_tree%nbasin)]
             keys4(4) = yhalflife
             call write_value( &
                 child,  trim(label), keys4, &

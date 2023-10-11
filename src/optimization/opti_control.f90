@@ -30,12 +30,14 @@ contains
         integer :: i
 
         allocate(mask_basin(sim%basin_tree%nbasin))
-        mask_basin(:) = .true.
 
-        call rosen%init(sim, self%opt, mask_basin, error)
+        call rosen%init(sim, self%opt, error)
         if (allocated(error)) return
 
         if (self%opt%selected_basins == "all") then
+            mask_basin(:) = .true.
+            call rosen%update_mask(mask_basin, error)
+            if (allocated(error)) return
             call rosen%rosace_argum_tol_opt(1e-6)
         else if (self%opt%selected_basins == "independent") then
             do i = 1, sim%basin_tree%nbasin
