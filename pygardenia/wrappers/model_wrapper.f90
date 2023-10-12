@@ -41,13 +41,13 @@ contains
         deallocate(var)
     end subroutine
 
-    subroutine model_check_nbasins(ptr) bind(c)
+    subroutine model_check_basins(ptr) bind(c)
         type(c_ptr), intent(in) :: ptr
 
         type(model), pointer :: var
 
         call c_f_pointer(ptr, var)
-        call var%check_nbasins(error)
+        call var%check_basins(error)
     end subroutine
     
     subroutine model_set_input_control(ptr, ptr1) bind(c)

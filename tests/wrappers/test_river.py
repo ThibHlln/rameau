@@ -9,6 +9,7 @@ class TestRiver(BaseTestCase.BaseParamClass):
             "concentration":self.param,
             "propagation":self.param,
             "minimum_riverflow":self.param,
+            "obslim":[2, 4],
         }
         self.obj = pg.River
     

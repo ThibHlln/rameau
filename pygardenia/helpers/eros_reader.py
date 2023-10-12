@@ -65,7 +65,7 @@ def create_model_from_eros(path, encoding='latin-1'):
         input_control=inputs
     )
     model.optimization = optimization
-    model.forecast = forecast
+    model.forecast_options = forecast
     return model
 
 def scan_version_proj(line):

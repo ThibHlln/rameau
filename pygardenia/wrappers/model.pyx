@@ -29,7 +29,7 @@ cdef class Model(BaseWrapperClass):
     def __init__(self, tree, input_control):
         self.tree = _build_type(tree, pg.Tree)
         self.input_control = _build_type(input_control, pg.InputControl)
-        self._check_nbasins()
+        self._check_basins()
         self.optimization = pg.Optimization()
         self.forecast_options = pg.ForecastOptions()
         self.input_control.apply_meteo_weights(self.tree)
@@ -173,8 +173,8 @@ cdef class Model(BaseWrapperClass):
     def forecast_options(self, ForecastOptions var):
         wrapper.model_set_forecast_options(&self._ptr, &var._ptr)
 
-    def _check_nbasins(self):
-        wrapper.model_check_nbasins(&self._ptr)
+    def _check_basins(self):
+        wrapper.model_check_basins(&self._ptr)
         error = ErrorType._no_alloc()
         mod_main.mod_main_get_error(&error._ptr)
         if error.stat != 0:

@@ -124,4 +124,27 @@ contains
         val = var%weight
     end subroutine
 
+    subroutine river_set_obslim(ptr, val) bind(c)
+        type(c_ptr), intent(in) :: ptr
+        real(c_float), intent(in) :: val(2)
+
+        type(river), pointer :: var
+        call c_f_pointer(ptr, var)
+
+        if (allocated(var%obslim)) deallocate(var%obslim)
+        allocate(var%obslim(2))
+        var%obslim = val
+    end subroutine
+
+    subroutine river_get_obslim(ptr, val) bind(c)
+        type(c_ptr), intent(in) :: ptr
+        real(c_float), intent(out) :: val(2)
+
+        type(river), pointer :: var
+        call c_f_pointer(ptr, var)
+        if (allocated(var%obslim)) then
+            val = var%obslim
+        endif
+    end subroutine
+
 end module

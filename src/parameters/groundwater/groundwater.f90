@@ -6,6 +6,7 @@ module mod_groundwater
     type :: groundwater
         integer :: watertable_reservoir = 1
         real :: weight = 0.
+        real, allocatable :: obslim(:)
         type(parameter) :: base_level = parameter( &
             value=0, opti=.false., sameas=0, lower=0, upper=50 &
         )

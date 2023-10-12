@@ -35,7 +35,7 @@ module mod_model
         type(opti_control) :: optic
         type(forecast_control) :: forecastc
     contains
-        procedure :: check_nbasins
+        procedure :: check_basins
         procedure :: load_from_toml
         procedure :: dump_to_toml
         procedure :: write_simulation
@@ -114,14 +114,46 @@ contains
         close(iul)
     end subroutine
 
-    subroutine check_nbasins(self, error)
+    subroutine check_basins(self, error)
         class(model), intent(inout) :: self
         type(error_type), allocatable, intent(out) :: error
+
+        integer :: i
 
         if (size(self%inputc%rainfall%data, dim=2) /= self%basin_tree%nbasin) then
             call fatal_error(error, "Number of columns in input files inconsistent with number of watershed.")
             return 
         endif
+
+        associate(obs => self%inputc%riverobs%data)
+        if (allocated(self%inputc%riverobs%data)) then
+            do i = 1, self%basin_tree%nbasin
+                associate (obslim => self%basin_tree%basins(i)%river%obslim)
+                if (allocated(self%basin_tree%basins(i)%river%obslim)) then
+                    if (obslim(0) /= obslim(1)) then
+                        where(obs(:, i) < obslim(0)) obs(:, i) = obslim(0)
+                        where(obs(:, i) > obslim(1)) obs(:, i) = obslim(1)
+                    endif
+                endif
+                end associate
+            enddo
+        endif
+        end associate
+
+        associate(obs => self%inputc%groundwaterobs%data)
+        if (allocated(self%inputc%groundwaterobs%data)) then
+            do i = 1, self%basin_tree%nbasin
+                associate (obslim => self%basin_tree%basins(i)%gw%obslim)
+                if (allocated(self%basin_tree%basins(i)%gw%obslim)) then
+                    if (obslim(0) /= obslim(1)) then
+                        where(obs(:, i) < obslim(0)) obs(:, i) = obslim(0)
+                        where(obs(:, i) > obslim(1)) obs(:, i) = obslim(1)
+                    endif
+                endif
+                end associate
+            enddo
+        endif
+        end associate
     end subroutine
 
     subroutine load_from_toml(self, file_toml, error)
@@ -147,7 +179,7 @@ contains
         if (allocated(error)) return
 
         self%basin_tree = bas%basin_tree
-        call self%check_nbasins(error)
+        call self%check_basins(error)
         if (allocated(error)) return
 
         ! Init optic

@@ -1,3 +1,7 @@
+import numpy as np
+cimport numpy as np
+from numpy cimport ndarray
+
 from pygardenia.wrappers._base_wrapper_class cimport BaseWrapperClass
 from pygardenia.wrappers.parameters.parameter cimport Parameter
 cimport pygardenia.wrappers.parameters.river as wrapper
@@ -6,7 +10,7 @@ from pygardenia.wrappers._utils import _build_type
 cdef class River(BaseWrapperClass):
     __slots__ = (
         "area", "minimum_riverflow", "concentration",
-        "propagation", "weight"
+        "propagation", "weight", "obslim"
     )
     def __cinit__(self, *args, **kwargs):
         self._alloc = kwargs.get("_alloc", True)
@@ -23,6 +27,7 @@ cdef class River(BaseWrapperClass):
             concentration=None,
             propagation=None,
             weight=1,
+            obslim=[0.0, 0.0]
         ):
         if area is not None:
             self.area = _build_type(area, Parameter)
@@ -32,6 +37,12 @@ cdef class River(BaseWrapperClass):
             self.concentration = _build_type(concentration, Parameter)
         if propagation is not None:
             self.propagation = _build_type(propagation, Parameter)
+        
+        if isinstance(obslim, (list, tuple)):
+            obslim = np.array(obslim).astype(np.float32)
+        elif isinstance(obslim, np.ndarray):
+            obslim = obslim.astype(np.float32)
+        self.obslim = obslim
 
         self.weight = weight
 
@@ -89,3 +100,16 @@ cdef class River(BaseWrapperClass):
     @propagation.setter
     def propagation(self, Parameter var):
         wrapper.river_set_propagation(&self._ptr, &var._ptr)
+
+    @property
+    def obslim(self):
+        cdef ndarray var = np.empty((2, ), dtype=np.float32)
+        wrapper.river_get_obslim(&self._ptr, <float *> var.data)
+        return var
+
+    @obslim.setter
+    def obslim(self, ndarray[float, ndim=1] var):
+        if len(var) == 2:
+            wrapper.river_set_obslim(&self._ptr, <float *> var.data)
+        else:
+            raise TypeError(f"Size should be 2")

@@ -119,7 +119,7 @@ class TestModel(BaseClass):
         model = pg.Model(
             input_control=inputs,
             tree=tree,
-            forecast=dict(
+            forecast_options=dict(
                 scope=datetime.timedelta(2)
             )
         )

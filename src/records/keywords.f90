@@ -4,166 +4,168 @@ module mod_keywords
 
     implicit none
 
-    character(:), allocatable :: ybasin
-    character(:), allocatable :: yriver
-    character(:), allocatable :: ymeteo
-    character(:), allocatable :: ythornthwaite
-    character(:), allocatable :: yprogressive
-    character(:), allocatable :: ytransfer
-    character(:), allocatable :: ycorrection
-    character(:), allocatable :: ypumping
-    character(:), allocatable :: ygroundwater
-    character(:), allocatable :: ysnow
-    character(:), allocatable :: ymelting
-    character(:), allocatable :: yretention
-    character(:), allocatable :: ydegreeday
-    character(:), allocatable :: ytemperature
-    character(:), allocatable :: ypet
-    character(:), allocatable :: yrainfall
-    character(:), allocatable :: ycoefficient
-    character(:), allocatable :: yweight
     character(:), allocatable :: yarea
-    character(:), allocatable :: yminimum
-    character(:), allocatable :: yconc
-    character(:), allocatable :: yprop
-    character(:), allocatable :: ywatertable
-    character(:), allocatable :: ystorage
-    character(:), allocatable :: ybaselevel
     character(:), allocatable :: ybaseflow
-    character(:), allocatable :: ydrainage
-    character(:), allocatable :: yexchanges
-    character(:), allocatable :: yoverflow
-    character(:), allocatable :: yregression
-    character(:), allocatable :: yzones
-    character(:), allocatable :: yweights
-    character(:), allocatable :: yrise
-    character(:), allocatable :: yfall
-    character(:), allocatable :: ycap
-    character(:), allocatable :: ypet_decrease
-    character(:), allocatable :: yrunsee
-    character(:), allocatable :: yhalflife
-    character(:), allocatable :: ythreshold
-    character(:), allocatable :: yloss
-    character(:), allocatable :: ymin
-    character(:), allocatable :: ymax
-    character(:), allocatable :: yopti
-    character(:), allocatable :: yval
-    character(:), allocatable :: yname
-    character(:), allocatable :: yinput_format
-    character(:), allocatable :: youtput_format
-    character(:), allocatable :: yforecast
-    character(:), allocatable :: yoptimization
-    character(:), allocatable :: yfiles
-    character(:), allocatable :: ydays
-    character(:), allocatable :: yhours
-    character(:), allocatable :: yminutes
-    character(:), allocatable :: yseconds
-    character(:), allocatable :: yemission
-    character(:), allocatable :: yscope
-    character(:), allocatable :: ymembers
-    character(:), allocatable :: ymeteo_files
-    character(:), allocatable :: ystarting_date
-    character(:), allocatable :: ytstep
+    character(:), allocatable :: ybaselevel
+    character(:), allocatable :: ybasin
     character(:), allocatable :: ybudget
+    character(:), allocatable :: ycap
+    character(:), allocatable :: ycoefficient
+    character(:), allocatable :: yconc
+    character(:), allocatable :: ycorrection
     character(:), allocatable :: ycriteria
-    character(:), allocatable :: yparameters
-    character(:), allocatable :: ytoml
-    character(:), allocatable :: ytree
-    character(:), allocatable :: ygwpumping
-    character(:), allocatable :: ygwobs
-    character(:), allocatable :: yriverpumping
-    character(:), allocatable :: yriverobs
-    character(:), allocatable :: ymaxit
     character(:), allocatable :: ycycles
+    character(:), allocatable :: ydays
+    character(:), allocatable :: ydegreeday
+    character(:), allocatable :: ydrainage
+    character(:), allocatable :: yemission
     character(:), allocatable :: yending_date
-    character(:), allocatable :: ytransformation
-    character(:), allocatable :: yselected_basins
-    character(:), allocatable :: yobjective_function
+    character(:), allocatable :: yexchanges
+    character(:), allocatable :: yfall
+    character(:), allocatable :: yfiles
     character(:), allocatable :: yfirst
+    character(:), allocatable :: yforecast
+    character(:), allocatable :: ygroundwater
+    character(:), allocatable :: ygwobs
+    character(:), allocatable :: ygwpumping
+    character(:), allocatable :: yhalflife
+    character(:), allocatable :: yhours
+    character(:), allocatable :: yinput_format
     character(:), allocatable :: ylast
+    character(:), allocatable :: yloss
+    character(:), allocatable :: ymax
+    character(:), allocatable :: ymaxit
+    character(:), allocatable :: ymelting
+    character(:), allocatable :: ymembers
+    character(:), allocatable :: ymeteo
+    character(:), allocatable :: ymeteo_files
+    character(:), allocatable :: ymin
+    character(:), allocatable :: yminimum
+    character(:), allocatable :: yminutes
+    character(:), allocatable :: yname
+    character(:), allocatable :: yobjective_function
+    character(:), allocatable :: yobslim
+    character(:), allocatable :: yopti
+    character(:), allocatable :: yoptimization
+    character(:), allocatable :: youtput_format
+    character(:), allocatable :: yoverflow
+    character(:), allocatable :: yparameters
+    character(:), allocatable :: ypet
+    character(:), allocatable :: ypet_decrease
+    character(:), allocatable :: yprogressive
+    character(:), allocatable :: yprop
+    character(:), allocatable :: ypumping
+    character(:), allocatable :: yrainfall
+    character(:), allocatable :: yregression
+    character(:), allocatable :: yretention
+    character(:), allocatable :: yrise
+    character(:), allocatable :: yriver
+    character(:), allocatable :: yriverobs
+    character(:), allocatable :: yriverpumping
+    character(:), allocatable :: yrunsee
+    character(:), allocatable :: yscope
+    character(:), allocatable :: yseconds
+    character(:), allocatable :: yselected_basins
+    character(:), allocatable :: ysnow
+    character(:), allocatable :: ystarting_date
     character(:), allocatable :: ystep
+    character(:), allocatable :: ystorage
+    character(:), allocatable :: ytemperature
+    character(:), allocatable :: ythornthwaite
+    character(:), allocatable :: ythreshold
+    character(:), allocatable :: ytoml
+    character(:), allocatable :: ytransfer
+    character(:), allocatable :: ytransformation
+    character(:), allocatable :: ytree
+    character(:), allocatable :: ytstep
+    character(:), allocatable :: yval
+    character(:), allocatable :: ywatertable
+    character(:), allocatable :: yweight
+    character(:), allocatable :: yweights
+    character(:), allocatable :: yzones
 
 contains
 
     subroutine init_keywords()
-        ypet_decrease = 'pet_decrease'
-        yfirst = 'first'
-        ylast = 'last'
-        ystep = 'step'
-        ymaxit = 'maxit'
-        ycycles ='cycles'
-        yending_date = 'ending-date'
-        ytransformation = 'transformation'
-        yselected_basins = 'method'
-        yobjective_function = 'river-objective-function'
-        ygwpumping = 'groundwaterpumping'
-        ygwobs = 'groundwaterobs'
-        yriverpumping = 'riverpumping'
-        yriverobs = 'riverobs'
-        ytree = 'tree'
-        ytoml = 'toml'
-        yparameters = 'parameters'
-        ybudget = 'budget'
-        ycriteria = 'criteria'
-        ytstep = 'time-step'
-        ystarting_date = 'starting-date'
-        ymeteo_files = 'multiple-meteo-files'
-        ydays = 'days'
-        yseconds = 'seconds'
-        yminutes = 'minutes'
-        yhours = 'hours'
-        yname = 'name'
-        yforecast = 'forecast'
-        yoptimization = 'optimization'
-        yemission = 'emission-date'
-        yscope = 'scope'
-        ymembers = 'year-members'
-        yfiles = 'files'
-        yinput_format = 'input-format'
-        youtput_format = 'outputs'
-        ybasin = 'basin'
-        yriver = 'river'
-        ymeteo = 'meteo'
-        ythornthwaite = 'thornthwaite'
-        yprogressive = 'progressive'
-        ytransfer = 'transfer'
-        ycorrection = 'correction'
-        ypumping = 'pumping'
-        ygroundwater = 'groundwater'
-        ysnow = 'snow'
-        ymelting = 'melting'
-        yretention = 'retention'
-        ydegreeday = 'degreeday'
-        ytemperature = 'temperature'
-        ypet = 'pet'
-        yrainfall = 'rainfall'
-        ycoefficient = 'coefficient'
-        yweight = 'weight'
         yarea = 'area'
-        yminimum = 'minimum'
-        yconc = 'concentration'
-        yprop = 'propagation'
-        ywatertable = 'watertable'
-        ystorage = 'storage'
-        ybaselevel = 'baselevel'
         ybaseflow = 'halflife-baseflow'
-        ydrainage = 'halflife-drainage'
-        yexchanges = 'exchanges'
-        yoverflow = 'overflow'
-        yregression = 'regression'
-        yzones = 'columns'
-        yweights = 'weights'
-        yrise  = 'halflife-rise'
-        yfall  = 'halflife-fall'
+        ybaselevel = 'baselevel'
+        ybasin = 'basin'
+        ybudget = 'budget'
         ycap = 'capacity'
-        yrunsee = 'runsee'
+        ycoefficient = 'coefficient'
+        yconc = 'concentration'
+        ycorrection = 'correction'
+        ycriteria = 'criteria'
+        ycycles ='cycles'
+        ydays = 'days'
+        ydegreeday = 'degreeday'
+        ydrainage = 'halflife-drainage'
+        yemission = 'emission-date'
+        yending_date = 'ending-date'
+        yexchanges = 'exchanges'
+        yfall  = 'halflife-fall'
+        yfiles = 'files'
+        yfirst = 'first'
+        yforecast = 'forecast'
+        ygroundwater = 'groundwater'
+        ygwobs = 'groundwaterobs'
+        ygwpumping = 'groundwaterpumping'
         yhalflife = 'halflife'
-        ythreshold = 'threshold'
+        yhours = 'hours'
+        yinput_format = 'input-format'
+        ylast = 'last'
         yloss = 'loss'
-        yval = 'value'
-        yopti = 'opti'
-        ymin = 'lower'
         ymax = 'upper'
+        ymaxit = 'maxit'
+        ymelting = 'melting'
+        ymembers = 'year-members'
+        ymeteo = 'meteo'
+        ymeteo_files = 'multiple-meteo-files'
+        ymin = 'lower'
+        yminimum = 'minimum'
+        yminutes = 'minutes'
+        yname = 'name'
+        yobslim = 'obslim'
+        yobjective_function = 'river-objective-function'
+        yopti = 'opti'
+        yoptimization = 'optimization'
+        youtput_format = 'outputs'
+        yoverflow = 'overflow'
+        yparameters = 'parameters'
+        ypet = 'pet'
+        ypet_decrease = 'pet_decrease'
+        yprogressive = 'progressive'
+        yprop = 'propagation'
+        ypumping = 'pumping'
+        yrainfall = 'rainfall'
+        yregression = 'regression'
+        yretention = 'retention'
+        yrise  = 'halflife-rise'
+        yriver = 'river'
+        yriverobs = 'riverobs'
+        yriverpumping = 'riverpumping'
+        yrunsee = 'runsee'
+        yscope = 'scope'
+        yseconds = 'seconds'
+        yselected_basins = 'method'
+        ysnow = 'snow'
+        ystarting_date = 'starting-date'
+        ystep = 'step'
+        ystorage = 'storage'
+        ytemperature = 'temperature'
+        ythornthwaite = 'thornthwaite'
+        ythreshold = 'threshold'
+        ytoml = 'toml'
+        ytransfer = 'transfer'
+        ytransformation = 'transformation'
+        ytree = 'tree'
+        ytstep = 'time-step'
+        yval = 'value'
+        ywatertable = 'watertable'
+        yweight = 'weight'
+        yweights = 'weights'
+        yzones = 'columns'
     end subroutine
 
     subroutine error_message(key, typ, stat, origin, context, error)

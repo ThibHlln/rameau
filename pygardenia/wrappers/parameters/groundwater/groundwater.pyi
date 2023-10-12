@@ -1,7 +1,7 @@
 from pygardenia.wrappers._base_wrapper_class import BaseWrapperClass
 from typing import Optional, Union
 import pygardenia as pg
-import numpy
+import numpy as np
 
 class Groundwater(BaseWrapperClass):
     """
@@ -21,15 +21,17 @@ class Groundwater(BaseWrapperClass):
         self,
         weight : Optional[int | float] = 0,
         reservoir: Union[list[pg.GroundwaterReservoir | dict],
-            numpy.ndarray[pg.GroundwaterReservoir | dict]] = numpy.ndarray[
+            np.ndarray[pg.GroundwaterReservoir | dict]] = np.ndarray[
                 pg.GroundwaterReservoir()],
         baselevel: Optional[dict | pg.Parameter] = None,
         watertable: Optional[int |float] = 1,
-        storage: Optional[dict | pg.Storage] = None
+        storage: Optional[dict | pg.Storage] = None,
+        obslim: Union[list, np.ndarray] = [0.0, 0.0]
     ) -> None:
         self.weight: float
-        self.reservoir: numpy.ndarray[pg.GroundwaterReservoir]
+        self.reservoir: np.ndarray[pg.GroundwaterReservoir]
         self.baselevel: pg.Parameter
         self.watertable: int
         self.storage: pg.Parameter
+        self.obslim: np.ndarray
     

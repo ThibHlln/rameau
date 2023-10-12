@@ -16,3 +16,5 @@ cdef extern from '':
     cdef void river_set_propagation(void *ptr, void *ptr1)
     cdef void river_get_weight(void *ptr, float *val)
     cdef void river_set_weight(void *ptr, float *val)
+    cdef void river_get_obslim(void *ptr, float *val)
+    cdef void river_set_obslim(void *ptr, float *val)

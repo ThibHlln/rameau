@@ -17,3 +17,5 @@ cdef extern from '':
     cdef void gw_get_storage(void *ptr, void *ptr1)
     cdef void gw_set_storage(void *ptr, void *ptr1)
     cdef void gw_get_reservoir_size(void *ptr, int *d, bint *alloc)
+    cdef void gw_get_obslim(void *ptr, float *val)
+    cdef void gw_set_obslim(void *ptr, float *val)

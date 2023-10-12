@@ -156,4 +156,27 @@ contains
             var%res(i) = tmp1
         enddo
     end subroutine
+
+    subroutine gw_set_obslim(ptr, val) bind(c)
+        type(c_ptr), intent(in) :: ptr
+        real(c_float), intent(in) :: val(2)
+
+        type(groundwater), pointer :: var
+        call c_f_pointer(ptr, var)
+
+        if (allocated(var%obslim)) deallocate(var%obslim)
+        allocate(var%obslim(2))
+        var%obslim = val
+    end subroutine
+
+    subroutine gw_get_obslim(ptr, val) bind(c)
+        type(c_ptr), intent(in) :: ptr
+        real(c_float), intent(out) :: val(2)
+
+        type(groundwater), pointer :: var
+        call c_f_pointer(ptr, var)
+        if (allocated(var%obslim)) then
+            val = var%obslim
+        endif
+    end subroutine
 end module

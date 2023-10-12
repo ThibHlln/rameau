@@ -3,7 +3,7 @@ module mod_river
     use mod_delay_flow
 
     type :: river
-
+        real, allocatable :: obslim(:)
         type(parameter) :: area = parameter(value=1, opti=.false.)
         type(parameter) :: minimum_riverflow = parameter(value=0, opti=.false.)
 

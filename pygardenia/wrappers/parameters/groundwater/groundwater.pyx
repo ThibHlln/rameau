@@ -12,7 +12,7 @@ from pygardenia.wrappers._utils import _build_type, _check_scalar
 cdef class Groundwater(BaseWrapperClass):
     __slots__ = (
         "reservoir", "weight", "baselevel",
-        "watertable", "storage"
+        "watertable", "storage", "obslim"
     )
     def __cinit__(self, *args, **kwargs):
         self._alloc = kwargs.get("_alloc", True)
@@ -30,6 +30,7 @@ cdef class Groundwater(BaseWrapperClass):
             baselevel=None,
             watertable=1,
             storage=None,
+            obslim=[0.0, 0.0]
         ):
         if baselevel is not None:
             self.baselevel = _build_type(baselevel, Parameter)
@@ -40,6 +41,12 @@ cdef class Groundwater(BaseWrapperClass):
 
         _check_scalar(weight)
         self.weight = float(weight)
+
+        if isinstance(obslim, (list, tuple)):
+            obslim = np.array(obslim).astype(np.float32)
+        elif isinstance(obslim, np.ndarray):
+            obslim = obslim.astype(np.float32)
+        self.obslim = obslim
         
         tmp = []
         if isinstance(reservoir, list):
@@ -142,3 +149,16 @@ cdef class Groundwater(BaseWrapperClass):
                 ptr1[i] = tmp._ptr
             wrapper.gw_set_reservoir(&self._ptr, ptr1, &d)
         free(ptr1)
+
+    @property
+    def obslim(self):
+        cdef ndarray var = np.empty((2, ), dtype=np.float32)
+        wrapper.gw_get_obslim(&self._ptr, <float *> var.data)
+        return var
+
+    @obslim.setter
+    def obslim(self, ndarray[float, ndim=1] var):
+        if len(var) == 2:
+            wrapper.gw_set_obslim(&self._ptr, <float *> var.data)
+        else:
+            raise TypeError(f"Size should be 2")

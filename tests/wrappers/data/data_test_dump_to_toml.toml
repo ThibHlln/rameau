@@ -46,6 +46,7 @@ correction.area = { value = 1.00000, lower = 0.00100, upper = 7.00000, opti = fa
 correction.rainfall = { value = 1.20000, lower = -0.20000, upper = 5.00000, opti = true, sameas = 0 }
 correction.pet = { value = 1.20000, lower = -0.20000, upper = 5.00000, opti = true, sameas = 0 }
 river.weight = 1.00000
+river.obslim = [ 0.00000, 0.00000 ]
 river.area = { value = 1.20000, lower = -0.20000, upper = 5.00000, opti = true, sameas = 0 }
 river.minimum = { value = 0.00000, lower = 0.00000, upper = 0.00000, opti = false, sameas = 0 }
 river.concentration = { value = 0.00000, lower = 0.00000, upper = 10.00000, opti = false, sameas = 0 }
@@ -59,6 +60,7 @@ transfer.overflow.loss = "no"
 transfer.overflow.threshold = { value = 0.00000, lower = 0.00000, upper = 9.9990000000000000E+3, opti = false, sameas = 0 }
 transfer.overflow.halflife = { value = 0.00000, lower = 0.00100, upper = 20.00000, opti = false, sameas = 0 }
 groundwater.weight = 0.00000
+groundwater.obslim = [ 0.00000, 0.00000 ]
 groundwater.baselevel = { value = 1.20000, lower = -0.20000, upper = 5.00000, opti = true, sameas = 0 }
 groundwater.storage.regression = false
 groundwater.storage.coefficient = { value = 1.20000, lower = -0.20000, upper = 5.00000, opti = true, sameas = 0 }
