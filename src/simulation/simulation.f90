@@ -12,7 +12,7 @@ module mod_simulation
     type :: simulation
         character(len=1000) :: name
         class(input_control), pointer :: inputc
-        type(output_control) :: outputc
+        type(output_control), pointer :: outputc
         type(input) :: rainfall
         type(input) :: pet
         type(input) :: riverpumping
@@ -50,11 +50,11 @@ contains
         class(simulation), intent(inout) :: self
         character(len=*), intent(in) :: name
         type(input_control), target, intent(in) :: inputc
-        type(output_control), intent(in) :: outputc
+        type(output_control), target, intent(in) :: outputc
         type(tree), intent(in) :: basin_tree
 
         self%name = name
-        self%outputc = outputc
+        self%outputc => outputc
         self%basin_tree = basin_tree
         
         if (allocated(self%area)) deallocate(self%area)

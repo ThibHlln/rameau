@@ -425,6 +425,7 @@ contains
 
         type(input_control) :: inputc
         type(output_control) :: outputc
+        type(output_control), target :: hist_outputc
         type(forecast_options) :: fcast_save
         type(states_control) :: statesc
 
@@ -473,7 +474,8 @@ contains
             call sim%update_inputc(inputc)
 
             ! Reallocate output_control in order to have only historic periods
-            call self%forecastc%reallocate_output_control(sim)
+            call self%forecastc%reallocate_output_control(sim, hist_outputc)
+            sim%outputc => hist_outputc
 
             if (present(fcast)) then
                 sim%fcast = fcast

@@ -332,11 +332,10 @@ contains
         end do
     end subroutine
 
-    subroutine reallocate_output_control(self, sim)
+    subroutine reallocate_output_control(self, sim, outputc)
         class(forecast_control), intent(inout) :: self
-        type(forecast_simulation), intent(inout) :: sim
-
-        type(output_control) :: outputc
+        type(forecast_simulation), intent(in) :: sim
+        type(output_control), intent(out) :: outputc
 
         integer :: i
 
@@ -368,7 +367,11 @@ contains
             oc%gw_overflow(i)%data(:, :) = soc%gw_overflow(i)%data(1:self%iemission, :)
         enddo
 
-        sim%outputc = outputc
+        oc%crit_gw(:) = soc%crit_gw(:)
+        oc%crit_river(:) = soc%crit_river(:)
+        oc%crit_opti_gw(:) = soc%crit_opti_gw(:)
+        oc%crit_opti_river(:) = soc%crit_opti_river(:)
+
         end associate
     end subroutine
 
