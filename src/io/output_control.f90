@@ -7,6 +7,7 @@ module mod_output_control
     use mod_tree
     use mod_criteria
     use mod_output_format
+    use mod_states_control
 
     implicit none
 
@@ -35,12 +36,15 @@ module mod_output_control
         type(criteria_groundwater), allocatable :: crit_gw(:)
         type(criteria_riverflow), allocatable :: crit_opti_river(:)
         type(criteria_groundwater), allocatable :: crit_opti_gw(:)
+
+        type(states_control) :: final_states
     contains
         procedure :: init => init_output_control
         procedure :: write_output
         procedure :: write_riverflow
         procedure :: write_watertable
         procedure :: write_budget
+        procedure :: write_states
     end type output_control
 
 contains
@@ -103,6 +107,8 @@ contains
 
         if (allocated(self%crit_opti_river)) deallocate(self%crit_opti_river)
         allocate(self%crit_opti_river(nbasin))
+
+        call self%final_states%allocate_states(nbasin, basin_tree%ngw_reservoir)
     end subroutine 
 
     subroutine write_parameters(name, basin_tree)
@@ -211,7 +217,7 @@ contains
         end associate
 
         close(iul)
-    end subroutine write_parameters
+    end subroutine
 
     subroutine write_criteria_watertable(name, crit)
         character(len=*), intent(in) :: name
@@ -294,7 +300,7 @@ contains
         enddo
 
         close(iul)
-    end subroutine write_criteria
+    end subroutine
 
     subroutine write_riverflow(self, name, basin_tree, istart, iend)
         class(output_control), intent(inout) :: self
@@ -406,10 +412,64 @@ contains
                     record(n * k + 3) = self%exchanges_flow(k)%data(j, i)
                     record(n * k + 4) = self%gw_overflow(k)%data(j, i)
                 enddo
-                write(iul, fmt) self%dates(j)%strftime("%FT%H:%M:%S"), record(:)
+                write(iul, fmt) self%dates(j)%strftime("%F %H:%M:%S"), record(:)
             enddo
             
             close(iul)
         enddo
-    end subroutine write_budget
+    end subroutine
+
+    subroutine write_states(self, name)
+        class(output_control), intent(inout) :: self
+        character(len=*), intent(in) :: name
+
+        character(len=100), allocatable :: header(:)
+        character(len=32) :: fmt
+        integer :: i, j
+        integer :: nbasin, ngw_res
+        integer :: n
+        integer :: ierr, iul
+        real, allocatable :: record(:)
+
+        open(action='write', file=trim(name), iostat=ierr, newunit=iul)
+
+        n = 5
+        ngw_res = size(self%final_states%states(1)%h_groundwater)
+        nbasin = size(self%final_states%states)
+
+        allocate(header(n + ngw_res))
+        allocate(record(n + ngw_res))
+
+        header(1) = "h_thornthwaite"
+        header(2) = 'h_progressive'
+        header(3) = 'h_transfer'
+        header(4) = 'h_snow'
+        header(5) = 'r_snow'
+
+        do i = 1, ngw_res
+            write(header(n + i), '(A, I0)') 'h_groundwater.', i
+        enddo
+        
+        write(fmt, '("(", I10, "(A, ", A, "), A)")') &
+            size(header) - 1, '" "'
+        write(iul, trim(fmt)) (trim(header(j)), j = 1, size(header))
+
+        write(fmt, '("(A, ", A, I0, "(F15.5, ", A, "), F15.5)")') &
+            '" "', size(header) - 1, '" "'
+
+        do i = 1, nbasin
+            record(1) = self%final_states%states(i)%h_thornthwaite
+            record(2) = self%final_states%states(i)%h_edijatno
+            record(3) = self%final_states%states(i)%h_transfer
+            record(4) = self%final_states%states(i)%h_snow
+            record(5) = self%final_states%states(i)%r_snow
+            do j = 1, ngw_res
+                record(n + j) = self%final_states%states(i)%h_groundwater(j)
+            enddo
+            write(iul, fmt) record(:)
+        enddo
+
+        close(iul)
+    end subroutine
+
 end module mod_output_control

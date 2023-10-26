@@ -4,5 +4,6 @@ module mod_output_format
         logical :: criteria = .true.
         logical :: parameters = .true.
         logical :: toml = .true.
+        logical :: states = .true.
     end type
 end module mod_output_format

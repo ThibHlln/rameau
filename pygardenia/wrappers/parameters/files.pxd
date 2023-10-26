@@ -33,3 +33,6 @@ cdef extern from '':
     cdef void files_get_groundwaterpumping_size(void *ptr, int *l)
     cdef void files_get_groundwaterpumping(void *ptr, char *val, int *l)
     cdef void files_set_groundwaterpumping(void *ptr, char *val, int *l)
+    cdef void files_get_states_size(void *ptr, int *l)
+    cdef void files_get_states(void *ptr, char *val, int *l)
+    cdef void files_set_states(void *ptr, char *val, int *l)

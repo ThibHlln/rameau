@@ -303,4 +303,35 @@ contains
         allocate(character(l)::var%groundwaterpumping)
         call copy_string_ctof(val, var%groundwaterpumping)
     end subroutine
+
+    subroutine files_get_states_size(ptr, l) bind(c)
+        type(c_ptr), intent(in) :: ptr
+        integer(c_int), intent(out) :: l
+
+        type(files), pointer :: var
+        call c_f_pointer(ptr, var)
+        l = len(var%states)
+    end subroutine
+
+    subroutine files_get_states(ptr, val, l) bind(c)
+        type(c_ptr), intent(in) :: ptr
+        integer(c_int), intent(in) :: l
+        character(c_char), intent(out) :: val(l + 1)
+
+        type(files), pointer :: var
+        call c_f_pointer(ptr, var)
+        call copy_string_ftoc(var%states, val)
+    end subroutine
+
+    subroutine files_set_states(ptr, val, l) bind(c)
+        type(c_ptr), intent(in) :: ptr
+        integer(c_int), intent(in) :: l
+        character(c_char), intent(in) :: val(l + 1)
+
+        type(files), pointer :: var
+        call c_f_pointer(ptr, var)
+        if (allocated(var%states)) deallocate(var%states)
+        allocate(character(l)::var%states)
+        call copy_string_ctof(val, var%states)
+    end subroutine
 end module

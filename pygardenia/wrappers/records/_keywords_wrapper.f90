@@ -3,7 +3,7 @@ module wrapper_keywords
     use iso_c_binding
     use mod_utils_strings
 
-    character(kind=c_char) :: ylabels2(78 * 101)
+    character(kind=c_char) :: ylabels2(79 * 101)
 
 contains
 
@@ -17,7 +17,7 @@ contains
     end subroutine
 
     subroutine keywords_init_keywords(ylabels) bind (c)
-        character(kind=c_char), intent(out) :: ylabels(78 * 101)
+        character(kind=c_char), intent(out) :: ylabels(79 * 101)
         integer :: k
 
         call init_keywords()
@@ -101,6 +101,7 @@ contains
         call iterate(yfirst, k)! 75
         call iterate(ylast, k)! 76
         call iterate(ystep, k)! 77
+        call iterate(ystates, k)! 78
         ylabels = ylabels2
     end subroutine
 end module

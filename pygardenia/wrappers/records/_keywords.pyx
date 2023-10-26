@@ -4,7 +4,7 @@ import numpy as np
 cimport numpy as np
 
 def get_keywords():
-    cdef ndarray var = np.empty((78), dtype=np.dtype(('S', 101)), order='F')
+    cdef ndarray var = np.empty((79), dtype=np.dtype(('S', 101)), order='F')
     wrapper.keywords_init_keywords(<char *>var.data)
     var = np.array([row.decode('utf-8') for row in var])
     return {
@@ -85,5 +85,6 @@ def get_keywords():
         "yobjective_function": var[74],
         "yfirst": var[75],
         "ylast": var[76],
-        "ystep": var[77]
+        "ystep": var[77],
+        "ystates": var[78]
     }

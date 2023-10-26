@@ -1,0 +1,84 @@
+module mod_states_control
+    use stdlib_io, only: loadtxt
+    use serde_error
+
+    use mod_states
+    use mod_io
+
+    implicit none
+    
+    type :: states_control
+        type(states), allocatable :: states(:)
+    contains
+        procedure :: config_states_from_file
+        procedure :: allocate_states
+        procedure, private :: set_states_from_file
+        procedure :: set_default_states
+    end type
+
+contains
+
+    subroutine config_states_from_file(self, file)
+        class(states_control), intent(inout) :: self
+        character(len=*), intent(in) :: file
+
+        real, allocatable :: tmp(:, :)
+
+        call loadtxt(file, tmp, skiprows=1)
+        call self%allocate_states(size(tmp, dim=1), size(tmp, dim=2))
+        call self%set_states_from_file(tmp)
+    end subroutine
+
+    subroutine allocate_states(self, nbasin, ngw_res)
+        class(states_control), intent(inout) :: self
+        integer, intent(in) :: nbasin
+        integer, intent(in) :: ngw_res
+
+        integer :: i
+
+        if (allocated(self%states)) deallocate(self%states)
+        allocate(self%states(nbasin))
+        do i = 1, nbasin
+            allocate(self%states(i)%h_groundwater(ngw_res))
+        enddo
+    end subroutine
+
+    subroutine set_states_from_file(self, tmp)
+        class(states_control), intent(inout) :: self
+        real, intent(in) :: tmp(:, :)
+
+        integer :: i, j
+
+        self%states(:)%h_thornthwaite = tmp(:, 1)
+        self%states(:)%h_edijatno = tmp(:, 2)
+        self%states(:)%h_transfer = tmp(:, 3)
+        self%states(:)%h_snow = tmp(:, 4)
+        self%states(:)%r_snow = tmp(:, 5)
+        do i = 1, size(self%states)
+            do j = 1, size(self%states(i)%h_groundwater)
+                self%states(i)%h_groundwater(j) = tmp(i, 5 + j)
+            enddo
+        enddo
+    end subroutine
+
+    subroutine set_default_states(self, nbasin, ngw_res)
+        class(states_control), intent(inout) :: self
+        integer, intent(in) :: nbasin
+        integer, intent(in) :: ngw_res
+
+        integer :: i, j
+
+        call self%allocate_states(nbasin, ngw_res)
+
+        self%states(:)%h_thornthwaite = 0.0
+        self%states(:)%h_edijatno = 0.0
+        self%states(:)%h_transfer = 0.0
+        self%states(:)%h_snow = 0.0
+        self%states(:)%r_snow = 0.0
+        do i = 1, nbasin
+            do j = 1, ngw_res
+                self%states(i)%h_groundwater(j) = 0.0
+            enddo
+        enddo
+    end subroutine
+end module

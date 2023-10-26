@@ -9,6 +9,7 @@ riverobs = ""
 riverpumping = ""
 groundwaterobs = ""
 groundwaterpumping = ""
+states = ""
 [input-format]
 multiple-meteo-files = false
 [outputs]
@@ -16,6 +17,7 @@ budget = false
 criteria = true
 parameters = true
 toml = true
+states = true
 [forecast]
 forecast = false
 emission-date = 2000-01-01 00:00:00.000

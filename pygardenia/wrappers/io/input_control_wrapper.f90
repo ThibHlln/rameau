@@ -404,7 +404,7 @@ contains
         type(input_control), pointer :: var
         call c_f_pointer(ptr, var)
         if (allocated(var%deltat)) then
-            val = var%deltat(:)%total_seconds()
+            val = int(var%deltat(:)%total_seconds())
         endif
     end subroutine
   

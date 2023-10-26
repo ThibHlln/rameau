@@ -17,8 +17,8 @@ cdef class BaseWrapperClass:
     
     # For pickling
     def __setstate__(self, state):
-        for key, value in state.items():
-            setattr(self, key, value)
+        for key in self.__slots__:
+            setattr(self, key, state[key])
     
     def to_dict(self):
         return {key: getattr(self, key) for key in self.__slots__}

@@ -9,7 +9,7 @@ cdef class Files(BaseWrapperClass):
         "rainfall", "pet", "temperature",
         "snow", "riverobs", "riverpumping",
         "groundwaterobs", "groundwaterpumping",
-        "tree"
+        "tree", "states"
     )
     def __cinit__(self, *args, **kwargs):
         self._alloc = kwargs.get("_alloc", True)
@@ -31,6 +31,7 @@ cdef class Files(BaseWrapperClass):
         groundwaterobs='',
         groundwaterpumping='',
         tree='',
+        states=''
     ):
         _check_str(rainfall)
         self.rainfall = rainfall
@@ -50,6 +51,8 @@ cdef class Files(BaseWrapperClass):
         self.groundwaterobs = groundwaterobs
         _check_str(groundwaterpumping)
         self.groundwaterpumping = groundwaterpumping
+        _check_str(states)
+        self.states = states
 
     @staticmethod
     cdef Files _no_alloc():
@@ -226,3 +229,22 @@ cdef class Files(BaseWrapperClass):
         cvar = bvar
         cdef int d = len(cvar)
         wrapper.files_set_tree(&self._ptr, cvar, &d)
+
+    @property
+    def states(self):
+        cdef int d
+        wrapper.files_get_states_size(&self._ptr, &d)
+        cdef char* var = <char *> malloc((d + 1) * sizeof(char))
+        wrapper.files_get_states(&self._ptr, var, &d)
+        cdef bytes py_string
+        py_string = var
+        free(var)
+        return py_string.decode("utf-8")
+
+    @states.setter
+    def states(self, str var):
+        bvar = var.encode("utf-8")
+        cdef char* cvar
+        cvar = bvar
+        cdef int d = len(cvar)
+        wrapper.files_set_states(&self._ptr, cvar, &d)

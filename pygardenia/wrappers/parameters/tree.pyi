@@ -14,7 +14,7 @@ class Tree(BaseWrapperClass):
         self,
         basins: Union[list[pg.Basin | dict],
             np.ndarray[pg.Basin | dict],
-            dict[int:[pg.Basin | dict]]] = None,
+            dict[int:[pg.Basin | dict]]],
         connection: Optional(dict[int:int]) = None
     ) -> None:
         self.basins: np.ndarray[pg.Basin]

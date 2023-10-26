@@ -7,6 +7,7 @@ module mod_rosenbrock
     use mod_output
     use mod_common_record
     use mod_ridge_regression
+    use mod_states_control
 
     implicit none
 
@@ -30,6 +31,7 @@ module mod_rosenbrock
         logical, allocatable :: mask_basin(:)
         logical :: skip
         type(optimization) :: opt
+        type(states_control) :: init_statesc
     contains
         procedure :: init => init_rosen
         procedure :: finalize => finalize_rosen
@@ -51,9 +53,10 @@ module mod_rosenbrock
 
 contains
 
-    subroutine init_rosen(self, sim, opt, error)
+    subroutine init_rosen(self, sim, init_statesc, opt, error)
         class(rosenbrock), intent(inout) :: self
         type(opti_simulation), intent(in) :: sim
+        type(states_control), intent(in) :: init_statesc
         type(optimization), intent(in) :: opt
         type(error_type), allocatable, intent(out) :: error
 
@@ -71,6 +74,7 @@ contains
         self%iopti_start = 1
         self%iopti_end = size(sim%inputc%rainfall%dates)
         self%opt = opt
+        self%init_statesc = init_statesc
 
         associate(bas => self%sim%basin_tree%basins)
 
@@ -145,11 +149,13 @@ contains
 
         if ((opt%cycles > 0) .and. (self%iopti_start > 1)) then
             do i = 1, opt%cycles
-                call self%sim%local_run(1, self%iopti_start - 1)
+                call self%sim%local_run( &
+                    self%init_statesc, 1, self%iopti_start - 1 &
+                )
             enddo
         endif
 
-    end subroutine init_rosen
+    end subroutine
 
     subroutine finalize_rosen(self, sim)
         class(rosenbrock), intent(inout) :: self
@@ -212,7 +218,7 @@ contains
                 return
             endif
         endif
-    end subroutine check_opti_date
+    end subroutine
 
     subroutine update_mask(self, mask_basin, error)
         class(rosenbrock), intent(inout) :: self
@@ -235,7 +241,7 @@ contains
                 )
                 return
         endif
-    end subroutine update_mask
+    end subroutine
 
     subroutine check_opti_obs(self, error)
         class(rosenbrock), intent(inout) :: self
@@ -299,7 +305,7 @@ contains
         endif
 
         end associate
-    end subroutine check_opti_obs
+    end subroutine
 
     subroutine regressions(self)
         class(rosenbrock), intent(inout) :: self
@@ -356,7 +362,7 @@ contains
         enddo
 
         end associate
-    end subroutine regressions
+    end subroutine
 
     subroutine correlation_riverflow(self, ibas, y, nodata)
         class(rosenbrock), intent(inout) :: self
@@ -476,7 +482,7 @@ contains
         endif
 
         end associate
-    end subroutine correlation_riverflow
+    end subroutine
 
     subroutine correlation_watertable(self, ibas, y, nodata)
         class(rosenbrock), intent(inout) :: self
@@ -597,7 +603,7 @@ contains
         endif
 
         end associate
-    end subroutine correlation_watertable
+    end subroutine
 
     subroutine init_sameas(self)
         class(rosenbrock), intent(inout) :: self
@@ -820,7 +826,7 @@ contains
             endif
         enddo
         end associate
-    end subroutine get_param
+    end subroutine 
 
     subroutine get_param_opti(self, param_opti)
         class(rosenbrock), intent(inout) :: self
@@ -837,7 +843,7 @@ contains
                 j = j + 1
             endif
         enddo
-    end subroutine get_param_opti
+    end subroutine
 
     subroutine set_param_opti(self, param_opti)
         class(rosenbrock), intent(inout) :: self
@@ -900,7 +906,7 @@ contains
         enddo
 
         end associate
-    end subroutine set_param_opti
+    end subroutine
 
     subroutine get_objective(self, objective, fobj_riv)
         class(rosenbrock), intent(inout) :: self
@@ -952,7 +958,7 @@ contains
 
         end associate
 
-    end subroutine get_objective
+    end subroutine
 
     subroutine foptim(self, xpar, ini, f1, xprim)
         class(rosenbrock), intent(inout) :: self
@@ -966,7 +972,9 @@ contains
             call self%process_sameas()
         endif
 
-        call self%sim%local_run(1, self%sim%ntimestep)
+        call self%sim%local_run( &
+            self%init_statesc, 1, self%sim%ntimestep &
+        )
         call self%regressions()
 
         call self%get_param_opti(xprim)
@@ -977,7 +985,7 @@ contains
         else if (self%opt%objective_function == 'kge_2012') then
             call self%get_objective(f1, kge_2012)
         endif
-    end subroutine foptim
+    end subroutine
 
     subroutine rosace_argum_tol_opt(self, tol, no_rota)
         class(rosenbrock), intent(inout) :: self
@@ -1291,6 +1299,6 @@ contains
             end select
             exit bal_nouv_cycle
         enddo bal_nouv_cycle
-    end subroutine rosace_argum_tol_opt
+    end subroutine
 
 end module mod_rosenbrock

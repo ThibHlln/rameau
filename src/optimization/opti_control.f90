@@ -2,6 +2,7 @@ module mod_opti_control
     use mod_opti_simulation
     use mod_optimization
     use mod_rosenbrock
+    use mod_states_control
 
     implicit none
 
@@ -20,9 +21,10 @@ contains
         self%opt = opt
     end subroutine
 
-    subroutine optimize(self, sim, error)
+    subroutine optimize(self, sim, init_statesc, error)
         class(opti_control), intent(inout) :: self
         type(opti_simulation), intent(inout) :: sim
+        type(states_control), intent(in) :: init_statesc
         type(error_type), allocatable, intent(out) :: error
 
         type(rosenbrock) :: rosen
@@ -31,7 +33,7 @@ contains
 
         allocate(mask_basin(sim%basin_tree%nbasin))
 
-        call rosen%init(sim, self%opt, error)
+        call rosen%init(sim, init_statesc, self%opt, error)
         if (allocated(error)) return
 
         if (self%opt%selected_basins == "all") then
@@ -61,9 +63,10 @@ contains
         call rosen%finalize(sim)
 
         ! Last run with the latest computed parameters
-        call sim%run()
+        call sim%run(init_statesc)
         call sim%set_criteria()
         call sim%set_opti_criteria(rosen%iopti_start, rosen%iopti_end)
+        call sim%set_final_states()
     end subroutine
 
 end module mod_opti_control

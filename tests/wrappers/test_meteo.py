@@ -8,7 +8,7 @@ class TestMeteo(BaseTestCase.BaseInput):
         self.obj = pg.Meteo
         self.keys = dict(
             zones=[1, 2, 3],
-            weights=[1.1, 2.2, 3],
+            weights=np.array([1.1, 2.2, 3]).astype(np.float32),
         )
     #def test_constructor(self):
     #    foo = pg.Meteo(

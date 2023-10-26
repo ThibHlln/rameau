@@ -13,6 +13,7 @@ module wrapper_model
     use mod_forecast_options
     use mod_files
     use mod_keywords
+    use mod_states_control
 
     use wrapper_simulation, only: ptr_sim
 
@@ -41,15 +42,32 @@ contains
         deallocate(var)
     end subroutine
 
-    subroutine model_check_basins(ptr) bind(c)
+    subroutine model_set_init_states(ptr, ptr1) bind(c)
         type(c_ptr), intent(in) :: ptr
+        type(c_ptr), intent(in) :: ptr1
 
         type(model), pointer :: var
+        type(states_control), pointer :: var1
 
         call c_f_pointer(ptr, var)
-        call var%check_basins(error)
+        call c_f_pointer(ptr1, var1)
+        var%init_statesc = var1
+        call var%check_statesc_nbasin(error)
+        if (allocated(error)) return
     end subroutine
-    
+
+    subroutine model_get_init_states(ptr, ptr1) bind(c)
+        type(c_ptr), intent(in) :: ptr
+        type(c_ptr), intent(out) :: ptr1
+
+        type(model), pointer :: var
+        type(states_control), pointer :: var1
+
+        call c_f_pointer(ptr, var)
+        var1 => var%init_statesc
+        ptr1 = c_loc(var1)
+    end subroutine
+
     subroutine model_set_input_control(ptr, ptr1) bind(c)
         type(c_ptr), intent(in) :: ptr
         type(c_ptr), intent(in) :: ptr1
@@ -60,6 +78,10 @@ contains
         call c_f_pointer(ptr, var)
         call c_f_pointer(ptr1, var1)
         var%inputc = var1
+        call var%check_inputc_nbasin(error)
+        if (allocated(error)) return
+        call var%inputc%apply_meteo_weights(var%basin_tree, error)
+        if (allocated(error)) return
     end subroutine
 
     subroutine model_get_input_control(ptr, ptr1) bind(c)
@@ -231,6 +253,18 @@ contains
             var%forecastc%fcast_inputc%temperature = var1%temperature
         endif
         call var%forecastc%fcast_inputc%set_deltat()
+    end subroutine
+
+    subroutine model_set_default_init_states(ptr) bind(c)
+        type(c_ptr), intent(in) :: ptr
+
+        type(model), pointer :: var
+
+        call c_f_pointer(ptr, var)
+        call var%init_statesc%set_default_states( &
+            var%basin_tree%nbasin, &
+            var%basin_tree%ngw_reservoir &
+        )
     end subroutine
 
     subroutine model_set_default_inputc_forecast(ptr) bind(c)

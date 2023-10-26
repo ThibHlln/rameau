@@ -4,6 +4,7 @@ module mod_simulation
     use mod_output_control
     use mod_input_control
     use mod_criteria
+    use mod_states_control
     use datetime_module
 
     implicit none
@@ -27,19 +28,20 @@ module mod_simulation
         real, allocatable :: delayed_riverflow(:)
     contains
         procedure :: init => init_simulation
-        procedure :: input_correction
+        procedure, private :: input_correction
         procedure :: update_inputc
         procedure :: local_run
-        procedure :: local_riverflow_sum
+        procedure, private :: local_riverflow_sum
         procedure :: run
-        procedure :: production_function
-        procedure :: transfer_function
-        procedure :: riverflow_accumulation
+        procedure, private :: production_function
+        procedure, private :: transfer_function
+        procedure, private :: riverflow_accumulation
         procedure :: riverflow_sum
         procedure :: watertable_simulation
         procedure :: delayed_data
         procedure :: set_criteria
         procedure :: compute_criteria
+        procedure :: set_final_states
     end type
 
 contains
@@ -60,7 +62,7 @@ contains
         self%area(:) = self%basin_tree%basins(:)%river%area%value 
 
         call self%update_inputc(inputc)
-    end subroutine init_simulation
+    end subroutine 
 
     subroutine update_inputc(self, inputc)
         class(simulation), intent(inout) :: self
@@ -119,10 +121,11 @@ contains
             self%basin_tree%basins(:)%snow%max_retention%opti = .false.
             self%basin_tree%basins(:)%snow%soil_melting%opti = .false.
         endif
-    end subroutine update_inputc
+    end subroutine 
 
-    subroutine run(self, istart, iend)
+    subroutine run(self, init_states, istart, iend)
         class(simulation), intent(inout) :: self
+        type(states_control), intent(in) :: init_states
         integer, optional, intent(in) :: istart
         integer, optional, intent(in) :: iend
 
@@ -134,10 +137,10 @@ contains
         if (present(istart)) kstart = istart
         if (present(iend)) kend = iend
 
-        call self%local_run(kstart, kend)
+        call self%local_run(init_states, kstart, kend)
         call self%watertable_simulation()
         call self%riverflow_accumulation()
-    end subroutine run
+    end subroutine 
 
     subroutine input_correction(self)
         class(simulation), intent(inout) :: self
@@ -200,7 +203,7 @@ contains
             basins(:)%river%area%value  * basins(:)%correction%area%value
 
         end associate
-    end subroutine input_correction
+    end subroutine
 
     subroutine local_riverflow_sum(self, i, j, tmp)
         class(simulation), intent(inout) :: self
@@ -230,8 +233,9 @@ contains
         end associate
     end subroutine
 
-    subroutine local_run(self, istart, iend)
+    subroutine local_run(self, init_states, istart, iend)
         class(simulation), intent(inout) :: self
+        type(states_control), intent(in) :: init_states
         integer, intent(in) :: istart
         integer, intent(in) :: iend
 
@@ -241,6 +245,8 @@ contains
         associate(oc => self%outputc)
 
         allocate(tmp(self%ntimestep))
+
+        call self%basin_tree%set_states(init_states)
 
         ! Corrections of inputs
         call self%input_correction()
@@ -270,7 +276,7 @@ contains
         enddo
         
         end associate
-    end subroutine local_run
+    end subroutine 
 
     subroutine production_function(self, istep, ibas)
         class(simulation), intent(inout) :: self
@@ -352,7 +358,7 @@ contains
 
         end associate
 
-    end subroutine production_function
+    end subroutine 
 
     subroutine transfer_function(self, istep, ibas)
         class(simulation), intent(inout) :: self
@@ -438,7 +444,7 @@ contains
             enddo
         enddo
         end associate
-    end subroutine riverflow_accumulation
+    end subroutine
 
     subroutine riverflow_sum(self, ibas)
         class(simulation), intent(inout) :: self
@@ -459,7 +465,7 @@ contains
         where(flow < basins(ibas)%river%minimum_riverflow%value) flow = basins(ibas)%river%minimum_riverflow%value
 
         end associate
-    end subroutine riverflow_sum
+    end subroutine
 
     subroutine watertable_simulation(self)
         class(simulation), intent(inout) :: self
@@ -489,7 +495,7 @@ contains
         enddo
 
         end associate
-    end subroutine watertable_simulation
+    end subroutine 
 
     function delayed_data(self, ibas)
         class(simulation), intent(inout) :: self
@@ -511,7 +517,7 @@ contains
         enddo
 
         end associate
-    end function delayed_data
+    end function 
 
     subroutine set_criteria(self)
         class(simulation), intent(inout) :: self
@@ -519,7 +525,7 @@ contains
         call self%compute_criteria( &
             self%outputc%crit_river, self%outputc%crit_gw &
         )
-    end subroutine set_criteria
+    end subroutine 
     
     subroutine compute_criteria(self, crit_river, crit_gw, istart, iend)
         class(simulation), intent(inout) :: self
@@ -625,5 +631,13 @@ contains
         endif
         
         end associate
-    end subroutine compute_criteria
+    end subroutine
+
+    subroutine set_final_states(self)
+        class(simulation), intent(inout) :: self
+
+        call self%basin_tree%get_states( &
+            self%outputc%final_states &
+        )
+    end subroutine
 end module mod_simulation

@@ -306,6 +306,12 @@ contains
         call error_message(ytoml, 'boolean value', stat, origin, &
             context, error)
         if (allocated(error)) return
+
+        call get_value(table, ystates, input%states, .true., &
+            stat=stat, origin=origin)
+        call error_message(ystates, 'boolean value', stat, origin, &
+            context, error)
+        if (allocated(error)) return
     end subroutine read_output_format
 
     subroutine read_files(context, error, input, table)
@@ -368,6 +374,11 @@ contains
             context, error)
         if (allocated(error)) return
 
+        call get_value(table, ystates, input%states, &
+            stat=stat, origin=origin)
+        call error_message(ystates, 'string value', stat, origin, &
+            context, error)
+        if (allocated(error)) return
     end subroutine
 
     subroutine read_optimization(context, error, input, table)
@@ -448,9 +459,7 @@ contains
 
         call get_value(table, yoptimization, child)
 
-        !if (input%maxit > 0) then
         call set_value(child, ymaxit, input%maxit)
-        !endif
 
         if (input%starting_date /= default) then
             call set_value(child, ystarting_date, input%starting_date)
@@ -460,22 +469,11 @@ contains
             call set_value(child, yending_date, input%ending_date)
         endif
 
-        !if (input%cycles > 0) then
-            call set_value(child, ycycles, input%cycles)
-        !endif
-
-        !if (input%transformation /= "no") then
-            call set_value(child, ytransformation, input%transformation)
-        !endif
-
-        !if (input%selected_basins /= "all") then
-            call set_value(child, yselected_basins, input%selected_basins)
-        !endif
-
-        !if (input%objective_function /= "nse") then
-            call set_value(child, yobjective_function, &
-                input%objective_function)
-        !endif
+        call set_value(child, ycycles, input%cycles)
+        call set_value(child, ytransformation, input%transformation)
+        call set_value(child, yselected_basins, input%selected_basins)
+        call set_value(child, yobjective_function, &
+            input%objective_function)
     end subroutine write_optimization
 
     subroutine write_forecast(table, input)
@@ -489,9 +487,7 @@ contains
 
         call get_value(table, yforecast, child)
 
-        !if (input%forecast) then
-            call set_value(child, yforecast, input%forecast)
-        !endif
+        call set_value(child, yforecast, input%forecast)
 
         if (input%emission_date /= emission_default) then
             call set_value(child, yemission, input%emission_date)
@@ -522,9 +518,7 @@ contains
 
         call get_value(table, yinput_format, child)
 
-        !if (input%meteo_files) then
-            call set_value(child, ymeteo_files, input%meteo_files)
-        !endif
+        call set_value(child, ymeteo_files, input%meteo_files)
 
         if (input%starting_date /= start_default) then
             call set_value(child, ystarting_date, input%starting_date)
@@ -544,22 +538,11 @@ contains
 
         call get_value(table, youtput_format, child)
 
-        !if (input%budget) then
-            call set_value(child, ybudget, input%budget)
-        !endif
-
-        !if (.not. input%criteria) then
-            call set_value(child, ycriteria, input%criteria)
-        !endif
-
-        !if (.not. input%parameters) then
-            call set_value(child, yparameters, input%parameters)
-        !endif
-
-        !if (.not. input%parameters) then
-            call set_value(child, ytoml, input%toml)
-        !endif
-
+        call set_value(child, ybudget, input%budget)
+        call set_value(child, ycriteria, input%criteria)
+        call set_value(child, yparameters, input%parameters)
+        call set_value(child, ytoml, input%toml)
+        call set_value(child, ystates, input%states)
     end subroutine write_output_format
 
     subroutine write_files_forecast(table, input)
@@ -570,21 +553,10 @@ contains
 
         call get_value(table, yfiles, child)
 
-        !if (input%pet /= "") then
-            call set_value(child, ypet, input%pet)
-        !endif
-
-        !if (input%rainfall /= "") then
-            call set_value(child, yrainfall, input%rainfall)
-        !endif
-
-        !if (input%snow /= "") then
-            call set_value(child, ysnow, input%snow)
-        !endif
-
-        !if (input%temperature /= "") then
-            call set_value(child, ytemperature, input%temperature)
-        !endif
+        call set_value(child, ypet, input%pet)
+        call set_value(child, yrainfall, input%rainfall)
+        call set_value(child, ysnow, input%snow)
+        call set_value(child, ytemperature, input%temperature)
     end subroutine
 
     subroutine write_files(table, input)
@@ -595,41 +567,16 @@ contains
 
         call get_value(table, yfiles, child)
 
-        !if (input%pet /= "") then
-            call set_value(child, ypet, input%pet)
-        !endif
-
-        !if (input%rainfall /= "") then
-            call set_value(child, yrainfall, input%rainfall)
-        !endif
-
-        !if (input%snow /= "") then
-            call set_value(child, ysnow, input%snow)
-        !endif
-
-        !if (input%temperature /= "") then
-            call set_value(child, ytemperature, input%temperature)
-        !endif
-
-        !if (input%tree /= "") then
-            call set_value(child, ytree, input%tree)
-        !endif
-
-        !if (input%riverobs /= "") then
-            call set_value(child, yriverobs, input%riverobs)
-        !endif
-
-        !if (input%riverpumping /= "") then
-            call set_value(child, yriverpumping, input%riverpumping)
-        !endif
-
-        !if (input%groundwaterobs /= "") then
-            call set_value(child, ygwobs, input%groundwaterobs)
-        !endif
-
-        !if (input%groundwaterpumping /= "") then
-            call set_value(child, ygwpumping, input%groundwaterpumping)
-        !endif
+        call set_value(child, ypet, input%pet)
+        call set_value(child, yrainfall, input%rainfall)
+        call set_value(child, ysnow, input%snow)
+        call set_value(child, ytemperature, input%temperature)
+        call set_value(child, ytree, input%tree)
+        call set_value(child, yriverobs, input%riverobs)
+        call set_value(child, yriverpumping, input%riverpumping)
+        call set_value(child, ygwobs, input%groundwaterobs)
+        call set_value(child, ygwpumping, input%groundwaterpumping)
+        call set_value(child, ystates, input%states)
     end subroutine
 
     subroutine write_time_step(table, input)

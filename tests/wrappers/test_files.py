@@ -13,5 +13,6 @@ class TestFiles(BaseTestCase.BaseParamClass):
             "riverobs":'foo',
             "riverpumping":'foo',
             "groundwaterobs":'foo',
-            "groundwaterpumping":'foo'
+            "groundwaterpumping":'foo',
+            "states":'foo',
         }

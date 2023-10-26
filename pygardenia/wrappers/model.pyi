@@ -14,12 +14,21 @@ class Model(BaseWrapperClass):
     def __init__(
         self,
         tree: Union[dict, pg.Tree],
-        input_control: Union[dict, pg.InputControl]
+        input_control: Union[dict, pg.InputControl],
+        init_states: Optional[
+            Union[
+                Union[
+                    list[Union[dict, pg.States]], np.ndarray[Union[dict, pg.States]],
+                ],
+                Union[dict, pg.StatesControl]
+            ]
+        ] = None
     ) -> None:
         self.tree: pg.Tree
         self.input_control: pg.InputControl
         self.optimization: pg.Optimization
         self.forecast_options: pg.ForecastOptions
+        self.ini_states: pg.StatesControl
     @staticmethod
     def from_toml(path: str) -> pg.Model: ...
     def to_toml(

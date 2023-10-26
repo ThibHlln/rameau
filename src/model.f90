@@ -15,6 +15,7 @@ module mod_model
     use mod_basin_record
     use mod_forecast_options
     use mod_optimization
+    use mod_states_control
 
     implicit none
 
@@ -34,8 +35,11 @@ module mod_model
         type(input_control) :: inputc
         type(opti_control) :: optic
         type(forecast_control) :: forecastc
+        type(states_control) :: init_statesc
     contains
-        procedure :: check_basins
+        procedure :: check_inputc_nbasin
+        procedure :: check_statesc_nbasin
+        procedure :: limit_observations
         procedure :: load_from_toml
         procedure :: dump_to_toml
         procedure :: write_simulation
@@ -65,21 +69,6 @@ contains
         endif
     end subroutine 
 
-    subroutine update_toml(old_file, new_file, error)
-        character(len=1024), intent(in) :: old_file
-        character(len=1024), intent(in) :: new_file
-        type(error_type), allocatable, intent(out) :: error
-
-        type(common_record) :: com
-        type(basin_record) :: bas
-
-        type(toml_context) :: context
-
-        call load_bas_and_com(trim(old_file), com, bas, context, error)
-        if (allocated(error)) return
-        call dump_bas_and_com(trim(new_file), com, bas)
-    end subroutine update_toml
-
     subroutine load_bas_and_com(file_toml, com, bas, context, error)
         character(len=*), intent(in) :: file_toml
         type(toml_context), intent(inout) :: context
@@ -90,7 +79,7 @@ contains
         call com%load(trim(file_toml), context, error)
         if (allocated(error)) return
 
-        call bas%basin_tree%config_from_file(com%filenames%tree, error)
+        call bas%basin_tree%config_tree_from_file(com%filenames%tree, error)
         if (allocated(error)) return
 
         call bas%load(trim(file_toml), context, error)
@@ -114,16 +103,51 @@ contains
         close(iul)
     end subroutine
 
-    subroutine check_basins(self, error)
+    subroutine check_statesc_nbasin(self, error)
         class(model), intent(inout) :: self
         type(error_type), allocatable, intent(out) :: error
 
         integer :: i
 
-        if (size(self%inputc%rainfall%data, dim=2) /= self%basin_tree%nbasin) then
-            call fatal_error(error, "Number of columns in input files inconsistent with number of watershed.")
+        if (size(self%init_statesc%states) /= self%basin_tree%nbasin) then
+            call fatal_error( &
+                error, &
+                "Inconsistent number of basins in states" &
+            )
             return 
         endif
+
+        do i = 1, self%basin_tree%nbasin
+            if ( &
+                size(self%init_statesc%states(i)%h_groundwater) /= &
+                self%basin_tree%ngw_reservoir &
+            ) then
+                call fatal_error( &
+                    error, &
+                    "Inconsistent number of groundwater reservoirs in states" &
+                )
+                return 
+            endif
+        enddo
+    end subroutine
+
+    subroutine check_inputc_nbasin(self, error)
+        class(model), intent(inout) :: self
+        type(error_type), allocatable, intent(out) :: error
+
+        if (size(self%inputc%rainfall%data, dim=2) /= self%basin_tree%nbasin) then
+            call fatal_error( &
+                error, &
+                "Inconsistent number of basins in observation/meteo inputs" &
+            )
+            return 
+        endif
+    end subroutine
+
+    subroutine limit_observations(self)
+        class(model), intent(inout) :: self
+
+        integer :: i 
 
         associate(obs => self%inputc%riverobs%data)
         if (allocated(self%inputc%riverobs%data)) then
@@ -179,8 +203,27 @@ contains
         if (allocated(error)) return
 
         self%basin_tree = bas%basin_tree
-        call self%check_basins(error)
+
+        ! Init statesc
+        if (com%filenames%states /= '') then
+            call self%init_statesc%config_states_from_file( &
+                com%filenames%states &
+            )
+        else
+            call self%init_statesc%set_default_states( &
+                self%basin_tree%nbasin, self%basin_tree%ngw_reservoir &
+            )
+        endif
+
+        ! Check consistency of number of basins
+        call self%check_inputc_nbasin(error)
         if (allocated(error)) return
+
+        call self%check_statesc_nbasin(error)
+        if (allocated(error)) return
+
+        ! If any, frame the observation values
+        call self%limit_observations()
 
         ! Init optic
         call self%optic%init(com%opt)
@@ -233,6 +276,11 @@ contains
         call sim%outputc%write_riverflow(name, sim%basin_tree)
         name = trim(dir)//'/watertable.csv'
         call sim%outputc%write_watertable(name, sim%basin_tree)
+
+        if (self%output_fmt%states) then
+            name = trim(dir)//'/final_states.csv'
+            call sim%outputc%write_states(name)
+        endif
 
         if (self%output_fmt%budget) then
             dir2 = trim(dir)//'/budget'
@@ -328,8 +376,9 @@ contains
         )
 
         call sim%init(name, self%inputc, outputc, self%basin_tree)
-        call sim%run()
+        call sim%run(self%init_statesc)
         call sim%set_criteria()
+        call sim%set_final_states()
     end subroutine
 
     subroutine run_optimization(self, name, sim, error, opt)
@@ -356,7 +405,7 @@ contains
                 opt_save = self%optic%opt
                 call self%optic%init(opt)
             endif
-            call self%optic%optimize(sim, error)
+            call self%optic%optimize(sim, self%init_statesc, error)
             if (present(opt)) then
                 sim%opt = opt
                 call self%optic%init(opt_save)
@@ -374,13 +423,16 @@ contains
         type(error_type), allocatable, intent(out) :: error
         type(forecast_options), intent(in), optional :: fcast
 
-        real, allocatable :: states(:, :)
-
         type(input_control) :: inputc
         type(output_control) :: outputc
         type(forecast_options) :: fcast_save
+        type(states_control) :: statesc
 
         inputc = self%inputc
+        call statesc%allocate_states( &
+            self%basin_tree%nbasin, &
+            self%basin_tree%ngw_reservoir &
+        )
 
         if (present(fcast)) then
             fcast_save = self%forecastc%fcast
@@ -391,6 +443,7 @@ contains
         class is (forecast_simulation)
             call self%forecastc%config_forecast( &
                 sim, &
+                self%init_statesc, &
                 inputc, &
                 outputc, &
                 self%basin_tree, &
@@ -399,13 +452,8 @@ contains
             if (allocated(error)) return
 
             call sim%init(name, inputc, outputc, self%basin_tree)
-
-            allocate( &
-                states(self%basin_tree%nbasin, 5 + self%basin_tree%ngw_reservoir) &
-            )
-
-            call self%forecastc%get_emission_states(sim, states)
-            call self%forecastc%emit_ensemble_forecast(sim, states, error)
+            call self%forecastc%get_emission_states(sim, statesc)
+            call self%forecastc%emit_ensemble_forecast(sim, statesc, error)
 
             if (self%forecastc%fcast%correction == 'halflife') then
                 call self%forecastc%output_correction_halflife( &

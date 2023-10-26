@@ -10,6 +10,7 @@ module mod_forecast_control
     use mod_simulation
     use mod_forecast_output_control
     use mod_forecast_simulation
+    use mod_states_control
 
     implicit none
 
@@ -26,6 +27,7 @@ module mod_forecast_control
     type, public :: forecast_control
         type(input_control) :: fcast_inputc
         type(forecast_options) :: fcast
+        type(states_control) :: init_statesc
         integer :: iemission
         integer :: ntimestep
         type(timedelta) :: deltat
@@ -92,9 +94,12 @@ contains
         call self%fcast_inputc%set_deltat()
     end subroutine
 
-    subroutine config_forecast(self, sim, inputc, outputc, basin_tree, error)
+    subroutine config_forecast( &
+        self, sim, init_statesc, inputc, outputc, basin_tree, error &
+    )
         class(forecast_control), intent(inout) :: self
         type(forecast_simulation), intent(inout) :: sim
+        type(states_control), intent(in) :: init_statesc
         type(input_control), intent(inout) :: inputc
         type(output_control), intent(inout) :: outputc
         type(tree), intent(in) :: basin_tree
@@ -107,6 +112,8 @@ contains
         integer :: year
         type(datetime), allocatable :: dates(:)
         real :: dt
+
+        self%init_statesc = init_statesc
 
         ! If necessary define the year_members
         associate(years => self%fcast_inputc%rainfall%dates%getYear())
@@ -216,24 +223,27 @@ contains
 
     end subroutine 
 
-    subroutine get_emission_states(self, sim, states)
+    subroutine get_emission_states(self, sim, final_states)
         !! Run the model in local and retrieve the model states at the forecast
         !! emission date
         class(forecast_control), intent(inout) :: self
         type(forecast_simulation), intent(inout) :: sim
-        real, intent(out) :: states(:, :)
+        type(states_control), intent(inout) :: final_states
 
         ! Run until emission date
-        call sim%run(1, self%iemission)
+        call sim%run( &
+            self%init_statesc, 1, self%iemission &
+        )
+        call sim%set_final_states()
         ! Get emission states
-        call sim%basin_tree%get_basin_states(states)
+        call sim%basin_tree%get_states(final_states)
     end subroutine get_emission_states
 
-    subroutine emit_ensemble_forecast(self, sim, states, error)
+    subroutine emit_ensemble_forecast(self, sim, emit_states, error)
         !! Emit the ensemble forecast
         class(forecast_control), intent(inout) :: self
         type(forecast_simulation), intent(inout) :: sim
-        real, intent(in) :: states(:, :)
+        type(states_control), intent(in) :: emit_states
         type(error_type), allocatable, intent(out) :: error
 
         type(input_control) :: inputc_save
@@ -279,9 +289,10 @@ contains
             if (allocated(error)) return
             inputc_local = inputc_save + inputc_local
             call sim%update_inputc(inputc_local)
-            call sim%basin_tree%set_basin_states(states)
             call sim%run( &
-                self%iemission + 1, self%iemission + self%ntimestep &
+                emit_states, &
+                self%iemission + 1, &
+                self%iemission + self%ntimestep &
             )
             sim%fcast_outputc%riverflow(i)%data(:, :) = oc%riverflow%data( &
                 self%iemission:self%iemission + self%ntimestep, : &

@@ -10,13 +10,17 @@ from pygardenia.wrappers.io.input_control cimport InputControl
 from pygardenia.wrappers.parameters.optimization cimport Optimization
 from pygardenia.wrappers.parameters.forecast_options cimport ForecastOptions
 from pygardenia.wrappers.parameters.tree cimport Tree
+from pygardenia.wrappers.states.states_control cimport StatesControl
 cimport pygardenia.wrappers.mod_main as mod_main
 from pygardenia.wrappers.records.serde_error cimport ErrorType
 cimport pygardenia.wrappers.model as wrapper
 from pygardenia.wrappers._utils import _build_type
 
 cdef class Model(BaseWrapperClass):
-    __slots__ = ("tree", "input_control", "optimization", "forecast_options")
+    __slots__ = (
+        "tree", "input_control", "init_states",
+        "optimization", "forecast_options"
+    )
     def __cinit__(self, *args, **kwargs):
         self._alloc = kwargs.get("_alloc", True)
         if self._alloc:
@@ -26,13 +30,20 @@ cdef class Model(BaseWrapperClass):
         if self._alloc:
             wrapper.model_dealloc(&self._ptr)
 
-    def __init__(self, tree, input_control):
+    def __init__(self, tree, input_control, init_states=None):
+        # Order of assignment is mandatory:
+        # input_control and init_states depend on tree
         self.tree = _build_type(tree, pg.Tree)
         self.input_control = _build_type(input_control, pg.InputControl)
-        self._check_basins()
+        if init_states is not None:
+            if isinstance(init_states, (list, np.ndarray)):
+                self.init_states = pg.StatesControl(states=init_states)
+            else:
+                self.init_states = _build_type(init_states, pg.StatesControl)
+        else:
+            wrapper.model_set_default_init_states(&self._ptr)
         self.optimization = pg.Optimization()
         self.forecast_options = pg.ForecastOptions()
-        self.input_control.apply_meteo_weights(self.tree)
     
     @staticmethod
     cdef Model _no_alloc():
@@ -142,6 +153,24 @@ cdef class Model(BaseWrapperClass):
     @input_control.setter
     def input_control(self, InputControl var):
         wrapper.model_set_input_control(&self._ptr, &var._ptr)
+        error = ErrorType._no_alloc()
+        mod_main.mod_main_get_error(&error._ptr)
+        if error.stat != 0:
+            raise RuntimeError(error.message.decode("utf-8"))
+
+    @property
+    def init_states(self):
+        var = StatesControl._no_alloc()
+        wrapper.model_get_init_states(&self._ptr, &var._ptr)
+        return var
+    
+    @init_states.setter
+    def init_states(self, StatesControl var):
+        wrapper.model_set_init_states(&self._ptr, &var._ptr)
+        error = ErrorType._no_alloc()
+        mod_main.mod_main_get_error(&error._ptr)
+        if error.stat != 0:
+            raise RuntimeError(error.message.decode("utf-8"))
 
     @property
     def tree(self):
@@ -172,13 +201,6 @@ cdef class Model(BaseWrapperClass):
     @forecast_options.setter
     def forecast_options(self, ForecastOptions var):
         wrapper.model_set_forecast_options(&self._ptr, &var._ptr)
-
-    def _check_basins(self):
-        wrapper.model_check_basins(&self._ptr)
-        error = ErrorType._no_alloc()
-        mod_main.mod_main_get_error(&error._ptr)
-        if error.stat != 0:
-            raise RuntimeError(error.message.decode("utf-8"))
 
     def _run_simulation(self, char name[1001]):
         sim = Simulation()

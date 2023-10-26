@@ -68,6 +68,7 @@ module mod_keywords
     character(:), allocatable :: yselected_basins
     character(:), allocatable :: ysnow
     character(:), allocatable :: ystarting_date
+    character(:), allocatable :: ystates
     character(:), allocatable :: ystep
     character(:), allocatable :: ystorage
     character(:), allocatable :: ytemperature
@@ -151,6 +152,7 @@ contains
         yselected_basins = 'method'
         ysnow = 'snow'
         ystarting_date = 'starting-date'
+        ystates = 'states'
         ystep = 'step'
         ystorage = 'storage'
         ytemperature = 'temperature'

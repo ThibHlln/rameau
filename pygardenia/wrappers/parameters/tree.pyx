@@ -22,9 +22,7 @@ cdef class Tree(BaseWrapperClass):
         if self._alloc:
             wrapper.tree_dealloc(&self._ptr)
 
-    def __init__(self, basins=None, connection=None):
-        if basins is None:
-            raise ValueError("basins keyword is required.")
+    def __init__(self, basins, connection=None):
         if len(basins) == 1 and connection is None:
             connection = {1:0}
         elif len(basins) > 1 and connection is None:
@@ -77,11 +75,9 @@ cdef class Tree(BaseWrapperClass):
         self._set_meteo()
     
     @staticmethod
-    def from_csv(path, basins=None):
+    def from_csv(path, basins):
         cdef Tree tree = Tree.__new__(Tree)
         cdef int len1 = len(path)
-        if basins is None:
-            raise ValueError("basins keyword is required.")
         if isinstance(basins, list):
             if not bool(basins):
                 raise ValueError("Empty list not allowed!")

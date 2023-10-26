@@ -30,3 +30,5 @@ from pygardenia.wrappers.parameters.files import Files
 from pygardenia.wrappers.parameters.input_format import InputFormat
 from pygardenia.wrappers.parameters.forecast.forecast_correction import ForecastCorrection
 from pygardenia.wrappers.parameters.forecast.forecast_parameters import ForecastParameters
+from pygardenia.wrappers.states.states import States
+from pygardenia.wrappers.states.states_control import StatesControl

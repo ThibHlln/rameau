@@ -24,7 +24,8 @@ class Files(BaseWrapperClass):
         riverpumping: str = '',
         groundwaterobs: str = '',
         groundwaterpumping: str = '',
-        tree: str = ''
+        tree: str = '',
+        states: str = ''
     ) -> None:
         self.rainfall: str
         self.pet: str
@@ -34,5 +35,6 @@ class Files(BaseWrapperClass):
         self.groundwaterobs: str
         self.groundwaterpumping: str
         self.tree: str
+        self.states: str
 
     

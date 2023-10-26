@@ -53,6 +53,8 @@ sources = files([
     'records/_keywords_wrapper.f90',
     'records/serde_error_wrapper.f90',
     'simulation/simulation_wrapper.f90',
+    'states/states_wrapper.f90',
+    'states/states_control_wrapper.f90',
     'utils/criteria_wrapper.f90',
     'utils_strings.f90',
 ])
@@ -72,6 +74,7 @@ subdir('parameters')
 subdir('records')
 subdir('simulation')
 subdir('utils')
+subdir('states')
 
 # Python extensions
 components = {

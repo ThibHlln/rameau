@@ -6,7 +6,7 @@ from pygardenia.wrappers._base_wrapper_class import BaseWrapperClass
 cimport pygardenia.wrappers.parameters.meteo as wrapper
 
 cdef class Meteo(BaseWrapperClass):
-    __slots = ("zones", "weights")
+    __slots__ = ("zones", "weights")
     def __cinit__(self, *args, **kwargs):
         self._alloc = kwargs.get("_alloc", True)
         if self._alloc:
@@ -61,7 +61,7 @@ cdef class Meteo(BaseWrapperClass):
         cdef ndarray var = np.empty((d, ), dtype=np.float32)
         if alloc:
             wrapper.meteo_get_weights(&self._ptr, <float *>var.data, &d)
-        return np.array(var).astype(np.float64)
+        return np.array(var)
 
     @weights.setter
     def weights(self, ndarray[float, ndim=1] val):

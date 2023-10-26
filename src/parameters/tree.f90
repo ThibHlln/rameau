@@ -3,6 +3,7 @@ module mod_tree
 
     use mod_io
     use mod_basin
+    use mod_states_control
 
     implicit none
 
@@ -12,25 +13,24 @@ module mod_tree
         type(basin), allocatable :: basins(:)
         integer :: ngw_reservoir = 0
     contains
-        procedure :: set_nbasin_from_file
         procedure :: set_nconfl
         procedure :: read_tree_from_file
-        procedure :: config_from_file
+        procedure :: config_tree_from_file
         procedure :: set_strahler_order
         procedure :: set_ngw_reservoir
         procedure :: set_meteo
-        procedure :: get_basin_states
-        procedure :: set_basin_states
+        procedure :: get_states
+        procedure :: set_states
     end type
 
 contains
 
-    subroutine config_from_file(self, file, error)
+    subroutine config_tree_from_file(self, file, error)
         class(tree), intent(inout) :: self
         character(len=*), intent(in) :: file
         type(error_type), allocatable, intent(out) :: error
 
-        call self%set_nbasin_from_file(file, error)
+        call get_nbasin_from_file(file, self%nbasin, error)
         if (allocated(error)) return
 
         if (allocated(self%basins)) deallocate(self%basins)
@@ -42,16 +42,16 @@ contains
         call self%set_nconfl()
 
         call self%set_strahler_order()
-    end subroutine config_from_file
+    end subroutine
 
-    subroutine set_nbasin_from_file(self, file, error)
-        class(tree), intent(inout) :: self
+    subroutine get_nbasin_from_file(file, nbasin, error)
         character(len=*), intent(in) :: file
+        integer, intent(out) :: nbasin
         type(error_type), allocatable, intent(out) :: error
 
-        call count_lines(file, self%nbasin, 1, error)
+        call count_lines(file, nbasin, 1, error)
         if (allocated(error)) return
-    end subroutine set_nbasin_from_file
+    end subroutine
 
     subroutine set_nconfl(self)
         class(tree), intent(inout) :: self
@@ -62,7 +62,7 @@ contains
         where(self%basins(:)%is_confluence) mask(:) = .true.
         self%nconfl = count(mask)
         deallocate(mask)
-    end subroutine set_nconfl
+    end subroutine
 
     subroutine set_ngw_reservoir(self)
         ! Set the maximum number of gw reservoirs among all the basins
@@ -75,7 +75,7 @@ contains
                 self%ngw_reservoir = size(self%basins(i)%gw%res)
             endif
         enddo
-    end subroutine set_ngw_reservoir
+    end subroutine
 
     subroutine set_meteo(self)
         class(tree), intent(inout) :: self
@@ -94,47 +94,41 @@ contains
         enddo
     end subroutine
 
-    subroutine get_basin_states(self, states)
+    subroutine get_states(self, statesc)
         class(tree), intent(inout) :: self
-        real, intent(out) :: states(:, :)
+        type(states_control), intent(inout) :: statesc
 
         integer :: i, j
 
+        statesc%states(:)%h_snow = self%basins(:)%snow%h
+        statesc%states(:)%r_snow = self%basins(:)%snow%r
+        statesc%states(:)%h_thornthwaite = self%basins(:)%thornthwaite%sw
+        statesc%states(:)%h_edijatno = self%basins(:)%edijatno%sw
+        statesc%states(:)%h_transfer = self%basins(:)%transfer%h
         do i=1, self%nbasin
-            states(i, 1) = self%basins(i)%snow%h
-            states(i, 2) = self%basins(i)%snow%r
-            states(i, 3) = self%basins(i)%thornthwaite%sw
-            states(i, 4) = self%basins(i)%edijatno%sw
-            states(i, 5) = self%basins(i)%transfer%h
-            do j=1, self%ngw_reservoir
-                if (j <= size(self%basins(i)%gw%res)) then
-                    states(i, 5 + j) = self%basins(i)%gw%res(j)%h
-                else
-                    states(i, 5 + 1) = 0.0
-                endif
+            do j=1, size(self%basins(i)%gw%res)
+                statesc%states(i)%h_groundwater(j) = self%basins(i)%gw%res(j)%h
             enddo
         enddo
-    end subroutine get_basin_states
+    end subroutine
 
-    subroutine set_basin_states(self, states)
+    subroutine set_states(self, statesc)
         class(tree), intent(inout) :: self
-        real, intent(in) :: states(:, :)
+        type(states_control), intent(in) :: statesc
 
         integer :: i, j
 
+        self%basins(:)%snow%h = statesc%states(:)%h_snow
+        self%basins(:)%snow%r = statesc%states(:)%r_snow
+        self%basins(:)%thornthwaite%sw = statesc%states(:)%h_thornthwaite
+        self%basins(:)%edijatno%sw = statesc%states(:)%h_edijatno
+        self%basins(:)%transfer%h = statesc%states(:)%h_transfer
         do i=1, self%nbasin
-            self%basins(i)%snow%h = states(i, 1)
-            self%basins(i)%snow%r = states(i, 2)
-            self%basins(i)%thornthwaite%sw = states(i, 3)
-            self%basins(i)%edijatno%sw = states(i, 4)
-            self%basins(i)%transfer%h = states(i, 5)
-            do j=1, self%ngw_reservoir
-                if (j <= size(self%basins(i)%gw%res)) then
-                    self%basins(i)%gw%res(j)%h = states(i, 5 + j)
-                endif
+            do j=1, size(self%basins(i)%gw%res)
+                self%basins(i)%gw%res(j)%h = statesc%states(i)%h_groundwater(j)
             enddo
         enddo
-    end subroutine set_basin_states
+    end subroutine
 
     subroutine read_tree_from_file(self, file, error)
         class(tree), intent(inout) :: self
@@ -188,7 +182,7 @@ contains
         deallocate(names_basin)
         deallocate(id_basin)
         deallocate(id_downstream)
-    end subroutine read_tree_from_file
+    end subroutine
 
     subroutine set_strahler_order(self)
         class(tree), intent(inout) :: self
@@ -271,6 +265,6 @@ contains
         deallocate(id_sources)
         
         end associate
-    end subroutine set_strahler_order
+    end subroutine
 
 end module mod_tree
