@@ -8,6 +8,7 @@ module mod_rosenbrock
     use mod_common_record
     use mod_ridge_regression
     use mod_states_control
+    use mod_miscellaneous
 
     implicit none
 
@@ -70,8 +71,9 @@ contains
             call fatal_error(error, trim(fmt))
             return
         endif
+
         self%sim = sim
-        self%iopti_start = 1
+        self%iopti_start = sim%istarting_date
         self%iopti_end = size(sim%inputc%rainfall%dates)
         self%opt = opt
         self%init_statesc = init_statesc
@@ -147,10 +149,12 @@ contains
 
         end associate
 
-        if ((opt%cycles > 0) .and. (self%iopti_start > 1)) then
+        if ((opt%cycles > 0) .and. (self%iopti_start > sim%istarting_date)) then
             do i = 1, opt%cycles
                 call self%sim%local_run( &
-                    self%init_statesc, 1, self%iopti_start - 1 &
+                    self%init_statesc, &
+                    sim%istarting_date, &
+                    self%iopti_start - 1 &
                 )
             enddo
         endif
@@ -183,34 +187,27 @@ contains
         type(error_type), allocatable, intent(out) :: error
         type(datetime) :: default
 
-        integer :: iopti_gw = 0
-        integer :: iopti_river = 0
-        integer :: i
+        integer :: iopti_gw
+        integer :: iopti_river
 
         default = datetime(1900, 1, 1)
 
         if (date /= default) then
             if (allocated(self%sim%inputc%riverobs%dates)) then
-                do i = 1, size(self%sim%inputc%riverobs%dates)
-                    if (self%sim%inputc%riverobs%dates(i) == date) then
-                        iopti_river = i
-                        exit
-                    endif
-                enddo
+                call find_date_pos(date, &
+                    self%sim%inputc%riverobs%dates, &
+                    iopti_river)
             endif
 
             if (allocated(self%sim%inputc%groundwaterobs%dates)) then
-                do i = 1, size(self%sim%inputc%groundwaterobs%dates)
-                    if (self%sim%inputc%groundwaterobs%dates(i) == date) then
-                        iopti_gw = i
-                        exit
-                    endif
-                enddo
+                call find_date_pos(date, &
+                    self%sim%inputc%groundwaterobs%dates, &
+                    iopti_gw)
             endif
 
             iopti = max(iopti_river, iopti_gw)
 
-            if (iopti == 0) then
+            if ((iopti == 0) .or. (iopti < self%sim%istarting_date)) then
                 call fatal_error(error, &
                     'Starting or ending date of optimization &
                     & not included in the simulation timesteps.' &
@@ -973,7 +970,7 @@ contains
         endif
 
         call self%sim%local_run( &
-            self%init_statesc, 1, self%sim%ntimestep &
+            self%init_statesc, self%sim%istarting_date, self%sim%ntimestep &
         )
         call self%regressions()
 

@@ -1,5 +1,6 @@
 module wrapper_model
     use iso_c_binding
+    use datetime_module
     use mod_model, only : model
     use mod_input_control, only : input_control
     use mod_output_control, only : output_control
@@ -40,6 +41,36 @@ contains
         type(model), pointer :: var
         call c_f_pointer(ptr, var)
         deallocate(var)
+    end subroutine
+
+    subroutine model_set_default_starting_date(ptr) bind(c)
+        type(c_ptr), intent(in) :: ptr
+
+        type(model), pointer :: var
+        call c_f_pointer(ptr, var)
+        var%starting_date = datetime(1900, 1, 1, 0, 0, 0)
+        var%istarting_date = 1
+    end subroutine
+
+    subroutine model_set_starting_date(ptr, ptr1) bind(c)
+        type(c_ptr), intent(in) :: ptr
+        type(c_ptr), intent(in) :: ptr1
+
+        type(model), pointer :: var
+        type(datetime), pointer :: var1
+        call c_f_pointer(ptr, var)
+        call c_f_pointer(ptr1, var1)
+        var%starting_date = var1
+        call var%set_istarting_date(error)
+    end subroutine
+
+    subroutine model_get_starting_date(ptr, ptr1) bind(c)
+        type(c_ptr), intent(in) :: ptr
+        type(c_ptr), intent(out) :: ptr1
+
+        type(model), pointer :: var
+        call c_f_pointer(ptr, var)
+        ptr1 = c_loc(var%starting_date)
     end subroutine
 
     subroutine model_set_init_states(ptr, ptr1) bind(c)

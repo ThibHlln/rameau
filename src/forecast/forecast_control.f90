@@ -11,6 +11,7 @@ module mod_forecast_control
     use mod_forecast_output_control
     use mod_forecast_simulation
     use mod_states_control
+    use mod_miscellaneous
 
     implicit none
 
@@ -158,6 +159,15 @@ contains
                 size(inputc%rainfall%dates) &
             )
         endif
+
+        if (.not. any(self%fcast%emission_date == inputc%rainfall%dates)) then
+            call fatal_error( &
+                error, &
+                "Emission date not available in meteorological dates" &
+            )
+            return
+        endif
+
         millisecond = self%fcast%emission_date%getMillisecond()
         second = self%fcast%emission_date%getSecond()
         minute = self%fcast%emission_date%getMinute()
@@ -187,7 +197,7 @@ contains
 
         ! Define outputc - length until emission + scope
         allocate(dates(self%iemission + self%ntimestep))
-        dates(1: self%iemission) = inputc%rainfall%dates(:)
+        dates(1:self%iemission) = inputc%rainfall%dates(:)
         do i = 1, self%ntimestep
             dates(self%iemission + i) = dates(self%iemission + i - 1) + &
                 self%deltat
@@ -220,7 +230,6 @@ contains
         enddo
 
         end associate
-
     end subroutine 
 
     subroutine get_emission_states(self, sim, final_states)
@@ -232,12 +241,12 @@ contains
 
         ! Run until emission date
         call sim%run( &
-            self%init_statesc, 1, self%iemission &
+            self%init_statesc, iend=self%iemission &
         )
         call sim%set_final_states()
         ! Get emission states
         call sim%basin_tree%get_states(final_states)
-    end subroutine get_emission_states
+    end subroutine
 
     subroutine emit_ensemble_forecast(self, sim, emit_states, error)
         !! Emit the ensemble forecast
@@ -303,7 +312,7 @@ contains
         enddo
 
         end associate
-    end subroutine emit_ensemble_forecast
+    end subroutine
 
     subroutine output_correction_halflife(self, data_sim, data_obs, hl)
         class(forecast_control), intent(inout) :: self
@@ -420,7 +429,7 @@ contains
             field = default_field
         endif
 
-    end subroutine read_field
+    end subroutine
 
     subroutine check_input_forecast(self, field, error)
         ! Check if the forecast scope of the data field is part of the 
@@ -460,7 +469,7 @@ contains
                 & uniform timestep meteorological inputs.")
             return
         endif
-    end subroutine check_input_forecast
+    end subroutine 
 
     subroutine reallocate_input_control(inputc, istart, iend, error, dates)
         type(input_control), intent(inout) :: inputc
@@ -497,7 +506,7 @@ contains
         deallocate(inputc%deltat)
         allocate(inputc%deltat(size(tmp)))
         inputc%deltat(:) = tmp(:)
-    end subroutine reallocate_input_control
+    end subroutine
 
     subroutine reallocate_input(field, istart, iend)
         class(input), allocatable, intent(inout) :: field
@@ -522,21 +531,6 @@ contains
             field%data(:, :) = tmp%data(istart:iend, :)
             field%dates(:) = tmp%dates(istart:iend)
         endif
-    end subroutine reallocate_input
-
-    subroutine find_date_pos(date, dates, ipos)
-        type(datetime), intent(in) :: date
-        type(datetime), intent(in) :: dates(:)
-        integer, intent(out) :: ipos
-
-        integer :: i
-
-        do i = 1, size(dates)
-            if (date == dates(i)) then
-                ipos = i
-                exit
-            endif
-        enddo
-    end subroutine find_date_pos
+    end subroutine
 
 end module mod_forecast_control

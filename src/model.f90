@@ -1,6 +1,7 @@
 module mod_model
     use tomlf
-    use iso_c_binding, only : c_int16_t, c_null_char
+    use datetime_module, only: datetime
+    use iso_c_binding, only: c_int16_t, c_null_char
 
     use mod_simulation
     use mod_opti_simulation
@@ -16,6 +17,7 @@ module mod_model
     use mod_forecast_options
     use mod_optimization
     use mod_states_control
+    use mod_miscellaneous
 
     implicit none
 
@@ -30,6 +32,8 @@ module mod_model
 
     type :: model
         character(len=:), allocatable :: name
+        type(datetime) :: starting_date
+        integer :: istarting_date
         type(tree) :: basin_tree
         type(output_format) :: output_fmt
         type(input_control) :: inputc
@@ -39,6 +43,7 @@ module mod_model
     contains
         procedure :: check_inputc_nbasin
         procedure :: check_statesc_nbasin
+        procedure :: set_istarting_date
         procedure :: limit_observations
         procedure :: load_from_toml
         procedure :: dump_to_toml
@@ -61,7 +66,7 @@ contains
         inquire(file=trim(name), exist=ex)
 
         if (.not. ex) then
-            i = mkdir(trim(name)//C_NULL_CHAR, int(o'770', c_int16_t))
+            i = mkdir(trim(name)//c_null_char, int(o'770', c_int16_t))
             if (i /= 0) then
                 call fatal_error(error, "Cannot create "//trim(name)//" directory")
                 return
@@ -237,9 +242,35 @@ contains
             if (allocated(error)) return
         endif
 
+        self%starting_date = com%starting_date
+        call self%set_istarting_date(error)
+        if (allocated(error)) return
+
         self%name = com%name
         self%inputc%filenames = com%filenames
         self%output_fmt = com%output_fmt
+    end subroutine
+
+    subroutine set_istarting_date(self, error)
+        class(Model), intent(inout) :: self
+        type(error_type), allocatable, intent(out) :: error
+
+        ! Check consistency of starting_date
+        if (self%starting_date /= datetime(1900, 1, 1, 0, 0, 0)) then
+            if (.not. any(self%starting_date == self%inputc%rainfall%dates)) then
+                call fatal_error( &
+                    error, "Starting date not in input dates" &
+                )
+                return
+            endif
+            call find_date_pos( &
+                self%starting_date, &
+                self%inputc%rainfall%dates, &
+                self%istarting_date &
+            )
+        else
+            self%istarting_date = 1
+        endif
     end subroutine
 
     subroutine dump_to_toml(self, file_toml, name, basin_tree)
@@ -252,6 +283,7 @@ contains
         type(basin_record) :: bas
 
         com%name = name
+        com%starting_date = self%starting_date
         com%input_fmt = self%inputc%fmt
         com%output_fmt = self%output_fmt
         com%filenames = self%inputc%filenames
@@ -375,7 +407,7 @@ contains
             self%basin_tree &
         )
 
-        call sim%init(name, self%inputc, outputc, self%basin_tree)
+        call sim%init(name, self%istarting_date, self%inputc, outputc, self%basin_tree)
         call sim%run(self%init_statesc)
         call sim%set_criteria()
         call sim%set_final_states()
@@ -400,7 +432,10 @@ contains
         )
         select type (sim)
         class is(opti_simulation)
-            call sim%init(name, self%inputc, outputc, self%basin_tree)
+            call sim%init( &
+                name, self%istarting_date, &
+                self%inputc, outputc, self%basin_tree &
+            )
             if (present(opt)) then
                 opt_save = self%optic%opt
                 call self%optic%init(opt)
@@ -452,7 +487,15 @@ contains
             )
             if (allocated(error)) return
 
-            call sim%init(name, inputc, outputc, self%basin_tree)
+            if (self%forecastc%fcast%emission_date < self%starting_date) then
+                call fatal_error( &
+                    error, &
+                    "Emission date older than simulation starting date" &
+                )
+                return
+            endif
+
+            call sim%init(name, self%istarting_date, inputc, outputc, self%basin_tree)
             call self%forecastc%get_emission_states(sim, statesc)
             call self%forecastc%emit_ensemble_forecast(sim, statesc, error)
 

@@ -20,6 +20,7 @@ module mod_simulation
         type(input) :: temperature
         type(input) :: snow
         type(tree) :: basin_tree
+        integer :: istarting_date
         integer :: ntimestep
         type(timedelta), allocatable :: deltat(:)
         real, allocatable :: area(:)
@@ -46,14 +47,16 @@ module mod_simulation
 
 contains
 
-    subroutine init_simulation(self, name, inputc, outputc, basin_tree)
+    subroutine init_simulation(self, name, istarting_date, inputc, outputc, basin_tree)
         class(simulation), intent(inout) :: self
         character(len=*), intent(in) :: name
+        integer, intent(in) :: istarting_date
         type(input_control), target, intent(in) :: inputc
         type(output_control), target, intent(in) :: outputc
         type(tree), intent(in) :: basin_tree
 
         self%name = name
+        self%istarting_date = istarting_date
         self%outputc => outputc
         self%basin_tree = basin_tree
         
@@ -132,7 +135,7 @@ contains
         integer :: kstart
         integer :: kend
 
-        kstart = 1
+        kstart = self%istarting_date
         kend = self%ntimestep
         if (present(istart)) kstart = istart
         if (present(iend)) kend = iend
@@ -523,7 +526,8 @@ contains
         class(simulation), intent(inout) :: self
 
         call self%compute_criteria( &
-            self%outputc%crit_river, self%outputc%crit_gw &
+            self%outputc%crit_river, self%outputc%crit_gw, &
+            self%istarting_date, self%ntimestep &
         )
     end subroutine 
     

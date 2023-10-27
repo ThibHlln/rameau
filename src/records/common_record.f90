@@ -17,13 +17,15 @@ module mod_common_record
 
     private
 
+    type(datetime) :: datetime_default
+
     public :: common_record
 
     type, extends(serde_record) :: common_record
         character(len=:), allocatable :: name
+        type(datetime) :: starting_date
         type(input_format) :: input_fmt
         type(output_format) :: output_fmt
-
         type(files) :: filenames
         type(optimization) :: opt
         type(forecast_options) :: forecast
@@ -46,9 +48,15 @@ contains
 
         integer :: stat, origin
 
+        datetime_default = datetime(1900, 1, 1, 0, 0, 0)
+
         call get_value(table, yname, self%name, "simulation", stat=stat, origin=origin)
         call error_message(yname, 'string value', stat, origin, context, error)
         if (allocated(error)) return
+
+        call get_value(table, ystarting_date, self%starting_date, &
+            datetime_default, stat, origin)
+        call error_message(yemission, 'datetime value', stat, origin, context, error)
 
         call get_value(table, yinput_format, child, stat=stat, origin=origin)
         call error_message(yinput_format, 'table', stat, origin, context, error)
@@ -125,10 +133,8 @@ contains
         type(toml_array), pointer :: array
 
         type(toml_table), pointer :: child
-        type(datetime) :: emission_default
         integer :: stat, origin
 
-        emission_default = datetime(1900, 1, 1, 0, 0, 0)
 
         call get_value(table, yforecast, input%forecast, &
             .false., stat, origin)
@@ -136,7 +142,7 @@ contains
         if (allocated(error)) return
 
         call get_value(table, yemission, input%emission_date, &
-            emission_default, stat, origin)
+            datetime_default, stat, origin)
         call error_message(yemission, 'datetime value', stat, origin, context, error)
 
         call get_value(table, yscope, child, stat=stat, origin=origin)
@@ -247,10 +253,7 @@ contains
         type(toml_table), intent(inout) :: table
 
         type(toml_table), pointer :: child
-        type(datetime) :: start_default
         integer :: stat, origin
-
-        start_default = datetime(1900, 1, 1, 0, 0, 0)
 
         call get_value(table, ymeteo_files, input%meteo_files, .false., &
             stat=stat, origin=origin)
@@ -259,7 +262,7 @@ contains
         if (allocated(error)) return
 
         call get_value(table, ystarting_date, input%starting_date, &
-            start_default, stat, origin)
+            datetime_default, stat, origin)
         call error_message(ystarting_date, 'datetime value', stat, origin, &
             context, error)
         if (allocated(error)) return
@@ -434,7 +437,13 @@ contains
         class(common_record), intent(inout) :: self
         type(toml_table), intent(inout) :: table
 
+        datetime_default = datetime(1900, 1, 1, 0, 0, 0)
+
         call set_value(table, yname, trim(self%name))
+
+        if (self%starting_date /= datetime_default) then
+            call set_value(table, ystarting_date, self%starting_date)
+        endif
 
         call write_files(table, self%filenames)
 
@@ -453,19 +462,15 @@ contains
 
         type(toml_table), pointer :: child
 
-        type(datetime) :: default
-
-        default = datetime(1900, 1, 1, 0, 0, 0)
-
         call get_value(table, yoptimization, child)
 
         call set_value(child, ymaxit, input%maxit)
 
-        if (input%starting_date /= default) then
+        if (input%starting_date /= datetime_default) then
             call set_value(child, ystarting_date, input%starting_date)
         endif
 
-        if (input%ending_date /= default) then
+        if (input%ending_date /= datetime_default) then
             call set_value(child, yending_date, input%ending_date)
         endif
 

@@ -22,13 +22,15 @@ class Model(BaseWrapperClass):
                 ],
                 Union[dict, pg.StatesControl]
             ]
-        ] = None
+        ] = None,
+        starting_date: datetime = None
     ) -> None:
         self.tree: pg.Tree
         self.input_control: pg.InputControl
         self.optimization: pg.Optimization
         self.forecast_options: pg.ForecastOptions
         self.ini_states: pg.StatesControl
+        self.starting_date: datetime
     @staticmethod
     def from_toml(path: str) -> pg.Model: ...
     def to_toml(

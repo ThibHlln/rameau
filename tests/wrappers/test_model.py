@@ -32,6 +32,7 @@ class TestModel(BaseTestCase.BaseBasinClass):
         self.keys = {
             'tree':tree,
             'input_control':inputs,
+            'starting_date':datetime.datetime(2000, 1, 1)
         }
 
     def test_run_simulation(self):

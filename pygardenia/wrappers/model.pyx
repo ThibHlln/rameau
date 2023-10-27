@@ -5,6 +5,7 @@ cimport numpy as np
 import pygardenia as pg
 
 from pygardenia.wrappers._base_wrapper_class cimport BaseWrapperClass
+from pygardenia.wrappers.datetime_f cimport Datetime_f
 from pygardenia.wrappers.simulation.simulation cimport Simulation, ForecastSimulation, OptiSimulation
 from pygardenia.wrappers.io.input_control cimport InputControl
 from pygardenia.wrappers.parameters.optimization cimport Optimization
@@ -14,12 +15,12 @@ from pygardenia.wrappers.states.states_control cimport StatesControl
 cimport pygardenia.wrappers.mod_main as mod_main
 from pygardenia.wrappers.records.serde_error cimport ErrorType
 cimport pygardenia.wrappers.model as wrapper
-from pygardenia.wrappers._utils import _build_type
+from pygardenia.wrappers._utils import _build_type, _check_datetime
 
 cdef class Model(BaseWrapperClass):
     __slots__ = (
         "tree", "input_control", "init_states",
-        "optimization", "forecast_options"
+        "starting_date", "optimization", "forecast_options"
     )
     def __cinit__(self, *args, **kwargs):
         self._alloc = kwargs.get("_alloc", True)
@@ -30,7 +31,13 @@ cdef class Model(BaseWrapperClass):
         if self._alloc:
             wrapper.model_dealloc(&self._ptr)
 
-    def __init__(self, tree, input_control, init_states=None):
+    def __init__(
+        self,
+        tree,
+        input_control,
+        init_states=None,
+        starting_date=None
+    ):
         # Order of assignment is mandatory:
         # input_control and init_states depend on tree
         self.tree = _build_type(tree, pg.Tree)
@@ -42,6 +49,13 @@ cdef class Model(BaseWrapperClass):
                 self.init_states = _build_type(init_states, pg.StatesControl)
         else:
             wrapper.model_set_default_init_states(&self._ptr)
+
+        if starting_date is not None:
+            _check_datetime(starting_date)
+            self.starting_date = starting_date
+        else:
+            wrapper.model_set_default_starting_date(&self._ptr)
+
         self.optimization = pg.Optimization()
         self.forecast_options = pg.ForecastOptions()
     
@@ -167,6 +181,22 @@ cdef class Model(BaseWrapperClass):
     @init_states.setter
     def init_states(self, StatesControl var):
         wrapper.model_set_init_states(&self._ptr, &var._ptr)
+        error = ErrorType._no_alloc()
+        mod_main.mod_main_get_error(&error._ptr)
+        if error.stat != 0:
+            raise RuntimeError(error.message.decode("utf-8"))
+
+    @property
+    def starting_date(self):
+        date = Datetime_f._no_alloc()
+        wrapper.model_get_starting_date(&self._ptr, &date._ptr)
+        return date.getDatetime()
+        
+    @starting_date.setter
+    def starting_date(self, date):
+        date_f = Datetime_f()
+        date_f.setDatetime(date)
+        wrapper.model_set_starting_date(&self._ptr, &date_f._ptr)
         error = ErrorType._no_alloc()
         mod_main.mod_main_get_error(&error._ptr)
         if error.stat != 0:
