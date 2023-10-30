@@ -23,8 +23,3 @@ cdef extern from '':
     cdef void optimization_set_objective_function(void *ptr, void *ptr1, int* d)
     cdef void optimization_get_maxit(void *ptr, int *val)
     cdef void optimization_set_maxit(void *ptr, int *val)
-    cdef void optimization_get_cycles(void *ptr, int *val)
-    cdef void optimization_set_cycles(void *ptr, int *val)
-    cdef void basin_get_name_size(void *ptr, int *d)
-    cdef void basin_get_name(void *ptr, char *var, int *d)
-    cdef void basin_set_name(void *ptr, char *var, int *d)

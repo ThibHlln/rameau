@@ -15,6 +15,7 @@ module wrapper_model
     use mod_files
     use mod_keywords
     use mod_states_control
+    use mod_simulation_options
 
     use wrapper_simulation, only: ptr_sim
 
@@ -28,6 +29,7 @@ contains
         type(c_ptr), intent(out) :: ptr
 
         type(model), pointer :: var
+
         allocate(var)
 
         call init_keywords()
@@ -39,38 +41,9 @@ contains
         type(c_ptr), intent(in) :: ptr
 
         type(model), pointer :: var
+
         call c_f_pointer(ptr, var)
         deallocate(var)
-    end subroutine
-
-    subroutine model_set_default_starting_date(ptr) bind(c)
-        type(c_ptr), intent(in) :: ptr
-
-        type(model), pointer :: var
-        call c_f_pointer(ptr, var)
-        var%starting_date = datetime(1900, 1, 1, 0, 0, 0)
-        var%istarting_date = 1
-    end subroutine
-
-    subroutine model_set_starting_date(ptr, ptr1) bind(c)
-        type(c_ptr), intent(in) :: ptr
-        type(c_ptr), intent(in) :: ptr1
-
-        type(model), pointer :: var
-        type(datetime), pointer :: var1
-        call c_f_pointer(ptr, var)
-        call c_f_pointer(ptr1, var1)
-        var%starting_date = var1
-        call var%set_istarting_date(error)
-    end subroutine
-
-    subroutine model_get_starting_date(ptr, ptr1) bind(c)
-        type(c_ptr), intent(in) :: ptr
-        type(c_ptr), intent(out) :: ptr1
-
-        type(model), pointer :: var
-        call c_f_pointer(ptr, var)
-        ptr1 = c_loc(var%starting_date)
     end subroutine
 
     subroutine model_set_init_states(ptr, ptr1) bind(c)
@@ -199,64 +172,85 @@ contains
         ptr1 = c_loc(var1)
     end subroutine
 
-
-    subroutine model_run_simulation(ptr, name, ptr1) bind(c)
+    subroutine model_set_simulation_options(ptr, ptr1) bind(c)
         type(c_ptr), intent(in) :: ptr
-        character(kind=c_char), intent(in) :: name(1001)
+        type(c_ptr), intent(in) :: ptr1
+
+        type(model), pointer :: var
+        type(simulation_options), pointer :: var1
+
+        call c_f_pointer(ptr, var)
+        call c_f_pointer(ptr1, var1)
+        var%sim_opts = var1
+        call var%sim_opts%init( &
+            var1%name, &
+            var1%starting_date, &
+            var1%spinup_opts, &
+            var%inputc%rainfall%dates, &
+            error &
+        )
+    end subroutine
+
+    subroutine model_get_simulation_options(ptr, ptr1) bind(c)
+        type(c_ptr), intent(in) :: ptr
+        type(c_ptr), intent(out) :: ptr1
+
+        type(model), pointer :: var
+        type(simulation_options), pointer :: var1
+
+        call c_f_pointer(ptr, var)
+        var1 => var%sim_opts
+        ptr1 = c_loc(var1)
+    end subroutine
+
+    subroutine model_run_simulation(ptr, ptr1) bind(c)
+        type(c_ptr), intent(in) :: ptr
         type(c_ptr), intent(in) :: ptr1
 
         type(model), pointer :: var
         type(ptr_sim), pointer :: sim
-        character(len=1000) :: name1
 
         call c_f_pointer(ptr, var)
         call c_f_pointer(ptr1, sim)
-        call copy_string_ctof(name, name1)
         select type(p => sim%ptr)
         class is (simulation)
-            call var%run_simulation(name1, sim%ptr)
+            call var%run_simulation(sim%ptr)
         end select
     end subroutine
 
-    subroutine model_run_optimization(ptr, name, ptr1, ptr2) bind(c)
+    subroutine model_run_optimization(ptr, ptr1, ptr2) bind(c)
         type(c_ptr), intent(in) :: ptr
-        character(kind=c_char), intent(in) :: name(1001)
         type(c_ptr), intent(in) :: ptr1
         type(c_ptr), intent(in) :: ptr2
 
         type(model), pointer :: var
         type(ptr_sim), pointer :: sim
         type(optimization), pointer :: opt
-        character(len=1000) :: name1
 
         call c_f_pointer(ptr, var)
         call c_f_pointer(ptr1, sim)
         call c_f_pointer(ptr2, opt)
-        call copy_string_ctof(name, name1)
         select type(p => sim%ptr)
         class is (opti_simulation)
-            call var%run_optimization(name1, sim%ptr, error, opt)
+            call var%run_optimization(sim%ptr, error, opt)
         end select
     end subroutine
 
-    subroutine model_run_forecast(ptr, name, ptr1, ptr2) bind(c)
+    subroutine model_run_forecast(ptr, ptr1, ptr2) bind(c)
         type(c_ptr), intent(in) :: ptr
-        character(kind=c_char), intent(in) :: name(1001)
         type(c_ptr), intent(in) :: ptr1
         type(c_ptr), intent(in) :: ptr2
 
         type(model), pointer :: var
         type(ptr_sim), pointer :: sim
         type(forecast_options), pointer :: fcast
-        character(len=1000) :: name1
 
         call c_f_pointer(ptr, var)
         call c_f_pointer(ptr1, sim)
         call c_f_pointer(ptr2, fcast)
-        call copy_string_ctof(name, name1)
         select type(p => sim%ptr)
         class is (forecast_simulation)
-            call var%run_forecast(name1, sim%ptr, error, fcast)
+            call var%run_forecast(sim%ptr, error, fcast)
         end select
     end subroutine
 
@@ -321,23 +315,20 @@ contains
         call var%forecastc%fcast_inputc%set_deltat()
     end subroutine
 
-    subroutine model_dump_to_toml(ptr, file_toml, name, ptr1, len1) bind(c)
+    subroutine model_dump_to_toml(ptr, file_toml, ptr1, len1) bind(c)
         type(c_ptr), intent(in) :: ptr
         integer(c_int), intent(in) :: len1
         character(kind=c_char), intent(in) :: file_toml(len1 + 1)
-        character(kind=c_char), intent(in) :: name(1000 + 1)
         type(c_ptr), intent(in) :: ptr1
 
         type(model), pointer :: var
         type(tree), pointer :: basin_tree
         character(len=len1) :: file_toml1
-        character(len=1000) :: name1
 
         call c_f_pointer(ptr, var)
         call c_f_pointer(ptr1, basin_tree)
-        call copy_string_ctof(name, name1)
         call copy_string_ctof(file_toml, file_toml1)
-        call var%dump_to_toml(file_toml1, name1, basin_tree)
+        call var%dump_to_toml(file_toml1, var%sim_opts, basin_tree)
     end subroutine
 
     subroutine model_load_from_toml(ptr, file_toml, len1) bind(c)

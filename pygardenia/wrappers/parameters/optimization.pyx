@@ -7,7 +7,7 @@ from pygardenia.wrappers._utils import _check_literal, _check_datetime
 
 cdef class Optimization(BaseWrapperClass):
     __slots__ = (
-        "maxit", "cycles", "starting_date",
+        "maxit", "starting_date",
         "ending_date", "method", "transformation",
         "objective_function"
     )
@@ -23,7 +23,6 @@ cdef class Optimization(BaseWrapperClass):
     def __init__(
             self,
             maxit=0,
-            cycles=0,
             starting_date=None,
             ending_date=None,
             method="all",
@@ -32,7 +31,6 @@ cdef class Optimization(BaseWrapperClass):
         ):
 
         self.maxit = int(maxit)
-        self.cycles = int(cycles)
 
         if starting_date is not None:
             _check_datetime(starting_date)
@@ -101,16 +99,6 @@ cdef class Optimization(BaseWrapperClass):
         date_f = Datetime_f()
         date_f.setDatetime(date)
         wrapper.optimization_set_ending_date(&self._ptr, &date_f._ptr)
-
-    @property
-    def cycles(self):
-        cdef int val
-        wrapper.optimization_get_cycles(&self._ptr, &val)
-        return val
-        
-    @cycles.setter
-    def cycles(self, int val):
-        wrapper.optimization_set_cycles(&self._ptr,  &val)
 
     @property
     def transformation(self):

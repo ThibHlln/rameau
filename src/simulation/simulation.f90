@@ -5,12 +5,15 @@ module mod_simulation
     use mod_input_control
     use mod_criteria
     use mod_states_control
+    use mod_spinup_options
+    use mod_miscellaneous
+    use mod_simulation_options
     use datetime_module
 
     implicit none
 
     type :: simulation
-        character(len=1000) :: name
+        type(simulation_options) :: sim_opts
         class(input_control), pointer :: inputc
         type(output_control), pointer :: outputc
         type(input) :: rainfall
@@ -20,7 +23,6 @@ module mod_simulation
         type(input) :: temperature
         type(input) :: snow
         type(tree) :: basin_tree
-        integer :: istarting_date
         integer :: ntimestep
         type(timedelta), allocatable :: deltat(:)
         real, allocatable :: area(:)
@@ -30,6 +32,7 @@ module mod_simulation
     contains
         procedure :: init => init_simulation
         procedure, private :: input_correction
+        procedure :: apply_spinup
         procedure :: update_inputc
         procedure :: local_run
         procedure, private :: local_riverflow_sum
@@ -47,16 +50,14 @@ module mod_simulation
 
 contains
 
-    subroutine init_simulation(self, name, istarting_date, inputc, outputc, basin_tree)
+    subroutine init_simulation(self, sim_opts, inputc, outputc, basin_tree)
         class(simulation), intent(inout) :: self
-        character(len=*), intent(in) :: name
-        integer, intent(in) :: istarting_date
+        type(simulation_options), intent(in) :: sim_opts
         type(input_control), target, intent(in) :: inputc
         type(output_control), target, intent(in) :: outputc
         type(tree), intent(in) :: basin_tree
 
-        self%name = name
-        self%istarting_date = istarting_date
+        self%sim_opts = sim_opts
         self%outputc => outputc
         self%basin_tree = basin_tree
         
@@ -134,16 +135,38 @@ contains
 
         integer :: kstart
         integer :: kend
+        type(states_control) :: init_spinup_states
 
-        kstart = self%istarting_date
+        kstart = self%sim_opts%istarting_date
         kend = self%ntimestep
         if (present(istart)) kstart = istart
         if (present(iend)) kend = iend
 
-        call self%local_run(init_states, kstart, kend)
+        call self%apply_spinup(init_states, init_spinup_states)
+        call self%local_run(init_spinup_states, kstart, kend)
         call self%watertable_simulation()
         call self%riverflow_accumulation()
     end subroutine 
+
+    subroutine apply_spinup(self, init_states, init_spinup_states)
+        class(simulation), intent(inout) :: self
+        type(states_control), intent(in) :: init_states
+        type(states_control), intent(out) :: init_spinup_states
+
+        integer :: i
+
+        init_spinup_states = init_states
+        if ((self%sim_opts%spinup_opts%cycles > 0)) then
+            do i = 1, self%sim_opts%spinup_opts%cycles
+                call self%local_run( &
+                    init_spinup_states, &
+                    self%sim_opts%spinup_opts%istarting_date, &
+                    self%sim_opts%spinup_opts%iending_date &
+                )
+            enddo
+            call self%basin_tree%get_states(init_spinup_states)
+        endif
+    end subroutine
 
     subroutine input_correction(self)
         class(simulation), intent(inout) :: self
@@ -249,9 +272,10 @@ contains
 
         allocate(tmp(self%ntimestep))
 
+        ! Initialisation of states
         call self%basin_tree%set_states(init_states)
 
-        ! Corrections of inputs
+        ! Initialization and corrections of inputs
         call self%input_correction()
 
         ! Loop basin and time step
@@ -527,7 +551,7 @@ contains
 
         call self%compute_criteria( &
             self%outputc%crit_river, self%outputc%crit_gw, &
-            self%istarting_date, self%ntimestep &
+            self%sim_opts%istarting_date, self%ntimestep &
         )
     end subroutine 
     

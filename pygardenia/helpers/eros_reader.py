@@ -31,7 +31,7 @@ def create_model_from_eros(path, encoding='latin-1'):
         riverpumping=files["riverpumping"],
         groundwaterobs=files["groundwaterobs"],
     )
-    optimization, input_format, basins = eros.read_parameter(
+    optimization, sim_opts, input_format, basins = eros.read_parameter(
         files["ros"], gw_pump, riv_pump, encoding=encoding
     )
     forecast = pg.ForecastOptions()
@@ -62,7 +62,8 @@ def create_model_from_eros(path, encoding='latin-1'):
     )
     model = pg.Model(
         tree=tree,
-        input_control=inputs
+        input_control=inputs,
+        simulation_options=sim_opts
     )
     model.optimization = optimization
     model.forecast_options = forecast
@@ -197,6 +198,8 @@ class ErosReader():
     
     def read_parameter(self, filename, gw_pump, riv_pump, encoding='latin-1'):
         optimization = {}
+        simulation_options = {}
+        spinup_options = {}
         input_format = {}
         with open(filename, 'r', encoding=encoding) as f:
             for line in f:
@@ -213,7 +216,11 @@ class ErosReader():
             else:
                 starting_date = datetime.datetime(fyear + start, 1, 1)
             optimization["starting_date"] = starting_date
-            optimization["cycles"] = left_int_equal(f.readline())
+            simulation_options["starting_date"] = starting_date
+            spinup_options["ending_date"] = starting_date
+            spinup_options["cycles"] = left_int_equal(f.readline())
+            if spinup_options["cycles"] == 0:
+                spinup_options["cycles"] = 1
             final = left_int_equal(f.readline())
             if (final < 0): # Last year number if negative
                 if hydro == 1:
@@ -568,6 +575,8 @@ class ErosReader():
                 basins.append(basin)
         optimization = pg.Optimization(**optimization)
         input_format = pg.InputFormat(**input_format)
-        return optimization, input_format, basins
+        simulation_options["spinup_options"] = pg.SpinupOptions(**spinup_options)
+        simulation_options = pg.SimulationOptions(**simulation_options)
+        return optimization, simulation_options, input_format, basins
             
     

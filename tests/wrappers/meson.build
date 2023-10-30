@@ -26,6 +26,8 @@ python_sources = [
   'test_river.py',
   'test_snow_correction.py',
   'test_snow_res.py',
+  'test_simulation_options.py',
+  'test_spinup_options.py',
   'test_states.py',
   'test_states_control.py',
   'test_storage.py',

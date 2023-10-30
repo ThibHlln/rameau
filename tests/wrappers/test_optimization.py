@@ -7,7 +7,6 @@ class TestOptimization(BaseTestCase.BaseParamClass):
         self.obj = pg.Optimization
         self.keys = {
             "maxit":25,
-            "cycles":30,
             "starting_date":datetime.datetime(1992, 2, 3),
             "ending_date":datetime.datetime(1993, 3, 2),
             "method":"strahler",

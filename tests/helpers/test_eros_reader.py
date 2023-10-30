@@ -111,17 +111,23 @@ class TestErosReader(unittest.TestCase):
             "helpers/data/eros_marne_v73c.ros")
         gw_pump = {i:0 for i in range(1, 12)}
         riv_pump = {i:1 for i in range(1, 12)}
-        opt, fmt, basins = eros.read_parameter(eros_file, gw_pump, riv_pump)
+        opt, sim_opt, fmt, basins = eros.read_parameter(eros_file, gw_pump, riv_pump)
         ref_opt = pg.Optimization(
             maxit=600,
-            cycles=0,
             starting_date=datetime.datetime(1985, 1, 1),
             transformation='log'
         )
         ref_fmt = pg.InputFormat()
+        ref_sim_opt = pg.SimulationOptions(
+            starting_date=datetime.datetime(1985, 1, 1),
+            spinup_options=pg.SpinupOptions(
+                ending_date=datetime.datetime(1985, 1, 1),
+                cycles=1
+            )
+        )
         for ref, d in zip(
-            [ref_opt, ref_fmt],
-            [opt, fmt]
+            [ref_opt, ref_sim_opt, ref_fmt],
+            [opt, sim_opt, fmt]
         ):
             self.assertEqual(ref, d)
         self.assertEqual(len(basins), 11)
@@ -137,17 +143,25 @@ class TestErosReader(unittest.TestCase):
             "helpers/data/eros_marne_v73e.ros")
         gw_pump = {i:0 for i in range(1, 12)}
         riv_pump = {i:1 for i in range(1, 12)}
-        opt, fmt, basins = eros.read_parameter(eros_file, gw_pump, riv_pump)
+        opt, sim_opt, fmt, basins = eros.read_parameter(
+            eros_file, gw_pump, riv_pump
+        )
         ref_opt = pg.Optimization(
             maxit=600,
-            cycles=0,
             starting_date=datetime.datetime(1985, 1, 1),
             transformation='log'
         )
         ref_fmt = pg.InputFormat()
+        ref_sim_opt = pg.SimulationOptions(
+            starting_date=datetime.datetime(1985, 1, 1),
+            spinup_options=pg.SpinupOptions(
+                ending_date=datetime.datetime(1985, 1, 1),
+                cycles=1
+            )
+        )
         for ref, d in zip(
-            [ref_opt, ref_fmt],
-            [opt, fmt]
+            [ref_opt, ref_sim_opt, ref_fmt],
+            [opt, sim_opt, fmt]
         ):
             self.assertEqual(ref, d)
         self.assertEqual(len(basins), 11)

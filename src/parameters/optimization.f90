@@ -5,7 +5,6 @@ module mod_optimization
     type :: optimization
         type(datetime) :: starting_date 
         type(datetime) :: ending_date
-        integer :: cycles
         character(len=:), allocatable :: transformation
         character(len=:), allocatable :: selected_basins
         integer :: maxit

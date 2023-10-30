@@ -82,24 +82,6 @@ contains
         ptr1 = c_loc(var%ending_date)
     end subroutine
 
-    subroutine optimization_set_cycles(ptr, val) bind(c)
-        type(c_ptr), intent(in) :: ptr
-        integer(c_int), intent(in) :: val
-
-        type(optimization), pointer :: var
-        call c_f_pointer(ptr, var)
-        var%cycles = val
-    end subroutine
-
-    subroutine optimization_get_cycles(ptr, val) bind(c)
-        type(c_ptr), intent(in) :: ptr
-        integer(c_int), intent(out) :: val
-
-        type(optimization), pointer :: var
-        call c_f_pointer(ptr, var)
-        val = var%cycles
-    end subroutine
-
     subroutine optimization_set_transformation(ptr, val, d) bind(c)
         type(c_ptr), intent(in) :: ptr
         integer(c_int), intent(in) :: d

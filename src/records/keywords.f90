@@ -67,6 +67,7 @@ module mod_keywords
     character(:), allocatable :: yseconds
     character(:), allocatable :: yselected_basins
     character(:), allocatable :: ysnow
+    character(:), allocatable :: yspinup
     character(:), allocatable :: ystarting_date
     character(:), allocatable :: ystates
     character(:), allocatable :: ystep
@@ -151,6 +152,7 @@ contains
         yseconds = 'seconds'
         yselected_basins = 'method'
         ysnow = 'snow'
+        yspinup = 'spinup'
         ystarting_date = 'starting-date'
         ystates = 'states'
         ystep = 'step'

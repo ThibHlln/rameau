@@ -73,10 +73,11 @@ contains
         endif
 
         self%sim = sim
-        self%iopti_start = sim%istarting_date
-        self%iopti_end = size(sim%inputc%rainfall%dates)
         self%opt = opt
         self%init_statesc = init_statesc
+
+        self%iopti_start = sim%sim_opts%istarting_date
+        self%iopti_end = size(sim%inputc%rainfall%dates)
 
         associate(bas => self%sim%basin_tree%basins)
 
@@ -133,6 +134,9 @@ contains
         call self%check_opti_date(opt%ending_date, self%iopti_end, error)
         if (allocated(error)) return
 
+        self%opt%starting_date = self%sim%inputc%rainfall%dates(self%iopti_start)
+        self%opt%ending_date = self%sim%inputc%rainfall%dates(self%iopti_end)
+
         if (allocated(self%sim%inputc%riverobs%data)) then
             self%riverobs = self%sim%inputc%riverobs
             call self%riverobs%transform(opt%transformation)
@@ -148,17 +152,6 @@ contains
         call self%init_sameas()
 
         end associate
-
-        if ((opt%cycles > 0) .and. (self%iopti_start > sim%istarting_date)) then
-            do i = 1, opt%cycles
-                call self%sim%local_run( &
-                    self%init_statesc, &
-                    sim%istarting_date, &
-                    self%iopti_start - 1 &
-                )
-            enddo
-        endif
-
     end subroutine
 
     subroutine finalize_rosen(self, sim)
@@ -207,7 +200,7 @@ contains
 
             iopti = max(iopti_river, iopti_gw)
 
-            if ((iopti == 0) .or. (iopti < self%sim%istarting_date)) then
+            if ((iopti == 0) .or. (iopti < self%sim%sim_opts%istarting_date)) then
                 call fatal_error(error, &
                     'Starting or ending date of optimization &
                     & not included in the simulation timesteps.' &
@@ -964,13 +957,20 @@ contains
         real, intent(out) :: f1
         type(parameter), intent(inout) :: xprim(:)
 
+        type(states_control) :: init_spinup_states
+
         if (.not. ini) then
             call self%set_param_opti(xpar)
             call self%process_sameas()
         endif
 
+        call self%sim%apply_spinup( &
+            self%init_statesc, init_spinup_states &
+        )
         call self%sim%local_run( &
-            self%init_statesc, self%sim%istarting_date, self%sim%ntimestep &
+            init_spinup_states, &
+            self%sim%sim_opts%istarting_date, &
+            self%sim%ntimestep &
         )
         call self%regressions()
 

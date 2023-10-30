@@ -28,5 +28,7 @@ class ForecastOptions(BaseWrapperClass):
         self.input_control: pg.InputControl
         self.year_members: np.ndarray[int]
         self.correction: str
+        self.files: pg.Files
+        self.input_format: pg.InputFormat
 
     

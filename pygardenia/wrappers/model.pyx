@@ -10,6 +10,7 @@ from pygardenia.wrappers.simulation.simulation cimport Simulation, ForecastSimul
 from pygardenia.wrappers.io.input_control cimport InputControl
 from pygardenia.wrappers.parameters.optimization cimport Optimization
 from pygardenia.wrappers.parameters.forecast_options cimport ForecastOptions
+from pygardenia.wrappers.parameters.simulation_options cimport SimulationOptions
 from pygardenia.wrappers.parameters.tree cimport Tree
 from pygardenia.wrappers.states.states_control cimport StatesControl
 cimport pygardenia.wrappers.mod_main as mod_main
@@ -19,8 +20,8 @@ from pygardenia.wrappers._utils import _build_type, _check_datetime
 
 cdef class Model(BaseWrapperClass):
     __slots__ = (
-        "tree", "input_control", "init_states",
-        "starting_date", "optimization", "forecast_options"
+        "tree", "input_control", "init_states", "simulation_options",
+        "optimization", "forecast_options"
     )
     def __cinit__(self, *args, **kwargs):
         self._alloc = kwargs.get("_alloc", True)
@@ -36,7 +37,7 @@ cdef class Model(BaseWrapperClass):
         tree,
         input_control,
         init_states=None,
-        starting_date=None
+        simulation_options=None,
     ):
         # Order of assignment is mandatory:
         # input_control and init_states depend on tree
@@ -50,14 +51,15 @@ cdef class Model(BaseWrapperClass):
         else:
             wrapper.model_set_default_init_states(&self._ptr)
 
-        if starting_date is not None:
-            _check_datetime(starting_date)
-            self.starting_date = starting_date
-        else:
-            wrapper.model_set_default_starting_date(&self._ptr)
-
         self.optimization = pg.Optimization()
         self.forecast_options = pg.ForecastOptions()
+
+        if simulation_options is not None:
+            self.simulation_options = _build_type(
+                simulation_options, SimulationOptions
+            )
+        else:
+            self.simulation_options = pg.SimulationOptions()
     
     @staticmethod
     cdef Model _no_alloc():
@@ -80,7 +82,6 @@ cdef class Model(BaseWrapperClass):
     def to_toml(
         self,
         path,
-        name='simulation',
         tree=None,
         ):
         if tree is None:
@@ -88,17 +89,14 @@ cdef class Model(BaseWrapperClass):
         self._dump_to_toml(
             path.encode('utf-8'),
             tree,
-            name.encode('utf-8'),
         )
     
-    def run_simulation(self, name):
-        return self._run_simulation(name.encode("utf-8"))
+    def run_simulation(self):
+        return self._run_simulation()
 
     def run_optimization(
         self,
-        name,
         maxit=None,
-        cycles=None,
         starting_date=None,
         ending_date=None,
         method=None,
@@ -106,7 +104,7 @@ cdef class Model(BaseWrapperClass):
         objective_function=None
         ):
         attrs = {
-            "maxit":maxit, "cycles":cycles, "starting_date":starting_date,
+            "maxit":maxit, "starting_date":starting_date,
             "ending_date":ending_date, "method":method,
             "transformation":transformation,
             "objective_function":objective_function
@@ -120,14 +118,13 @@ cdef class Model(BaseWrapperClass):
         opt = Optimization(**kwargs)
         
         if opt.maxit > 0:
-            sim = self._run_optimization(name.encode("utf-8"), opt)
+            sim = self._run_optimization(opt)
             return sim
         else:
             raise RuntimeError("0 iterations defined (maxit=0).")
 
     def run_forecast(
         self,
-        name,
         emission_date=None,
         scope=datetime.timedelta(1),
         input_control=None,
@@ -156,7 +153,7 @@ cdef class Model(BaseWrapperClass):
             else:
                 kwargs[key] = getattr(self.forecast_options, key)
         fcast = ForecastOptions(**kwargs)
-        return self._run_forecast(name.encode("utf-8"), fcast)
+        return self._run_forecast(fcast)
     
     @property
     def input_control(self):
@@ -181,22 +178,6 @@ cdef class Model(BaseWrapperClass):
     @init_states.setter
     def init_states(self, StatesControl var):
         wrapper.model_set_init_states(&self._ptr, &var._ptr)
-        error = ErrorType._no_alloc()
-        mod_main.mod_main_get_error(&error._ptr)
-        if error.stat != 0:
-            raise RuntimeError(error.message.decode("utf-8"))
-
-    @property
-    def starting_date(self):
-        date = Datetime_f._no_alloc()
-        wrapper.model_get_starting_date(&self._ptr, &date._ptr)
-        return date.getDatetime()
-        
-    @starting_date.setter
-    def starting_date(self, date):
-        date_f = Datetime_f()
-        date_f.setDatetime(date)
-        wrapper.model_set_starting_date(&self._ptr, &date_f._ptr)
         error = ErrorType._no_alloc()
         mod_main.mod_main_get_error(&error._ptr)
         if error.stat != 0:
@@ -232,37 +213,51 @@ cdef class Model(BaseWrapperClass):
     def forecast_options(self, ForecastOptions var):
         wrapper.model_set_forecast_options(&self._ptr, &var._ptr)
 
-    def _run_simulation(self, char name[1001]):
+    @property
+    def simulation_options(self):
+        var = SimulationOptions._no_alloc()
+        wrapper.model_get_simulation_options(&self._ptr, &var._ptr)
+        return var
+    
+    @simulation_options.setter
+    def simulation_options(self, SimulationOptions var):
+        wrapper.model_set_simulation_options(&self._ptr, &var._ptr)
+        error = ErrorType._no_alloc()
+        mod_main.mod_main_get_error(&error._ptr)
+        if error.stat != 0:
+            raise RuntimeError(error.message.decode("utf-8"))
+
+    def _run_simulation(self):
         sim = Simulation()
-        wrapper.model_run_simulation(&self._ptr, name, &sim._ptr)
+        wrapper.model_run_simulation(&self._ptr, &sim._ptr)
         error = ErrorType._no_alloc()
         mod_main.mod_main_get_error(&error._ptr)
         if error.stat != 0:
             raise RuntimeError(error.message.decode("utf-8"))
         return sim
 
-    def _run_optimization(self, char name[1001], Optimization opt):
+    def _run_optimization(self, Optimization opt):
         sim = OptiSimulation()
-        wrapper.model_run_optimization(&self._ptr, name, &sim._ptr, &opt._ptr)
+        wrapper.model_run_optimization(&self._ptr, &sim._ptr, &opt._ptr)
         error = ErrorType._no_alloc()
         mod_main.mod_main_get_error(&error._ptr)
         if error.stat != 0:
             raise RuntimeError(error.message.decode("utf-8"))
         return sim
 
-    def _run_forecast(self, char name[1001], ForecastOptions fcast):
+    def _run_forecast(self, ForecastOptions fcast):
         sim = ForecastSimulation()
         if fcast.input_control is not None:
             wrapper.model_set_inputc_forecast(&self._ptr, &fcast.input_control._ptr)
         else:
             wrapper.model_set_default_inputc_forecast(&self._ptr)
-        wrapper.model_run_forecast(&self._ptr, name, &sim._ptr, &fcast._ptr)
+        wrapper.model_run_forecast(&self._ptr, &sim._ptr, &fcast._ptr)
         error = ErrorType._no_alloc()
         mod_main.mod_main_get_error(&error._ptr)
         if error.stat != 0:
             raise RuntimeError(error.message.decode("utf-8"))
         return sim
     
-    def _dump_to_toml(self, char* file_toml, Tree tree, char name[1001]):
+    def _dump_to_toml(self, char* file_toml, Tree tree):
         cdef int len1 = len(file_toml)
-        wrapper.model_dump_to_toml(&self._ptr, file_toml, name, &tree._ptr, &len1)
+        wrapper.model_dump_to_toml(&self._ptr, file_toml, &tree._ptr, &len1)

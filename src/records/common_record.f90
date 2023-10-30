@@ -6,10 +6,11 @@ module mod_common_record
     use datetime_module
 
     use mod_files
-    use mod_optimization
     use mod_input_format
     use mod_output_format
+    use mod_optimization
     use mod_forecast_options
+    use mod_spinup_options
 
     use mod_keywords
 
@@ -29,6 +30,7 @@ module mod_common_record
         type(files) :: filenames
         type(optimization) :: opt
         type(forecast_options) :: forecast
+        type(spinup_options) :: spinup
     contains
         !> Read configuration data from TOML data structure
         procedure :: load_from_toml
@@ -70,6 +72,13 @@ contains
         if (allocated(error)) return
 
         call read_output_format(context, error, self%output_fmt, child)
+        if (allocated(error)) return
+
+        call get_value(table, yspinup, child, stat=stat, origin=origin)
+        call error_message(yspinup, 'table', stat, origin, context, error)
+        if (allocated(error)) return
+
+        call read_spinup(context, error, self%spinup, child)
         if (allocated(error)) return
 
         call get_value(table, yforecast, child, stat=stat, origin=origin)
@@ -384,6 +393,33 @@ contains
         if (allocated(error)) return
     end subroutine
 
+    subroutine read_spinup(context, error, input, table)
+        type(toml_context), intent(out) :: context
+        type(error_type), allocatable, intent(out) :: error
+        type(spinup_options), intent(out) :: input
+        type(toml_table), intent(inout) :: table
+
+        integer :: stat, origin
+
+        call get_value(table, ycycles, input%cycles, 1, stat=stat, origin=origin)
+        call error_message(ycycles, 'integer value', stat, origin, &
+            context, error)
+        if (allocated(error)) return
+
+        call get_value(table, ystarting_date, input%starting_date, &
+            datetime_default, stat=stat, origin=origin)
+        call error_message(ystarting_date, 'datetime value', stat, origin, &
+            context, error)
+        if (allocated(error)) return
+
+        call get_value(table, yending_date, input%ending_date, &
+            datetime_default, stat=stat, origin=origin)
+        call error_message(yending_date, 'datetime value', stat, origin, &
+            context, error)
+        if (allocated(error)) return
+
+    end subroutine
+
     subroutine read_optimization(context, error, input, table)
         type(toml_context), intent(out) :: context
         type(error_type), allocatable, intent(out) :: error
@@ -397,19 +433,14 @@ contains
             context, error)
         if (allocated(error)) return
 
-        call get_value(table, ycycles, input%cycles, 0, stat=stat, origin=origin)
-        call error_message(ycycles, 'integer value', stat, origin, &
-            context, error)
-        if (allocated(error)) return
-
         call get_value(table, ystarting_date, input%starting_date, &
-            datetime(1900, 1, 1, 0, 0, 0), stat=stat, origin=origin)
+            datetime_default, stat=stat, origin=origin)
         call error_message(ystarting_date, 'datetime value', stat, origin, &
             context, error)
         if (allocated(error)) return
 
         call get_value(table, yending_date, input%ending_date, &
-            datetime(1900, 1, 1, 0, 0, 0), stat=stat, origin=origin)
+            datetime_default, stat=stat, origin=origin)
         call error_message(yending_date, 'datetime value', stat, origin, &
             context, error)
         if (allocated(error)) return
@@ -431,7 +462,7 @@ contains
         call error_message(yobjective_function, 'string value', stat, origin, &
             context, error)
         if (allocated(error)) return
-    end subroutine read_optimization
+    end subroutine
 
     subroutine dump_to_toml(self, table)
         class(common_record), intent(inout) :: self
@@ -451,10 +482,31 @@ contains
 
         call write_output_format(table, self%output_fmt)
 
+        call write_spinup(table, self%spinup)
+
         call write_forecast(table, self%forecast)
 
         call write_optimization(table, self%opt)
-    end subroutine dump_to_toml
+    end subroutine
+
+    subroutine write_spinup(table, input)
+        class(toml_table), intent(inout) :: table
+        type(spinup_options), intent(inout) :: input
+
+        type(toml_table), pointer :: child
+
+        call get_value(table, yspinup, child)
+
+        if (input%starting_date /= datetime_default) then
+            call set_value(child, ystarting_date, input%starting_date)
+        endif
+
+        if (input%ending_date /= datetime_default) then
+            call set_value(child, yending_date, input%ending_date)
+        endif
+
+        call set_value(child, ycycles, input%cycles)
+    end subroutine
 
     subroutine write_optimization(table, input)
         class(toml_table), intent(inout) :: table
@@ -474,7 +526,6 @@ contains
             call set_value(child, yending_date, input%ending_date)
         endif
 
-        call set_value(child, ycycles, input%cycles)
         call set_value(child, ytransformation, input%transformation)
         call set_value(child, yselected_basins, input%selected_basins)
         call set_value(child, yobjective_function, &
@@ -485,16 +536,13 @@ contains
         type(toml_table), intent(inout) :: table
         type(forecast_options), intent(in) :: input
 
-        type(datetime) :: emission_default
         type(toml_table), pointer :: child
-
-        emission_default = datetime(1900, 1, 1, 0, 0, 0)
 
         call get_value(table, yforecast, child)
 
         call set_value(child, yforecast, input%forecast)
 
-        if (input%emission_date /= emission_default) then
+        if (input%emission_date /= datetime_default) then
             call set_value(child, yemission, input%emission_date)
         endif
 
@@ -517,15 +565,12 @@ contains
         type(input_format), intent(in) :: input
 
         type(toml_table), pointer :: child
-        type(datetime) :: start_default
-
-        start_default = datetime(1900, 1, 1, 0, 0, 0)
 
         call get_value(table, yinput_format, child)
 
         call set_value(child, ymeteo_files, input%meteo_files)
 
-        if (input%starting_date /= start_default) then
+        if (input%starting_date /= datetime_default) then
             call set_value(child, ystarting_date, input%starting_date)
         endif
 

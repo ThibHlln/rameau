@@ -32,3 +32,5 @@ from pygardenia.wrappers.parameters.forecast.forecast_correction import Forecast
 from pygardenia.wrappers.parameters.forecast.forecast_parameters import ForecastParameters
 from pygardenia.wrappers.states.states import States
 from pygardenia.wrappers.states.states_control import StatesControl
+from pygardenia.wrappers.parameters.spinup_options import SpinupOptions
+from pygardenia.wrappers.parameters.simulation_options import SimulationOptions

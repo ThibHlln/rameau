@@ -47,6 +47,8 @@ sources = files([
     'parameters/snow/degree_day_wrapper.f90',
     'parameters/snow/snow_correction_wrapper.f90',
     'parameters/snow/snow_reservoir_wrapper.f90',
+    'parameters/spinup_options_wrapper.f90',
+    'parameters/simulation_options_wrapper.f90',
     'parameters/surface/progressive_reservoir_wrapper.f90',
     'parameters/transfer_reservoir_wrapper.f90',
     'parameters/tree_wrapper.f90',

@@ -15,7 +15,6 @@ class TestModel(BaseTestCase.BaseBasinClass):
         )
         self.obj = pg.Model
         basin_keys = {
-            "name":"foo",
             "river":self.river,
             "correction":self.correction,
             "thornthwaite_reservoir":self.thorn,
@@ -28,29 +27,36 @@ class TestModel(BaseTestCase.BaseBasinClass):
         }
         basin = pg.Basin(**basin_keys)
         tree = pg.Tree([basin, basin], connection={1:2, 2:0})
+        sim_opts = pg.SimulationOptions(
+            name='foo',
+            starting_date=datetime.datetime(2000, 1, 1),
+            spinup_options=dict(
+                starting_date=datetime.datetime(2000, 1, 1),
+                ending_date=datetime.datetime(2000, 1, 1),
+            )
+        )
         inputs.apply_meteo_weights(tree)
         self.keys = {
             'tree':tree,
             'input_control':inputs,
-            'starting_date':datetime.datetime(2000, 1, 1)
+            'simulation_options':sim_opts
         }
 
     def test_run_simulation(self):
         model = pg.Model(**self.keys)
-        sim = model.run_simulation("test")
+        sim = model.run_simulation()
         self.assertIsInstance(sim, pg.Simulation)
         self.assertIsInstance(sim.output_control, pg.OutputControl)
     
     def test_two_run_simulation(self):
         model = pg.Model(**self.keys)
-        sim = model.run_simulation("test")
-        sim = model.run_simulation("test")
+        sim = model.run_simulation()
+        sim = model.run_simulation()
         self.assertIsInstance(sim, pg.Simulation)
     
     def test_run_optimization(self):
         model = pg.Model(**self.keys)
         sim = model.run_optimization(
-            "test",
             maxit=2,
             starting_date=datetime.datetime(2000, 1, 1),
             ending_date=datetime.datetime(2000, 1, 2)
@@ -68,13 +74,11 @@ class TestModel(BaseTestCase.BaseBasinClass):
     def test_two_run_optimization(self):
         model = pg.Model(**self.keys)
         sim = model.run_optimization(
-            "test",
             maxit=2,
             starting_date=datetime.datetime(2000, 1, 1),
             ending_date=datetime.datetime(2000, 1, 2)
         )
         sim = model.run_optimization(
-            "test",
             maxit=2,
             starting_date=datetime.datetime(2000, 1, 1),
             ending_date=datetime.datetime(2000, 1, 2)
@@ -92,15 +96,12 @@ class TestModel(BaseTestCase.BaseBasinClass):
         )
         keys["input_control"] = inputs
         model = pg.Model(**keys)
-        sim = model.run_forecast(
-            "test",
-        )
+        sim = model.run_forecast()
         self.assertIsInstance(sim, pg.Simulation)
 
     def test_run_forecast(self):
         model = pg.Model(**self.keys)
         sim = model.run_forecast(
-            "test",
             emission_date=datetime.datetime(2000, 1, 1),
             scope=datetime.timedelta(days=2)
         )
@@ -117,12 +118,10 @@ class TestModel(BaseTestCase.BaseBasinClass):
     def test_two_run_forecast(self):
         model = pg.Model(**self.keys)
         sim = model.run_forecast(
-            "test",
             emission_date=datetime.datetime(2000, 1, 1),
             scope=datetime.timedelta(days=2)
         )
         sim = model.run_forecast(
-            "test",
             emission_date=datetime.datetime(2000, 1, 1),
             scope=datetime.timedelta(days=2)
         )
@@ -155,7 +154,7 @@ class TestModel(BaseTestCase.BaseBasinClass):
         model.input_control.files = pg.Files(rainfall='foo/f o o/féo')
         with tempfile.TemporaryDirectory() as tmpdirname:
             fname = tmpdirname + '/foo'
-            model.to_toml(fname, "foo")
+            model.to_toml(fname)
             with open(fname) as ff:
                 self.assertEqual(ff.read(), ref)
     

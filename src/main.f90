@@ -37,19 +37,19 @@ program main
     select type(my_sim)
     class is (opti_simulation)
         if (my_model%optic%opt%maxit > 0) then
-            call my_model%run_optimization(my_model%name, my_sim, error)
+            call my_model%run_optimization(my_sim, error)
             if (allocated(error)) then
                 error stop error%message
             endif
             my_model%basin_tree = my_sim%basin_tree
         endif
     type is (simulation)
-        call my_model%run_simulation(my_model%name, my_sim)
+        call my_model%run_simulation(my_sim)
     end select
 
     select type(my_sim)
     type is (forecast_simulation)
-        call my_model%run_forecast(my_model%name, my_sim, error)
+        call my_model%run_forecast(my_sim, error)
         if (allocated(error)) then
             error stop error%message
         endif

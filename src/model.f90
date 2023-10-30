@@ -6,17 +6,25 @@ module mod_model
     use mod_simulation
     use mod_opti_simulation
     use mod_forecast_simulation
+
     use mod_tree
-    use mod_output_format
+
     use mod_input_control
     use mod_output_control
     use mod_opti_control
     use mod_forecast_control
+    use mod_states_control
+
     use mod_common_record
     use mod_basin_record
+
+    use mod_spinup_options
     use mod_forecast_options
     use mod_optimization
-    use mod_states_control
+    use mod_simulation_options
+
+    use mod_output_format
+
     use mod_miscellaneous
 
     implicit none
@@ -31,19 +39,17 @@ module mod_model
     end interface
 
     type :: model
-        character(len=:), allocatable :: name
-        type(datetime) :: starting_date
-        integer :: istarting_date
         type(tree) :: basin_tree
-        type(output_format) :: output_fmt
         type(input_control) :: inputc
+        type(states_control) :: init_statesc
+        type(simulation_options) :: sim_opts
+
+        type(output_format) :: output_fmt
         type(opti_control) :: optic
         type(forecast_control) :: forecastc
-        type(states_control) :: init_statesc
     contains
         procedure :: check_inputc_nbasin
         procedure :: check_statesc_nbasin
-        procedure :: set_istarting_date
         procedure :: limit_observations
         procedure :: load_from_toml
         procedure :: dump_to_toml
@@ -198,16 +204,19 @@ contains
         call load_bas_and_com(file_toml, com, bas, context, error)
         if (allocated(error)) return
 
+        self%output_fmt = com%output_fmt
+        self%inputc%filenames = com%filenames
+        self%basin_tree = bas%basin_tree
+
         ! Init inputc and load from files
-        call self%inputc%init(com%input_fmt, bas%basin_tree%nbasin)
+        call self%inputc%init(com%input_fmt, self%basin_tree%nbasin)
         call self%inputc%read_meteo_from_files(com%filenames, error)
         if (allocated(error)) return
-        call self%inputc%apply_meteo_weights(bas%basin_tree, error)
+        call self%inputc%apply_meteo_weights(self%basin_tree, error)
         if (allocated(error)) return
         call self%inputc%read_observation_from_files(com%filenames, error)
         if (allocated(error)) return
 
-        self%basin_tree = bas%basin_tree
 
         ! Init statesc
         if (com%filenames%states /= '') then
@@ -242,48 +251,29 @@ contains
             if (allocated(error)) return
         endif
 
-        self%starting_date = com%starting_date
-        call self%set_istarting_date(error)
+        ! Init simulation options
+        call self%sim_opts%init( &
+            com%name, &
+            com%starting_date, &
+            com%spinup, &
+            self%inputc%rainfall%dates, &
+            error &
+        )
         if (allocated(error)) return
-
-        self%name = com%name
-        self%inputc%filenames = com%filenames
-        self%output_fmt = com%output_fmt
     end subroutine
 
-    subroutine set_istarting_date(self, error)
-        class(Model), intent(inout) :: self
-        type(error_type), allocatable, intent(out) :: error
-
-        ! Check consistency of starting_date
-        if (self%starting_date /= datetime(1900, 1, 1, 0, 0, 0)) then
-            if (.not. any(self%starting_date == self%inputc%rainfall%dates)) then
-                call fatal_error( &
-                    error, "Starting date not in input dates" &
-                )
-                return
-            endif
-            call find_date_pos( &
-                self%starting_date, &
-                self%inputc%rainfall%dates, &
-                self%istarting_date &
-            )
-        else
-            self%istarting_date = 1
-        endif
-    end subroutine
-
-    subroutine dump_to_toml(self, file_toml, name, basin_tree)
+    subroutine dump_to_toml(self, file_toml, sim_opts, basin_tree)
         class(model), intent(inout) :: self
         character(len=*), intent(in) :: file_toml
-        character(len=*), intent(in) :: name
+        type(simulation_options), intent(in) :: sim_opts
         type(tree), intent(in) :: basin_tree
 
         type(common_record) :: com
         type(basin_record) :: bas
 
-        com%name = name
-        com%starting_date = self%starting_date
+        com%name = sim_opts%name
+        com%starting_date = sim_opts%starting_date
+        com%spinup = sim_opts%spinup_opts
         com%input_fmt = self%inputc%fmt
         com%output_fmt = self%output_fmt
         com%filenames = self%inputc%filenames
@@ -340,7 +330,7 @@ contains
 
         if (self%output_fmt%toml) then
             name = trim(dir)//"/parameters.toml"
-            call self%dump_to_toml(name, sim%name, sim%basin_tree)
+            call self%dump_to_toml(name, sim%sim_opts, sim%basin_tree)
         endif
     
     end subroutine
@@ -354,7 +344,7 @@ contains
         character(len=1000) :: dir
         character(len=1000) :: dir2
 
-        write(dir, '("outputs-", A)') trim(sim%name)
+        write(dir, '("outputs-", A)') trim(sim%sim_opts%name)
 
         call create_directory(dir, error)
         if (allocated(error)) return
@@ -393,9 +383,8 @@ contains
         end select
     end subroutine
 
-    subroutine run_simulation(self, name, sim)
+    subroutine run_simulation(self, sim)
         class(model), intent(inout) :: self
-        character(len=*), intent(in) :: name
         class(simulation), intent(out) :: sim
 
         type(output_control) :: outputc
@@ -407,17 +396,16 @@ contains
             self%basin_tree &
         )
 
-        call sim%init(name, self%istarting_date, self%inputc, outputc, self%basin_tree)
+        call sim%init(self%sim_opts, self%inputc, outputc, self%basin_tree)
         call sim%run(self%init_statesc)
         call sim%set_criteria()
         call sim%set_final_states()
     end subroutine
 
-    subroutine run_optimization(self, name, sim, error, opt)
+    subroutine run_optimization(self, sim, error, opt)
         !! Optimize the model parameters using the Rosenbrock algorithm
         !! (Rosenbrock, 1960)
         class(model), intent(inout) :: self
-        character(len=*), intent(in) :: name
         class(simulation), intent(out) :: sim
         type(error_type), allocatable, intent(out) :: error
         type(optimization), intent(in), optional :: opt
@@ -432,10 +420,7 @@ contains
         )
         select type (sim)
         class is(opti_simulation)
-            call sim%init( &
-                name, self%istarting_date, &
-                self%inputc, outputc, self%basin_tree &
-            )
+            call sim%init(self%sim_opts, self%inputc, outputc, self%basin_tree)
             if (present(opt)) then
                 opt_save = self%optic%opt
                 call self%optic%init(opt)
@@ -451,9 +436,8 @@ contains
         end select
     end subroutine 
 
-    subroutine run_forecast(self, name, sim, error, fcast)
+    subroutine run_forecast(self, sim, error, fcast)
         class(model), intent(inout) :: self
-        character(len=*), intent(in) :: name
         class(simulation), intent(out) :: sim
         type(error_type), allocatable, intent(out) :: error
         type(forecast_options), intent(in), optional :: fcast
@@ -487,7 +471,7 @@ contains
             )
             if (allocated(error)) return
 
-            if (self%forecastc%fcast%emission_date < self%starting_date) then
+            if (self%forecastc%fcast%emission_date < self%sim_opts%starting_date) then
                 call fatal_error( &
                     error, &
                     "Emission date older than simulation starting date" &
@@ -495,7 +479,7 @@ contains
                 return
             endif
 
-            call sim%init(name, self%istarting_date, inputc, outputc, self%basin_tree)
+            call sim%init(self%sim_opts, inputc, outputc, self%basin_tree)
             call self%forecastc%get_emission_states(sim, statesc)
             call self%forecastc%emit_ensemble_forecast(sim, statesc, error)
 

@@ -10,7 +10,6 @@ import pygardenia as pg
 
 def task(date, model):
     sim = model.run_forecast(
-        'test',
         emission_date=date,
         scope=datetime.timedelta(days=4)
     )

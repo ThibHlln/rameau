@@ -55,24 +55,6 @@ contains
         deallocate(var)
     end subroutine
 
-    subroutine simulation_set_name(ptr, name) bind(c)
-        type(c_ptr), intent(in) :: ptr
-        character(c_char), intent(in) :: name(1000+1)
-
-        type(ptr_sim), pointer :: var
-        call c_f_pointer(ptr, var)
-        call copy_string_ctof(name, var%ptr%name)
-    end subroutine
-
-    subroutine simulation_get_name(ptr, name) bind(c)
-        type(c_ptr), intent(in) :: ptr
-        character(c_char), intent(out) :: name(1000+1)
-
-        type(ptr_sim), pointer :: var
-        call c_f_pointer(ptr, var)
-        call copy_string_ftoc(var%ptr%name, name)
-    end subroutine
-
     subroutine simulation_set_basin_tree(ptr, ptr1) bind(c)
         type(c_ptr), intent(in) :: ptr
         type(c_ptr), intent(in) :: ptr1

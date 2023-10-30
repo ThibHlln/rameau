@@ -15,6 +15,8 @@ components = {
   'overflow':'overflow.pyx',
   'parameter':'parameter.pyx',
   'river':'river.pyx',
+  'simulation_options':'simulation_options.pyx',
+  'spinup_options':'spinup_options.pyx',
   'transfer_reservoir':'transfer_reservoir.pyx', 
   'tree':'tree.pyx', 
 }
@@ -43,6 +45,8 @@ python_sources = [
   'overflow.pyi',
   'parameter.pyi',
   'river.pyi',
+  'simulation_options.pyi',
+  'spinup_options.pyi',
   'transfer_reservoir.pyi',
   'tree.pyi',
 ]

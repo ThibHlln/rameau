@@ -8,7 +8,6 @@ class Simulation(BaseWrapperClass):
     def __init__(self) -> None:
         self.output_control: pg.OutputControl
         self.tree: pg.Tree
-        self.name: str
 
 class OptiSimulation(Simulation):
     """

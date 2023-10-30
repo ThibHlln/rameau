@@ -23,30 +23,26 @@ class Model(BaseWrapperClass):
                 Union[dict, pg.StatesControl]
             ]
         ] = None,
-        starting_date: datetime = None
+        simulation_options: Optional[Union[dict, pg.SimulationOptions]] = None
     ) -> None:
         self.tree: pg.Tree
         self.input_control: pg.InputControl
         self.optimization: pg.Optimization
         self.forecast_options: pg.ForecastOptions
-        self.ini_states: pg.StatesControl
-        self.starting_date: datetime
+        self.simulation_options: pg.SimulationOptions
+        self.init_states: pg.StatesControl
     @staticmethod
     def from_toml(path: str) -> pg.Model: ...
     def to_toml(
         self,
         path: str,
-        name: str,
-        tree: pg.Tree,
-        encoding: str = 'utf-8'
+        tree: Optional[pg.Tree] = None,
     ) -> None: ...
     
-    def run_simulation(self, name: str) -> pg.Simulation: ...
+    def run_simulation(self) -> pg.Simulation: ...
     def run_optimization(
         self,
-        name: str,
         maxit: int = 0,
-        cycles: int = 0,
         starting_date: datetime.datetime = None,
         ending_date: datetime.datetime = None,
         method: Literal["all", "strahler", "independent"] = "all",
@@ -55,7 +51,6 @@ class Model(BaseWrapperClass):
     ) -> pg.OptiSimulation: ...
     def run_forecast(
         self,
-        name: str,
         emission_date: Optional[datetime.datetime] = None,
         scope: Union[int, float] = datetime.timedelta(1),
         input_control: Optional[pg.InputControl] = None,

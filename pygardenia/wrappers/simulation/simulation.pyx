@@ -8,7 +8,7 @@ cimport pygardenia.wrappers.simulation.simulation as wrapper
 
 cdef class Simulation(BaseWrapperClass):
     __slots__ = (
-        "name", "tree", "output_control"
+        "tree", "output_control"
     )
     def __cinit__(self, *args, **kwargs):
         self._alloc = kwargs.get("_alloc", True)
@@ -24,18 +24,6 @@ cdef class Simulation(BaseWrapperClass):
         cdef Simulation wrapper = Simulation.__new__(Simulation, _alloc=False)
         return wrapper
 
-    @property
-    def name(self):
-        cdef char var[1001]
-        wrapper.simulation_get_name(&self._ptr, var)
-        return var.decode("utf-8")
-
-    @name.setter
-    def name(self, var1):
-        cdef char var[1001]
-        var = var1.decode('utf-8')
-        wrapper.simulation_get_name(&self._ptr, var)
-    
     @property
     def tree(self):
         var = Tree._no_alloc()
