@@ -176,7 +176,7 @@ contains
         allocate(odates(self%iemission + self%ntimestep))
         odates(1:self%iemission) = dates(:)
         do i = 1, self%ntimestep
-            odates(self%iemission + i) = dates(self%iemission + i - 1) + &
+            odates(self%iemission + i) = odates(self%iemission + i - 1) + &
                 self%deltat
         enddo
 
@@ -242,7 +242,6 @@ contains
         call self%fcast%inputc%set_deltat()
         call self%fcast%inputc%check_meteo_size(error)
         if (allocated(error)) return
-
 
         ! If necessary define the year_members
         call self%set_default_year_members()

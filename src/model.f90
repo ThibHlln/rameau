@@ -539,8 +539,6 @@ contains
             endif
 
         end select
-
-        if (allocated(error)) return
     end subroutine
 end module mod_model
 
