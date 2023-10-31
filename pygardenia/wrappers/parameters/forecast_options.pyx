@@ -20,7 +20,7 @@ cdef class ForecastOptions(BaseWrapperClass):
     __slots__ = (
         "emission_date", "scope",
         "input_control", "year_members",
-        "input_format", "files", "correction"
+        "correction", "pumping_date"
     )
     def __cinit__(self, *args, **kwargs):
         self._alloc = kwargs.get("_alloc", True)
@@ -37,7 +37,8 @@ cdef class ForecastOptions(BaseWrapperClass):
         scope=datetime.timedelta(1),
         input_control=None,
         year_members=None,
-        correction=None
+        correction=None,
+        pumping_date=None
         ):
 
         if emission_date is not None:
@@ -45,6 +46,12 @@ cdef class ForecastOptions(BaseWrapperClass):
             self.emission_date = emission_date
         else:
             wrapper.forecast_options_set_default_emission_date(&self._ptr)
+
+        if pumping_date is not None:
+            _check_datetime(pumping_date)
+            self.pumping_date = pumping_date
+        else:
+            wrapper.forecast_options_set_default_pumping_date(&self._ptr)
 
         _check_timedelta(scope)
         self.scope = scope
@@ -58,13 +65,9 @@ cdef class ForecastOptions(BaseWrapperClass):
 
         if input_control is not None:
             self.input_control = _build_type(input_control, InputControl)
-            self.input_format = self.input_control.input_format
-            self.files = self.input_control.files
         else:
-            self.input_control = None
-            self.input_format = pg.InputFormat()
-            self.files = pg.Files()
-        
+            self.input_control = InputControl()
+
         if year_members is not None:
             if isinstance(year_members, list):
                 self.year_members = np.array(year_members).astype(np.int32)
@@ -94,6 +97,18 @@ cdef class ForecastOptions(BaseWrapperClass):
         wrapper.forecast_options_set_emission_date(&self._ptr, &date_f._ptr)
 
     @property
+    def pumping_date(self):
+        date = Datetime_f._no_alloc()
+        wrapper.forecast_options_get_pumping_date(&self._ptr, &date._ptr)
+        return date.getDatetime()
+        
+    @pumping_date.setter
+    def pumping_date(self, date):
+        date_f = Datetime_f()
+        date_f.setDatetime(date)
+        wrapper.forecast_options_set_pumping_date(&self._ptr, &date_f._ptr)
+
+    @property
     def scope(self):
         cdef int val
         wrapper.forecast_options_get_scope(&self._ptr, &val)
@@ -106,25 +121,15 @@ cdef class ForecastOptions(BaseWrapperClass):
         wrapper.forecast_options_set_scope(&self._ptr,  &var)
 
     @property
-    def input_format(self):
-        val = InputFormat._no_alloc()
-        wrapper.forecast_options_get_input_format(&self._ptr, &val._ptr)
+    def input_control(self):
+        val = InputControl._no_alloc()
+        wrapper.forecast_options_get_input_control(&self._ptr, &val._ptr)
         return val
         
-    @input_format.setter
-    def input_format(self, InputFormat val):
-        wrapper.forecast_options_set_input_format(&self._ptr, &val._ptr)
+    @input_control.setter
+    def input_control(self, InputControl val):
+        wrapper.forecast_options_set_input_control(&self._ptr, &val._ptr)
 
-    @property
-    def files(self):
-        val = Files._no_alloc()
-        wrapper.forecast_options_get_files(&self._ptr, &val._ptr)
-        return val
-        
-    @files.setter
-    def files(self, Files val):
-        wrapper.forecast_options_set_files(&self._ptr, &val._ptr)
-    
     @property
     def year_members(self):
         cdef int d

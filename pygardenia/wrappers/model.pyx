@@ -130,21 +130,12 @@ cdef class Model(BaseWrapperClass):
         input_control=None,
         year_members=None,
         correction=None,
-        ):
-        if year_members is None:
-            if input_control is None:
-                year_members = np.unique(
-                    self.input_control.rainfall.dates.year
-                )[:-1]
-            else:
-                year_members = np.unique(
-                    input_control.rainfall.dates.year
-                )[:-1]
-
+        pumping_date=None,
+    ):
         attrs = {
             "emission_date":emission_date, "scope":scope,
             "input_control":input_control, "year_members":year_members,
-            "correction":correction
+            "correction":correction, "pumping_date":pumping_date
         }
         kwargs = {}
         for key, value in attrs.items():
@@ -247,10 +238,6 @@ cdef class Model(BaseWrapperClass):
 
     def _run_forecast(self, ForecastOptions fcast):
         sim = ForecastSimulation()
-        if fcast.input_control is not None:
-            wrapper.model_set_inputc_forecast(&self._ptr, &fcast.input_control._ptr)
-        else:
-            wrapper.model_set_default_inputc_forecast(&self._ptr)
         wrapper.model_run_forecast(&self._ptr, &sim._ptr, &fcast._ptr)
         error = ErrorType._no_alloc()
         mod_main.mod_main_get_error(&error._ptr)

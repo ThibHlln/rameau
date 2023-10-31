@@ -20,13 +20,6 @@ class TestInputControl(BaseTestCase.BaseParamClass):
             'groundwaterpumping': self.data,
         }
     
-    def test_check_size(self):
-        with self.assertRaises(RuntimeError):
-            data = pg.Input(data=np.array([[1.2], [2.2], [3]]))
-            _ = pg.InputControl(
-                rainfall=self.data, pet=data
-            )
-    
     def test_from_files(self):
         with tempfile.TemporaryDirectory() as tmpdirname:
             fname = tmpdirname + '/foo'

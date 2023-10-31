@@ -1,6 +1,8 @@
 module wrapper_model
     use iso_c_binding
     use datetime_module
+    use serde_error
+
     use mod_model, only : model
     use mod_input_control, only : input_control
     use mod_output_control, only : output_control
@@ -81,10 +83,19 @@ contains
 
         call c_f_pointer(ptr, var)
         call c_f_pointer(ptr1, var1)
+
         var%inputc = var1
-        call var%check_inputc_nbasin(error)
+
+        call var%inputc%check_required_field(error)
         if (allocated(error)) return
-        call var%inputc%apply_meteo_weights(var%basin_tree, error)
+
+        call var%inputc%check_meteo_size(error)
+        if (allocated(error)) return
+
+        call var%inputc%check_observation_size(error)
+        if (allocated(error)) return
+
+        call var%check_inputc_nbasin(error)
         if (allocated(error)) return
     end subroutine
 
@@ -214,7 +225,7 @@ contains
         call c_f_pointer(ptr1, sim)
         select type(p => sim%ptr)
         class is (simulation)
-            call var%run_simulation(sim%ptr)
+            call var%run_simulation(sim%ptr, error)
         end select
     end subroutine
 
@@ -254,32 +265,6 @@ contains
         end select
     end subroutine
 
-    subroutine model_set_inputc_forecast(ptr, ptr1) bind(c)
-        type(c_ptr), intent(in) :: ptr
-        type(c_ptr), intent(in) :: ptr1
-
-        type(model), pointer :: var
-        type(input_control), pointer :: var1
-
-        call c_f_pointer(ptr, var)
-        call c_f_pointer(ptr1, var1)
-
-        call var%forecastc%fcast_inputc%allocate_all_meteo_inputs()
-        if (allocated(var1%rainfall%data)) then
-            var%forecastc%fcast_inputc%rainfall = var1%rainfall
-        endif
-        if (allocated(var1%pet%data)) then
-            var%forecastc%fcast_inputc%pet = var1%pet
-        endif
-        if (allocated(var1%snow%data)) then
-            var%forecastc%fcast_inputc%snow = var1%snow
-        endif
-        if (allocated(var1%temperature%data)) then
-            var%forecastc%fcast_inputc%temperature = var1%temperature
-        endif
-        call var%forecastc%fcast_inputc%set_deltat()
-    end subroutine
-
     subroutine model_set_default_init_states(ptr) bind(c)
         type(c_ptr), intent(in) :: ptr
 
@@ -290,29 +275,6 @@ contains
             var%basin_tree%nbasin, &
             var%basin_tree%ngw_reservoir &
         )
-    end subroutine
-
-    subroutine model_set_default_inputc_forecast(ptr) bind(c)
-        type(c_ptr), intent(in) :: ptr
-
-        type(model), pointer :: var
-
-        call c_f_pointer(ptr, var)
-
-        call var%forecastc%fcast_inputc%allocate_all_meteo_inputs()
-        if (allocated(var%inputc%rainfall%data)) then
-            var%forecastc%fcast_inputc%rainfall = var%inputc%rainfall
-        endif
-        if (allocated(var%inputc%pet%data)) then
-            var%forecastc%fcast_inputc%pet = var%inputc%pet
-        endif
-        if (allocated(var%inputc%snow%data)) then
-            var%forecastc%fcast_inputc%snow = var%inputc%snow
-        endif
-        if (allocated(var%inputc%temperature%data)) then
-            var%forecastc%fcast_inputc%temperature = var%inputc%temperature
-        endif
-        call var%forecastc%fcast_inputc%set_deltat()
     end subroutine
 
     subroutine model_dump_to_toml(ptr, file_toml, ptr1, len1) bind(c)

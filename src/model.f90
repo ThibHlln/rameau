@@ -212,11 +212,19 @@ contains
         call self%inputc%init(com%input_fmt, self%basin_tree%nbasin)
         call self%inputc%read_meteo_from_files(com%filenames, error)
         if (allocated(error)) return
-        call self%inputc%apply_meteo_weights(self%basin_tree, error)
-        if (allocated(error)) return
         call self%inputc%read_observation_from_files(com%filenames, error)
         if (allocated(error)) return
 
+        call self%inputc%check_required_field(error)
+        if (allocated(error)) return
+
+        call self%inputc%check_meteo_size(error)
+        if (allocated(error)) return
+        call self%inputc%check_observation_size(error)
+        if (allocated(error)) return
+
+        call self%check_inputc_nbasin(error)
+        if (allocated(error)) return
 
         ! Init statesc
         if (com%filenames%states /= '') then
@@ -228,10 +236,6 @@ contains
                 self%basin_tree%nbasin, self%basin_tree%ngw_reservoir &
             )
         endif
-
-        ! Check consistency of number of basins
-        call self%check_inputc_nbasin(error)
-        if (allocated(error)) return
 
         call self%check_statesc_nbasin(error)
         if (allocated(error)) return
@@ -245,10 +249,18 @@ contains
         ! Init forecastc
         call self%forecastc%init(com%forecast)
         if (com%forecast%forecast) then
-            call self%forecastc%init_inputc_from_files( &
-                self%inputc, bas%basin_tree, error &
+            call self%forecastc%fcast%inputc%init( &
+                com%forecast%inputc%fmt, self%basin_tree%nbasin &
+            )
+            call self%forecastc%fcast%inputc%read_meteo_from_files( &
+                com%forecast%inputc%filenames, error &
             )
             if (allocated(error)) return
+            call self%forecastc%fcast%inputc%read_observation_from_files( &
+                com%forecast%inputc%filenames, error &
+            )
+            if (allocated(error)) return
+
         endif
 
         ! Init simulation options
@@ -383,20 +395,28 @@ contains
         end select
     end subroutine
 
-    subroutine run_simulation(self, sim)
+    subroutine run_simulation(self, sim, error)
         class(model), intent(inout) :: self
         class(simulation), intent(out) :: sim
+        type(error_type), allocatable, intent(out) :: error
 
         type(output_control) :: outputc
+        type(input_control) :: inputc
+
+        inputc = self%inputc
+
+        call inputc%apply_meteo_weights(self%basin_tree, error)
+        if (allocated(error)) return
+        call inputc%set_deltat()
 
         ! Init ouputc 
         call outputc%init( &
-            self%inputc%rainfall%ntimestep, &
-            self%inputc%rainfall%dates, &
+            inputc%rainfall%ntimestep, &
+            inputc%rainfall%dates, &
             self%basin_tree &
         )
 
-        call sim%init(self%sim_opts, self%inputc, outputc, self%basin_tree)
+        call sim%init(self%sim_opts, inputc, outputc, self%basin_tree)
         call sim%run(self%init_statesc)
         call sim%set_criteria()
         call sim%set_final_states()
@@ -411,7 +431,14 @@ contains
         type(optimization), intent(in), optional :: opt
 
         type(output_control) :: outputc
+        type(input_control) :: inputc
         type(optimization) :: opt_save
+
+        inputc = self%inputc
+
+        call inputc%apply_meteo_weights(self%basin_tree, error)
+        if (allocated(error)) return
+        call inputc%set_deltat()
 
         call outputc%init( &
             self%inputc%rainfall%ntimestep, &
@@ -420,7 +447,7 @@ contains
         )
         select type (sim)
         class is(opti_simulation)
-            call sim%init(self%sim_opts, self%inputc, outputc, self%basin_tree)
+            call sim%init(self%sim_opts, inputc, outputc, self%basin_tree)
             if (present(opt)) then
                 opt_save = self%optic%opt
                 call self%optic%init(opt)
@@ -481,7 +508,7 @@ contains
 
             call sim%init(self%sim_opts, inputc, outputc, self%basin_tree)
             call self%forecastc%get_emission_states(sim, statesc)
-            call self%forecastc%emit_ensemble_forecast(sim, statesc, error)
+            call self%forecastc%emit_ensemble_forecast(sim, statesc)
 
             if (self%forecastc%fcast%correction == 'halflife') then
                 call self%forecastc%output_correction_halflife( &

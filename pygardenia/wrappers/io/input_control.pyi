@@ -20,8 +20,8 @@ class InputControl(BaseWrapperClass):
     """
     def __init__(
         self,
-        rainfall: Union[np.ndarray, pg.Input, pd.Series, pd.DataFrame],
-        pet: Union[np.ndarray, pg.Input, pd.Series, pd.DataFrame],
+        rainfall: Optional[Union[np.ndarray, pg.Input, pd.Series, pd.DataFrame]] = None,
+        pet: Optional[Union[np.ndarray, pg.Input, pd.Series, pd.DataFrame]] = None,
         snow: Optional[Union[np.ndarray, pg.Input, pd.Series, pd.DataFrame]] = None,
         temperature: Optional[Union[np.ndarray, pg.Input, pd.Series, pd.DataFrame]] = None,
         riverobs: Optional[Union[np.ndarray, pg.Input, pd.Series, pd.DataFrame]] = None,
@@ -56,4 +56,3 @@ class InputControl(BaseWrapperClass):
         input_format:Optional[Union[dict, pg.InputFormat]] = None
 
     ) -> InputControl: ...
-    def apply_meteo_weights(var: pg.Tree) -> None: ...

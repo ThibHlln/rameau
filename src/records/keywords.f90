@@ -55,6 +55,7 @@ module mod_keywords
     character(:), allocatable :: yprogressive
     character(:), allocatable :: yprop
     character(:), allocatable :: ypumping
+    character(:), allocatable :: ypumping_date
     character(:), allocatable :: yrainfall
     character(:), allocatable :: yregression
     character(:), allocatable :: yretention
@@ -140,6 +141,7 @@ contains
         yprogressive = 'progressive'
         yprop = 'propagation'
         ypumping = 'pumping'
+        ypumping_date = 'pumping_date'
         yrainfall = 'rainfall'
         yregression = 'regression'
         yretention = 'retention'

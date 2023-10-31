@@ -154,6 +154,10 @@ contains
             datetime_default, stat, origin)
         call error_message(yemission, 'datetime value', stat, origin, context, error)
 
+        call get_value(table, ypumping_date, input%pumping_date, &
+            datetime_default, stat, origin)
+        call error_message(ypumping_date, 'datetime value', stat, origin, context, error)
+
         call get_value(table, yscope, child, stat=stat, origin=origin)
         if (.not. associated(child)) then
             call error_message(yscope, 'table', 1, origin, context, error)
@@ -179,7 +183,7 @@ contains
             call error_message(yinput_format, 'table', 1, origin, context, error)
             if (allocated(error)) return
         endif
-        call read_input_format(context, error, input%input_fmt, child)
+        call read_input_format(context, error, input%inputc%fmt, child)
         if (allocated(error)) return
 
         call get_value(table, yfiles, child, requested=.false., &
@@ -188,7 +192,7 @@ contains
         if (allocated(error)) return
 
         if (associated(child)) then
-            call read_files(context, error, input%files, child)
+            call read_files(context, error, input%inputc%filenames, child)
             if (allocated(error)) return
         end if
 
@@ -546,6 +550,10 @@ contains
             call set_value(child, yemission, input%emission_date)
         endif
 
+        if (input%pumping_date /= datetime_default) then
+            call set_value(child, ypumping_date, input%pumping_date)
+        endif
+
         if (input%scope%total_seconds() /= 86400.) then
             call write_time_step(child, input%scope)
         endif
@@ -554,8 +562,8 @@ contains
            call write_year_members(child, input%year_members)
         endif
 
-        call write_input_format(child, input%input_fmt)
-        call write_files_forecast(child, input%files)
+        call write_input_format(child, input%inputc%fmt)
+        call write_files_forecast(child, input%inputc%filenames)
 
         call set_value(child, ycorrection, input%correction)
     end subroutine

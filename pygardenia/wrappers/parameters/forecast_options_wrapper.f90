@@ -3,8 +3,7 @@ module wrapper_forecast
     use datetime_module
     use mod_forecast_options, only : forecast_options
     use mod_utils_strings
-    use mod_input_format
-    use mod_files
+    use mod_input_control
 
     implicit none
   
@@ -58,6 +57,35 @@ contains
         ptr1 = c_loc(var%emission_date)
     end subroutine
 
+    subroutine forecast_options_set_default_pumping_date(ptr) bind(c)
+        type(c_ptr), intent(in) :: ptr
+
+        type(forecast_options), pointer :: var
+        call c_f_pointer(ptr, var)
+        var%pumping_date = datetime(1900, 1, 1, 0, 0, 0)
+    end subroutine
+
+  
+    subroutine forecast_options_set_pumping_date(ptr, ptr1) bind(c)
+        type(c_ptr), intent(in) :: ptr
+        type(c_ptr), intent(in) :: ptr1
+
+        type(forecast_options), pointer :: var
+        type(datetime), pointer :: var1
+        call c_f_pointer(ptr, var)
+        call c_f_pointer(ptr1, var1)
+        var%pumping_date = var1
+    end subroutine
+
+    subroutine forecast_options_get_pumping_date(ptr, ptr1) bind(c)
+        type(c_ptr), intent(in) :: ptr
+        type(c_ptr), intent(out) :: ptr1
+
+        type(forecast_options), pointer :: var
+        call c_f_pointer(ptr, var)
+        ptr1 = c_loc(var%pumping_date)
+    end subroutine
+
     subroutine forecast_options_set_scope(ptr, val) bind(c)
         type(c_ptr), intent(in) :: ptr
         integer(c_int), intent(in) :: val
@@ -77,50 +105,26 @@ contains
         val = int(var%scope%total_seconds())
     end subroutine
 
-    subroutine forecast_options_get_input_format(ptr, ptr1) bind(c)
+    subroutine forecast_options_get_input_control(ptr, ptr1) bind(c)
         type(c_ptr), intent(in) :: ptr
         type(c_ptr), intent(out) :: ptr1
 
         type(forecast_options), pointer :: val
 
         call c_f_pointer(ptr, val)
-        ptr1 = c_loc(val%input_fmt)
+        ptr1 = c_loc(val%inputc)
     end subroutine
 
-    subroutine forecast_options_set_input_format(ptr, ptr1) bind(c)
+    subroutine forecast_options_set_input_control(ptr, ptr1) bind(c)
         type(c_ptr), intent(in) :: ptr
         type(c_ptr), intent(in) :: ptr1
 
         type(forecast_options), pointer :: val
-        type(input_format), pointer :: val1
+        type(input_control), pointer :: val1
 
         call c_f_pointer(ptr, val)
         call c_f_pointer(ptr1, val1)
-        val%input_fmt = val1
-    end subroutine
-
-    subroutine forecast_options_set_files(ptr, ptr1) bind(c)
-        type(c_ptr), intent(in) :: ptr
-        type(c_ptr), intent(in) :: ptr1
-
-        type(forecast_options), pointer :: var
-        type(files), pointer :: var1
-
-        call c_f_pointer(ptr, var)
-        call c_f_pointer(ptr1, var1)
-        var%files = var1
-    end subroutine
-
-    subroutine forecast_options_get_files(ptr, ptr1) bind(c)
-        type(c_ptr), intent(in) :: ptr
-        type(c_ptr), intent(out) :: ptr1
-
-        type(forecast_options), pointer :: var
-        type(files), pointer :: var1
-
-        call c_f_pointer(ptr, var)
-        var1 => var%files
-        ptr1 = c_loc(var1)
+        val%inputc = val1
     end subroutine
 
     subroutine forecast_options_get_year_members_size(ptr, d, alloc) bind(c)

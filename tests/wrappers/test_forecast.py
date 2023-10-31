@@ -12,7 +12,8 @@ class TestForecast(BaseTestCase.BaseParamClass):
                 rainfall=self.data, pet=self.data,
             ),
             "year_members":np.array([1992, 1993, 1994]),
-            "correction":'halflife'
+            "correction":'halflife',
+            "pumping_date":datetime.datetime(1992, 2, 3)
         }
         self.obj = pg.ForecastOptions
     

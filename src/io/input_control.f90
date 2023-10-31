@@ -25,13 +25,16 @@ module mod_input_control
         type(timedelta), allocatable :: deltat(:)
     contains
         procedure :: init => init_inputs
-        procedure :: allocate_meteo_input
+        procedure, private :: allocate_meteo_input
         procedure :: allocate_all_meteo_inputs
         procedure :: set_deltat
         procedure :: read_meteo_from_files
         procedure :: read_observation_from_files
         procedure :: read_input_from_file
-        procedure :: check_size
+        procedure :: check_required_field
+        procedure, private :: check_size
+        procedure :: check_meteo_size
+        procedure :: check_observation_size
         procedure :: apply_meteo_weights
     end type
 
@@ -124,12 +127,9 @@ contains
         
         if (filenames%rainfall /= "") then
             call self%read_input_from_file( &
-                self%rainfall, filenames%rainfall, error, .false. &
+                self%rainfall, filenames%rainfall, error &
             )
             if (allocated(error)) return
-        else
-            call fatal_error(error, "Rainfall required.")
-            return
         endif
 
         if (filenames%pet /= "") then
@@ -137,9 +137,6 @@ contains
                 self%pet, filenames%pet, error &
             )
             if (allocated(error)) return
-        else
-            call fatal_error(error, "PET required.")
-            return
         endif
 
         if (filenames%snow /= "") then
@@ -155,9 +152,73 @@ contains
             )
             if (allocated(error)) return
         endif
-
-        call self%set_deltat()
     end subroutine read_meteo_from_files
+
+    subroutine check_required_field(self, error)
+        class(input_control), intent(inout) :: self
+        type(error_type), allocatable, intent(out) :: error
+
+        if (.not. allocated(self%rainfall%data)) then
+            call fatal_error(error, "Rainfall required.")
+            return
+        endif
+
+        if (.not. allocated(self%pet%data)) then
+            call fatal_error(error, "PET required.")
+            return
+        endif
+    end subroutine
+
+    subroutine check_meteo_size(self, error)
+        class(input_control), intent(inout) :: self
+        type(error_type), allocatable, intent(out) :: error
+
+        if (allocated(self%pet)) then
+            if (allocated(self%pet%data)) then
+                call self%check_size(self%pet, error)
+                if (allocated(error)) return
+            endif
+        endif
+
+        if (allocated(self%snow)) then
+            if (allocated(self%snow%data)) then
+                call self%check_size(self%snow, error)
+                if (allocated(error)) return
+            endif
+        endif
+
+        if (allocated(self%temperature)) then
+            if (allocated(self%temperature%data)) then
+                call self%check_size(self%temperature, error)
+                if (allocated(error)) return
+            endif
+        endif
+    end subroutine
+
+    subroutine check_observation_size(self, error)
+        class(input_control), intent(inout) :: self
+        type(error_type), allocatable, intent(out) :: error
+
+        if (allocated(self%riverobs%data)) then
+            call self%check_size(self%riverobs, error)
+            if (allocated(error)) return
+        endif
+
+        if (allocated(self%riverpumping%data)) then
+            call self%check_size(self%riverpumping, error)
+            if (allocated(error)) return
+        endif
+
+        if (allocated(self%groundwaterobs%data)) then
+            call self%check_size(self%groundwaterobs, error)
+            if (allocated(error)) return
+        endif
+
+        if (allocated(self%groundwaterpumping%data)) then
+            call self%check_size(self%groundwaterpumping, error)
+            if (allocated(error)) return
+        endif
+    end subroutine
 
     subroutine read_observation_from_files(self, filenames, error)
         class(input_control), intent(inout) :: self
@@ -194,17 +255,11 @@ contains
         endif
     end subroutine read_observation_from_files
 
-    subroutine read_input_from_file(self, myinput, file, error, check)
+    subroutine read_input_from_file(self, myinput, file, error)
         class(input_control), intent(inout) :: self
         class(input), intent(inout) :: myinput
         character(len=*), intent(in) :: file
         type(error_type), allocatable, intent(out) :: error
-        logical, optional, intent(in) :: check
-
-        logical :: lcheck
-        
-        lcheck = .true.
-        if (present(check)) lcheck = check
 
         call myinput%init( &
             self%nbasin, self%fmt%starting_date, &
@@ -214,10 +269,6 @@ contains
         if (allocated(error)) return
         call myinput%read_data(file, error)
         if (allocated(error)) return
-        if (lcheck) then
-            call self%check_size(myinput, error)
-            if (allocated(error)) return
-        endif
     end subroutine read_input_from_file
 
     subroutine set_deltat(self)
@@ -233,7 +284,6 @@ contains
             self%rainfall%dates(2:) - &
             self%rainfall%dates(:ntimestep-1)
         self%deltat(ntimestep) = self%deltat(ntimestep - 1)
-
     end subroutine
 
     subroutine check_size(self, field, error)
@@ -274,13 +324,17 @@ contains
         type(error_type), allocatable, intent(out) :: error
         
         if (allocated(self%rainfall)) then
-            call apply_weights(self%rainfall%data, basin_tree, error)
-            if (allocated(error)) return
+            if (allocated(self%rainfall%data)) then
+                call apply_weights(self%rainfall%data, basin_tree, error)
+                if (allocated(error)) return
+            endif
         endif
 
         if (allocated(self%pet)) then
-            call apply_weights(self%pet%data, basin_tree, error)
-            if (allocated(error)) return
+            if (allocated(self%pet%data)) then
+                call apply_weights(self%pet%data, basin_tree, error)
+                if (allocated(error)) return
+            endif
         endif
 
         if (allocated(self%temperature)) then

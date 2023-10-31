@@ -19,8 +19,8 @@ cdef class InputControl(BaseWrapperClass):
     __slots__ = (
         "rainfall", "pet", "snow", "temperature",
         "riverobs", "riverpumping", "groundwaterobs",
-        "groundwaterpumping", "nbasin",
-        "files", "input_format", "_deltat"
+        "groundwaterpumping",
+        "files", "input_format"
     )
     def __cinit__(self, *args, **kwargs):
         self._alloc = kwargs.get("_alloc", True)
@@ -33,52 +33,44 @@ cdef class InputControl(BaseWrapperClass):
 
     def __init__(
             self,
-            rainfall,
-            pet,
+            rainfall=None,
+            pet=None,
             snow=None,
             temperature=None,
             riverobs=None,
             riverpumping=None,
             groundwaterobs=None,
             groundwaterpumping=None,
-            dates=None,
+            dates=None
         ):
 
         self.input_format = pg.InputFormat()
         wrapper.input_control_allocate_all_meteo_inputs(&self._ptr)
 
-        self.rainfall = self._construct_data(rainfall, dates)
-        self.nbasin = self.rainfall.nbasin
+        if rainfall is not None:
+            self.rainfall = self._construct_data(rainfall, dates)
 
-        self.pet = self._construct_data(pet, dates)
-        self._check_size(self.pet)
+        if pet is not None:
+            self.pet = self._construct_data(pet, dates)
 
         if snow is not None:
             self.snow = self._construct_data(snow, dates)
-            self._check_size(self.snow)
 
         if temperature is not None:
             self.temperature = self._construct_data(temperature, dates)
-            self._check_size(self.temperature)
 
         if riverobs is not None:
             self.riverobs = self._construct_data(riverobs, dates)
-            self._check_size(self.riverobs)
 
         if groundwaterobs is not None:
             self.groundwaterobs = self._construct_data(groundwaterobs, dates)
-            self._check_size(self.groundwaterobs)
             self.groundwaterobs.nodata = 9999
 
         if riverpumping is not None:
             self.riverpumping = self._construct_data(riverpumping, dates)
-            self._check_size(self.riverpumping)
 
         if groundwaterpumping is not None:
             self.groundwaterpumping = self._construct_data(groundwaterpumping, dates)
-            self._check_size(self.groundwaterpumping)
-
-        wrapper.input_control_sub_set_deltat(&self._ptr)
 
     def _construct_data(self, var, dates):
         if isinstance(var, np.ndarray):
@@ -105,13 +97,6 @@ cdef class InputControl(BaseWrapperClass):
             svar.dates = dates
         return svar
 
-    def _check_size(self, Input var):
-        wrapper.input_control_check_size(&self._ptr, &var._ptr)
-        error = ErrorType._no_alloc()
-        mod_main.mod_main_get_error(&error._ptr)
-        if error.stat != 0:
-            raise RuntimeError(error.message.decode("utf-8"))
-
     @staticmethod
     cdef InputControl _no_alloc():
         cdef InputControl wrapper = InputControl.__new__(InputControl, _alloc=False)
@@ -120,8 +105,8 @@ cdef class InputControl(BaseWrapperClass):
     @staticmethod
     def from_files(
             nbasin,
-            rainfall,
-            pet,
+            rainfall='',
+            pet='',
             snow='',
             temperature='',
             riverobs='',
@@ -131,6 +116,7 @@ cdef class InputControl(BaseWrapperClass):
             input_format=None
         ):
         cdef InputControl var = InputControl.__new__(InputControl)
+        cdef int d
 
         if input_format is not None:
             var.input_format = _build_type(input_format, pg.InputFormat)
@@ -144,27 +130,15 @@ cdef class InputControl(BaseWrapperClass):
         )
         var.files = files
 
-        var.nbasin = nbasin
-
         wrapper.input_control_allocate_all_meteo_inputs(&var._ptr)
-        wrapper.input_control_read_data_from_files(&var._ptr, &files._ptr)
-        wrapper.input_control_sub_set_deltat(&var._ptr)
 
+        d = nbasin
+        wrapper.input_control_read_data_from_files(&var._ptr, &files._ptr, &d)
         error = ErrorType._no_alloc()
         mod_main.mod_main_get_error(&error._ptr)
         if error.stat != 0:
             raise RuntimeError(error.message.decode("utf-8"))
         return var
-
-    @property
-    def nbasin(self):
-        cdef int val
-        wrapper.input_control_get_nbasin(&self._ptr, &val)
-        return val
-        
-    @nbasin.setter
-    def nbasin(self, int val):
-        wrapper.input_control_set_nbasin(&self._ptr,  &val)
 
     @property
     def files(self):
@@ -265,27 +239,3 @@ cdef class InputControl(BaseWrapperClass):
     @input_format.setter
     def input_format(self, InputFormat var):
         wrapper.input_control_set_input_format(&self._ptr, &var._ptr)
-    
-    @property
-    def _deltat(self):
-        cdef int d
-        cdef bint alloc
-        wrapper.input_control_get_deltat_size(&self._ptr, &d, &alloc)
-        cdef ndarray var = np.empty((d, ), dtype=np.int32)
-        if alloc:
-            wrapper.input_control_get_deltat(&self._ptr, <int *>var.data, &d)
-        return np.array(var).astype(np.int32)
-
-    @_deltat.setter
-    def _deltat(self, ndarray[int, ndim=1] val):
-        cdef int d
-        d = val.shape[0]
-        if d > 0:
-            wrapper.input_control_set_deltat(&self._ptr, <int *> val.data, &d)
-
-    def apply_meteo_weights(self, Tree var):
-        wrapper.input_control_apply_meteo_weights(&self._ptr, &var._ptr)
-        error = ErrorType._no_alloc()
-        mod_main.mod_main_get_error(&error._ptr)
-        if error.stat != 0:
-            raise RuntimeError(error.message.decode("utf-8"))

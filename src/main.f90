@@ -44,7 +44,10 @@ program main
             my_model%basin_tree = my_sim%basin_tree
         endif
     type is (simulation)
-        call my_model%run_simulation(my_sim)
+        call my_model%run_simulation(my_sim, error)
+        if (allocated(error)) then
+            error stop error%message
+        endif
     end select
 
     select type(my_sim)

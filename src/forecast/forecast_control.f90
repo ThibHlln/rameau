@@ -1,4 +1,5 @@
 module mod_forecast_control
+    use datetime_module
     use serde_error
     
     use mod_input
@@ -7,7 +8,6 @@ module mod_forecast_control
     use mod_tree
     use mod_input_control
     use mod_output_control
-    use mod_simulation
     use mod_forecast_output_control
     use mod_forecast_simulation
     use mod_states_control
@@ -26,7 +26,6 @@ module mod_forecast_control
     integer :: emit_year
 
     type, public :: forecast_control
-        type(input_control) :: fcast_inputc
         type(forecast_options) :: fcast
         type(states_control) :: init_statesc
         integer :: iemission
@@ -35,14 +34,19 @@ module mod_forecast_control
         type(datetime), allocatable, private :: dates(:)
     contains
         procedure :: init => init_forecast
-        procedure :: init_inputc_from_files
         procedure :: config_forecast
         procedure :: get_emission_states
         procedure :: emit_ensemble_forecast
         procedure :: output_correction_halflife
         procedure :: reallocate_output_control
-        procedure, private :: read_field
-        procedure, private :: check_input_forecast
+        procedure :: set_default_inputc
+        procedure, private :: set_default_year_members
+        procedure, private :: set_forecast_deltat
+        procedure, private :: set_iemission
+        procedure, private :: set_outputc
+        procedure, private :: set_forecast_outputc
+        procedure, private :: check_scope
+        procedure, private :: check_pumping_date
         procedure :: write_forecast
     end type
 
@@ -54,70 +58,44 @@ contains
         self%fcast = fcast
     end subroutine
 
-    subroutine init_inputc_from_files(self, inputc, basin_tree, error)
+    subroutine set_default_inputc(self, inputc)
         class(forecast_control), intent(inout) :: self
         type(input_control), intent(inout) :: inputc
-        type(tree), intent(in) :: basin_tree
-        type(error_type), allocatable, intent(out) :: error
 
-        call self%fcast_inputc%init(self%fcast%input_fmt, basin_tree%nbasin)
+        if (.not. allocated(self%fcast%inputc%rainfall%data)) then
+            self%fcast%inputc%rainfall = inputc%rainfall
+        endif
 
-        ! Define forecast rainfall
-        call self%read_field( &
-            self%fcast_inputc%rainfall, & ! Forecast field to defined
-            self%fcast%files%rainfall, & ! Optional forecast filename
-            inputc%rainfall, & ! Default forecast field
-            basin_tree, &
-            .false., error &
-        )
-        if (allocated(error)) return
+        if (.not. allocated(self%fcast%inputc%pet%data)) then
+            self%fcast%inputc%pet = inputc%pet
+        endif
 
-        ! Define forecast pet - assume same size than rainfall
-        call self%read_field( &
-            self%fcast_inputc%pet, self%fcast%files%pet, &
-            inputc%pet, basin_tree,  .true., error &
-        )
-        if (allocated(error)) return
+        if (.not. allocated(self%fcast%inputc%temperature%data)) then
+            self%fcast%inputc%temperature = inputc%temperature
+        endif
 
-        ! (optional) Snow
-        call self%read_field( &
-            self%fcast_inputc%snow, self%fcast%files%snow, &
-            inputc%snow, basin_tree, .true., error &
-        )
-        if (allocated(error)) return
+        if (.not. allocated(self%fcast%inputc%snow%data)) then
+            self%fcast%inputc%snow = inputc%snow
+        endif
 
-        ! (optional) Temperature
-        call self%read_field( &
-            self%fcast_inputc%temperature, self%fcast%files%temperature, &
-            inputc%temperature, basin_tree,  .true., error &
-        )
-        if (allocated(error)) return
-        call self%fcast_inputc%set_deltat()
+        if (.not. allocated(self%fcast%inputc%groundwaterpumping%data)) then
+            self%fcast%inputc%groundwaterpumping = inputc%groundwaterpumping
+        endif
+
+        if (.not. allocated(self%fcast%inputc%riverpumping%data)) then
+            self%fcast%inputc%riverpumping = inputc%riverpumping
+        endif
     end subroutine
 
-    subroutine config_forecast( &
-        self, sim, init_statesc, inputc, outputc, basin_tree, error &
-    )
+    subroutine set_default_year_members(self)
         class(forecast_control), intent(inout) :: self
-        type(forecast_simulation), intent(inout) :: sim
-        type(states_control), intent(in) :: init_statesc
-        type(input_control), intent(inout) :: inputc
-        type(output_control), intent(inout) :: outputc
-        type(tree), intent(in) :: basin_tree
-        type(error_type), allocatable, intent(out) :: error
 
-        integer :: i
-        integer :: j
+        integer :: year
         integer :: year_first
         integer :: year_last
-        integer :: year
-        type(datetime), allocatable :: dates(:)
-        real :: dt
+        integer :: i, j
 
-        self%init_statesc = init_statesc
-
-        ! If necessary define the year_members
-        associate(years => self%fcast_inputc%rainfall%dates%getYear())
+        associate(years => self%fcast%inputc%rainfall%dates%getYear())
         if (.not. allocated(self%fcast%year_members)) then
             year_first = minval(years)
             year_last = maxval(years)
@@ -139,28 +117,33 @@ contains
             enddo
         endif
         end associate
+    end subroutine
 
-        ! Compute scope in terms of number of timesteps assuming a constant time
-        ! step
-        dt = real(self%fcast_inputc%deltat(1)%total_seconds())
-        if (.not. all(self%fcast_inputc%deltat%total_seconds() == dt)) then
+    subroutine set_forecast_deltat(self, error)
+        class(forecast_control), intent(inout) :: self
+        type(error_type), allocatable, intent(out) :: error
+
+        real :: dt
+
+        dt = real(self%fcast%inputc%deltat(1)%total_seconds())
+        if (.not. all(self%fcast%inputc%deltat%total_seconds() == dt)) then
             call fatal_error(error, "Forecast not allowed with variable timesteps")
             return
         endif
-        self%deltat = self%fcast_inputc%rainfall%dates(2) - &
-            self%fcast_inputc%rainfall%dates(1)
-        self%ntimestep = floor( &
-            self%fcast%scope%total_seconds() / self%deltat%total_seconds() &
-        )
+        self%deltat = self%fcast%inputc%rainfall%dates(2) - &
+            self%fcast%inputc%rainfall%dates(1)
+    end subroutine
 
-        ! If necessary, define the forecast emission date
+    subroutine set_iemission(self, dates, error)
+        class(forecast_control), intent(inout) :: self
+        type(datetime), intent(in) :: dates(:)
+        type(error_type), allocatable, intent(inout) :: error
+
         if (self%fcast%emission_date%getYear() == 1900) then
-            self%fcast%emission_date =  inputc%rainfall%dates( &
-                size(inputc%rainfall%dates) &
-            )
+            self%fcast%emission_date =  dates(size(dates))
         endif
 
-        if (.not. any(self%fcast%emission_date == inputc%rainfall%dates)) then
+        if (.not. any(self%fcast%emission_date == dates)) then
             call fatal_error( &
                 error, &
                 "Emission date not available in meteorological dates" &
@@ -176,47 +159,49 @@ contains
         month = self%fcast%emission_date%getMonth()
         emit_year = self%fcast%emission_date%getYear()
 
-        ! Check if forecast rainfall has constant
-        ! time step and if forecast scope is available
-        call self%check_input_forecast( &
-            self%fcast_inputc%rainfall, error &
-        )
-        if (allocated(error)) return
-
         ! Find iemssion
-        call find_date_pos( &
-            self%fcast%emission_date, &
-            inputc%rainfall%dates, &
-            self%iemission &
-        )
-        ! Reajuste inputc until iemission
-        call reallocate_input_control( & 
-            inputc, 1, self%iemission, error &
-        )
-        if (allocated(error)) return
+        call find_date_pos(self%fcast%emission_date, dates, self%iemission)
+    end subroutine
+
+    subroutine set_outputc(self, dates, basin_tree, outputc)
+        class(forecast_control), intent(inout) :: self
+        type(datetime), intent(in) :: dates(:)
+        type(tree), intent(in) :: basin_tree
+        type(output_control), intent(inout) :: outputc
+
+        type(datetime), allocatable :: odates(:)
+        integer :: i
 
         ! Define outputc - length until emission + scope
-        allocate(dates(self%iemission + self%ntimestep))
-        dates(1:self%iemission) = inputc%rainfall%dates(:)
+        allocate(odates(self%iemission + self%ntimestep))
+        odates(1:self%iemission) = dates(:)
         do i = 1, self%ntimestep
-            dates(self%iemission + i) = dates(self%iemission + i - 1) + &
+            odates(self%iemission + i) = dates(self%iemission + i - 1) + &
                 self%deltat
         enddo
 
         call outputc%init( &
             self%iemission + self%ntimestep, &
-            dates, basin_tree &
+            odates, basin_tree &
         )
+    end subroutine
+
+    subroutine set_forecast_outputc(self, nbasin, outputc)
+        class(forecast_control), intent(inout) :: self
+        integer, intent(in) :: nbasin
+        type(forecast_output_control), intent(inout) :: outputc
+
+        integer :: i
 
         ! Initialize forecast_output of simulation
-        associate(fc => sim%fcast_outputc)
+        associate(fc => outputc)
 
         if (allocated(fc%dates)) deallocate(fc%dates)
         allocate(fc%dates(self%ntimestep + 1))
         fc%dates(1) = self%fcast%emission_date
         fc%dates(2) = self%fcast%emission_date + self%deltat
-        do j = 3, self%ntimestep
-            fc%dates(j) = fc%dates(j-1) + self%deltat
+        do i = 3, self%ntimestep
+            fc%dates(i) = fc%dates(i-1) + self%deltat
         end do
 
         if (allocated(fc%riverflow)) deallocate(fc%riverflow)
@@ -225,12 +210,162 @@ contains
         allocate(fc%watertable(size(self%fcast%year_members)))
 
         do i = 1, size(self%fcast%year_members)
-            call fc%riverflow(i)%init(self%ntimestep + 1, basin_tree%nbasin)
-            call fc%watertable(i)%init(self%ntimestep + 1, basin_tree%nbasin)
+            call fc%riverflow(i)%init(self%ntimestep + 1, nbasin)
+            call fc%watertable(i)%init(self%ntimestep + 1, nbasin)
         enddo
 
         end associate
+    end subroutine
+
+    subroutine config_forecast( &
+        self, sim, init_statesc, inputc, outputc, basin_tree, error &
+    )
+        class(forecast_control), intent(inout) :: self
+        type(forecast_simulation), intent(inout) :: sim
+        type(states_control), intent(in) :: init_statesc
+        type(input_control), intent(inout) :: inputc
+        type(output_control), intent(inout) :: outputc
+        type(tree), intent(in) :: basin_tree
+        type(error_type), allocatable, intent(out) :: error
+
+        self%init_statesc = init_statesc
+
+        ! Process only inputc
+        call inputc%apply_meteo_weights(basin_tree, error)
+        if (allocated(error)) return
+        call inputc%set_deltat()
+
+        ! Process forecast inputc
+        call self%fcast%inputc%apply_meteo_weights(basin_tree, error)
+        if (allocated(error)) return
+        call self%set_default_inputc(inputc)
+        call self%fcast%inputc%set_deltat()
+        call self%fcast%inputc%check_meteo_size(error)
+        if (allocated(error)) return
+
+
+        ! If necessary define the year_members
+        call self%set_default_year_members()
+
+        ! Compute scope in terms of number of timesteps assuming a constant time
+        ! step
+        call self%set_forecast_deltat(error)
+        if (allocated(error)) return
+        self%ntimestep = floor( &
+            self%fcast%scope%total_seconds() / self%deltat%total_seconds() &
+        )
+
+        ! If necessary, define the forecast emission date
+        call self%set_iemission(inputc%rainfall%dates, error)
+        if (allocated(error)) return
+
+        ! Check if forecast rainfall has constant
+        ! time step and if forecast scope is available
+        call self%check_scope(self%fcast%inputc%rainfall, error)
+        if (allocated(error)) return
+
+        ! Reajuste inputc until iemission
+        call reallocate_meteo_input_control(inputc, 1, self%iemission)
+
+        ! Define outputc for simulation
+        call self%set_outputc(inputc%rainfall%dates, basin_tree, outputc)
+        call self%set_forecast_outputc(basin_tree%nbasin, sim%fcast_outputc)
+
+        ! Check pumping data
+        call self%check_pumping_date( &
+            self%fcast%inputc%groundwaterpumping, &
+            sim%fcast_outputc%dates, &
+            error &
+        )
+        if (allocated(error)) return
+        call self%check_pumping_date( &
+            self%fcast%inputc%riverpumping, &
+            sim%fcast_outputc%dates, &
+            error &
+        )
+        if (allocated(error)) return
     end subroutine 
+
+    subroutine check_scope(self, field, error)
+        ! Check if the forecast scope of the data field is part of the 
+        ! forecast ensemble members.
+        class(forecast_control), intent(inout) :: self
+        class(input), intent(inout) :: field
+        type(error_type), allocatable, intent(out) :: error
+
+        integer :: i
+        integer :: year
+        type(datetime) :: start_date
+        type(datetime) :: end_date
+        type(timedelta) :: deltat(size(field%dates) - 1)
+
+        ! Check the scope availability in data
+        do i = 1, size(self%fcast%year_members)
+            year = self%fcast%year_members(i)
+            if (isLeapYear(emit_year) .and. (month == 2) .and. (day == 29)) then
+                day = 28
+            endif
+            start_date = datetime(year=year, month=month, day=day,&
+                hour=hour, minute=minute, second=second, &
+                millisecond=millisecond)
+            end_date = start_date + self%fcast%scope
+            if (.not. (any(field%dates == start_date) .and. &
+                any(field%dates == end_date))) then
+                call fatal_error(error, "Forecast scope outside of the&
+                    & forecast ensemble members.")
+                return
+            endif
+        enddo
+
+        ! Check the input
+        deltat = field%dates(2:) - field%dates(:size(field%dates) - 1)
+        if (any(deltat%total_seconds() /= deltat(1)%total_seconds())) then
+            call fatal_error(error, "Forecast only available with &
+                & uniform timestep meteorological inputs.")
+            return
+        endif
+    end subroutine 
+
+    subroutine check_pumping_date(self, field, dates, error)
+        class(forecast_control), intent(inout) :: self
+        class(input), intent(inout) :: field
+        type(datetime), intent(in) :: dates(:)
+        type(error_type), allocatable, intent(out) :: error
+
+        integer :: ipumping_date
+
+        if (allocated(field%data)) then
+            if (self%fcast%pumping_date == datetime(1900, 1, 1)) then
+                self%fcast%pumping_date = field%dates(1)
+                ipumping_date = 1
+            else
+                if (.not. any(self%fcast%pumping_date == field%dates)) then
+                    call fatal_error( &
+                        error, &
+                        "Pumping date not available in data" &
+                    )
+                    return
+                endif
+                call find_date_pos( &
+                    self%fcast%pumping_date, &
+                    field%dates, &
+                    ipumping_date &
+                )
+            endif
+            if (size(field%data(ipumping_date:, :), dim=1) < self%ntimestep) then
+                call fatal_error( &
+                    error, &
+                    "Not enough data for pumping forecast" &
+                )
+                return
+            endif
+            field%data(1:ipumping_date, :) = field%data(ipumping_date:, :)
+            if (ipumping_date < self%ntimestep) then
+                field%data(ipumping_date + 1:, :) = 0.0
+            endif
+            field%dates(:) = dates(:)
+        endif
+    end subroutine
 
     subroutine get_emission_states(self, sim, final_states)
         !! Run the model in local and retrieve the model states at the forecast
@@ -248,12 +383,11 @@ contains
         call sim%basin_tree%get_states(final_states)
     end subroutine
 
-    subroutine emit_ensemble_forecast(self, sim, emit_states, error)
+    subroutine emit_ensemble_forecast(self, sim, emit_states)
         !! Emit the ensemble forecast
         class(forecast_control), intent(inout) :: self
         type(forecast_simulation), intent(inout) :: sim
         type(states_control), intent(in) :: emit_states
-        type(error_type), allocatable, intent(out) :: error
 
         type(input_control) :: inputc_save
         type(input_control) :: inputc_local
@@ -268,7 +402,7 @@ contains
         inputc_save = sim%inputc
         do i = 1, size(self%fcast%year_members)
             ! For each member, update of the scope while keeeping the dates
-            inputc_local = self%fcast_inputc
+            inputc_local = self%fcast%inputc
             if (isLeapYear(emit_year) .and. (month == 2) .and. (day == 29)) then
                 day = 28
             endif
@@ -281,21 +415,26 @@ contains
             ! Find indice of first forecast time step
             call find_date_pos( &
                 start_date, &
-                self%fcast_inputc%rainfall%dates, istart &
+                self%fcast%inputc%rainfall%dates, istart &
             )
             end_date = start_date + self%fcast%scope
             ! Find indice of last forecast time step
             call find_date_pos( &
-                end_date, self%fcast_inputc%rainfall%dates, iend &
+                end_date, self%fcast%inputc%rainfall%dates, iend &
             )
             ! Adjust inputc_local
-            call reallocate_input_control( &
-                inputc_local, &
-                istart, iend, &
-                error, &
+            call reallocate_meteo_input_control( &
+                inputc_local, istart, iend, &
                 sim%fcast_outputc%dates &
             )
-            if (allocated(error)) return
+
+            if (allocated(inputc_local%riverpumping%data)) then
+                inputc_local%riverpumping%dates(:) = inputc_local%rainfall%dates(:)
+            endif
+            if (allocated(inputc_local%groundwaterpumping%data)) then
+                inputc_local%groundwaterpumping%dates(:) = inputc_local%rainfall%dates(:)
+            endif
+
             inputc_local = inputc_save + inputc_local
             call sim%update_inputc(inputc_local)
             call sim%run( &
@@ -408,97 +547,28 @@ contains
         )
     end subroutine
 
-    subroutine read_field(self, field, filename, default_field, &
-            basin_tree, check, error)
-        class(forecast_control), intent(inout) :: self
-        class(input), allocatable, intent(inout) :: field
-        character(len=*), intent(in) :: filename
-        class(input), intent(in) :: default_field
-        type(tree), intent(in) :: basin_tree
-        logical, intent(in) :: check
-        type(error_type), allocatable, intent(out) :: error
-
-        if (filename /= '') then
-            call self%fcast_inputc%read_input_from_file( &
-                field, filename, error, check &
-            ) 
-            if (allocated(error)) return
-            call apply_weights(field%data, basin_tree, error)
-            if (allocated(error)) return
-        else
-            field = default_field
-        endif
-
-    end subroutine
-
-    subroutine check_input_forecast(self, field, error)
-        ! Check if the forecast scope of the data field is part of the 
-        ! forecast ensemble members.
-        class(forecast_control), intent(inout) :: self
-        class(input), intent(inout) :: field
-        type(error_type), allocatable, intent(out) :: error
-
-        integer :: i
-        integer :: year
-        type(datetime) :: start_date
-        type(datetime) :: end_date
-        type(timedelta) :: deltat(size(field%dates) - 1)
-
-        ! Check the scope availability in data
-        do i = 1, size(self%fcast%year_members)
-            year = self%fcast%year_members(i)
-            if (isLeapYear(emit_year) .and. (month == 2) .and. (day == 29)) then
-                day = 28
-            endif
-            start_date = datetime(year=year, month=month, day=day,&
-                hour=hour, minute=minute, second=second, &
-                millisecond=millisecond)
-            end_date = start_date + self%fcast%scope
-            if (.not. (any(field%dates == start_date) .and. &
-                any(field%dates == end_date))) then
-                call fatal_error(error, "Forecast scope outside of the&
-                    & forecast ensemble members.")
-                return
-            endif
-        enddo
-
-        ! Check the input
-        deltat = field%dates(2:) - field%dates(:size(field%dates) - 1)
-        if (any(deltat%total_seconds() /= deltat(1)%total_seconds())) then
-            call fatal_error(error, "Forecast only available with &
-                & uniform timestep meteorological inputs.")
-            return
-        endif
-    end subroutine 
-
-    subroutine reallocate_input_control(inputc, istart, iend, error, dates)
+    subroutine reallocate_meteo_input_control(inputc, istart, iend, dates)
         type(input_control), intent(inout) :: inputc
         integer, intent(in) :: istart
         integer, intent(in) :: iend
-        type(error_type), allocatable, intent(out) :: error
         type(datetime), optional, intent(in) :: dates(:)
 
         type(timedelta), allocatable :: tmp(:)
 
         call reallocate_input(inputc%rainfall, istart, iend)
         if (present(dates)) inputc%rainfall%dates(:) = dates(:)
+
         call reallocate_input(inputc%pet, istart, iend)
         if (present(dates)) inputc%pet%dates(:) = dates(:)
-        call inputc%check_size(inputc%pet, error)
-        if (allocated(error)) return
 
         if (allocated(inputc%snow%data)) then
             call reallocate_input(inputc%snow, istart, iend)
             if (present(dates)) inputc%snow%dates(:) = dates(:)
-            call inputc%check_size(inputc%snow, error)
-            if (allocated(error)) return
         endif
 
         if (allocated(inputc%temperature%data)) then
             call reallocate_input(inputc%temperature, istart, iend)
             if (present(dates)) inputc%temperature%dates(:) = dates(:)
-            call inputc%check_size(inputc%temperature, error)
-            if (allocated(error)) return
         endif
 
         allocate(tmp(iend - istart + 1))
@@ -532,5 +602,4 @@ contains
             field%dates(:) = tmp%dates(istart:iend)
         endif
     end subroutine
-
-end module mod_forecast_control
+end module

@@ -35,7 +35,6 @@ class TestModel(BaseTestCase.BaseBasinClass):
                 ending_date=datetime.datetime(2000, 1, 1),
             )
         )
-        inputs.apply_meteo_weights(tree)
         self.keys = {
             'tree':tree,
             'input_control':inputs,
@@ -143,10 +142,10 @@ class TestModel(BaseTestCase.BaseBasinClass):
             emission_date=datetime.datetime(2000, 1, 1),
             scope=datetime.timedelta(days=2)
         )
-        fcast.input_format = pg.InputFormat(
+        fcast.input_control.input_format = pg.InputFormat(
             starting_date=datetime.datetime(2000, 1, 1)
         )
-        fcast.files = pg.Files(
+        fcast.input_control.files = pg.Files(
             rainfall='foo'
         )
         model.forecast_options = fcast

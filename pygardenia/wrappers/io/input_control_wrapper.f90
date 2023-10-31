@@ -33,24 +33,6 @@ contains
         deallocate(var)
     end subroutine
 
-    subroutine input_control_get_nbasin(ptr, val) bind(c)
-        type(c_ptr), intent(in) :: ptr
-        integer(c_int), intent(out) :: val
-
-        type(input_control), pointer :: var
-        call c_f_pointer(ptr, var)
-        val = var%nbasin
-    end subroutine
-
-    subroutine input_control_set_nbasin(ptr, val) bind(c)
-        type(c_ptr), intent(in) :: ptr
-        integer(c_int), intent(in) :: val
-
-        type(input_control), pointer :: var
-        call c_f_pointer(ptr, var)
-        var%nbasin = val
-    end subroutine
-
     subroutine input_control_get_rainfall(ptr, ptr1) bind(c)
         type(c_ptr), intent(in) :: ptr
         type(c_ptr), intent(out) :: ptr1
@@ -273,20 +255,6 @@ contains
         val%fmt = val1
     end subroutine
 
-    subroutine input_control_check_size(ptr, ptr1) bind(c)
-        type(c_ptr), intent(in) :: ptr
-        type(c_ptr), intent(in) :: ptr1
-
-        type(input_control), pointer :: val
-        type(input), pointer :: val1
-
-        call c_f_pointer(ptr, val)
-        call c_f_pointer(ptr1, val1)
-
-        call val%check_size(val1, error)
-        if (allocated(error)) return
-    end subroutine
-
     subroutine input_control_allocate_all_meteo_inputs(ptr) bind(c)
         type(c_ptr), intent(in) :: ptr
 
@@ -344,83 +312,21 @@ contains
         ptr1 = c_loc(var1)
     end subroutine
 
-    subroutine input_control_read_data_from_files(ptr, ptr1) bind(c)
+    subroutine input_control_read_data_from_files(ptr, ptr1, d) bind(c)
         type(c_ptr), intent(in) :: ptr
         type(c_ptr), intent(in) :: ptr1
+        integer(c_int), intent(in) :: d
 
         type(input_control), pointer :: val
         type(files), pointer :: val1
 
         call c_f_pointer(ptr, val)
         call c_f_pointer(ptr1, val1)
+
+        val%nbasin = d
         call val%read_meteo_from_files(val1, error)
         if (allocated(error)) return
         call val%read_observation_from_files(val1, error)
         if (allocated(error)) return
     end subroutine
-
-    subroutine input_control_apply_meteo_weights(ptr, ptr1) bind(c)
-        type(c_ptr), intent(in) :: ptr
-        type(c_ptr), intent(in) :: ptr1
-
-        type(input_control), pointer :: var
-        type(tree), pointer :: var1
-        call c_f_pointer(ptr, var)
-        call c_f_pointer(ptr1, var1)
-        call var%apply_meteo_weights(var1, error)
-    end subroutine
-
-    subroutine input_control_sub_set_deltat(ptr) bind(c)
-        type(c_ptr), intent(in) :: ptr
-
-        type(input_control), pointer :: var
-        call c_f_pointer(ptr, var)
-        call var%set_deltat()
-    end subroutine
-
-    subroutine input_control_get_deltat_size(ptr, d, alloc) bind(c)
-        type(c_ptr), intent(in) :: ptr
-        integer(c_int), intent(out) :: d
-        integer(c_int), intent(out) :: alloc
-
-        integer :: ds(1)
-        type(input_control), pointer :: var
-        call c_f_pointer(ptr, var)
-        if (allocated(var%deltat)) then
-            ds = size(var%deltat)
-            d = ds(1)
-            alloc = 1
-        else
-            d = 0
-            alloc = 0
-        endif
-    end subroutine
-
-    subroutine input_control_get_deltat(ptr, val, d) bind(c)
-        type(c_ptr), intent(in) :: ptr
-        integer(c_int), intent(in) :: d
-        integer(c_int), intent(out) :: val(d)
-
-        type(input_control), pointer :: var
-        call c_f_pointer(ptr, var)
-        if (allocated(var%deltat)) then
-            val = int(var%deltat(:)%total_seconds())
-        endif
-    end subroutine
-  
-    subroutine input_control_set_deltat(ptr, val, d) bind(c)
-        type(c_ptr), intent(in) :: ptr
-        integer(c_int), intent(in) :: d
-        integer(c_int), intent(in) :: val(d)
-
-        integer :: i
-        type(input_control), pointer :: var
-        call c_f_pointer(ptr, var)
-        if (allocated(var%deltat)) deallocate(var%deltat)
-        allocate(var%deltat(d))
-        do i = 1, d
-            var%deltat(i) = timedelta(seconds=val(i))
-        enddo
-    end subroutine
-
 end module
