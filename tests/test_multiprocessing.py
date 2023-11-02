@@ -23,7 +23,6 @@ class TestParallel(unittest.TestCase):
         inputs = pg.InputControl(
             rainfall=np.random.random((900, 2)),
             pet=np.random.random((900, 2)),
-            riverobs=np.random.random((900, 2)),
             dates = pd.date_range(start="2000-1-1", periods=900)
         )
         tree = pg.Tree(

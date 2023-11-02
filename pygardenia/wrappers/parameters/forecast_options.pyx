@@ -12,7 +12,8 @@ from pygardenia.wrappers.parameters.input_format cimport InputFormat
 from pygardenia.wrappers.io.input_control cimport InputControl
 from pygardenia.wrappers.parameters.files cimport Files
 from pygardenia.wrappers._utils import(
-    _check_literal, _check_datetime, _check_timedelta, _build_type
+    _check_literal, _check_datetime, _check_timedelta,
+    _check_bool, _build_type
 )
 cimport pygardenia.wrappers.parameters.forecast_options as wrapper
 
@@ -20,7 +21,8 @@ cdef class ForecastOptions(BaseWrapperClass):
     __slots__ = (
         "emission_date", "scope",
         "input_control", "year_members",
-        "correction", "pumping_date"
+        "correction", "pumping_date", 
+        "quantiles_output", "quantiles"
     )
     def __cinit__(self, *args, **kwargs):
         self._alloc = kwargs.get("_alloc", True)
@@ -38,9 +40,10 @@ cdef class ForecastOptions(BaseWrapperClass):
         input_control=None,
         year_members=None,
         correction=None,
-        pumping_date=None
-        ):
-
+        pumping_date=None,
+        quantiles_output=False,
+        quantiles=np.array([10, 20, 50, 80, 90]),
+    ):
         if emission_date is not None:
             _check_datetime(emission_date)
             self.emission_date = emission_date
@@ -75,6 +78,17 @@ cdef class ForecastOptions(BaseWrapperClass):
                 self.year_members = year_members.astype(np.int32)
             else:
                 raise TypeError(f"Type {type(year_members)} not allowed.")
+
+        _check_bool(quantiles_output)
+        self.quantiles_output = quantiles_output
+
+        if isinstance(quantiles, list):
+            self.quantiles = np.array(quantiles).astype(np.int32)
+        elif isinstance(quantiles, np.ndarray):
+            self.quantiles = quantiles.astype(np.int32)
+        else:
+            raise TypeError(f"Type {type(quantiles)} not allowed.")
+        
         
     def __eq__(self, ForecastOptions other):
         return super().__eq__(other)
@@ -146,6 +160,33 @@ cdef class ForecastOptions(BaseWrapperClass):
         d = val.shape[0]
         if d > 0:
             wrapper.forecast_options_set_year_members(&self._ptr, <int *> val.data, &d)
+
+    @property
+    def quantiles_output(self):
+        cdef bint val
+        wrapper.forecast_options_get_quantiles_output(&self._ptr, &val)
+        return val
+        
+    @quantiles_output.setter
+    def quantiles_output(self, bint val):
+        wrapper.forecast_options_set_quantiles_output(&self._ptr, &val)
+
+    @property
+    def quantiles(self):
+        cdef int d
+        cdef bint alloc
+        wrapper.forecast_options_get_quantiles_size(&self._ptr, &d, &alloc)
+        cdef ndarray var = np.empty((d, ), dtype=np.int32)
+        if alloc:
+            wrapper.forecast_options_get_quantiles(&self._ptr, <int *>var.data, &d)
+        return np.array(var)
+
+    @quantiles.setter
+    def quantiles(self, ndarray[int, ndim=1] val):
+        cdef int d
+        d = val.shape[0]
+        if d > 0:
+            wrapper.forecast_options_set_quantiles(&self._ptr, <int *> val.data, &d)
 
     @property
     def correction(self):

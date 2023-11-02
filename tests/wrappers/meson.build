@@ -5,7 +5,7 @@ python_sources = [
   'test_correction.py',
   'test_degreeday.py',
   'test_files.py',
-  'test_forecast.py',
+  'test_forecast_options.py',
   'test_forecast_correction.py',
   'test_forecast_parameters.py',
   'test_groundwater.py',

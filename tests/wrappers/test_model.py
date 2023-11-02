@@ -102,11 +102,13 @@ class TestModel(BaseTestCase.BaseBasinClass):
         model = pg.Model(**self.keys)
         sim = model.run_forecast(
             emission_date=datetime.datetime(2000, 1, 1),
-            scope=datetime.timedelta(days=2)
+            scope=datetime.timedelta(days=2),
+            quantiles_output=True,
         )
         fcast = pg.ForecastOptions(
             emission_date=datetime.datetime(2000, 1, 1),
-            scope=datetime.timedelta(days=2)
+            scope=datetime.timedelta(days=2),
+            quantiles_output=True,
         )
         self.assertIsInstance(sim, pg.Simulation)
         self.assertIsInstance(sim, pg.ForecastSimulation)

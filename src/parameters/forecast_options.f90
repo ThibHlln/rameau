@@ -14,5 +14,7 @@ module mod_forecast_options
         integer, allocatable :: year_members(:)
         character(len=:), allocatable :: correction
         type(input_control) :: inputc
+        logical :: quantiles_output = .false.
+        integer, allocatable :: quantiles(:)
     end type
 end module

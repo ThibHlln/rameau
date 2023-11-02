@@ -10,12 +10,37 @@ module mod_forecast_output_control
         type(member), allocatable :: riverflow(:)
         type(member), allocatable :: watertable(:)
     contains
+        procedure :: init => init_forecast_output_control
         procedure :: write_riverflow_members
         procedure :: write_watertable_members
         procedure, private :: write_members
     end type
 
 contains
+
+    subroutine init_forecast_output_control(self, ntimestep, nbasin, nmembers, dates)
+        class(forecast_output_control), intent(inout) :: self
+        integer, intent(in) :: ntimestep
+        integer, intent(in) :: nbasin
+        integer, intent(in) :: nmembers
+        type(datetime), intent(in) :: dates(:)
+
+        integer :: i
+
+        if (allocated(self%dates)) deallocate(self%dates)
+        allocate(self%dates(size(dates)))
+        self%dates = dates
+
+        if (allocated(self%riverflow)) deallocate(self%riverflow)
+        allocate(self%riverflow(nmembers))
+        if (allocated(self%watertable)) deallocate(self%watertable)
+        allocate(self%watertable(nmembers))
+
+        do i = 1, nmembers
+            call self%riverflow(i)%init(ntimestep, nbasin)
+            call self%watertable(i)%init(ntimestep, nbasin)
+        enddo
+    end subroutine
 
     subroutine write_riverflow_members(self, dir, basin_tree, years)
         class(forecast_output_control), intent(inout) :: self

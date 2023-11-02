@@ -56,6 +56,8 @@ module mod_keywords
     character(:), allocatable :: yprop
     character(:), allocatable :: ypumping
     character(:), allocatable :: ypumping_date
+    character(:), allocatable :: yquantiles_output
+    character(:), allocatable :: yquantiles
     character(:), allocatable :: yrainfall
     character(:), allocatable :: yregression
     character(:), allocatable :: yretention
@@ -142,6 +144,8 @@ contains
         yprop = 'propagation'
         ypumping = 'pumping'
         ypumping_date = 'pumping_date'
+        yquantiles = "quantiles"
+        yquantiles_output = "quantiles-output"
         yrainfall = 'rainfall'
         yregression = 'regression'
         yretention = 'retention'

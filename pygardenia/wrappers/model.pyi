@@ -56,5 +56,7 @@ class Model(BaseWrapperClass):
         input_control: Optional[pg.InputControl] = None,
         year_members: Optional[np.ndarray[int]] = None,
         correction: Optional[Literal["no", "halflife"]] = None,
-        pumping_date: Optional[datetime.datetime] = None
+        pumping_date: Optional[datetime.datetime] = None,
+        quantiles_output: bool = False,
+        quantiles: Optional[Union[np.ndarray[int], list[int]]] = np.ndarray([10, 20, 50, 80, 90])
     ) -> pg.ForecastSimulation: ...

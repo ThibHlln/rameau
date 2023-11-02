@@ -3,7 +3,7 @@ import pygardenia as pg
 from base import BaseTestCase
 import numpy as np
 
-class TestForecast(BaseTestCase.BaseParamClass):
+class TestForecastOptions(BaseTestCase.BaseParamClass):
     def setUp(self):
         self.keys = {
             "emission_date":datetime.datetime(1992, 2, 3),
@@ -13,7 +13,9 @@ class TestForecast(BaseTestCase.BaseParamClass):
             ),
             "year_members":np.array([1992, 1993, 1994]),
             "correction":'halflife',
-            "pumping_date":datetime.datetime(1992, 2, 3)
+            "pumping_date":datetime.datetime(1992, 2, 3),
+            "quantiles_output":True,
+            "quantiles":[10, 50, 90]
         }
         self.obj = pg.ForecastOptions
     

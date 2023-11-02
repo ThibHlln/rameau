@@ -1,4 +1,5 @@
 sources = files([
+    'forecast/forecast_quantiles.f90',
     'forecast/forecast_control.f90',
     'forecast/forecast_output_control.f90',
     'forecast/member.f90',

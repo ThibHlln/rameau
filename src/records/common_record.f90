@@ -105,10 +105,10 @@ contains
         end if
     end subroutine load_from_toml
 
-    subroutine read_time_step(context, error, input, table)
+    subroutine read_time_step(context, error, pinput, table)
         type(toml_context), intent(out) :: context
         type(error_type), allocatable, intent(out) :: error
-        type(timedelta), intent(out) :: input
+        type(timedelta), intent(out) :: pinput
         type(toml_table), intent(inout) :: table
 
         integer :: stat, origin
@@ -130,13 +130,13 @@ contains
         call error_message(yseconds, 'integer value', stat, origin, context, error)
         if (allocated(error)) return
 
-        input = timedelta(days, hours, minutes, seconds, 0)
+        pinput = timedelta(days, hours, minutes, seconds, 0)
     end subroutine
 
-    subroutine read_forecast(context, error, input, table)
+    subroutine read_forecast(context, error, pinput, table)
         type(toml_context), intent(out) :: context
         type(error_type), allocatable, intent(out) :: error
-        type(forecast_options), intent(out) :: input
+        type(forecast_options), intent(out) :: pinput
         type(toml_table), intent(inout) :: table
 
         type(toml_array), pointer :: array
@@ -145,16 +145,16 @@ contains
         integer :: stat, origin
 
 
-        call get_value(table, yforecast, input%forecast, &
+        call get_value(table, yforecast, pinput%forecast, &
             .false., stat, origin)
         call error_message(yforecast, 'logical value', stat, origin, context, error)
         if (allocated(error)) return
 
-        call get_value(table, yemission, input%emission_date, &
+        call get_value(table, yemission, pinput%emission_date, &
             datetime_default, stat, origin)
         call error_message(yemission, 'datetime value', stat, origin, context, error)
 
-        call get_value(table, ypumping_date, input%pumping_date, &
+        call get_value(table, ypumping_date, pinput%pumping_date, &
             datetime_default, stat, origin)
         call error_message(ypumping_date, 'datetime value', stat, origin, context, error)
 
@@ -163,7 +163,7 @@ contains
             call error_message(yscope, 'table', 1, origin, context, error)
             if (allocated(error)) return
         endif
-        call read_time_step(context, error, input%scope, child)
+        call read_time_step(context, error, pinput%scope, child)
         if (allocated(error)) return
 
         call get_value(table, ymembers, child, stat=stat, origin=origin)
@@ -172,9 +172,10 @@ contains
             call error_message(ymembers, 'table or array', &
                 stat, origin, context, error)
             if (allocated(error)) return
-            call read_year_members_array(context, input, array)
+            call read_year_members_array(context, pinput, array, error)
+            if (allocated(error)) return
         else
-            call read_year_members_table(context, error, input, child)
+            call read_year_members_table(context, error, pinput, child)
             if (allocated(error)) return
         endif
 
@@ -183,7 +184,7 @@ contains
             call error_message(yinput_format, 'table', 1, origin, context, error)
             if (allocated(error)) return
         endif
-        call read_input_format(context, error, input%inputc%fmt, child)
+        call read_input_format(context, error, pinput%inputc%fmt, child)
         if (allocated(error)) return
 
         call get_value(table, yfiles, child, requested=.false., &
@@ -192,33 +193,72 @@ contains
         if (allocated(error)) return
 
         if (associated(child)) then
-            call read_files(context, error, input%inputc%filenames, child)
+            call read_files(context, error, pinput%inputc%filenames, child)
             if (allocated(error)) return
         end if
 
-        call get_value(table, ycorrection, input%correction, &
+        call get_value(table, ycorrection, pinput%correction, &
             "no", stat, origin)
         call error_message(yforecast, 'string value', stat, origin, context, error)
         if (allocated(error)) return
 
-    end subroutine read_forecast
+        call get_value(table, yquantiles_output, pinput%quantiles_output, &
+            .true., stat, origin)
+        call error_message(yquantiles_output, 'logical value', stat, origin, context, error)
+        if (allocated(error)) return
 
-    subroutine read_year_members_array(context, input, array)
+        call get_value(table, yquantiles, array, stat=stat, origin=origin)
+        call error_message(yquantiles, 'array', &
+            stat, origin, context, error)
+        if (allocated(error)) return
+        call read_quantiles_array(context, pinput%quantiles, array, error)
+        if (allocated(error)) return
+    end subroutine
+
+    subroutine read_quantiles_array(context, pinput, array, error)
         type(toml_context), intent(out) :: context
-        type(forecast_options), intent(inout) :: input
+        integer, allocatable, intent(out) :: pinput(:)
         type(toml_array), pointer, intent(inout) :: array
+        type(error_type), allocatable, intent(out) :: error
+
+        integer :: stat, origin
 
         if (associated(array)) then
-            call get_value(array, input%year_members)
+            call get_value(array, pinput, stat=stat, origin=origin)
+            call error_message(yquantiles, 'integer value', stat, origin, context, error)
+            if (allocated(error)) return
         else
-            if (allocated(input%year_members)) deallocate(input%year_members)
+            allocate(pinput(5))
+            pinput(:) = [10, 20, 50, 80, 90]
         endif
-    end subroutine read_year_members_array
+        if (size(pinput) == 0) then
+            call fatal_error(error, context%report( &
+                "Array ", origin, " size should be at least 1."))
+            return
+        endif
+    end subroutine
 
-    subroutine read_year_members_table(context, error, input, table)
+    subroutine read_year_members_array(context, pinput, array, error)
+        type(toml_context), intent(out) :: context
+        type(forecast_options), intent(inout) :: pinput
+        type(toml_array), pointer, intent(inout) :: array
+        type(error_type), allocatable, intent(out) :: error
+
+        integer :: stat, origin
+
+        if (associated(array)) then
+            call get_value(array, pinput%year_members, stat=stat, origin=origin)
+            call error_message(ymembers, 'real value', stat, origin, context, error)
+            if (allocated(error)) return
+        else
+            if (allocated(pinput%year_members)) deallocate(pinput%year_members)
+        endif
+    end subroutine
+
+    subroutine read_year_members_table(context, error, pinput, table)
         type(toml_context), intent(out) :: context
         type(error_type), allocatable, intent(out) :: error
-        type(forecast_options), intent(inout) :: input
+        type(forecast_options), intent(inout) :: pinput
         type(toml_table), intent(inout) :: table
 
         integer :: stat, origin
@@ -252,29 +292,29 @@ contains
         if ((first /= def) .and. (last /= def) .and. (last > first)) then
             real_year = (last-first) / step
             nstep = ceiling(real_year)
-            allocate(input%year_members(nstep))
+            allocate(pinput%year_members(nstep))
             do i = 1, nstep
-                input%year_members(i) = first + step * (i - 1)
+                pinput%year_members(i) = first + step * (i - 1)
             enddo
         endif
-    end subroutine read_year_members_table
+    end subroutine
 
-    subroutine read_input_format(context, error, input, table)
+    subroutine read_input_format(context, error, pinput, table)
         type(toml_context), intent(out) :: context
         type(error_type), allocatable, intent(out) :: error
-        type(input_format), intent(out) :: input
+        type(input_format), intent(out) :: pinput
         type(toml_table), intent(inout) :: table
 
         type(toml_table), pointer :: child
         integer :: stat, origin
 
-        call get_value(table, ymeteo_files, input%meteo_files, .false., &
+        call get_value(table, ymeteo_files, pinput%meteo_files, .false., &
             stat=stat, origin=origin)
         call error_message(ymeteo_files, 'boolean value', stat, origin, &
             context, error)
         if (allocated(error)) return
 
-        call get_value(table, ystarting_date, input%starting_date, &
+        call get_value(table, ystarting_date, pinput%starting_date, &
             datetime_default, stat, origin)
         call error_message(ystarting_date, 'datetime value', stat, origin, &
             context, error)
@@ -286,182 +326,180 @@ contains
                 context, error)
             if (allocated(error)) return
         endif
-        call read_time_step(context, error, input%tstep, child)
+        call read_time_step(context, error, pinput%tstep, child)
         if (allocated(error)) return
+    end subroutine
 
-    end subroutine read_input_format
-
-    subroutine read_output_format(context, error, input, table)
+    subroutine read_output_format(context, error, pinput, table)
         type(toml_context), intent(out) :: context
         type(error_type), allocatable, intent(out) :: error
-        type(output_format), intent(out) :: input
+        type(output_format), intent(out) :: pinput
         type(toml_table), intent(inout) :: table
 
         integer :: stat, origin
 
-        call get_value(table, ybudget, input%budget, .false., &
+        call get_value(table, ybudget, pinput%budget, .false., &
             stat=stat, origin=origin)
         call error_message(ybudget, 'boolean value', stat, origin, &
             context, error)
         if (allocated(error)) return
 
-        call get_value(table, ycriteria, input%criteria, .true., &
+        call get_value(table, ycriteria, pinput%criteria, .true., &
             stat=stat, origin=origin)
         call error_message(ybudget, 'boolean value', stat, origin, &
             context, error)
         if (allocated(error)) return
 
-        call get_value(table, yparameters, input%parameters, .true., &
+        call get_value(table, yparameters, pinput%parameters, .true., &
             stat=stat, origin=origin)
         call error_message(yparameters, 'boolean value', stat, origin, &
             context, error)
         if (allocated(error)) return
 
-        call get_value(table, ytoml, input%toml, .true., &
+        call get_value(table, ytoml, pinput%toml, .true., &
             stat=stat, origin=origin)
         call error_message(ytoml, 'boolean value', stat, origin, &
             context, error)
         if (allocated(error)) return
 
-        call get_value(table, ystates, input%states, .true., &
+        call get_value(table, ystates, pinput%states, .true., &
             stat=stat, origin=origin)
         call error_message(ystates, 'boolean value', stat, origin, &
             context, error)
         if (allocated(error)) return
-    end subroutine read_output_format
+    end subroutine
 
-    subroutine read_files(context, error, input, table)
+    subroutine read_files(context, error, pinput, table)
         type(toml_context), intent(out) :: context
         type(error_type), allocatable, intent(out) :: error
-        type(files), intent(out) :: input
+        type(files), intent(out) :: pinput
         type(toml_table), intent(inout) :: table
 
         integer :: stat, origin
 
-        call get_value(table, yrainfall, input%rainfall, stat=stat, &
+        call get_value(table, yrainfall, pinput%rainfall, stat=stat, &
             origin=origin)
         call error_message(yrainfall, 'string value', stat, origin, &
             context, error)
         if (allocated(error)) return
 
-        call get_value(table, ypet, input%pet, stat=stat, origin=origin)
+        call get_value(table, ypet, pinput%pet, stat=stat, origin=origin)
         call error_message(ypet, 'string value', stat, origin, &
             context, error)
         if (allocated(error)) return
 
-        call get_value(table, ysnow, input%snow, stat=stat, origin=origin)
+        call get_value(table, ysnow, pinput%snow, stat=stat, origin=origin)
         call error_message(ysnow, 'string value', stat, origin, &
             context, error)
         if (allocated(error)) return
 
-        call get_value(table, ytemperature, input%temperature, &
+        call get_value(table, ytemperature, pinput%temperature, &
             stat=stat, origin=origin)
         call error_message(ytemperature, 'string value', stat, origin, &
             context, error)
         if (allocated(error)) return
 
-        call get_value(table, ytree, input%tree, &
+        call get_value(table, ytree, pinput%tree, &
             stat=stat, origin=origin)
         call error_message(ytree, 'string value', stat, origin, &
             context, error)
         if (allocated(error)) return
 
-        call get_value(table, yriverobs, input%riverobs, &
+        call get_value(table, yriverobs, pinput%riverobs, &
             stat=stat, origin=origin)
         call error_message(yriverobs, 'string value', stat, origin, &
             context, error)
         if (allocated(error)) return
 
-        call get_value(table, yriverpumping, input%riverpumping, &
+        call get_value(table, yriverpumping, pinput%riverpumping, &
             stat=stat, origin=origin)
         call error_message(yriverpumping, 'string value', stat, origin, &
             context, error)
         if (allocated(error)) return
 
-        call get_value(table, ygwobs, input%groundwaterobs, &
+        call get_value(table, ygwobs, pinput%groundwaterobs, &
             stat=stat, origin=origin)
         call error_message(ygwobs, 'string value', stat, origin, &
             context, error)
         if (allocated(error)) return
 
-        call get_value(table, ygwpumping, input%groundwaterpumping, &
+        call get_value(table, ygwpumping, pinput%groundwaterpumping, &
             stat=stat, origin=origin)
         call error_message(ygwpumping, 'string value', stat, origin, &
             context, error)
         if (allocated(error)) return
 
-        call get_value(table, ystates, input%states, &
+        call get_value(table, ystates, pinput%states, &
             stat=stat, origin=origin)
         call error_message(ystates, 'string value', stat, origin, &
             context, error)
         if (allocated(error)) return
     end subroutine
 
-    subroutine read_spinup(context, error, input, table)
+    subroutine read_spinup(context, error, pinput, table)
         type(toml_context), intent(out) :: context
         type(error_type), allocatable, intent(out) :: error
-        type(spinup_options), intent(out) :: input
+        type(spinup_options), intent(out) :: pinput
         type(toml_table), intent(inout) :: table
 
         integer :: stat, origin
 
-        call get_value(table, ycycles, input%cycles, 1, stat=stat, origin=origin)
+        call get_value(table, ycycles, pinput%cycles, 1, stat=stat, origin=origin)
         call error_message(ycycles, 'integer value', stat, origin, &
             context, error)
         if (allocated(error)) return
 
-        call get_value(table, ystarting_date, input%starting_date, &
+        call get_value(table, ystarting_date, pinput%starting_date, &
             datetime_default, stat=stat, origin=origin)
         call error_message(ystarting_date, 'datetime value', stat, origin, &
             context, error)
         if (allocated(error)) return
 
-        call get_value(table, yending_date, input%ending_date, &
+        call get_value(table, yending_date, pinput%ending_date, &
             datetime_default, stat=stat, origin=origin)
         call error_message(yending_date, 'datetime value', stat, origin, &
             context, error)
         if (allocated(error)) return
-
     end subroutine
 
-    subroutine read_optimization(context, error, input, table)
+    subroutine read_optimization(context, error, pinput, table)
         type(toml_context), intent(out) :: context
         type(error_type), allocatable, intent(out) :: error
-        type(optimization), intent(out) :: input
+        type(optimization), intent(out) :: pinput
         type(toml_table), intent(inout) :: table
 
         integer :: stat, origin
 
-        call get_value(table, ymaxit, input%maxit, 0, stat=stat, origin=origin)
+        call get_value(table, ymaxit, pinput%maxit, 0, stat=stat, origin=origin)
         call error_message(ymaxit, 'integer value', stat, origin, &
             context, error)
         if (allocated(error)) return
 
-        call get_value(table, ystarting_date, input%starting_date, &
+        call get_value(table, ystarting_date, pinput%starting_date, &
             datetime_default, stat=stat, origin=origin)
         call error_message(ystarting_date, 'datetime value', stat, origin, &
             context, error)
         if (allocated(error)) return
 
-        call get_value(table, yending_date, input%ending_date, &
+        call get_value(table, yending_date, pinput%ending_date, &
             datetime_default, stat=stat, origin=origin)
         call error_message(yending_date, 'datetime value', stat, origin, &
             context, error)
         if (allocated(error)) return
 
-        call get_value(table, ytransformation, input%transformation, &
+        call get_value(table, ytransformation, pinput%transformation, &
             "no", stat=stat, origin=origin)
         call error_message(ytransformation, 'string value', stat, origin, &
             context, error)
         if (allocated(error)) return
 
-        call get_value(table, yselected_basins, input%selected_basins, &
+        call get_value(table, yselected_basins, pinput%selected_basins, &
             "all", stat=stat, origin=origin)
         call error_message(yselected_basins, 'string value', stat, origin, &
             context, error)
         if (allocated(error)) return
 
-        call get_value(table, yobjective_function, input%objective_function, &
+        call get_value(table, yobjective_function, pinput%objective_function, &
             "nse", stat=stat, origin=origin)
         call error_message(yobjective_function, 'string value', stat, origin, &
             context, error)
@@ -493,185 +531,199 @@ contains
         call write_optimization(table, self%opt)
     end subroutine
 
-    subroutine write_spinup(table, input)
+    subroutine write_spinup(table, pinput)
         class(toml_table), intent(inout) :: table
-        type(spinup_options), intent(inout) :: input
+        type(spinup_options), intent(inout) :: pinput
 
         type(toml_table), pointer :: child
 
         call get_value(table, yspinup, child)
 
-        if (input%starting_date /= datetime_default) then
-            call set_value(child, ystarting_date, input%starting_date)
+        if (pinput%starting_date /= datetime_default) then
+            call set_value(child, ystarting_date, pinput%starting_date)
         endif
 
-        if (input%ending_date /= datetime_default) then
-            call set_value(child, yending_date, input%ending_date)
+        if (pinput%ending_date /= datetime_default) then
+            call set_value(child, yending_date, pinput%ending_date)
         endif
 
-        call set_value(child, ycycles, input%cycles)
+        call set_value(child, ycycles, pinput%cycles)
     end subroutine
 
-    subroutine write_optimization(table, input)
+    subroutine write_optimization(table, pinput)
         class(toml_table), intent(inout) :: table
-        type(optimization), intent(inout) :: input
+        type(optimization), intent(inout) :: pinput
 
         type(toml_table), pointer :: child
 
         call get_value(table, yoptimization, child)
 
-        call set_value(child, ymaxit, input%maxit)
+        call set_value(child, ymaxit, pinput%maxit)
 
-        if (input%starting_date /= datetime_default) then
-            call set_value(child, ystarting_date, input%starting_date)
+        if (pinput%starting_date /= datetime_default) then
+            call set_value(child, ystarting_date, pinput%starting_date)
         endif
 
-        if (input%ending_date /= datetime_default) then
-            call set_value(child, yending_date, input%ending_date)
+        if (pinput%ending_date /= datetime_default) then
+            call set_value(child, yending_date, pinput%ending_date)
         endif
 
-        call set_value(child, ytransformation, input%transformation)
-        call set_value(child, yselected_basins, input%selected_basins)
+        call set_value(child, ytransformation, pinput%transformation)
+        call set_value(child, yselected_basins, pinput%selected_basins)
         call set_value(child, yobjective_function, &
-            input%objective_function)
+            pinput%objective_function)
     end subroutine write_optimization
 
-    subroutine write_forecast(table, input)
+    subroutine write_forecast(table, pinput)
         type(toml_table), intent(inout) :: table
-        type(forecast_options), intent(in) :: input
+        type(forecast_options), intent(in) :: pinput
 
         type(toml_table), pointer :: child
 
         call get_value(table, yforecast, child)
 
-        call set_value(child, yforecast, input%forecast)
+        call set_value(child, yforecast, pinput%forecast)
 
-        if (input%emission_date /= datetime_default) then
-            call set_value(child, yemission, input%emission_date)
+        if (pinput%emission_date /= datetime_default) then
+            call set_value(child, yemission, pinput%emission_date)
         endif
 
-        if (input%pumping_date /= datetime_default) then
-            call set_value(child, ypumping_date, input%pumping_date)
+        if (pinput%pumping_date /= datetime_default) then
+            call set_value(child, ypumping_date, pinput%pumping_date)
         endif
 
-        if (input%scope%total_seconds() /= 86400.) then
-            call write_time_step(child, input%scope)
+        if (pinput%scope%total_seconds() /= 86400.) then
+            call write_time_step(child, pinput%scope, yscope)
         endif
 
-        if (allocated(input%year_members)) then
-           call write_year_members(child, input%year_members)
+        if (allocated(pinput%year_members)) then
+           call write_year_members(child, pinput%year_members)
         endif
 
-        call write_input_format(child, input%inputc%fmt)
-        call write_files_forecast(child, input%inputc%filenames)
+        call write_input_format(child, pinput%inputc%fmt)
+        call write_files_forecast(child, pinput%inputc%filenames)
 
-        call set_value(child, ycorrection, input%correction)
+        call set_value(child, ycorrection, pinput%correction)
+        call set_value(child, yquantiles_output, pinput%quantiles_output)
+        call write_quantiles(child, pinput%quantiles)
     end subroutine
 
-    subroutine write_input_format(table, input)
+    subroutine write_input_format(table, pinput)
         type(toml_table), intent(inout) :: table
-        type(input_format), intent(in) :: input
+        type(input_format), intent(in) :: pinput
 
         type(toml_table), pointer :: child
 
         call get_value(table, yinput_format, child)
 
-        call set_value(child, ymeteo_files, input%meteo_files)
+        call set_value(child, ymeteo_files, pinput%meteo_files)
 
-        if (input%starting_date /= datetime_default) then
-            call set_value(child, ystarting_date, input%starting_date)
+        if (pinput%starting_date /= datetime_default) then
+            call set_value(child, ystarting_date, pinput%starting_date)
         endif
 
-        if (input%tstep%total_seconds() /= 86400.) then
-            call write_time_step(child, input%tstep)
+        if (pinput%tstep%total_seconds() /= 86400.) then
+            call write_time_step(child, pinput%tstep, ystep)
         endif
 
-    end subroutine write_input_format
+    end subroutine
 
-    subroutine write_output_format(table, input)
+    subroutine write_output_format(table, pinput)
         type(toml_table), intent(inout) :: table
-        type(output_format), intent(in) :: input
+        type(output_format), intent(in) :: pinput
 
         type(toml_table), pointer :: child
 
         call get_value(table, youtput_format, child)
 
-        call set_value(child, ybudget, input%budget)
-        call set_value(child, ycriteria, input%criteria)
-        call set_value(child, yparameters, input%parameters)
-        call set_value(child, ytoml, input%toml)
-        call set_value(child, ystates, input%states)
+        call set_value(child, ybudget, pinput%budget)
+        call set_value(child, ycriteria, pinput%criteria)
+        call set_value(child, yparameters, pinput%parameters)
+        call set_value(child, ytoml, pinput%toml)
+        call set_value(child, ystates, pinput%states)
     end subroutine write_output_format
 
-    subroutine write_files_forecast(table, input)
+    subroutine write_files_forecast(table, pinput)
         type(toml_table), intent(inout) :: table
-        type(files), intent(in) :: input
+        type(files), intent(in) :: pinput
 
         type(toml_table), pointer :: child
 
         call get_value(table, yfiles, child)
 
-        call set_value(child, ypet, input%pet)
-        call set_value(child, yrainfall, input%rainfall)
-        call set_value(child, ysnow, input%snow)
-        call set_value(child, ytemperature, input%temperature)
+        call set_value(child, ypet, pinput%pet)
+        call set_value(child, yrainfall, pinput%rainfall)
+        call set_value(child, ysnow, pinput%snow)
+        call set_value(child, ytemperature, pinput%temperature)
     end subroutine
 
-    subroutine write_files(table, input)
+    subroutine write_files(table, pinput)
         type(toml_table), intent(inout) :: table
-        type(files), intent(in) :: input
+        type(files), intent(in) :: pinput
 
         type(toml_table), pointer :: child
 
         call get_value(table, yfiles, child)
 
-        call set_value(child, ypet, input%pet)
-        call set_value(child, yrainfall, input%rainfall)
-        call set_value(child, ysnow, input%snow)
-        call set_value(child, ytemperature, input%temperature)
-        call set_value(child, ytree, input%tree)
-        call set_value(child, yriverobs, input%riverobs)
-        call set_value(child, yriverpumping, input%riverpumping)
-        call set_value(child, ygwobs, input%groundwaterobs)
-        call set_value(child, ygwpumping, input%groundwaterpumping)
-        call set_value(child, ystates, input%states)
+        call set_value(child, ypet, pinput%pet)
+        call set_value(child, yrainfall, pinput%rainfall)
+        call set_value(child, ysnow, pinput%snow)
+        call set_value(child, ytemperature, pinput%temperature)
+        call set_value(child, ytree, pinput%tree)
+        call set_value(child, yriverobs, pinput%riverobs)
+        call set_value(child, yriverpumping, pinput%riverpumping)
+        call set_value(child, ygwobs, pinput%groundwaterobs)
+        call set_value(child, ygwpumping, pinput%groundwaterpumping)
+        call set_value(child, ystates, pinput%states)
     end subroutine
 
-    subroutine write_time_step(table, input)
+    subroutine write_time_step(table, pinput, ylabel)
         type(toml_table), intent(inout) :: table
-        type(timedelta), intent(in) :: input
+        type(timedelta), intent(in) :: pinput
+        character(len=*), intent(in) :: ylabel
 
         type(toml_table), pointer :: child
 
-        if (input%total_seconds() > 0) then
-            call get_value(table, ytstep, child)
+        if (pinput%total_seconds() > 0) then
+            call get_value(table, ylabel, child)
             child%inline = .true.
 
-            if (input%getDays() > 0) then
-                call set_value(child, ydays, input%getDays())
+            if (pinput%getDays() > 0) then
+                call set_value(child, ydays, pinput%getDays())
             endif
-            if (input%getHours() > 0) then
-                call set_value(child, yhours, input%getHours())
+            if (pinput%getHours() > 0) then
+                call set_value(child, yhours, pinput%getHours())
             endif
-            if (input%getMinutes() > 0) then
-                call set_value(child, yminutes, input%getMinutes())
+            if (pinput%getMinutes() > 0) then
+                call set_value(child, yminutes, pinput%getMinutes())
             endif
-            if (input%getSeconds() > 0) then
-                call set_value(child, yseconds, input%getSeconds())
+            if (pinput%getSeconds() > 0) then
+                call set_value(child, yseconds, pinput%getSeconds())
             endif
         endif
 
     end subroutine write_time_step
 
-    subroutine write_year_members(table, input)
+    subroutine write_year_members(table, pinput)
         type(toml_table), intent(inout) :: table
-        integer, intent(in) :: input(:)
+        integer, intent(in) :: pinput(:)
 
         type(toml_array), pointer :: array
 
         call get_value(table, ymembers, array)
-        call set_value(array, input)
+        call set_value(array, pinput)
 
     end subroutine write_year_members
+
+    subroutine write_quantiles(table, pinput)
+        type(toml_table), intent(inout) :: table
+        integer, intent(in) :: pinput(:)
+
+        type(toml_array), pointer :: array
+
+        call get_value(table, yquantiles, array)
+        call set_value(array, pinput)
+    end subroutine write_quantiles
+
 
 end module mod_common_record

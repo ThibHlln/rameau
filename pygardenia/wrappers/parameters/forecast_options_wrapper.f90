@@ -170,6 +170,77 @@ contains
         var%year_members(:) = val(:)
     end subroutine
 
+    subroutine forecast_options_get_quantiles_output(ptr, val) bind(c)
+        type(c_ptr), intent(in) :: ptr
+        integer(c_int), intent(out) :: val
+
+        type(forecast_options), pointer :: var
+
+        call c_f_pointer(ptr, var)
+        if (var%quantiles_output) then
+            val = 1
+        else
+            val = 0
+        endif
+    end subroutine
+
+    subroutine forecast_options_set_quantiles_output(ptr, val) bind(c)
+        type(c_ptr), intent(in) :: ptr
+        integer(c_int), intent(in) :: val
+
+        type(forecast_options), pointer :: var
+
+        call c_f_pointer(ptr, var)
+        if (val /= 0) then
+            var%quantiles_output = .true.
+        else
+            var%quantiles_output = .false.
+        endif
+    end subroutine
+
+    subroutine forecast_options_get_quantiles_size(ptr, d, alloc) bind(c)
+        type(c_ptr), intent(in) :: ptr
+        integer(c_int), intent(out) :: d
+        integer(c_int), intent(out) :: alloc
+
+        type(forecast_options), pointer :: var
+
+        call c_f_pointer(ptr, var)
+        if (allocated(var%quantiles)) then
+            d = size(var%quantiles)
+            alloc = 1
+        else
+            d = 0
+            alloc = 0
+        endif
+    end subroutine
+
+    subroutine forecast_options_get_quantiles(ptr, val, d) bind(c)
+        type(c_ptr), intent(in) :: ptr
+        integer(c_int), intent(in) :: d
+        integer(c_int), intent(out) :: val(d)
+
+        type(forecast_options), pointer :: var
+
+        call c_f_pointer(ptr, var)
+        if (allocated(var%quantiles)) then
+            val(:) = var%quantiles
+        endif
+    end subroutine
+
+    subroutine forecast_options_set_quantiles(ptr, val, d) bind(c)
+        type(c_ptr), intent(in) :: ptr
+        integer(c_int), intent(in) :: d
+        integer(c_int), intent(in) :: val(d)
+
+        type(forecast_options), pointer :: var
+
+        call c_f_pointer(ptr, var)
+        if (allocated(var%quantiles)) deallocate(var%quantiles)
+        allocate(var%quantiles(d))
+        var%quantiles(:) = val(:)
+    end subroutine
+
     subroutine forecast_options_set_correction(ptr, val, d) bind(c)
         type(c_ptr), intent(in) :: ptr
         integer(c_int), intent(in) :: d
