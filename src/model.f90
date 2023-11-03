@@ -471,7 +471,7 @@ contains
 
         type(input_control) :: inputc
         type(output_control) :: outputc
-        type(output_control), target :: hist_outputc
+        type(output_control) :: hist_outputc
         type(forecast_options) :: fcast_save
         type(states_control) :: statesc
 
@@ -504,7 +504,7 @@ contains
                 )
                 return
             endif
-
+ 
             call sim%init(self%sim_opts, inputc, outputc, self%basin_tree)
             call self%forecastc%get_emission_states(sim, statesc)
             call self%forecastc%emit_ensemble_forecast(sim, statesc)
@@ -528,7 +528,7 @@ contains
 
             ! Reallocate output_control in order to have only historic periods
             call self%forecastc%reallocate_output_control(sim, hist_outputc)
-            sim%outputc => hist_outputc
+            sim%outputc = hist_outputc
 
             if (present(fcast)) then
                 sim%fcast = fcast

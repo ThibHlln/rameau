@@ -2,7 +2,7 @@ module mod_rosenbrock
     use mod_optimization
     use mod_opti_simulation
     use mod_parameter
-    use mod_criteria, only : nash, kge, kge_2012
+    use mod_criteria, only : nse, kge, kge_2012
     use mod_input
     use mod_output
     use mod_common_record
@@ -930,7 +930,7 @@ contains
             
         if (any(bas(:)%gw%weight /= 0.)) then
             tmp_out = oc%watertable
-            na_gw = nash( &
+            na_gw = nse( &
                 ic%groundwaterobs%data(self%iopti_start:self%iopti_end, :), &
                 tmp_out%data(self%iopti_start:self%iopti_end, :), &
                 tmp_out%nodata &
@@ -976,7 +976,7 @@ contains
 
         call self%get_param_opti(xprim)
         if (self%opt%objective_function == 'nse') then
-            call self%get_objective(f1, nash)
+            call self%get_objective(f1, nse)
         else if (self%opt%objective_function == 'kge') then
             call self%get_objective(f1, kge)
         else if (self%opt%objective_function == 'kge_2012') then
@@ -1132,6 +1132,7 @@ contains
                     a3(j) = 1.
                 endif
                 if (k >= self%opt%maxit) return
+                print*, "Objective", F0
                 ! Instructions rajoutées pour pouvoir continuer à explorer les axes suivant un échec
                 ! même quand ils ont fourni des échecs aux itérations précédentes
                 if (j < n) then

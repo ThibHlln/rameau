@@ -9,18 +9,19 @@ module mod_delay_flow
         integer :: iceiling = 0
         real :: xrest = 0
     contains
-        procedure :: init
+        procedure :: init => init_delay_flow
         procedure :: delayed_flow
     end type
 
 contains
 
-    subroutine init(self)
+    subroutine init_delay_flow(self)
         class(delay_flow), intent(inout) :: self
+
         self%ifloor = floor(self%time%value)
         self%iceiling = ceiling(self%time%value)
         self%xrest = self%time%value - self%ifloor
-    end subroutine init
+    end subroutine 
     
     real function delayed_flow(self, flow, current_step)
         class(delay_flow), intent(inout) :: self
@@ -39,6 +40,5 @@ contains
         else
             delayed_flow = flow(current_step)
         endif
-    end function delayed_flow
-
+    end function
 end module mod_delay_flow

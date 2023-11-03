@@ -91,6 +91,11 @@ class TestModel(BaseTestCase.BaseBasinClass):
         self.assertIsInstance(sim, pg.Simulation)
         self.assertIsInstance(sim, pg.OptiSimulation)
         self.assertIsInstance(sim.output_control, pg.OutputControl)
+        self.assertIsInstance(sim.output_control.riverflow, pg.Output)
+        self.assertIsInstance(sim.output_control.crit_riv[0], pg.CriteriaRiverflow)
+        self.assertIsInstance(sim.output_control.crit_opti_riv[0], pg.CriteriaRiverflow)
+        self.assertIsInstance(sim.output_control.crit_gw[0], pg.CriteriaGroundwater)
+        self.assertIsInstance(sim.output_control.crit_opti_gw[0], pg.CriteriaGroundwater)
         self.assertEqual(sim.optimization, opt)
 
     def test_two_run_optimization(self):

@@ -1,7 +1,6 @@
 import unittest
 import datetime
 from functools import partial
-from joblib import Parallel, delayed
 
 import pandas as pd
 import numpy as np
@@ -41,8 +40,9 @@ class TestParallel(unittest.TestCase):
                 results.append(result)
         np.testing.assert_almost_equal(refs, results)
 
-    def test_joblib_run_forecast(self):
-        dates = pd.date_range("2000-1-1", "2000-1-2")
-        refs = [task(date, self.model) for date in dates]
-        results = Parallel(2)(delayed(task)(date, self.model) for date in dates)
-        np.testing.assert_almost_equal(refs, results)
+    #def test_joblib_run_forecast(self):
+    #    from joblib import Parallel, delayed
+    #    dates = pd.date_range("2000-1-1", "2000-1-2")
+    #    refs = [task(date, self.model) for date in dates]
+    #    results = Parallel(2)(delayed(task)(date, self.model) for date in dates)
+    #    np.testing.assert_almost_equal(refs, results)

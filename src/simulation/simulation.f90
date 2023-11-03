@@ -15,7 +15,7 @@ module mod_simulation
     type :: simulation
         type(simulation_options) :: sim_opts
         class(input_control), pointer :: inputc
-        type(output_control), pointer :: outputc
+        type(output_control) :: outputc
         type(input) :: rainfall
         type(input) :: pet
         type(input) :: riverpumping
@@ -54,13 +54,12 @@ contains
         class(simulation), intent(inout) :: self
         type(simulation_options), intent(in) :: sim_opts
         type(input_control), target, intent(in) :: inputc
-        type(output_control), target, intent(in) :: outputc
+        type(output_control), intent(in) :: outputc
         type(tree), intent(in) :: basin_tree
-
+ 
         self%sim_opts = sim_opts
-        self%outputc => outputc
+        self%outputc = outputc
         self%basin_tree = basin_tree
-        
         if (allocated(self%area)) deallocate(self%area)
         allocate(self%area(self%basin_tree%nbasin))
         self%area(:) = self%basin_tree%basins(:)%river%area%value 
@@ -576,7 +575,7 @@ contains
         if (allocated(ic%riverobs%data)) then
             jend = size(ic%riverobs%data, dim=1)
             if (present(iend)) jend = iend
-            crit_river(:)%nash = nash( &
+            crit_river(:)%nse = nse( &
                 ic%riverobs%data(jstart:jend, :), &
                 oc%riverflow%data(jstart:jend, :), &
                 -2 &
@@ -600,7 +599,7 @@ contains
             call sqrt_riverobs%transform("square root")
             sqrt_riverflow = oc%riverflow
             call sqrt_riverflow%transform("square root")
-            crit_river(:)%nash_sqrt = nash( &
+            crit_river(:)%nse_sqrt = nse( &
                 sqrt_riverobs%data(jstart:jend, :), &
                 sqrt_riverflow%data(jstart:jend, :), &
                 -2 &
@@ -619,7 +618,7 @@ contains
             call log_riverobs%transform("log")
             log_riverflow = oc%riverflow
             call log_riverflow%transform("log")
-            crit_river(:)%nash_log = nash( &
+            crit_river(:)%nse_log = nse( &
                 log_riverobs%data(jstart:jend, :), &
                 log_riverflow%data(jstart:jend, :), &
                 -2 &
@@ -635,13 +634,13 @@ contains
                 -2 &
             )
         else
-            crit_river(:)%nash = 1e+20
+            crit_river(:)%nse = 1e+20
             crit_river(:)%kge = 1e+20
             crit_river(:)%kge_2012 = 1e+20
-            crit_river(:)%nash_sqrt = 1e+20
+            crit_river(:)%nse_sqrt = 1e+20
             crit_river(:)%kge_sqrt = 1e+20
             crit_river(:)%kge_2012_sqrt = 1e+20
-            crit_river(:)%nash_log = 1e+20
+            crit_river(:)%nse_log = 1e+20
             crit_river(:)%kge_log = 1e+20
             crit_river(:)%kge_2012_log = 1e+20
         endif
@@ -649,13 +648,13 @@ contains
         if (allocated(self%inputc%groundwaterobs%data)) then
             jend = size(self%inputc%groundwaterobs%data, dim=1)
             if (present(iend)) jend = iend
-            crit_gw(:)%nash = nash( &
+            crit_gw(:)%nse = nse( &
                 ic%groundwaterobs%data(jstart:jend, :), &
                 oc%watertable%data(jstart:jend, :), &
                 9999 &
             )
         else
-            crit_gw(:)%nash = 1e+20
+            crit_gw(:)%nse = 1e+20
         endif
         
         end associate

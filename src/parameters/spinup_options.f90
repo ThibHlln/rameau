@@ -59,19 +59,19 @@ contains
                 return
             endif
         else
-            self%iending_date = sim_istarting_date
-            self%ending_date = dates(self%iending_date)
+            self%iending_date = sim_istarting_date - 1
+            if (self%iending_date > 0) then
+                self%ending_date = dates(self%iending_date)
+            endif
         endif
 
-        if (self%iending_date == self%istarting_date) then
+        if (self%iending_date == 0) then
             self%cycles = 0
         else if (self%iending_date < self%istarting_date) then
             call fatal_error( &
                 error, "Spinup ending date older than spinup starting date" &
             )
             return
-        else
-            self%iending_date = self%iending_date - 1
         endif
     end subroutine
 end module

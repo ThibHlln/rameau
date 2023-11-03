@@ -17,20 +17,20 @@ contains
         deallocate(t)
     end subroutine
 
-    subroutine criteria_groundwater_get_nash(ptr, val) bind(c)
+    subroutine criteria_groundwater_get_nse(ptr, val) bind(c)
         type(c_ptr), intent(in) :: ptr
         real(c_float), intent(out) :: val
         type(criteria_groundwater), pointer :: t
         call c_f_pointer(ptr, t)
-        val = t%nash
+        val = t%nse
     end subroutine
 
-    subroutine criteria_groundwater_set_nash(ptr, val) bind(c)
+    subroutine criteria_groundwater_set_nse(ptr, val) bind(c)
         type(c_ptr), intent(in) :: ptr
         real(c_float), intent(in) :: val
         type(criteria_groundwater), pointer :: t
         call c_f_pointer(ptr, t)
-        t%nash = val
+        t%nse = val
     end subroutine
 
     subroutine criteria_riverflow_alloc(ptr) bind(c)
@@ -47,20 +47,20 @@ contains
         deallocate(t)
     end subroutine
 
-    subroutine criteria_riverflow_get_nash(ptr, val) bind(c)
+    subroutine criteria_riverflow_get_nse(ptr, val) bind(c)
         type(c_ptr), intent(in) :: ptr
         real(c_float), intent(out) :: val
         type(criteria_riverflow), pointer :: t
         call c_f_pointer(ptr, t)
-        val = t%nash
+        val = t%nse
     end subroutine
 
-    subroutine criteria_riverflow_set_nash(ptr, val) bind(c)
+    subroutine criteria_riverflow_set_nse(ptr, val) bind(c)
         type(c_ptr), intent(in) :: ptr
         real(c_float), intent(in) :: val
         type(criteria_riverflow), pointer :: t
         call c_f_pointer(ptr, t)
-        t%nash = val
+        t%nse = val
     end subroutine
 
     subroutine criteria_riverflow_get_kge(ptr, val) bind(c)
@@ -95,20 +95,20 @@ contains
         t%kge_2012 = val
     end subroutine
 
-    subroutine criteria_riverflow_get_nash_sqrt(ptr, val) bind(c)
+    subroutine criteria_riverflow_get_nse_sqrt(ptr, val) bind(c)
         type(c_ptr), intent(in) :: ptr
         real(c_float), intent(out) :: val
         type(criteria_riverflow), pointer :: t
         call c_f_pointer(ptr, t)
-        val = t%nash_sqrt
+        val = t%nse_sqrt
     end subroutine
 
-    subroutine criteria_riverflow_set_nash_sqrt(ptr, val) bind(c)
+    subroutine criteria_riverflow_set_nse_sqrt(ptr, val) bind(c)
         type(c_ptr), intent(in) :: ptr
         real(c_float), intent(in) :: val
         type(criteria_riverflow), pointer :: t
         call c_f_pointer(ptr, t)
-        t%nash_sqrt = val
+        t%nse_sqrt = val
     end subroutine
 
     subroutine criteria_riverflow_get_kge_sqrt(ptr, val) bind(c)
@@ -151,20 +151,20 @@ contains
         val = t%ratio
     end subroutine
 
-    subroutine criteria_riverflow_get_nash_log(ptr, val) bind(c)
+    subroutine criteria_riverflow_get_nse_log(ptr, val) bind(c)
         type(c_ptr), intent(in) :: ptr
         real(c_float), intent(out) :: val
         type(criteria_riverflow), pointer :: t
         call c_f_pointer(ptr, t)
-        val = t%nash_log
+        val = t%nse_log
     end subroutine
 
-    subroutine criteria_riverflow_set_nash_log(ptr, val) bind(c)
+    subroutine criteria_riverflow_set_nse_log(ptr, val) bind(c)
         type(c_ptr), intent(in) :: ptr
         real(c_float), intent(in) :: val
         type(criteria_riverflow), pointer :: t
         call c_f_pointer(ptr, t)
-        t%nash_log = val
+        t%nse_log = val
     end subroutine
 
     subroutine criteria_riverflow_get_kge_log(ptr, val) bind(c)
