@@ -294,7 +294,6 @@ contains
             call read_snow(context, error, input%snow, child)
             if (allocated(error)) return
         end if
-
     end subroutine read_basin
 
     subroutine read_snow(context, error, input, table)
@@ -561,6 +560,11 @@ contains
             endif
         enddo
 
+        call get_value(table, yobslim, array,&
+            requested=.false., stat=stat, origin=origin)
+        call error_message(yobslim, 'array', stat, &
+            origin, context, error)
+        if (allocated(error)) return
         do i = 1, size(input)
             call read_obslim(context, error, input(i)%gw%obslim, array)
             if (allocated(error)) return

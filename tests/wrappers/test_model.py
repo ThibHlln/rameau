@@ -7,6 +7,29 @@ import unittest
 import os
 import tempfile
 
+toml_ref = """[files]
+pet = "pet"
+rainfall = "rainfall"
+tree = "tree"
+[optimization]
+maxit = 250
+starting-date = 1989-01-01
+river-objective-function = "nse"
+[basin.all]
+river.weight = 5
+river.area = {value=524, opti=false}
+thornthwaite.capacity = {value=0, opti=true, sameas=0, lower=0.1, upper=350}
+progressive.capacity = {value=180, opti=true, sameas=0, lower=0.000, upper=650}
+transfer.runsee = {value=600, opti=true, sameas=0, lower=5, upper=9999}
+transfer.halflife = {value=5, opti=true, sameas=0, lower=0.15, upper=50}
+groundwater.watertable-reservoir = 1
+groundwater.weight = 2
+groundwater.baselevel = {value=125, opti=true}
+groundwater.storage.regression = true
+groundwater.storage.coefficient = {value=1, opti=true, lower=0.02, upper=50}
+groundwater.1.exchanges = {value=0, opti=false, sameas=0, lower=-50, upper=50}
+groundwater.1.halflife-baseflow = {value=20, opti=true, sameas=0, lower=0.1, upper=70}"""
+
 class TestModel(BaseTestCase.BaseBasinClass):
     def setUp(self):
         inputs = pg.InputControl(
@@ -162,7 +185,81 @@ class TestModel(BaseTestCase.BaseBasinClass):
             with open(fname) as ff:
                 self.assertEqual(ff.read(), ref)
     
-    # TO DO : test_from_toml
+    def test_from_toml(self):
+        river = pg.River(
+            area=dict(value=524, opti=False),
+            weight=5
+        )
+        thorn = pg.ThornthwaiteReservoir(
+            capacity=dict(value=0, opti=True, lower=0.1, upper=350)
+        )
+        prog = pg.ProgressiveReservoir(
+            capacity=dict(value=180, opti=True, lower=0.0, upper=650)
+        )
+        transfer = pg.TransferReservoir(
+            runsee=dict(value=600, opti=True, lower=5, upper=9999),
+            halflife=dict(value=5, opti=True, lower=0.15, upper=50)
+        )
+        gw = pg.Groundwater(
+            weight=2,
+            watertable=1,
+            baselevel=dict(value=125, opti=True),
+            storage=pg.Storage(
+                regression=True,
+                coefficient=dict(value=1, opti=True, lower=0.02, upper=50)
+            ),
+            reservoir=[
+                pg.GroundwaterReservoir(
+                    halflife_baseflow=dict(value=20, opti=True, lower=0.1, upper=70),
+                    exchanges=dict(value=0, opti=False, lower=-50, upper=50)
+                )
+            ]
+        )
+        basin = pg.Basin(
+            river=river,
+            thornthwaite_reservoir=thorn,
+            progressive_reservoir=prog,
+            transfer_reservoir=transfer,
+            groundwater=gw
+        )
+        opt = pg.Optimization(
+            maxit=250,
+            starting_date=datetime.datetime(1989, 1, 1),
+        )
+        data = np.random.random((5000, 1))
+        inputs = pg.InputControl(
+            rainfall=pg.Input(data),
+            pet=pg.Input(data)
+        )
+        inputs.files = pg.Files(
+            rainfall='rainfall',
+            pet='pet',
+            tree='tree'
+        )
+        model_ref = pg.Model(
+            tree=pg.Tree(
+                basins=[basin]
+            ),
+            input_control=inputs
+        )
+        model_ref.optimization = opt
+        with tempfile.TemporaryDirectory() as tmpdirname:
+            fname = tmpdirname + '/rainfall'
+            with open(fname , 'w') as f:
+                f.write("Header\n")
+                np.savetxt(f, data)
+            fname = tmpdirname + '/pet'
+            with open(fname , 'w') as f:
+                f.write("Header\n")
+                np.savetxt(f, data)
+            fname = tmpdirname + '/tree'
+            model_ref.tree.to_csv(fname)
+            fname = tmpdirname + '/toml_ref.toml'
+            with open(fname , 'w') as f:
+                f.write(toml_ref)
+            os.chdir(tmpdirname)
+            model = pg.Model.from_toml(fname)
+            self.assertEqual(model, model_ref)
     
 class TestModelExceptions(unittest.TestCase):
     def setUp(self):

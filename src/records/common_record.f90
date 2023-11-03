@@ -203,11 +203,11 @@ contains
         if (allocated(error)) return
 
         call get_value(table, yquantiles_output, pinput%quantiles_output, &
-            .true., stat, origin)
+            .false., stat, origin)
         call error_message(yquantiles_output, 'logical value', stat, origin, context, error)
         if (allocated(error)) return
 
-        call get_value(table, yquantiles, array, stat=stat, origin=origin)
+        call get_value(table, yquantiles, array, requested=.false., stat=stat, origin=origin)
         call error_message(yquantiles, 'array', &
             stat, origin, context, error)
         if (allocated(error)) return
