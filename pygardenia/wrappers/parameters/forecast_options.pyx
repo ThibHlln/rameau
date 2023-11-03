@@ -22,7 +22,8 @@ cdef class ForecastOptions(BaseWrapperClass):
         "emission_date", "scope",
         "input_control", "year_members",
         "correction", "pumping_date", 
-        "quantiles_output", "quantiles"
+        "quantiles_output", "quantiles",
+        "norain"
     )
     def __cinit__(self, *args, **kwargs):
         self._alloc = kwargs.get("_alloc", True)
@@ -43,6 +44,7 @@ cdef class ForecastOptions(BaseWrapperClass):
         pumping_date=None,
         quantiles_output=False,
         quantiles=np.array([10, 20, 50, 80, 90]),
+        norain=False
     ):
         if emission_date is not None:
             _check_datetime(emission_date)
@@ -89,6 +91,8 @@ cdef class ForecastOptions(BaseWrapperClass):
         else:
             raise TypeError(f"Type {type(quantiles)} not allowed.")
         
+        _check_bool(norain)
+        self.norain = norain
         
     def __eq__(self, ForecastOptions other):
         return super().__eq__(other)
@@ -206,3 +210,13 @@ cdef class ForecastOptions(BaseWrapperClass):
         cvar = bvar
         cdef int d = len(cvar)
         wrapper.forecast_options_set_correction(&self._ptr, cvar, &d)
+
+    @property
+    def norain(self):
+        cdef bint val
+        wrapper.forecast_options_get_norain(&self._ptr, &val)
+        return val
+        
+    @norain.setter
+    def norain(self, bint val):
+        wrapper.forecast_options_set_norain(&self._ptr, &val)

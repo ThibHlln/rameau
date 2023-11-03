@@ -24,7 +24,7 @@ module mod_input_control
         type(input) :: groundwaterpumping
         type(timedelta), allocatable :: deltat(:)
     contains
-        procedure :: init => init_inputs
+        procedure :: init => init_input_control
         procedure, private :: allocate_meteo_input
         procedure :: allocate_all_meteo_inputs
         procedure :: set_deltat
@@ -87,7 +87,7 @@ contains
         pos%deltat(s1 + 1:s1 + s2) = t2%deltat(:)
     end function
 
-    subroutine init_inputs(self, input_fmt, nbasin)
+    subroutine init_input_control(self, input_fmt, nbasin)
         class(input_control), intent(inout) :: self
         type(input_format), intent(in) :: input_fmt
         integer, intent(in) :: nbasin
@@ -96,7 +96,7 @@ contains
         self%nbasin = nbasin
 
         call self%allocate_all_meteo_inputs()
-    end subroutine init_inputs
+    end subroutine
 
     subroutine allocate_all_meteo_inputs(self)
         class(input_control), intent(inout) :: self
@@ -118,7 +118,7 @@ contains
         else
             allocate(input::field)
         endif
-    end subroutine allocate_meteo_input
+    end subroutine
 
     subroutine read_meteo_from_files(self, filenames, error)
         class(input_control), intent(inout) :: self
@@ -152,7 +152,7 @@ contains
             )
             if (allocated(error)) return
         endif
-    end subroutine read_meteo_from_files
+    end subroutine
 
     subroutine check_required_field(self, error)
         class(input_control), intent(inout) :: self

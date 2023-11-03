@@ -43,6 +43,7 @@ module mod_keywords
     character(:), allocatable :: yminimum
     character(:), allocatable :: yminutes
     character(:), allocatable :: yname
+    character(:), allocatable :: ynorain
     character(:), allocatable :: yobjective_function
     character(:), allocatable :: yobslim
     character(:), allocatable :: yopti
@@ -131,6 +132,7 @@ contains
         yminimum = 'minimum'
         yminutes = 'minutes'
         yname = 'name'
+        ynorain = 'norain'
         yobslim = 'obslim'
         yobjective_function = 'river-objective-function'
         yopti = 'opti'

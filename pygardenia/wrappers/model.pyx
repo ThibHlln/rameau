@@ -132,13 +132,15 @@ cdef class Model(BaseWrapperClass):
         correction=None,
         pumping_date=None,
         quantiles_output=False,
-        quantiles=np.array([10, 20, 50, 80, 90])
+        quantiles=np.array([10, 20, 50, 80, 90]),
+        norain=False
     ):
         attrs = {
             "emission_date":emission_date, "scope":scope,
             "input_control":input_control, "year_members":year_members,
             "correction":correction, "pumping_date":pumping_date,
-            "quantiles_output":quantiles_output, "quantiles":quantiles
+            "quantiles_output":quantiles_output, "quantiles":quantiles,
+            "norain":norain
         }
         kwargs = {}
         for key, value in attrs.items():

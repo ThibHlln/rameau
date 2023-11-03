@@ -489,7 +489,6 @@ contains
         select type(sim)
         class is (forecast_simulation)
             call self%forecastc%config_forecast( &
-                sim, &
                 self%init_statesc, &
                 inputc, &
                 outputc, &

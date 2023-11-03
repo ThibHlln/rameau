@@ -46,7 +46,7 @@ contains
         class(forecast_output_control), intent(inout) :: self
         character(len=*), intent(in) :: dir
         type(tree), intent(in) :: basin_tree
-        integer, intent(in) :: years(:)
+        character(len=15), intent(in) :: years(:)
 
         call self%write_members( &
             dir, "riverflow", self%riverflow, basin_tree, years &
@@ -57,7 +57,7 @@ contains
         class(forecast_output_control), intent(inout) :: self
         character(len=*), intent(in) :: dir
         type(tree), intent(in) :: basin_tree
-        integer, intent(in) :: years(:)
+        character(len=15), intent(in) :: years(:)
 
         call self%write_members( &
             dir, "watertable", self%watertable, basin_tree, years &
@@ -70,7 +70,7 @@ contains
         character(len=*), intent(in) :: name
         type(member), intent(in) :: members(:)
         type(tree), intent(in) :: basin_tree
-        integer, intent(in) :: years(:)
+        character(len=15), intent(in) :: years(:)
 
         integer :: i, j, k
         integer :: iul, ierr
@@ -85,9 +85,9 @@ contains
 
             ! Header
             if (size(years) == 1) then
-                write(fmt, '("(A19,", A, " I15)")') '";"'
+                write(fmt, '("(A19,", A, " A15)")') '";"'
             else
-                write(fmt, '("(A19,", A, I0, "(I15, ", A, "), I15)")') &
+                write(fmt, '("(A19,", A, I0, "(A15, ", A, "), A15)")') &
                     '";"', size(years) - 1, '";"'
             endif
             write(iul, trim(fmt)) "Date", years
@@ -101,7 +101,7 @@ contains
             endif
 
             do j = 1, size(members(1)%data, dim=1)
-                write(iul, trim(fmt)) self%dates(j)%strftime("%FT%H:%M:%S"), &
+                write(iul, trim(fmt)) self%dates(j)%strftime("%F %H:%M:%S"), &
                     [(members(k)%data(j, i), k=1,size(members))]
             enddo
             

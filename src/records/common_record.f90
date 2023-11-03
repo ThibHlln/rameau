@@ -213,6 +213,11 @@ contains
         if (allocated(error)) return
         call read_quantiles_array(context, pinput%quantiles, array, error)
         if (allocated(error)) return
+
+        call get_value(table, ynorain, pinput%norain, &
+            .false., stat, origin)
+        call error_message(ynorain, 'logical value', stat, origin, context, error)
+        if (allocated(error)) return
     end subroutine
 
     subroutine read_quantiles_array(context, pinput, array, error)
@@ -606,6 +611,7 @@ contains
         call set_value(child, ycorrection, pinput%correction)
         call set_value(child, yquantiles_output, pinput%quantiles_output)
         call write_quantiles(child, pinput%quantiles)
+        call set_value(child, ynorain, pinput%norain)
     end subroutine
 
     subroutine write_input_format(table, pinput)

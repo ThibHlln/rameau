@@ -104,11 +104,13 @@ class TestModel(BaseTestCase.BaseBasinClass):
             emission_date=datetime.datetime(2000, 1, 1),
             scope=datetime.timedelta(days=2),
             quantiles_output=True,
+            norain=True
         )
         fcast = pg.ForecastOptions(
             emission_date=datetime.datetime(2000, 1, 1),
             scope=datetime.timedelta(days=2),
             quantiles_output=True,
+            norain=True
         )
         self.assertIsInstance(sim, pg.Simulation)
         self.assertIsInstance(sim, pg.ForecastSimulation)
@@ -142,7 +144,8 @@ class TestModel(BaseTestCase.BaseBasinClass):
         )
         fcast = pg.ForecastOptions(
             emission_date=datetime.datetime(2000, 1, 1),
-            scope=datetime.timedelta(days=2)
+            scope=datetime.timedelta(days=2),
+            norain=True
         )
         fcast.input_control.input_format = pg.InputFormat(
             starting_date=datetime.datetime(2000, 1, 1)

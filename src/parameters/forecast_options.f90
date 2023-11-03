@@ -16,5 +16,6 @@ module mod_forecast_options
         type(input_control) :: inputc
         logical :: quantiles_output = .false.
         integer, allocatable :: quantiles(:)
+        logical :: norain
     end type
 end module

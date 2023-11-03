@@ -198,6 +198,34 @@ contains
         endif
     end subroutine
 
+    subroutine forecast_options_get_norain(ptr, val) bind(c)
+        type(c_ptr), intent(in) :: ptr
+        integer(c_int), intent(out) :: val
+
+        type(forecast_options), pointer :: var
+
+        call c_f_pointer(ptr, var)
+        if (var%norain) then
+            val = 1
+        else
+            val = 0
+        endif
+    end subroutine
+
+    subroutine forecast_options_set_norain(ptr, val) bind(c)
+        type(c_ptr), intent(in) :: ptr
+        integer(c_int), intent(in) :: val
+
+        type(forecast_options), pointer :: var
+
+        call c_f_pointer(ptr, var)
+        if (val /= 0) then
+            var%norain = .true.
+        else
+            var%norain = .false.
+        endif
+    end subroutine
+
     subroutine forecast_options_get_quantiles_size(ptr, d, alloc) bind(c)
         type(c_ptr), intent(in) :: ptr
         integer(c_int), intent(out) :: d

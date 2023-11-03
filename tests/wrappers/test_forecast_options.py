@@ -15,7 +15,8 @@ class TestForecastOptions(BaseTestCase.BaseParamClass):
             "correction":'halflife',
             "pumping_date":datetime.datetime(1992, 2, 3),
             "quantiles_output":True,
-            "quantiles":[10, 50, 90]
+            "quantiles":[10, 50, 90],
+            "norain":True
         }
         self.obj = pg.ForecastOptions
     

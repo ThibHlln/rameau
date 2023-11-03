@@ -29,6 +29,7 @@ emission-date = 2000-01-01 00:00:00.000
 correction = "no"
 quantiles-output = false
 quantiles = [ 10, 20, 50, 80, 90 ]
+norain = true
 scope = { seconds = 172800 }
 [forecast.input-format]
 multiple-meteo-files = false

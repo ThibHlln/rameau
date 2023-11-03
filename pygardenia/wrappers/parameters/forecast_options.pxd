@@ -27,3 +27,5 @@ cdef extern from '':
     cdef void forecast_options_get_correction_size(void *ptr, int* d)
     cdef void forecast_options_get_correction(void *ptr, void *ptr1, int* d)
     cdef void forecast_options_set_correction(void *ptr, void *ptr1, int* d)
+    cdef void forecast_options_get_norain(void *ptr, bint *val)
+    cdef void forecast_options_set_norain(void *ptr, bint *val)

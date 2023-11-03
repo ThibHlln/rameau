@@ -12,7 +12,7 @@ module mod_input
 
     type, extends(abstract_input_output), public :: input
     contains
-        procedure :: init => initialize_input
+        procedure :: init => init_input
         procedure :: allocate_from_file
         procedure :: read_data => read_one_file
         procedure, private :: parse_dates
@@ -44,7 +44,7 @@ contains
         pos%ntimestep = t1%ntimestep + t2%ntimestep
     end function
 
-    subroutine initialize_input(self, nbasin, start, delta)
+    subroutine init_input(self, nbasin, start, delta)
         class(input), intent(inout) :: self
         integer, intent(in) :: nbasin
         type(datetime), intent(in) :: start
@@ -53,7 +53,7 @@ contains
         self%nbasin = nbasin
         self%start = start
         self%delta = delta
-    end subroutine initialize_input
+    end subroutine
 
     subroutine allocate_from_file(self, file, error)
         class(input), intent(inout) :: self
@@ -64,7 +64,7 @@ contains
         if (allocated(error)) return
 
         call self%allocate_from_integer(self%ntimestep)
-    end subroutine allocate_from_file
+    end subroutine
 
     subroutine read_one_file(self, file, error)
         class(input), intent(inout) :: self
@@ -92,7 +92,7 @@ contains
             endif
         enddo
         close(iul)
-    end subroutine read_one_file
+    end subroutine
 
     subroutine parse_dates(self, buffer, iline, ival, error)
         class(input), intent(inout) :: self
@@ -129,5 +129,5 @@ contains
             ival = 1
             self%dates(iline) = self%start + timedelta(seconds=self%delta*(iline - 1))
         endif
-    end subroutine parse_dates
+    end subroutine
 end module mod_input

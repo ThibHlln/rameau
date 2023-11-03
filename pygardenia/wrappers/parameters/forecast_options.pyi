@@ -28,7 +28,8 @@ class ForecastOptions(BaseWrapperClass):
         correction: Optional[Literal["no", "halflife"]] = None,
         pumping_date: Optional[datetime] = None,
         quantiles_output: bool = False,
-        quantiles: Optional[Union[np.ndarray[int], list[int]]] = np.ndarray([10, 20, 50, 80, 90])
+        quantiles: Optional[Union[np.ndarray[int], list[int]]] = np.ndarray([10, 20, 50, 80, 90]),
+        norain: bool = False
     ) -> None:
         self.emission_date: datetime
         self.scope: timedelta
@@ -39,5 +40,6 @@ class ForecastOptions(BaseWrapperClass):
         self.input_format: pg.InputFormat
         self.quantiles_output: bool
         self.quantiles: np.ndarray[int]
+        self.norain: bool
 
     

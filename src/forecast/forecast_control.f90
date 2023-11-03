@@ -35,6 +35,7 @@ module mod_forecast_control
         integer, private :: nbasin
         type(timedelta), private :: deltat
         type(datetime), allocatable, private :: dates(:)
+        integer, allocatable, private :: year_members(:)
         type(forecast_quantiles) :: fcast_quantiles
     contains
         procedure :: init => init_forecast_control
@@ -45,14 +46,17 @@ module mod_forecast_control
         procedure :: reallocate_output_control
         procedure :: set_default_inputc
         procedure, private :: set_default_year_members
+        procedure, private :: set_norain
         procedure, private :: set_forecast_deltat
         procedure, private :: set_iemission
         procedure, private :: set_outputc
         procedure, private :: set_forecast_dates
+        procedure, private :: set_quantiles
         procedure, private :: process_quantiles
         procedure, private :: check_scope
         procedure, private :: check_pumping_date
         procedure :: write_forecast
+        procedure, private :: set_header
     end type
 
 contains
@@ -225,10 +229,9 @@ contains
     end subroutine
 
     subroutine config_forecast( &
-        self, sim, init_statesc, inputc, outputc, basin_tree, error &
+        self, init_statesc, inputc, outputc, basin_tree, error &
     )
         class(forecast_control), intent(inout) :: self
-        type(forecast_simulation), intent(inout) :: sim
         type(states_control), intent(in) :: init_statesc
         type(input_control), intent(inout) :: inputc
         type(output_control), intent(inout) :: outputc
@@ -278,6 +281,13 @@ contains
         call self%check_scope(self%fcast%inputc%rainfall, error)
         if (allocated(error)) return
 
+        if (allocated(self%year_members)) deallocate(self%year_members)
+        allocate(self%year_members(size(self%fcast%year_members)))
+        self%year_members(:) = self%fcast%year_members(:)
+
+        ! If necessary, add no rain
+        call self%set_norain()
+
         ! Reajuste inputc until iemission
         call reallocate_meteo_input_control(inputc, 1, self%iemission)
 
@@ -286,27 +296,42 @@ contains
         call self%set_forecast_dates()
 
         if (self%fcast%quantiles_output) then
-            if (size(self%fcast%year_members) > 0) then
-                call self%fcast_quantiles%init( &
-                    self%fcast%quantiles, size(self%fcast%year_members) &
-                )
-            endif
+            call self%fcast_quantiles%init( &
+                self%fcast%quantiles, size(self%fcast%year_members) &
+            )
         endif
 
         ! Check pumping data
         call self%check_pumping_date( &
             self%fcast%inputc%groundwaterpumping, &
-            sim%fcast_outputc%dates, &
-            error &
+            self%dates, error &
         )
         if (allocated(error)) return
         call self%check_pumping_date( &
             self%fcast%inputc%riverpumping, &
-            sim%fcast_outputc%dates, &
-            error &
+            self%dates, error &
         )
         if (allocated(error)) return
     end subroutine 
+
+    subroutine set_norain(self)
+        class(forecast_control), intent(inout) :: self
+
+        integer :: nmembers
+        integer, allocatable :: tmp(:)
+
+        ! Add no rain if necessary
+        if (self%fcast%norain) then
+            nmembers = size(self%year_members)
+            allocate(tmp(nmembers))
+            tmp(:) = self%year_members
+            deallocate(self%year_members)
+            allocate(self%year_members(nmembers + 1))
+            self%year_members(1) = tmp(1)
+            self%year_members(2:nmembers + 1) = tmp(:)
+            deallocate(tmp)
+        endif
+    end subroutine
 
     subroutine check_scope(self, field, error)
         ! Check if the forecast scope of the data field is part of the 
@@ -418,25 +443,26 @@ contains
         integer :: i
         integer :: istart
         integer :: iend
+        integer :: nmembers
         type(forecast_output_control) :: oc_local
 
+        nmembers = size(self%year_members)
+
         call oc_local%init( &
-            self%ntimestep + 1, self%nbasin, &
-            size(self%fcast%year_members), &
-            self%dates &
+            self%ntimestep + 1, self%nbasin, nmembers, self%dates &
         )
 
         associate(oc => sim%outputc)
 
         inputc_save = sim%inputc
-        do i = 1, size(self%fcast%year_members)
+        do i = 1, nmembers
             ! For each member, update of the scope while keeeping the dates
             inputc_local = self%fcast%inputc
             if (isLeapYear(emit_year) .and. (month == 2) .and. (day == 29)) then
                 day = 28
             endif
             start_date = datetime( &
-                year=self%fcast%year_members(i), &
+                year=self%year_members(i), &
                 month=month, day=day,&
                 hour=hour, minute=minute, second=second, &
                 millisecond=millisecond &
@@ -456,6 +482,13 @@ contains
                 inputc_local, istart, iend, &
                 self%dates &
             )
+
+            if (self%fcast%norain .and. i == 1) then
+                inputc_local%rainfall%data(:, :) = 0.0
+                inputc_local%pet%data(:, :) = 0.0
+                if (allocated(inputc_local%snow%data)) deallocate(inputc_local%snow%data)
+                if (allocated(inputc_local%temperature%data)) deallocate(inputc_local%temperature%data)
+            endif
 
             if (allocated(inputc_local%riverpumping%data)) then
                 inputc_local%riverpumping%dates(:) = inputc_local%rainfall%dates(:)
@@ -480,21 +513,51 @@ contains
         enddo
 
         if (self%fcast%quantiles_output) then
-            associate(oc_quantile => sim%fcast_outputc)
-            call oc_quantile%init( &
-                self%ntimestep + 1, self%nbasin, &
-                size(self%fcast%quantiles), &
-                self%dates &
-            )
-
-            call self%process_quantiles(oc_local%riverflow, oc_quantile%riverflow)
-            call self%process_quantiles(oc_local%watertable, oc_quantile%watertable)
-            end associate
+            call self%set_quantiles(oc_local, sim%fcast_outputc)
         else
             sim%fcast_outputc = oc_local
         endif
 
         end associate
+    end subroutine
+
+    subroutine set_quantiles(self, oc_local, oc_quantile)
+        class(forecast_control), intent(inout) :: self
+        type(forecast_output_control), intent(in) :: oc_local
+        type(forecast_output_control), intent(out) :: oc_quantile
+
+        integer :: nquantiles
+        integer :: istart
+        integer :: iend
+
+        nquantiles = size(self%fcast%quantiles)
+
+        if (self%fcast%norain) then
+            nquantiles = nquantiles + 1
+        endif
+
+        call oc_quantile%init( &
+            self%ntimestep + 1, self%nbasin, nquantiles, self%dates &
+        )
+
+        if (self%fcast%norain) then
+            oc_quantile%riverflow(1) = oc_local%riverflow(1)
+            oc_quantile%watertable(1) = oc_local%watertable(1)
+            istart = 2
+        else
+            istart = 1
+        endif
+
+        iend = nquantiles
+
+        call self%process_quantiles( &
+            oc_local%riverflow(istart:), &
+            oc_quantile%riverflow(istart:iend) &
+        )
+        call self%process_quantiles( &
+            oc_local%watertable(istart:), &
+            oc_quantile%watertable(istart:iend) &
+        )
     end subroutine
 
     subroutine process_quantiles(self, inmembers, outmembers)
@@ -548,7 +611,7 @@ contains
         coeff(:) = 0.0
         where(hl(:) /= 0.0) coeff(:) = exp(-log(2.0) / hl(:))
 
-        do i = 1, size(self%fcast%year_members)
+        do i = 1, size(self%year_members)
             error(:) = 0.0
             where(data_obs%data(self%iemission, :) /= data_obs%nodata) &
                 error = data_sim(i)%data(1, :) - data_obs%data(self%iemission, :)
@@ -609,6 +672,7 @@ contains
         type(forecast_simulation), intent(inout) :: sim
 
         character(len=:), allocatable :: name
+        character(len=15), allocatable :: header(:)
 
         name = trim(dir)//'/riverflow.csv'
         call sim%outputc%write_riverflow( &
@@ -620,19 +684,37 @@ contains
         )
 
         if (self%fcast%quantiles_output) then
-            call sim%fcast_outputc%write_riverflow_members( &
-                dir, sim%basin_tree, self%fcast%quantiles &
-            )
-            call sim%fcast_outputc%write_watertable_members( &
-                dir, sim%basin_tree, self%fcast%quantiles &
-            )
+            call self%set_header(self%fcast%quantiles, header)
         else
-            call sim%fcast_outputc%write_riverflow_members( &
-                dir, sim%basin_tree, self%fcast%year_members &
-            )
-            call sim%fcast_outputc%write_watertable_members( &
-                dir, sim%basin_tree, self%fcast%year_members &
-            )
+            call self%set_header(self%fcast%year_members, header)
+        endif
+
+        call sim%fcast_outputc%write_riverflow_members( &
+            dir, sim%basin_tree, header &
+        )
+        call sim%fcast_outputc%write_watertable_members( &
+            dir, sim%basin_tree, header &
+        )
+    end subroutine
+
+    subroutine set_header(self, values, header)
+        class(forecast_control), intent(inout) :: self
+        integer, intent(in) :: values(:)
+        character(len=15), allocatable, intent(out) :: header(:)
+
+        integer :: i
+
+        if (self%fcast%norain) then
+            allocate(header(size(values) + 1))
+            header(1) = "No_rain"
+            do i = 1, size(values)
+                write(header(i + 1), "(I15)") values(i)
+            enddo
+        else
+            allocate(header(size(values)))
+            do i = 1, size(values)
+                write(header(i), "(I15)") values(i)
+            enddo
         endif
     end subroutine
 
