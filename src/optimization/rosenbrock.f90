@@ -48,8 +48,7 @@ module mod_rosenbrock
         procedure, private :: set_param_opti
         procedure, private :: get_objective
         procedure, private :: get_param
-        procedure, private :: process_sameas
-        procedure, private :: init_sameas
+        procedure, private :: threshold_effect
     end type
 
 contains
@@ -149,7 +148,7 @@ contains
             endif
         enddo
 
-        call self%init_sameas()
+        call self%sim%basin_tree%process_param_for_opti()
 
         end associate
     end subroutine
@@ -226,10 +225,10 @@ contains
         call self%get_param()
         self%n = count(param%opti)
         if (self%n == 0) then
-                call fatal_error(error, &
-                    'No parameters to optimize!' &
-                )
-                return
+            call fatal_error(error, &
+                'No parameters to optimize!' &
+            )
+            return
         endif
     end subroutine
 
@@ -595,176 +594,6 @@ contains
         end associate
     end subroutine
 
-    subroutine init_sameas(self)
-        class(rosenbrock), intent(inout) :: self
-
-        integer :: i, j
-
-        associate(basins => self%sim%basin_tree%basins)
-
-        where(basins(:)%correction%area%sameas /= 0) &
-            basins(:)%correction%area%opti = .false.
-        where(basins(:)%correction%rainfall%sameas /= 0) &
-            basins(:)%correction%rainfall%opti = .false.
-        where(basins(:)%correction%pet%sameas /= 0) &
-            basins(:)%correction%pet%opti = .false.
-        where(basins(:)%river%concentration%time%sameas /= 0) &
-            basins(:)%river%concentration%time%opti = .false.
-        where(basins(:)%river%propagation%time%sameas /= 0) &
-            basins(:)%river%propagation%time%opti = .false.
-        where(basins(:)%thornthwaite%capacity%sameas /= 0) &
-            basins(:)%thornthwaite%capacity%opti = .false.
-        where(basins(:)%edijatno%capacity%sameas /= 0) &
-            basins(:)%edijatno%capacity%opti = .false.
-        where(basins(:)%pumping%river%halflife_rise%time%sameas /= 0) &
-            basins(:)%pumping%river%halflife_rise%time%opti = .false.
-        where(basins(:)%pumping%river%halflife_fall%time%sameas /= 0) &
-            basins(:)%pumping%river%halflife_fall%time%opti = .false.
-        where(basins(:)%pumping%gw%halflife_rise%time%sameas /= 0) &
-            basins(:)%pumping%gw%halflife_rise%time%opti = .false.
-        where(basins(:)%pumping%gw%halflife_fall%time%sameas /= 0) &
-            basins(:)%pumping%gw%halflife_fall%time%opti = .false.
-        where(basins(:)%transfer%halflife%time%sameas /= 0) &
-            basins(:)%transfer%halflife%time%opti = .false.
-        where(basins(:)%transfer%runoffseepage%sameas /= 0) &
-            basins(:)%transfer%runoffseepage%opti = .false.
-        where(basins(:)%transfer%overflow%threshold%sameas /= 0) &
-            basins(:)%transfer%overflow%threshold%opti = .false.
-        where(basins(:)%transfer%overflow%halflife%time%sameas /= 0) &
-            basins(:)%transfer%overflow%halflife%time%opti = .false.
-        where(basins(:)%gw%storage%coefficient%sameas /= 0) &
-            basins(:)%gw%storage%coefficient%opti = .false.
-        where(basins(:)%snow%max_retention%sameas /= 0) &
-            basins(:)%snow%max_retention%opti = .false.
-        where(basins(:)%snow%soil_melting%sameas /= 0) &
-            basins(:)%snow%soil_melting%opti = .false.
-        where(basins(:)%snow%correction%temperature%sameas /= 0) &
-            basins(:)%snow%correction%temperature%opti = .false.
-        where(basins(:)%snow%correction%evaporation%sameas /= 0) &
-            basins(:)%snow%correction%evaporation%opti = .false.
-        where(basins(:)%snow%correction%rainfall_melting%sameas /= 0) &
-            basins(:)%snow%correction%rainfall_melting%opti = .false.
-        where(basins(:)%snow%degree_day%coefficient%sameas /= 0) &
-            basins(:)%snow%degree_day%coefficient%opti = .false.
-        where(basins(:)%snow%degree_day%temperature%sameas /= 0) &
-            basins(:)%snow%degree_day%temperature%opti = .false.
-        do i = 1, self%sim%basin_tree%nbasin
-            do j = 1, size(self%sim%basin_tree%basins(i)%gw%res)
-                if (basins(i)%gw%res(j)%halflife%tdrain%sameas /= 0) then
-                    basins(i)%gw%res(j)%halflife%tdrain%opti = .false.
-                endif
-                if (basins(i)%gw%res(j)%halflife%tbaseflow%sameas /= 0) then
-                    basins(i)%gw%res(j)%halflife%tbaseflow%opti = .false.
-                endif
-                if (basins(i)%gw%res(j)%exchanges%sameas /= 0) then
-                    basins(i)%gw%res(j)%exchanges%opti = .false.
-                endif
-                if (basins(i)%gw%res(j)%overflow%halflife%time%sameas /= 0) then
-                    basins(i)%gw%res(j)%overflow%halflife%time%opti = .false.
-                endif
-                if (basins(i)%gw%res(j)%overflow%threshold%sameas /= 0) then
-                    basins(i)%gw%res(j)%overflow%threshold%opti = .false.
-                endif
-            enddo
-        enddo
-
-        end associate
-    end subroutine
-    
-    subroutine apply_sameas(par, id, val)
-        type(parameter), intent(inout) :: par(:)
-        integer, intent(in) :: id
-        real, intent(in) :: val
-
-        where(par(:)%sameas == id) par(:)%value = val
-    end subroutine
-
-    subroutine process_sameas(self)
-        class(rosenbrock), intent(inout) :: self
-
-        integer :: nres
-        integer :: i, j, k
-        type(parameter), allocatable :: ttime(:)
-
-        associate(basins => self%sim%basin_tree%basins)
-
-        allocate(ttime(self%sim%basin_tree%nbasin))
-
-        do i = 1, self%sim%basin_tree%nbasin
-            nres = size(basins(i)%gw%res)
-            call apply_sameas(basins(:)%correction%rainfall, &
-                 basins(i)%id_basin, basins(i)%correction%rainfall%value)
-            call apply_sameas(basins(:)%correction%pet, &
-                basins(i)%id_basin, basins(i)%correction%pet%value)
-            call apply_sameas(basins(:)%correction%area, &
-                basins(i)%id_basin, basins(i)%correction%area%value)
-            call apply_sameas(basins(:)%river%concentration%time, &
-                basins(i)%id_basin, basins(i)%river%concentration%time%value)
-            call apply_sameas(basins(:)%river%propagation%time, &
-                basins(i)%id_basin, basins(i)%river%propagation%time%value)
-            call apply_sameas(basins(:)%thornthwaite%capacity, &
-                basins(i)%id_basin, basins(i)%thornthwaite%capacity%value)
-            call apply_sameas(basins(:)%edijatno%capacity, &
-                basins(i)%id_basin, basins(i)%edijatno%capacity%value)
-            call apply_sameas(basins(:)%pumping%river%halflife_rise%time, &
-                basins(i)%id_basin, basins(i)%pumping%river%halflife_rise%time%value)
-            call apply_sameas(basins(:)%pumping%river%halflife_fall%time, &
-                basins(i)%id_basin, basins(i)%pumping%river%halflife_fall%time%value)
-            call apply_sameas(basins(:)%pumping%gw%halflife_rise%time, &
-                basins(i)%id_basin, basins(i)%pumping%gw%halflife_rise%time%value)
-            call apply_sameas(basins(:)%pumping%gw%halflife_fall%time, &
-                basins(i)%id_basin, basins(i)%pumping%gw%halflife_fall%time%value)
-            call apply_sameas(basins(:)%transfer%halflife%time, &
-                basins(i)%id_basin, basins(i)%transfer%halflife%time%value)
-            call apply_sameas(basins(:)%transfer%runoffseepage, &
-                basins(i)%id_basin, basins(i)%transfer%runoffseepage%value)
-            call apply_sameas(basins(:)%transfer%overflow%threshold, &
-                basins(i)%id_basin, basins(i)%transfer%overflow%threshold%value)
-            call apply_sameas(basins(:)%transfer%overflow%halflife%time, &
-                basins(i)%id_basin, basins(i)%transfer%overflow%halflife%time%value)
-            call apply_sameas(basins(:)%gw%storage%coefficient, &
-                basins(i)%id_basin, basins(i)%gw%storage%coefficient%value)
-            call apply_sameas(basins(:)%snow%max_retention, &
-                basins(i)%id_basin, basins(i)%snow%max_retention%value)
-            call apply_sameas(basins(:)%snow%soil_melting, &
-                basins(i)%id_basin, basins(i)%snow%soil_melting%value)
-            call apply_sameas(basins(:)%snow%correction%temperature, &
-                basins(i)%id_basin, basins(i)%snow%correction%temperature%value)
-            call apply_sameas(basins(:)%snow%correction%evaporation, &
-                basins(i)%id_basin, basins(i)%snow%correction%evaporation%value)
-            call apply_sameas(basins(:)%snow%correction%rainfall_melting, &
-                basins(i)%id_basin, basins(i)%snow%correction%rainfall_melting%value)
-            call apply_sameas(basins(:)%snow%degree_day%coefficient, &
-                basins(i)%id_basin, basins(i)%snow%degree_day%coefficient%value)
-            call apply_sameas(basins(:)%snow%degree_day%temperature, &
-                basins(i)%id_basin, basins(i)%snow%degree_day%temperature%value)
-
-            do j = 1, nres
-                ttime = [(basins(k)%gw%res(j)%halflife%tdrain, &
-                    k = 1, self%sim%basin_tree%nbasin)]
-                call apply_sameas(ttime, &
-                    basins(i)%id_basin, basins(i)%gw%res(j)%halflife%tdrain%value)
-                ttime = [(basins(k)%gw%res(j)%halflife%tbaseflow, &
-                    k = 1, self%sim%basin_tree%nbasin)]
-                call apply_sameas(ttime, &
-                    basins(i)%id_basin, basins(i)%gw%res(j)%halflife%tbaseflow%value)
-                ttime = [(basins(k)%gw%res(j)%exchanges, &
-                    k = 1, self%sim%basin_tree%nbasin)]
-                call apply_sameas(ttime, &
-                    basins(i)%id_basin, basins(i)%gw%res(j)%exchanges%value)
-                ttime = [(basins(k)%gw%res(j)%overflow%halflife%time, &
-                    k = 1, self%sim%basin_tree%nbasin)]
-                call apply_sameas(ttime, &
-                    basins(i)%id_basin, basins(i)%gw%res(j)%overflow%halflife%time%value)
-                ttime = [(basins(k)%gw%res(j)%overflow%threshold, &
-                    k = 1, self%sim%basin_tree%nbasin)]
-                call apply_sameas(ttime, &
-                    basins(i)%id_basin, basins(i)%gw%res(j)%overflow%threshold%value)
-            enddo
-        enddo
-        end associate
-    end subroutine
-
     subroutine get_param(self)
         class(rosenbrock), intent(inout) :: self
 
@@ -961,8 +790,9 @@ contains
 
         if (.not. ini) then
             call self%set_param_opti(xpar)
-            call self%process_sameas()
         endif
+
+        call self%sim%basin_tree%set_values_sameas()
 
         call self%sim%apply_spinup( &
             self%init_statesc, init_spinup_states &
@@ -974,6 +804,12 @@ contains
         )
         call self%regressions()
 
+        ! Set threshold effect only for parameter opti = True
+        ! that have been defined with set_opti_sameas
+        ! Equalization of sameas parameters will be done with
+        ! set_values_sameas (see above)
+        call self%threshold_effect()
+
         call self%get_param_opti(xprim)
         if (self%opt%objective_function == 'nse') then
             call self%get_objective(f1, nse)
@@ -981,6 +817,58 @@ contains
             call self%get_objective(f1, kge)
         else if (self%opt%objective_function == 'kge_2012') then
             call self%get_objective(f1, kge_2012)
+        endif
+
+        block
+        end block
+    end subroutine
+
+    subroutine threshold_effect(self)
+        class(rosenbrock), intent(inout) :: self
+        
+        integer :: i, j
+
+        associate(bas => self%sim%basin_tree%basins)
+        do i = 1, self%sim%basin_tree%nbasin
+            associate(p => bas(i)%snow)
+            if (p%correction%temperature%opti .and. (p%h_max <= 0.0)) then
+                p%correction%temperature%value = max( &
+                    -self%sim%t_min + 0.05, p%correction%temperature%lower &
+                )
+            endif
+            end associate
+
+            call apply_threshold( &
+                bas(i)%edijatno%capacity, bas(i)%edijatno%sw_max &
+            )
+            call apply_threshold( &
+                bas(i)%thornthwaite%capacity, bas(i)%thornthwaite%sw_max &
+            )
+            call apply_threshold( &
+                bas(i)%transfer%overflow%threshold, bas(i)%transfer%h_max &
+            )
+
+            do j = 1, size(bas(i)%gw%res) 
+                call apply_threshold( &
+                    bas(i)%gw%res(j)%overflow%threshold, &
+                    bas(i)%gw%res(j)%h_max &
+                )
+            enddo
+        enddo    
+        end associate
+    end subroutine
+
+    subroutine apply_threshold(par, val)
+        type(parameter), intent(out) :: par
+        real, intent(inout) :: val
+
+        if (par%opti) then
+            if (val + 0.001 < par%value) then
+                val = val - 0.03
+            endif
+            par%value = max(min( &
+                val, par%lower &
+            ), 0.0)
         endif
     end subroutine
 
@@ -1132,7 +1020,6 @@ contains
                     a3(j) = 1.
                 endif
                 if (k >= self%opt%maxit) return
-                print*, "Objective", F0
                 ! Instructions rajoutées pour pouvoir continuer à explorer les axes suivant un échec
                 ! même quand ils ont fourni des échecs aux itérations précédentes
                 if (j < n) then

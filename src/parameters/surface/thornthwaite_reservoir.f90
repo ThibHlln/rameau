@@ -12,6 +12,7 @@ module mod_thornthwaite_reservoir
             !! Soil water holding capacity (mm)
         real :: sw = 0
             !! Water content of the soil (mm)
+        real :: sw_max = 0.0
     contains
         procedure :: production => production_thornthwaite
     end type thornthwaite_reservoir
@@ -47,6 +48,10 @@ module mod_thornthwaite_reservoir
             self%sw = max(0., self%sw - (pet - rain))
             upet = max(0., pet - aet)
             runoff = 0
+        endif
+
+        if (self%sw_max < self%sw) then
+            self%sw_max = self%sw
         endif
 
     end subroutine production_thornthwaite

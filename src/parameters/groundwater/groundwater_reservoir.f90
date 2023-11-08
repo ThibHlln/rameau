@@ -17,6 +17,7 @@ module mod_groundwater_reservoir
             ) &
         )
         real :: h = 0.
+        real :: h_max = 0.
     contains
         procedure :: drain
         procedure :: get_baseflow
@@ -55,6 +56,10 @@ contains
         self%h = h0 - flow
 
         gw_state = self%h
+
+        if (self%h > self%h_max) then
+            self%h_max = self%h
+        endif
 
     end subroutine drain
 

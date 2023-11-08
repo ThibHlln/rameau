@@ -82,7 +82,7 @@ class TestModel(BaseClass):
         )
         sim = model.run_simulation("selle_morvillers")
         oc = sim.output_control
-        self.assertGreaterEqual(oc.crit_riv[0].nash, 0.63)
+        self.assertGreaterEqual(oc.crit_riv[0].nse, 0.63)
         self.assertEqual(sim.name, "selle_morvillers")
     
     def test_optimization(self):
@@ -105,8 +105,8 @@ class TestModel(BaseClass):
         )
         sim = model.run_optimization("selle_morvillers")
         oc = sim.output_control
-        self.assertGreaterEqual(oc.crit_opti_riv[0].nash, 0.7)
-        self.assertGreaterEqual(oc.crit_opti_gw[0].nash, 0.7)
+        self.assertGreaterEqual(oc.crit_opti_riv[0].nse, 0.7)
+        self.assertGreaterEqual(oc.crit_opti_gw[0].nse, 0.7)
 
     def test_forecast(self):
         inputs = pg.InputControl(

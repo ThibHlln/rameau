@@ -18,6 +18,7 @@ module mod_snow_reservoir
         real, allocatable :: svalue(:)
         real :: mvalue 
         real :: h = 0.
+        real :: h_max = 0.
         real :: r = 0.
     contains
         procedure :: init => init_snow
@@ -82,7 +83,11 @@ contains
         call self%retention(h0, rain, pet, snowmelt, tot_runoff)
 
         if (self%h == 0) self%r = 0.
-    end subroutine production
+
+        if (self%h_max < self%h) then
+            self%h_max = self%h
+        endif
+    end subroutine
     
     subroutine degree_day_melt(self, istep, temp, melt)
         class(snow_reservoir), intent(inout) :: self
@@ -100,7 +105,7 @@ contains
             self%h = max(h0 - melt, 0.)
             melt = h0 - self%h 
         endif
-    end subroutine degree_day_melt
+    end subroutine
 
     subroutine soil_melt(self, istep, melt)
         class(snow_reservoir), intent(inout) :: self
@@ -115,7 +120,7 @@ contains
             self%h = max(h0 - self%svalue(istep), 0.)
             melt = h0 - self%h
         endif
-    end subroutine soil_melt
+    end subroutine
 
     subroutine rainfall_melt(self, temp, rainfall, melt)
         class(snow_reservoir), intent(inout) :: self
@@ -131,7 +136,7 @@ contains
             self%h = max(h0 - melt, 0.)
             melt = h0 - self%h
         endif
-    end subroutine rainfall_melt
+    end subroutine
 
     subroutine retention(self, h0, rain, pet, snowmelt, runoff)
         class(snow_reservoir), intent(inout) :: self
@@ -165,7 +170,7 @@ contains
                 if (rain - pet > 0) runoff = rain - pet
             endif
         endif
-    end subroutine retention
+    end subroutine
 
     subroutine evaporation(self, pet, aet, upet)
         class(snow_reservoir), intent(inout) :: self

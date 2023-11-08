@@ -16,6 +16,7 @@ module mod_transfer_reservoir
         )
         type(overflow) :: overflow
         real :: h = 0
+        real :: h_max
     contains
         procedure :: transf
     end type
@@ -55,6 +56,10 @@ contains
         seepage = (h0 - self%h) - runoff
         self%h = max(self%h, 0.)
 
+        if (self%h_max < self%h) then
+            self%h_max = self%h
+        endif
+
         end associate
-    end subroutine transf
+    end subroutine
 end module mod_transfer_reservoir

@@ -12,8 +12,9 @@ module mod_edijatno_reservoir
             !! Soil water holding capacity (mm)
         logical :: pet_decrease = .false.
             !! Toggle PET decreasing when the soil water content is lower than 50 %
-        real :: sw
+        real :: sw = 0.0
             !! Water content of the soil (mm)
+        real :: sw_max = 0.0
     contains
         procedure :: production => production_edijatno
     end type edijatno_reservoir
@@ -73,6 +74,10 @@ module mod_edijatno_reservoir
             ! since even if  rainr = +inifity, sw = swhc
             self%sw = min(self%sw , self%capacity%value)
             runoff = rainr - (self%sw - psw) + overflow
+        endif
+    
+        if (self%sw_max < self%sw) then
+            self%sw_max = self%sw
         endif
     end subroutine production_edijatno
 

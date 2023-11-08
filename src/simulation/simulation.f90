@@ -16,12 +16,8 @@ module mod_simulation
         type(simulation_options) :: sim_opts
         class(input_control), pointer :: inputc
         type(output_control) :: outputc
-        type(input) :: rainfall
-        type(input) :: pet
         type(input) :: riverpumping
         type(input) :: groundwaterpumping
-        type(input) :: temperature
-        type(input) :: snow
         type(tree) :: basin_tree
         integer :: ntimestep
         type(timedelta), allocatable :: deltat(:)
@@ -29,6 +25,7 @@ module mod_simulation
         logical, allocatable :: mask(:)
         real, allocatable :: rdelay(:, :)
         real, allocatable :: delayed_riverflow(:)
+        real :: t_min
     contains
         procedure :: init => init_simulation
         procedure, private :: input_correction
@@ -64,6 +61,8 @@ contains
         allocate(self%area(self%basin_tree%nbasin))
         self%area(:) = self%basin_tree%basins(:)%river%area%value 
 
+        self%t_min = 1e+10
+
         call self%update_inputc(inputc)
     end subroutine 
 
@@ -72,8 +71,6 @@ contains
         type(input_control), target, intent(in) :: inputc
 
         self%inputc => inputc
-        self%rainfall = self%inputc%rainfall
-        self%pet = self%inputc%pet
         if (allocated(self%mask)) deallocate(self%mask)
         allocate(self%mask(self%basin_tree%nbasin))
 
@@ -110,12 +107,7 @@ contains
             self%basin_tree%basins(:)%pumping%gw%halflife_rise%time%opti = .false.
         endif
 
-        if (allocated(self%inputc%temperature%data)) then
-            self%temperature = self%inputc%temperature
-            if (allocated(self%inputc%snow%data)) then
-                self%snow = self%inputc%snow
-            endif
-        else
+        if (.not. allocated(self%inputc%temperature%data)) then
             self%basin_tree%basins(:)%snow%correction%temperature%opti = .false.
             self%basin_tree%basins(:)%snow%correction%evaporation%opti = .false.
             self%basin_tree%basins(:)%snow%correction%rainfall_melting%opti = .false.
@@ -191,10 +183,6 @@ contains
         enddo
 
         do i = 1, self%ntimestep
-            self%rainfall%data(i, :) = self%inputc%rainfall%data(i, :) * &
-                (1 + basins(:)%correction%rainfall%value / 100.)
-            self%pet%data(i, :) = self%inputc%pet%data(i, :) * &
-                (1 + basins(:)%correction%pet%value / 100.)
             do j = 1, self%basin_tree%nbasin
                 if (allocated(self%riverpumping%data)) then
                     call basins(j)%pumping%river%pumping_budget( &
@@ -210,19 +198,6 @@ contains
                 endif
             enddo
         enddo
-
-        if (allocated(self%temperature%data)) then
-            do j = 1, self%basin_tree%nbasin
-                self%temperature%data(:, j) = self%inputc%temperature%data(:, j) + &
-                        basins(j)%snow%correction%temperature%value
-            enddo
-            if (.not. allocated(self%snow%data)) then
-                self%snow = self%temperature
-                where(self%temperature%data < 0) self%snow%data(:,:) = self%rainfall%data(:,:)
-                where(self%temperature%data < 0) self%rainfall%data(:,:) = 0.0
-                where(self%temperature%data >= 0) self%snow%data(:,:) = 0.0
-            endif
-        endif
 
         where(.not. basins(:)%river%area%opti) self%area(:) = &
             basins(:)%river%area%value  * basins(:)%correction%area%value
@@ -323,6 +298,10 @@ contains
         real :: upet_snow
         real :: runoff_snow
 
+        real :: temp
+        real :: snow
+        real :: rainfall
+        real :: pet
 
         aet_thorn = 0.
         aet_edij = 0.
@@ -338,10 +317,33 @@ contains
             oc => self%outputc &
         )
 
-        if (allocated(self%temperature%data)) then
+        rainfall = self%inputc%rainfall%data(istep, ibas) * &
+            (1 + basins(ibas)%correction%rainfall%value / 100.)
+        pet = self%inputc%pet%data(istep, ibas) * &
+            (1 + basins(ibas)%correction%pet%value / 100.)
+
+        if (allocated(self%inputc%temperature%data)) then
+            temp = self%inputc%temperature%data(istep, ibas) + &
+                        basins(ibas)%snow%correction%temperature%value
+            
+            if (temp < self%t_min) then
+                self%t_min = temp
+            endif
+
+            if (allocated(self%inputc%snow%data)) then
+                snow =  self%inputc%snow%data(istep, ibas)
+            else
+                if (temp < 0.0) then
+                    snow = rainfall
+                    rainfall = 0.0
+                else
+                    snow = 0.0
+                endif
+            endif
+
             call basins(ibas)%snow%production(istep, &
-                self%rainfall%data(istep, ibas), self%pet%data(istep, ibas), &
-                self%snow%data(istep, ibas), self%temperature%data(istep, ibas), &
+                rainfall, pet, &
+                snow, temp, &
                 soil_melt_snow, melt_snow, runoff_snow, &
                 aet_snow, upet_snow &
             )
@@ -349,13 +351,13 @@ contains
             if (basins(ibas)%snow%h > 0) then
                 rain_soil = soil_melt_snow
             else
-                rain_soil = soil_melt_snow + self%rainfall%data(istep, ibas)
+                rain_soil = soil_melt_snow + rainfall
             endif
         else
             runoff_snow = 0
             melt_snow = 0
-            pet_soil = self%pet%data(istep, ibas)
-            rain_soil = self%rainfall%data(istep, ibas)
+            pet_soil = pet
+            rain_soil = rainfall
         endif
 
         if (thmax > 0) then
