@@ -13,6 +13,9 @@ module mod_rosenbrock
     implicit none
 
     type(parameter), private, allocatable :: param(:)
+    integer, private, allocatable :: param_id_basin(:, :)
+    logical, private, allocatable :: param_opti_save(:)
+    logical, private, allocatable :: mask_basin(:)
 
     abstract interface
         function objective_function(obs, sim, abs) result(value)
@@ -29,8 +32,6 @@ module mod_rosenbrock
         integer :: iopti_start
         integer :: iopti_end
         type(input) :: riverobs
-        logical, allocatable :: mask_basin(:)
-        logical :: skip
         type(optimization) :: opt
         type(states_control) :: init_statesc
     contains
@@ -41,14 +42,15 @@ module mod_rosenbrock
         procedure, private :: foptim
         procedure, private :: check_opti_obs
         procedure, private :: check_opti_date
+        procedure, private :: check_groundwater_sameas
         procedure, private :: regressions
         procedure, private :: correlation_watertable
         procedure, private :: correlation_riverflow
-        procedure, private :: get_param_opti
-        procedure, private :: set_param_opti
         procedure, private :: get_objective
         procedure, private :: get_param
+        procedure, private :: set_param
         procedure, private :: threshold_effect
+        procedure, private :: set_param_sameas_values
     end type
 
 contains
@@ -61,15 +63,9 @@ contains
         type(error_type), allocatable, intent(out) :: error
 
         real :: dt
-        integer :: i, j
-        character(len=1024) :: fmt
+        integer :: i, j, k
+        integer :: start, end
         integer, allocatable :: npara(:)
-
-        if (.not. associated(sim%inputc)) then
-            write(fmt, *) "No inputs for simulation"
-            call fatal_error(error, trim(fmt))
-            return
-        endif
 
         self%sim = sim
         self%opt = opt
@@ -80,14 +76,6 @@ contains
 
         associate(bas => self%sim%basin_tree%basins)
 
-        if ((self%opt%objective_function /= 'nse') .and. &
-            (self%opt%objective_function /= 'kge') .and. &
-            (self%opt%objective_function /= 'kge_2012')) then
-            write(fmt, *)"Objective function ", self%opt%objective_function," is not available."
-            call fatal_error(error, trim(fmt))
-            return
-        endif
-
         allocate(npara(sim%basin_tree%nbasin- self%sim%basin_tree%nconfl))
 
         do i = 1, self%sim%basin_tree%nbasin - self%sim%basin_tree%nconfl
@@ -97,8 +85,55 @@ contains
             enddo
         enddo
 
+        do i = 1, self%sim%basin_tree%nbasin
+            do j = 1, size(bas(i)%gw%res)
+                call self%check_groundwater_sameas(bas(i)%gw%res(j)%exchanges, j, error)
+                if (allocated(error)) return
+                call self%check_groundwater_sameas(bas(i)%gw%res(j)%halflife%tdrain, j, error)
+                if (allocated(error)) return
+                call self%check_groundwater_sameas(bas(i)%gw%res(j)%halflife%tbaseflow, j, error)
+                if (allocated(error)) return
+                call self%check_groundwater_sameas(bas(i)%gw%res(j)%overflow%halflife%time, j, error)
+                if (allocated(error)) return
+                call self%check_groundwater_sameas(bas(i)%gw%res(j)%overflow%threshold, j, error)
+                if (allocated(error)) return
+            enddo
+        enddo
+
         if (allocated(param)) deallocate(param)
         allocate(param(sum(npara)))
+        if (allocated(param_id_basin)) deallocate(param_id_basin)
+        allocate(param_id_basin(size(param), 2))
+        if (allocated(param_opti_save)) deallocate(param_opti_save)
+        allocate(param_opti_save(size(param)))
+        if (allocated(mask_basin)) deallocate(mask_basin)
+        allocate(mask_basin(self%sim%basin_tree%nbasin))
+
+        mask_basin(:) = .true.
+
+        param(:) = parameter()
+        ! Transfer parameters from simulation to param(:)
+        call self%get_param()
+        ! Adjust opimitzation with sameas and adjust values 
+        ! according to lower and upper bounds for param(:)
+        call set_param_opti_and_bounds()
+        ! Equalize values according to sameas for param(:)
+        call self%set_param_sameas_values()
+        ! Transfer parameters from param(:) to simulation
+        call self%set_param()
+
+        param_opti_save(:) = param(:)%opti
+        param_id_basin(:, :) = 0
+        start = 1
+        end = 0
+        do i = 1, self%sim%basin_tree%nbasin - self%sim%basin_tree%nconfl
+            if (i > 2) then
+                start = start + npara(i-1)
+            endif
+            end = end + npara(i)
+            param_id_basin(start:end, 1) = self%sim%basin_tree%basins(i)%id_basin
+            param_id_basin(start:end, 2) = [(k, k = 1, npara(i))]
+        enddo
 
         if ((.not.allocated(self%sim%inputc%groundwaterobs%data)) .and. &
             (.not. allocated(self%sim%inputc%riverobs%data))) then
@@ -127,13 +162,36 @@ contains
             endif
         endif
 
-        call self%check_opti_date(opt%starting_date, self%iopti_start, error)
-        if (allocated(error)) return
-
-        call self%check_opti_date(opt%ending_date, self%iopti_end, error)
-        if (allocated(error)) return
-
+        call self%check_opti_date(opt%starting_date, self%iopti_start)
+        if (self%iopti_start < 0) then
+            self%iopti_start = self%sim%sim_opts%istarting_date
+        else if (self%iopti_start < self%sim%sim_opts%istarting_date) then
+            call fatal_error(error, &
+                'Optimization starting date older than simulation starting date' &
+            )
+            return
+        else if (self%iopti_start == 0) then
+            call fatal_error(error, &
+                'Optimization starting date not included in time steps.' &
+            )
+            return
+        endif
         self%opt%starting_date = self%sim%inputc%rainfall%dates(self%iopti_start)
+
+        call self%check_opti_date(opt%ending_date, self%iopti_end)
+        if (self%iopti_end < 0) then
+            self%iopti_end = self%sim%ntimestep
+        else if (self%iopti_end < self%iopti_start) then
+            call fatal_error(error, &
+                'Optimization ending date older than optimization starting date' &
+            )
+            return
+        else if (self%iopti_end == 0) then
+            call fatal_error(error, &
+                'Optimization ending date not included in time steps.' &
+            )
+            return
+        endif
         self%opt%ending_date = self%sim%inputc%rainfall%dates(self%iopti_end)
 
         if (allocated(self%sim%inputc%riverobs%data)) then
@@ -148,9 +206,32 @@ contains
             endif
         enddo
 
-        call self%sim%basin_tree%process_param_for_opti()
-
         end associate
+    end subroutine
+
+    subroutine check_groundwater_sameas(self, par, ires, error)
+        class(rosenbrock), intent(inout) :: self
+        type(parameter), intent(in) :: par
+        integer, intent(in) :: ires
+        type(error_type), allocatable, intent(out) :: error
+
+        integer :: i
+        integer :: id
+
+        id = par%sameas
+        if (id /= 0) then
+            do i = 1, self%sim%basin_tree%nbasin
+                if (self%sim%basin_tree%basins(i)%id_basin == id) then
+                    if (ires > size(self%sim%basin_tree%basins(i)%gw%res)) then
+                        call fatal_error( &
+                            error, &
+                            "Error in sameas option for groundwater" &
+                        )
+                        return
+                    endif
+                endif
+            enddo
+        endif
     end subroutine
 
     subroutine finalize_rosen(self, sim)
@@ -172,19 +253,21 @@ contains
         end associate
     end subroutine
 
-    subroutine check_opti_date(self, date, iopti, error)
+    subroutine check_opti_date(self, date, iopti)
         class(rosenbrock), intent(inout) :: self
         type(datetime), intent(in) :: date
         integer, intent(out) :: iopti
-        type(error_type), allocatable, intent(out) :: error
         type(datetime) :: default
 
         integer :: iopti_gw
         integer :: iopti_river
 
         default = datetime(1900, 1, 1)
+        iopti = -1
 
         if (date /= default) then
+            iopti_river = 0
+            iopti_gw = 0
             if (allocated(self%sim%inputc%riverobs%dates)) then
                 call find_date_pos(date, &
                     self%sim%inputc%riverobs%dates, &
@@ -198,31 +281,28 @@ contains
             endif
 
             iopti = max(iopti_river, iopti_gw)
-
-            if ((iopti == 0) .or. (iopti < self%sim%sim_opts%istarting_date)) then
-                call fatal_error(error, &
-                    'Starting or ending date of optimization &
-                    & not included in the simulation timesteps.' &
-                )
-                return
-            endif
         endif
     end subroutine
 
-    subroutine update_mask(self, mask_basin, error)
+    subroutine update_mask(self, mask, error)
         class(rosenbrock), intent(inout) :: self
-        logical, intent(in) :: mask_basin(:)
+        logical, intent(in) :: mask(:)
         type(error_type), allocatable, intent(out) :: error
 
-        if (.not. allocated(self%mask_basin)) &
-            allocate(self%mask_basin(size(mask_basin)))
-        self%mask_basin(:) = mask_basin(:)
-        self%skip = .false.
+        integer :: i
+        integer :: id_bas
+
+        mask_basin(:) = mask(:)
         call self%check_opti_obs(error)
         if (allocated(error)) return
 
-        param(:) = parameter()
-        call self%get_param()
+        do i = 1, self%sim%basin_tree%nbasin
+            if (.not. mask_basin(i)) then
+                id_bas = self%sim%basin_tree%basins(i)%id_basin
+                where(param_id_basin(:, 1) == id_bas) param(:)%opti = .false.
+            endif
+        enddo
+
         self%n = count(param%opti)
         if (self%n == 0) then
             call fatal_error(error, &
@@ -230,6 +310,48 @@ contains
             )
             return
         endif
+    end subroutine
+
+    subroutine update_opti()
+        param(:)%opti = param_opti_save(:)
+    end subroutine
+
+    subroutine set_param_opti_and_bounds()
+        where(param(:)%sameas /= 0) param(:)%opti = .false.
+        where(param(:)%opti)
+            where(param(:)%value < param(:)%lower) &
+                param(:)%value = param(:)%lower + 1e-4
+            where(param(:)%value > param(:)%upper) &
+                param(:)%value = param(:)%upper - 1e-4
+        end where
+    end subroutine
+
+    subroutine set_param_sameas_values(self)
+        class(rosenbrock), intent(inout) :: self
+        integer :: i, j
+        integer :: id_bas, id_par
+        integer :: iloc
+        logical, allocatable :: mask(:)
+
+        allocate(mask(size(param)))
+
+        do i = 1, self%sim%basin_tree%nbasin
+            id_bas = self%sim%basin_tree%basins(i)%id_basin
+            do j = 1, size(param)
+                if (param(j)%sameas == id_bas) then
+                    id_par = param_id_basin(j, 2)
+                    ! Look fo the indice iloc in param that corresponds
+                    ! to (id_bas, id_par)
+                    mask(:) = .false.
+                    where((param_id_basin(:, 1) == id_bas) .and. &
+                        (param_id_basin(:, 2) == id_par)) mask(:) = .true.
+                    iloc = findloc(mask, .true., dim=1)
+                    if (iloc > 0) then
+                        param(j)%value = param(iloc)%value
+                    endif
+                endif
+            enddo
+        enddo
     end subroutine
 
     subroutine check_opti_obs(self, error)
@@ -240,13 +362,16 @@ contains
         integer :: i, j 
         character(len=:), allocatable :: message
         character(len=1000) :: yybasin
+        logical :: skip
+
+        skip = .false.
 
         associate(bas => self%sim%basin_tree%basins)
 
-        allocate(tmp(count(self%mask_basin)))
+        allocate(tmp(count(mask_basin)))
         j = 1
         do i = 1, self%sim%basin_tree%nbasin
-            if (self%mask_basin(i)) then
+            if (mask_basin(i)) then
                 tmp(j) = i
                 j = j + 1
             endif
@@ -269,21 +394,21 @@ contains
             if (bas(tmp(i))%river%weight /= 0.) then
                 if (all(robs%data(self%iopti_start:self%iopti_end, tmp(i)) == &
                     robs%nodata)) then
-                    self%skip = .true.
+                    skip = .true.
                     exit
                 endif
             endif
             if (bas(tmp(i))%gw%weight /= 0.) then
                 if (all(gwobs%data(self%iopti_start:self%iopti_end, tmp(i)) == &
                     gwobs%nodata)) then
-                    self%skip = .true.
+                    skip = .true.
                     exit
                 endif
             endif
         enddo
         end associate
 
-        if (self%skip) then
+        if (skip) then
             message = 'No observations available for optimization of basins:'
             do i = 1, size(tmp)
                 write(yybasin, '(X, I0)') tmp(i)
@@ -594,6 +719,60 @@ contains
         end associate
     end subroutine
 
+    subroutine set_param(self)
+        class(rosenbrock), intent(inout) :: self
+
+        integer :: i, k
+        integer :: nres
+        integer :: itmp
+
+        associate(bas => self%sim%basin_tree%basins)
+
+        itmp = 0
+        do i = 1, size(bas)
+            nres = size(self%sim%basin_tree%basins(i)%gw%res)
+            if (mask_basin(i) .and. (.not. bas(i)%is_confluence)) then
+                bas(i)%correction%rainfall = param(itmp + 1) 
+                bas(i)%correction%pet = param(itmp + 2)
+                ! Divide by 10 for coming back to true value
+                param(itmp + 3) = param(itmp + 3) * (1 / 10.)
+                bas(i)%correction%area = param(itmp + 3)
+                bas(i)%river%concentration%time = param(itmp + 4)
+                bas(i)%river%propagation%time = param(itmp + 5) 
+                bas(i)%thornthwaite%capacity = param(itmp + 6) 
+                bas(i)%edijatno%capacity = param(itmp + 7)
+                !param(itmp + 8) = param(itmp + 8) * (1 / 10.)
+                bas(i)%pumping%river%halflife_rise%time = param(itmp + 8)
+                !param(itmp + 9) = param(itmp + 9) * (1 / 10.)
+                bas(i)%pumping%river%halflife_fall%time = param(itmp + 9)
+                bas(i)%pumping%gw%halflife_rise%time = param(itmp + 10)
+                bas(i)%pumping%gw%halflife_fall%time = param(itmp + 11)
+                bas(i)%transfer%halflife%time = param(itmp + 12)
+                bas(i)%transfer%runoffseepage = param(itmp + 13) 
+                bas(i)%transfer%overflow%threshold = param(itmp + 14) 
+                bas(i)%transfer%overflow%halflife%time = param(itmp + 15) 
+                bas(i)%gw%storage%coefficient = param(itmp + 16)
+                bas(i)%snow%max_retention = param(itmp + 17)
+                bas(i)%snow%soil_melting = param(itmp + 18)
+                bas(i)%snow%correction%temperature = param(itmp + 19)
+                bas(i)%snow%correction%evaporation = param(itmp + 20)
+                bas(i)%snow%correction%rainfall_melting = param(itmp + 21)
+                bas(i)%snow%degree_day%coefficient = param(itmp + 22)
+                bas(i)%snow%degree_day%temperature = param(itmp + 23)
+                do k = 1, nres
+                    bas(i)%gw%res(k)%halflife%tdrain = param(itmp + 24 + (k - 1) * 5)
+                    bas(i)%gw%res(k)%halflife%tbaseflow = param(itmp + 25 + (k - 1) * 5)
+                    bas(i)%gw%res(k)%exchanges = param(itmp + 26 + (k - 1) * 5)
+                    bas(i)%gw%res(k)%overflow%halflife%time = param(itmp + 27 + (k - 1) * 5)
+                    bas(i)%gw%res(k)%overflow%threshold = param(itmp + 28 + (k - 1) * 5)
+                enddo
+            endif
+            itmp = itmp + 28 + (nres - 1) * 5
+        enddo
+
+        end associate
+    end subroutine
+
     subroutine get_param(self)
         class(rosenbrock), intent(inout) :: self
 
@@ -604,8 +783,8 @@ contains
         associate(bas => self%sim%basin_tree%basins)
         itmp = 0
         do i = 1, size(bas)
-            if (self%mask_basin(i) .and. (.not. bas(i)%is_confluence)) then
-                nres = size(self%sim%basin_tree%basins(i)%gw%res)
+            nres = size(self%sim%basin_tree%basins(i)%gw%res)
+            if (mask_basin(i) .and. (.not. bas(i)%is_confluence)) then
                 param(itmp + 1) = bas(i)%correction%rainfall
                 param(itmp + 2) = bas(i)%correction%pet
                 param(itmp + 3) = bas(i)%correction%area
@@ -641,19 +820,16 @@ contains
                     param(itmp + 27 + (k - 1) * 5) = bas(i)%gw%res(k)%overflow%halflife%time
                     param(itmp + 28 + (k - 1) * 5) = bas(i)%gw%res(k)%overflow%threshold
                 enddo
-                itmp = itmp + 28 + (nres - 1) * 5
             endif
+            itmp = itmp + 28 + (nres - 1) * 5
         enddo
         end associate
     end subroutine 
 
-    subroutine get_param_opti(self, param_opti)
-        class(rosenbrock), intent(inout) :: self
+    subroutine get_param_opti(param_opti)
         type(parameter), intent(out) :: param_opti(:)
 
         integer :: i, j
-
-        call self%get_param()
 
         j = 1
         do i = 1, size(param)
@@ -664,15 +840,10 @@ contains
         enddo
     end subroutine
 
-    subroutine set_param_opti(self, param_opti)
-        class(rosenbrock), intent(inout) :: self
+    subroutine set_param_opti(param_opti)
         type(parameter), intent(in):: param_opti(:)
 
-        integer :: i, j, k
-        integer :: nres
-        integer :: itmp
-
-        associate(bas => self%sim%basin_tree%basins)
+        integer :: i, j
 
         j = 1
         do i = 1, size(param)
@@ -681,50 +852,6 @@ contains
                 j = j + 1
             endif
         enddo
-
-        itmp = 0
-        do i = 1, size(bas)
-            if (self%mask_basin(i) .and. (.not. bas(i)%is_confluence)) then
-                nres = size(self%sim%basin_tree%basins(i)%gw%res)
-                bas(i)%correction%rainfall = param(itmp + 1) 
-                bas(i)%correction%pet = param(itmp + 2)
-                ! Divide by 10 for coming back to true value
-                param(itmp + 3) = param(itmp + 3) * (1 / 10.)
-                bas(i)%correction%area = param(itmp + 3)
-                bas(i)%river%concentration%time = param(itmp + 4)
-                bas(i)%river%propagation%time = param(itmp + 5) 
-                bas(i)%thornthwaite%capacity = param(itmp + 6) 
-                bas(i)%edijatno%capacity = param(itmp + 7)
-                !param(itmp + 8) = param(itmp + 8) * (1 / 10.)
-                bas(i)%pumping%river%halflife_rise%time = param(itmp + 8)
-                !param(itmp + 9) = param(itmp + 9) * (1 / 10.)
-                bas(i)%pumping%river%halflife_fall%time = param(itmp + 9)
-                bas(i)%pumping%gw%halflife_rise%time = param(itmp + 10)
-                bas(i)%pumping%gw%halflife_fall%time = param(itmp + 11)
-                bas(i)%transfer%halflife%time = param(itmp + 12)
-                bas(i)%transfer%runoffseepage = param(itmp + 13) 
-                bas(i)%transfer%overflow%threshold = param(itmp + 14) 
-                bas(i)%transfer%overflow%halflife%time = param(itmp + 15) 
-                bas(i)%gw%storage%coefficient = param(itmp + 16)
-                bas(i)%snow%max_retention = param(itmp + 17)
-                bas(i)%snow%soil_melting = param(itmp + 18)
-                bas(i)%snow%correction%temperature = param(itmp + 19)
-                bas(i)%snow%correction%evaporation = param(itmp + 20)
-                bas(i)%snow%correction%rainfall_melting = param(itmp + 21)
-                bas(i)%snow%degree_day%coefficient = param(itmp + 22)
-                bas(i)%snow%degree_day%temperature = param(itmp + 23)
-                do k = 1, nres
-                    bas(i)%gw%res(k)%halflife%tdrain = param(itmp + 24 + (k - 1) * 5)
-                    bas(i)%gw%res(k)%halflife%tbaseflow = param(itmp + 25 + (k - 1) * 5)
-                    bas(i)%gw%res(k)%exchanges = param(itmp + 26 + (k - 1) * 5)
-                    bas(i)%gw%res(k)%overflow%halflife%time = param(itmp + 27 + (k - 1) * 5)
-                    bas(i)%gw%res(k)%overflow%threshold = param(itmp + 28 + (k - 1) * 5)
-                enddo
-                itmp = itmp + 28 + (nres - 1) * 5
-            endif
-        enddo
-
-        end associate
     end subroutine
 
     subroutine get_objective(self, objective, fobj_riv)
@@ -789,10 +916,13 @@ contains
         type(states_control) :: init_spinup_states
 
         if (.not. ini) then
-            call self%set_param_opti(xpar)
+            ! Transfer from xpar(:) to param(:) (only optimized values)
+            call set_param_opti(xpar)
+            ! Equalize values according to sameas for param(:)
+            call self%set_param_sameas_values()
+            ! Transfer parameters from param(:) to simulation
+            call self%set_param()
         endif
-
-        call self%sim%basin_tree%set_values_sameas()
 
         call self%sim%apply_spinup( &
             self%init_statesc, init_spinup_states &
@@ -805,12 +935,13 @@ contains
         call self%regressions()
 
         ! Set threshold effect only for parameter opti = True
-        ! that have been defined with set_opti_sameas
-        ! Equalization of sameas parameters will be done with
-        ! set_values_sameas (see above)
+        ! inside simulation (not in param)
         call self%threshold_effect()
 
-        call self%get_param_opti(xprim)
+        ! Transfer parameters from simulation to param(:)
+        call self%get_param()
+        ! Transfer optimized parameters from param(:) to xprim(:)
+        call get_param_opti(xprim)
         if (self%opt%objective_function == 'nse') then
             call self%get_objective(f1, nse)
         else if (self%opt%objective_function == 'kge') then
@@ -818,9 +949,6 @@ contains
         else if (self%opt%objective_function == 'kge_2012') then
             call self%get_objective(f1, kge_2012)
         endif
-
-        block
-        end block
     end subroutine
 
     subroutine threshold_effect(self)
@@ -859,16 +987,14 @@ contains
     end subroutine
 
     subroutine apply_threshold(par, val)
-        type(parameter), intent(out) :: par
+        type(parameter), intent(inout) :: par
         real, intent(inout) :: val
 
         if (par%opti) then
             if (val + 0.001 < par%value) then
                 val = val - 0.03
             endif
-            par%value = max(min( &
-                val, par%lower &
-            ), 0.0)
+            par%value = max(min(par%value, val), 0.0)
         endif
     end subroutine
 
@@ -899,7 +1025,7 @@ contains
         allocate(c(self%n, self%n))
         allocate(v(self%n, self%n))
 
-        if (self%skip) then
+        if (self%n == 0) then
             return
         endif
 

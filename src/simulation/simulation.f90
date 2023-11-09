@@ -53,6 +53,8 @@ contains
         type(input_control), target, intent(in) :: inputc
         type(output_control), intent(in) :: outputc
         type(tree), intent(in) :: basin_tree
+
+        integer :: i, j
  
         self%sim_opts = sim_opts
         self%outputc = outputc
@@ -62,6 +64,14 @@ contains
         self%area(:) = self%basin_tree%basins(:)%river%area%value 
 
         self%t_min = 1e+10
+        self%basin_tree%basins(:)%thornthwaite%sw_max = 0.0
+        self%basin_tree%basins(:)%edijatno%sw_max = 0.0
+        self%basin_tree%basins(:)%transfer%h_max = 0.0
+        do i = 1, self%basin_tree%nbasin
+            do j = 1, size(self%basin_tree%basins(i)%gw%res)
+                self%basin_tree%basins(i)%gw%res(j)%h_max = 0.0
+            enddo
+        enddo
 
         call self%update_inputc(inputc)
     end subroutine 
@@ -118,22 +128,30 @@ contains
         endif
     end subroutine 
 
-    subroutine run(self, init_states, istart, iend)
+    subroutine run(self, init_states, istart, iend, spinup)
         class(simulation), intent(inout) :: self
         type(states_control), intent(in) :: init_states
         integer, optional, intent(in) :: istart
         integer, optional, intent(in) :: iend
+        logical, optional, intent(in) :: spinup
 
         integer :: kstart
         integer :: kend
+        logical :: lspinup
         type(states_control) :: init_spinup_states
 
         kstart = self%sim_opts%istarting_date
         kend = self%ntimestep
+        lspinup = .true.
         if (present(istart)) kstart = istart
         if (present(iend)) kend = iend
+        if (present(spinup)) lspinup = spinup
 
-        call self%apply_spinup(init_states, init_spinup_states)
+        if (lspinup) then
+            call self%apply_spinup(init_states, init_spinup_states)
+        else
+            init_spinup_states = init_states
+        endif
         call self%local_run(init_spinup_states, kstart, kend)
         call self%watertable_simulation()
         call self%riverflow_accumulation()

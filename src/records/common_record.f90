@@ -473,6 +473,7 @@ contains
         type(optimization), intent(out) :: pinput
         type(toml_table), intent(inout) :: table
 
+        character(len=1024) :: fmt
         integer :: stat, origin
 
         call get_value(table, ymaxit, pinput%maxit, 0, stat=stat, origin=origin)
@@ -509,6 +510,16 @@ contains
         call error_message(yobjective_function, 'string value', stat, origin, &
             context, error)
         if (allocated(error)) return
+
+        if ((pinput%objective_function /= 'nse') .and. &
+            (pinput%objective_function /= 'kge') .and. &
+            (pinput%objective_function /= 'kge_2012')) then
+            write(fmt, *)"Objective function ", &
+                pinput%objective_function," is not available."
+            call fatal_error(error, trim(fmt))
+            return
+        endif
+
     end subroutine
 
     subroutine dump_to_toml(self, table)

@@ -16,5 +16,8 @@ class TestBasin(BaseTestCase.BaseBasinClass):
             "pumping":self.pump,
             "groundwater":self.gw,
             "meteo":self.meteo,
+            "forecast_parameters":pg.ForecastParameters(
+                river=pg.ForecastCorrection(halflife=1)
+            )
         }
         self.obj = pg.Basin

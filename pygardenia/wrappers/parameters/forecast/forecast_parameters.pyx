@@ -3,7 +3,6 @@ from pygardenia.wrappers.parameters.parameter cimport Parameter
 from pygardenia.wrappers.parameters.forecast.forecast_correction cimport ForecastCorrection
 cimport pygardenia.wrappers.parameters.forecast.forecast_parameters as wrapper
 from pygardenia.wrappers._utils import _build_type
-import pygardenia as pg
 
 cdef class ForecastParameters(BaseWrapperClass):
     __slots__ = ("river", "groundwater")
@@ -21,8 +20,10 @@ cdef class ForecastParameters(BaseWrapperClass):
             groundwater=None,
             river=None,
         ):
-        self.river = _build_type(river, pg.ForecastCorrection)
-        self.groundwater = _build_type(groundwater, pg.ForecastCorrection)
+        if river is not None:
+            self.river = _build_type(river, ForecastCorrection)
+        if groundwater is not None:
+            self.groundwater = _build_type(groundwater, ForecastCorrection)
 
     @staticmethod
     cdef ForecastParameters _no_alloc():

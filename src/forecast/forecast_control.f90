@@ -72,6 +72,8 @@ contains
         class(forecast_control), intent(inout) :: self
         type(input_control), intent(inout) :: inputc
 
+        call self%fcast%inputc%allocate_all_meteo_inputs()
+
         if (.not. allocated(self%fcast%inputc%rainfall%data)) then
             self%fcast%inputc%rainfall = inputc%rainfall
         endif
@@ -502,7 +504,8 @@ contains
             call sim%run( &
                 emit_states, &
                 self%iemission + 1, &
-                self%iemission + self%ntimestep &
+                self%iemission + self%ntimestep, &
+                spinup=.false. &
             )
             oc_local%riverflow(i)%data(:, :) = oc%riverflow%data( &
                 self%iemission:self%iemission + self%ntimestep, : &
@@ -602,23 +605,29 @@ contains
         type(input), intent(in) :: data_obs
         real, intent(in) :: hl(:)
 
-        real, allocatable :: error(:), coeff(:)
+        real, allocatable :: error(:), coeff(:), coeff2(:)
         integer :: i, j
 
         allocate(error(data_obs%nbasin))
         allocate(coeff(data_obs%nbasin))
+        allocate(coeff2(data_obs%nbasin))
 
         coeff(:) = 0.0
         where(hl(:) /= 0.0) coeff(:) = exp(-log(2.0) / hl(:))
 
-        do i = 1, size(self%year_members)
-            error(:) = 0.0
+        do i = 1, size(data_sim)
+            coeff2(:) = coeff(:)
             where(data_obs%data(self%iemission, :) /= data_obs%nodata) &
                 error = data_sim(i)%data(1, :) - data_obs%data(self%iemission, :)
+            ! Forecast outputs includes emission date (time step 1) which is corrected.
             data_sim(i)%data(1, :) = data_sim(i)%data(1, :) - error(:)
-            do j = 2, self%ntimestep + 1
-                data_sim(i)%data(j, :) = data_sim(i)%data(j, :) - error(:) * coeff(:)
-                coeff(:) = coeff(:) * coeff(:)
+            data_sim(i)%data(2, :) = data_sim(i)%data(2, :) - error(:)
+            do j = 3, self%ntimestep + 1
+                data_sim(i)%data(j, :) = data_sim(i)%data(j, :) - error(:) * coeff2(:)
+                coeff2(:) = coeff2(:) * coeff2(:)
+                if (all(coeff2(:) == 0.0)) then
+                    exit
+                endif
             end do
         end do
     end subroutine

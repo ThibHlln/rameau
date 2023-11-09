@@ -1,5 +1,6 @@
 subdir('wrappers')
 subdir('helpers')
+subdir('examples')
 
 python_sources = [
   'test_multiprocessing.py'
@@ -8,20 +9,6 @@ python_sources = [
 py.install_sources(
   python_sources,
   subdir: 'pygardenia/tests',
-  install_tag: 'test'
-)
-
-# Selle et Morvillers
-install_data(
-  [
-    './data/selle_morvillers/debit_selle_plachy_1985_2003.prn',
-    './data/selle_morvillers/etp_moy_9_stat_selle_1985_2003.prn',
-    './data/selle_morvillers/pluv_moy_9_stat_selle_1985_2003.prn',
-    './data/selle_morvillers/niv_morvillers_00608X0028_1985_2003.prn',
-    './data/selle_morvillers/selle_et_morvillers.csv',
-    './data/selle_morvillers/selle_morvillers.toml',
-  ],
-  install_dir : py.get_install_dir() + 'pygardenia/tests/data/selle_morvillers',
   install_tag: 'test'
 )
 

@@ -6,6 +6,9 @@ import pandas as pd
 import unittest
 import os
 import tempfile
+import faulthandler
+
+faulthandler.enable()
 
 toml_ref = """[files]
 pet = "pet"

@@ -48,6 +48,7 @@ contains
                 call rosen%update_mask(mask_basin, error)
                 if (allocated(error)) return
                 call rosen%rosace_argum_tol_opt(1e-6)
+                call update_opti()
             enddo
         else if (self%opt%selected_basins == "strahler") then
             do i = 1, maxval(sim%basin_tree%basins(:)%strahler_order)
@@ -57,6 +58,7 @@ contains
                 call rosen%update_mask(mask_basin, error)
                 if (allocated(error)) return
                 call rosen%rosace_argum_tol_opt(1e-6)
+                call update_opti()
             enddo
         endif
 

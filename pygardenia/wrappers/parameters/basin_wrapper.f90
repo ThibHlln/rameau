@@ -11,6 +11,7 @@ module wrapper_basin
     use mod_pumping
     use mod_groundwater
     use mod_meteo
+    use mod_forecast_parameters
     use mod_utils_strings
 
     implicit none
@@ -256,6 +257,25 @@ contains
         ptr2 = c_loc(var%river)
     end subroutine
 
+    subroutine basin_set_forecast_parameters(ptr, ptr2) bind(c)
+        type(c_ptr), intent(in) :: ptr
+        type(c_ptr), intent(in) :: ptr2
+
+        type(basin), pointer :: var
+        type(forecast_parameters), pointer :: var2
+        call c_f_pointer(ptr, var)
+        call c_f_pointer(ptr2, var2)
+        var%forecast = var2
+    end subroutine
+
+    subroutine basin_get_forecast_parameters(ptr, ptr2) bind(c)
+        type(c_ptr), intent(in) :: ptr
+        type(c_ptr), intent(out) :: ptr2
+
+        type(basin), pointer :: var
+        call c_f_pointer(ptr, var)
+        ptr2 = c_loc(var%forecast)
+    end subroutine
   
     subroutine basin_set_correction(ptr, ptr2) bind(c)
         type(c_ptr), intent(in) :: ptr

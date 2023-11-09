@@ -17,6 +17,7 @@ class Basin(BaseWrapperClass):
     :param pumping: Default to None.
     :param groundwater: Default to None.
     :param meteo: Default to None.
+    :param forecast_parameters: Default to None
     """
     def __init__(
         self,
@@ -24,13 +25,14 @@ class Basin(BaseWrapperClass):
         is_confluence: bool = False,
         river: Optional[Union[dict, pg.River]] = None,
         correction: Optional[Union[dict, pg.Correction]] = None,
-        thornthwaite_reservoir: Optional[dict | pg.ThornthwaiteReservoir] = None,
-        progressive_reservoir: Optional[dict | pg.ProgressiveReservoir] = None,
-        transfer_reservoir: Optional[dict | pg.TransferReservoir] = None,
-        snow_reservoir: Optional[dict | pg.SnowReservoir] = None,
-        pumping: Optional[dict | pg.Pumping] = None,
-        groundwater: Optional[dict | pg.Groundwater] = None,
-        meteo: Optional[dict | pg.Meteo] = None
+        thornthwaite_reservoir: Optional[Union[dict, pg.ThornthwaiteReservoir]] = None,
+        progressive_reservoir: Optional[Union[dict, pg.ProgressiveReservoir]] = None,
+        transfer_reservoir: Optional[Union[dict, pg.TransferReservoir]] = None,
+        snow_reservoir: Optional[Union[dict, pg.SnowReservoir]] = None,
+        pumping: Optional[Union[dict, pg.Pumping]] = None,
+        groundwater: Optional[Union[dict, pg.Groundwater]] = None,
+        meteo: Optional[Union[dict, pg.Meteo]] = None,
+        forecast_parameters: Optional[Union[dict, pg.ForecastParameters]] = None
     ) -> None:
         self.name: str
         self.is_confluence: bool
@@ -43,6 +45,7 @@ class Basin(BaseWrapperClass):
         self.pumping: pg.Pumping
         self.groundwater: pg.Groundwater
         self.meteo: pg.Meteo
+        self.forecast_parameters: pg.ForecastParameters
         self.strahler_order: int
         self.id_basin: int
         self.is_source: bool

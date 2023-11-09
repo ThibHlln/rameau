@@ -14,6 +14,7 @@ from pygardenia.wrappers.parameters.pumping.pumping cimport Pumping
 from pygardenia.wrappers.parameters.groundwater.groundwater cimport Groundwater
 from pygardenia.wrappers.parameters.groundwater.groundwater_reservoir cimport GroundwaterReservoir
 from pygardenia.wrappers.parameters.meteo cimport Meteo
+from pygardenia.wrappers.parameters.forecast.forecast_parameters cimport ForecastParameters
 cimport pygardenia.wrappers.parameters.basin as wrapper
 from pygardenia.wrappers._utils import _build_type, _check_bool, _check_str
 
@@ -24,7 +25,8 @@ cdef class Basin(BaseWrapperClass):
         "correction", "thornthwaite_reservoir",
         "progressive_reservoir", "transfer_reservoir",
         "snow_reservoir", "pumping", "groundwater",
-        "meteo", "strahler_order", "id_basin", 
+        "meteo", "forecast_parameters", 
+        "strahler_order", "id_basin", 
         "_ibasin", "id_downstream", "_iupstream",
     )
     def __cinit__(self, *args, **kwargs):
@@ -49,6 +51,7 @@ cdef class Basin(BaseWrapperClass):
             pumping=None,
             groundwater=None,
             meteo=None,
+            forecast_parameters=None,
         ):
 
         if name is not None:
@@ -95,6 +98,11 @@ cdef class Basin(BaseWrapperClass):
             self.meteo = _build_type(
                 meteo, Meteo
             )
+
+        if forecast_parameters is not None:
+            self.forecast_parameters = _build_type(
+                forecast_parameters, ForecastParameters
+            )
             
     @staticmethod
     cdef Basin _no_alloc():
@@ -110,6 +118,16 @@ cdef class Basin(BaseWrapperClass):
     @river.setter
     def river(self, River var):
         wrapper.basin_set_river(&self._ptr, &var._ptr)
+
+    @property
+    def forecast_parameters(self):
+        var = ForecastParameters._no_alloc()
+        wrapper.basin_get_forecast_parameters(&self._ptr, &var._ptr)
+        return var
+
+    @forecast_parameters.setter
+    def forecast_parameters(self, ForecastParameters var):
+        wrapper.basin_set_forecast_parameters(&self._ptr, &var._ptr)
     
     @property
     def correction(self):
