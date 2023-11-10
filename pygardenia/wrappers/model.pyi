@@ -61,3 +61,6 @@ class Model(BaseWrapperClass):
         quantiles: Optional[Union[np.ndarray[int], list[int]]] = np.ndarray([10, 20, 50, 80, 90]),
         norain=False
     ) -> pg.ForecastSimulation: ...
+    def get_input(self,
+
+        )

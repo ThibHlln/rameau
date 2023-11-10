@@ -1,3 +1,4 @@
+import pandas as pd
 import numpy as np
 cimport numpy as np
 from numpy cimport ndarray
@@ -10,6 +11,7 @@ from pygardenia.wrappers.parameters.basin cimport Basin
 cimport pygardenia.wrappers.parameters.tree as wrapper
 cimport pygardenia.wrappers.mod_main as mod_main
 from pygardenia.wrappers.records.serde_error cimport ErrorType
+from pygardenia.wrappers._utils import rsetattr, rgetattr, _check_literal
 
 cdef class Tree(BaseWrapperClass):
     __slots__ = ("basins", "nbasin", "nconfl", "ngw_reservoir")
@@ -73,6 +75,12 @@ cdef class Tree(BaseWrapperClass):
         self._set_strahler_order()
         self._set_ngw_reservoir()
         self._set_meteo()
+        self._set_id_name_basins()
+
+    @staticmethod
+    cdef Tree _no_alloc():
+        cdef Tree my_tree = Tree.__new__(Tree, _alloc=False)
+        return my_tree
     
     @staticmethod
     def from_csv(path, basins):
@@ -117,7 +125,12 @@ cdef class Tree(BaseWrapperClass):
         tree._set_strahler_order()
         tree._set_ngw_reservoir()
         tree._set_meteo()
+        tree._set_id_name_basins()
         return tree
+    
+    def _set_id_name_basins(self):
+        self.id_basin = [self.basins[i].id_basin for i in range(self.nbasin)]
+        self.name_basin = [self.basins[i].name for i in range(self.nbasin)]
     
     def to_csv(self, path):
         header = "Basin Upstream Confluence Name\n"
@@ -135,12 +148,61 @@ cdef class Tree(BaseWrapperClass):
                 f.write(line)
                 if i != len(self.basins) - 1:
                     f.write('\n')
-
-    @staticmethod
-    cdef Tree _no_alloc():
-        cdef Tree wrapper = Tree.__new__(Tree, _alloc=False)
-        return wrapper
     
+    def get_parameter(self, parameter, basins=None, basin_id='id'):
+        if basins is not None:
+            if not isinstance(basins, list):
+                basins = [basins]
+        if not isinstance(parameter, str):
+            raise TypeError(f"Expected str, but got {type(parameter)}")
+        _check_literal(basin_id, ["id", "name"])
+        param = {}
+        if isinstance(basins, list):
+            for b in basins:
+                if isinstance(b, float):
+                    b = int(b)
+                if isinstance(b, int):
+                    ipos = self.id_basin.index(b)
+                elif isinstance(b, str):
+                    ipos = self.name_basin.index(b)
+                if basin_id == 'id':
+                    key = self.id_basin[ipos]
+                else:
+                    key = self.name_basin[ipos]
+                param[key] = rgetattr(self.basins[ipos], parameter)
+        elif basins is None:
+            if basin_id == 'id':
+                keys = self.id_basin
+            else:
+                keys = self.name_basin
+            param = {
+                keys[i]:rgetattr(self.basins[i], parameter)
+                for i in range(self.nbasin)
+            }
+        sr = pd.Series(param)
+        sr.name = parameter
+        sr.index.name = 'basin'
+        return sr
+
+    def set_parameter(self, parameter, value, basins=None):
+        if basins is not None:
+            if not isinstance(basins, list):
+                basins = [basins]
+        if not isinstance(parameter, str):
+            raise TypeError(f"Expected str, but got {type(parameter)}")
+        if isinstance(basins, list):
+            for b in basins:
+                if isinstance(b, float):
+                    b = int(b)
+                if isinstance(b, int):
+                    ipos = self.id_basin.index(b)
+                elif isinstance(b, str):
+                    ipos = self.name_basin.index(b)
+                rsetattr(self.basins[ipos], parameter, value)
+        elif basins is None:
+            for i in range(self.nbasin):
+                rsetattr(self.basins[i], parameter, value)
+
     @property
     def nbasin(self):
         cdef int val

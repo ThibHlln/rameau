@@ -51,8 +51,9 @@ class TestModel(BaseTestCase.BaseBasinClass):
             "groundwater":self.gw,
             "meteo":self.meteo,
         }
-        basin = pg.Basin(**basin_keys)
-        tree = pg.Tree([basin, basin], connection={1:2, 2:0})
+        basin1 = pg.Basin(**basin_keys)
+        basin2 = pg.Basin(**basin_keys)
+        tree = pg.Tree([basin1, basin2], connection={1:2, 2:0})
         sim_opts = pg.SimulationOptions(
             name='foo',
             starting_date=datetime.datetime(2000, 1, 1),
@@ -268,6 +269,23 @@ class TestModel(BaseTestCase.BaseBasinClass):
             os.chdir(tmpdirname)
             model = pg.Model.from_toml(fname)
             self.assertEqual(model, model_ref)
+    
+    def test_get_input_rainfall(self):
+        model = pg.Model(**self.keys)
+        df = model.get_input()
+        np.testing.assert_almost_equal(df.values, self.data.data)
+        np.testing.assert_equal(df.index.values, self.dates.values)
+
+    def test_get_input_rainfall(self):
+        model = pg.Model(**self.keys)
+        df = model.get_input("pet")
+        np.testing.assert_almost_equal(df.values, self.data.data)
+        np.testing.assert_equal(df.index.values, self.dates.values)
+
+    def test_get_input_snow(self):
+        model = pg.Model(**self.keys)
+        df = model.get_input("snow")
+        self.assertIsInstance(df, pd.DataFrame)
     
 class TestModelExceptions(unittest.TestCase):
     def setUp(self):

@@ -1,7 +1,8 @@
 from pygardenia.wrappers._base_wrapper_class import BaseWrapperClass
-from typing import Optional, Union
+from typing import Optional, Union, Literal, Any, List
 import pygardenia as pg
 import numpy as np
+import pandas as pd
 
 class Tree(BaseWrapperClass):
     """
@@ -19,10 +20,23 @@ class Tree(BaseWrapperClass):
     ) -> None:
         self.basins: np.ndarray[pg.Basin]
         self.nbasin: int
-    def to_csv(path: str) -> None: ...
+    def to_csv(self, path: str) -> None: ...
+    @staticmethod
     def from_csv(
         path: str,
         basins: Union[list[pg.Basin | dict],
             np.ndarray[pg.Basin | dict],
             dict[int:[pg.Basin | dict]]] = None
     ) -> Tree: ...
+    def get_parameter(
+        self,
+        parameter: str,
+        basins: Optional[Union[int, float, str, list[Union[int, float, str]]]] = None,
+        basin_id: Literal["id", "name"] = 'id'
+    ) -> pd.Series: ...
+    def set_parameter(
+        self,
+        parameter: str,
+        value: Any,
+        basins: Optional[Union[int, float, str, list[Union[int, float, str]]]] = None,
+    ) -> None: ...

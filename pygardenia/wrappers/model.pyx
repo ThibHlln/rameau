@@ -1,6 +1,7 @@
 import datetime
 import numpy as np
 cimport numpy as np
+import pandas as pd
 
 import pygardenia as pg
 
@@ -63,8 +64,8 @@ cdef class Model(BaseWrapperClass):
     
     @staticmethod
     cdef Model _no_alloc():
-        cdef Model wrapper = Model.__new__(Model, _alloc=False)
-        return wrapper
+        cdef Model my_model = Model.__new__(Model, _alloc=False)
+        return my_model
 
     @staticmethod
     def from_toml(path):
@@ -78,6 +79,50 @@ cdef class Model(BaseWrapperClass):
         if error.stat != 0:
             raise RuntimeError(error.message.decode("utf-8"))
         return model
+
+    def get_input(self, variable='rainfall', basin_id='id'):
+        if variable == 'rainfall':
+            return self._get_data(self.input_control.rainfall, basin_id)
+        elif variable == 'pet':
+            return self._get_data(self.input_control.pet, basin_id)
+        elif variable == 'snow':
+            return self._get_data(self.input_control.snow, basin_id)
+        elif variable == 'temperature':
+            return self._get_data(self.input_control.temperature, basin_id)
+        elif variable == 'riverobs':
+            return self._get_data(self.input_control.riverobs, basin_id)
+        elif variable == 'groundwaterobs':
+            return self._get_data(self.input_control.groundwaterobs, basin_id)
+        elif variable == 'riverpumping':
+            return self._get_data(self.input_control.riverpumping, basin_id)
+        elif variable == 'groundwaterpumping':
+            return self._get_data(self.input_control.groundwaterpumping, basin_id)
+        else:
+            raise ValueError(
+                f'Value {variable} for keyword variable not allowed.'
+            )
+
+    def _get_data(self, data, basin_id):
+        columns = self._check_basin_id(basin_id)
+        if np.size(data.data) == 0:
+            return pd.DataFrame()
+        df = pd.DataFrame(
+            data.data, index=data.dates, columns=columns
+        )
+        df.index.name = "date"
+        df.columns.name = "basin"
+        return df
+
+    def _check_basin_id(self, basin_id):
+        if basin_id == 'id':
+            columns = [self.tree.basins[i].id_basin for i in range(self.tree.nbasin)]
+        elif basin_id == 'name':
+            columns = [self.tree.basins[i].name for i in range(self.tree.nbasin)]
+        else:
+            raise ValueError(
+                f'Value {basin_id} for keyword basin_id not allowed.'
+            )
+        return columns
 
     def to_toml(
         self,
@@ -183,6 +228,7 @@ cdef class Model(BaseWrapperClass):
     def tree(self):
         var = Tree._no_alloc()
         wrapper.model_get_tree(&self._ptr, &var._ptr)
+        var._set_id_name_basins()
         return var
     
     @tree.setter

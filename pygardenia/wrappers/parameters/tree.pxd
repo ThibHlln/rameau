@@ -2,6 +2,8 @@ from pygardenia.wrappers._base_wrapper_class cimport BaseWrapperClass
 cdef class Tree(BaseWrapperClass):
     @staticmethod
     cdef Tree _no_alloc()
+    cdef list id_basin
+    cdef list name_basin
 
 cdef extern from '':
     cdef void tree_alloc(void *ptr)
