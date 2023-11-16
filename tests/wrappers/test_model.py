@@ -5,10 +5,8 @@ import numpy as np
 import pandas as pd
 import unittest
 import os
+import shutil
 import tempfile
-import faulthandler
-
-faulthandler.enable()
 
 toml_ref = """[files]
 pet = "pet"
@@ -23,7 +21,7 @@ river.weight = 5
 river.area = {value=524, opti=false}
 thornthwaite.capacity = {value=0, opti=true, sameas=0, lower=0.1, upper=350}
 progressive.capacity = {value=180, opti=true, sameas=0, lower=0.000, upper=650}
-transfer.runsee = {value=600, opti=true, sameas=0, lower=5, upper=9999}
+transfer.runsee = {value=600, opti=true, sameas=0, lower=5.0, upper=9999}
 transfer.halflife = {value=5, opti=true, sameas=0, lower=0.15, upper=50}
 groundwater.watertable-reservoir = 1
 groundwater.weight = 2
@@ -194,6 +192,27 @@ class TestModel(BaseTestCase.BaseBasinClass):
             with open(fname) as ff:
                 self.assertEqual(ff.read(), ref)
     
+    def test_get_input_rainfall(self):
+        model = pg.Model(**self.keys)
+        df = model.get_input()
+        np.testing.assert_almost_equal(df.values, self.data.data)
+        np.testing.assert_equal(df.index.values, self.dates.values)
+
+    def test_get_input_rainfall(self):
+        model = pg.Model(**self.keys)
+        df = model.get_input("pet")
+        np.testing.assert_almost_equal(df.values, self.data.data)
+        np.testing.assert_equal(df.index.values, self.dates.values)
+
+    def test_get_input_snow(self):
+        model = pg.Model(**self.keys)
+        df = model.get_input("snow")
+        self.assertIsInstance(df, pd.DataFrame)
+
+class TestModelFromToml(unittest.TestCase):
+    def setUp(self):
+        self.tmpdirname = tempfile.mkdtemp()
+
     def test_from_toml(self):
         river = pg.River(
             area=dict(value=524, opti=False),
@@ -252,40 +271,27 @@ class TestModel(BaseTestCase.BaseBasinClass):
             input_control=inputs
         )
         model_ref.optimization = opt
-        with tempfile.TemporaryDirectory() as tmpdirname:
-            fname = tmpdirname + '/rainfall'
-            with open(fname , 'w') as f:
-                f.write("Header\n")
-                np.savetxt(f, data)
-            fname = tmpdirname + '/pet'
-            with open(fname , 'w') as f:
-                f.write("Header\n")
-                np.savetxt(f, data)
-            fname = tmpdirname + '/tree'
-            model_ref.tree.to_csv(fname)
-            fname = tmpdirname + '/toml_ref.toml'
-            with open(fname , 'w') as f:
-                f.write(toml_ref)
-            os.chdir(tmpdirname)
-            model = pg.Model.from_toml(fname)
-            self.assertEqual(model, model_ref)
+        fname = self.tmpdirname + '/rainfall'
+        with open(fname , 'w') as f:
+            f.write("Header\n")
+            np.savetxt(f, data)
+        fname = self.tmpdirname + '/pet'
+        with open(fname , 'w') as f:
+            f.write("Header\n")
+            np.savetxt(f, data)
+        fname = self.tmpdirname + '/tree'
+        model_ref.tree.to_csv(fname)
+        fname = self.tmpdirname + '/toml_ref.toml'
+        with open(fname , 'w') as f:
+            f.write(toml_ref)
+        os.chdir(self.tmpdirname)
+        model = pg.Model.from_toml('toml_ref.toml')
+        self.assertEqual(model, model_ref)
     
-    def test_get_input_rainfall(self):
-        model = pg.Model(**self.keys)
-        df = model.get_input()
-        np.testing.assert_almost_equal(df.values, self.data.data)
-        np.testing.assert_equal(df.index.values, self.dates.values)
+    def tearDown(self):
+        shutil.rmtree(self.tmpdirname, ignore_errors=True)
+        os.chdir(os.path.dirname(__file__))
 
-    def test_get_input_rainfall(self):
-        model = pg.Model(**self.keys)
-        df = model.get_input("pet")
-        np.testing.assert_almost_equal(df.values, self.data.data)
-        np.testing.assert_equal(df.index.values, self.dates.values)
-
-    def test_get_input_snow(self):
-        model = pg.Model(**self.keys)
-        df = model.get_input("snow")
-        self.assertIsInstance(df, pd.DataFrame)
     
 class TestModelExceptions(unittest.TestCase):
     def setUp(self):

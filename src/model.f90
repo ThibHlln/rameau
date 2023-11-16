@@ -165,9 +165,11 @@ contains
             do i = 1, self%basin_tree%nbasin
                 associate (obslim => self%basin_tree%basins(i)%river%obslim)
                 if (allocated(self%basin_tree%basins(i)%river%obslim)) then
-                    if (obslim(0) /= obslim(1)) then
-                        where(obs(:, i) < obslim(0)) obs(:, i) = obslim(0)
-                        where(obs(:, i) > obslim(1)) obs(:, i) = obslim(1)
+                    if (obslim(0) - obslim(1) >= 1e-6) then
+                        where(obs(:, i) /= self%inputc%riverobs%nodata)
+                            where(obs(:, i) < obslim(0)) obs(:, i) = obslim(0)
+                            where(obs(:, i) > obslim(1)) obs(:, i) = obslim(1)
+                        end where
                     endif
                 endif
                 end associate
@@ -180,9 +182,11 @@ contains
             do i = 1, self%basin_tree%nbasin
                 associate (obslim => self%basin_tree%basins(i)%gw%obslim)
                 if (allocated(self%basin_tree%basins(i)%gw%obslim)) then
-                    if (obslim(0) /= obslim(1)) then
-                        where(obs(:, i) < obslim(0)) obs(:, i) = obslim(0)
-                        where(obs(:, i) > obslim(1)) obs(:, i) = obslim(1)
+                    if (obslim(0) - obslim(1) >= 1e-6) then
+                        where(obs(:, i) /= self%inputc%groundwaterobs%nodata)
+                            where(obs(:, i) < obslim(0)) obs(:, i) = obslim(0)
+                            where(obs(:, i) > obslim(1)) obs(:, i) = obslim(1)
+                        end where
                     endif
                 endif
                 end associate

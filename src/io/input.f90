@@ -104,23 +104,25 @@ contains
         integer :: islash(4)
         character(len=:), allocatable :: time_fmt
         character(len=1024) :: message
+        character(len=:), allocatable :: tmp
 
         islash(1) = index(buffer, "/")
         islash(2) = index(buffer(sum(islash(:1))+1:), "/")
         islash(3) = index(buffer(sum(islash(:2))+1:), ":")
         islash(4) = index(buffer(sum(islash(:3))+1:), ":")
         if ((islash(1) /= 0.) .and. (islash(2) /= 0.)) then
+            time_fmt = "%d/%m/%Y %H:%M:%S"
             if (islash(3) == 0) then
-                time_fmt = "%d/%m/%Y"
                 ival = sum(islash(:2)) + 5
+                tmp = buffer(:ival)//' 00:00:00'
             else if (islash(4) == 0) then
-                time_fmt = "%d/%m/%Y %H:%M"
                 ival = sum(islash(:3)) + 3
+                tmp = buffer(:ival)//':00:00'
             else
-                time_fmt = "%d/%m/%Y %H:%M:%S"
                 ival = sum(islash(4:)) + 3
+                tmp = buffer(:ival)//':00'
             endif
-            self%dates(iline) = strptime(buffer, time_fmt)
+            self%dates(iline) = strptime(tmp, time_fmt)
         else if ((islash(1) /= 0.)) then
             write(message, *) 'Error: error in parsing dates in file'
             call fatal_error(error, trim(message))

@@ -61,7 +61,8 @@ sources = files([
     'utils/miscellaneous.f90',
     'utils/ridge_regression.f90',
     'utils/tomlf_031_ser.f90',
-    'utils/tomlf_031_utils.f90'
+    'utils/tomlf_031_utils.f90',
+    'set_locale.cpp'
 ])
 
 libgardenia_static = static_library(

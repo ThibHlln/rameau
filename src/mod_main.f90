@@ -9,10 +9,8 @@ module mod_main
     type(model) :: my_model
     class(simulation), allocatable :: my_sim
 
-!contains
-
-    !subroutine reset_model()
-    !    nullify(sim%inputc)
-    !    nullify(sim%outputc)
-    !end subroutine reset_model
+    interface
+        subroutine c_setlocale() bind(c, name='c_setlocale')
+        end subroutine
+    end interface
 end module mod_main
