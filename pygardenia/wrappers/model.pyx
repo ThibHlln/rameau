@@ -14,6 +14,7 @@ from pygardenia.wrappers.parameters.forecast_options cimport ForecastOptions
 from pygardenia.wrappers.parameters.simulation_options cimport SimulationOptions
 from pygardenia.wrappers.parameters.tree cimport Tree
 from pygardenia.wrappers.states.states_control cimport StatesControl
+cimport pygardenia.wrappers.records._keywords as _keywords
 cimport pygardenia.wrappers.mod_main as mod_main
 from pygardenia.wrappers.records.serde_error cimport ErrorType
 cimport pygardenia.wrappers.model as wrapper
@@ -42,30 +43,31 @@ cdef class Model(BaseWrapperClass):
     ):
         # Order of assignment is mandatory:
         # input_control and init_states depend on tree
-        self.tree = _build_type(tree, pg.Tree)
-        self.input_control = _build_type(input_control, pg.InputControl)
+        self.tree = _build_type(tree, Tree)
+        self.input_control = _build_type(input_control, InputControl)
         if init_states is not None:
             if isinstance(init_states, (list, np.ndarray)):
                 self.init_states = pg.StatesControl(states=init_states)
             else:
-                self.init_states = _build_type(init_states, pg.StatesControl)
+                self.init_states = _build_type(init_states, StatesControl)
         else:
             wrapper.model_set_default_init_states(&self._ptr)
 
-        self.optimization = pg.Optimization()
-        self.forecast_options = pg.ForecastOptions()
+        self.optimization = Optimization()
+        self.forecast_options = ForecastOptions()
 
         if simulation_options is not None:
             self.simulation_options = _build_type(
                 simulation_options, SimulationOptions
             )
         else:
-            self.simulation_options = pg.SimulationOptions()
+            self.simulation_options = SimulationOptions()
     
-    @staticmethod
-    cdef Model _no_alloc():
-        cdef Model my_model = Model.__new__(Model, _alloc=False)
-        return my_model
+    #@staticmethod
+    #cdef Model _no_alloc():
+    #    cdef Model my_model = Model.__new__(Model, _alloc=False)
+    #    _keywords.keywords_init_keywords()
+    #    return my_model
 
     @staticmethod
     def from_toml(path):

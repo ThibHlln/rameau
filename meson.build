@@ -1,6 +1,6 @@
 project(
     'gardenia',
-    ['fortran', 'c', 'cython'],
+    ['fortran', 'c', 'cpp', 'cython'],
     default_options : [
         'buildtype=release',
         'b_vscrt=static_from_buildtype',

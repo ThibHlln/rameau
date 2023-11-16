@@ -1,7 +1,8 @@
 from pygardenia.wrappers._base_wrapper_class cimport BaseWrapperClass
 cdef class Model(BaseWrapperClass):
-    @staticmethod
-    cdef Model _no_alloc()
+    pass
+    #@staticmethod
+    #cdef Model _no_alloc()
 
 cdef extern from '':
     cdef void model_alloc(void *ptr)

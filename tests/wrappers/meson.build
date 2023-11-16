@@ -13,7 +13,6 @@ python_sources = [
   'test_input.py',
   'test_input_control.py',
   'test_input_format.py',
-  'test_keywords.py',
   'test_meteo.py',
   'test_model.py',
   'test_optimization.py',

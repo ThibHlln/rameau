@@ -130,7 +130,7 @@ class TestTree(BaseTestCase.BaseBasinClass):
         )
         with tempfile.TemporaryDirectory() as tmpdirname:
             fname = tmpdirname + '/foo'
-            with open(fname, 'w') as f:
+            with open(fname, 'w', encoding='utf-8') as f:
                 f.write(ref)
             tree = pg.Tree.from_csv(
                 fname,

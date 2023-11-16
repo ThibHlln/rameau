@@ -1,6 +1,5 @@
 module wrapper_model
     use iso_c_binding
-    use datetime_module
     use serde_error
 
     use mod_model, only : model
@@ -10,7 +9,7 @@ module wrapper_model
     use mod_simulation
     use mod_opti_simulation
     use mod_forecast_simulation
-    use mod_main, only: error
+    use mod_main, only: error, c_setlocale
     use mod_utils_strings
     use mod_optimization
     use mod_forecast_options
@@ -34,6 +33,7 @@ contains
 
         allocate(var)
 
+        call c_setlocale()
         call init_keywords()
 
         ptr = c_loc(var)
