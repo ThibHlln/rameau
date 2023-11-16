@@ -56,10 +56,7 @@ addopts = "-s"
 install = ['--tags=runtime, python-runtime']
 
 [tool.cibuildwheel]
-#build = "cp310-*"
-# Disable building PyPy wheels on all platforms
 skip = "pp*"
-#
+
 [tool.cibuildwheel.linux]
 archs = ["x86_64"]
-#manylinux-x86_64-image = "manylinux2014"
