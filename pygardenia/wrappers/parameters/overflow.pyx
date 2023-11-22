@@ -1,9 +1,9 @@
-from pygardenia.wrappers._base_wrapper_class cimport BaseWrapperClass
+from pygardenia.wrappers._base_wrapper_class cimport _BaseWrapperClass
 from pygardenia.wrappers.parameters.parameter cimport Parameter
 from pygardenia.wrappers._utils import _build_type, _check_str
 cimport pygardenia.wrappers.parameters.overflow as wrapper
 
-cdef class Overflow(BaseWrapperClass):
+cdef class Overflow(_BaseWrapperClass):
     __slots__ = (
         "threshold", "halflife", "loss"
     )

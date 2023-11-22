@@ -1,5 +1,5 @@
-from pygardenia.wrappers._base_wrapper_class cimport BaseWrapperClass
-cdef class GroundwaterReservoir(BaseWrapperClass):
+from pygardenia.wrappers._base_wrapper_class cimport _BaseWrapperClass
+cdef class GroundwaterReservoir(_BaseWrapperClass):
     @staticmethod
     cdef GroundwaterReservoir _no_alloc()
 

@@ -1,9 +1,9 @@
 from typing import Union
 import numpy as np
-from pygardenia.wrappers._base_wrapper_class import BaseWrapperClass
+from pygardenia.wrappers._base_wrapper_class import _BaseWrapperClass
 import pygardenia as pg
 
-class StatesControl(BaseWrapperClass):
+class StatesControl(_BaseWrapperClass):
     """
     River class.
     

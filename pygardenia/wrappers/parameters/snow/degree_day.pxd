@@ -1,5 +1,5 @@
-from pygardenia.wrappers._base_wrapper_class cimport BaseWrapperClass
-cdef class Degreeday(BaseWrapperClass):
+from pygardenia.wrappers._base_wrapper_class cimport _BaseWrapperClass
+cdef class Degreeday(_BaseWrapperClass):
     @staticmethod
     cdef Degreeday _no_alloc()
 

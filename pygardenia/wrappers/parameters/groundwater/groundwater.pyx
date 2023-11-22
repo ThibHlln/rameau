@@ -2,14 +2,14 @@ from numpy cimport ndarray
 import numpy as np
 from libc.stdlib cimport malloc, free
 
-from pygardenia.wrappers._base_wrapper_class cimport BaseWrapperClass
+from pygardenia.wrappers._base_wrapper_class cimport _BaseWrapperClass
 from pygardenia.wrappers.parameters.parameter cimport Parameter
 from pygardenia.wrappers.parameters.groundwater.groundwater_reservoir cimport GroundwaterReservoir
 from pygardenia.wrappers.parameters.groundwater.storage cimport Storage
 cimport pygardenia.wrappers.parameters.groundwater.groundwater as wrapper
 from pygardenia.wrappers._utils import _build_type, _check_scalar
 
-cdef class Groundwater(BaseWrapperClass):
+cdef class Groundwater(_BaseWrapperClass):
     __slots__ = (
         "reservoir", "weight", "baselevel",
         "watertable", "storage", "obslim"

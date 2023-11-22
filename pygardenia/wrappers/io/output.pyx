@@ -2,10 +2,10 @@ import numpy as np
 cimport numpy as np
 from numpy cimport ndarray
 
-from pygardenia.wrappers._base_wrapper_class cimport BaseWrapperClass
+from pygardenia.wrappers._base_wrapper_class cimport _BaseWrapperClass
 cimport pygardenia.wrappers.io.output as wrapper
 
-cdef class Output(BaseWrapperClass):
+cdef class Output(_BaseWrapperClass):
     __slots__ = ("data",)
     def __cinit__(self, *args, **kwargs):
         self._alloc = kwargs.get("_alloc", True)

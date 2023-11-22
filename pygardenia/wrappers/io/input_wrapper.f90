@@ -2,6 +2,7 @@ module wrapper_input
     use iso_c_binding
     use datetime_module
     use mod_input
+    use mod_my_date
 
 contains
     subroutine input_alloc(ptr) bind(c)
@@ -142,7 +143,7 @@ contains
         type(datetime), pointer :: t1(:)
 
         call c_f_pointer(ptr, t)
-        t1(1:d) => t%dates(:)
+        t1(1:d) => t%dates(:)%date
         do i = 1, d
             ptr1(i) = c_loc(t1(i))
         enddo
@@ -156,15 +157,15 @@ contains
         integer :: i
         type(input), pointer :: t
         type(datetime), pointer :: tmp1
-        type(datetime), pointer :: tmp2(:)
+        type(my_date), pointer :: tmp2(:)
 
         call c_f_pointer(ptr, t)
         if (allocated(t%dates)) deallocate(t%dates)
         allocate(t%dates(d))
-        tmp2(1:d) => t%dates
+        tmp2(1:d) => t%dates(:)
         do i = 1, d
             call c_f_pointer(ptr1(i), tmp1)
-            tmp2(i) = tmp1
+            call tmp2(i)%init(tmp1)
         enddo
     end subroutine
 end module wrapper_input

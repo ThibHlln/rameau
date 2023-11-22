@@ -1,5 +1,5 @@
-from pygardenia.wrappers._base_wrapper_class cimport BaseWrapperClass
-cdef class Storage(BaseWrapperClass):
+from pygardenia.wrappers._base_wrapper_class cimport _BaseWrapperClass
+cdef class Storage(_BaseWrapperClass):
     @staticmethod
     cdef Storage _no_alloc()
 

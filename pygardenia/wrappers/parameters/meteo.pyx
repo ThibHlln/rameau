@@ -2,10 +2,10 @@ from numpy cimport ndarray
 import numpy as np
 cimport numpy as np
 
-from pygardenia.wrappers._base_wrapper_class import BaseWrapperClass
+from pygardenia.wrappers._base_wrapper_class import _BaseWrapperClass
 cimport pygardenia.wrappers.parameters.meteo as wrapper
 
-cdef class Meteo(BaseWrapperClass):
+cdef class Meteo(_BaseWrapperClass):
     __slots__ = ("zones", "weights")
     def __cinit__(self, *args, **kwargs):
         self._alloc = kwargs.get("_alloc", True)

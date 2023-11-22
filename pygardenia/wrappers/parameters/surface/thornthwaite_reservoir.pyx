@@ -1,9 +1,9 @@
-from pygardenia.wrappers._base_wrapper_class cimport BaseWrapperClass
+from pygardenia.wrappers._base_wrapper_class cimport _BaseWrapperClass
 from pygardenia.wrappers.parameters.parameter cimport Parameter
 from pygardenia.wrappers._utils import _build_type
 cimport pygardenia.wrappers.parameters.surface.thornthwaite_reservoir as wrapper
 
-cdef class ThornthwaiteReservoir(BaseWrapperClass):
+cdef class ThornthwaiteReservoir(_BaseWrapperClass):
     __slots__ = ("capacity",)
     def __cinit__(self, *args, **kwargs):
         self._alloc = kwargs.get("_alloc", True)

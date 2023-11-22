@@ -1,15 +1,14 @@
 module mod_spinup_options
-    use datetime_module
-
-    use mod_miscellaneous
+    use kind_parameter, only: i8
+    use mod_my_date
     use serde_error
 
     implicit none
 
     type :: spinup_options
         integer :: cycles
-        type(datetime) :: starting_date
-        type(datetime) :: ending_date
+        type(my_date) :: starting_date
+        type(my_date) :: ending_date
         integer :: istarting_date
         integer :: iending_date
     contains
@@ -23,36 +22,27 @@ contains
     )
         class(spinup_options), intent(inout) :: self
         integer, intent(inout) :: sim_istarting_date
-        type(datetime), intent(in) :: dates(:)
+        integer(i8), intent(in) :: dates(:)
         type(error_type), allocatable, intent(out) :: error
 
-        self%istarting_date = 0
-        self%iending_date = 0
+        integer(i8) :: i
 
-        if (self%starting_date /= datetime(1900, 1, 1)) then
-            if (any(self%starting_date == dates)) then
-                call find_date_pos( &
-                    self%starting_date, &
-                    dates, self%istarting_date &
-                )
-            else
+        if (self%starting_date%date_sec /= huge(i)) then
+            self%istarting_date = findloc(dates, self%starting_date%date_sec, dim=1)
+            if (self%istarting_date == 0) then
                 call fatal_error( &
                     error, "Spinup starting date not included in simulation dates" &
                 )
                 return
             endif
         else
-            self%starting_date = dates(1)
+            call self%starting_date%init_from_sec(dates(1))
             self%istarting_date = 1
         endif
 
-        if (self%ending_date /= datetime(1900, 1, 1)) then
-            if (any(self%ending_date == dates)) then
-                call find_date_pos( &
-                    self%ending_date, &
-                    dates, self%iending_date &
-                )
-            else
+        if (self%ending_date%date_sec /= huge(i)) then
+            self%iending_date = findloc(dates, self%ending_date%date_sec, dim=1)
+            if (self%iending_date == 0) then
                 call fatal_error( &
                     error, "Spinup ending date not included in simulation dates" &
                 )
@@ -61,7 +51,7 @@ contains
         else
             self%iending_date = sim_istarting_date - 1
             if (self%iending_date > 0) then
-                self%ending_date = dates(self%iending_date)
+                call self%ending_date%init_from_sec(dates(self%iending_date))
             endif
         endif
 

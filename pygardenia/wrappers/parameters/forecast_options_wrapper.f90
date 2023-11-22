@@ -1,4 +1,5 @@
 module wrapper_forecast
+    use kind_parameter, only: i8
     use iso_c_binding
     use datetime_module
     use mod_forecast_options, only : forecast_options
@@ -6,6 +7,8 @@ module wrapper_forecast
     use mod_input_control
 
     implicit none
+
+    integer(i8), private :: ii
   
     public
 
@@ -28,15 +31,6 @@ contains
         deallocate(var)
     end subroutine
 
-    subroutine forecast_options_set_default_emission_date(ptr) bind(c)
-        type(c_ptr), intent(in) :: ptr
-
-        type(forecast_options), pointer :: var
-        call c_f_pointer(ptr, var)
-        var%emission_date = datetime(1900, 1, 1, 0, 0, 0)
-    end subroutine
-
-  
     subroutine forecast_options_set_emission_date(ptr, ptr1) bind(c)
         type(c_ptr), intent(in) :: ptr
         type(c_ptr), intent(in) :: ptr1
@@ -45,7 +39,7 @@ contains
         type(datetime), pointer :: var1
         call c_f_pointer(ptr, var)
         call c_f_pointer(ptr1, var1)
-        var%emission_date = var1
+        call var%emission_date%init(var1)
     end subroutine
 
     subroutine forecast_options_get_emission_date(ptr, ptr1) bind(c)
@@ -54,18 +48,11 @@ contains
 
         type(forecast_options), pointer :: var
         call c_f_pointer(ptr, var)
-        ptr1 = c_loc(var%emission_date)
+        if (var%emission_date%date_sec /= huge(ii)) then
+            ptr1 = c_loc(var%emission_date%date)
+        endif
     end subroutine
 
-    subroutine forecast_options_set_default_pumping_date(ptr) bind(c)
-        type(c_ptr), intent(in) :: ptr
-
-        type(forecast_options), pointer :: var
-        call c_f_pointer(ptr, var)
-        var%pumping_date = datetime(1900, 1, 1, 0, 0, 0)
-    end subroutine
-
-  
     subroutine forecast_options_set_pumping_date(ptr, ptr1) bind(c)
         type(c_ptr), intent(in) :: ptr
         type(c_ptr), intent(in) :: ptr1
@@ -74,7 +61,7 @@ contains
         type(datetime), pointer :: var1
         call c_f_pointer(ptr, var)
         call c_f_pointer(ptr1, var1)
-        var%pumping_date = var1
+        call var%pumping_date%init(var1)
     end subroutine
 
     subroutine forecast_options_get_pumping_date(ptr, ptr1) bind(c)
@@ -83,7 +70,9 @@ contains
 
         type(forecast_options), pointer :: var
         call c_f_pointer(ptr, var)
-        ptr1 = c_loc(var%pumping_date)
+        if (var%pumping_date%date_sec /= huge(ii)) then
+            ptr1 = c_loc(var%pumping_date%date)
+        endif
     end subroutine
 
     subroutine forecast_options_set_scope(ptr, val) bind(c)
@@ -93,7 +82,7 @@ contains
         type(forecast_options), pointer :: var
         call c_f_pointer(ptr, var)
 
-        var%scope = timedelta(seconds=val)
+        call var%scope%init_from_sec(val)
     end subroutine
     
     subroutine forecast_options_get_scope(ptr, val) bind(c)
@@ -102,7 +91,7 @@ contains
 
         type(forecast_options), pointer :: var
         call c_f_pointer(ptr, var)
-        val = int(var%scope%total_seconds())
+        val = var%scope%delta_sec
     end subroutine
 
     subroutine forecast_options_get_input_control(ptr, ptr1) bind(c)

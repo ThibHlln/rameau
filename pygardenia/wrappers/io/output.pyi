@@ -1,7 +1,7 @@
 import numpy as np
-from pygardenia.wrappers._base_wrapper_class import BaseWrapperClass
+from pygardenia.wrappers._base_wrapper_class import _BaseWrapperClass
 
-class Output(BaseWrapperClass):
+class Output(_BaseWrapperClass):
     """
     Output class.
     """

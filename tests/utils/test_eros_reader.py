@@ -1,6 +1,6 @@
 import unittest
 from unittest.mock import patch
-from pygardenia.helpers import ErosReader, create_model_from_eros
+from pygardenia.utils import ErosReader, create_model_from_eros
 import os
 import datetime
 import pygardenia as pg
@@ -121,7 +121,7 @@ class TestErosReader(unittest.TestCase):
         ref_sim_opt = pg.SimulationOptions(
             starting_date=datetime.datetime(1985, 1, 1),
             spinup_options=pg.SpinupOptions(
-                ending_date=datetime.datetime(1985, 1, 1),
+                ending_date=datetime.datetime(1984, 12, 31),
                 cycles=1
             )
         )
@@ -155,7 +155,7 @@ class TestErosReader(unittest.TestCase):
         ref_sim_opt = pg.SimulationOptions(
             starting_date=datetime.datetime(1985, 1, 1),
             spinup_options=pg.SpinupOptions(
-                ending_date=datetime.datetime(1985, 1, 1),
+                ending_date=datetime.datetime(1984, 12, 31),
                 cycles=1
             )
         )

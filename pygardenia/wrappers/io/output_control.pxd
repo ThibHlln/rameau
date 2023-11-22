@@ -1,5 +1,5 @@
-from pygardenia.wrappers._base_wrapper_class cimport BaseWrapperClass
-cdef class OutputControl(BaseWrapperClass):
+from pygardenia.wrappers._base_wrapper_class cimport _BaseWrapperClass
+cdef class OutputControl(_BaseWrapperClass):
     @staticmethod
     cdef OutputControl _no_alloc()
 

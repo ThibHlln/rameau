@@ -1,13 +1,17 @@
 module mod_input
+    use kind_parameter, only: i8
     use datetime_module
 
     use serde_error
     use mod_abstract_input_output
     use mod_io, only : open_file, count_lines
+    use mod_my_date, only: my_date
 
     implicit none
+
     private
 
+    integer(i8) :: ii
     integer :: iul
 
     type, extends(abstract_input_output), public :: input
@@ -47,11 +51,15 @@ contains
     subroutine init_input(self, nbasin, start, delta)
         class(input), intent(inout) :: self
         integer, intent(in) :: nbasin
-        type(datetime), intent(in) :: start
+        type(my_date), intent(in) :: start
         integer, intent(in) :: delta
 
         self%nbasin = nbasin
-        self%start = start
+        if (start%date_sec /= huge(ii)) then
+            self%start = start
+        else
+            call self%start%init(datetime(1900, 1, 1))
+        endif
         self%delta = delta
     end subroutine
 
@@ -122,14 +130,16 @@ contains
                 ival = sum(islash(4:)) + 3
                 tmp = buffer(:ival)//':00'
             endif
-            self%dates(iline) = strptime(tmp, time_fmt)
+            call self%dates(iline)%init(strptime(tmp, time_fmt))
         else if ((islash(1) /= 0.)) then
             write(message, *) 'Error: error in parsing dates in file'
             call fatal_error(error, trim(message))
             return
         else
             ival = 1
-            self%dates(iline) = self%start + timedelta(seconds=self%delta*(iline - 1))
+            call self%dates(iline)%init_from_sec( &
+                self%start%date_sec + self%delta*(iline - 1) &
+            )
         endif
     end subroutine
 end module mod_input

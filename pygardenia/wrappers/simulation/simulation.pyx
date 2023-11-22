@@ -3,7 +3,7 @@ cimport numpy as np
 import pandas as pd
 from collections import defaultdict
 
-from pygardenia.wrappers._base_wrapper_class cimport BaseWrapperClass
+from pygardenia.wrappers._base_wrapper_class cimport _BaseWrapperClass
 from pygardenia.wrappers.parameters.tree cimport Tree
 from pygardenia.wrappers.parameters.forecast_options cimport ForecastOptions
 from pygardenia.wrappers.parameters.optimization cimport Optimization
@@ -11,7 +11,7 @@ from pygardenia.wrappers.io.output_control cimport OutputControl
 from pygardenia.wrappers.forecast.forecast_output_control cimport ForecastOutputControl
 cimport pygardenia.wrappers.simulation.simulation as wrapper
 
-cdef class Simulation(BaseWrapperClass):
+cdef class Simulation(_BaseWrapperClass):
     __slots__ = (
         "tree", "output_control"
     )

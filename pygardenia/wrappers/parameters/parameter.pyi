@@ -1,6 +1,6 @@
 
-from pygardenia.wrappers._base_wrapper_class import BaseWrapperClass
-class Parameter(BaseWrapperClass):
+from pygardenia.wrappers._base_wrapper_class import _BaseWrapperClass
+class Parameter(_BaseWrapperClass):
     """
     Parameter class.
 

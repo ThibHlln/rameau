@@ -5,7 +5,7 @@ import pandas as pd
 
 import pygardenia as pg
 
-from pygardenia.wrappers._base_wrapper_class cimport BaseWrapperClass
+from pygardenia.wrappers._base_wrapper_class cimport _BaseWrapperClass
 from pygardenia.wrappers.datetime_f cimport Datetime_f
 from pygardenia.wrappers.simulation.simulation cimport Simulation, ForecastSimulation, OptiSimulation
 from pygardenia.wrappers.io.input_control cimport InputControl
@@ -20,7 +20,7 @@ from pygardenia.wrappers.records.serde_error cimport ErrorType
 cimport pygardenia.wrappers.model as wrapper
 from pygardenia.wrappers._utils import _build_type, _check_datetime
 
-cdef class Model(BaseWrapperClass):
+cdef class Model(_BaseWrapperClass):
     __slots__ = (
         "tree", "input_control", "init_states", "simulation_options",
         "optimization", "forecast_options"
@@ -63,12 +63,6 @@ cdef class Model(BaseWrapperClass):
         else:
             self.simulation_options = SimulationOptions()
     
-    #@staticmethod
-    #cdef Model _no_alloc():
-    #    cdef Model my_model = Model.__new__(Model, _alloc=False)
-    #    _keywords.keywords_init_keywords()
-    #    return my_model
-
     @staticmethod
     def from_toml(path):
         cdef Model model = Model.__new__(Model)
@@ -92,9 +86,9 @@ cdef class Model(BaseWrapperClass):
         elif variable == 'temperature':
             return self._get_data(self.input_control.temperature, basin_id)
         elif variable == 'riverobs':
-            return self._get_data(self.input_control.riverobs, basin_id)
+            return self._get_data(self.input_control.riverobs, basin_id, True)
         elif variable == 'groundwaterobs':
-            return self._get_data(self.input_control.groundwaterobs, basin_id)
+            return self._get_data(self.input_control.groundwaterobs, basin_id, True)
         elif variable == 'riverpumping':
             return self._get_data(self.input_control.riverpumping, basin_id)
         elif variable == 'groundwaterpumping':
@@ -104,7 +98,7 @@ cdef class Model(BaseWrapperClass):
                 f'Value {variable} for keyword variable not allowed.'
             )
 
-    def _get_data(self, data, basin_id):
+    def _get_data(self, data, basin_id, nan_nodata=False):
         columns = self._check_basin_id(basin_id)
         if np.size(data.data) == 0:
             return pd.DataFrame()
@@ -113,6 +107,8 @@ cdef class Model(BaseWrapperClass):
         )
         df.index.name = "date"
         df.columns.name = "basin"
+        if nan_nodata:
+            df = df.where(df != data.nodata, np.nan)
         return df
 
     def _check_basin_id(self, basin_id):

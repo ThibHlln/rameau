@@ -1,5 +1,5 @@
-from pygardenia.wrappers._base_wrapper_class cimport BaseWrapperClass
-cdef class Tree(BaseWrapperClass):
+from pygardenia.wrappers._base_wrapper_class cimport _BaseWrapperClass
+cdef class Tree(_BaseWrapperClass):
     @staticmethod
     cdef Tree _no_alloc()
     cdef list id_basin

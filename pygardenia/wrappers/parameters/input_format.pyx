@@ -1,13 +1,13 @@
 import datetime
 
-from pygardenia.wrappers._base_wrapper_class cimport BaseWrapperClass
+from pygardenia.wrappers._base_wrapper_class cimport _BaseWrapperClass
 from pygardenia.wrappers.datetime_f cimport Datetime_f
 cimport pygardenia.wrappers.parameters.input_format as wrapper
 from pygardenia.wrappers._utils import (
     _check_bool, _check_datetime, _check_timedelta
 )
 
-cdef class InputFormat(BaseWrapperClass):
+cdef class InputFormat(_BaseWrapperClass):
     __slots__ = ("meteo_files", "starting_date", "tstep")
     def __cinit__(self, *args, **kwargs):
         self._alloc = kwargs.get("_alloc", True)
@@ -26,8 +26,9 @@ cdef class InputFormat(BaseWrapperClass):
         ):
         _check_bool(meteo_files)
         self.meteo_files = meteo_files
-        _check_datetime(starting_date)
-        self.starting_date = starting_date
+        if starting_date is not None:
+            _check_datetime(starting_date)
+            self.starting_date = starting_date
         _check_timedelta(tstep)
         self.tstep = tstep
 
@@ -48,17 +49,17 @@ cdef class InputFormat(BaseWrapperClass):
 
     @property
     def starting_date(self):
-        cdef void *ptr
         date = Datetime_f._no_alloc()
         wrapper.input_format_get_starting_date(&self._ptr, &date._ptr)
-        return date.getDatetime()
+        if date._ptr:
+            return date.getDatetime()
         
     @starting_date.setter
     def starting_date(self, date):
-        cdef Datetime_f date_f
-        date_f = Datetime_f()
-        date_f.setDatetime(date)
-        wrapper.input_format_set_starting_date(&self._ptr, &date_f._ptr)
+        if date is not None:
+            date_f = Datetime_f()
+            date_f.setDatetime(date)
+            wrapper.input_format_set_starting_date(&self._ptr, &date_f._ptr)
 
     @property
     def tstep(self):

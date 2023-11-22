@@ -1,9 +1,9 @@
-from pygardenia.wrappers._base_wrapper_class import BaseWrapperClass
+from pygardenia.wrappers._base_wrapper_class import _BaseWrapperClass
 from datetime import datetime
 from typing import Optional, Union
 import pygardenia as pg
 
-class SimulationOptions(BaseWrapperClass):
+class SimulationOptions(_BaseWrapperClass):
     """
     Forecast class.
 

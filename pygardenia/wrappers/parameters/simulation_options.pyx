@@ -5,7 +5,7 @@ from pygardenia.wrappers.parameters.spinup_options cimport SpinupOptions
 cimport pygardenia.wrappers.parameters.simulation_options as wrapper
 from pygardenia.wrappers._utils import _check_datetime, _check_str, _build_type
 
-cdef class SimulationOptions(BaseWrapperClass):
+cdef class SimulationOptions(_BaseWrapperClass):
     __slots__ = (
         "name", "starting_date", "spinup_options"
     )
@@ -31,8 +31,6 @@ cdef class SimulationOptions(BaseWrapperClass):
         if starting_date is not None:
             _check_datetime(starting_date)
             self.starting_date = starting_date
-        else:
-            wrapper.simulation_options_set_default_starting_date(&self._ptr)
         
         if spinup_options is not None:
             self.spinup_options = _build_type(spinup_options, SpinupOptions)
@@ -48,13 +46,15 @@ cdef class SimulationOptions(BaseWrapperClass):
     def starting_date(self):
         date = Datetime_f._no_alloc()
         wrapper.simulation_options_get_starting_date(&self._ptr, &date._ptr)
-        return date.getDatetime()
+        if date._ptr:
+            return date.getDatetime()
         
     @starting_date.setter
     def starting_date(self, date):
-        date_f = Datetime_f()
-        date_f.setDatetime(date)
-        wrapper.simulation_options_set_starting_date(&self._ptr, &date_f._ptr)
+        if date is not None:
+            date_f = Datetime_f()
+            date_f.setDatetime(date)
+            wrapper.simulation_options_set_starting_date(&self._ptr, &date_f._ptr)
 
     @property
     def spinup_options(self):

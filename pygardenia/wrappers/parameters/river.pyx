@@ -2,12 +2,12 @@ import numpy as np
 cimport numpy as np
 from numpy cimport ndarray
 
-from pygardenia.wrappers._base_wrapper_class cimport BaseWrapperClass
+from pygardenia.wrappers._base_wrapper_class cimport _BaseWrapperClass
 from pygardenia.wrappers.parameters.parameter cimport Parameter
 cimport pygardenia.wrappers.parameters.river as wrapper
 from pygardenia.wrappers._utils import _build_type
 
-cdef class River(BaseWrapperClass):
+cdef class River(_BaseWrapperClass):
     __slots__ = (
         "area", "minimum_riverflow", "concentration",
         "propagation", "weight", "obslim"

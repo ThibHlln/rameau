@@ -1,10 +1,10 @@
-from pygardenia.wrappers._base_wrapper_class cimport BaseWrapperClass
+from pygardenia.wrappers._base_wrapper_class cimport _BaseWrapperClass
 from pygardenia.wrappers.parameters.parameter cimport Parameter
 from pygardenia.wrappers.parameters.overflow cimport Overflow
 from pygardenia.wrappers._utils import _build_type
 cimport pygardenia.wrappers.parameters.groundwater.groundwater_reservoir as wrapper
 
-cdef class GroundwaterReservoir(BaseWrapperClass):
+cdef class GroundwaterReservoir(_BaseWrapperClass):
     __slots__ = (
         "halflife_baseflow", "halflife_drainage",
         "exchanges", "overflow"

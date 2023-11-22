@@ -1,8 +1,8 @@
-from pygardenia.wrappers._base_wrapper_class import BaseWrapperClass
+from pygardenia.wrappers._base_wrapper_class import _BaseWrapperClass
 from datetime import datetime
 from typing import Optional
 
-class SpinupOptions(BaseWrapperClass):
+class SpinupOptions(_BaseWrapperClass):
     """
     SpinupOptions class.
 

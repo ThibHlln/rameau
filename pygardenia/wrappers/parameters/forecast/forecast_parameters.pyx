@@ -1,10 +1,10 @@
-from pygardenia.wrappers._base_wrapper_class cimport BaseWrapperClass
+from pygardenia.wrappers._base_wrapper_class cimport _BaseWrapperClass
 from pygardenia.wrappers.parameters.parameter cimport Parameter
 from pygardenia.wrappers.parameters.forecast.forecast_correction cimport ForecastCorrection
 cimport pygardenia.wrappers.parameters.forecast.forecast_parameters as wrapper
 from pygardenia.wrappers._utils import _build_type
 
-cdef class ForecastParameters(BaseWrapperClass):
+cdef class ForecastParameters(_BaseWrapperClass):
     __slots__ = ("river", "groundwater")
     def __cinit__(self, *args, **kwargs):
         self._alloc = kwargs.get("_alloc", True)

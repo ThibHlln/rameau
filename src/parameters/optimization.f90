@@ -1,10 +1,10 @@
 module mod_optimization
-    use datetime_module
     use mod_output_format
+    use mod_my_date
 
     type :: optimization
-        type(datetime) :: starting_date 
-        type(datetime) :: ending_date
+        type(my_date) :: starting_date 
+        type(my_date) :: ending_date
         character(len=:), allocatable :: transformation
         character(len=:), allocatable :: selected_basins
         integer :: maxit

@@ -1,4 +1,4 @@
-from pygardenia.wrappers._base_wrapper_class cimport BaseWrapperClass
+from pygardenia.wrappers._base_wrapper_class cimport _BaseWrapperClass
 from pygardenia.wrappers.parameters.parameter cimport Parameter
 from pygardenia.wrappers._utils import _build_type
 cimport pygardenia.wrappers.parameters.surface.progressive_reservoir as wrapper

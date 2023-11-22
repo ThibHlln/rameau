@@ -1,5 +1,5 @@
-from pygardenia.wrappers._base_wrapper_class cimport BaseWrapperClass
-cdef class InputFormat(BaseWrapperClass):
+from pygardenia.wrappers._base_wrapper_class cimport _BaseWrapperClass
+cdef class InputFormat(_BaseWrapperClass):
     @staticmethod
     cdef InputFormat _no_alloc()
 

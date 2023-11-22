@@ -1,9 +1,9 @@
-from pygardenia.wrappers._base_wrapper_class import BaseWrapperClass
+from pygardenia.wrappers._base_wrapper_class import _BaseWrapperClass
 from typing import Optional, Union
 import pygardenia as pg
 import numpy as np
 
-class Groundwater(BaseWrapperClass):
+class Groundwater(_BaseWrapperClass):
     """
     Groundwater class.
 

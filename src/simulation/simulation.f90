@@ -6,9 +6,8 @@ module mod_simulation
     use mod_criteria
     use mod_states_control
     use mod_spinup_options
-    use mod_miscellaneous
+    use mod_my_date
     use mod_simulation_options
-    use datetime_module
 
     implicit none
 
@@ -20,7 +19,7 @@ module mod_simulation
         type(input) :: groundwaterpumping
         type(tree) :: basin_tree
         integer :: ntimestep
-        type(timedelta), allocatable :: deltat(:)
+        integer, allocatable :: deltat(:)
         real, allocatable :: area(:)
         logical, allocatable :: mask(:)
         real, allocatable :: rdelay(:, :)
@@ -183,7 +182,7 @@ contains
         integer :: i, j
 
         associate(basins => self%basin_tree%basins)
-
+        
         do i = 1, self%basin_tree%nbasin
             call basins(i)%river%concentration%init()
             call basins(i)%river%propagation%init()
@@ -263,6 +262,7 @@ contains
         associate(oc => self%outputc)
 
         allocate(tmp(self%ntimestep))
+        tmp(:) = 0.0
 
         ! Initialisation of states
         call self%basin_tree%set_states(init_states)
@@ -499,7 +499,7 @@ contains
         associate( &
             basins => self%basin_tree%basins, &
             flow => self%outputc%riverflow%data(:, ibas), &
-            dt => self%deltat(:)%total_seconds(), &
+            dt => self%deltat(:), &
             oc => self%outputc &
         )
 

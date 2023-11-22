@@ -1,9 +1,9 @@
-from pygardenia.wrappers._base_wrapper_class cimport BaseWrapperClass
-cdef class CriteriaGroundwater(BaseWrapperClass):
+from pygardenia.wrappers._base_wrapper_class cimport _BaseWrapperClass
+cdef class CriteriaGroundwater(_BaseWrapperClass):
     @staticmethod
     cdef CriteriaGroundwater _no_alloc()
 
-cdef class CriteriaRiverflow(BaseWrapperClass):
+cdef class CriteriaRiverflow(_BaseWrapperClass):
     @staticmethod
     cdef CriteriaRiverflow _no_alloc()
 

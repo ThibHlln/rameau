@@ -1,10 +1,10 @@
-from pygardenia.wrappers._base_wrapper_class import BaseWrapperClass
+from pygardenia.wrappers._base_wrapper_class import _BaseWrapperClass
 from typing import Optional, Union, Literal
 from datetime import timedelta, datetime
 import pygardenia as pg
 import numpy as np
 
-class ForecastOptions(BaseWrapperClass):
+class ForecastOptions(_BaseWrapperClass):
     """
     Forecast class.
 

@@ -214,7 +214,7 @@ contains
         if (allocated(error)) return
 
         if (associated(child)) then
-            call read_river(context, error, input%river, child)
+            call read_river(context, error, input, child)
             if (allocated(error)) return
         end if
 
@@ -417,7 +417,7 @@ contains
     subroutine read_river(context, error, input, table)
         type(toml_context), intent(out) :: context
         type(error_type), allocatable, intent(out) :: error
-        type(river), intent(inout) :: input(:)
+        type(basin), intent(inout) :: input(:)
         type(toml_table), intent(inout) :: table
 
         integer :: i
@@ -435,7 +435,7 @@ contains
                 call error_message(yweight, 'real value', stat, &
                     origin, context, error)
                 if (allocated(error)) return
-                input(:)%weight = val
+                input(:)%river%weight = val
             endif
         enddo
 
@@ -446,7 +446,7 @@ contains
             origin, context, error)
         if (allocated(error)) return
         do i = 1, size(input)
-            call read_obslim(context, error, input(i)%obslim, array)
+            call read_obslim(context, error, input(i)%river%obslim, array)
             if (allocated(error)) return
         enddo
 
@@ -456,7 +456,7 @@ contains
         if (allocated(error)) return
 
         if (associated(child)) then
-            call read_parameter(context, error, input%area, child)
+            call read_parameter(context, error, input%river%area, child)
             if (allocated(error)) return
         end if
 
@@ -466,7 +466,7 @@ contains
         if (allocated(error)) return
 
         if (associated(child)) then
-            call read_parameter(context, error, input%minimum_riverflow, child)
+            call read_parameter(context, error, input%river%minimum_riverflow, child)
             if (allocated(error)) return
         end if
 
@@ -476,7 +476,7 @@ contains
         if (allocated(error)) return
 
         if (associated(child)) then
-            call read_parameter(context, error, input%concentration%time, child)
+            call read_parameter(context, error, input%river%concentration%time, child)
             if (allocated(error)) return
         end if
 
@@ -486,7 +486,7 @@ contains
         if (allocated(error)) return
 
         if (associated(child)) then
-            call read_parameter(context, error, input%propagation%time, child)
+            call read_parameter(context, error, input%river%propagation%time, child)
             if (allocated(error)) return
         end if
     end subroutine read_river
@@ -501,11 +501,13 @@ contains
 
         if (associated(array)) then
             call get_value(array, input, stat=stat, origin=origin)
-            call error_message(yprop, 'real value', stat, origin, context, error)
+            call error_message(yobslim, 'real value', stat, origin, context, error)
             if (allocated(error)) return
         else
-            allocate(input(2))
-            input(:) = [0.0, 0.0]
+            if (.not. allocated(input)) then
+                allocate(input(2))
+                input(:) = [0.0, 0.0]
+            endif
         endif
         if (size(input) /= 2) then
             call fatal_error(error, context%report( &
@@ -786,7 +788,7 @@ contains
         ! Requested = .false. since array can be unassociated
         call get_value(table, yweights, array, &
             requested=.false., stat=stat, origin=origin)
-        call error_message(yzones, 'array', stat, &
+        call error_message(yweights, 'array', stat, &
             origin, context, error)
         if (allocated(error)) return
         call read_weights(context, error, input, array)
@@ -824,8 +826,8 @@ contains
 
         do i = 1, size(input)
             if (associated(array)) then
-                call get_value(array, input(i)%meteo%weights)
-                call error_message(yzones, 'real values', stat, &
+                call get_value(array, input(i)%meteo%weights, stat=stat, origin=origin)
+                call error_message(yweights, 'real values', stat, &
                     origin, context, error)
                 if (allocated(error)) return
             endif

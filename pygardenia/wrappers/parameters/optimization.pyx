@@ -1,11 +1,11 @@
 from libc.stdlib cimport malloc, free
 
-from pygardenia.wrappers._base_wrapper_class cimport BaseWrapperClass
+from pygardenia.wrappers._base_wrapper_class cimport _BaseWrapperClass
 from pygardenia.wrappers.datetime_f cimport Datetime_f
 cimport pygardenia.wrappers.parameters.optimization as wrapper
 from pygardenia.wrappers._utils import _check_literal, _check_datetime
 
-cdef class Optimization(BaseWrapperClass):
+cdef class Optimization(_BaseWrapperClass):
     __slots__ = (
         "maxit", "starting_date",
         "ending_date", "method", "transformation",
@@ -35,14 +35,10 @@ cdef class Optimization(BaseWrapperClass):
         if starting_date is not None:
             _check_datetime(starting_date)
             self.starting_date = starting_date
-        else:
-            wrapper.optimization_set_default_starting_date(&self._ptr)
 
         if ending_date is not None:
             _check_datetime(ending_date)
             self.ending_date = ending_date
-        else:
-            wrapper.optimization_set_default_ending_date(&self._ptr)
         
         if transformation is None:
             transformation = "no"
@@ -80,25 +76,29 @@ cdef class Optimization(BaseWrapperClass):
     def starting_date(self):
         date = Datetime_f._no_alloc()
         wrapper.optimization_get_starting_date(&self._ptr, &date._ptr)
-        return date.getDatetime()
+        if date._ptr:
+            return date.getDatetime()
         
     @starting_date.setter
     def starting_date(self, date):
-        date_f = Datetime_f()
-        date_f.setDatetime(date)
-        wrapper.optimization_set_starting_date(&self._ptr, &date_f._ptr)
+        if date is not None:
+            date_f = Datetime_f()
+            date_f.setDatetime(date)
+            wrapper.optimization_set_starting_date(&self._ptr, &date_f._ptr)
 
     @property
     def ending_date(self):
         date = Datetime_f._no_alloc()
         wrapper.optimization_get_ending_date(&self._ptr, &date._ptr)
-        return date.getDatetime()
+        if date._ptr:
+            return date.getDatetime()
         
     @ending_date.setter
     def ending_date(self, date):
-        date_f = Datetime_f()
-        date_f.setDatetime(date)
-        wrapper.optimization_set_ending_date(&self._ptr, &date_f._ptr)
+        if date is not None:
+            date_f = Datetime_f()
+            date_f.setDatetime(date)
+            wrapper.optimization_set_ending_date(&self._ptr, &date_f._ptr)
 
     @property
     def transformation(self):

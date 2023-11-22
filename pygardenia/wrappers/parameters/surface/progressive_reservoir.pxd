@@ -1,5 +1,5 @@
-from pygardenia.wrappers._base_wrapper_class cimport BaseWrapperClass
-cdef class ProgressiveReservoir(BaseWrapperClass):
+from pygardenia.wrappers._base_wrapper_class cimport _BaseWrapperClass
+cdef class ProgressiveReservoir(_BaseWrapperClass):
     @staticmethod
     cdef ProgressiveReservoir _no_alloc()
 

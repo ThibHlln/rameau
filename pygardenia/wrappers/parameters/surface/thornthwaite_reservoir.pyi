@@ -1,8 +1,8 @@
 from typing import Optional
 import pygardenia as pg
-from pygardenia.wrappers._base_wrapper_class import BaseWrapperClass
+from pygardenia.wrappers._base_wrapper_class import _BaseWrapperClass
 
-class ThornthwaiteReservoir(BaseWrapperClass):
+class ThornthwaiteReservoir(_BaseWrapperClass):
     """
     ThornwaiteReservoir Reservoir.
     

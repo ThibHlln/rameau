@@ -1,9 +1,9 @@
-from pygardenia.wrappers._base_wrapper_class cimport BaseWrapperClass
+from pygardenia.wrappers._base_wrapper_class cimport _BaseWrapperClass
 from pygardenia.wrappers.parameters.parameter cimport Parameter
 cimport pygardenia.wrappers.parameters.correction as wrapper
 from pygardenia.wrappers._utils import _build_type
 
-cdef class Correction(BaseWrapperClass):
+cdef class Correction(_BaseWrapperClass):
     __slots__ = ("area", "rainfall", "pet")
     def __cinit__(self, *args, **kwargs):
         self._alloc = kwargs.get("_alloc", True)

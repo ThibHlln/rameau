@@ -2,6 +2,7 @@ module mod_forecast_output_control
     use datetime_module
     use mod_member
     use mod_tree
+    use mod_my_date
 
     implicit none
 

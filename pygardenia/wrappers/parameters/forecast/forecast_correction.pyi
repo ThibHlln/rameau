@@ -1,6 +1,6 @@
-from pygardenia.wrappers._base_wrapper_class import BaseWrapperClass
+from pygardenia.wrappers._base_wrapper_class import _BaseWrapperClass
 
-class ForecastCorrection(BaseWrapperClass):
+class ForecastCorrection(_BaseWrapperClass):
     """
     ForecastCorrection class.
     

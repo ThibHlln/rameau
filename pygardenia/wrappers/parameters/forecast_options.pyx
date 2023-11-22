@@ -6,7 +6,7 @@ from libc.stdlib cimport malloc, free
 
 import pygardenia as pg
 
-from pygardenia.wrappers._base_wrapper_class cimport BaseWrapperClass
+from pygardenia.wrappers._base_wrapper_class cimport _BaseWrapperClass
 from pygardenia.wrappers.datetime_f cimport Datetime_f
 from pygardenia.wrappers.parameters.input_format cimport InputFormat
 from pygardenia.wrappers.io.input_control cimport InputControl
@@ -17,7 +17,7 @@ from pygardenia.wrappers._utils import(
 )
 cimport pygardenia.wrappers.parameters.forecast_options as wrapper
 
-cdef class ForecastOptions(BaseWrapperClass):
+cdef class ForecastOptions(_BaseWrapperClass):
     __slots__ = (
         "emission_date", "scope",
         "input_control", "year_members",
@@ -49,14 +49,10 @@ cdef class ForecastOptions(BaseWrapperClass):
         if emission_date is not None:
             _check_datetime(emission_date)
             self.emission_date = emission_date
-        else:
-            wrapper.forecast_options_set_default_emission_date(&self._ptr)
 
         if pumping_date is not None:
             _check_datetime(pumping_date)
             self.pumping_date = pumping_date
-        else:
-            wrapper.forecast_options_set_default_pumping_date(&self._ptr)
 
         _check_timedelta(scope)
         self.scope = scope
@@ -106,25 +102,29 @@ cdef class ForecastOptions(BaseWrapperClass):
     def emission_date(self):
         date = Datetime_f._no_alloc()
         wrapper.forecast_options_get_emission_date(&self._ptr, &date._ptr)
-        return date.getDatetime()
+        if date._ptr:
+            return date.getDatetime()
         
     @emission_date.setter
     def emission_date(self, date):
-        date_f = Datetime_f()
-        date_f.setDatetime(date)
-        wrapper.forecast_options_set_emission_date(&self._ptr, &date_f._ptr)
+        if date is not None:
+            date_f = Datetime_f()
+            date_f.setDatetime(date)
+            wrapper.forecast_options_set_emission_date(&self._ptr, &date_f._ptr)
 
     @property
     def pumping_date(self):
         date = Datetime_f._no_alloc()
         wrapper.forecast_options_get_pumping_date(&self._ptr, &date._ptr)
-        return date.getDatetime()
+        if date._ptr:
+            return date.getDatetime()
         
     @pumping_date.setter
     def pumping_date(self, date):
-        date_f = Datetime_f()
-        date_f.setDatetime(date)
-        wrapper.forecast_options_set_pumping_date(&self._ptr, &date_f._ptr)
+        if date is not None:
+            date_f = Datetime_f()
+            date_f.setDatetime(date)
+            wrapper.forecast_options_set_pumping_date(&self._ptr, &date_f._ptr)
 
     @property
     def scope(self):

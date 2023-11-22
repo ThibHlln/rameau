@@ -1,7 +1,7 @@
 #include <clocale>
 #include <iomanip>
 
-extern "C" char* c_setlocale() {
+extern "C" void c_setlocale() {
     std::setlocale(LC_NUMERIC, "C");
-    return 0;
+    return;
 }

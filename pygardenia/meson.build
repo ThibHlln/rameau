@@ -1,5 +1,6 @@
 subdir('wrappers')
-subdir('helpers')
+subdir('utils')
+subdir('core')
 
 python_sources = [
   '__init__.py',

@@ -1,8 +1,8 @@
-from pygardenia.wrappers._base_wrapper_class cimport BaseWrapperClass
+from pygardenia.wrappers._base_wrapper_class cimport _BaseWrapperClass
 cimport pygardenia.wrappers.parameters.parameter as cparameter
 from pygardenia.wrappers._utils import _check_bool
 
-cdef class Parameter(BaseWrapperClass):
+cdef class Parameter(_BaseWrapperClass):
     __slots__ = ("value", "opti", "lower", "upper")
     def __cinit__(self, *args, **kwargs):
         self._alloc = kwargs.get("_alloc", True)

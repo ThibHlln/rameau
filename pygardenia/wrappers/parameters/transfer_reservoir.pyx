@@ -1,10 +1,10 @@
-from pygardenia.wrappers._base_wrapper_class cimport BaseWrapperClass
+from pygardenia.wrappers._base_wrapper_class cimport _BaseWrapperClass
 from pygardenia.wrappers.parameters.parameter cimport Parameter
 from pygardenia.wrappers.parameters.overflow cimport Overflow
 cimport pygardenia.wrappers.parameters.transfer_reservoir as wrapper
 from pygardenia.wrappers._utils import _build_type
 
-cdef class TransferReservoir(BaseWrapperClass):
+cdef class TransferReservoir(_BaseWrapperClass):
     __slots__ = ("runsee", "halflife", "overflow")
     def __cinit__(self, **kwargs):
         self._alloc = kwargs.get("_alloc", True)

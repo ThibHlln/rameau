@@ -1,9 +1,12 @@
 module input_format_wrapper
+    use kind_parameter, only: i8
     use iso_c_binding
     use datetime_module
     use mod_input_format, only : input_format
 
     implicit none
+
+    integer(i8), private :: ii
   
     public
 
@@ -61,7 +64,7 @@ contains
         type(datetime), pointer :: var2
         call c_f_pointer(ptr, var)
         call c_f_pointer(ptr2, var2)
-        var%starting_date = var2
+        call var%starting_date%init(var2)
     end subroutine
     
     subroutine input_format_get_starting_date(ptr, ptr2) bind(c)
@@ -70,7 +73,9 @@ contains
 
         type(input_format), pointer :: var
         call c_f_pointer(ptr, var)
-        ptr2 = c_loc(var%starting_date)
+        if (var%starting_date%date_sec /= huge(ii)) then
+            ptr2 = c_loc(var%starting_date%date)
+        endif
     end subroutine
     
     subroutine input_format_set_tstep(ptr, val) bind(c)
@@ -79,8 +84,7 @@ contains
 
         type(input_format), pointer :: var
         call c_f_pointer(ptr, var)
-
-        var%tstep = timedelta(seconds=val)
+        call var%tstep%init_from_sec(val)
     end subroutine
     
     subroutine input_format_get_tstep(ptr, val) bind(c)
@@ -89,7 +93,7 @@ contains
 
         type(input_format), pointer :: var
         call c_f_pointer(ptr, var)
-        val = int(var%tstep%total_seconds())
+        val = var%tstep%delta_sec
     end subroutine
   
 end module

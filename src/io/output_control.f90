@@ -8,6 +8,7 @@ module mod_output_control
     use mod_criteria
     use mod_output_format
     use mod_states_control
+    use mod_my_date
 
     implicit none
 
@@ -156,7 +157,7 @@ contains
         ]
 
         gw_header = [ &
-            "Gw_draiage.", &
+            "Gw_drainag.", &
             "Gw_baseflo.", &
             "Gw_exchang.", &
             "Gw_thresho.", &
@@ -175,7 +176,7 @@ contains
             size(header) - 1, '";"'
         write(iul, trim(fmt)) (trim(header(i)), i = 1, size(header))
             
-        write(fmt, '("(", I0, "(F13.2, ", A, "), F13.2)")') &
+        write(fmt, '("(", I0, "(F13.5, ", A, "), F13.5)")') &
             size(header) - 1, '";"'
 
         associate(bas => basin_tree%basins)
@@ -204,7 +205,7 @@ contains
             record(22) = bas(i)%pumping%gw%halflife_fall%time%value
             record(23) = bas(i)%gw%storage%coefficient%value
             do j = 1, basin_tree%ngw_reservoir
-                if (j <= size(bas(j)%gw%res)) then
+                if (j <= size(bas(i)%gw%res)) then
                     record(n + 5 * (j-1) + 1) = bas(i)%gw%res(j)%halflife%tdrain%value
                     record(n + 5 * (j-1) + 2) = bas(i)%gw%res(j)%halflife%tbaseflow%value
                     record(n + 5 * (j-1) + 3) = bas(i)%gw%res(j)%exchanges%value

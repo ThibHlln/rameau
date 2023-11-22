@@ -2,10 +2,10 @@ import numpy as np
 cimport numpy as np
 from numpy cimport ndarray
 
-from pygardenia.wrappers._base_wrapper_class cimport BaseWrapperClass
+from pygardenia.wrappers._base_wrapper_class cimport _BaseWrapperClass
 cimport pygardenia.wrappers.states.states as wrapper
 
-cdef class States(BaseWrapperClass):
+cdef class States(_BaseWrapperClass):
     __slots__ = (
         "h_thornthwaite", "h_progressive", "h_transfer",
         "h_snow", "r_snow", "h_groundwater"

@@ -1,7 +1,7 @@
 from datetime import datetime, timedelta
-from pygardenia.wrappers._base_wrapper_class import BaseWrapperClass
+from pygardenia.wrappers._base_wrapper_class import _BaseWrapperClass
 
-class InputFormat(BaseWrapperClass):
+class InputFormat(_BaseWrapperClass):
     """
     InputFormat class.
     """

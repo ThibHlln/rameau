@@ -1,10 +1,10 @@
 from libc.stdlib cimport malloc, free
 
-from pygardenia.wrappers._base_wrapper_class cimport BaseWrapperClass
+from pygardenia.wrappers._base_wrapper_class cimport _BaseWrapperClass
 cimport pygardenia.wrappers.parameters.files as wrapper
 from pygardenia.wrappers._utils import _check_str
 
-cdef class Files(BaseWrapperClass):
+cdef class Files(_BaseWrapperClass):
     __slots__ = (
         "rainfall", "pet", "temperature",
         "snow", "riverobs", "riverpumping",

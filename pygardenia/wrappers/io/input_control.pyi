@@ -1,10 +1,10 @@
-from pygardenia.wrappers._base_wrapper_class import BaseWrapperClass
+from pygardenia.wrappers._base_wrapper_class import _BaseWrapperClass
 from typing import Optional, Union
 import pygardenia as pg
 import numpy as np
 import pandas as pd
 
-class InputControl(BaseWrapperClass):
+class InputControl(_BaseWrapperClass):
     """
     InputControl class.
 

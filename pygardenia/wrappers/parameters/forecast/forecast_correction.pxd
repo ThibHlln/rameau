@@ -1,5 +1,5 @@
-from pygardenia.wrappers._base_wrapper_class cimport BaseWrapperClass
-cdef class ForecastCorrection(BaseWrapperClass):
+from pygardenia.wrappers._base_wrapper_class cimport _BaseWrapperClass
+cdef class ForecastCorrection(_BaseWrapperClass):
     @staticmethod
     cdef ForecastCorrection _no_alloc()
 

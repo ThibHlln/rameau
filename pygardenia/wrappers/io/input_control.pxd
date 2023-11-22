@@ -1,5 +1,5 @@
-from pygardenia.wrappers._base_wrapper_class cimport BaseWrapperClass
-cdef class InputControl(BaseWrapperClass):
+from pygardenia.wrappers._base_wrapper_class cimport _BaseWrapperClass
+cdef class InputControl(_BaseWrapperClass):
     @staticmethod
     cdef InputControl _no_alloc()
 

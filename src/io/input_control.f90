@@ -1,6 +1,4 @@
 module mod_input_control
-    use datetime_module, only: datetime, timedelta
-
     use serde_error
     use mod_tree
     use mod_input
@@ -22,7 +20,7 @@ module mod_input_control
         type(input) :: riverpumping
         type(input) :: groundwaterobs
         type(input) :: groundwaterpumping
-        type(timedelta), allocatable :: deltat(:)
+        integer, allocatable :: deltat(:)
     contains
         procedure :: init => init_input_control
         procedure, private :: allocate_meteo_input
@@ -263,7 +261,7 @@ contains
 
         call myinput%init( &
             self%nbasin, self%fmt%starting_date, &
-            int(self%fmt%tstep%total_seconds()) &
+            self%fmt%tstep%delta_sec &
         )
         call myinput%allocate_from_file(file, error)
         if (allocated(error)) return
@@ -281,8 +279,8 @@ contains
         allocate(self%deltat(ntimestep))
 
         self%deltat(:ntimestep - 1) = &
-            self%rainfall%dates(2:) - &
-            self%rainfall%dates(:ntimestep-1)
+            int(self%rainfall%dates(2:)%date_sec - &
+            self%rainfall%dates(:ntimestep-1)%date_sec, i4)
         self%deltat(ntimestep) = self%deltat(ntimestep - 1)
     end subroutine
 
@@ -311,7 +309,7 @@ contains
         endif
 
         mask(:) = .false.
-        where(self%rainfall%dates(:) /= field%dates(:)) mask(:) = .true.
+        where(self%rainfall%dates(:)%date_sec /= field%dates(:)%date_sec) mask(:) = .true.
         if (any(mask)) then
             call fatal_error(error, trim(label))
             return

@@ -1,13 +1,13 @@
-from pygardenia.wrappers._base_wrapper_class import BaseWrapperClass
+from pygardenia.wrappers._base_wrapper_class import _BaseWrapperClass
 
-class CriteriaGroundwater(BaseWrapperClass):
+class CriteriaGroundwater(_BaseWrapperClass):
     """
     CriteriaGroundwater class.
     """
     def __init__(self) -> None:
         self.nse: float
     
-class CriteriaRiverflow(BaseWrapperClass):
+class CriteriaRiverflow(_BaseWrapperClass):
     """
     CriteriaRiverflow class.
     """

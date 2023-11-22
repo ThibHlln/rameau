@@ -3,14 +3,14 @@ cimport numpy as np
 from numpy cimport ndarray 
 from libc.stdlib cimport malloc, free
 
-from pygardenia.wrappers._base_wrapper_class cimport BaseWrapperClass
+from pygardenia.wrappers._base_wrapper_class cimport _BaseWrapperClass
 from pygardenia.wrappers.utils.criteria cimport CriteriaGroundwater, CriteriaRiverflow
 from pygardenia.wrappers.io.output cimport Output
 from pygardenia.wrappers.datetime_f cimport Datetime_f
 cimport pygardenia.wrappers.io.output_control as wrapper
 
 
-cdef class OutputControl(BaseWrapperClass):
+cdef class OutputControl(_BaseWrapperClass):
     __slots__ = (
         "dates", "crit_gw", "crit_riv",
         "crit_opti_gw", "crit_opti_riv",

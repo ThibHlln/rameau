@@ -1,9 +1,9 @@
 import pygardenia as pg
 import pandas as pd
-from pygardenia.wrappers._base_wrapper_class import BaseWrapperClass
+from pygardenia.wrappers._base_wrapper_class import _BaseWrapperClass
 from typing import Literal
 
-class Simulation(BaseWrapperClass):
+class Simulation(_BaseWrapperClass):
     """
     Simulation class.
     """

@@ -6,13 +6,6 @@ import pandas as pd
 
 import pygardenia as pg
 
-def convert_eros_to_gardenia9(path, name, encoding='latin-1'):
-    model = create_model_from_eros(path, encoding)
-    model.tree.to_csv(f"{name}.csv")
-    model.input_control.files.tree = f"{name}.csv"
-    model.to_toml(f"{name}.toml")
-    return model
-
 def create_model_from_eros(path, encoding='latin-1'):
     eros = ErosReader()
     files = eros.read_project(path, encoding=encoding)
@@ -35,7 +28,7 @@ def create_model_from_eros(path, encoding='latin-1'):
         files["ros"], gw_pump, riv_pump, encoding=encoding
     )
     forecast = pg.ForecastOptions()
-    forecast.files = pg.Files(
+    forecast.input_control.files = pg.Files(
         rainfall=files["forecast_rainfall"],
         pet=files["forecast_pet"],
         temperature=files["forecast_temperature"],
@@ -217,7 +210,7 @@ class ErosReader():
                 starting_date = datetime.datetime(fyear + start, 1, 1)
             optimization["starting_date"] = starting_date
             simulation_options["starting_date"] = starting_date
-            spinup_options["ending_date"] = starting_date
+            spinup_options["ending_date"] = starting_date - datetime.timedelta(1)
             spinup_options["cycles"] = left_int_equal(f.readline())
             if spinup_options["cycles"] == 0:
                 spinup_options["cycles"] = 1

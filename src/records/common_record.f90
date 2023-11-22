@@ -1,4 +1,5 @@
 module mod_common_record
+    use kind_parameter, only : i4
     use serde_class, only : serde_record
     use serde_error
     use tomlf
@@ -11,20 +12,18 @@ module mod_common_record
     use mod_optimization
     use mod_forecast_options
     use mod_spinup_options
+    use mod_my_date
 
     use mod_keywords
 
     implicit none
 
-    private
-
-    type(datetime) :: datetime_default
-
-    public :: common_record
+    integer(i4), private :: ii4
+    integer(i8), private :: ii
 
     type, extends(serde_record) :: common_record
         character(len=:), allocatable :: name
-        type(datetime) :: starting_date
+        type(my_date) :: starting_date
         type(input_format) :: input_fmt
         type(output_format) :: output_fmt
         type(files) :: filenames
@@ -49,16 +48,19 @@ contains
         type(toml_table), pointer :: child
 
         integer :: stat, origin
-
-        datetime_default = datetime(1900, 1, 1, 0, 0, 0)
+        type(datetime) :: date
 
         call get_value(table, yname, self%name, "simulation", stat=stat, origin=origin)
         call error_message(yname, 'string value', stat, origin, context, error)
         if (allocated(error)) return
 
-        call get_value(table, ystarting_date, self%starting_date, &
-            datetime_default, stat, origin)
+        call get_value(table, ystarting_date, date, &
+            datetime(huge(ii4), 1, 1), stat=stat, origin=origin)
         call error_message(yemission, 'datetime value', stat, origin, context, error)
+        if (allocated(error)) return
+        if (date%getYear() /= huge(ii4)) then
+            call self%starting_date%init(date)
+        endif
 
         call get_value(table, yinput_format, child, stat=stat, origin=origin)
         call error_message(yinput_format, 'table', stat, origin, context, error)
@@ -143,27 +145,35 @@ contains
 
         type(toml_table), pointer :: child
         integer :: stat, origin
-
+        type(datetime) :: date
+        type(timedelta) :: delta
 
         call get_value(table, yforecast, pinput%forecast, &
             .false., stat, origin)
         call error_message(yforecast, 'logical value', stat, origin, context, error)
         if (allocated(error)) return
 
-        call get_value(table, yemission, pinput%emission_date, &
-            datetime_default, stat, origin)
+        call get_value(table, yemission, date, datetime(huge(ii4), 1, 1), stat=stat, origin=origin)
         call error_message(yemission, 'datetime value', stat, origin, context, error)
+        if (allocated(error)) return
+        if (date%getYear() /= huge(ii4)) then
+            call pinput%emission_date%init(date)
+        endif
 
-        call get_value(table, ypumping_date, pinput%pumping_date, &
-            datetime_default, stat, origin)
+        call get_value(table, ypumping_date, date, datetime(huge(ii4), 1, 1), stat=stat, origin=origin)
         call error_message(ypumping_date, 'datetime value', stat, origin, context, error)
+        if (allocated(error)) return
+        if (date%getYear() /= huge(ii4)) then
+            call pinput%pumping_date%init(date)
+        endif
 
         call get_value(table, yscope, child, stat=stat, origin=origin)
         if (.not. associated(child)) then
             call error_message(yscope, 'table', 1, origin, context, error)
             if (allocated(error)) return
         endif
-        call read_time_step(context, error, pinput%scope, child)
+        call read_time_step(context, error, delta, child)
+        call pinput%scope%init(delta)
         if (allocated(error)) return
 
         call get_value(table, ymembers, child, stat=stat, origin=origin)
@@ -312,6 +322,8 @@ contains
 
         type(toml_table), pointer :: child
         integer :: stat, origin
+        type(timedelta) :: delta
+        type(datetime) :: date
 
         call get_value(table, ymeteo_files, pinput%meteo_files, .false., &
             stat=stat, origin=origin)
@@ -319,11 +331,13 @@ contains
             context, error)
         if (allocated(error)) return
 
-        call get_value(table, ystarting_date, pinput%starting_date, &
-            datetime_default, stat, origin)
+        call get_value(table, ystarting_date, date, datetime(1900, 1, 1), stat=stat, origin=origin)
         call error_message(ystarting_date, 'datetime value', stat, origin, &
             context, error)
         if (allocated(error)) return
+        if (date%getYear() /= huge(ii4)) then
+            call pinput%starting_date%init(date)
+        endif
 
         call get_value(table, ytstep, child, stat=stat, origin=origin)
         if (.not. associated(child)) then
@@ -331,7 +345,8 @@ contains
                 context, error)
             if (allocated(error)) return
         endif
-        call read_time_step(context, error, pinput%tstep, child)
+        call read_time_step(context, error, delta, child)
+        call pinput%tstep%init(delta)
         if (allocated(error)) return
     end subroutine
 
@@ -447,6 +462,7 @@ contains
         type(spinup_options), intent(out) :: pinput
         type(toml_table), intent(inout) :: table
 
+        type(datetime) :: date
         integer :: stat, origin
 
         call get_value(table, ycycles, pinput%cycles, 1, stat=stat, origin=origin)
@@ -454,17 +470,21 @@ contains
             context, error)
         if (allocated(error)) return
 
-        call get_value(table, ystarting_date, pinput%starting_date, &
-            datetime_default, stat=stat, origin=origin)
+        call get_value(table, ystarting_date, date, datetime(huge(ii4), 1, 1), stat=stat, origin=origin)
         call error_message(ystarting_date, 'datetime value', stat, origin, &
             context, error)
         if (allocated(error)) return
+        if (date%getYear() /= huge(ii4)) then
+            call pinput%starting_date%init(date)
+        endif
 
-        call get_value(table, yending_date, pinput%ending_date, &
-            datetime_default, stat=stat, origin=origin)
+        call get_value(table, yending_date, date, datetime(huge(ii4), 1, 1), stat=stat, origin=origin)
         call error_message(yending_date, 'datetime value', stat, origin, &
             context, error)
         if (allocated(error)) return
+        if (date%getYear() /= huge(ii4)) then
+            call pinput%ending_date%init(date)
+        endif
     end subroutine
 
     subroutine read_optimization(context, error, pinput, table)
@@ -475,23 +495,28 @@ contains
 
         character(len=1024) :: fmt
         integer :: stat, origin
+        type(datetime) :: date
 
         call get_value(table, ymaxit, pinput%maxit, 0, stat=stat, origin=origin)
         call error_message(ymaxit, 'integer value', stat, origin, &
             context, error)
         if (allocated(error)) return
 
-        call get_value(table, ystarting_date, pinput%starting_date, &
-            datetime_default, stat=stat, origin=origin)
+        call get_value(table, ystarting_date, date, datetime(huge(ii4), 1, 1), stat=stat, origin=origin)
         call error_message(ystarting_date, 'datetime value', stat, origin, &
             context, error)
         if (allocated(error)) return
+        if (date%getYear() /= huge(ii4)) then
+            call pinput%starting_date%init(date)
+        endif
 
-        call get_value(table, yending_date, pinput%ending_date, &
-            datetime_default, stat=stat, origin=origin)
+        call get_value(table, yending_date, date, datetime(huge(ii4), 1, 1), stat=stat, origin=origin)
         call error_message(yending_date, 'datetime value', stat, origin, &
             context, error)
         if (allocated(error)) return
+        if (date%getYear() /= huge(ii4)) then
+            call pinput%ending_date%init(date)
+        endif
 
         call get_value(table, ytransformation, pinput%transformation, &
             "no", stat=stat, origin=origin)
@@ -526,12 +551,10 @@ contains
         class(common_record), intent(inout) :: self
         type(toml_table), intent(inout) :: table
 
-        datetime_default = datetime(1900, 1, 1, 0, 0, 0)
-
         call set_value(table, yname, trim(self%name))
 
-        if (self%starting_date /= datetime_default) then
-            call set_value(table, ystarting_date, self%starting_date)
+        if (self%starting_date%date_sec /= huge(ii)) then
+            call set_value(table, ystarting_date, self%starting_date%date)
         endif
 
         call write_files(table, self%filenames)
@@ -555,12 +578,12 @@ contains
 
         call get_value(table, yspinup, child)
 
-        if (pinput%starting_date /= datetime_default) then
-            call set_value(child, ystarting_date, pinput%starting_date)
+        if (pinput%starting_date%date_sec /= huge(ii)) then
+            call set_value(child, ystarting_date, pinput%starting_date%date)
         endif
 
-        if (pinput%ending_date /= datetime_default) then
-            call set_value(child, yending_date, pinput%ending_date)
+        if (pinput%ending_date%date_sec /= huge(ii)) then
+            call set_value(child, yending_date, pinput%ending_date%date)
         endif
 
         call set_value(child, ycycles, pinput%cycles)
@@ -576,12 +599,12 @@ contains
 
         call set_value(child, ymaxit, pinput%maxit)
 
-        if (pinput%starting_date /= datetime_default) then
-            call set_value(child, ystarting_date, pinput%starting_date)
+        if (pinput%starting_date%date_sec /= huge(ii)) then
+            call set_value(child, ystarting_date, pinput%starting_date%date)
         endif
 
-        if (pinput%ending_date /= datetime_default) then
-            call set_value(child, yending_date, pinput%ending_date)
+        if (pinput%ending_date%date_sec /= huge(ii)) then
+            call set_value(child, yending_date, pinput%ending_date%date)
         endif
 
         call set_value(child, ytransformation, pinput%transformation)
@@ -600,16 +623,16 @@ contains
 
         call set_value(child, yforecast, pinput%forecast)
 
-        if (pinput%emission_date /= datetime_default) then
-            call set_value(child, yemission, pinput%emission_date)
+        if (pinput%emission_date%date_sec /= huge(ii)) then
+            call set_value(child, yemission, pinput%emission_date%date)
         endif
 
-        if (pinput%pumping_date /= datetime_default) then
-            call set_value(child, ypumping_date, pinput%pumping_date)
+        if (pinput%pumping_date%date_sec /= huge(ii)) then
+            call set_value(child, ypumping_date, pinput%pumping_date%date)
         endif
 
-        if (pinput%scope%total_seconds() /= 86400.) then
-            call write_time_step(child, pinput%scope, yscope)
+        if (pinput%scope%delta_sec /= 86400) then
+            call write_time_step(child, pinput%scope%delta, yscope)
         endif
 
         if (allocated(pinput%year_members)) then
@@ -635,14 +658,13 @@ contains
 
         call set_value(child, ymeteo_files, pinput%meteo_files)
 
-        if (pinput%starting_date /= datetime_default) then
-            call set_value(child, ystarting_date, pinput%starting_date)
+        if (pinput%starting_date%date_sec /= huge(ii)) then
+            call set_value(child, ystarting_date, pinput%starting_date%date)
         endif
 
-        if (pinput%tstep%total_seconds() /= 86400.) then
-            call write_time_step(child, pinput%tstep, ystep)
+        if (pinput%tstep%delta_sec /= 86400.) then
+            call write_time_step(child, pinput%tstep%delta, ystep)
         endif
-
     end subroutine
 
     subroutine write_output_format(table, pinput)

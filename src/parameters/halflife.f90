@@ -1,6 +1,4 @@
 module mod_halflife
-    use datetime_module
-    
     use mod_parameter
 
     real, parameter :: xlog2 = log(2.)
@@ -17,7 +15,7 @@ contains
 
     subroutine init_halflife(self, deltat, unit)
         class(halflife), intent(inout) :: self
-        type(timedelta), intent(in) :: deltat(:)
+        integer, intent(in) :: deltat(:)
         character(len=*), optional, intent(in) :: unit
 
         character(len=:), allocatable :: punit
@@ -37,7 +35,7 @@ contains
 
         if (val > 0.) then
             if (punit == "month") then
-                self%value(:) = 1. / (1. - exp(-xlog2 * deltat%total_seconds() / val))
+                self%value(:) = 1. / (1. - exp(-xlog2 * deltat(:) / val))
             else
                 self%value(:) = 1. / (1. - exp(-xlog2 / val))
             endif

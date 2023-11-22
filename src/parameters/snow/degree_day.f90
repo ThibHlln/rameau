@@ -1,6 +1,5 @@
 module mod_degree_day
     use mod_parameter
-    use datetime_module
 
     type :: degree_day
         type(parameter) :: coefficient = parameter( &
@@ -18,11 +17,11 @@ contains
 
     subroutine init_degree_day(self, deltat)
         class(degree_day), intent(inout) :: self
-        type(timedelta), intent(in) :: deltat(:)
+        integer, intent(in) :: deltat(:)
 
         if (allocated(self%cvalue)) deallocate(self%cvalue)
         allocate(self%cvalue(size(deltat)))
 
-        self%cvalue(:) = self%coefficient%value * deltat(:)%total_seconds() / 86400.
+        self%cvalue(:) = self%coefficient%value * deltat(:) / 86400.
     end subroutine init_degree_day
 end module mod_degree_day

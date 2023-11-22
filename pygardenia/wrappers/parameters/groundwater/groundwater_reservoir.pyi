@@ -1,8 +1,8 @@
-from pygardenia.wrappers._base_wrapper_class import BaseWrapperClass
+from pygardenia.wrappers._base_wrapper_class import _BaseWrapperClass
 from typing import Optional
 import pygardenia as pg
 
-class GroundwaterReservoir(BaseWrapperClass):
+class GroundwaterReservoir(_BaseWrapperClass):
     """
     GroundwaterReservoir class.
 

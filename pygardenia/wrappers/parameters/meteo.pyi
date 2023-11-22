@@ -1,8 +1,8 @@
-from pygardenia.wrappers._base_wrapper_class import BaseWrapperClass
+from pygardenia.wrappers._base_wrapper_class import _BaseWrapperClass
 from typing import Union
 import numpy as np
 
-class Meteo(BaseWrapperClass):
+class Meteo(_BaseWrapperClass):
     """
     Meteo class.
 

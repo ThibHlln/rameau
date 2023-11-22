@@ -1,6 +1,6 @@
 from numpy cimport ndarray
 import pandas as pd
-cdef class BaseWrapperClass:
+cdef class _BaseWrapperClass:
     __slots__ = ()
     def __eq__(self, other):
         a = []

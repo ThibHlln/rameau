@@ -206,7 +206,7 @@ contains
         ! Definition of downstream/upstream basins for each basin
         jsource = 0
         do i = 1, self%nbasin
-            self%basins(i)%idownstream = findloc(id_basin(:), id_downstream(i), 1)
+            self%basins(i)%idownstream = findloc(id_basin(:), id_downstream(i), dim=1)
             mask(:) = .false.
             where(id_downstream(:) == id_basin(i)) mask(:) = .true.
             if (allocated(self%basins(i)%iupstream)) deallocate(self%basins(i)%iupstream)

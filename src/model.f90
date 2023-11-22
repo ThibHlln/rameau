@@ -1,6 +1,5 @@
 module mod_model
     use tomlf
-    use datetime_module, only: datetime
     use iso_c_binding, only: c_int16_t, c_null_char
 
     use mod_simulation
@@ -25,7 +24,7 @@ module mod_model
 
     use mod_output_format
 
-    use mod_miscellaneous
+    use mod_my_date
 
     implicit none
 
@@ -51,8 +50,10 @@ module mod_model
         procedure :: check_inputc_nbasin
         procedure :: check_statesc_nbasin
         procedure :: limit_observations
-        procedure :: load_from_toml
-        procedure :: dump_to_toml
+        procedure :: load_from_toml => model_load_from_toml
+        procedure :: model_load_from_toml
+        procedure :: dump_to_toml => model_dump_to_toml
+        procedure :: model_dump_to_toml
         procedure :: write_simulation
         procedure :: write_outputs_from_toml
         procedure :: run_simulation
@@ -160,42 +161,42 @@ contains
 
         integer :: i 
 
-        associate(obs => self%inputc%riverobs%data)
         if (allocated(self%inputc%riverobs%data)) then
+            associate(obs => self%inputc%riverobs%data)
             do i = 1, self%basin_tree%nbasin
-                associate (obslim => self%basin_tree%basins(i)%river%obslim)
                 if (allocated(self%basin_tree%basins(i)%river%obslim)) then
-                    if (obslim(0) - obslim(1) >= 1e-6) then
+                    associate (ol => self%basin_tree%basins(i)%river%obslim)
+                    if (ol(1) - ol(2) >= 1e-6) then
                         where(obs(:, i) /= self%inputc%riverobs%nodata)
-                            where(obs(:, i) < obslim(0)) obs(:, i) = obslim(0)
-                            where(obs(:, i) > obslim(1)) obs(:, i) = obslim(1)
+                            where(obs(:, i) < ol(1)) obs(:, i) = ol(1)
+                            where(obs(:, i) > ol(2)) obs(:, i) = ol(2)
                         end where
                     endif
+                    end associate
                 endif
-                end associate
             enddo
+            end associate
         endif
-        end associate
 
-        associate(obs => self%inputc%groundwaterobs%data)
         if (allocated(self%inputc%groundwaterobs%data)) then
+            associate(obs => self%inputc%groundwaterobs%data)
             do i = 1, self%basin_tree%nbasin
-                associate (obslim => self%basin_tree%basins(i)%gw%obslim)
                 if (allocated(self%basin_tree%basins(i)%gw%obslim)) then
-                    if (obslim(0) - obslim(1) >= 1e-6) then
+                    associate(ol => self%basin_tree%basins(i)%gw%obslim)
+                    if (ol(1) - ol(2) >= 1e-6) then
                         where(obs(:, i) /= self%inputc%groundwaterobs%nodata)
-                            where(obs(:, i) < obslim(0)) obs(:, i) = obslim(0)
-                            where(obs(:, i) > obslim(1)) obs(:, i) = obslim(1)
+                            where(obs(:, i) < ol(1)) obs(:, i) = ol(1)
+                            where(obs(:, i) > ol(2)) obs(:, i) = ol(2)
                         end where
                     endif
+                    end associate
                 endif
-                end associate
             enddo
+            end associate
         endif
-        end associate
     end subroutine
 
-    subroutine load_from_toml(self, file_toml, error)
+    subroutine model_load_from_toml(self, file_toml, error)
         class(model), intent(inout) :: self
         character(len=*), intent(in) :: file_toml
         type(error_type), allocatable, intent(out) :: error
@@ -204,7 +205,7 @@ contains
         type(basin_record) :: bas
 
         type(toml_context) :: context
-
+ 
         call load_bas_and_com(file_toml, com, bas, context, error)
         if (allocated(error)) return
 
@@ -272,13 +273,13 @@ contains
             com%name, &
             com%starting_date, &
             com%spinup, &
-            self%inputc%rainfall%dates, &
+            self%inputc%rainfall%dates%date_sec, &
             error &
         )
         if (allocated(error)) return
     end subroutine
 
-    subroutine dump_to_toml(self, file_toml, sim_opts, basin_tree)
+    subroutine model_dump_to_toml(self, file_toml, sim_opts, basin_tree)
         class(model), intent(inout) :: self
         character(len=*), intent(in) :: file_toml
         type(simulation_options), intent(in) :: sim_opts
@@ -416,7 +417,7 @@ contains
         ! Init ouputc 
         call outputc%init( &
             inputc%rainfall%ntimestep, &
-            inputc%rainfall%dates, &
+            inputc%rainfall%dates%date, &
             self%basin_tree &
         )
 
@@ -446,7 +447,7 @@ contains
 
         call outputc%init( &
             self%inputc%rainfall%ntimestep, &
-            self%inputc%rainfall%dates, &
+            self%inputc%rainfall%dates%date, &
             self%basin_tree &
         )
         select type (sim)
@@ -457,11 +458,9 @@ contains
                 call self%optic%init(opt)
             endif
             call self%optic%optimize(sim, self%init_statesc, error)
+            sim%opt = self%optic%opt
             if (present(opt)) then
-                sim%opt = opt
                 call self%optic%init(opt_save)
-            else
-                sim%opt = self%optic%opt
             endif
             if (allocated(error)) return
         end select
@@ -478,37 +477,55 @@ contains
         type(output_control) :: hist_outputc
         type(forecast_options) :: fcast_save
         type(states_control) :: statesc
+        type(states_control) :: init_spinup_states
 
         inputc = self%inputc
-        call statesc%allocate_states( &
-            self%basin_tree%nbasin, &
-            self%basin_tree%ngw_reservoir &
-        )
 
-        if (present(fcast)) then
-            fcast_save = self%forecastc%fcast
-            call self%forecastc%init(fcast)
-        endif
+        call inputc%apply_meteo_weights(self%basin_tree, error)
+        if (allocated(error)) return
+        call inputc%set_deltat()
+
+        call outputc%init( &
+            inputc%rainfall%ntimestep, &
+            inputc%rainfall%dates%date, &
+            self%basin_tree &
+        )
 
         select type(sim)
         class is (forecast_simulation)
+            ! Applying spinup for get_emission_states
+            call sim%init(self%sim_opts, inputc, outputc, self%basin_tree)
+            call sim%apply_spinup(self%init_statesc, init_spinup_states)
+
+            if (present(fcast)) then
+                fcast_save = self%forecastc%fcast
+                call self%forecastc%init(fcast)
+            endif
+
+            ! Initializing forecast
             call self%forecastc%config_forecast( &
-                self%init_statesc, &
-                inputc, &
-                outputc, &
+                init_spinup_states, &
+                inputc, & ! Used only but not modified
+                outputc, & ! Redefined in forecast_control
                 self%basin_tree, &
                 error &
             )
             if (allocated(error)) return
 
-            if (self%forecastc%fcast%emission_date < self%sim_opts%starting_date) then
+            if (self%forecastc%fcast%emission_date%date_sec < &
+                self%sim_opts%starting_date%date_sec) then
                 call fatal_error( &
                     error, &
                     "Emission date older than simulation starting date" &
                 )
                 return
             endif
- 
+
+            call statesc%allocate_states( &
+                self%basin_tree%nbasin, &
+                self%basin_tree%ngw_reservoir &
+            )
+
             call sim%init(self%sim_opts, inputc, outputc, self%basin_tree)
             call self%forecastc%get_emission_states(sim, statesc)
             call self%forecastc%emit_ensemble_forecast(sim, statesc)
@@ -534,14 +551,11 @@ contains
             call self%forecastc%reallocate_output_control(sim, hist_outputc)
             sim%outputc = hist_outputc
 
+            sim%fcast = self%forecastc%fcast
             if (present(fcast)) then
-                sim%fcast = fcast
                 call self%forecastc%init(fcast_save)
-            else
-                sim%fcast = self%forecastc%fcast
             endif
-
         end select
     end subroutine
-end module mod_model
+end module
 

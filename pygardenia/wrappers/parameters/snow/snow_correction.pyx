@@ -1,9 +1,9 @@
-from pygardenia.wrappers._base_wrapper_class cimport BaseWrapperClass
+from pygardenia.wrappers._base_wrapper_class cimport _BaseWrapperClass
 from pygardenia.wrappers.parameters.parameter cimport Parameter
 from pygardenia.wrappers._utils import _build_type
 cimport pygardenia.wrappers.parameters.snow.snow_correction as wrapper
 
-cdef class SnowCorrection(BaseWrapperClass):
+cdef class SnowCorrection(_BaseWrapperClass):
     __slots__ = (
         "rainfall", "temperature", "pet"
     )

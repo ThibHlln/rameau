@@ -1,5 +1,5 @@
 subdir('wrappers')
-subdir('helpers')
+subdir('utils')
 subdir('examples')
 
 python_sources = [

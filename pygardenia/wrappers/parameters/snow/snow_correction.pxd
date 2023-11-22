@@ -1,5 +1,5 @@
-from pygardenia.wrappers._base_wrapper_class cimport BaseWrapperClass
-cdef class SnowCorrection(BaseWrapperClass):
+from pygardenia.wrappers._base_wrapper_class cimport _BaseWrapperClass
+cdef class SnowCorrection(_BaseWrapperClass):
     @staticmethod
     cdef SnowCorrection _no_alloc()
 

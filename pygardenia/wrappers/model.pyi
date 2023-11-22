@@ -1,10 +1,11 @@
-from pygardenia.wrappers._base_wrapper_class import BaseWrapperClass
+from pygardenia.wrappers._base_wrapper_class import _BaseWrapperClass
 from typing import Optional, Union, Literal
 import pygardenia as pg
 import numpy as np
+import pandas as pd
 import datetime
 
-class Model(BaseWrapperClass):
+class Model(_BaseWrapperClass):
     """
     Model class.
 
@@ -62,5 +63,6 @@ class Model(BaseWrapperClass):
         norain=False
     ) -> pg.ForecastSimulation: ...
     def get_input(self,
-
-        )
+        variable: str,
+        basin_id:str
+        ) -> pd.DataFrame: ...

@@ -3,7 +3,7 @@ import numpy as np
 cimport numpy as np
 from numpy cimport ndarray
 
-from pygardenia.wrappers._base_wrapper_class cimport BaseWrapperClass
+from pygardenia.wrappers._base_wrapper_class cimport _BaseWrapperClass
 from pygardenia.wrappers.parameters.river cimport River
 from pygardenia.wrappers.parameters.correction cimport Correction
 from pygardenia.wrappers.parameters.surface.thornthwaite_reservoir cimport ThornthwaiteReservoir
@@ -19,7 +19,7 @@ cimport pygardenia.wrappers.parameters.basin as wrapper
 from pygardenia.wrappers._utils import _build_type, _check_bool, _check_str
 
 
-cdef class Basin(BaseWrapperClass):
+cdef class Basin(_BaseWrapperClass):
     __slots__ = (
         "name", "is_source", "is_confluence", "river",
         "correction", "thornthwaite_reservoir",

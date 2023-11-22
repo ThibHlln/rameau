@@ -4,11 +4,11 @@ import pandas as pd
 from numpy cimport ndarray
 from libc.stdlib cimport malloc, free
 
-from pygardenia.wrappers._base_wrapper_class cimport BaseWrapperClass
+from pygardenia.wrappers._base_wrapper_class cimport _BaseWrapperClass
 from pygardenia.wrappers.datetime_f cimport Datetime_f
 cimport pygardenia.wrappers.io.input as wrapper
 
-cdef class Input(BaseWrapperClass):
+cdef class Input(_BaseWrapperClass):
     __slots__ = ("data", "nbasin", "ntimestep", "dates", "nodata")
     def __cinit__(self, *args, **kwargs):
         self._alloc = kwargs.get("_alloc", True)

@@ -1,5 +1,5 @@
-from pygardenia.wrappers._base_wrapper_class cimport BaseWrapperClass
-cdef class ForecastOutputControl(BaseWrapperClass):
+from pygardenia.wrappers._base_wrapper_class cimport _BaseWrapperClass
+cdef class ForecastOutputControl(_BaseWrapperClass):
     @staticmethod
     cdef ForecastOutputControl _no_alloc()
 

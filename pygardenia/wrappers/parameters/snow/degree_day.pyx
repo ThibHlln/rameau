@@ -1,9 +1,9 @@
-from pygardenia.wrappers._base_wrapper_class cimport BaseWrapperClass
+from pygardenia.wrappers._base_wrapper_class cimport _BaseWrapperClass
 from pygardenia.wrappers.parameters.parameter cimport Parameter
 from pygardenia.wrappers._utils import _build_type
 cimport pygardenia.wrappers.parameters.snow.degree_day as wrapper
 
-cdef class Degreeday(BaseWrapperClass):
+cdef class Degreeday(_BaseWrapperClass):
     __slots__ = ("coefficient", "temperature")
     def __cinit__(self, *args, **kwargs):
         self._alloc = kwargs.get("_alloc", True)

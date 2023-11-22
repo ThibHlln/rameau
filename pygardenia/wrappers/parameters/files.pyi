@@ -1,6 +1,6 @@
-from pygardenia.wrappers._base_wrapper_class import BaseWrapperClass
+from pygardenia.wrappers._base_wrapper_class import _BaseWrapperClass
 
-class Files(BaseWrapperClass):
+class Files(_BaseWrapperClass):
     """
     Files class.
 

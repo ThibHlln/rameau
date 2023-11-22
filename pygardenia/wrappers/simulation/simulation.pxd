@@ -1,6 +1,6 @@
-from pygardenia.wrappers._base_wrapper_class cimport BaseWrapperClass
+from pygardenia.wrappers._base_wrapper_class cimport _BaseWrapperClass
 
-cdef class Simulation(BaseWrapperClass):
+cdef class Simulation(_BaseWrapperClass):
     @staticmethod
     cdef Simulation _no_alloc()
 

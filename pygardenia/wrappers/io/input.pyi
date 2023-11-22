@@ -1,10 +1,10 @@
 import numpy as np
 import pandas as pd
 from typing import Optional
-from pygardenia.wrappers._base_wrapper_class import BaseWrapperClass
+from pygardenia.wrappers._base_wrapper_class import _BaseWrapperClass
 
 
-class Input(BaseWrapperClass):
+class Input(_BaseWrapperClass):
     """
     Input class.
 

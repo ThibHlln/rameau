@@ -1,5 +1,5 @@
-from pygardenia.wrappers._base_wrapper_class cimport BaseWrapperClass
-cdef class SnowReservoir(BaseWrapperClass):
+from pygardenia.wrappers._base_wrapper_class cimport _BaseWrapperClass
+cdef class SnowReservoir(_BaseWrapperClass):
     @staticmethod
     cdef SnowReservoir _no_alloc()
 

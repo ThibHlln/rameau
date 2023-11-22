@@ -1,7 +1,7 @@
-from pygardenia.wrappers._base_wrapper_class cimport BaseWrapperClass
+from pygardenia.wrappers._base_wrapper_class cimport _BaseWrapperClass
 cimport pygardenia.wrappers.utils.criteria as wrapper
 
-cdef class CriteriaGroundwater(BaseWrapperClass):
+cdef class CriteriaGroundwater(_BaseWrapperClass):
     __slots__ = ("nse",)
     def __cinit__(self, *args, **kwargs):
         self._alloc = kwargs.get("_alloc", True)
@@ -28,7 +28,7 @@ cdef class CriteriaGroundwater(BaseWrapperClass):
         wrapper.criteria_groundwater_set_nse(&self._ptr, &var)
 
 
-cdef class CriteriaRiverflow(BaseWrapperClass):
+cdef class CriteriaRiverflow(_BaseWrapperClass):
     __slots__ = (
         "nse", "kge", "kge_2012",
         "nse_sqrt", "kge_sqrt", "kge_2012_sqrt",

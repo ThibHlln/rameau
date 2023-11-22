@@ -1,11 +1,11 @@
-from pygardenia.wrappers._base_wrapper_class cimport BaseWrapperClass
+from pygardenia.wrappers._base_wrapper_class cimport _BaseWrapperClass
 from pygardenia.wrappers.parameters.parameter cimport Parameter
 from pygardenia.wrappers.parameters.snow.degree_day cimport Degreeday
 from pygardenia.wrappers.parameters.snow.snow_correction cimport SnowCorrection
 cimport pygardenia.wrappers.parameters.snow.snow_reservoir as wrapper
 from pygardenia.wrappers._utils import  _build_type
 
-cdef class SnowReservoir(BaseWrapperClass):
+cdef class SnowReservoir(_BaseWrapperClass):
     __slots__ = (
         "retention", "melting", "degreeday", "correction"
     )

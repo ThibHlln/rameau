@@ -1,9 +1,9 @@
-from pygardenia.wrappers._base_wrapper_class import BaseWrapperClass
+from pygardenia.wrappers._base_wrapper_class import _BaseWrapperClass
 import pygardenia as pg
 import pandas as pd
 import numpy as np
 
-class OutputControl(BaseWrapperClass):
+class OutputControl(_BaseWrapperClass):
     """
     OutputControl class.
     """

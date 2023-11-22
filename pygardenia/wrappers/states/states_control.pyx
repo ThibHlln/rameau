@@ -3,12 +3,12 @@ cimport numpy as np
 from numpy cimport ndarray
 from libc.stdlib cimport malloc, free
 
-from pygardenia.wrappers._base_wrapper_class cimport BaseWrapperClass
+from pygardenia.wrappers._base_wrapper_class cimport _BaseWrapperClass
 from pygardenia.wrappers.states.states cimport States
 cimport pygardenia.wrappers.states.states_control as wrapper
 from pygardenia.wrappers._utils import _build_type
 
-cdef class StatesControl(BaseWrapperClass):
+cdef class StatesControl(_BaseWrapperClass):
     __slots__ = ( "states", )
     def __cinit__(self, *args, **kwargs):
         self._alloc = kwargs.get("_alloc", True)

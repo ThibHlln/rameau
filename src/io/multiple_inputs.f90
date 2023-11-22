@@ -1,6 +1,4 @@
 module mod_multiple_inputs
-    use datetime_module
-
     use serde_error
     use mod_io
     use mod_input
@@ -49,7 +47,7 @@ contains
         character(len=*), intent(in) :: file
         type(error_type), allocatable, intent(out) :: error
 
-        type(Input) :: local
+        type(input) :: local
         character(len=1000) :: file2
         integer :: i, j
         integer :: pindice

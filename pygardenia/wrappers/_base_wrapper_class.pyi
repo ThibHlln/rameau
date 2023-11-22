@@ -1,5 +1,5 @@
 
-class BaseWrapperClass:
+class _BaseWrapperClass:
     """
     Abstract class.
     """

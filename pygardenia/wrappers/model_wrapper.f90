@@ -197,7 +197,7 @@ contains
             var1%name, &
             var1%starting_date, &
             var1%spinup_opts, &
-            var%inputc%rainfall%dates, &
+            var%inputc%rainfall%dates%date_sec, &
             error &
         )
     end subroutine

@@ -1,9 +1,9 @@
-from pygardenia.wrappers._base_wrapper_class cimport BaseWrapperClass
+from pygardenia.wrappers._base_wrapper_class cimport _BaseWrapperClass
 from pygardenia.wrappers.parameters.pumping.pumping_reservoir cimport PumpingReservoir
 from pygardenia.wrappers._utils import _build_type
 cimport pygardenia.wrappers.parameters.pumping.pumping as wrapper
 
-cdef class Pumping(BaseWrapperClass):
+cdef class Pumping(_BaseWrapperClass):
     __slots__ = ("river", "groundwater")
     def __cinit__(self, *args, **kwargs):
         self._alloc = kwargs.get("_alloc", True)

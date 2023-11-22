@@ -6,14 +6,14 @@ from libc.stdlib cimport malloc, free
 
 import pygardenia as pg
 
-from pygardenia.wrappers._base_wrapper_class cimport BaseWrapperClass
+from pygardenia.wrappers._base_wrapper_class cimport _BaseWrapperClass
 from pygardenia.wrappers.parameters.basin cimport Basin
 cimport pygardenia.wrappers.parameters.tree as wrapper
 cimport pygardenia.wrappers.mod_main as mod_main
 from pygardenia.wrappers.records.serde_error cimport ErrorType
 from pygardenia.wrappers._utils import rsetattr, rgetattr, _check_literal
 
-cdef class Tree(BaseWrapperClass):
+cdef class Tree(_BaseWrapperClass):
     __slots__ = ("basins", "nbasin", "nconfl", "ngw_reservoir")
     def __cinit__(self, *args, **kwargs):
         self._alloc = kwargs.get("_alloc", True)

@@ -1,5 +1,5 @@
-from pygardenia.wrappers._base_wrapper_class cimport BaseWrapperClass
-cdef class StatesControl(BaseWrapperClass):
+from pygardenia.wrappers._base_wrapper_class cimport _BaseWrapperClass
+cdef class StatesControl(_BaseWrapperClass):
     @staticmethod
     cdef StatesControl _no_alloc()
 

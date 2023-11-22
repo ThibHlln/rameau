@@ -1,9 +1,9 @@
-from pygardenia.wrappers._base_wrapper_class cimport BaseWrapperClass
+from pygardenia.wrappers._base_wrapper_class cimport _BaseWrapperClass
 from pygardenia.wrappers.parameters.parameter cimport Parameter
 cimport pygardenia.wrappers.parameters.groundwater.storage as wrapper
 from pygardenia.wrappers._utils import _build_type, _check_bool
 
-cdef class Storage(BaseWrapperClass):
+cdef class Storage(_BaseWrapperClass):
     __slots__ = ("coefficient", "regression")
     def __cinit__(self, *args, **kwargs):
         self._alloc = kwargs.get("_alloc", True)

@@ -1,5 +1,5 @@
-from pygardenia.wrappers._base_wrapper_class cimport BaseWrapperClass
-cdef class ThornthwaiteReservoir(BaseWrapperClass):
+from pygardenia.wrappers._base_wrapper_class cimport _BaseWrapperClass
+cdef class ThornthwaiteReservoir(_BaseWrapperClass):
     @staticmethod
     cdef ThornthwaiteReservoir _no_alloc()
 

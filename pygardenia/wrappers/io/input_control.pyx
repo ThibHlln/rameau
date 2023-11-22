@@ -5,7 +5,7 @@ from numpy cimport ndarray
 
 import pygardenia as pg
 
-from pygardenia.wrappers._base_wrapper_class cimport BaseWrapperClass
+from pygardenia.wrappers._base_wrapper_class cimport _BaseWrapperClass
 from pygardenia.wrappers.io.input cimport Input
 from pygardenia.wrappers.parameters.files cimport Files
 from pygardenia.wrappers.parameters.input_format cimport InputFormat
@@ -15,7 +15,7 @@ cimport pygardenia.wrappers.mod_main as mod_main
 from pygardenia.wrappers.records.serde_error cimport ErrorType
 from pygardenia.wrappers._utils import _build_type
 
-cdef class InputControl(BaseWrapperClass):
+cdef class InputControl(_BaseWrapperClass):
     __slots__ = (
         "rainfall", "pet", "snow", "temperature",
         "riverobs", "riverpumping", "groundwaterobs",

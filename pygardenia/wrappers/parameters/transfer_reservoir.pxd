@@ -1,5 +1,5 @@
-from pygardenia.wrappers._base_wrapper_class cimport BaseWrapperClass
-cdef class TransferReservoir(BaseWrapperClass):
+from pygardenia.wrappers._base_wrapper_class cimport _BaseWrapperClass
+cdef class TransferReservoir(_BaseWrapperClass):
     @staticmethod
     cdef TransferReservoir _no_alloc()
 

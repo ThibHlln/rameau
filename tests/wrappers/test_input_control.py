@@ -23,16 +23,20 @@ class TestInputControl(BaseTestCase.BaseParamClass):
     def test_from_files(self):
         with tempfile.TemporaryDirectory() as tmpdirname:
             fname = tmpdirname + '/foo'
+            data = pg.Input(
+                data=np.array([[1.2, 4], [2.2, 5], [3, 6.3]]),
+                dates=pd.date_range("2000-1-1", "2000-1-3")
+            )
             with open(fname , 'w') as f:
                 f.write("Header\n")
-                np.savetxt(f, self.data.data)
+                np.savetxt(f, data.data)
             foo = pg.InputControl.from_files(
                 2, fname, fname,
                 input_format=pg.InputFormat(
                     starting_date=datetime.datetime(2000, 1, 1)
                 )
             )
-            self.assertEqual(self.data, foo.rainfall)
+            self.assertEqual(data, foo.rainfall)
 
     def test_ndarray_dates(self):
         foo = pg.InputControl(

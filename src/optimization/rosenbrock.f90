@@ -1,4 +1,5 @@
 module mod_rosenbrock
+    use kind_parameter, only: i8
     use mod_optimization
     use mod_opti_simulation
     use mod_parameter
@@ -8,7 +9,7 @@ module mod_rosenbrock
     use mod_common_record
     use mod_ridge_regression
     use mod_states_control
-    use mod_miscellaneous
+    use mod_my_date
 
     implicit none
 
@@ -154,15 +155,15 @@ contains
         endif
 
         if (any(bas(:)%river%area%opti)) then
-            dt = real(sim%deltat(1)%total_seconds())
-            if (.not. all(sim%deltat%total_seconds() == dt)) then
+            dt = real(sim%deltat(1))
+            if (.not. all(sim%deltat == dt)) then
                 call fatal_error(error, ("Area optimization through regression &
                                    & not allowed with variable timesteps"))
                 return
             endif
         endif
 
-        call self%check_opti_date(opt%starting_date, self%iopti_start)
+        call self%check_opti_date(opt%starting_date%date_sec, self%iopti_start)
         if (self%iopti_start < 0) then
             self%iopti_start = self%sim%sim_opts%istarting_date
         else if (self%iopti_start < self%sim%sim_opts%istarting_date) then
@@ -176,9 +177,11 @@ contains
             )
             return
         endif
-        self%opt%starting_date = self%sim%inputc%rainfall%dates(self%iopti_start)
+        call self%opt%starting_date%init( &
+            self%sim%inputc%rainfall%dates(self%iopti_start)%date &
+        )
 
-        call self%check_opti_date(opt%ending_date, self%iopti_end)
+        call self%check_opti_date(opt%ending_date%date_sec, self%iopti_end)
         if (self%iopti_end < 0) then
             self%iopti_end = self%sim%ntimestep
         else if (self%iopti_end < self%iopti_start) then
@@ -192,7 +195,9 @@ contains
             )
             return
         endif
-        self%opt%ending_date = self%sim%inputc%rainfall%dates(self%iopti_end)
+        call self%opt%ending_date%init( &
+            self%sim%inputc%rainfall%dates(self%iopti_end)%date &
+        )
 
         if (allocated(self%sim%inputc%riverobs%data)) then
             self%riverobs = self%sim%inputc%riverobs
@@ -255,29 +260,28 @@ contains
 
     subroutine check_opti_date(self, date, iopti)
         class(rosenbrock), intent(inout) :: self
-        type(datetime), intent(in) :: date
+        integer(i8), intent(in) :: date
         integer, intent(out) :: iopti
-        type(datetime) :: default
 
-        integer :: iopti_gw
-        integer :: iopti_river
+        integer :: iopti_gw = 0
+        integer :: iopti_river = 0
 
-        default = datetime(1900, 1, 1)
+        integer(i8) :: ii
+
         iopti = -1
 
-        if (date /= default) then
-            iopti_river = 0
-            iopti_gw = 0
+        if (date /= huge(ii)) then
             if (allocated(self%sim%inputc%riverobs%dates)) then
-                call find_date_pos(date, &
-                    self%sim%inputc%riverobs%dates, &
-                    iopti_river)
+                iopti_river = findloc( &
+                    self%sim%inputc%riverobs%dates%date_sec, date, dim=1 &
+                )
             endif
 
             if (allocated(self%sim%inputc%groundwaterobs%dates)) then
-                call find_date_pos(date, &
-                    self%sim%inputc%groundwaterobs%dates, &
-                    iopti_gw)
+                iopti_gw = findloc( &
+                    self%sim%inputc%groundwaterobs%dates%date_sec, &
+                    date, dim=1 &
+                )
             endif
 
             iopti = max(iopti_river, iopti_gw)
@@ -495,7 +499,7 @@ contains
         
         associate( &
             basins => self%sim%basin_tree%basins, &
-            dt => self%sim%deltat(:)%total_seconds(), &
+            dt => self%sim%deltat(:), &
             oc => self%sim%outputc &
         )
 

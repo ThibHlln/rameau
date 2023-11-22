@@ -1,10 +1,13 @@
 module simulation_options_wrapper
+    use kind_parameter, only: i8
     use iso_c_binding
     use datetime_module
     use mod_simulation_options
     use mod_utils_strings
 
     implicit none
+
+    integer(i8), private :: ii
 
     public
 
@@ -58,14 +61,6 @@ contains
         call copy_string_ftoc(var%name, name)
     end subroutine
 
-    subroutine simulation_options_set_default_starting_date(ptr) bind(c)
-        type(c_ptr), intent(in) :: ptr
-
-        type(simulation_options), pointer :: var
-        call c_f_pointer(ptr, var)
-        var%starting_date = datetime(1900, 1, 1, 0, 0, 0)
-    end subroutine
-
     subroutine simulation_options_set_starting_date(ptr, ptr1) bind(c)
         type(c_ptr), intent(in) :: ptr
         type(c_ptr), intent(in) :: ptr1
@@ -74,7 +69,7 @@ contains
         type(datetime), pointer :: var1
         call c_f_pointer(ptr, var)
         call c_f_pointer(ptr1, var1)
-        var%starting_date = var1
+        call var%starting_date%init(var1)
     end subroutine
 
     subroutine simulation_options_get_starting_date(ptr, ptr1) bind(c)
@@ -83,7 +78,9 @@ contains
 
         type(simulation_options), pointer :: var
         call c_f_pointer(ptr, var)
-        ptr1 = c_loc(var%starting_date)
+        if (var%starting_date%date_sec /= huge(ii)) then
+            ptr1 = c_loc(var%starting_date%date)
+        endif
     end subroutine
 
     subroutine simulation_options_set_spinup_options(ptr, ptr1) bind(c)

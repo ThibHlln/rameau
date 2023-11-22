@@ -3,12 +3,12 @@ cimport numpy as np
 from numpy cimport ndarray 
 from libc.stdlib cimport malloc, free
 
-from pygardenia.wrappers._base_wrapper_class cimport BaseWrapperClass
+from pygardenia.wrappers._base_wrapper_class cimport _BaseWrapperClass
 from pygardenia.wrappers.io.output cimport Output
 cimport pygardenia.wrappers.forecast.forecast_output_control as wrapper
 from pygardenia.wrappers.datetime_f cimport Datetime_f
 
-cdef class ForecastOutputControl(BaseWrapperClass):
+cdef class ForecastOutputControl(_BaseWrapperClass):
     __slots__ = (
         "dates", "riverflow", "watertable"
     )
