@@ -13,10 +13,6 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: win_amd64 - intall mingw64
-        run: |
-          choco install mingw
-
       - name: Build wheels
         uses: pypa/cibuildwheel@v2.16.2
         env:
