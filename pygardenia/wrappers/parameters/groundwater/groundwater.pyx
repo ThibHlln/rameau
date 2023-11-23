@@ -1,5 +1,6 @@
 from numpy cimport ndarray
 import numpy as np
+cimport numpy as np
 from libc.stdlib cimport malloc, free
 
 from pygardenia.wrappers._base_wrapper_class cimport _BaseWrapperClass
