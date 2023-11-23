@@ -8,8 +8,6 @@ import pygardenia as pg
 
 from pygardenia.wrappers._base_wrapper_class cimport _BaseWrapperClass
 from pygardenia.wrappers.datetime_f cimport Datetime_f
-from pygardenia.wrappers.parameters.input_format cimport InputFormat
-from pygardenia.wrappers.io.input_control cimport InputControl
 from pygardenia.wrappers.parameters.files cimport Files
 from pygardenia.wrappers._utils import(
     _check_literal, _check_datetime, _check_timedelta,
@@ -20,7 +18,7 @@ cimport pygardenia.wrappers.parameters.forecast_options as wrapper
 cdef class ForecastOptions(_BaseWrapperClass):
     __slots__ = (
         "emission_date", "scope",
-        "input_control", "year_members",
+        "year_members",
         "correction", "pumping_date", 
         "quantiles_output", "quantiles",
         "norain"
@@ -38,7 +36,6 @@ cdef class ForecastOptions(_BaseWrapperClass):
         self,
         emission_date=None,
         scope=datetime.timedelta(1),
-        input_control=None,
         year_members=None,
         correction=None,
         pumping_date=None,
@@ -63,11 +60,6 @@ cdef class ForecastOptions(_BaseWrapperClass):
             correction, ["no", "halflife"]
         )
         self.correction = correction
-
-        if input_control is not None:
-            self.input_control = _build_type(input_control, InputControl)
-        else:
-            self.input_control = InputControl()
 
         if year_members is not None:
             if isinstance(year_members, list):
@@ -137,16 +129,6 @@ cdef class ForecastOptions(_BaseWrapperClass):
         cdef int var
         var = int(val.total_seconds())
         wrapper.forecast_options_set_scope(&self._ptr,  &var)
-
-    @property
-    def input_control(self):
-        val = InputControl._no_alloc()
-        wrapper.forecast_options_get_input_control(&self._ptr, &val._ptr)
-        return val
-        
-    @input_control.setter
-    def input_control(self, InputControl val):
-        wrapper.forecast_options_set_input_control(&self._ptr, &val._ptr)
 
     @property
     def year_members(self):

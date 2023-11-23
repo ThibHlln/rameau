@@ -189,24 +189,6 @@ contains
             if (allocated(error)) return
         endif
 
-        call get_value(table, yinput_format, child, stat=stat, origin=origin)
-        if (.not. associated(child)) then
-            call error_message(yinput_format, 'table', 1, origin, context, error)
-            if (allocated(error)) return
-        endif
-        call read_input_format(context, error, pinput%inputc%fmt, child)
-        if (allocated(error)) return
-
-        call get_value(table, yfiles, child, requested=.false., &
-            stat=stat, origin=origin)
-        call error_message(yfiles, 'table', stat, origin, context, error)
-        if (allocated(error)) return
-
-        if (associated(child)) then
-            call read_files(context, error, pinput%inputc%filenames, child)
-            if (allocated(error)) return
-        end if
-
         call get_value(table, ycorrection, pinput%correction, &
             "no", stat, origin)
         call error_message(yforecast, 'string value', stat, origin, context, error)
@@ -638,9 +620,6 @@ contains
         if (allocated(pinput%year_members)) then
            call write_year_members(child, pinput%year_members)
         endif
-
-        call write_input_format(child, pinput%inputc%fmt)
-        call write_files_forecast(child, pinput%inputc%filenames)
 
         call set_value(child, ycorrection, pinput%correction)
         call set_value(child, yquantiles_output, pinput%quantiles_output)

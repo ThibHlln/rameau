@@ -94,28 +94,6 @@ contains
         val = var%scope%delta_sec
     end subroutine
 
-    subroutine forecast_options_get_input_control(ptr, ptr1) bind(c)
-        type(c_ptr), intent(in) :: ptr
-        type(c_ptr), intent(out) :: ptr1
-
-        type(forecast_options), pointer :: val
-
-        call c_f_pointer(ptr, val)
-        ptr1 = c_loc(val%inputc)
-    end subroutine
-
-    subroutine forecast_options_set_input_control(ptr, ptr1) bind(c)
-        type(c_ptr), intent(in) :: ptr
-        type(c_ptr), intent(in) :: ptr1
-
-        type(forecast_options), pointer :: val
-        type(input_control), pointer :: val1
-
-        call c_f_pointer(ptr, val)
-        call c_f_pointer(ptr1, val1)
-        val%inputc = val1
-    end subroutine
-
     subroutine forecast_options_get_year_members_size(ptr, d, alloc) bind(c)
         type(c_ptr), intent(in) :: ptr
         integer(c_int), intent(out) :: d

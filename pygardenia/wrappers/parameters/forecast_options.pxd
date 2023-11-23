@@ -14,8 +14,6 @@ cdef extern from '':
     cdef void forecast_options_set_pumping_date(void *ptr, void *ptr1)
     cdef void forecast_options_get_scope(void *ptr, int *val)
     cdef void forecast_options_set_scope(void *ptr, int *val)
-    cdef void forecast_options_get_input_control(void *ptr, void *ptr1)
-    cdef void forecast_options_set_input_control(void *ptr, void *ptr1)
     cdef void forecast_options_get_year_members_size(void *ptr, int *d, bint *alloc)
     cdef void forecast_options_get_year_members(void *ptr, int *val, int *d)
     cdef void forecast_options_set_year_members(void *ptr, int *val, int *d)

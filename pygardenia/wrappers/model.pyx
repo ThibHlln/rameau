@@ -170,7 +170,6 @@ cdef class Model(_BaseWrapperClass):
         self,
         emission_date=None,
         scope=datetime.timedelta(1),
-        input_control=None,
         year_members=None,
         correction=None,
         pumping_date=None,
@@ -180,7 +179,7 @@ cdef class Model(_BaseWrapperClass):
     ):
         attrs = {
             "emission_date":emission_date, "scope":scope,
-            "input_control":input_control, "year_members":year_members,
+            "year_members":year_members,
             "correction":correction, "pumping_date":pumping_date,
             "quantiles_output":quantiles_output, "quantiles":quantiles,
             "norain":norain

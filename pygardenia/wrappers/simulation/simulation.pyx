@@ -180,4 +180,17 @@ cdef class ForecastSimulation(OptiSimulation):
             return df2
         else:
             return pd.DataFrame()
+
+    def get_output(self, variable='riverflow', basin_id='id'):
+        emission_date = self.forecast_options.emission_date
+        if variable == 'riverflow':
+            data = self._get_data(self.output_control.riverflow.data, basin_id)
+            return data.loc[:emission_date]
+        elif variable == 'watertable':
+            data = self._get_data(self.output_control.watertable.data, basin_id)
+            return data.loc[:emission_date]
+        else:
+            raise ValueError(
+                f'Value {variable} for keyword variable not allowed.'
+            )
     

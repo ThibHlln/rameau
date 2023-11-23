@@ -8,9 +8,6 @@ class TestForecastOptions(BaseTestCase.BaseParamClass):
         self.keys = {
             "emission_date":datetime.datetime(1992, 2, 3),
             "scope":datetime.timedelta(30),
-            "input_control":pg.InputControl(
-                rainfall=self.data, pet=self.data,
-            ),
             "year_members":np.array([1992, 1993, 1994]),
             "correction":'halflife',
             "pumping_date":datetime.datetime(1992, 2, 3),

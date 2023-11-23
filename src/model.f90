@@ -59,6 +59,7 @@ module mod_model
         procedure :: run_simulation
         procedure :: run_optimization
         procedure :: run_forecast
+        procedure :: init_inputc_fcast
     end type
 
 contains
@@ -253,20 +254,6 @@ contains
 
         ! Init forecastc
         call self%forecastc%init(com%forecast)
-        if (com%forecast%forecast) then
-            call self%forecastc%fcast%inputc%init( &
-                com%forecast%inputc%fmt, self%basin_tree%nbasin &
-            )
-            call self%forecastc%fcast%inputc%read_meteo_from_files( &
-                com%forecast%inputc%filenames, error &
-            )
-            if (allocated(error)) return
-            call self%forecastc%fcast%inputc%read_observation_from_files( &
-                com%forecast%inputc%filenames, error &
-            )
-            if (allocated(error)) return
-
-        endif
 
         ! Init simulation options
         call self%sim_opts%init( &
@@ -473,45 +460,26 @@ contains
         type(forecast_options), intent(in), optional :: fcast
 
         type(input_control) :: inputc
+        type(input_control) :: inputc_ntimestep
         type(output_control) :: outputc
-        type(output_control) :: hist_outputc
         type(forecast_options) :: fcast_save
         type(states_control) :: statesc
-        type(states_control) :: init_spinup_states
+
+        if (present(fcast)) then
+            fcast_save = self%forecastc%fcast
+            call self%forecastc%init(fcast)
+        endif
 
         inputc = self%inputc
 
-        call inputc%apply_meteo_weights(self%basin_tree, error)
-        if (allocated(error)) return
-        call inputc%set_deltat()
-
-        call outputc%init( &
-            inputc%rainfall%ntimestep, &
-            inputc%rainfall%dates%date, &
-            self%basin_tree &
-        )
-
         select type(sim)
         class is (forecast_simulation)
-            ! Applying spinup for get_emission_states
-            call sim%init(self%sim_opts, inputc, outputc, self%basin_tree)
-            call sim%apply_spinup(self%init_statesc, init_spinup_states)
+            call inputc%set_deltat()
 
-            if (present(fcast)) then
-                fcast_save = self%forecastc%fcast
-                call self%forecastc%init(fcast)
-            endif
-
-            ! Initializing forecast
             call self%forecastc%config_forecast( &
-                init_spinup_states, &
-                inputc, & ! Used only but not modified
-                outputc, & ! Redefined in forecast_control
-                self%basin_tree, &
-                error &
+                inputc, self%basin_tree, error &
             )
             if (allocated(error)) return
-
             if (self%forecastc%fcast%emission_date%date_sec < &
                 self%sim_opts%starting_date%date_sec) then
                 call fatal_error( &
@@ -521,41 +489,111 @@ contains
                 return
             endif
 
+            call inputc%apply_meteo_weights(self%basin_tree, error)
+            if (allocated(error)) return
+
+            call self%init_inputc_fcast(inputc_ntimestep, &
+                self%forecastc%ntimestep, self%forecastc%dates)
+            if (allocated(error)) return
+            inputc = inputc + inputc_ntimestep
+
+            ! On construit outputc de 1 à n + ntimestep
+            call outputc%init(size(inputc%rainfall%dates), &
+                inputc%rainfall%dates%date, self%basin_tree)
+
+            call sim%init(self%sim_opts, inputc, outputc, self%basin_tree)
+
             call statesc%allocate_states( &
                 self%basin_tree%nbasin, &
                 self%basin_tree%ngw_reservoir &
             )
 
-            call sim%init(self%sim_opts, inputc, outputc, self%basin_tree)
-            call self%forecastc%get_emission_states(sim, statesc)
-            call self%forecastc%emit_ensemble_forecast(sim, statesc)
+            call self%forecastc%get_emission_states(sim, self%init_statesc, statesc)
+            call self%forecastc%emit_ensemble_forecast(sim, statesc, error)
+            if (allocated(error)) return
 
             if (self%forecastc%fcast%correction == 'halflife') then
                 call self%forecastc%output_correction_halflife( &
+                    sim%outputc%riverflow%data(self%forecastc%iemission, :), &
                     sim%fcast_outputc%riverflow, &
-                    inputc%riverobs, &
+                    self%inputc%riverobs, &
                     sim%basin_tree%basins(:)%forecast%river%halflife &
                 )
 
                 call self%forecastc%output_correction_halflife( &
+                    sim%outputc%watertable%data(self%forecastc%iemission, :), &
                     sim%fcast_outputc%watertable, &
-                    inputc%groundwaterobs, &
+                    self%inputc%groundwaterobs, &
                     sim%basin_tree%basins(:)%forecast%groundwater%halflife &
                 )
             endif
-
-            ! Update the inputc pointer since it changes while emitting forecasts
-            call sim%update_inputc(inputc)
-
-            ! Reallocate output_control in order to have only historic periods
-            call self%forecastc%reallocate_output_control(sim, hist_outputc)
-            sim%outputc = hist_outputc
 
             sim%fcast = self%forecastc%fcast
             if (present(fcast)) then
                 call self%forecastc%init(fcast_save)
             endif
         end select
+    end subroutine
+
+    subroutine init_inputc_fcast(self, inputc, ntimestep, dates)
+        class(model), intent(inout) :: self
+        type(input_control), intent(out) :: inputc
+        integer, intent(in) :: ntimestep
+        type(my_date), intent(in) :: dates(:)
+
+        call inputc%init( &
+            self%inputc%fmt, self%basin_tree%nbasin &
+        )
+        call inputc%rainfall%init( &
+            inputc%nbasin, self%inputc%fmt%starting_date, &
+            self%inputc%fmt%tstep%delta_sec &
+        )
+        call inputc%rainfall%allocate_from_integer(ntimestep)
+        inputc%rainfall%dates(:) = dates(:)
+
+        call inputc%pet%init( &
+            inputc%nbasin, self%inputc%fmt%starting_date, &
+            self%inputc%fmt%tstep%delta_sec &
+        )
+        call inputc%pet%allocate_from_integer(ntimestep)
+        inputc%pet%dates(:) = dates(:)
+
+        if (allocated(self%inputc%snow%data)) then
+            call inputc%snow%init( &
+                inputc%nbasin, self%inputc%fmt%starting_date, &
+                self%inputc%fmt%tstep%delta_sec &
+            )
+            call inputc%snow%allocate_from_integer(ntimestep)
+            inputc%snow%dates(:) = dates(:)
+        endif
+
+        if (allocated(self%inputc%temperature%data)) then
+            call inputc%temperature%init( &
+                inputc%nbasin, self%inputc%fmt%starting_date, &
+                self%inputc%fmt%tstep%delta_sec &
+            )
+            call inputc%temperature%allocate_from_integer(ntimestep)
+            inputc%temperature%dates(:) = dates(:)
+        endif
+
+        if (allocated(self%inputc%riverpumping%data)) then
+            call inputc%riverpumping%init( &
+                inputc%nbasin, self%inputc%fmt%starting_date, &
+                self%inputc%fmt%tstep%delta_sec &
+            )
+            call inputc%riverpumping%allocate_from_integer(ntimestep)
+            inputc%riverpumping%dates(:) = dates(:)
+        endif
+
+        if (allocated(self%inputc%groundwaterpumping%data)) then
+            call inputc%groundwaterpumping%init( &
+                inputc%nbasin, self%inputc%fmt%starting_date, &
+                self%inputc%fmt%tstep%delta_sec &
+            )
+            call inputc%groundwaterpumping%allocate_from_integer(ntimestep)
+            inputc%groundwaterpumping%dates(:) = dates(:)
+        endif
+        call inputc%set_deltat()
     end subroutine
 end module
 

@@ -23,7 +23,6 @@ class ForecastOptions(_BaseWrapperClass):
         self,
         emission_date: Optional[datetime] = None,
         scope: Union[int, float] = timedelta(1),
-        input_control: Optional[Union[dict, pg.InputControl]] = None,
         year_members: Optional[Union[np.ndarray[int], list[int]]] = None,
         correction: Optional[Literal["no", "halflife"]] = None,
         pumping_date: Optional[datetime] = None,
@@ -33,7 +32,6 @@ class ForecastOptions(_BaseWrapperClass):
     ) -> None:
         self.emission_date: datetime
         self.scope: timedelta
-        self.input_control: pg.InputControl
         self.year_members: np.ndarray[int]
         self.correction: str
         self.pumping_date: datetime

@@ -499,7 +499,7 @@ contains
         associate( &
             basins => self%basin_tree%basins, &
             flow => self%outputc%riverflow%data(:, ibas), &
-            dt => self%deltat(:), &
+            dt => self%deltat, &
             oc => self%outputc &
         )
 

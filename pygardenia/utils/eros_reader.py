@@ -27,13 +27,6 @@ def create_model_from_eros(path, encoding='latin-1'):
     optimization, sim_opts, input_format, basins = eros.read_parameter(
         files["ros"], gw_pump, riv_pump, encoding=encoding
     )
-    forecast = pg.ForecastOptions()
-    forecast.input_control.files = pg.Files(
-        rainfall=files["forecast_rainfall"],
-        pet=files["forecast_pet"],
-        temperature=files["forecast_temperature"],
-        snow=files["forecast_snow"],
-    )
     inputs = pg.InputControl.from_files(
         len(name),
         rainfall=files2.rainfall,
@@ -59,7 +52,6 @@ def create_model_from_eros(path, encoding='latin-1'):
         simulation_options=sim_opts
     )
     model.optimization = optimization
-    model.forecast_options = forecast
     return model
 
 def scan_version_proj(line):

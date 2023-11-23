@@ -54,7 +54,6 @@ class Model(_BaseWrapperClass):
         self,
         emission_date: Optional[datetime.datetime] = None,
         scope: Union[int, float] = datetime.timedelta(1),
-        input_control: Optional[pg.InputControl] = None,
         year_members: Optional[np.ndarray[int]] = None,
         correction: Optional[Literal["no", "halflife"]] = None,
         pumping_date: Optional[datetime.datetime] = None,

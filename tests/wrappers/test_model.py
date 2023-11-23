@@ -170,12 +170,6 @@ class TestModel(BaseTestCase.BaseBasinClass):
             scope=datetime.timedelta(days=2),
             norain=True
         )
-        fcast.input_control.input_format = pg.InputFormat(
-            starting_date=datetime.datetime(2000, 1, 1)
-        )
-        fcast.input_control.files = pg.Files(
-            rainfall='foo'
-        )
         model.forecast_options = fcast
         model.optimization = opt
         model.input_control.files = pg.Files(rainfall='foo/f o o/féo')
@@ -280,11 +274,6 @@ class TestModelFromToml(unittest.TestCase):
         os.chdir(self.tmpdirname)
         model = pg.Model.from_toml('toml_ref.toml')
         self.assertEqual(model,  model_ref)
-
-        #"rainfall", "pet", "snow", "temperature",
-        #"riverobs", "riverpumping", "groundwaterobs",
-        #"groundwaterpumping",
-        #"files", "input_format"
     
     def tearDown(self):
         shutil.rmtree(self.tmpdirname, ignore_errors=True)

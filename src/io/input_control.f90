@@ -277,7 +277,6 @@ contains
         ntimestep = self%rainfall%ntimestep
         if (allocated(self%deltat)) deallocate(self%deltat)
         allocate(self%deltat(ntimestep))
-
         self%deltat(:ntimestep - 1) = &
             int(self%rainfall%dates(2:)%date_sec - &
             self%rainfall%dates(:ntimestep-1)%date_sec, i4)
