@@ -519,7 +519,7 @@ contains
         error(:) = 0.0
         coeff(:) = 0.0
         where(hl(:) /= 0.0) coeff(:) = exp(-log(2.0) / hl(:))
-
+        
         do i = 1, size(data_sim)
             coeff2(:) = coeff(:)
             where(data_obs%data(self%iemission, :) /= data_obs%nodata) &
@@ -527,55 +527,13 @@ contains
             data_sim(i)%data(1, :) = data_sim(i)%data(1, :) - error(:)
             do j = 2, self%ntimestep
                 data_sim(i)%data(j, :) = data_sim(i)%data(j, :) - error(:) * coeff2(:)
-                coeff2(:) = coeff2(:) * coeff2(:)
+                coeff2(:) = coeff2(:) * coeff(:)
                 if (all(coeff2(:) == 0.0)) then
                     exit
                 endif
             end do
         end do
     end subroutine
-
-    !subroutine reallocate_output_control(self, outputc_in, outputc_out)
-    !    class(forecast_control), intent(inout) :: self
-    !    type(forecast_simulation), intent(in) :: outputc_in
-    !    type(output_control), intent(out) :: outputc_out
-
-    !    integer :: i
-
-    !    call outputc_out%init( &
-    !        self%iemission, &
-    !        sim%inputc%rainfall%dates(1:self%iemission)%date, &
-    !        sim%basin_tree &
-    !    )
-    !    associate(soc => outputc_in, oc => outputc_out)
-
-    !    oc%total_runoff%data(:, :) = soc%total_runoff%data(1:self%iemission, :)
-    !    oc%aet%data(:, :) = soc%aet%data(1:self%iemission, :)
-    !    oc%upet%data(:, :) = soc%upet%data(1:self%iemission, :)
-
-    !    oc%runoff%data(:, :) = soc%runoff%data(1:self%iemission, :)
-    !    oc%seepage%data(:, :) = soc%seepage%data(1:self%iemission, :)
-    !    oc%runoff_overflow%data(:, :) = soc%runoff_overflow%data(1:self%iemission, :)
-
-    !    oc%riverflow%data(:, :) = soc%riverflow%data(1:self%iemission, :)
-    !    oc%riverflow_local%data(:, :) = soc%riverflow_local%data(1:self%iemission, :)
-
-    !    oc%watertable%data(:, :) = soc%watertable%data(1:self%iemission, :)
-    !    do i = 1, sim%basin_tree%ngw_reservoir
-    !        oc%gw_state(i)%data(:, :) = soc%gw_state(i)%data(1:self%iemission, :)
-    !        oc%baseflow(i)%data(:, :) = soc%baseflow(i)%data(1:self%iemission, :)
-    !        oc%exchanges_flow(i)%data(:, :) = soc%exchanges_flow(i)%data(1:self%iemission, :)
-    !        oc%drainage(i)%data(:, :) = soc%drainage(i)%data(1:self%iemission, :)
-    !        oc%gw_overflow(i)%data(:, :) = soc%gw_overflow(i)%data(1:self%iemission, :)
-    !    enddo
-
-    !    oc%crit_gw(:) = soc%crit_gw(:)
-    !    oc%crit_river(:) = soc%crit_river(:)
-    !    oc%crit_opti_gw(:) = soc%crit_opti_gw(:)
-    !    oc%crit_opti_river(:) = soc%crit_opti_river(:)
-
-    !    end associate
-    !end subroutine
 
     subroutine write_forecast(self, dir, sim)
         class(forecast_control), intent(inout) :: self
