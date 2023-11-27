@@ -13,7 +13,7 @@ components = {
   'meteo':'meteo.pyx',
   'optimization':'optimization.pyx',
   'overflow':'overflow.pyx',
-  'parameter':'parameter.pyx',
+  #'parameter':'parameter.pyx',
   'river':'river.pyx',
   'simulation_options':'simulation_options.pyx',
   'spinup_options':'spinup_options.pyx',
@@ -33,6 +33,14 @@ foreach name, source : components
   )
 endforeach
 
+py.extension_module(
+    'parameter',
+    'parameter.cpp',
+    dependencies : [dep_py, libwrapper_dep, nb_dep],
+    install : true,
+    subdir : 'pygardenia/wrappers/parameters',
+)
+
 python_sources = [
   '__init__.py',
   'basin.pyi',
@@ -43,7 +51,7 @@ python_sources = [
   'meteo.pyi',
   'optimization.pyi',
   'overflow.pyi',
-  'parameter.pyi',
+  #'parameter.pyi',
   'river.pyi',
   'simulation_options.pyi',
   'spinup_options.pyi',

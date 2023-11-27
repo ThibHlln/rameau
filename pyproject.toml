@@ -36,7 +36,8 @@ requires = [
   'numpy',
   'pandas',
   'fypp',
-  'ninja'
+  'ninja',
+  'nanobind'
 ]
 
 [tool.spin]
