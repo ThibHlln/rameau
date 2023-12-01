@@ -532,6 +532,7 @@ contains
                     exit
                 endif
             end do
+            data_sim(i)%data(:, :) = max(data_sim(i)%data(:, :), 0.)
         end do
     end subroutine
 
