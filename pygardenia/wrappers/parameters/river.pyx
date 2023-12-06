@@ -42,6 +42,8 @@ cdef class River(_BaseWrapperClass):
             obslim = np.array(obslim).astype(np.float32)
         elif isinstance(obslim, np.ndarray):
             obslim = obslim.astype(np.float32)
+        else:
+            raise TypeError("Obslim")
         self.obslim = obslim
 
         self.weight = weight

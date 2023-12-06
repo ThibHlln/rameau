@@ -27,6 +27,7 @@ module mod_basin_record
 
     use mod_maxcount
     use mod_write_value
+    use mod_arrays_all
 
     use mod_keywords
 
@@ -83,6 +84,7 @@ contains
 
         call table%get_keys(list)
 
+        ! Read 'all'
         do i = 1, size(list)
             call get_value(table, list(i)%key, child, stat=stat, origin=origin)
             call error_message(list(i)%key, 'table', stat, origin, context, error)
@@ -93,6 +95,7 @@ contains
             endif
         enddo
 
+        ! Read each basin
         do i = 1, size(list)
             is_basin = .false.
             call get_value(table, list(i)%key, child, stat=stat, origin=origin)
@@ -144,52 +147,6 @@ contains
         deallocate(mask)
     end subroutine basin_exists
 
-    subroutine read_forecast_correction(context, error, input, table)
-        type(toml_context), intent(out) :: context
-        type(error_type), allocatable, intent(out) :: error
-        type(forecast_correction), intent(inout) :: input(:)
-        type(toml_table), intent(inout) :: table
-
-        integer :: stat, origin
-
-        real :: val
-
-        call get_value(table, yhalflife, val, stat=stat, origin=origin)
-        call error_message(yhalflife, 'real value', stat, origin, context, error)
-        if (allocated(error)) return
-        input(:)%halflife = val
-    end subroutine
-
-    subroutine read_forecast(context, error, input, table)
-        type(toml_context), intent(out) :: context
-        type(error_type), allocatable, intent(out) :: error
-        type(forecast_parameters), intent(inout) :: input(:)
-        type(toml_table), intent(inout) :: table
-
-        type(toml_table), pointer :: child
-
-        integer :: stat, origin
-
-        call get_value(table, yriver, child, requested=.false., stat=stat, origin=origin)
-        call error_message(yriver, 'table', stat, origin, context, error)
-        if (allocated(error)) return
-
-        if (associated(child)) then
-            call read_forecast_correction(context, error, input%river, child)
-            if (allocated(error)) return
-        end if
-
-        call get_value(table, ygroundwater, child, requested=.false., stat=stat, origin=origin)
-        call error_message(ygroundwater, 'table', stat, origin, context, error)
-        if (allocated(error)) return
-
-        if (associated(child)) then
-            call read_forecast_correction(context, error, input%groundwater, child)
-            if (allocated(error)) return
-        end if
-
-    end subroutine
-
     subroutine read_basin(context, error, input, table)
         type(toml_context), intent(out) :: context
         type(error_type), allocatable, intent(out) :: error
@@ -216,14 +173,13 @@ contains
         if (associated(child)) then
             call read_river(context, error, input, child)
             if (allocated(error)) return
-        end if
+        endif
 
         ! "meteo" requested since zones and weights need to be allocated.
-        call get_value(table, ymeteo, child, origin=origin)
-        if (.not. associated(child)) then
-            call error_message(ymeteo, 'table', 1, origin, context, error)
-            if (allocated(error)) return
-        end if
+        call get_value(table, ymeteo, child, stat=stat, origin=origin)
+        call error_message(ymeteo, 'table', stat, origin, context, error)
+        if (allocated(error)) return
+
         call read_meteo(context, error, input, child)
         if (allocated(error)) return
 
@@ -277,7 +233,6 @@ contains
             if (allocated(error)) return
         end if
 
-        ! Requested since groundwater reservoirs need to be allocated.
         call get_value(table, ygroundwater, child, stat=stat, origin=origin)
         call error_message(ygroundwater, 'table', stat, origin, context, error)
         if (allocated(error)) return
@@ -295,6 +250,52 @@ contains
             if (allocated(error)) return
         end if
     end subroutine read_basin
+
+    subroutine read_forecast(context, error, input, table)
+        type(toml_context), intent(out) :: context
+        type(error_type), allocatable, intent(out) :: error
+        type(forecast_parameters), intent(inout) :: input(:)
+        type(toml_table), intent(inout) :: table
+
+        type(toml_table), pointer :: child
+
+        integer :: stat, origin
+
+        call get_value(table, yriver, child, requested=.false., stat=stat, origin=origin)
+        call error_message(yriver, 'table', stat, origin, context, error)
+        if (allocated(error)) return
+
+        if (associated(child)) then
+            call read_forecast_correction(context, error, input%river, child)
+            if (allocated(error)) return
+        end if
+
+        call get_value(table, ygroundwater, child, requested=.false., stat=stat, origin=origin)
+        call error_message(ygroundwater, 'table', stat, origin, context, error)
+        if (allocated(error)) return
+
+        if (associated(child)) then
+            call read_forecast_correction(context, error, input%groundwater, child)
+            if (allocated(error)) return
+        end if
+
+    end subroutine
+
+    subroutine read_forecast_correction(context, error, input, table)
+        type(toml_context), intent(out) :: context
+        type(error_type), allocatable, intent(out) :: error
+        type(forecast_correction), intent(inout) :: input(:)
+        type(toml_table), intent(inout) :: table
+
+        integer :: stat, origin
+
+        real :: val
+
+        call get_value(table, yhalflife, val, stat=stat, origin=origin)
+        call error_message(yhalflife, 'real value', stat, origin, context, error)
+        if (allocated(error)) return
+        input(:)%halflife = val
+    end subroutine
 
     subroutine read_snow(context, error, input, table)
         type(toml_context), intent(out) :: context
@@ -440,15 +441,18 @@ contains
         enddo
 
         ! Requested = .false. since array can be unassociated
-        call get_value(table, yobslim, array,&
+        call get_value(table, yobslim, array, &
             requested=.false., stat=stat, origin=origin)
         call error_message(yobslim, 'array', stat, &
             origin, context, error)
         if (allocated(error)) return
-        do i = 1, size(input)
-            call read_obslim(context, error, input(i)%river%obslim, array)
-            if (allocated(error)) return
-        enddo
+
+        if (associated(array)) then
+            do i = 1, size(input)
+                call read_obslim(context, error, input(i)%river%obslim, array)
+                if (allocated(error)) return
+            enddo
+        endif
 
         call get_value(table, yarea, child, requested=.false., &
             stat=stat, origin=origin)
@@ -499,16 +503,9 @@ contains
 
         integer :: stat, origin
 
-        if (associated(array)) then
-            call get_value(array, input, stat=stat, origin=origin)
-            call error_message(yobslim, 'real value', stat, origin, context, error)
-            if (allocated(error)) return
-        else
-            if (.not. allocated(input)) then
-                allocate(input(2))
-                input(:) = [0.0, 0.0]
-            endif
-        endif
+        call get_value(array, input, stat=stat, origin=origin)
+        call error_message(yobslim, 'real value', stat, origin, context, error)
+        if (allocated(error)) return
         if (size(input) /= 2) then
             call fatal_error(error, context%report( &
                 "Array ", origin, " size should be 2."))
@@ -567,10 +564,13 @@ contains
         call error_message(yobslim, 'array', stat, &
             origin, context, error)
         if (allocated(error)) return
-        do i = 1, size(input)
-            call read_obslim(context, error, input(i)%gw%obslim, array)
-            if (allocated(error)) return
-        enddo
+
+        if (associated(array)) then
+            do i = 1, size(input)
+                call read_obslim(context, error, input(i)%gw%obslim, array)
+                if (allocated(error)) return
+            enddo
+        endif
 
         call get_value(table, ystorage, child, requested=.false., &
             stat=stat, origin=origin)
@@ -775,6 +775,7 @@ contains
         type(toml_array), pointer :: array
 
         integer :: stat, origin
+        integer :: i
 
         ! Requested = .false. since array can be unassociated
         call get_value(table, yzones, array,&
@@ -782,8 +783,13 @@ contains
         call error_message(yzones, 'array', stat, &
             origin, context, error)
         if (allocated(error)) return
-        call read_zones(context, error, input, array)
-        if (allocated(error)) return
+        
+        if (associated(array)) then
+            do i = 1, size(input)
+                call read_zones(context, error, input(i)%meteo%zones, array)
+                if (allocated(error)) return
+            enddo
+        endif
 
         ! Requested = .false. since array can be unassociated
         call get_value(table, yweights, array, &
@@ -791,47 +797,42 @@ contains
         call error_message(yweights, 'array', stat, &
             origin, context, error)
         if (allocated(error)) return
-        call read_weights(context, error, input, array)
-        if (allocated(error)) return
+
+        if (associated(array)) then
+            do i = 1, size(input)
+                call read_weights(context, error, input(i)%meteo%weights, array)
+                if (allocated(error)) return
+            enddo
+        endif
 
     end subroutine read_meteo
 
     subroutine read_zones(context, error, input, array)
         type(toml_context), intent(out) :: context
         type(error_type), allocatable, intent(out) :: error
-        type(basin), intent(inout) :: input(:)
+        integer, allocatable, intent(inout) :: input(:)
         type(toml_array), pointer, intent(inout) :: array
 
         integer :: stat, origin
-        integer :: i
 
-        do i = 1, size(input)
-            if (associated(array)) then
-                call get_value(array, input(i)%meteo%zones, stat=stat, origin=origin)
-                call error_message(yzones, 'integer values', stat, &
-                    origin, context, error)
-                if (allocated(error)) return
-            endif
-        enddo
+        call get_value(array, input, stat=stat, origin=origin)
+        call error_message(yzones, 'integer values', stat, &
+            origin, context, error)
+        if (allocated(error)) return
     end subroutine
 
     subroutine read_weights(context, error, input, array)
         type(toml_context), intent(out) :: context
         type(error_type), allocatable, intent(out) :: error
-        type(basin), intent(inout) :: input(:)
+        real, allocatable, intent(inout) :: input(:)
         type(toml_array), pointer, intent(inout) :: array
 
         integer :: stat, origin
-        integer :: i
 
-        do i = 1, size(input)
-            if (associated(array)) then
-                call get_value(array, input(i)%meteo%weights, stat=stat, origin=origin)
-                call error_message(yweights, 'real values', stat, &
-                    origin, context, error)
-                if (allocated(error)) return
-            endif
-        enddo
+        call get_value(array, input, stat=stat, origin=origin)
+        call error_message(yweights, 'real values', stat, &
+            origin, context, error)
+        if (allocated(error)) return
     end subroutine read_weights
 
     subroutine read_pumping(context, error, input, table)
@@ -1119,6 +1120,7 @@ contains
         integer :: i
         real :: val
         logical :: val2
+        integer :: val_int
 
         call table%get_keys(list)
 
@@ -1153,6 +1155,14 @@ contains
                     origin, context, error)
                 if (allocated(error)) return
                 input(:)%opti = val2
+            endif
+
+            if (list(i)%key == ysameas) then
+                call get_value(table, ysameas, val_int, stat=stat, origin=origin)
+                call error_message(ysameas, 'integer value', stat, &
+                    origin, context, error)
+                if (allocated(error)) return
+                input(:)%sameas = val_int
             endif
         enddo
 
@@ -1211,18 +1221,22 @@ contains
 
         keys2(1) = ymeteo
         keys2(2) = yzones
-        call write_value( &
-            child, trim(label), keys2, &
-            rbas%meteo%zones, &
-            abas%meteo%zones, switch &
-        )
+        if (allocated(rbas%meteo%zones)) then
+            call write_value( &
+                child, trim(label), keys2, &
+                rbas%meteo%zones, &
+                abas%meteo%zones, switch &
+            )
+        endif
 
         keys2(2) = yweights
-        call write_value( &
-            child, trim(label), keys2, &
-            rbas%meteo%weights, &
-            abas%meteo%weights, switch &
-        )
+        if (allocated(rbas%meteo%weights)) then
+            call write_value( &
+                child, trim(label), keys2, &
+                rbas%meteo%weights, &
+                abas%meteo%weights, switch &
+            )
+        endif
 
         keys3(1) = yforecast
         keys3(2) = yriver
@@ -1272,11 +1286,13 @@ contains
 
         keys2(1) = yriver
         keys2(2) = yobslim
-        call write_value( &
-            child, trim(label), keys2, &
-            rbas%river%obslim, &
-            abas%river%obslim, switch &
-        )
+        if (allocated(rbas%river%obslim)) then
+            call write_value( &
+                child, trim(label), keys2, &
+                rbas%river%obslim, &
+                abas%river%obslim, switch &
+            )
+        endif
 
         keys2(2)= yarea
         call write_value( &
@@ -1377,11 +1393,13 @@ contains
 
         keys2(1) = ygroundwater
         keys2(2) = yobslim
-        call write_value( &
-            child, trim(label), keys2, &
-            rbas%gw%obslim, &
-            abas%gw%obslim, switch &
-        )
+        if (allocated(rbas%gw%obslim)) then
+            call write_value( &
+                child, trim(label), keys2, &
+                rbas%gw%obslim, &
+                abas%gw%obslim, switch &
+            )
+        endif
 
         keys2(2) = ybaselevel
         call write_value( &
@@ -1563,107 +1581,52 @@ contains
         integer :: i, j
         integer :: nres
 
-        integer, allocatable :: values(:)
-        real, allocatable :: values2(:, :)
-        real, allocatable :: values3(:, :)
         type(parameter), allocatable :: ttime(:)
 
-        allocate(values(self%basin_tree%nbasin))
+        type(real_wrap_field), allocatable :: rfields(:)
+        type(int_wrap_field), allocatable :: ifields(:)
 
         associate(b => self%basin_tree%basins)
 
-        ! Allocate zones and weights only if defined in the record
-        values(:) = 0
+        allocate(rfields(self%basin_tree%nbasin))
+        allocate(ifields(self%basin_tree%nbasin))
+
         do i = 1, self%basin_tree%nbasin
+            if (allocated(ifields(i)%field)) deallocate(ifields(i)%field)
             if (allocated(b(i)%meteo%zones)) then
-                values(i) = size(b(i)%meteo%zones)
+                allocate(ifields(i)%field(size(b(i)%meteo%zones)))
+                ifields(i)%field(:) = b(i)%meteo%zones
             endif
         enddo
-        if (.not. (any(values(:) == 0) .and. any(values(:) /= values(1)))) then
-            ! Same size for all basins
-            allocate(values2(self%basin_tree%nbasin, values(1)))
-            allocate(values3(self%basin_tree%nbasin, values(1)))
-            do i = 1, self%basin_tree%nbasin
-                values2(i, :) = b(i)%meteo%zones
-                values3(i, :) = b(1)%meteo%zones
-            enddo
-            if (all(values2 == values3)) then
-                ! Same list for all basins
-                allocate(abas%meteo%zones(values(1)))
-                abas%meteo%zones = int(values2(1, :))
-            endif
-            deallocate(values2)
-            deallocate(values3)
-        endif
+        call create_arrays(self%basin_tree%nbasin, ifields, abas%meteo%zones)
 
-        values(:) = 0
         do i = 1, self%basin_tree%nbasin
+            if (allocated(rfields(i)%field)) deallocate(rfields(i)%field)
             if (allocated(b(i)%meteo%weights)) then
-                values(i) = size(b(i)%meteo%weights)
+                allocate(rfields(i)%field(size(b(i)%meteo%weights)))
+                rfields(i)%field(:) = b(i)%meteo%weights
             endif
         enddo
-        if (.not. (any(values(:) == 0) .and. any(values(:) /= values(1)))) then
-            ! Same size for all basins
-            allocate(values2(self%basin_tree%nbasin, values(1)))
-            allocate(values3(self%basin_tree%nbasin, values(1)))
-            do i = 1, self%basin_tree%nbasin
-                values2(i, :) = b(i)%meteo%weights
-                values3(i, :) = b(1)%meteo%weights
-            enddo
-            if (all(values2 == values3)) then
-                ! Same list for all basins
-                allocate(abas%meteo%weights(values(1)))
-                abas%meteo%weights = values2(1, :)
-            endif
-            deallocate(values2)
-            deallocate(values3)
-        endif
+        call create_arrays(self%basin_tree%nbasin, rfields, abas%meteo%weights)
 
-        values(:) = 0
+
         do i = 1, self%basin_tree%nbasin
+            if (allocated(rfields(i)%field)) deallocate(rfields(i)%field)
             if (allocated(b(i)%river%obslim)) then
-                values(i) = size(b(i)%river%obslim)
+                allocate(rfields(i)%field(size(b(i)%river%obslim)))
+                rfields(i)%field(:) = b(i)%river%obslim
             endif
         enddo
-        if (.not. (any(values(:) == 0) .and. any(values(:) /= values(1)))) then
-            ! Same size for all basins
-            allocate(values2(self%basin_tree%nbasin, values(1)))
-            allocate(values3(self%basin_tree%nbasin, values(1)))
-            do i = 1, self%basin_tree%nbasin
-                values2(i, :) = b(i)%river%obslim
-                values3(i, :) = b(1)%river%obslim
-            enddo
-            if (all(values2 == values3)) then
-                ! Same list for all basins
-                allocate(abas%river%obslim(values(1)))
-                abas%river%obslim = values2(1, :)
-            endif
-            deallocate(values2)
-            deallocate(values3)
-        endif
+        call create_arrays(self%basin_tree%nbasin, rfields, abas%river%obslim)
 
-        values(:) = 0
         do i = 1, self%basin_tree%nbasin
+            if (allocated(rfields(i)%field)) deallocate(rfields(i)%field)
             if (allocated(b(i)%gw%obslim)) then
-                values(i) = size(b(i)%gw%obslim)
+                allocate(rfields(i)%field(size(b(i)%gw%obslim)))
+                rfields(i)%field(:) = b(i)%gw%obslim
             endif
         enddo
-        if (.not. (any(values(:) == 0) .and. any(values(:) /= values(1)))) then
-            ! Same size for all basins
-            allocate(values2(self%basin_tree%nbasin, values(1)))
-            allocate(values3(self%basin_tree%nbasin, values(1)))
-            do i = 1, self%basin_tree%nbasin
-                values2(i, :) = b(i)%gw%obslim
-                values3(i, :) = b(1)%gw%obslim
-            enddo
-            if (all(values2 == values3)) then
-                ! Same list for all basins
-                allocate(abas%gw%obslim(values(1)))
-                abas%gw%obslim = values2(1, :)
-            endif
-            deallocate(values2)
-            deallocate(values3)
-        endif
+        call create_arrays(self%basin_tree%nbasin, rfields, abas%gw%obslim)
 
         abas%forecast%groundwater%halflife = maxcount(b(:)%forecast%groundwater%halflife)
         abas%forecast%river%halflife = maxcount(b(:)%forecast%river%halflife)

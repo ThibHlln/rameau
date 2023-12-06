@@ -312,10 +312,9 @@ contains
         ptr1 = c_loc(var1)
     end subroutine
 
-    subroutine input_control_read_data_from_files(ptr, ptr1, d) bind(c)
+    subroutine input_control_read_data_from_files(ptr, ptr1) bind(c)
         type(c_ptr), intent(in) :: ptr
         type(c_ptr), intent(in) :: ptr1
-        integer(c_int), intent(in) :: d
 
         type(input_control), pointer :: val
         type(files), pointer :: val1
@@ -323,7 +322,6 @@ contains
         call c_f_pointer(ptr, val)
         call c_f_pointer(ptr1, val1)
 
-        val%nbasin = d
         call val%read_meteo_from_files(val1, error)
         if (allocated(error)) return
         call val%read_observation_from_files(val1, error)

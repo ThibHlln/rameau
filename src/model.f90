@@ -47,7 +47,6 @@ module mod_model
         type(opti_control) :: optic
         type(forecast_control) :: forecastc
     contains
-        procedure :: check_inputc_nbasin
         procedure :: check_statesc_nbasin
         procedure :: limit_observations
         procedure :: load_from_toml => model_load_from_toml
@@ -91,6 +90,11 @@ contains
 
         call com%load(trim(file_toml), context, error)
         if (allocated(error)) return
+        
+        if (.not. allocated(com%forecast%quantiles)) then
+            allocate(com%forecast%quantiles(5))
+            com%forecast%quantiles(:) = [10, 20, 50, 80, 90]
+        endif
 
         call bas%basin_tree%config_tree_from_file(com%filenames%tree, error)
         if (allocated(error)) return
@@ -100,6 +104,7 @@ contains
 
         call bas%basin_tree%set_ngw_reservoir()
         call bas%basin_tree%set_meteo()
+        call bas%basin_tree%set_obslim()
     end subroutine
 
     subroutine dump_bas_and_com(file_toml, com, bas)
@@ -142,19 +147,6 @@ contains
                 return 
             endif
         enddo
-    end subroutine
-
-    subroutine check_inputc_nbasin(self, error)
-        class(model), intent(inout) :: self
-        type(error_type), allocatable, intent(out) :: error
-
-        if (size(self%inputc%rainfall%data, dim=2) /= self%basin_tree%nbasin) then
-            call fatal_error( &
-                error, &
-                "Inconsistent number of basins in observation/meteo inputs" &
-            )
-            return 
-        endif
     end subroutine
 
     subroutine limit_observations(self)
@@ -215,7 +207,7 @@ contains
         self%basin_tree = bas%basin_tree
 
         ! Init inputc and load from files
-        call self%inputc%init(com%input_fmt, self%basin_tree%nbasin)
+        call self%inputc%init(com%input_fmt)
         call self%inputc%read_meteo_from_files(com%filenames, error)
         if (allocated(error)) return
         call self%inputc%read_observation_from_files(com%filenames, error)
@@ -229,8 +221,6 @@ contains
         call self%inputc%check_observation_size(error)
         if (allocated(error)) return
 
-        call self%check_inputc_nbasin(error)
-        if (allocated(error)) return
 
         ! Init statesc
         if (com%filenames%states /= '') then
@@ -474,6 +464,9 @@ contains
 
         select type(sim)
         class is (forecast_simulation)
+            ! Mandatory since it builds the ntimestep x nbasin data
+            call inputc%apply_meteo_weights(self%basin_tree, error)
+            if (allocated(error)) return
             call inputc%set_deltat()
 
             call self%forecastc%config_forecast( &
@@ -488,9 +481,6 @@ contains
                 )
                 return
             endif
-
-            call inputc%apply_meteo_weights(self%basin_tree, error)
-            if (allocated(error)) return
 
             call self%init_inputc_fcast(inputc_ntimestep, &
                 self%forecastc%ntimestep, self%forecastc%dates)
@@ -541,56 +531,42 @@ contains
         integer, intent(in) :: ntimestep
         type(my_date), intent(in) :: dates(:)
 
-        call inputc%init( &
-            self%inputc%fmt, self%basin_tree%nbasin &
+        call inputc%init(self%inputc%fmt)
+        call inputc%rainfall%allocate_from_integer( &
+            ntimestep, self%basin_tree%nbasin &
         )
-        call inputc%rainfall%init( &
-            inputc%nbasin, self%inputc%fmt%starting_date, &
-            self%inputc%fmt%tstep%delta_sec &
-        )
-        call inputc%rainfall%allocate_from_integer(ntimestep)
         inputc%rainfall%dates(:) = dates(:)
 
-        call inputc%pet%init( &
-            inputc%nbasin, self%inputc%fmt%starting_date, &
-            self%inputc%fmt%tstep%delta_sec &
+        call inputc%pet%allocate_from_integer( &
+            ntimestep, self%basin_tree%nbasin &
         )
-        call inputc%pet%allocate_from_integer(ntimestep)
         inputc%pet%dates(:) = dates(:)
 
         if (allocated(self%inputc%snow%data)) then
-            call inputc%snow%init( &
-                inputc%nbasin, self%inputc%fmt%starting_date, &
-                self%inputc%fmt%tstep%delta_sec &
+            call inputc%snow%allocate_from_integer( &
+                ntimestep, self%basin_tree%nbasin &
             )
-            call inputc%snow%allocate_from_integer(ntimestep)
             inputc%snow%dates(:) = dates(:)
         endif
 
         if (allocated(self%inputc%temperature%data)) then
-            call inputc%temperature%init( &
-                inputc%nbasin, self%inputc%fmt%starting_date, &
-                self%inputc%fmt%tstep%delta_sec &
+            call inputc%temperature%allocate_from_integer( &
+                ntimestep, self%basin_tree%nbasin &
             )
-            call inputc%temperature%allocate_from_integer(ntimestep)
             inputc%temperature%dates(:) = dates(:)
         endif
 
         if (allocated(self%inputc%riverpumping%data)) then
-            call inputc%riverpumping%init( &
-                inputc%nbasin, self%inputc%fmt%starting_date, &
-                self%inputc%fmt%tstep%delta_sec &
+            call inputc%riverpumping%allocate_from_integer( &
+                ntimestep, self%basin_tree%nbasin &
             )
-            call inputc%riverpumping%allocate_from_integer(ntimestep)
             inputc%riverpumping%dates(:) = dates(:)
         endif
 
         if (allocated(self%inputc%groundwaterpumping%data)) then
-            call inputc%groundwaterpumping%init( &
-                inputc%nbasin, self%inputc%fmt%starting_date, &
-                self%inputc%fmt%tstep%delta_sec &
+            call inputc%groundwaterpumping%allocate_from_integer( &
+                ntimestep, self%basin_tree%nbasin &
             )
-            call inputc%groundwaterpumping%allocate_from_integer(ntimestep)
             inputc%groundwaterpumping%dates(:) = dates(:)
         endif
         call inputc%set_deltat()

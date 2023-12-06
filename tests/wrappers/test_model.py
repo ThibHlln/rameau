@@ -278,29 +278,3 @@ class TestModelFromToml(unittest.TestCase):
     def tearDown(self):
         shutil.rmtree(self.tmpdirname, ignore_errors=True)
         os.chdir(os.path.dirname(__file__))
-
-    
-class TestModelExceptions(unittest.TestCase):
-    def setUp(self):
-        self.data = np.array([[1, 2, 3]]).T
-        self.dates = pd.date_range("2000-1-1", "2000-1-3")
-        inputs = pg.InputControl(
-            rainfall=self.data, pet=self.data,
-            riverobs=self.data, dates=self.dates
-        )
-        basin_keys = {
-            "name":"foo",
-        }
-        basin = pg.Basin(**basin_keys)
-        tree = pg.Tree([basin, basin], connection={1:2, 2:0})
-        self.keys = {
-            'tree':tree,
-            'input_control':inputs,
-        }
-    
-    def test_missing_columns(self):
-        with self.assertRaises(RuntimeError):
-            self.model = pg.Model(**self.keys)
-        
-
-

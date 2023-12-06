@@ -77,7 +77,7 @@ contains
                 call set_value(childs(size(key) + 1)%p, yopti, value%opti)
             endif
             if (all(b(:)%sameas == value%sameas)) then
-                call set_value(childs(size(key) + 1)%p, "sameas", int(value%sameas))
+                call set_value(childs(size(key) + 1)%p, ysameas, int(value%sameas))
             endif
         else
             if ( &
@@ -103,7 +103,7 @@ contains
                 call set_value(childs(size(key) + 1)%p, yopti, value%opti)
             endif
             if (.not. all(b(:)%sameas == value%sameas)) then
-                call set_value(childs(size(key) + 1)%p, "sameas", int(value%sameas))
+                call set_value(childs(size(key) + 1)%p, ysameas, int(value%sameas))
             endif
         endif
     end subroutine write_parameter

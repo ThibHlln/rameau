@@ -19,6 +19,7 @@ module mod_tree
         procedure :: set_strahler_order
         procedure :: set_ngw_reservoir
         procedure :: set_meteo
+        procedure :: set_obslim
         procedure :: get_states
         procedure :: set_states
     end type
@@ -73,6 +74,23 @@ contains
         do i = 1, size(self%basins)
             if (self%ngw_reservoir < size(self%basins(i)%gw%res)) then
                 self%ngw_reservoir = size(self%basins(i)%gw%res)
+            endif
+        enddo
+    end subroutine
+
+    subroutine set_obslim(self)
+        class(tree), intent(inout) :: self
+
+        integer :: i
+
+        do i = 1, self%nbasin
+            if (.not. allocated(self%basins(i)%river%obslim)) then
+                allocate(self%basins(i)%river%obslim(2))
+                self%basins(i)%river%obslim(:) = [0.0, 0.0]
+            endif
+            if (.not. allocated(self%basins(i)%gw%obslim)) then
+                allocate(self%basins(i)%gw%obslim(2))
+                self%basins(i)%gw%obslim(:) = [0.0, 0.0]
             endif
         enddo
     end subroutine
@@ -167,7 +185,7 @@ contains
                 self%basins(i)%is_confluence = .true.
             endif
             if (ierr > 0) then
-                write(message, *) 'Error in reading "', file, " line ", i + 1
+                write(message, *) 'Error in reading "', trim(file), " line ", i + 1
                 call fatal_error(error, trim(message))
                 return
             else if (ierr < 0) then

@@ -4,7 +4,7 @@ module mod_input
 
     use serde_error
     use mod_abstract_input_output
-    use mod_io, only : open_file, count_lines
+    use mod_io
     use mod_my_date, only: my_date
 
     implicit none
@@ -13,6 +13,8 @@ module mod_input
 
     integer(i8) :: ii
     integer :: iul
+
+    public :: check_present_date
 
     type, extends(abstract_input_output), public :: input
     contains
@@ -48,13 +50,11 @@ contains
         pos%ntimestep = t1%ntimestep + t2%ntimestep
     end function
 
-    subroutine init_input(self, nbasin, start, delta)
+    subroutine init_input(self, start, delta)
         class(input), intent(inout) :: self
-        integer, intent(in) :: nbasin
         type(my_date), intent(in) :: start
         integer, intent(in) :: delta
 
-        self%nbasin = nbasin
         if (start%date_sec /= huge(ii)) then
             self%start = start
         else
@@ -68,10 +68,47 @@ contains
         character(len=*), intent(in) :: file
         type(error_type), allocatable, intent(out) :: error
 
-        call count_lines(file, self%ntimestep, 1, error)
+        integer :: ntimestep
+        integer :: nbasin
+        logical :: present
+
+        call count_lines(file, ntimestep, 1, error)
         if (allocated(error)) return
 
-        call self%allocate_from_integer(self%ntimestep)
+        call count_columns(file, nbasin, 1, error)
+        if (allocated(error)) return
+
+        call check_present_date(file, present, error)
+        if (allocated(error)) return
+
+        if (present) then
+            nbasin = nbasin - 1
+        endif
+
+        call self%allocate_from_integer(ntimestep, nbasin)
+    end subroutine
+
+    subroutine check_present_date(file, present, error)
+        character(len=*), intent(in) :: file
+        logical, intent(out) :: present
+        type(error_type), allocatable, intent(out) :: error
+
+        character(len=30) :: buffer
+        integer :: islash
+
+        call open_file(file, iul, 1, error)
+        if (allocated(error)) return
+
+        present = .false.
+
+        read (iul, "(A)") buffer
+        islash = index(buffer, "/")
+        
+        if (islash /= 0) then
+            present = .true.
+        endif
+
+        close(iul)
     end subroutine
 
     subroutine read_one_file(self, file, error)
@@ -84,17 +121,28 @@ contains
         integer :: ival
         character(len=30 + (self%nbasin) * 30) :: buffer
         character(len=1024) :: message
+        logical :: present
+
+        call check_present_date(file, present, error)
+        if (allocated(error)) return
 
         call open_file(file, iul, 1, error)
         if (allocated(error)) return
 
         do i = 1, self%ntimestep
-            read (iul, "(a)", iostat=ierr) buffer
-            call self%parse_dates(buffer, i, ival, error)
+            read (iul, '(A)', iostat=ierr) buffer
+            if (present) then
+                call self%parse_dates(buffer, i, ival, error)
+            else
+                ival = 1
+                call self%dates(i)%init_from_sec( &
+                    self%start%date_sec + self%delta*(i - 1) &
+                )
+            endif
             if (allocated(error)) return
             read(buffer(ival:), *, iostat=ierr) self%data(i, :)
             if (ierr /= 0) then
-                write(message, *) 'Error: error in reading the file "', file, '".'
+                write(message, *) 'Error in reading the file "', trim(file), '".'
                 call fatal_error(error, trim(message))
                 return
             endif
@@ -135,11 +183,6 @@ contains
             write(message, *) 'Error: error in parsing dates in file'
             call fatal_error(error, trim(message))
             return
-        else
-            ival = 1
-            call self%dates(iline)%init_from_sec( &
-                self%start%date_sec + self%delta*(iline - 1) &
-            )
         endif
     end subroutine
 end module mod_input

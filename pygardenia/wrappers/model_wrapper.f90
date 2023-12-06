@@ -94,9 +94,6 @@ contains
 
         call var%inputc%check_observation_size(error)
         if (allocated(error)) return
-
-        call var%check_inputc_nbasin(error)
-        if (allocated(error)) return
     end subroutine
 
     subroutine model_get_input_control(ptr, ptr1) bind(c)

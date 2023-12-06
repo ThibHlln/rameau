@@ -1,12 +1,13 @@
 module mod_io
     use serde_error
+    use stdlib_ascii, only: is_blank
 
     implicit none
     private
 
     integer :: ierr
 
-    public :: open_file, count_lines
+    public :: open_file, count_lines, count_columns
 
 contains
 
@@ -34,7 +35,7 @@ contains
 
         open (action='read', file=file_name, iostat=ierr, newunit=iul)
         if (ierr /= 0) then
-            write(message, '(3a)')'"', file_name, '" not found.'
+            write(message, '(3a)')'Error in opening "', file_name, '".'
             call fatal_error(error, trim(message))
             return
         end if
@@ -43,7 +44,7 @@ contains
             do i = 1, skip
                 read(iul, *, iostat=ierr)
                 if (ierr /= 0) then
-                    write(message, '(3a)')'Error in reading "', file_name, '".'
+                    write(message, '(3a)')'Error in reading "', trim(file_name), '".'
                     call fatal_error(error, trim(message))
                     return
                 end if
@@ -73,7 +74,35 @@ contains
             end if
         end do
         close(iul)
+    end subroutine
+    
+    subroutine count_columns(file, ncols, skiprows, error)
+        character(len=*), intent(in) :: file
+        integer, optional, intent(in) :: skiprows
+        integer, intent(out) :: ncols
+        type(error_type), allocatable, intent(out) :: error
+        integer :: iul
+        integer :: skip
 
-    end subroutine count_lines
+        character :: c
+        logical :: lastblank
 
+        skip = 0
+        if (present(skiprows)) skip = skiprows
+
+        call open_file(file, iul, skip, error)
+        if (allocated(error)) return
+
+        ierr = 0
+        ncols = 0
+        lastblank = .true.
+        do
+            read(iul, '(a)', iostat=ierr, advance='no') c
+            if (ierr /= 0) exit
+            if (lastblank .and. .not. is_blank(c)) ncols = ncols + 1
+            lastblank = is_blank(c)
+        end do
+        close(iul)
+
+    end subroutine
 end module mod_io

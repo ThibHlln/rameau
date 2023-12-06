@@ -17,6 +17,7 @@ module mod_rosenbrock
     integer, private, allocatable :: param_id_basin(:, :)
     logical, private, allocatable :: param_opti_save(:)
     logical, private, allocatable :: mask_basin(:)
+    integer, private, allocatable :: mask_index_basin(:)
 
     abstract interface
         function objective_function(obs, sim, abs) result(value)
@@ -52,6 +53,7 @@ module mod_rosenbrock
         procedure, private :: set_param
         procedure, private :: threshold_effect
         procedure, private :: set_param_sameas_values
+        procedure, private :: set_param_id_basin
     end type
 
 contains
@@ -64,8 +66,7 @@ contains
         type(error_type), allocatable, intent(out) :: error
 
         real :: dt
-        integer :: i, j, k
-        integer :: start, end
+        integer :: i, j
         integer, allocatable :: npara(:)
 
         self%sim = sim
@@ -79,6 +80,7 @@ contains
 
         allocate(npara(sim%basin_tree%nbasin- self%sim%basin_tree%nconfl))
 
+        ! Number of parameters for all basins except for confluence
         do i = 1, self%sim%basin_tree%nbasin - self%sim%basin_tree%nconfl
             npara(i) = 23
             do j = 1, size(bas(i)%gw%res)
@@ -86,6 +88,7 @@ contains
             enddo
         enddo
 
+        ! Check consitence of sameas option for groundwater reservoirs
         do i = 1, self%sim%basin_tree%nbasin
             do j = 1, size(bas(i)%gw%res)
                 call self%check_groundwater_sameas(bas(i)%gw%res(j)%exchanges, j, error)
@@ -101,6 +104,7 @@ contains
             enddo
         enddo
 
+        ! Allocations
         if (allocated(param)) deallocate(param)
         allocate(param(sum(npara)))
         if (allocated(param_id_basin)) deallocate(param_id_basin)
@@ -109,32 +113,29 @@ contains
         allocate(param_opti_save(size(param)))
         if (allocated(mask_basin)) deallocate(mask_basin)
         allocate(mask_basin(self%sim%basin_tree%nbasin))
+        if (allocated(mask_index_basin)) deallocate(mask_index_basin)
+        allocate(mask_index_basin(self%sim%basin_tree%nbasin))
 
+        ! Initialization for all basins
         mask_basin(:) = .true.
 
         param(:) = parameter()
         ! Transfer parameters from simulation to param(:)
         call self%get_param()
-        ! Adjust opimitzation with sameas and adjust values 
+        ! Adjust opti according to sameas and adjust values 
         ! according to lower and upper bounds for param(:)
         call set_param_opti_and_bounds()
+
+        param_opti_save(:) = param(:)%opti
+
+        ! Define param_id_basin (id_basin, indice of npara)
+        ! It does not change for the rest of the simulation
+        call self%set_param_id_basin(npara)
+
         ! Equalize values according to sameas for param(:)
         call self%set_param_sameas_values()
         ! Transfer parameters from param(:) to simulation
         call self%set_param()
-
-        param_opti_save(:) = param(:)%opti
-        param_id_basin(:, :) = 0
-        start = 1
-        end = 0
-        do i = 1, self%sim%basin_tree%nbasin - self%sim%basin_tree%nconfl
-            if (i > 2) then
-                start = start + npara(i-1)
-            endif
-            end = end + npara(i)
-            param_id_basin(start:end, 1) = self%sim%basin_tree%basins(i)%id_basin
-            param_id_basin(start:end, 2) = [(k, k = 1, npara(i))]
-        enddo
 
         if ((.not.allocated(self%sim%inputc%groundwaterobs%data)) .and. &
             (.not. allocated(self%sim%inputc%riverobs%data))) then
@@ -212,6 +213,32 @@ contains
         enddo
 
         end associate
+    end subroutine
+
+    subroutine set_param_id_basin(self, npara)
+        class(rosenbrock), intent(inout) :: self
+        integer, intent(in) :: npara(:)
+
+        integer :: i, k
+        integer :: ibas
+        integer :: start
+        integer :: end
+
+        param_id_basin(:, :) = 0
+        start = 1
+        end = 0
+        i = 1
+        do ibas = 1, self%sim%basin_tree%nbasin
+            if (.not. self%sim%basin_tree%basins(ibas)%is_confluence) then
+                if (i >= 2) then
+                    start = start + npara(i-1)
+                endif
+                end = end + npara(i)
+                param_id_basin(start:end, 1) = self%sim%basin_tree%basins(ibas)%id_basin
+                param_id_basin(start:end, 2) = [(k, k = 1, npara(i))]
+                i = i + 1
+            endif
+        enddo
     end subroutine
 
     subroutine check_groundwater_sameas(self, par, ires, error)
@@ -293,13 +320,35 @@ contains
         logical, intent(in) :: mask(:)
         type(error_type), allocatable, intent(out) :: error
 
-        integer :: i
+        integer :: i, j
         integer :: id_bas
 
         mask_basin(:) = mask(:)
+        mask_basin(1:43) = .false.
+
+        ! Set index of mask_basin
+        if (allocated(mask_index_basin)) deallocate(mask_index_basin)
+        allocate(mask_index_basin(count(mask_basin)))
+
+        if (size(mask_index_basin, dim=1) == 0) then
+            call fatal_error(error, &
+                'No basins to optimize.' &
+            )
+            return
+        endif
+
+        j = 1
+        do i = 1, self%sim%basin_tree%nbasin
+            if (mask_basin(i)) then
+                mask_index_basin(j) = i
+                j = j + 1
+            endif
+        enddo
+
         call self%check_opti_obs(error)
         if (allocated(error)) return
 
+        ! Set opti to false if mask_basin is false.
         do i = 1, self%sim%basin_tree%nbasin
             if (.not. mask_basin(i)) then
                 id_bas = self%sim%basin_tree%basins(i)%id_basin
@@ -310,7 +359,7 @@ contains
         self%n = count(param%opti)
         if (self%n == 0) then
             call fatal_error(error, &
-                'No parameters to optimize!' &
+                'No parameters to optimize.' &
             )
             return
         endif
@@ -332,6 +381,7 @@ contains
 
     subroutine set_param_sameas_values(self)
         class(rosenbrock), intent(inout) :: self
+
         integer :: i, j
         integer :: id_bas, id_par
         integer :: iloc
@@ -340,21 +390,24 @@ contains
         allocate(mask(size(param)))
 
         do i = 1, self%sim%basin_tree%nbasin
-            id_bas = self%sim%basin_tree%basins(i)%id_basin
-            do j = 1, size(param)
-                if (param(j)%sameas == id_bas) then
-                    id_par = param_id_basin(j, 2)
-                    ! Look fo the indice iloc in param that corresponds
-                    ! to (id_bas, id_par)
-                    mask(:) = .false.
-                    where((param_id_basin(:, 1) == id_bas) .and. &
-                        (param_id_basin(:, 2) == id_par)) mask(:) = .true.
-                    iloc = findloc(mask, .true., dim=1)
-                    if (iloc > 0) then
-                        param(j)%value = param(iloc)%value
+            if (.not. self%sim%basin_tree%basins(i)%is_confluence) then
+                id_bas = self%sim%basin_tree%basins(i)%id_basin
+                do j = 1, size(param)
+                    if (param(j)%sameas == id_bas) then
+                        id_par = param_id_basin(j, 2)
+                        ! Look fo the indice iloc in param that corresponds
+                        ! to (id_bas, id_par)
+                        mask(:) = .false.
+                        where((param_id_basin(:, 1) == id_bas) .and. &
+                            (param_id_basin(:, 2) == id_par)) mask(:) = .true.
+                        iloc = findloc(mask, .true., dim=1)
+                        ! iloc could be equal to j if parameter of basin sameas itself
+                        if ((iloc > 0) .and. (iloc /= j)) then
+                            param(j)%value = param(iloc)%value
+                        endif
                     endif
-                endif
-            enddo
+                enddo
+            endif
         enddo
     end subroutine
 
@@ -362,8 +415,7 @@ contains
         class(rosenbrock), intent(inout) :: self
         type(error_type), allocatable, intent(out) :: error
 
-        integer, allocatable :: tmp(:)
-        integer :: i, j 
+        integer :: i
         character(len=:), allocatable :: message
         character(len=1000) :: yybasin
         logical :: skip
@@ -372,20 +424,11 @@ contains
 
         associate(bas => self%sim%basin_tree%basins)
 
-        allocate(tmp(count(mask_basin)))
-        j = 1
-        do i = 1, self%sim%basin_tree%nbasin
-            if (mask_basin(i)) then
-                tmp(j) = i
-                j = j + 1
-            endif
-        enddo
-
-        if (all(bas(tmp(:))%river%weight == 0.) .and. &
-            all(bas(tmp(:))%gw%weight == 0.)) then
+        if (all(bas(mask_index_basin(:))%river%weight == 0.) .and. &
+            all(bas(mask_index_basin(:))%gw%weight == 0.)) then
             message = "All weights are equal to zero for optimization of basins:"
-            do i = 1, size(tmp)
-                write(yybasin, '(A, X, I0)') tmp(i)
+            do i = 1, size(mask_index_basin)
+                write(yybasin, '(X, I0)') mask_index_basin(i)
                 message = message // trim(yybasin)
             enddo
             call fatal_error(error, trim(message))
@@ -394,17 +437,19 @@ contains
 
         associate(robs => self%sim%inputc%riverobs, &
             gwobs => self%sim%inputc%groundwaterobs)
-        do i = 1, size(tmp)
-            if (bas(tmp(i))%river%weight /= 0.) then
-                if (all(robs%data(self%iopti_start:self%iopti_end, tmp(i)) == &
-                    robs%nodata)) then
+        do i = 1, size(mask_index_basin)
+            if (bas(mask_index_basin(i))%river%weight /= 0.) then
+                if (all(robs%data( &
+                        self%iopti_start:self%iopti_end, mask_index_basin(i) &
+                    ) == robs%nodata)) then
                     skip = .true.
                     exit
                 endif
             endif
-            if (bas(tmp(i))%gw%weight /= 0.) then
-                if (all(gwobs%data(self%iopti_start:self%iopti_end, tmp(i)) == &
-                    gwobs%nodata)) then
+            if (bas(mask_index_basin(i))%gw%weight /= 0.) then
+                if (all(gwobs%data( &
+                    self%iopti_start:self%iopti_end, mask_index_basin(i) &
+                ) == gwobs%nodata)) then
                     skip = .true.
                     exit
                 endif
@@ -413,11 +458,9 @@ contains
         end associate
 
         if (skip) then
-            message = 'No observations available for optimization of basins:'
-            do i = 1, size(tmp)
-                write(yybasin, '(X, I0)') tmp(i)
-                message = message // trim(yybasin)
-            enddo
+            message = 'No observations available for optimization of basin :'
+            write(yybasin, '(X, I0)') mask_index_basin(i)
+            message = message // trim(yybasin)
             call fatal_error(error, trim(message))
             return
         endif
@@ -786,7 +829,7 @@ contains
 
         associate(bas => self%sim%basin_tree%basins)
         itmp = 0
-        do i = 1, size(bas)
+        do i = 1, self%sim%basin_tree%nbasin
             nres = size(self%sim%basin_tree%basins(i)%gw%res)
             if (mask_basin(i) .and. (.not. bas(i)%is_confluence)) then
                 param(itmp + 1) = bas(i)%correction%rainfall
@@ -880,33 +923,53 @@ contains
         if (any(bas(:)%river%weight /= 0.)) then
             tmp_out = oc%riverflow
             call tmp_out%transform(self%opt%transformation)
+            ! na_river only computed for mask_index_basin
             na_river = fobj_riv( &
-                self%riverobs%data(self%iopti_start:self%iopti_end, :), &
-                tmp_out%data(self%iopti_start:self%iopti_end, :), &
+                self%riverobs%data( &
+                    self%iopti_start:self%iopti_end, mask_index_basin(:) &
+                ), &
+                tmp_out%data( &
+                    self%iopti_start:self%iopti_end, mask_index_basin(:) &
+                ), &
                 tmp_out%nodata &
             )
-            tmp = tmp + sum(bas(:)%river%weight, mask=na_river(:) /= 1e+20)
+            tmp = tmp + sum(bas(mask_index_basin(:))%river%weight, mask=na_river(:) /= 1e+20)
         endif
             
         if (any(bas(:)%gw%weight /= 0.)) then
             tmp_out = oc%watertable
+            ! na_gw only computed for mask_index_basin
             na_gw = nse( &
-                ic%groundwaterobs%data(self%iopti_start:self%iopti_end, :), &
-                tmp_out%data(self%iopti_start:self%iopti_end, :), &
+                ic%groundwaterobs%data( &
+                    self%iopti_start:self%iopti_end, mask_index_basin(:) &
+                ), &
+                tmp_out%data( &
+                    self%iopti_start:self%iopti_end, mask_index_basin(:) &
+                ), &
                 tmp_out%nodata &
             )
-            tmp = tmp +  sum(bas(:)%gw%weight, mask=na_gw(:) /= 1e+20)
+            tmp = tmp +  sum(bas(mask_index_basin(:))%gw%weight, mask=na_gw(:) /= 1e+20)
         endif
 
         if (any(bas(:)%river%weight /= 0.)) then
-            objective = objective - sum(na_river * bas(:)%river%weight / tmp, mask=na_river(:) /= 1e+20)
+            objective = objective - &
+                sum( &
+                    na_river(:) * bas(mask_index_basin(:))%river%weight / tmp, &
+                    mask=na_river(:) /= 1e+20 &
+                )
         endif
 
         if (any(bas(:)%gw%weight /= 0.)) then
-            objective = objective - sum(na_gw * bas(:)%gw%weight / tmp, mask=na_gw(:) /= 1e+20)
+            objective = objective - &
+                sum( &
+                    na_gw(:) * bas(mask_index_basin(:))%gw%weight / tmp, &
+                    mask=na_gw(:) /= 1e+20 &
+                )
         endif
 
         end associate
+
+        print*, -objective
 
     end subroutine
 

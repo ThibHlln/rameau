@@ -58,6 +58,7 @@ contains
             datetime(huge(ii4), 1, 1), stat=stat, origin=origin)
         call error_message(yemission, 'datetime value', stat, origin, context, error)
         if (allocated(error)) return
+
         if (date%getYear() /= huge(ii4)) then
             call self%starting_date%init(date)
         endif
@@ -168,10 +169,9 @@ contains
         endif
 
         call get_value(table, yscope, child, stat=stat, origin=origin)
-        if (.not. associated(child)) then
-            call error_message(yscope, 'table', 1, origin, context, error)
-            if (allocated(error)) return
-        endif
+        call error_message(yscope, 'table', stat, origin, context, error)
+        if (allocated(error)) return
+
         call read_time_step(context, error, delta, child)
         call pinput%scope%init(delta)
         if (allocated(error)) return
@@ -190,20 +190,24 @@ contains
         endif
 
         call get_value(table, ycorrection, pinput%correction, &
-            "no", stat, origin)
+            "no", stat=stat, origin=origin)
         call error_message(yforecast, 'string value', stat, origin, context, error)
         if (allocated(error)) return
 
         call get_value(table, yquantiles_output, pinput%quantiles_output, &
-            .false., stat, origin)
+            .false., stat=stat, origin=origin)
         call error_message(yquantiles_output, 'logical value', stat, origin, context, error)
         if (allocated(error)) return
 
-        call get_value(table, yquantiles, array, requested=.false., stat=stat, origin=origin)
+        call get_value(table, yquantiles, array, &
+            requested=.false., stat=stat, origin=origin)
         call error_message(yquantiles, 'array', &
             stat, origin, context, error)
         if (allocated(error)) return
-        call read_quantiles_array(context, pinput%quantiles, array, error)
+
+        if (associated(array)) then
+            call read_quantiles_array(context, pinput%quantiles, array, error)
+        endif
         if (allocated(error)) return
 
         call get_value(table, ynorain, pinput%norain, &
@@ -220,14 +224,10 @@ contains
 
         integer :: stat, origin
 
-        if (associated(array)) then
-            call get_value(array, pinput, stat=stat, origin=origin)
-            call error_message(yquantiles, 'integer value', stat, origin, context, error)
-            if (allocated(error)) return
-        else
-            allocate(pinput(5))
-            pinput(:) = [10, 20, 50, 80, 90]
-        endif
+        call get_value(array, pinput, stat=stat, origin=origin)
+        call error_message(yquantiles, 'integer value', stat, origin, context, error)
+        if (allocated(error)) return
+
         if (size(pinput) == 0) then
             call fatal_error(error, context%report( &
                 "Array ", origin, " size should be at least 1."))
@@ -322,11 +322,10 @@ contains
         endif
 
         call get_value(table, ytstep, child, stat=stat, origin=origin)
-        if (.not. associated(child)) then
-            call error_message(ytstep, 'table', 1, origin, &
-                context, error)
-            if (allocated(error)) return
-        endif
+        call error_message(ytstep, 'table', stat, origin, &
+            context, error)
+        if (allocated(error)) return
+
         call read_time_step(context, error, delta, child)
         call pinput%tstep%init(delta)
         if (allocated(error)) return
@@ -452,7 +451,8 @@ contains
             context, error)
         if (allocated(error)) return
 
-        call get_value(table, ystarting_date, date, datetime(huge(ii4), 1, 1), stat=stat, origin=origin)
+        call get_value(table, ystarting_date, date, datetime(huge(ii4), 1, 1), &
+            stat=stat, origin=origin)
         call error_message(ystarting_date, 'datetime value', stat, origin, &
             context, error)
         if (allocated(error)) return
@@ -460,7 +460,8 @@ contains
             call pinput%starting_date%init(date)
         endif
 
-        call get_value(table, yending_date, date, datetime(huge(ii4), 1, 1), stat=stat, origin=origin)
+        call get_value(table, yending_date, date, datetime(huge(ii4), 1, 1), &
+            stat=stat, origin=origin)
         call error_message(yending_date, 'datetime value', stat, origin, &
             context, error)
         if (allocated(error)) return
@@ -484,7 +485,8 @@ contains
             context, error)
         if (allocated(error)) return
 
-        call get_value(table, ystarting_date, date, datetime(huge(ii4), 1, 1), stat=stat, origin=origin)
+        call get_value(table, ystarting_date, date, datetime(huge(ii4), 1, 1), &
+            stat=stat, origin=origin)
         call error_message(ystarting_date, 'datetime value', stat, origin, &
             context, error)
         if (allocated(error)) return
@@ -492,7 +494,8 @@ contains
             call pinput%starting_date%init(date)
         endif
 
-        call get_value(table, yending_date, date, datetime(huge(ii4), 1, 1), stat=stat, origin=origin)
+        call get_value(table, yending_date, date, datetime(huge(ii4), 1, 1), &
+            stat=stat, origin=origin)
         call error_message(yending_date, 'datetime value', stat, origin, &
             context, error)
         if (allocated(error)) return

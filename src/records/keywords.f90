@@ -67,6 +67,7 @@ module mod_keywords
     character(:), allocatable :: yriverobs
     character(:), allocatable :: yriverpumping
     character(:), allocatable :: yrunsee
+    character(:), allocatable :: ysameas
     character(:), allocatable :: yscope
     character(:), allocatable :: yseconds
     character(:), allocatable :: yselected_basins
@@ -164,6 +165,7 @@ contains
         call set_key(yriverobs, 'riverobs')
         call set_key(yriverpumping, 'riverpumping')
         call set_key(yrunsee, 'runsee')
+        call set_key(ysameas, 'sameas')
         call set_key(yscope, 'scope')
         call set_key(yseconds, 'seconds')
         call set_key(yselected_basins, 'method')

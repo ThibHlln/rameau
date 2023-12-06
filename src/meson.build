@@ -43,6 +43,7 @@ sources = files([
     'parameters/surface/thornthwaite_reservoir.f90',
     'parameters/transfer_reservoir.f90',
     'parameters/tree.f90',
+    'records/arrays_all.f90',
     'records/basin_record.f90',
     'records/common_record.f90',
     'records/keywords.f90',

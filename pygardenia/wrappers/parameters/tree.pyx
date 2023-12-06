@@ -75,6 +75,7 @@ cdef class Tree(_BaseWrapperClass):
         self._set_strahler_order()
         self._set_ngw_reservoir()
         self._set_meteo()
+        self._set_obslim()
         self._set_id_name_basins()
 
     @staticmethod
@@ -275,3 +276,6 @@ cdef class Tree(_BaseWrapperClass):
 
     def _set_meteo(self):
         wrapper.tree_sub_set_meteo(&self._ptr)
+
+    def _set_obslim(self):
+        wrapper.tree_sub_set_obslim(&self._ptr)

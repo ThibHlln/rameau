@@ -99,14 +99,14 @@ cdef class Model(_BaseWrapperClass):
             )
 
     def _get_data(self, data, basin_id, nan_nodata=False):
-        columns = self._check_basin_id(basin_id)
+        columns = range(1, data.data.shape[1] + 1)
         if np.size(data.data) == 0:
             return pd.DataFrame()
         df = pd.DataFrame(
             data.data, index=data.dates, columns=columns
         )
         df.index.name = "date"
-        df.columns.name = "basin"
+        df.columns.name = "columns"
         if nan_nodata:
             df = df.where(df != data.nodata, np.nan)
         return df
