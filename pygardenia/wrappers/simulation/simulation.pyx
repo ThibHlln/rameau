@@ -6,7 +6,7 @@ from collections import defaultdict
 from pygardenia.wrappers._base_wrapper_class cimport _BaseWrapperClass
 from pygardenia.wrappers.parameters.tree cimport Tree
 from pygardenia.wrappers.parameters.forecast_options cimport ForecastOptions
-from pygardenia.wrappers.parameters.optimization cimport Optimization
+from pygardenia.wrappers.parameters.optimization_options cimport OptimizationOptions
 from pygardenia.wrappers.io.output_control cimport OutputControl
 from pygardenia.wrappers.forecast.forecast_output_control cimport ForecastOutputControl
 cimport pygardenia.wrappers.simulation.simulation as wrapper
@@ -98,7 +98,7 @@ cdef class Simulation(_BaseWrapperClass):
 
 cdef class OptiSimulation(Simulation):
     __slots__ = (
-        "name", "tree", "output_control", "optimization"
+        "name", "tree", "output_control", "optimization_options"
     )
     def __cinit__(self, *args, **kwargs):
         self._alloc = kwargs.get("_alloc", True)
@@ -111,9 +111,9 @@ cdef class OptiSimulation(Simulation):
         return wrapper
     
     @property
-    def optimization(self):
-        var = Optimization._no_alloc()
-        wrapper.opti_simulation_get_optimization(&self._ptr, &var._ptr)
+    def optimization_options(self):
+        var = OptimizationOptions._no_alloc()
+        wrapper.opti_simulation_get_optimization_options(&self._ptr, &var._ptr)
         return var
 
     def get_opti_scores(self, variable='riverflow', basin_id='id'):
@@ -130,7 +130,7 @@ cdef class OptiSimulation(Simulation):
 cdef class ForecastSimulation(OptiSimulation):
     __slots__ = (
         "name", "tree", "output_control",
-        "optimization", "forecast_options",
+        "optimization_options", "forecast_options",
         "forecast_output_control"
     )
     def __cinit__(self, *args, **kwargs):

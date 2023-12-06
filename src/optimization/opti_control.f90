@@ -1,13 +1,13 @@
 module mod_opti_control
     use mod_opti_simulation
-    use mod_optimization
+    use mod_optimization_options
     use mod_rosenbrock
     use mod_states_control
 
     implicit none
 
     type :: opti_control
-        type(optimization) :: opt
+        type(optimization_options) :: opt
     contains
         procedure :: init => init_opti_control
         procedure :: optimize
@@ -16,7 +16,7 @@ module mod_opti_control
 contains
     subroutine init_opti_control(self, opt)
         class(opti_control), intent(inout) :: self
-        type(optimization), intent(in) :: opt
+        type(optimization_options), intent(in) :: opt
 
         self%opt = opt
     end subroutine

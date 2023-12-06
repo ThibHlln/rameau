@@ -3,7 +3,7 @@ from datetime import datetime
 from typing import Literal
 from typing import Optional
 
-class Optimization(_BaseWrapperClass):
+class OptimizationOptions(_BaseWrapperClass):
     """
     Forecast class.
 

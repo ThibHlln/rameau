@@ -9,7 +9,7 @@ module mod_common_record
     use mod_files
     use mod_input_format
     use mod_output_format
-    use mod_optimization
+    use mod_optimization_options
     use mod_forecast_options
     use mod_spinup_options
     use mod_my_date
@@ -27,7 +27,7 @@ module mod_common_record
         type(input_format) :: input_fmt
         type(output_format) :: output_fmt
         type(files) :: filenames
-        type(optimization) :: opt
+        type(optimization_options) :: opt
         type(forecast_options) :: forecast
         type(spinup_options) :: spinup
     contains
@@ -473,7 +473,7 @@ contains
     subroutine read_optimization(context, error, pinput, table)
         type(toml_context), intent(out) :: context
         type(error_type), allocatable, intent(out) :: error
-        type(optimization), intent(out) :: pinput
+        type(optimization_options), intent(out) :: pinput
         type(toml_table), intent(inout) :: table
 
         character(len=1024) :: fmt
@@ -576,7 +576,7 @@ contains
 
     subroutine write_optimization(table, pinput)
         class(toml_table), intent(inout) :: table
-        type(optimization), intent(inout) :: pinput
+        type(optimization_options), intent(inout) :: pinput
 
         type(toml_table), pointer :: child
 

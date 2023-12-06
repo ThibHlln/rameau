@@ -24,4 +24,4 @@ cdef extern from '':
     cdef void simulation_get_output_control(void *ptr, void *ptr1)
     cdef void forecast_simulation_get_forecast_output_control(void *ptr, void *ptr1)
     cdef void forecast_simulation_get_forecast_options(void *ptr, void *ptr1)
-    cdef void opti_simulation_get_optimization(void *ptr, void *ptr1)
+    cdef void opti_simulation_get_optimization_options(void *ptr, void *ptr1)

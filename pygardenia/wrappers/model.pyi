@@ -28,7 +28,7 @@ class Model(_BaseWrapperClass):
     ) -> None:
         self.tree: pg.Tree
         self.input_control: pg.InputControl
-        self.optimization: pg.Optimization
+        self.optimization_options: pg.OptimizationOptions
         self.forecast_options: pg.ForecastOptions
         self.simulation_options: pg.SimulationOptions
         self.init_states: pg.StatesControl

@@ -19,7 +19,7 @@ module mod_model
 
     use mod_spinup_options
     use mod_forecast_options
-    use mod_optimization
+    use mod_optimization_options
     use mod_simulation_options
 
     use mod_output_format
@@ -410,11 +410,11 @@ contains
         class(model), intent(inout) :: self
         class(simulation), intent(out) :: sim
         type(error_type), allocatable, intent(out) :: error
-        type(optimization), intent(in), optional :: opt
+        type(optimization_options), intent(in), optional :: opt
 
         type(output_control) :: outputc
         type(input_control) :: inputc
-        type(optimization) :: opt_save
+        type(optimization_options) :: opt_save
 
         inputc = self%inputc
 

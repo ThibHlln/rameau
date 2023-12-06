@@ -26,7 +26,7 @@ class OptiSimulation(Simulation):
     OptiSimulation class.
     """
     def __init__(self) -> None:
-        self.optimization: pg.Optimization
+        self.optimization_options: pg.OptimizationOptions
     def get_opti_scores(
         self,
         variable:Literal['riverflow', 'watertable'] = 'riverflow',

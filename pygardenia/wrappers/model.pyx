@@ -9,7 +9,7 @@ from pygardenia.wrappers._base_wrapper_class cimport _BaseWrapperClass
 from pygardenia.wrappers.datetime_f cimport Datetime_f
 from pygardenia.wrappers.simulation.simulation cimport Simulation, ForecastSimulation, OptiSimulation
 from pygardenia.wrappers.io.input_control cimport InputControl
-from pygardenia.wrappers.parameters.optimization cimport Optimization
+from pygardenia.wrappers.parameters.optimization_options cimport OptimizationOptions
 from pygardenia.wrappers.parameters.forecast_options cimport ForecastOptions
 from pygardenia.wrappers.parameters.simulation_options cimport SimulationOptions
 from pygardenia.wrappers.parameters.tree cimport Tree
@@ -23,7 +23,7 @@ from pygardenia.wrappers._utils import _build_type, _check_datetime
 cdef class Model(_BaseWrapperClass):
     __slots__ = (
         "tree", "input_control", "init_states", "simulation_options",
-        "optimization", "forecast_options"
+        "optimization_options", "forecast_options"
     )
     def __cinit__(self, *args, **kwargs):
         self._alloc = kwargs.get("_alloc", True)
@@ -53,7 +53,7 @@ cdef class Model(_BaseWrapperClass):
         else:
             wrapper.model_set_default_init_states(&self._ptr)
 
-        self.optimization = Optimization()
+        self.optimization_options = OptimizationOptions()
         self.forecast_options = ForecastOptions()
 
         if simulation_options is not None:
@@ -157,8 +157,8 @@ cdef class Model(_BaseWrapperClass):
             if value is not None:
                 kwargs[key] = value
             else:
-                kwargs[key] = getattr(self.optimization, key)
-        opt = Optimization(**kwargs)
+                kwargs[key] = getattr(self.optimization_options, key)
+        opt = OptimizationOptions(**kwargs)
         
         if opt.maxit > 0:
             sim = self._run_optimization(opt)
@@ -233,13 +233,13 @@ cdef class Model(_BaseWrapperClass):
         wrapper.model_set_tree(&self._ptr, &var._ptr)
 
     @property
-    def optimization(self):
-        var = Optimization._no_alloc()
+    def optimization_options(self):
+        var = OptimizationOptions._no_alloc()
         wrapper.model_get_opt(&self._ptr, &var._ptr)
         return var
     
-    @optimization.setter
-    def optimization(self, Optimization var):
+    @optimization_options.setter
+    def optimization_options(self, OptimizationOptions var):
         wrapper.model_set_opt(&self._ptr, &var._ptr)
     
     @property
@@ -275,7 +275,7 @@ cdef class Model(_BaseWrapperClass):
             raise RuntimeError(error.message.decode("utf-8"))
         return sim
 
-    def _run_optimization(self, Optimization opt):
+    def _run_optimization(self, OptimizationOptions opt):
         sim = OptiSimulation()
         wrapper.model_run_optimization(&self._ptr, &sim._ptr, &opt._ptr)
         error = ErrorType._no_alloc()

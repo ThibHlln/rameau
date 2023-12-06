@@ -1,6 +1,6 @@
 module mod_rosenbrock
     use kind_parameter, only: i8
-    use mod_optimization
+    use mod_optimization_options
     use mod_opti_simulation
     use mod_parameter
     use mod_criteria, only : nse, kge, kge_2012
@@ -34,7 +34,7 @@ module mod_rosenbrock
         integer :: iopti_start
         integer :: iopti_end
         type(input) :: riverobs
-        type(optimization) :: opt
+        type(optimization_options) :: opt
         type(states_control) :: init_statesc
     contains
         procedure :: init => init_rosen
@@ -62,7 +62,7 @@ contains
         class(rosenbrock), intent(inout) :: self
         type(opti_simulation), intent(in) :: sim
         type(states_control), intent(in) :: init_statesc
-        type(optimization), intent(in) :: opt
+        type(optimization_options), intent(in) :: opt
         type(error_type), allocatable, intent(out) :: error
 
         real :: dt
@@ -324,7 +324,6 @@ contains
         integer :: id_bas
 
         mask_basin(:) = mask(:)
-        mask_basin(1:43) = .false.
 
         ! Set index of mask_basin
         if (allocated(mask_index_basin)) deallocate(mask_index_basin)

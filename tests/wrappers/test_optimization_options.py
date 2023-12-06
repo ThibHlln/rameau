@@ -2,9 +2,9 @@ import datetime
 import pygardenia as pg
 from base import BaseTestCase
 
-class TestOptimization(BaseTestCase.BaseParamClass):
+class TestOptimizationOptions(BaseTestCase.BaseParamClass):
     def setUp(self):
-        self.obj = pg.Optimization
+        self.obj = pg.OptimizationOptions
         self.keys = {
             "maxit":25,
             "starting_date":datetime.datetime(1992, 2, 3),
@@ -19,5 +19,5 @@ class TestOptimization(BaseTestCase.BaseParamClass):
         for key in keys:
             with self.subTest(key):
                 with self.assertRaises(ValueError):
-                    foo = pg.Optimization(**{key:'foo'})
+                    foo = pg.OptimizationOptions(**{key:'foo'})
 
