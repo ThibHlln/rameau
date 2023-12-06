@@ -141,9 +141,9 @@ cdef class OptimizationOptions(_BaseWrapperClass):
     @property
     def method(self):
         cdef int d
-        wrapper.optimization_options_get_selected_basins_size(&self._ptr, &d)
+        wrapper.optimization_options_get_method_size(&self._ptr, &d)
         cdef char* var = <char *> malloc((d + 1) * sizeof(char))
-        wrapper.optimization_options_get_selected_basins(&self._ptr, var, &d)
+        wrapper.optimization_options_get_method(&self._ptr, var, &d)
         cdef bytes py_string
         py_string = var
         free(var)
@@ -155,4 +155,4 @@ cdef class OptimizationOptions(_BaseWrapperClass):
         cdef char* cvar
         cvar = bvar
         cdef int d = len(cvar)
-        wrapper.optimization_options_set_selected_basins(&self._ptr, cvar, &d)
+        wrapper.optimization_options_set_method(&self._ptr, cvar, &d)

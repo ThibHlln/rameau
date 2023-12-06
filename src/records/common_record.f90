@@ -509,9 +509,9 @@ contains
             context, error)
         if (allocated(error)) return
 
-        call get_value(table, yselected_basins, pinput%selected_basins, &
+        call get_value(table, ymethod, pinput%method, &
             "all", stat=stat, origin=origin)
-        call error_message(yselected_basins, 'string value', stat, origin, &
+        call error_message(ymethod, 'string value', stat, origin, &
             context, error)
         if (allocated(error)) return
 
@@ -593,7 +593,7 @@ contains
         endif
 
         call set_value(child, ytransformation, pinput%transformation)
-        call set_value(child, yselected_basins, pinput%selected_basins)
+        call set_value(child, ymethod, pinput%method)
         call set_value(child, yobjective_function, &
             pinput%objective_function)
     end subroutine write_optimization

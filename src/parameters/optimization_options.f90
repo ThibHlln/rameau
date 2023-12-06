@@ -6,7 +6,7 @@ module mod_optimization_options
         type(my_date) :: starting_date 
         type(my_date) :: ending_date
         character(len=:), allocatable :: transformation
-        character(len=:), allocatable :: selected_basins
+        character(len=:), allocatable :: method
         integer :: maxit
         character(len=:), allocatable :: objective_function
     end type

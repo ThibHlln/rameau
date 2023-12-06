@@ -104,35 +104,35 @@ contains
         call copy_string_ftoc(var%transformation, val)
     end subroutine
 
-    subroutine optimization_options_set_selected_basins(ptr, val, d) bind(c)
+    subroutine optimization_options_set_method(ptr, val, d) bind(c)
         type(c_ptr), intent(in) :: ptr
         integer(c_int), intent(in) :: d
         character(len=c_char), intent(in) :: val(d + 1)
 
         type(optimization_options), pointer :: var
         call c_f_pointer(ptr, var)
-        if (allocated(var%selected_basins)) deallocate(var%selected_basins)
-        allocate(character(d)::var%selected_basins)
-        call copy_string_ctof(val, var%selected_basins)
+        if (allocated(var%method)) deallocate(var%method)
+        allocate(character(d)::var%method)
+        call copy_string_ctof(val, var%method)
     end subroutine
 
-    subroutine optimization_options_get_selected_basins_size(ptr, d) bind(c)
+    subroutine optimization_options_get_method_size(ptr, d) bind(c)
         type(c_ptr), intent(in) :: ptr
         integer(c_int), intent(out) :: d
 
         type(optimization_options), pointer :: var
         call c_f_pointer(ptr, var)
-        d = len(var%selected_basins)
+        d = len(var%method)
     end subroutine
 
-    subroutine optimization_options_get_selected_basins(ptr, val, d) bind(c)
+    subroutine optimization_options_get_method(ptr, val, d) bind(c)
         type(c_ptr), intent(in) :: ptr
         integer(c_int), intent(in) :: d
         character(len=c_char), intent(out) :: val(d + 1)
 
         type(optimization_options), pointer :: var
         call c_f_pointer(ptr, var)
-        call copy_string_ftoc(var%selected_basins, val)
+        call copy_string_ftoc(var%method, val)
     end subroutine
 
     subroutine optimization_options_set_maxit(ptr, val) bind(c)
