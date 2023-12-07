@@ -1,9 +1,10 @@
 from pygardenia.wrappers._base_wrapper_class import _BaseWrapperClass
 from datetime import datetime
 from typing import Literal
-from typing import Optional
+from typing import Optional, Union
+import numpy as np
 
-class Optimization(_BaseWrapperClass):
+class OptimizationOptions(_BaseWrapperClass):
     """
     Forecast class.
 
@@ -21,7 +22,8 @@ class Optimization(_BaseWrapperClass):
         ending_date: datetime = None,
         method: Literal["all", "strahler", "independent"] = "all",
         transformation: Optional[Literal["no", "square root", "inverse", "fifth root", "log"]] = None,
-        objective_function: Literal["nse", "kge", "kge_2012"] = 'nse'
+        objective_function: Literal["nse", "kge", "kge_2012"] = 'nse',
+        selected_basins: Optional[Union[list[int], np.ndarray[int]]] = None
     ) -> None:
         self.maxit: int
         self.starting_date: datetime
@@ -29,3 +31,4 @@ class Optimization(_BaseWrapperClass):
         self.method: str
         self.transformation: str
         self.objective_function: str
+        self.selected_basins: np.ndarray[int]

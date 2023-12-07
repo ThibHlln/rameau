@@ -112,7 +112,7 @@ class TestErosReader(unittest.TestCase):
         gw_pump = {i:0 for i in range(1, 12)}
         riv_pump = {i:1 for i in range(1, 12)}
         opt, sim_opt, fmt, basins = eros.read_parameter(eros_file, gw_pump, riv_pump)
-        ref_opt = pg.Optimization(
+        ref_opt = pg.OptimizationOptions(
             maxit=600,
             starting_date=datetime.datetime(1985, 1, 1),
             transformation='log'
@@ -146,7 +146,7 @@ class TestErosReader(unittest.TestCase):
         opt, sim_opt, fmt, basins = eros.read_parameter(
             eros_file, gw_pump, riv_pump
         )
-        ref_opt = pg.Optimization(
+        ref_opt = pg.OptimizationOptions(
             maxit=600,
             starting_date=datetime.datetime(1985, 1, 1),
             transformation='log'

@@ -18,11 +18,13 @@ module mod_abstract_input_output
 
 contains
 
-    subroutine allocate_from_integer(self, ntimestep)
+    subroutine allocate_from_integer(self, ntimestep, nbasin)
         class(abstract_input_output), intent(inout) :: self
         integer, intent(in) :: ntimestep
+        integer, intent(in) :: nbasin
 
         self%ntimestep = ntimestep
+        self%nbasin = nbasin
         if (allocated(self%dates)) deallocate(self%dates)
         if (allocated(self%data)) deallocate(self%data)
         allocate(self%dates(self%ntimestep))

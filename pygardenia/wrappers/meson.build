@@ -38,7 +38,7 @@ sources = files([
     'parameters/groundwater/storage_wrapper.f90',
     'parameters/input_format_wrapper.f90',
     'parameters/meteo_wrapper.f90',
-    'parameters/optimization_wrapper.f90',
+    'parameters/optimization_options_wrapper.f90',
     'parameters/overflow_wrapper.f90',
     'parameters/parameter_wrapper.f90',
     'parameters/pumping/pumping_reservoir_wrapper.f90',

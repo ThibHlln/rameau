@@ -44,7 +44,6 @@ class InputControl(_BaseWrapperClass):
         self.nbasin: int
     @staticmethod
     def from_files(
-        nbasin:int,
         rainfall:str = '',
         pet:str = '',
         snow:str = '',

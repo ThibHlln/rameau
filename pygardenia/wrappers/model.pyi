@@ -28,7 +28,7 @@ class Model(_BaseWrapperClass):
     ) -> None:
         self.tree: pg.Tree
         self.input_control: pg.InputControl
-        self.optimization: pg.Optimization
+        self.optimization_options: pg.OptimizationOptions
         self.forecast_options: pg.ForecastOptions
         self.simulation_options: pg.SimulationOptions
         self.init_states: pg.StatesControl
@@ -48,7 +48,8 @@ class Model(_BaseWrapperClass):
         ending_date: datetime.datetime = None,
         method: Literal["all", "strahler", "independent"] = "all",
         transformation: Optional[Literal["no", "square root", "inverse", "fifth root", "log"]] = None,
-        objective_function: Literal["nse", "kge", "kge_2012"] = 'nse'
+        objective_function: Literal["nse", "kge", "kge_2012"] = 'nse',
+        selected_basins: Optional[Union[list[int], np.ndarray[int]]] = None
     ) -> pg.OptiSimulation: ...
     def run_forecast(
         self,

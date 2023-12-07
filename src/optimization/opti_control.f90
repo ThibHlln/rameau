@@ -1,13 +1,13 @@
 module mod_opti_control
     use mod_opti_simulation
-    use mod_optimization
+    use mod_optimization_options
     use mod_rosenbrock
     use mod_states_control
 
     implicit none
 
     type :: opti_control
-        type(optimization) :: opt
+        type(optimization_options) :: opt
     contains
         procedure :: init => init_opti_control
         procedure :: optimize
@@ -16,7 +16,7 @@ module mod_opti_control
 contains
     subroutine init_opti_control(self, opt)
         class(opti_control), intent(inout) :: self
-        type(optimization), intent(in) :: opt
+        type(optimization_options), intent(in) :: opt
 
         self%opt = opt
     end subroutine
@@ -36,12 +36,12 @@ contains
         call rosen%init(sim, init_statesc, self%opt, error)
         if (allocated(error)) return
 
-        if (self%opt%selected_basins == "all") then
+        if (self%opt%method == "all") then
             mask_basin(:) = .true.
             call rosen%update_mask(mask_basin, error)
             if (allocated(error)) return
             call rosen%rosace_argum_tol_opt(1e-6)
-        else if (self%opt%selected_basins == "independent") then
+        else if (self%opt%method == "independent") then
             do i = 1, sim%basin_tree%nbasin
                 mask_basin(:) = .false.
                 mask_basin(i) = .true.
@@ -50,7 +50,7 @@ contains
                 call rosen%rosace_argum_tol_opt(1e-6)
                 call update_opti()
             enddo
-        else if (self%opt%selected_basins == "strahler") then
+        else if (self%opt%method == "strahler") then
             do i = 1, maxval(sim%basin_tree%basins(:)%strahler_order)
                 mask_basin(:) = .false.
                 where(sim%basin_tree%basins(:)%strahler_order == i)  &

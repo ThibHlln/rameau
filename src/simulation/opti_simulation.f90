@@ -1,12 +1,12 @@
 module mod_opti_simulation
     use mod_simulation
-    use mod_optimization
+    use mod_optimization_options
     use mod_criteria, only : criteria_groundwater, criteria_riverflow
 
     implicit none
 
     type, extends(simulation) :: opti_simulation
-        type(optimization) :: opt
+        type(optimization_options) :: opt
     contains
         procedure :: set_opti_criteria
     end type

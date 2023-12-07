@@ -15,7 +15,7 @@ python_sources = [
   'test_input_format.py',
   'test_meteo.py',
   'test_model.py',
-  'test_optimization.py',
+  'test_optimization_options.py',
   'test_output.py',
   'test_overflow.py',
   'test_parameter.py',

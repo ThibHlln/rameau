@@ -11,7 +11,7 @@ module wrapper_model
     use mod_forecast_simulation
     use mod_main, only: error, c_setlocale
     use mod_utils_strings
-    use mod_optimization
+    use mod_optimization_options
     use mod_forecast_options
     use mod_files
     use mod_keywords
@@ -94,9 +94,6 @@ contains
 
         call var%inputc%check_observation_size(error)
         if (allocated(error)) return
-
-        call var%check_inputc_nbasin(error)
-        if (allocated(error)) return
     end subroutine
 
     subroutine model_get_input_control(ptr, ptr1) bind(c)
@@ -140,7 +137,7 @@ contains
         type(c_ptr), intent(in) :: ptr1
 
         type(model), pointer :: var
-        type(optimization), pointer :: var1
+        type(optimization_options), pointer :: var1
 
         call c_f_pointer(ptr, var)
         call c_f_pointer(ptr1, var1)
@@ -152,7 +149,7 @@ contains
         type(c_ptr), intent(out) :: ptr1
 
         type(model), pointer :: var
-        type(optimization), pointer :: var1
+        type(optimization_options), pointer :: var1
 
         call c_f_pointer(ptr, var)
         var1 => var%optic%opt
@@ -236,7 +233,7 @@ contains
 
         type(model), pointer :: var
         type(ptr_sim), pointer :: sim
-        type(optimization), pointer :: opt
+        type(optimization_options), pointer :: opt
 
         call c_f_pointer(ptr, var)
         call c_f_pointer(ptr1, sim)

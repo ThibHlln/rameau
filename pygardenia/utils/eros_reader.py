@@ -51,7 +51,7 @@ def create_model_from_eros(path, encoding='latin-1'):
         input_control=inputs,
         simulation_options=sim_opts
     )
-    model.optimization = optimization
+    model.optimization_options = optimization
     return model
 
 def scan_version_proj(line):
@@ -558,7 +558,7 @@ class ErosReader():
                     groundwater=gw
                 )
                 basins.append(basin)
-        optimization = pg.Optimization(**optimization)
+        optimization = pg.OptimizationOptions(**optimization)
         input_format = pg.InputFormat(**input_format)
         simulation_options["spinup_options"] = pg.SpinupOptions(**spinup_options)
         simulation_options = pg.SimulationOptions(**simulation_options)

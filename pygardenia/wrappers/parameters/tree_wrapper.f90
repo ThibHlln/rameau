@@ -169,6 +169,14 @@ contains
         call var%set_meteo()
     end subroutine
 
+    subroutine tree_sub_set_obslim(ptr) bind(c)
+        type(c_ptr), intent(in) :: ptr
+
+        type(tree), pointer :: var
+        call c_f_pointer(ptr, var)
+        call var%set_obslim()
+    end subroutine
+
     subroutine tree_read_tree_from_file(ptr, file, len1) bind(c)
         type(c_ptr), intent(in) :: ptr
         integer(c_int), intent(in) :: len1

@@ -85,7 +85,7 @@ class TestModel(BaseTestCase.BaseBasinClass):
             starting_date=datetime.datetime(2000, 1, 1),
             ending_date=datetime.datetime(2000, 1, 2)
         )
-        opt = pg.Optimization(
+        opt = pg.OptimizationOptions(
             maxit=2,
             starting_date=datetime.datetime(2000, 1, 1),
             ending_date=datetime.datetime(2000, 1, 2)
@@ -98,7 +98,7 @@ class TestModel(BaseTestCase.BaseBasinClass):
         self.assertIsInstance(sim.output_control.crit_opti_riv[0], pg.CriteriaRiverflow)
         self.assertIsInstance(sim.output_control.crit_gw[0], pg.CriteriaGroundwater)
         self.assertIsInstance(sim.output_control.crit_opti_gw[0], pg.CriteriaGroundwater)
-        self.assertEqual(sim.optimization, opt)
+        self.assertEqual(sim.optimization_options, opt)
 
     def test_two_run_optimization(self):
         model = pg.Model(**self.keys)
@@ -160,7 +160,7 @@ class TestModel(BaseTestCase.BaseBasinClass):
             ref = f.read()
 
         model = pg.Model(**self.keys)
-        opt = pg.Optimization(
+        opt = pg.OptimizationOptions(
             maxit=2,
             starting_date=datetime.datetime(2000, 1, 1),
             ending_date=datetime.datetime(2000, 1, 2)
@@ -171,7 +171,7 @@ class TestModel(BaseTestCase.BaseBasinClass):
             norain=True
         )
         model.forecast_options = fcast
-        model.optimization = opt
+        model.optimization_options = opt
         model.input_control.files = pg.Files(rainfall='foo/f o o/féo')
         with tempfile.TemporaryDirectory() as tmpdirname:
             fname = tmpdirname + '/foo'
@@ -237,7 +237,7 @@ class TestModelFromToml(unittest.TestCase):
             transfer_reservoir=transfer,
             groundwater=gw
         )
-        opt = pg.Optimization(
+        opt = pg.OptimizationOptions(
             maxit=250,
             starting_date=datetime.datetime(1989, 1, 1),
         )
@@ -257,7 +257,7 @@ class TestModelFromToml(unittest.TestCase):
             ),
             input_control=inputs
         )
-        model_ref.optimization = opt
+        model_ref.optimization_options = opt
         fname = self.tmpdirname + '/rainfall'
         with open(fname , 'w') as f:
             f.write("Header\n")
@@ -278,29 +278,3 @@ class TestModelFromToml(unittest.TestCase):
     def tearDown(self):
         shutil.rmtree(self.tmpdirname, ignore_errors=True)
         os.chdir(os.path.dirname(__file__))
-
-    
-class TestModelExceptions(unittest.TestCase):
-    def setUp(self):
-        self.data = np.array([[1, 2, 3]]).T
-        self.dates = pd.date_range("2000-1-1", "2000-1-3")
-        inputs = pg.InputControl(
-            rainfall=self.data, pet=self.data,
-            riverobs=self.data, dates=self.dates
-        )
-        basin_keys = {
-            "name":"foo",
-        }
-        basin = pg.Basin(**basin_keys)
-        tree = pg.Tree([basin, basin], connection={1:2, 2:0})
-        self.keys = {
-            'tree':tree,
-            'input_control':inputs,
-        }
-    
-    def test_missing_columns(self):
-        with self.assertRaises(RuntimeError):
-            self.model = pg.Model(**self.keys)
-        
-
-

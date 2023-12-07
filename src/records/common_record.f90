@@ -9,7 +9,7 @@ module mod_common_record
     use mod_files
     use mod_input_format
     use mod_output_format
-    use mod_optimization
+    use mod_optimization_options
     use mod_forecast_options
     use mod_spinup_options
     use mod_my_date
@@ -27,7 +27,7 @@ module mod_common_record
         type(input_format) :: input_fmt
         type(output_format) :: output_fmt
         type(files) :: filenames
-        type(optimization) :: opt
+        type(optimization_options) :: opt
         type(forecast_options) :: forecast
         type(spinup_options) :: spinup
     contains
@@ -58,6 +58,7 @@ contains
             datetime(huge(ii4), 1, 1), stat=stat, origin=origin)
         call error_message(yemission, 'datetime value', stat, origin, context, error)
         if (allocated(error)) return
+
         if (date%getYear() /= huge(ii4)) then
             call self%starting_date%init(date)
         endif
@@ -168,10 +169,9 @@ contains
         endif
 
         call get_value(table, yscope, child, stat=stat, origin=origin)
-        if (.not. associated(child)) then
-            call error_message(yscope, 'table', 1, origin, context, error)
-            if (allocated(error)) return
-        endif
+        call error_message(yscope, 'table', stat, origin, context, error)
+        if (allocated(error)) return
+
         call read_time_step(context, error, delta, child)
         call pinput%scope%init(delta)
         if (allocated(error)) return
@@ -190,20 +190,24 @@ contains
         endif
 
         call get_value(table, ycorrection, pinput%correction, &
-            "no", stat, origin)
+            "no", stat=stat, origin=origin)
         call error_message(yforecast, 'string value', stat, origin, context, error)
         if (allocated(error)) return
 
         call get_value(table, yquantiles_output, pinput%quantiles_output, &
-            .false., stat, origin)
+            .false., stat=stat, origin=origin)
         call error_message(yquantiles_output, 'logical value', stat, origin, context, error)
         if (allocated(error)) return
 
-        call get_value(table, yquantiles, array, requested=.false., stat=stat, origin=origin)
+        call get_value(table, yquantiles, array, &
+            requested=.false., stat=stat, origin=origin)
         call error_message(yquantiles, 'array', &
             stat, origin, context, error)
         if (allocated(error)) return
-        call read_quantiles_array(context, pinput%quantiles, array, error)
+
+        if (associated(array)) then
+            call read_quantiles_array(context, pinput%quantiles, array, error)
+        endif
         if (allocated(error)) return
 
         call get_value(table, ynorain, pinput%norain, &
@@ -220,14 +224,10 @@ contains
 
         integer :: stat, origin
 
-        if (associated(array)) then
-            call get_value(array, pinput, stat=stat, origin=origin)
-            call error_message(yquantiles, 'integer value', stat, origin, context, error)
-            if (allocated(error)) return
-        else
-            allocate(pinput(5))
-            pinput(:) = [10, 20, 50, 80, 90]
-        endif
+        call get_value(array, pinput, stat=stat, origin=origin)
+        call error_message(yquantiles, 'integer value', stat, origin, context, error)
+        if (allocated(error)) return
+
         if (size(pinput) == 0) then
             call fatal_error(error, context%report( &
                 "Array ", origin, " size should be at least 1."))
@@ -249,6 +249,25 @@ contains
             if (allocated(error)) return
         else
             if (allocated(pinput%year_members)) deallocate(pinput%year_members)
+        endif
+    end subroutine
+
+    subroutine read_selected_basins_array(context, pinput, array, error)
+        type(toml_context), intent(out) :: context
+        integer, allocatable, intent(out) :: pinput(:)
+        type(toml_array), pointer, intent(inout) :: array
+        type(error_type), allocatable, intent(out) :: error
+
+        integer :: stat, origin
+
+        call get_value(array, pinput, stat=stat, origin=origin)
+        call error_message(yselected_basins, 'integer value', stat, origin, context, error)
+        if (allocated(error)) return
+
+        if (size(pinput) == 0) then
+            call fatal_error(error, context%report( &
+                "Array ", origin, " size should be at least 1."))
+            return
         endif
     end subroutine
 
@@ -322,11 +341,10 @@ contains
         endif
 
         call get_value(table, ytstep, child, stat=stat, origin=origin)
-        if (.not. associated(child)) then
-            call error_message(ytstep, 'table', 1, origin, &
-                context, error)
-            if (allocated(error)) return
-        endif
+        call error_message(ytstep, 'table', stat, origin, &
+            context, error)
+        if (allocated(error)) return
+
         call read_time_step(context, error, delta, child)
         call pinput%tstep%init(delta)
         if (allocated(error)) return
@@ -447,12 +465,13 @@ contains
         type(datetime) :: date
         integer :: stat, origin
 
-        call get_value(table, ycycles, pinput%cycles, 1, stat=stat, origin=origin)
+        call get_value(table, ycycles, pinput%cycles, 0, stat=stat, origin=origin)
         call error_message(ycycles, 'integer value', stat, origin, &
             context, error)
         if (allocated(error)) return
 
-        call get_value(table, ystarting_date, date, datetime(huge(ii4), 1, 1), stat=stat, origin=origin)
+        call get_value(table, ystarting_date, date, datetime(huge(ii4), 1, 1), &
+            stat=stat, origin=origin)
         call error_message(ystarting_date, 'datetime value', stat, origin, &
             context, error)
         if (allocated(error)) return
@@ -460,7 +479,8 @@ contains
             call pinput%starting_date%init(date)
         endif
 
-        call get_value(table, yending_date, date, datetime(huge(ii4), 1, 1), stat=stat, origin=origin)
+        call get_value(table, yending_date, date, datetime(huge(ii4), 1, 1), &
+            stat=stat, origin=origin)
         call error_message(yending_date, 'datetime value', stat, origin, &
             context, error)
         if (allocated(error)) return
@@ -472,19 +492,21 @@ contains
     subroutine read_optimization(context, error, pinput, table)
         type(toml_context), intent(out) :: context
         type(error_type), allocatable, intent(out) :: error
-        type(optimization), intent(out) :: pinput
+        type(optimization_options), intent(out) :: pinput
         type(toml_table), intent(inout) :: table
 
         character(len=1024) :: fmt
         integer :: stat, origin
         type(datetime) :: date
+        type(toml_array), pointer :: array
 
         call get_value(table, ymaxit, pinput%maxit, 0, stat=stat, origin=origin)
         call error_message(ymaxit, 'integer value', stat, origin, &
             context, error)
         if (allocated(error)) return
 
-        call get_value(table, ystarting_date, date, datetime(huge(ii4), 1, 1), stat=stat, origin=origin)
+        call get_value(table, ystarting_date, date, datetime(huge(ii4), 1, 1), &
+            stat=stat, origin=origin)
         call error_message(ystarting_date, 'datetime value', stat, origin, &
             context, error)
         if (allocated(error)) return
@@ -492,7 +514,8 @@ contains
             call pinput%starting_date%init(date)
         endif
 
-        call get_value(table, yending_date, date, datetime(huge(ii4), 1, 1), stat=stat, origin=origin)
+        call get_value(table, yending_date, date, datetime(huge(ii4), 1, 1), &
+            stat=stat, origin=origin)
         call error_message(yending_date, 'datetime value', stat, origin, &
             context, error)
         if (allocated(error)) return
@@ -506,9 +529,9 @@ contains
             context, error)
         if (allocated(error)) return
 
-        call get_value(table, yselected_basins, pinput%selected_basins, &
+        call get_value(table, ymethod, pinput%method, &
             "all", stat=stat, origin=origin)
-        call error_message(yselected_basins, 'string value', stat, origin, &
+        call error_message(ymethod, 'string value', stat, origin, &
             context, error)
         if (allocated(error)) return
 
@@ -526,6 +549,17 @@ contains
             call fatal_error(error, trim(fmt))
             return
         endif
+
+        call get_value(table, yselected_basins, array, &
+            requested=.false., stat=stat, origin=origin)
+        call error_message(yselected_basins, 'array', &
+            stat, origin, context, error)
+        if (allocated(error)) return
+
+        if (associated(array)) then
+            call read_selected_basins_array(context, pinput%selected_basins, array, error)
+        endif
+        if (allocated(error)) return
 
     end subroutine
 
@@ -573,7 +607,7 @@ contains
 
     subroutine write_optimization(table, pinput)
         class(toml_table), intent(inout) :: table
-        type(optimization), intent(inout) :: pinput
+        type(optimization_options), intent(inout) :: pinput
 
         type(toml_table), pointer :: child
 
@@ -590,10 +624,14 @@ contains
         endif
 
         call set_value(child, ytransformation, pinput%transformation)
-        call set_value(child, yselected_basins, pinput%selected_basins)
+        call set_value(child, ymethod, pinput%method)
         call set_value(child, yobjective_function, &
             pinput%objective_function)
-    end subroutine write_optimization
+
+        if (allocated(pinput%selected_basins)) then
+            call write_selected_basins(child, pinput%selected_basins)
+        endif
+    end subroutine
 
     subroutine write_forecast(table, pinput)
         type(toml_table), intent(inout) :: table
@@ -659,20 +697,6 @@ contains
         call set_value(child, yparameters, pinput%parameters)
         call set_value(child, ytoml, pinput%toml)
         call set_value(child, ystates, pinput%states)
-    end subroutine write_output_format
-
-    subroutine write_files_forecast(table, pinput)
-        type(toml_table), intent(inout) :: table
-        type(files), intent(in) :: pinput
-
-        type(toml_table), pointer :: child
-
-        call get_value(table, yfiles, child)
-
-        call set_value(child, ypet, pinput%pet)
-        call set_value(child, yrainfall, pinput%rainfall)
-        call set_value(child, ysnow, pinput%snow)
-        call set_value(child, ytemperature, pinput%temperature)
     end subroutine
 
     subroutine write_files(table, pinput)
@@ -720,7 +744,7 @@ contains
             endif
         endif
 
-    end subroutine write_time_step
+    end subroutine
 
     subroutine write_year_members(table, pinput)
         type(toml_table), intent(inout) :: table
@@ -730,8 +754,7 @@ contains
 
         call get_value(table, ymembers, array)
         call set_value(array, pinput)
-
-    end subroutine write_year_members
+    end subroutine
 
     subroutine write_quantiles(table, pinput)
         type(toml_table), intent(inout) :: table
@@ -741,7 +764,16 @@ contains
 
         call get_value(table, yquantiles, array)
         call set_value(array, pinput)
-    end subroutine write_quantiles
+    end subroutine
 
+    subroutine write_selected_basins(table, pinput)
+        type(toml_table), intent(inout) :: table
+        integer, intent(in) :: pinput(:)
+
+        type(toml_array), pointer :: array
+
+        call get_value(table, yselected_basins, array)
+        call set_value(array, pinput)
+    end subroutine
 
 end module mod_common_record

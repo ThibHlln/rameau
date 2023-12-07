@@ -104,7 +104,6 @@ cdef class InputControl(_BaseWrapperClass):
 
     @staticmethod
     def from_files(
-            nbasin,
             rainfall='',
             pet='',
             snow='',
@@ -116,7 +115,6 @@ cdef class InputControl(_BaseWrapperClass):
             input_format=None
         ):
         cdef InputControl var = InputControl.__new__(InputControl)
-        cdef int d
 
         if input_format is not None:
             var.input_format = _build_type(input_format, pg.InputFormat)
@@ -132,8 +130,7 @@ cdef class InputControl(_BaseWrapperClass):
 
         wrapper.input_control_allocate_all_meteo_inputs(&var._ptr)
 
-        d = nbasin
-        wrapper.input_control_read_data_from_files(&var._ptr, &files._ptr, &d)
+        wrapper.input_control_read_data_from_files(&var._ptr, &files._ptr)
         error = ErrorType._no_alloc()
         mod_main.mod_main_get_error(&error._ptr)
         if error.stat != 0:

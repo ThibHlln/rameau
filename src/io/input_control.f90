@@ -85,13 +85,11 @@ contains
         pos%deltat(s1 + 1:s1 + s2) = t2%deltat(:)
     end function
 
-    subroutine init_input_control(self, input_fmt, nbasin)
+    subroutine init_input_control(self, input_fmt)
         class(input_control), intent(inout) :: self
         type(input_format), intent(in) :: input_fmt
-        integer, intent(in) :: nbasin
 
         self%fmt = input_fmt
-        self%nbasin = nbasin
 
         call self%allocate_all_meteo_inputs()
     end subroutine
@@ -260,7 +258,7 @@ contains
         type(error_type), allocatable, intent(out) :: error
 
         call myinput%init( &
-            self%nbasin, self%fmt%starting_date, &
+            self%fmt%starting_date, &
             self%fmt%tstep%delta_sec &
         )
         call myinput%allocate_from_file(file, error)
@@ -291,13 +289,6 @@ contains
         logical, allocatable :: mask(:)
         character(len=256) :: label
 
-        write(label, *) 'Inconsistent basin number between meteorological inputs.'
-
-        if (size(self%rainfall%data, dim=2) /= size(field%data, dim=2)) then
-            call fatal_error(error, trim(label))
-            return
-        endif
-
         allocate(mask(self%rainfall%ntimestep))
 
         write(label, *) 'Inconsistent dates between meteorological inputs.'
@@ -319,49 +310,64 @@ contains
         class(input_control), intent(inout) :: self
         type(tree), intent(in) :: basin_tree
         type(error_type), allocatable, intent(out) :: error
+
+        type(input) :: my_input
         
+        call my_input%allocate_from_integer( &
+            self%rainfall%ntimestep, basin_tree%nbasin &
+        )
+        my_input%dates(:) = self%rainfall%dates
+        my_input%ntimestep = self%rainfall%ntimestep
+        my_input%nbasin = self%rainfall%nbasin
         if (allocated(self%rainfall)) then
             if (allocated(self%rainfall%data)) then
-                call apply_weights(self%rainfall%data, basin_tree, error)
+                call apply_weights(self%rainfall%data, basin_tree, my_input, error)
                 if (allocated(error)) return
+                self%rainfall = my_input
             endif
         endif
 
         if (allocated(self%pet)) then
             if (allocated(self%pet%data)) then
-                call apply_weights(self%pet%data, basin_tree, error)
+                call apply_weights(self%pet%data, basin_tree, my_input, error)
                 if (allocated(error)) return
+                self%pet = my_input
             endif
         endif
 
         if (allocated(self%temperature)) then
             if (allocated(self%temperature%data)) then
-                call apply_weights(self%temperature%data, basin_tree, error)
+                call apply_weights(self%temperature%data, basin_tree, my_input, error)
                 if (allocated(error)) return
+                self%temperature = my_input
             endif
         endif
 
         if (allocated(self%snow)) then
             if (allocated(self%snow%data)) then
-                call apply_weights(self%snow%data, basin_tree, error)
+                call apply_weights(self%snow%data, basin_tree, my_input, error)
                 if (allocated(error)) return
+                self%snow = my_input
             endif
         endif
     end subroutine apply_meteo_weights
 
-    subroutine apply_weights(arr, basin_tree, error)
-        real, intent(inout) :: arr(:, :)
+    subroutine apply_weights(arr, basin_tree, my_input, error)
+        real, intent(in) :: arr(:, :)
         type(tree), intent(in) :: basin_tree
+        type(input), intent(inout) :: my_input
         type(error_type), allocatable, intent(out) :: error
 
         real, allocatable :: arr_corr(:)
         integer :: i, j
         character(len=1024) :: message
 
-        allocate(arr_corr(size(arr, dim=2)))
+        allocate(arr_corr(basin_tree%nbasin))
+
 
         do i = 1, size(arr, dim=1)
-            do j = 1, size(arr, dim=2)
+            arr_corr(:) = 0.0
+            do j = 1, basin_tree%nbasin
                 if ( &
                     (size(basin_tree%basins(j)%meteo%zones) > size(arr, dim=2)) .or. &
                     (maxval(basin_tree%basins(j)%meteo%zones) > size(arr, dim=2)) .or. &
@@ -379,7 +385,7 @@ contains
                     basin_tree%basins(j)%meteo%weights) / &
                     sum(basin_tree%basins(j)%meteo%weights)
             enddo
-            arr(i, :) = arr_corr(:)
+            my_input%data(i, :) = arr_corr(:)
         enddo
     end subroutine apply_weights
 

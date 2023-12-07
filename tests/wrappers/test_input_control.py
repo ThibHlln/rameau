@@ -31,7 +31,7 @@ class TestInputControl(BaseTestCase.BaseParamClass):
                 f.write("Header\n")
                 np.savetxt(f, data.data)
             foo = pg.InputControl.from_files(
-                2, fname, fname,
+                fname, fname,
                 input_format=pg.InputFormat(
                     starting_date=datetime.datetime(2000, 1, 1)
                 )
