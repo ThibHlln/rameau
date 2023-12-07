@@ -41,6 +41,7 @@ module mod_output_control
         type(states_control) :: final_states
     contains
         procedure :: init => init_output_control
+        procedure :: init_to_zeros
         procedure :: write_output
         procedure :: write_riverflow
         procedure :: write_watertable
@@ -111,6 +112,32 @@ contains
 
         call self%final_states%allocate_states(nbasin, basin_tree%ngw_reservoir)
     end subroutine 
+
+    subroutine init_to_zeros(self)
+        class(output_control), intent(inout) :: self
+
+        integer :: i
+
+        self%total_runoff%data(:, :) = 0.0
+        self%aet%data(:, :) = 0.0
+        self%upet%data(:, :) = 0.0
+
+        self%runoff%data(:, :) = 0.0
+        self%seepage%data(:, :) = 0.0
+        self%runoff_overflow%data(:, :) = 0.0
+
+        self%riverflow%data(:, :) = 0.0
+        self%riverflow_local%data(:, :) = 0.0
+
+        self%watertable%data(:, :) = 0.0
+        do i = 1, size(self%gw_state)
+            self%gw_state(i)%data(:,:) = 0.0
+            self%baseflow(i)%data(:,:) = 0.0
+            self%exchanges_flow(i)%data(:,:) = 0.0
+            self%drainage(i)%data(:,:) = 0.0
+            self%gw_overflow(i)%data(:,:) = 0.0
+        enddo
+    end subroutine
 
     subroutine write_parameters(name, basin_tree)
         character(len=*), intent(in) :: name

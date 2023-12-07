@@ -48,7 +48,8 @@ class Model(_BaseWrapperClass):
         ending_date: datetime.datetime = None,
         method: Literal["all", "strahler", "independent"] = "all",
         transformation: Optional[Literal["no", "square root", "inverse", "fifth root", "log"]] = None,
-        objective_function: Literal["nse", "kge", "kge_2012"] = 'nse'
+        objective_function: Literal["nse", "kge", "kge_2012"] = 'nse',
+        selected_basins: Optional[Union[list[int], np.ndarray[int]]] = None
     ) -> pg.OptiSimulation: ...
     def run_forecast(
         self,

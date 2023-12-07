@@ -146,6 +146,8 @@ contains
         if (present(iend)) kend = iend
         if (present(spinup)) lspinup = spinup
 
+        call self%outputc%init_to_zeros()
+
         if (lspinup) then
             call self%apply_spinup(init_states, init_spinup_states)
         else
@@ -171,8 +173,10 @@ contains
                     self%sim_opts%spinup_opts%istarting_date, &
                     self%sim_opts%spinup_opts%iending_date &
                 )
+                call self%basin_tree%get_states(init_spinup_states)
             enddo
-            call self%basin_tree%get_states(init_spinup_states)
+            call self%watertable_simulation()
+            call self%riverflow_accumulation()
         endif
     end subroutine
 
@@ -461,6 +465,11 @@ contains
         class(simulation), intent(inout) :: self
 
         integer :: i, j
+        logical, allocatable :: done(:)
+
+        allocate(done(self%basin_tree%nbasin))
+
+        done(:) = .false.
 
         associate(basins => self%basin_tree%basins, &
             oc => self%outputc)
@@ -475,15 +484,19 @@ contains
                         if (basins(j)%is_source) then
                             call self%riverflow_sum(j)
                             self%mask(j) = .false.
+                            done(j) = .true.
                         else if (.not. all(self%mask(basins(j)%iupstream))) then
-                            self%rdelay(:, 1:size(basins(j)%iupstream)) = &
-                                self%delayed_data(j)
-                            self%delayed_riverflow(:) = &
-                                sum(self%rdelay(:, 1:size(basins(j)%iupstream)), dim=2)
-                            call self%riverflow_sum(j)
-                            oc%riverflow%data(:, j) = oc%riverflow%data(:, j) + &
-                                self%delayed_riverflow(:)
-                            self%mask(j) = .false.
+                            if (all(done(basins(j)%iupstream))) then
+                                self%rdelay(:, 1:size(basins(j)%iupstream)) = &
+                                    self%delayed_data(j)
+                                self%delayed_riverflow(:) = &
+                                    sum(self%rdelay(:, 1:size(basins(j)%iupstream)), dim=2)
+                                call self%riverflow_sum(j)
+                                oc%riverflow%data(:, j) = oc%riverflow%data(:, j) + &
+                                    self%delayed_riverflow(:)
+                                self%mask(j) = .false.
+                                done(j) = .true.
+                            endif
                         endif
                     endif
                 enddo

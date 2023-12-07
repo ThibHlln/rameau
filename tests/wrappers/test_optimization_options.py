@@ -12,6 +12,7 @@ class TestOptimizationOptions(BaseTestCase.BaseParamClass):
             "method":"strahler",
             "transformation":"square root",
             "objective_function":"kge",
+            "selected_basins":[1, 2]
         }
     
     def test_bad_options(self):

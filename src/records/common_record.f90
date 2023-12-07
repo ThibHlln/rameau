@@ -252,6 +252,25 @@ contains
         endif
     end subroutine
 
+    subroutine read_selected_basins_array(context, pinput, array, error)
+        type(toml_context), intent(out) :: context
+        integer, allocatable, intent(out) :: pinput(:)
+        type(toml_array), pointer, intent(inout) :: array
+        type(error_type), allocatable, intent(out) :: error
+
+        integer :: stat, origin
+
+        call get_value(array, pinput, stat=stat, origin=origin)
+        call error_message(yselected_basins, 'integer value', stat, origin, context, error)
+        if (allocated(error)) return
+
+        if (size(pinput) == 0) then
+            call fatal_error(error, context%report( &
+                "Array ", origin, " size should be at least 1."))
+            return
+        endif
+    end subroutine
+
     subroutine read_year_members_table(context, error, pinput, table)
         type(toml_context), intent(out) :: context
         type(error_type), allocatable, intent(out) :: error
@@ -446,7 +465,7 @@ contains
         type(datetime) :: date
         integer :: stat, origin
 
-        call get_value(table, ycycles, pinput%cycles, 1, stat=stat, origin=origin)
+        call get_value(table, ycycles, pinput%cycles, 0, stat=stat, origin=origin)
         call error_message(ycycles, 'integer value', stat, origin, &
             context, error)
         if (allocated(error)) return
@@ -479,6 +498,7 @@ contains
         character(len=1024) :: fmt
         integer :: stat, origin
         type(datetime) :: date
+        type(toml_array), pointer :: array
 
         call get_value(table, ymaxit, pinput%maxit, 0, stat=stat, origin=origin)
         call error_message(ymaxit, 'integer value', stat, origin, &
@@ -529,6 +549,17 @@ contains
             call fatal_error(error, trim(fmt))
             return
         endif
+
+        call get_value(table, yselected_basins, array, &
+            requested=.false., stat=stat, origin=origin)
+        call error_message(yselected_basins, 'array', &
+            stat, origin, context, error)
+        if (allocated(error)) return
+
+        if (associated(array)) then
+            call read_selected_basins_array(context, pinput%selected_basins, array, error)
+        endif
+        if (allocated(error)) return
 
     end subroutine
 
@@ -596,7 +627,11 @@ contains
         call set_value(child, ymethod, pinput%method)
         call set_value(child, yobjective_function, &
             pinput%objective_function)
-    end subroutine write_optimization
+
+        if (allocated(pinput%selected_basins)) then
+            call write_selected_basins(child, pinput%selected_basins)
+        endif
+    end subroutine
 
     subroutine write_forecast(table, pinput)
         type(toml_table), intent(inout) :: table
@@ -662,20 +697,6 @@ contains
         call set_value(child, yparameters, pinput%parameters)
         call set_value(child, ytoml, pinput%toml)
         call set_value(child, ystates, pinput%states)
-    end subroutine write_output_format
-
-    subroutine write_files_forecast(table, pinput)
-        type(toml_table), intent(inout) :: table
-        type(files), intent(in) :: pinput
-
-        type(toml_table), pointer :: child
-
-        call get_value(table, yfiles, child)
-
-        call set_value(child, ypet, pinput%pet)
-        call set_value(child, yrainfall, pinput%rainfall)
-        call set_value(child, ysnow, pinput%snow)
-        call set_value(child, ytemperature, pinput%temperature)
     end subroutine
 
     subroutine write_files(table, pinput)
@@ -723,7 +744,7 @@ contains
             endif
         endif
 
-    end subroutine write_time_step
+    end subroutine
 
     subroutine write_year_members(table, pinput)
         type(toml_table), intent(inout) :: table
@@ -733,8 +754,7 @@ contains
 
         call get_value(table, ymembers, array)
         call set_value(array, pinput)
-
-    end subroutine write_year_members
+    end subroutine
 
     subroutine write_quantiles(table, pinput)
         type(toml_table), intent(inout) :: table
@@ -744,7 +764,16 @@ contains
 
         call get_value(table, yquantiles, array)
         call set_value(array, pinput)
-    end subroutine write_quantiles
+    end subroutine
 
+    subroutine write_selected_basins(table, pinput)
+        type(toml_table), intent(inout) :: table
+        integer, intent(in) :: pinput(:)
+
+        type(toml_array), pointer :: array
+
+        call get_value(table, yselected_basins, array)
+        call set_value(array, pinput)
+    end subroutine
 
 end module mod_common_record

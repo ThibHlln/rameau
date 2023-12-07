@@ -144,13 +144,15 @@ cdef class Model(_BaseWrapperClass):
         ending_date=None,
         method=None,
         transformation=None,
-        objective_function=None
+        objective_function=None,
+        selected_basins=None
         ):
         attrs = {
             "maxit":maxit, "starting_date":starting_date,
             "ending_date":ending_date, "method":method,
             "transformation":transformation,
-            "objective_function":objective_function
+            "objective_function":objective_function,
+            "selected_basins":selected_basins
         }
         kwargs = {}
         for key, value in attrs.items():

@@ -21,3 +21,6 @@ cdef extern from '':
     cdef void optimization_options_set_objective_function(void *ptr, void *ptr1, int* d)
     cdef void optimization_options_get_maxit(void *ptr, int *val)
     cdef void optimization_options_set_maxit(void *ptr, int *val)
+    cdef void optimization_options_get_selected_basins_size(void *ptr, int *d, bint *alloc)
+    cdef void optimization_options_get_selected_basins(void *ptr, int *val, int *d)
+    cdef void optimization_options_set_selected_basins(void *ptr, int *val, int *d)

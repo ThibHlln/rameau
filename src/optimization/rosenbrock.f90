@@ -325,6 +325,16 @@ contains
 
         mask_basin(:) = mask(:)
 
+        ! Filter by selected basins to optimize
+        if (allocated(self%opt%selected_basins)) then
+            do i = 1, self%sim%basin_tree%nbasin
+                if (mask_basin(i) .and. (all(self%opt%selected_basins /= &
+                        self%sim%basin_tree%basins(i)%id_basin))) then
+                    mask_basin(i) = .false.
+                endif
+            enddo
+        endif
+
         ! Set index of mask_basin
         if (allocated(mask_index_basin)) deallocate(mask_index_basin)
         allocate(mask_index_basin(count(mask_basin)))
@@ -471,6 +481,11 @@ contains
         class(rosenbrock), intent(inout) :: self
 
         integer :: i, j
+        logical, allocatable :: done(:)
+
+        allocate(done(self%sim%basin_tree%nbasin))
+
+        done(:) = .false.
 
         if (allocated(self%sim%inputc%groundwaterobs%data)) then
             do i = 1, self%sim%basin_tree%nbasin
@@ -501,20 +516,24 @@ contains
                             )
                             call self%sim%riverflow_sum(j)
                             self%sim%mask(j) = .false.
+                            done(j) = .true.
                         else if (.not. all(self%sim%mask(basins(j)%iupstream))) then
-                            self%sim%rdelay(:, 1:size(basins(j)%iupstream)) = &
-                                self%sim%delayed_data(j)
-                            self%sim%delayed_riverflow(:) = &
-                                sum(self%sim%rdelay(:, 1:size(basins(j)%iupstream)), dim=2)
-                            call self%correlation_riverflow( &
-                                j, &
-                                self%sim%inputc%riverobs%data(:, j) - self%sim%delayed_riverflow(:), &
-                                self%sim%inputc%riverobs%nodata &
-                            )
-                            call self%sim%riverflow_sum(j)
-                            oc%riverflow%data(:, j) = oc%riverflow%data(:, j) + &
-                                self%sim%delayed_riverflow(:)
-                            self%sim%mask(j) = .false.
+                            if (all(done(basins(j)%iupstream))) then
+                                self%sim%rdelay(:, 1:size(basins(j)%iupstream)) = &
+                                    self%sim%delayed_data(j)
+                                self%sim%delayed_riverflow(:) = &
+                                    sum(self%sim%rdelay(:, 1:size(basins(j)%iupstream)), dim=2)
+                                call self%correlation_riverflow( &
+                                    j, &
+                                    self%sim%inputc%riverobs%data(:, j) - self%sim%delayed_riverflow(:), &
+                                    self%sim%inputc%riverobs%nodata &
+                                )
+                                call self%sim%riverflow_sum(j)
+                                oc%riverflow%data(:, j) = oc%riverflow%data(:, j) + &
+                                    self%sim%delayed_riverflow(:)
+                                self%sim%mask(j) = .false.
+                                done(j) = .true.
+                            endif
                         endif
                     endif
                 enddo
@@ -919,7 +938,7 @@ contains
         allocate(na_gw(self%sim%basin_tree%nbasin))
         allocate(na_river(self%sim%basin_tree%nbasin))
 
-        if (any(bas(:)%river%weight /= 0.)) then
+        if (any(bas(mask_index_basin(:))%river%weight /= 0.)) then
             tmp_out = oc%riverflow
             call tmp_out%transform(self%opt%transformation)
             ! na_river only computed for mask_index_basin
@@ -935,7 +954,7 @@ contains
             tmp = tmp + sum(bas(mask_index_basin(:))%river%weight, mask=na_river(:) /= 1e+20)
         endif
             
-        if (any(bas(:)%gw%weight /= 0.)) then
+        if (any(bas(mask_index_basin(:))%gw%weight /= 0.)) then
             tmp_out = oc%watertable
             ! na_gw only computed for mask_index_basin
             na_gw = nse( &
@@ -950,7 +969,7 @@ contains
             tmp = tmp +  sum(bas(mask_index_basin(:))%gw%weight, mask=na_gw(:) /= 1e+20)
         endif
 
-        if (any(bas(:)%river%weight /= 0.)) then
+        if (any(bas(mask_index_basin(:))%river%weight /= 0.)) then
             objective = objective - &
                 sum( &
                     na_river(:) * bas(mask_index_basin(:))%river%weight / tmp, &
@@ -958,7 +977,7 @@ contains
                 )
         endif
 
-        if (any(bas(:)%gw%weight /= 0.)) then
+        if (any(bas(mask_index_basin(:))%gw%weight /= 0.)) then
             objective = objective - &
                 sum( &
                     na_gw(:) * bas(mask_index_basin(:))%gw%weight / tmp, &
@@ -967,9 +986,6 @@ contains
         endif
 
         end associate
-
-        print*, -objective
-
     end subroutine
 
     subroutine foptim(self, xpar, ini, f1, xprim)
@@ -989,6 +1005,8 @@ contains
             ! Transfer parameters from param(:) to simulation
             call self%set_param()
         endif
+
+        call self%sim%outputc%init_to_zeros()
 
         call self%sim%apply_spinup( &
             self%init_statesc, init_spinup_states &
@@ -1015,6 +1033,8 @@ contains
         else if (self%opt%objective_function == 'kge_2012') then
             call self%get_objective(f1, kge_2012)
         endif
+
+        print*, -f1
     end subroutine
 
     subroutine threshold_effect(self)

@@ -72,6 +72,7 @@ cdef class Simulation(_BaseWrapperClass):
             df = pd.DataFrame(data, index=index)
             df.index.name = 'basin'
             df.columns.name = 'scores'
+            df = df.where(df != 1e+20, np.nan)
             return df
 
     def _get_data(self, data, basin_id):

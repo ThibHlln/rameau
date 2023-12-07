@@ -1,3 +1,6 @@
+from numpy cimport ndarray
+import numpy as np
+cimport numpy as np
 from libc.stdlib cimport malloc, free
 
 from pygardenia.wrappers._base_wrapper_class cimport _BaseWrapperClass
@@ -9,7 +12,7 @@ cdef class OptimizationOptions(_BaseWrapperClass):
     __slots__ = (
         "maxit", "starting_date",
         "ending_date", "method", "transformation",
-        "objective_function"
+        "objective_function", "selected_basins"
     )
     def __cinit__(self, *args, **kwargs):
         self._alloc = kwargs.get("_alloc", True)
@@ -28,6 +31,7 @@ cdef class OptimizationOptions(_BaseWrapperClass):
             method="all",
             transformation=None,
             objective_function="nse",
+            selected_basins=None
         ):
 
         self.maxit = int(maxit)
@@ -56,6 +60,14 @@ cdef class OptimizationOptions(_BaseWrapperClass):
             objective_function, ["nse", "kge", "kge_2012"]
         )
         self.objective_function = objective_function
+
+        if selected_basins is not None:
+            if isinstance(selected_basins, list):
+                self.selected_basins = np.array(selected_basins).astype(np.int32)
+            elif isinstance(selected_basins, np.ndarray):
+                self.selected_basins = selected_basins.astype(np.int32)
+            else:
+                raise TypeError(f"Type {type(selected_basins)} not allowed.")
 
     @staticmethod
     cdef OptimizationOptions _no_alloc():
@@ -156,3 +168,20 @@ cdef class OptimizationOptions(_BaseWrapperClass):
         cvar = bvar
         cdef int d = len(cvar)
         wrapper.optimization_options_set_method(&self._ptr, cvar, &d)
+
+    @property
+    def selected_basins(self):
+        cdef int d
+        cdef bint alloc
+        wrapper.optimization_options_get_selected_basins_size(&self._ptr, &d, &alloc)
+        cdef ndarray var = np.empty((d, ), dtype=np.int32)
+        if alloc:
+            wrapper.optimization_options_get_selected_basins(&self._ptr, <int *>var.data, &d)
+        return np.array(var)
+
+    @selected_basins.setter
+    def selected_basins(self, ndarray[int, ndim=1] val):
+        cdef int d
+        d = val.shape[0]
+        if d > 0:
+            wrapper.optimization_options_set_selected_basins(&self._ptr, <int *> val.data, &d)

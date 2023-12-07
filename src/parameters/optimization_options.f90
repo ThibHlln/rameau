@@ -9,5 +9,6 @@ module mod_optimization_options
         character(len=:), allocatable :: method
         integer :: maxit
         character(len=:), allocatable :: objective_function
+        integer, allocatable :: selected_basins(:)
     end type
 end module mod_optimization_options

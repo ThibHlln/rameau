@@ -183,4 +183,47 @@ contains
         call c_f_pointer(ptr, var)
         call copy_string_ftoc(var%objective_function, val)
     end subroutine
+
+    subroutine optimization_options_get_selected_basins_size(ptr, d, alloc) bind(c)
+        type(c_ptr), intent(in) :: ptr
+        integer(c_int), intent(out) :: d
+        integer(c_int), intent(out) :: alloc
+
+        type(optimization_options), pointer :: var
+
+        call c_f_pointer(ptr, var)
+        if (allocated(var%selected_basins)) then
+            d = size(var%selected_basins)
+            alloc = 1
+        else
+            d = 0
+            alloc = 0
+        endif
+    end subroutine
+
+    subroutine optimization_options_get_selected_basins(ptr, val, d) bind(c)
+        type(c_ptr), intent(in) :: ptr
+        integer(c_int), intent(in) :: d
+        integer(c_int), intent(out) :: val(d)
+
+        type(optimization_options), pointer :: var
+
+        call c_f_pointer(ptr, var)
+        if (allocated(var%selected_basins)) then
+            val(:) = var%selected_basins
+        endif
+    end subroutine
+
+    subroutine optimization_options_set_selected_basins(ptr, val, d) bind(c)
+        type(c_ptr), intent(in) :: ptr
+        integer(c_int), intent(in) :: d
+        integer(c_int), intent(in) :: val(d)
+
+        type(optimization_options), pointer :: var
+
+        call c_f_pointer(ptr, var)
+        if (allocated(var%selected_basins)) deallocate(var%selected_basins)
+        allocate(var%selected_basins(d))
+        var%selected_basins(:) = val(:)
+    end subroutine
 end module
