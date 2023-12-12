@@ -70,43 +70,80 @@ libwrapper_dep = declare_dependency(
     link_with:libwrapper_static,
 )
 
-subdir('forecast')
-subdir('io')
-subdir('parameters')
-subdir('records')
-subdir('simulation')
-subdir('utils')
-subdir('states')
+inc_wrap_dir = include_directories('include')
+
+py.extension_module(
+    'cwrapper',
+    ['cwrapper.cpp', 'parameter.cpp', 'correction.cpp'],
+    dependencies : [dep_py, libwrapper_dep, nb_dep],
+    include_directories : inc_wrap_dir,
+    install : true,
+    subdir : 'pygardenia/wrapper/',
+)
+py.install_sources(
+  '__init__.py',
+  subdir: 'pygardenia/wrapper/'
+)
+
+#python_sources = [
+#  '__init__.py',
+  #'basin.pyi',
+  #'correction.pyi',
+  #'files.pyi',
+  #'forecast_options.pyi',
+  #'input_format.pyi',
+  #'meteo.pyi',
+  #'optimization_options.pyi',
+  #'overflow.pyi',
+#  'parameter.py',
+  #'river.pyi',
+  #'simulation_options.pyi',
+  #'spinup_options.pyi',
+  #'transfer_reservoir.pyi',
+  #'tree.pyi',
+#]
+
+#py.install_sources(
+#  python_sources,
+#  subdir: 'pygardenia/core/'
+#)
+#subdir('forecast')
+#subdir('io')
+#subdir('parameters')
+#subdir('records')
+#subdir('simulation')
+#subdir('utils')
+#subdir('states')
 
 # Python extensions
-components = {
-  '_base_wrapper_class':'_base_wrapper_class.pyx',
-  'datetime_f':'datetime_f.pyx',
-  'mod_main':'mod_main.pyx',
-  'model':'model.pyx',
-}
-
-foreach name, source : components
-  py.extension_module(
-    name,
-    [source],
-    include_directories : [inc_np],
-    dependencies : [dep_py, libwrapper_dep],
-    install : true,
-    subdir : 'pygardenia/wrappers',
-    link_args : link_args
-  )
-endforeach
-
-python_sources = [
-  '__init__.py',
-  '_base_wrapper_class.pyi',
-  '_utils.py',
-  'datetime_f.pyi',
-  'model.pyi',
-]
-
-py.install_sources(
-  python_sources,
-  subdir: 'pygardenia/wrappers'
-)
+#components = {
+#  '_base_wrapper_class':'_base_wrapper_class.pyx',
+#  'datetime_f':'datetime_f.pyx',
+#  'mod_main':'mod_main.pyx',
+#  'model':'model.pyx',
+#}
+#
+#foreach name, source : components
+#  py.extension_module(
+#    name,
+#    [source],
+#    include_directories : [inc_np],
+#    dependencies : [dep_py, libwrapper_dep],
+#    install : true,
+#    subdir : 'pygardenia/wrappers',
+#    link_args : link_args
+#  )
+#endforeach
+#
+#python_sources = [
+#  '__init__.py',
+##  '_base_wrapper_class.pyi',
+##  '_utils.py',
+##  'datetime_f.pyi',
+##  'model.pyi',
+#]
+#
+#py.install_sources(
+#  python_sources,
+#  subdir: 'pygardenia/wrappers'
+#)

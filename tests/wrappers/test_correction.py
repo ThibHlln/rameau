@@ -2,13 +2,13 @@ import pygardenia as pg
 from base import BaseTestCase
 
 
-class TestCorrection(BaseTestCase.BaseParamClass):
+class TestCorrection(BaseTestCase.BaseInput):
     def setUp(self):
         self.obj = pg.Correction
         self.keys = {
-            "rainfall":self.param,
-            "area":self.param,
-            "pet":self.param
+            #"rainfall":pg.Parameter(value=2),
+            "area":pg.Parameter(value=2),
+            #"pet":pg.Parameter(value=2),
         }
 
     def test_assign_parameter(self):

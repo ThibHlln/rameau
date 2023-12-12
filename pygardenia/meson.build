@@ -10,7 +10,7 @@ nb_dir = run_command(py,
 src = [
     nb_dir + '/src/nb_internals.cpp',
     nb_dir + '/src/nb_func.cpp',
-    nb_dir + '/src/nb_type.cpp',
+    'nb_type.cpp',
     nb_dir + '/src/nb_enum.cpp',
     nb_dir + '/src/nb_ndarray.cpp',
     nb_dir + '/src/nb_static_property.cpp',
@@ -22,6 +22,7 @@ src = [
 
 nb_inc = include_directories(
     nb_dir + '/include',
+    nb_dir + '/src',
     nb_dir + '/ext/robin_map/include'
 )
 
@@ -38,8 +39,8 @@ nb_dep = declare_dependency(
     dependencies : [dep_py]
 )
 
-subdir('wrappers')
-subdir('utils')
+subdir('wrapper')
+#subdir('utils')
 subdir('core')
 
 python_sources = [

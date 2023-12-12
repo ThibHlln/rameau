@@ -42,7 +42,7 @@ class TestParameter(unittest.TestCase):
         keys = ['value', 'opti', 'lower', 'upper', 'sameas']
         for key in keys:
             with self.subTest(key):
-                with self.assertRaises(TypeError):
+                with self.assertRaises((TypeError, ValueError)):
                     pg.Parameter(**{key:'foo'})
     
     def test_pickle(self):

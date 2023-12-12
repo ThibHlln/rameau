@@ -31,13 +31,12 @@ doc = [
 build-backend = 'mesonpy'
 requires = [
   'meson-python',
-  'cython',
   'meson',
   'numpy',
   'pandas',
   'fypp',
   'ninja',
-  'nanobind'
+  'nanobind==1.8.0'
 ]
 
 [tool.spin]
