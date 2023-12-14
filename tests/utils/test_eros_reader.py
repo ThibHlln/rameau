@@ -3,7 +3,7 @@ from unittest.mock import patch
 from pygardenia.utils import ErosReader, create_model_from_eros
 import os
 import datetime
-import pygardenia as pg
+import pygardenia.core as pg
 import numpy as np
 
 #def fake_read_arbros(*args, **kwargs):

@@ -1,4 +1,4 @@
-import pygardenia as pg
+import pygardenia.core as pg
 
 def write_model(model, name):
     model.tree.to_csv(f"{name}.csv")

@@ -1,7 +1,7 @@
 from typing import Union
 import numpy as np
 from pygardenia.wrappers._base_wrapper_class import _BaseWrapperClass
-import pygardenia as pg
+import pygardenia.core as pg
 
 class StatesControl(_BaseWrapperClass):
     """

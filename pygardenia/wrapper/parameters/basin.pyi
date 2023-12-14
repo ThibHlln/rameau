@@ -1,6 +1,6 @@
 from pygardenia.wrappers._base_wrapper_class import _BaseWrapperClass
 from typing import Optional, Union
-import pygardenia as pg
+import pygardenia.core as pg
 
 class Basin(_BaseWrapperClass):
     """

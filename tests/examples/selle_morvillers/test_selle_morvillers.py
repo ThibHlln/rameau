@@ -1,4 +1,4 @@
-import pygardenia as pg
+import pygardenia.core as pg
 import pandas as pd
 import unittest
 import os

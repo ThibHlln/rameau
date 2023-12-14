@@ -1,5 +1,5 @@
 from typing import Optional
-import pygardenia as pg
+import pygardenia.core as pg
 from pygardenia.wrappers._base_wrapper_class import _BaseWrapperClass
 
 class SnowCorrection(_BaseWrapperClass):

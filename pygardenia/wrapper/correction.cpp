@@ -37,7 +37,7 @@ CParameter CCorrection::getArea() {
     return v;
 }
 
-void CCorrection::setPet(CParameter v) {
+void CCorrection::setPet(CParameter &v) {
     correction_set_pet(&_ptr, &v._ptr);
 }
 
@@ -47,7 +47,7 @@ CParameter CCorrection::getPet() {
     return v;
 }
 
-void CCorrection::setRainfall(CParameter v) {
+void CCorrection::setRainfall(CParameter &v) {
     correction_set_rainfall(&_ptr, &v._ptr);
 }
 
@@ -60,17 +60,15 @@ CParameter CCorrection::getRainfall() {
 void init_correction(nb::module_ &m) {
     nb::class_<CCorrection>(m, "CCorrection")
         .def(nb::init<bool>(), "alloc"_a = true)
-        //.def("getArea", &CCorrection::getArea)
-        //.def("setArea", &CCorrection::setArea);
-        .def_prop_rw("_area",
+        .def_prop_rw("__area",
             [](CCorrection &t) { return t.getArea(); },
             [](CCorrection &t, CParameter &v) { t.setArea(v); }
         )
-        .def_prop_rw("_rainfall",
+        .def_prop_rw("__rainfall",
             [](CCorrection &t) { return t.getRainfall(); },
             [](CCorrection &t, CParameter &v) { t.setRainfall(v); }
         )
-        .def_prop_rw("_pet",
+        .def_prop_rw("__pet",
             [](CCorrection &t) { return t.getPet(); },
             [](CCorrection &t, CParameter &v) { t.setPet(v); }
         );

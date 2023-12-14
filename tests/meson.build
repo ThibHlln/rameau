@@ -1,4 +1,4 @@
-subdir('wrappers')
+subdir('core')
 #subdir('utils')
 #subdir('examples')
 

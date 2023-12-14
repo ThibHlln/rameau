@@ -1,5 +1,3 @@
-from pygardenia.wrapper import CParameter
-
 class AbstractWrapper():
     def __eq__(self, other):
         a = []
@@ -14,6 +12,9 @@ class AbstractWrapper():
     # For pickling
     def __setstate__(self, state):
         self.__init__(**state)
+    
+    def __repr__(self):
+        return self.to_dict()
     
     def to_dict(self):
         return {key: getattr(self, key) for key in self._computed_attributes}

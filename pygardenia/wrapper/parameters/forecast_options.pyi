@@ -1,7 +1,7 @@
 from pygardenia.wrappers._base_wrapper_class import _BaseWrapperClass
 from typing import Optional, Union, Literal
 from datetime import timedelta, datetime
-import pygardenia as pg
+import pygardenia.core as pg
 import numpy as np
 
 class ForecastOptions(_BaseWrapperClass):

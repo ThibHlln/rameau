@@ -4,6 +4,7 @@
 """
 
 from pygardenia.wrapper import CParameter
+
 from pygardenia.core._abstract_wrapper import AbstractWrapper
 
 class Parameter(CParameter, AbstractWrapper):

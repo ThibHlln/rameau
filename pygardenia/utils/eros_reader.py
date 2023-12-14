@@ -4,7 +4,7 @@ import string
 
 import pandas as pd
 
-import pygardenia as pg
+import pygardenia.core as pg
 
 def create_model_from_eros(path, encoding='latin-1'):
     eros = ErosReader()

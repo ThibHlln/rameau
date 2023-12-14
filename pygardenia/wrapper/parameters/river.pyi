@@ -1,5 +1,5 @@
 from typing import Optional, Union
-import pygardenia as pg
+import pygardenia.core as pg
 import numpy as np
 from pygardenia.wrappers._base_wrapper_class import _BaseWrapperClass
 
