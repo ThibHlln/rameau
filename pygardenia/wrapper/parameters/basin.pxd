@@ -6,8 +6,8 @@ cdef class Basin(_BaseWrapperClass):
 cdef extern from '':
     cdef void basin_alloc(void *ptr)
     cdef void basin_dealloc(void *ptr)
-    cdef void basin_get_forecast_parameters(void *ptr, void *ptr1)
-    cdef void basin_set_forecast_parameters(void *ptr, void *ptr1)
+    cdef void basin_get_halflife_correction(void *ptr, void *ptr1)
+    cdef void basin_set_halflife_correction(void *ptr, void *ptr1)
     cdef void basin_get_river(void *ptr, void *ptr1)
     cdef void basin_set_river(void *ptr, void *ptr1)
     cdef void basin_get_correction(void *ptr, void *ptr1)

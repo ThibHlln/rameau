@@ -17,7 +17,7 @@ class Basin(_BaseWrapperClass):
     :param pumping: Default to None.
     :param groundwater: Default to None.
     :param meteo: Default to None.
-    :param forecast_parameters: Default to None
+    :param halflife_correction: Default to None
     """
     def __init__(
         self,
@@ -32,7 +32,7 @@ class Basin(_BaseWrapperClass):
         pumping: Optional[Union[dict, pg.Pumping]] = None,
         groundwater: Optional[Union[dict, pg.Groundwater]] = None,
         meteo: Optional[Union[dict, pg.Meteo]] = None,
-        forecast_parameters: Optional[Union[dict, pg.ForecastParameters]] = None
+        halflife_correction: Optional[Union[dict, pg.ForecastParameters]] = None
     ) -> None:
         self.name: str
         self.is_confluence: bool
@@ -45,7 +45,7 @@ class Basin(_BaseWrapperClass):
         self.pumping: pg.Pumping
         self.groundwater: pg.Groundwater
         self.meteo: pg.Meteo
-        self.forecast_parameters: pg.ForecastParameters
+        self.halflife_correction: pg.ForecastParameters
         self.strahler_order: int
         self.id_basin: int
         self.is_source: bool

@@ -47,27 +47,19 @@ contains
 
     subroutine storage_set_regression(ptr, val) bind(c)
         type(c_ptr), intent(in) :: ptr
-        integer(c_int), intent(in) :: val
+        logical(c_bool), intent(in) :: val
 
         type(storage), pointer :: var
         call c_f_pointer(ptr, var)
-        if (val /= 0) then
-            var%regression = .true.
-        else
-            var%regression = .false.
-        endif
+        var%regression = val
     end subroutine
 
     subroutine storage_get_regression(ptr, val) bind(c)
         type(c_ptr), intent(in) :: ptr
-        integer(c_int), intent(out) :: val
+        logical(c_bool), intent(out) :: val
 
         type(storage), pointer :: var
         call c_f_pointer(ptr, var)
-        if (var%regression) then
-            val = 1
-        else
-            val = 0
-        endif
+        val = var%regression
     end subroutine
 end module

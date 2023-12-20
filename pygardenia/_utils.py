@@ -7,6 +7,9 @@ def wrap_property(cls):
     def decorator(func):
         def factory(self):
             a = func(self)
+            print("coucou", cls) # class python
+            print("cucu", type(a)) # class C
+            b = cls()
             return cls(**{key:getattr(a, key) for key in cls._computed_attributes})
         return factory
     return decorator

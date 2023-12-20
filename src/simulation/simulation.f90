@@ -279,7 +279,7 @@ contains
             if (.not. self%basin_tree%basins(j)%is_confluence) then
                 associate( &
                     bas => self%basin_tree%basins(j), &
-                    nres => self%basin_tree%basins(j)%gw%watertable_reservoir)
+                    nres => self%basin_tree%basins(j)%gw%observed_reservoir)
                 if (istart > 1) then
                     do i = 1, istart - 1
                         call self%local_riverflow_sum(i, j, tmp)
@@ -535,7 +535,7 @@ contains
 
         do j = 1, self%basin_tree%nbasin
             associate(bas => self%basin_tree%basins(j), &
-                nres => self%basin_tree%basins(j)%gw%watertable_reservoir)
+                nres => self%basin_tree%basins(j)%gw%observed_reservoir)
 
             if (self%basin_tree%ngw_reservoir > 0) then
                 oc%watertable%data(:, j) = bas%gw%base_level%value + &

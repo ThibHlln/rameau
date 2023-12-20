@@ -680,7 +680,7 @@ contains
 
 
         associate(basins => self%sim%basin_tree%basins, &
-            nres => self%sim%basin_tree%basins(ibas)%gw%watertable_reservoir, &
+            nres => self%sim%basin_tree%basins(ibas)%gw%observed_reservoir, &
             oc => self%sim%outputc &
         )
 

@@ -186,7 +186,7 @@ contains
         call set_key(ytree, 'tree')
         call set_key(ytstep, 'time-step')
         call set_key(yval, 'value')
-        call set_key(ywatertable, 'watertable')
+        call set_key(ywatertable, 'observed-reservoir')
         call set_key(yweight, 'weight')
         call set_key(yweights, 'weights')
         call set_key(yzones, 'columns')

@@ -9,7 +9,7 @@ module wrapper_edijatno_reservoir
 
 contains
   
-    subroutine edijatno_alloc(ptr) bind(c)
+    subroutine edijatno_reservoir_alloc(ptr) bind(c)
         type(c_ptr), intent(out) :: ptr
 
         type(edijatno_reservoir), pointer :: var
@@ -17,7 +17,7 @@ contains
         ptr = c_loc(var)
     end subroutine
   
-    subroutine edijatno_dealloc(ptr) bind(c)
+    subroutine edijatno_reservoir_dealloc(ptr) bind(c)
         type(c_ptr), intent(in) :: ptr
 
         type(edijatno_reservoir), pointer :: var
@@ -25,7 +25,7 @@ contains
         deallocate(var)
     end subroutine
   
-    subroutine edijatno_set_capacity(ptr, ptr2) bind(c)
+    subroutine edijatno_reservoir_set_capacity(ptr, ptr2) bind(c)
         type(c_ptr), intent(in) :: ptr
         type(c_ptr), intent(in) :: ptr2
 
@@ -36,7 +36,7 @@ contains
         var%capacity = var2
     end subroutine
 
-    subroutine edijatno_get_capacity(ptr, ptr2) bind(c)
+    subroutine edijatno_reservoir_get_capacity(ptr, ptr2) bind(c)
         type(c_ptr), intent(in) :: ptr
         type(c_ptr), intent(out) :: ptr2
 
@@ -45,29 +45,21 @@ contains
         ptr2 = c_loc(var%capacity)
     end subroutine
 
-    subroutine edijatno_set_pet_decrease(ptr, val) bind(c)
+    subroutine edijatno_reservoir_set_pet_decrease(ptr, val) bind(c)
         type(c_ptr), intent(in) :: ptr
-        integer(c_int), intent(in) :: val
+        logical(c_bool), intent(in) :: val
 
         type(edijatno_reservoir), pointer :: var
         call c_f_pointer(ptr, var)
-        if (val /= 0) then
-            var%pet_decrease = .true.
-        else
-            var%pet_decrease = .false.
-        endif
+        var%pet_decrease = val
     end subroutine
 
-    subroutine edijatno_get_pet_decrease(ptr, val) bind(c)
+    subroutine edijatno_reservoir_get_pet_decrease(ptr, val) bind(c)
         type(c_ptr), intent(in) :: ptr
-        integer(c_int), intent(out) :: val
+        logical(c_bool), intent(out) :: val
 
         type(edijatno_reservoir), pointer :: var
         call c_f_pointer(ptr, var)
-        if (var%pet_decrease) then
-            val = 1
-        else
-            val = 0
-        endif
+        val = var%pet_decrease
     end subroutine
 end module

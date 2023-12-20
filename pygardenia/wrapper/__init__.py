@@ -1,4 +1,19 @@
 from pygardenia.wrapper.cwrapper import (
     CCorrection,
-    CParameter
+    CDegreeDay,
+    CParameter,
+    CPumping,
+    CPumpingReservoir,
+    CSnowCorrection,
+    CSnowReservoir,
+    CProgressiveReservoir,
+    CThornthwaiteReservoir,
+    CStorage,
+    COverflow,
+    CGroundwaterReservoir,
+    CFiles,
+    CTransferReservoir,
+    CHalflifeParameter,
+    CHalflifeCorrection,
+    CGroundwater,
 )

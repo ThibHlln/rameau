@@ -73,6 +73,7 @@ contains
         type(parameter), pointer :: var2
         call c_f_pointer(ptr, var)
         call c_f_pointer(ptr2, var2)
+        print*, "set area"
         var%area = var2
     end subroutine
 
@@ -82,6 +83,7 @@ contains
 
         type(correction), pointer :: var
         call c_f_pointer(ptr, var)
+        print*, "get area"
         ptr2 = c_loc(var%area)
     end subroutine
 end module

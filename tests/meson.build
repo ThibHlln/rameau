@@ -2,15 +2,16 @@ subdir('core')
 #subdir('utils')
 #subdir('examples')
 
-#python_sources = [
-#  'test_multiprocessing.py'
-#]
+python_sources = [
+    '_helpers.py'
+  #'test_multiprocessing.py'
+]
 
-#py.install_sources(
-#  python_sources,
-#  subdir: 'pygardenia/tests',
-#  install_tag: 'test'
-#)
+py.install_sources(
+    python_sources,
+    subdir: 'pygardenia/tests',
+    install_tag: 'test'
+)
 
 # Marne barrage
 #install_data(

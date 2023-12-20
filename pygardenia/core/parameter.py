@@ -51,4 +51,5 @@ class Parameter(CParameter, AbstractWrapper):
         self.lower = float(lower)
         self.upper = float(upper)
         self.sameas = int(sameas)
+
     

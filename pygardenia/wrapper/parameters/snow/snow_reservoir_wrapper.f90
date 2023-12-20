@@ -11,7 +11,7 @@ module wrapper_snow_reservoir
 
 contains
   
-    subroutine snow_res_alloc(ptr) bind(c)
+    subroutine snow_reservoir_alloc(ptr) bind(c)
         type(c_ptr), intent(out) :: ptr
 
         type(snow_reservoir), pointer :: var
@@ -19,7 +19,7 @@ contains
         ptr = c_loc(var)
     end subroutine
   
-    subroutine snow_res_dealloc(ptr) bind(c)
+    subroutine snow_reservoir_dealloc(ptr) bind(c)
         type(c_ptr), intent(in) :: ptr
 
         type(snow_reservoir), pointer :: var
@@ -27,7 +27,7 @@ contains
         deallocate(var)
     end subroutine
   
-    subroutine snow_res_set_retention(ptr, ptr2) bind(c)
+    subroutine snow_reservoir_set_retention(ptr, ptr2) bind(c)
         type(c_ptr), intent(in) :: ptr
         type(c_ptr), intent(in) :: ptr2
 
@@ -38,7 +38,7 @@ contains
         var%max_retention = var2
     end subroutine
 
-    subroutine snow_res_get_retention(ptr, ptr2) bind(c)
+    subroutine snow_reservoir_get_retention(ptr, ptr2) bind(c)
         type(c_ptr), intent(in) :: ptr
         type(c_ptr), intent(out) :: ptr2
 
@@ -47,7 +47,7 @@ contains
         ptr2 = c_loc(var%max_retention)
     end subroutine
 
-    subroutine snow_res_set_melting(ptr, ptr2) bind(c)
+    subroutine snow_reservoir_set_melting(ptr, ptr2) bind(c)
         type(c_ptr), intent(in) :: ptr
         type(c_ptr), intent(in) :: ptr2
 
@@ -58,7 +58,7 @@ contains
         var%soil_melting = var2
     end subroutine
 
-    subroutine snow_res_get_melting(ptr, ptr2) bind(c)
+    subroutine snow_reservoir_get_melting(ptr, ptr2) bind(c)
         type(c_ptr), intent(in) :: ptr
         type(c_ptr), intent(out) :: ptr2
 
@@ -67,7 +67,7 @@ contains
         ptr2 = c_loc(var%soil_melting)
     end subroutine
 
-    subroutine snow_res_set_degree_day(ptr, ptr2) bind(c)
+    subroutine snow_reservoir_set_degree_day(ptr, ptr2) bind(c)
         type(c_ptr), intent(in) :: ptr
         type(c_ptr), intent(in) :: ptr2
 
@@ -78,7 +78,7 @@ contains
         var%degree_day = var2
     end subroutine
 
-    subroutine snow_res_get_degree_day(ptr, ptr2) bind(c)
+    subroutine snow_reservoir_get_degree_day(ptr, ptr2) bind(c)
         type(c_ptr), intent(in) :: ptr
         type(c_ptr), intent(out) :: ptr2
 
@@ -87,7 +87,7 @@ contains
         ptr2 = c_loc(var%degree_day)
     end subroutine
 
-    subroutine snow_res_set_correction(ptr, ptr2) bind(c)
+    subroutine snow_reservoir_set_correction(ptr, ptr2) bind(c)
         type(c_ptr), intent(in) :: ptr
         type(c_ptr), intent(in) :: ptr2
 
@@ -98,7 +98,7 @@ contains
         var%correction = var2
     end subroutine
 
-    subroutine snow_res_get_correction(ptr, ptr2) bind(c)
+    subroutine snow_reservoir_get_correction(ptr, ptr2) bind(c)
         type(c_ptr), intent(in) :: ptr
         type(c_ptr), intent(out) :: ptr2
 

@@ -10,7 +10,7 @@ module groundwater_reservoir_wrapper
 
 contains
   
-    subroutine gw_res_alloc(ptr) bind(c)
+    subroutine groundwater_reservoir_alloc(ptr) bind(c)
         type(c_ptr), intent(out) :: ptr
 
         type(groundwater_reservoir), pointer :: var
@@ -18,7 +18,7 @@ contains
         ptr = c_loc(var)
     end subroutine
   
-    subroutine gw_res_dealloc(ptr) bind(c)
+    subroutine groundwater_reservoir_dealloc(ptr) bind(c)
         type(c_ptr), intent(in) :: ptr
 
         type(groundwater_reservoir), pointer :: var
@@ -26,7 +26,7 @@ contains
         deallocate(var)
     end subroutine
   
-    subroutine gw_res_set_exchanges(ptr, ptr2) bind(c)
+    subroutine groundwater_reservoir_set_exchanges(ptr, ptr2) bind(c)
         type(c_ptr), intent(in) :: ptr
         type(c_ptr), intent(in) :: ptr2
 
@@ -37,7 +37,7 @@ contains
         var%exchanges = var2
     end subroutine
 
-    subroutine gw_res_get_exchanges(ptr, ptr2) bind(c)
+    subroutine groundwater_reservoir_get_exchanges(ptr, ptr2) bind(c)
         type(c_ptr), intent(in) :: ptr
         type(c_ptr), intent(out) :: ptr2
 
@@ -46,7 +46,7 @@ contains
         ptr2 = c_loc(var%exchanges)
     end subroutine
 
-    subroutine gw_res_set_halflife_baseflow(ptr, ptr2) bind(c)
+    subroutine groundwater_reservoir_set_halflife_baseflow(ptr, ptr2) bind(c)
         type(c_ptr), intent(in) :: ptr
         type(c_ptr), intent(in) :: ptr2
 
@@ -57,7 +57,7 @@ contains
         var%halflife%tbaseflow = var2
     end subroutine
 
-    subroutine gw_res_get_halflife_baseflow(ptr, ptr2) bind(c)
+    subroutine groundwater_reservoir_get_halflife_baseflow(ptr, ptr2) bind(c)
         type(c_ptr), intent(in) :: ptr
         type(c_ptr), intent(out) :: ptr2
 
@@ -66,7 +66,7 @@ contains
         ptr2 = c_loc(var%halflife%tbaseflow)
     end subroutine
 
-    subroutine gw_res_set_halflife_drainage(ptr, ptr2) bind(c)
+    subroutine groundwater_reservoir_set_halflife_drainage(ptr, ptr2) bind(c)
         type(c_ptr), intent(in) :: ptr
         type(c_ptr), intent(in) :: ptr2
 
@@ -77,7 +77,7 @@ contains
         var%halflife%tdrain = var2
     end subroutine
 
-    subroutine gw_res_get_halflife_drainage(ptr, ptr2) bind(c)
+    subroutine groundwater_reservoir_get_halflife_drainage(ptr, ptr2) bind(c)
         type(c_ptr), intent(in) :: ptr
         type(c_ptr), intent(out) :: ptr2
 
@@ -86,7 +86,7 @@ contains
         ptr2 = c_loc(var%halflife%tdrain)
     end subroutine
 
-    subroutine gw_res_set_overflow(ptr, ptr2) bind(c)
+    subroutine groundwater_reservoir_set_overflow(ptr, ptr2) bind(c)
         type(c_ptr), intent(in) :: ptr
         type(c_ptr), intent(in) :: ptr2
 
@@ -97,7 +97,7 @@ contains
         var%overflow = var2
     end subroutine
 
-    subroutine gw_res_get_overflow(ptr, ptr2) bind(c)
+    subroutine groundwater_reservoir_get_overflow(ptr, ptr2) bind(c)
         type(c_ptr), intent(in) :: ptr
         type(c_ptr), intent(out) :: ptr2
 

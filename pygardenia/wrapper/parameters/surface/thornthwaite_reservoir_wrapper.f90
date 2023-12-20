@@ -9,7 +9,7 @@ module wrapper_thornthwaite_reservoir
 
 contains
   
-    subroutine thorn_res_alloc(ptr) bind(c)
+    subroutine thornthwaite_reservoir_alloc(ptr) bind(c)
         type(c_ptr), intent(out) :: ptr
 
         type(thornthwaite_reservoir), pointer :: var
@@ -17,7 +17,7 @@ contains
         ptr = c_loc(var)
     end subroutine
   
-    subroutine thorn_res_dealloc(ptr) bind(c)
+    subroutine thornthwaite_reservoir_dealloc(ptr) bind(c)
         type(c_ptr), intent(in) :: ptr
 
         type(thornthwaite_reservoir), pointer :: var
@@ -25,7 +25,7 @@ contains
         deallocate(var)
     end subroutine
   
-    subroutine thorn_res_set_capacity(ptr, ptr2) bind(c)
+    subroutine thornthwaite_reservoir_set_capacity(ptr, ptr2) bind(c)
         type(c_ptr), intent(in) :: ptr
         type(c_ptr), intent(in) :: ptr2
 
@@ -36,7 +36,7 @@ contains
         var%capacity = var2
     end subroutine
 
-    subroutine thorn_res_get_capacity(ptr, ptr2) bind(c)
+    subroutine thornthwaite_reservoir_get_capacity(ptr, ptr2) bind(c)
         type(c_ptr), intent(in) :: ptr
         type(c_ptr), intent(out) :: ptr2
 

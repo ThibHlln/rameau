@@ -9,7 +9,7 @@ module wrapper_pumping_reservoir
 
 contains
   
-    subroutine pumping_res_alloc(ptr) bind(c)
+    subroutine pumping_reservoir_alloc(ptr) bind(c)
         type(c_ptr), intent(out) :: ptr
 
         type(pumping_reservoir), pointer :: var
@@ -17,7 +17,7 @@ contains
         ptr = c_loc(var)
     end subroutine
   
-    subroutine pumping_res_dealloc(ptr) bind(c)
+    subroutine pumping_reservoir_dealloc(ptr) bind(c)
         type(c_ptr), intent(in) :: ptr
 
         type(pumping_reservoir), pointer :: var
@@ -25,7 +25,7 @@ contains
         deallocate(var)
     end subroutine
   
-    subroutine pumping_res_set_halflife_rise(ptr, ptr2) bind(c)
+    subroutine pumping_reservoir_set_halflife_rise(ptr, ptr2) bind(c)
         type(c_ptr), intent(in) :: ptr
         type(c_ptr), intent(in) :: ptr2
 
@@ -36,7 +36,7 @@ contains
         var%halflife_rise%time = var2
     end subroutine
 
-    subroutine pumping_res_get_halflife_rise(ptr, ptr2) bind(c)
+    subroutine pumping_reservoir_get_halflife_rise(ptr, ptr2) bind(c)
         type(c_ptr), intent(in) :: ptr
         type(c_ptr), intent(out) :: ptr2
 
@@ -45,7 +45,7 @@ contains
         ptr2 = c_loc(var%halflife_rise%time)
     end subroutine
 
-    subroutine pumping_res_set_halflife_fall(ptr, ptr2) bind(c)
+    subroutine pumping_reservoir_set_halflife_fall(ptr, ptr2) bind(c)
         type(c_ptr), intent(in) :: ptr
         type(c_ptr), intent(in) :: ptr2
 
@@ -56,7 +56,7 @@ contains
         var%halflife_fall%time = var2
     end subroutine
 
-    subroutine pumping_res_get_halflife_fall(ptr, ptr2) bind(c)
+    subroutine pumping_reservoir_get_halflife_fall(ptr, ptr2) bind(c)
         type(c_ptr), intent(in) :: ptr
         type(c_ptr), intent(out) :: ptr2
 
@@ -65,7 +65,7 @@ contains
         ptr2 = c_loc(var%halflife_fall%time)
     end subroutine
 
-    subroutine pumping_res_set_coefficient(ptr, ptr2) bind(c)
+    subroutine pumping_reservoir_set_coefficient(ptr, ptr2) bind(c)
         type(c_ptr), intent(in) :: ptr
         type(c_ptr), intent(in) :: ptr2
 
@@ -76,7 +76,7 @@ contains
         var%coefficient = var2
     end subroutine
 
-    subroutine pumping_res_get_coefficient(ptr, ptr2) bind(c)
+    subroutine pumping_reservoir_get_coefficient(ptr, ptr2) bind(c)
         type(c_ptr), intent(in) :: ptr
         type(c_ptr), intent(out) :: ptr2
 

@@ -1,15 +1,16 @@
+subdir('forecast')
+subdir('pumping')
+subdir('snow')
+subdir('groundwater')
 
 python_sources = [
   'base.py',
   #'test_basin.py',
   'test_correction.py',
-  #'test_degreeday.py',
-  #'test_files.py',
+  'test_files.py',
   #'test_forecast_options.py',
-  #'test_forecast_correction.py',
   #'test_forecast_parameters.py',
   #'test_groundwater.py',
-  #'test_gw_res.py',
   #'test_input.py',
   #'test_input_control.py',
   #'test_input_format.py',
@@ -17,21 +18,16 @@ python_sources = [
   #'test_model.py',
   #'test_optimization_options.py',
   #'test_output.py',
-  #'test_overflow.py',
+  'test_overflow.py',
   'test_parameter.py',
-  #'test_prog_res.py',
-  #'test_pumping.py',
-  #'test_pumping_res.py',
+  'test_progressive_reservoir.py',
   #'test_river.py',
-  #'test_snow_correction.py',
-  #'test_snow_res.py',
   #'test_simulation_options.py',
   #'test_spinup_options.py',
   #'test_states.py',
   #'test_states_control.py',
-  #'test_storage.py',
-  #'test_thorn_res.py',
-  #'test_transfer_res.py',
+  'test_thornthwaite_reservoir.py',
+  'test_transfer_reservoir.py',
   #'test_tree.py',
 ]
 

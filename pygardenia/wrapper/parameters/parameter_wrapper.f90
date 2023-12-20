@@ -81,28 +81,20 @@ contains
 
     subroutine parameter_set_opti(ptr, val) bind(c)
         type(c_ptr), intent(in) :: ptr
-        integer(c_int), intent(in) :: val
+        logical(c_bool), intent(in) :: val
 
         type(parameter), pointer :: var
         call c_f_pointer(ptr, var)
-        if (val /= 0) then
-            var%opti = .true.
-        else
-            var%opti = .false.
-        endif
+        var%opti = val
     end subroutine
 
     subroutine parameter_get_opti(ptr, val) bind(c)
         type(c_ptr), intent(in) :: ptr
-        integer(c_int), intent(out) :: val
+        logical(c_bool), intent(out) :: val
 
         type(parameter), pointer :: var
         call c_f_pointer(ptr, var)
-        if (var%opti) then
-            val = 1
-        else
-            val = 0
-        endif
+        val = var%opti
     end subroutine
 
     subroutine parameter_set_sameas(ptr, val) bind(c)

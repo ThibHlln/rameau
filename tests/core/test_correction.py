@@ -1,17 +1,45 @@
 import unittest
-from unittest.mock import patch
+
 import pygardenia.core as pg
 
 class TestCorrectionParameters(unittest.TestCase):
-    @patch("pygardenia.core.Parameter")
-    def test_rainfall(self, mock_parameter):
-        mock_parameter.return_value.value.return_value = 0.3
-        foo = pg.CorrectionParameters(rainfall=dict(value=0.3))
-        self.assertEqual(foo.rainfall.value, 0.3)
+    def setUp(self):
+        self.ref = dict(value=0.3, lower=0.1, upper=0.5, opti=True, sameas=1)
 
-    #def test_assign_parameter(self, mock_parameter):
-    #    foo = pg.CorrectionParameters()
-    #    param = pg.Parameter(value=2)
-    #    foo.rainfall
-    #    self.assertEqual(foo.rainfall, param)
+    def test_properties_instances(self):
+        for key in pg.CorrectionParameters._computed_attributes:
+            with self.subTest(key):
+                foo = pg.CorrectionParameters(**{key:dict(value=0.3)})
+                self.assertIsInstance(getattr(foo, key), pg.Parameter)
     
+    def test_properties_values(self):
+        foo = pg.CorrectionParameters(
+            **{
+                key:self.ref
+                for key in pg.CorrectionParameters._computed_attributes
+            }
+        )
+        for key in pg.CorrectionParameters._computed_attributes:
+            foo2 = foo[key]
+            for key_ref in self.ref:
+                self.assertAlmostEqual(foo2[key_ref], self.ref[key_ref])
+    
+    def test_init_type_error(self):
+        class DummyType:
+            pass
+        for key in pg.CorrectionParameters._computed_attributes:
+            with self.subTest(key):
+                with self.assertRaises(TypeError):
+                    pg.CorrectionParameters(**{key:DummyType()})
+    
+    def test_pickle(self):
+        import pickle
+        foo = pg.CorrectionParameters(
+            **{
+                key:self.ref
+                for key in pg.CorrectionParameters._computed_attributes
+            }
+        )
+        foo_data = pickle.dumps(foo)
+        foo_new = pickle.loads(foo_data)
+        self.assertEqual(foo, foo_new)

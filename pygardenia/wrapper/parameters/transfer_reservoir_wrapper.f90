@@ -10,7 +10,7 @@ module transfer_reservoir_wrapper
 
 contains
   
-    subroutine transfer_alloc(ptr) bind(c)
+    subroutine transfer_reservoir_alloc(ptr) bind(c)
         type(c_ptr), intent(out) :: ptr
 
         type(transfer_reservoir), pointer :: var
@@ -18,7 +18,7 @@ contains
         ptr = c_loc(var)
     end subroutine
   
-    subroutine transfer_dealloc(ptr) bind(c)
+    subroutine transfer_reservoir_dealloc(ptr) bind(c)
         type(c_ptr), intent(in) :: ptr
 
         type(transfer_reservoir), pointer :: var
@@ -26,7 +26,7 @@ contains
         deallocate(var)
     end subroutine
   
-    subroutine transfer_set_runsee(ptr, ptr2) bind(c)
+    subroutine transfer_reservoir_set_runsee(ptr, ptr2) bind(c)
         type(c_ptr), intent(in) :: ptr
         type(c_ptr), intent(in) :: ptr2
 
@@ -37,7 +37,7 @@ contains
         var%runoffseepage = var2
     end subroutine
 
-    subroutine transfer_get_runsee(ptr, ptr2) bind(c)
+    subroutine transfer_reservoir_get_runsee(ptr, ptr2) bind(c)
         type(c_ptr), intent(in) :: ptr
         type(c_ptr), intent(out) :: ptr2
 
@@ -46,7 +46,7 @@ contains
         ptr2 = c_loc(var%runoffseepage)
     end subroutine
 
-    subroutine transfer_set_halflife(ptr, ptr2) bind(c)
+    subroutine transfer_reservoir_set_halflife(ptr, ptr2) bind(c)
         type(c_ptr), intent(in) :: ptr
         type(c_ptr), intent(in) :: ptr2
 
@@ -57,7 +57,7 @@ contains
         var%halflife%time = var2
     end subroutine
 
-    subroutine transfer_get_halflife(ptr, ptr2) bind(c)
+    subroutine transfer_reservoir_get_halflife(ptr, ptr2) bind(c)
         type(c_ptr), intent(in) :: ptr
         type(c_ptr), intent(out) :: ptr2
 
@@ -66,7 +66,7 @@ contains
         ptr2 = c_loc(var%halflife%time)
     end subroutine
 
-    subroutine transfer_set_overflow(ptr, ptr2) bind(c)
+    subroutine transfer_reservoir_set_overflow(ptr, ptr2) bind(c)
         type(c_ptr), intent(in) :: ptr
         type(c_ptr), intent(in) :: ptr2
 
@@ -77,7 +77,7 @@ contains
         var%overflow = var2
     end subroutine
 
-    subroutine transfer_get_overflow(ptr, ptr2) bind(c)
+    subroutine transfer_reservoir_get_overflow(ptr, ptr2) bind(c)
         type(c_ptr), intent(in) :: ptr
         type(c_ptr), intent(out) :: ptr2
 

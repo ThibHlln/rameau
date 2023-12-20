@@ -1,3 +1,5 @@
+#ifndef PARAMETER
+#define PARAMETER
 #include <nanobind/nanobind.h>
 
 namespace nb = nanobind;
@@ -21,3 +23,4 @@ class CParameter {
         void setOpti(bool v);
         bool getOpti();
 };
+#endif

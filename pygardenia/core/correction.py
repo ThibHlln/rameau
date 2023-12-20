@@ -1,4 +1,4 @@
-"""This module contains the Correction class in Pygardenia.
+"""This module contains the CorrectionParameters class in Pygardenia.
 
 .. codeauthor:: J.P. Vergnes, BRGM French Geological Survey.
 """
@@ -16,7 +16,7 @@ class CorrectionParameters(CCorrection, AbstractWrapper):
     
     Parameters
     ----------
-    area: dict or :py:class:`pygardenia.Parameter`, optional
+    area: dict or :py:class:`pygardenia.core.Parameter`, optional
         Multiplicative coefficient (-) correcting the drainage area used for
         computing discharge at watershed outlet.
 
@@ -24,14 +24,14 @@ class CorrectionParameters(CCorrection, AbstractWrapper):
         in karstic watershed, multiple watershed outlets, water source supply).
 
         Recommanded initial value: 0
-    pet: dict or :py:class:`pygardenia.Parameter`, optional
+    pet: dict or :py:class:`pygardenia.core.Parameter`, optional
         Potential EvapoTranspiration (PET) water level correction coefficient
         (%) designed to compensate for any poor representativeness of observed
         PET data obtained from scattered meteorological stations. This
         correction is applied to all time steps.
 
         Recommended inital value: 0%.
-    rainfall: dict or :py:class:`pygardenia.Parameter`, optional
+    rainfall: dict or :py:class:`pygardenia.core.Parameter`, optional
         Rainfall water level correction coefficient (%) designed to compensate
         for any poor representativeness of observed rainfall data obtained from
         scattered meteorological stations. This correction is applied both to
@@ -87,26 +87,26 @@ class CorrectionParameters(CCorrection, AbstractWrapper):
     @property
     @wrap_property(Parameter)
     def area(self):
-        return self.__area
+        return self._getArea()
 
     @area.setter
     def area(self, v):
-        self.__area = v
+        self._setArea(v)
 
     @property
     @wrap_property(Parameter)
     def pet(self):
-        return self.__pet
+        return self._getPet()
 
     @pet.setter
     def pet(self, v):
-        self.__pet = v
+        self._setPet(v)
 
     @property
     @wrap_property(Parameter)
     def rainfall(self):
-        return self.__rainfall
+        return self._getRainfall()
 
     @rainfall.setter
     def rainfall(self, v):
-        self.__rainfall = v
+        self._setRainfall(v)

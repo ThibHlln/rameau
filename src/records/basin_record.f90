@@ -22,8 +22,8 @@ module mod_basin_record
     use mod_gw_halflife
     use mod_degree_day
 
-    use mod_forecast_parameters
-    use mod_forecast_correction
+    use mod_halflife_correction
+    use mod_halflife_parameter
 
     use mod_maxcount
     use mod_write_value
@@ -254,7 +254,7 @@ contains
     subroutine read_forecast(context, error, input, table)
         type(toml_context), intent(out) :: context
         type(error_type), allocatable, intent(out) :: error
-        type(forecast_parameters), intent(inout) :: input(:)
+        type(halflife_correction), intent(inout) :: input(:)
         type(toml_table), intent(inout) :: table
 
         type(toml_table), pointer :: child
@@ -266,7 +266,7 @@ contains
         if (allocated(error)) return
 
         if (associated(child)) then
-            call read_forecast_correction(context, error, input%river, child)
+            call read_halflife_parameter(context, error, input%river, child)
             if (allocated(error)) return
         end if
 
@@ -275,16 +275,16 @@ contains
         if (allocated(error)) return
 
         if (associated(child)) then
-            call read_forecast_correction(context, error, input%groundwater, child)
+            call read_halflife_parameter(context, error, input%groundwater, child)
             if (allocated(error)) return
         end if
 
     end subroutine
 
-    subroutine read_forecast_correction(context, error, input, table)
+    subroutine read_halflife_parameter(context, error, input, table)
         type(toml_context), intent(out) :: context
         type(error_type), allocatable, intent(out) :: error
-        type(forecast_correction), intent(inout) :: input(:)
+        type(halflife_parameter), intent(inout) :: input(:)
         type(toml_table), intent(inout) :: table
 
         integer :: stat, origin
@@ -555,7 +555,7 @@ contains
                 call error_message(ywatertable, 'integer value', stat, &
                     origin, context, error)
                 if (allocated(error)) return
-                input(:)%gw%watertable_reservoir = val_int
+                input(:)%gw%observed_reservoir = val_int
             endif
         enddo
 
@@ -626,10 +626,10 @@ contains
 
             ! Allocate gw reservoirs
             do i = 1, size(input)
-                if (.not. any(input(i)%gw%watertable_reservoir == nums(:))) then
+                if (.not. any(input(i)%gw%observed_reservoir == nums(:))) then
                     write(message, "(A, A, I0, A)") &
                         ywatertable," number", &
-                        input(i)%gw%watertable_reservoir, &
+                        input(i)%gw%observed_reservoir, &
                         "not defined"
                     call fatal_error(error, trim(message))
                     return
@@ -1411,8 +1411,8 @@ contains
         keys2(2) = ywatertable
         call write_value( &
             child,  trim(label), keys2, &
-            rbas%gw%watertable_reservoir, &
-            b(:)%gw%watertable_reservoir, switch &
+            rbas%gw%observed_reservoir, &
+            b(:)%gw%observed_reservoir, switch &
         )
 
         keys3(1) = ygroundwater

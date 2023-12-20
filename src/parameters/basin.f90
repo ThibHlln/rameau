@@ -6,7 +6,7 @@ module mod_basin
     use mod_transfer_reservoir
     use mod_snow_reservoir
     use mod_groundwater
-    use mod_forecast_parameters
+    use mod_halflife_correction
 
     use mod_river
     use mod_meteo
@@ -29,7 +29,7 @@ module mod_basin
         logical :: is_confluence = .false.
         
         type(meteo) :: meteo
-        type(forecast_parameters) :: forecast
+        type(halflife_correction) :: forecast
 
         type(river) :: river
         type(groundwater) :: gw

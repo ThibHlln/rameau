@@ -11,7 +11,7 @@ module groundwater_wrapper
 
 contains
   
-    subroutine gw_alloc(ptr) bind(c)
+    subroutine groundwater_alloc(ptr) bind(c)
         type(c_ptr), intent(out) :: ptr
 
         type(groundwater), pointer :: var
@@ -19,7 +19,7 @@ contains
         ptr = c_loc(var)
     end subroutine
   
-    subroutine gw_dealloc(ptr) bind(c)
+    subroutine groundwater_dealloc(ptr) bind(c)
         type(c_ptr), intent(in) :: ptr
 
         type(groundwater), pointer :: var
@@ -27,7 +27,7 @@ contains
         deallocate(var)
     end subroutine
   
-    subroutine gw_set_weight(ptr, val) bind(c)
+    subroutine groundwater_set_weight(ptr, val) bind(c)
         type(c_ptr), intent(in) :: ptr
         real(c_float), intent(in) :: val
 
@@ -36,7 +36,7 @@ contains
         var%weight = val
     end subroutine
 
-    subroutine gw_get_weight(ptr, val) bind(c)
+    subroutine groundwater_get_weight(ptr, val) bind(c)
         type(c_ptr), intent(in) :: ptr
         real(c_float), intent(out) :: val
 
@@ -45,7 +45,7 @@ contains
         val = var%weight
     end subroutine
 
-    subroutine gw_set_baselevel(ptr, ptr2) bind(c)
+    subroutine groundwater_set_baselevel(ptr, ptr2) bind(c)
         type(c_ptr), intent(in) :: ptr
         type(c_ptr), intent(in) :: ptr2
 
@@ -56,7 +56,7 @@ contains
         var%base_level = var2
     end subroutine
 
-    subroutine gw_get_baselevel(ptr, ptr2) bind(c)
+    subroutine groundwater_get_baselevel(ptr, ptr2) bind(c)
         type(c_ptr), intent(in) :: ptr
         type(c_ptr), intent(out) :: ptr2
 
@@ -65,7 +65,7 @@ contains
         ptr2 = c_loc(var%base_level)
     end subroutine
 
-    subroutine gw_set_storage(ptr, ptr2) bind(c)
+    subroutine groundwater_set_storage(ptr, ptr2) bind(c)
         type(c_ptr), intent(in) :: ptr
         type(c_ptr), intent(in) :: ptr2
 
@@ -76,7 +76,7 @@ contains
         var%storage = var2
     end subroutine
 
-    subroutine gw_get_storage(ptr, ptr2) bind(c)
+    subroutine groundwater_get_storage(ptr, ptr2) bind(c)
         type(c_ptr), intent(in) :: ptr
         type(c_ptr), intent(out) :: ptr2
 
@@ -85,43 +85,41 @@ contains
         ptr2 = c_loc(var%storage)
     end subroutine
 
-    subroutine gw_set_watertable(ptr, val) bind(c)
+    subroutine groundwater_set_observed_reservoir(ptr, val) bind(c)
         type(c_ptr), intent(in) :: ptr
         integer(c_int), intent(in) :: val
 
         type(groundwater), pointer :: var
         call c_f_pointer(ptr, var)
-        var%watertable_reservoir = val
+        var%observed_reservoir = val
     end subroutine
 
-    subroutine gw_get_watertable(ptr, val) bind(c)
+    subroutine groundwater_get_observed_reservoir(ptr, val) bind(c)
         type(c_ptr), intent(in) :: ptr
         integer(c_int), intent(out) :: val
 
         type(groundwater), pointer :: var
         call c_f_pointer(ptr, var)
-        val = var%watertable_reservoir
+        val = var%observed_reservoir
     end subroutine
 
-    subroutine gw_get_reservoir_size(ptr, d, alloc) bind(c)
+    subroutine groundwater_get_reservoirs_size(ptr, d) bind(c)
         type(c_ptr), intent(in) :: ptr
         integer(c_int), intent(out) :: d
-        integer(c_int), intent(out) :: alloc
 
         type(groundwater), pointer :: var
         integer :: ds(1)
+
         call c_f_pointer(ptr, var)
+
+        d = 0
         if (allocated(var%res)) then
             ds = shape(var%res)
             d = ds(1)
-            alloc = 1
-        else
-            d = 0
-            alloc = 0
         endif
     end subroutine
 
-    subroutine gw_get_reservoir(ptr, ptr1, d) bind(c)
+    subroutine groundwater_get_reservoirs(ptr, ptr1, d) bind(c)
         type(c_ptr), intent(in) :: ptr
         integer(c_int), intent(in) :: d
         type(c_ptr), intent(out), target :: ptr1(d)
@@ -139,7 +137,7 @@ contains
         endif
     end subroutine
 
-    subroutine gw_set_reservoir(ptr, ptr1, d) bind(c)
+    subroutine groundwater_set_reservoirs(ptr, ptr1, d) bind(c)
         type(c_ptr), intent(in) :: ptr
         integer(c_int), intent(in) :: d
         type(c_ptr), intent(in) :: ptr1(d)
@@ -157,7 +155,7 @@ contains
         enddo
     end subroutine
 
-    subroutine gw_set_obslim(ptr, val) bind(c)
+    subroutine groundwater_set_obslim(ptr, val) bind(c)
         type(c_ptr), intent(in) :: ptr
         real(c_float), intent(in) :: val(2)
 
@@ -169,7 +167,7 @@ contains
         var%obslim = val
     end subroutine
 
-    subroutine gw_get_obslim(ptr, val) bind(c)
+    subroutine groundwater_get_obslim(ptr, val) bind(c)
         type(c_ptr), intent(in) :: ptr
         real(c_float), intent(out) :: val(2)
 
