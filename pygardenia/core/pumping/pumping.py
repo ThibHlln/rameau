@@ -10,9 +10,9 @@ from pygardenia.wrapper import CPumping
 from pygardenia.core.pumping import PumpingReservoir
 from pygardenia.core._abstract_wrapper import AbstractWrapper
 
-from pygardenia._utils import _build_type, wrap_property
+from pygardenia.core._utils import _build_type, wrap_property
 
-class Pumping(CPumping, AbstractWrapper):
+class Pumping(AbstractWrapper):
     """Class that initiates a set of pumping reservoirs in pygardenia.
     
     Parameters
@@ -28,7 +28,7 @@ class Pumping(CPumping, AbstractWrapper):
             river: Optional[Union[dict, PumpingReservoir]] = None,
             groundwater: Optional[Union[dict, PumpingReservoir]] = None,
         ) -> None: 
-        super().__init__()
+        self._m = CPumping()
 
         self.river: PumpingReservoir
         self.groundwater: PumpingReservoir
@@ -41,17 +41,17 @@ class Pumping(CPumping, AbstractWrapper):
     @property
     @wrap_property(PumpingReservoir)
     def river(self):
-        return self.__river
+        return self._m.river
 
     @river.setter
-    def river(self, v):
-        self.__river = v
+    def river(self, v: PumpingReservoir):
+        self._m.river = v._m
 
     @property
     @wrap_property(PumpingReservoir)
     def groundwater(self):
-        return self.__groundwater
+        return self._m.groundwater
 
     @groundwater.setter
-    def groundwater(self, v):
-        self.__groundwater = v
+    def groundwater(self, v: PumpingReservoir):
+        self._m.groundwater = v._m

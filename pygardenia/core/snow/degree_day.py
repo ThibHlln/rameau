@@ -9,9 +9,9 @@ from pygardenia.core import Parameter
 from pygardenia.core._abstract_wrapper import AbstractWrapper
 
 from pygardenia._typing import ParameterType
-from pygardenia._utils import _build_type, wrap_property
+from pygardenia.core._utils import _build_type, wrap_property
 
-class DegreeDayParameters(CDegreeDay, AbstractWrapper):
+class DegreeDayParameters(AbstractWrapper):
     """Class that initiates a set of parameters for the degree-day snow model.
     
     Parameters
@@ -34,7 +34,7 @@ class DegreeDayParameters(CDegreeDay, AbstractWrapper):
             coefficient: ParameterType = None,
             temperature: ParameterType = None,
         ) -> None: 
-        super().__init__()
+        self._m = CDegreeDay()
 
         self.coefficient: Parameter
         self.temperature: Parameter
@@ -47,17 +47,17 @@ class DegreeDayParameters(CDegreeDay, AbstractWrapper):
     @property
     @wrap_property(Parameter)
     def coefficient(self):
-        return self.__coefficient
+        return self._m.coefficient
 
     @coefficient.setter
-    def coefficient(self, v):
-        self.__coefficient = v
+    def coefficient(self, v: Parameter):
+        self._m.coefficient = v._m
 
     @property
     @wrap_property(Parameter)
     def temperature(self):
-        return self.__temperature
+        return self._m.temperature
 
     @temperature.setter
-    def temperature(self, v):
-        self.__temperature = v
+    def temperature(self, v: Parameter):
+        self._m.temperature = v._m

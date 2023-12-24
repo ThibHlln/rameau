@@ -49,12 +49,12 @@ class TestGroundwaterParameters(unittest.TestCase):
         for i in range(2):
             self.assertAlmostEqual(foo["obslim"][i], self.refs["obslim"][i])
         self.assertEqual(foo["weight"], self.refs["weight"])
-        for value1, value2 in zip(deep_get(foo["base_level"].to_dict()), deep_get(self.refs["base_level"])):
+        for value1, value2 in zip(deep_get(foo["base_level"]), deep_get(self.refs["base_level"])):
             self.assertAlmostEqual(value1, value2)
-        for value1, value2 in zip(deep_get(foo["storage"].to_dict()), deep_get(self.refs["storage"])):
+        for value1, value2 in zip(deep_get(foo["storage"]), deep_get(self.refs["storage"])):
             self.assertAlmostEqual(value1, value2)
         for res1, res2 in zip(foo["reservoirs"], self.refs["reservoirs"]):
-            for value1, value2 in zip(deep_get(res1.to_dict()), deep_get(res2)):
+            for value1, value2 in zip(deep_get(res1), deep_get(res2)):
                 self.assertAlmostEqual(value1, value2)
     
     def test_init_type_error(self):

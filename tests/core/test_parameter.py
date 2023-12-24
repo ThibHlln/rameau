@@ -54,3 +54,8 @@ class TestParameter(unittest.TestCase):
         p_data = pickle.dumps(p)
         p_new = pickle.loads(p_data)
         self.assertEqual(p, p_new)
+
+    def test_assign_value(self):
+        p = Parameter(value=0.2)
+        p.value = 0.3
+        self.assertAlmostEqual(p.value, 0.3)

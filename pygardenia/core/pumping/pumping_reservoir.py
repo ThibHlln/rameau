@@ -8,12 +8,10 @@ from pygardenia.wrapper import CPumpingReservoir
 from pygardenia.core.parameter import Parameter
 from pygardenia.core._abstract_wrapper import AbstractWrapper
 
-from pygardenia._typing import (
-    ParameterType,
-)
-from pygardenia._utils import _build_type, wrap_property
+from pygardenia._typing import ParameterType
+from pygardenia.core._utils import _build_type, wrap_property
 
-class PumpingReservoir(CPumpingReservoir, AbstractWrapper):
+class PumpingReservoir(AbstractWrapper):
     """Class that initiates a pumping reservoir in pygardenia.
     
     Parameters
@@ -31,7 +29,7 @@ class PumpingReservoir(CPumpingReservoir, AbstractWrapper):
             halflife_fall: ParameterType = None,
             halflife_rise: ParameterType = None,
         ) -> None: 
-        super().__init__()
+        self._m = CPumpingReservoir()
 
         self.coefficient: Parameter
         self.halflife_fall: Parameter
@@ -47,26 +45,26 @@ class PumpingReservoir(CPumpingReservoir, AbstractWrapper):
     @property
     @wrap_property(Parameter)
     def coefficient(self):
-        return self.__coefficient
+        return self._m.coefficient
 
     @coefficient.setter
-    def coefficient(self, v):
-        self.__coefficient = v
+    def coefficient(self, v: Parameter):
+        self._m.coefficient = v._m
 
     @property
     @wrap_property(Parameter)
     def halflife_fall(self):
-        return self.__halflife_fall
+        return self._m.halflife_fall
 
     @halflife_fall.setter
-    def halflife_fall(self, v):
-        self.__halflife_fall = v
+    def halflife_fall(self, v: Parameter):
+        self._m.halflife_fall = v._m
 
     @property
     @wrap_property(Parameter)
     def halflife_rise(self):
-        return self.__halflife_rise
+        return self._m.halflife_rise
 
     @halflife_rise.setter
-    def halflife_rise(self, v):
-        self.__halflife_rise = v
+    def halflife_rise(self, v: Parameter):
+        self._m.halflife_rise = v._m

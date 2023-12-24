@@ -11,9 +11,9 @@ from pygardenia.core import Parameter
 from pygardenia.core._abstract_wrapper import AbstractWrapper
 
 from pygardenia._typing import ParameterType
-from pygardenia._utils import _build_type, wrap_property, _check_literal
+from pygardenia.core._utils import _build_type, wrap_property, _check_literal
 
-class OverflowParameters(COverflow, AbstractWrapper):
+class OverflowParameters(AbstractWrapper):
     """Class that initiates a set of overflow parameters.
     
     Parameters
@@ -31,7 +31,8 @@ class OverflowParameters(COverflow, AbstractWrapper):
             threshold: ParameterType = None,
             loss: Literal['no', 'groundwater', 'loss'] = 'no',
         ) -> None: 
-        super().__init__()
+
+        self._m = COverflow()
 
         self.halflife: Parameter
         self.threshold: Parameter
@@ -47,17 +48,25 @@ class OverflowParameters(COverflow, AbstractWrapper):
     @property
     @wrap_property(Parameter)
     def halflife(self):
-        return self._getHalflife()
+        return self._m.halflife
 
     @halflife.setter
-    def halflife(self, v):
-        self._setHalflife(v)
+    def halflife(self, v: Parameter):
+        self._m.halflife = v._m
 
     @property
     @wrap_property(Parameter)
     def threshold(self):
-        return self._getThreshold()
+        return self._m.threshold
 
     @threshold.setter
-    def threshold(self, v):
-        self._setThreshold(v)
+    def threshold(self, v: Parameter):
+        self._m.threshold = v._m
+
+    @property
+    def loss(self):
+        return self._m.loss
+
+    @loss.setter
+    def loss(self, v: str):
+        self._m.loss = v

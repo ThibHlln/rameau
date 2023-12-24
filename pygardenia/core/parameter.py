@@ -7,7 +7,8 @@ from pygardenia.wrapper import CParameter
 
 from pygardenia.core._abstract_wrapper import AbstractWrapper
 
-class Parameter(CParameter, AbstractWrapper):
+
+class Parameter(AbstractWrapper):
     """Class that initiates a Pygardenia parameter.
     
     Parameters
@@ -45,11 +46,49 @@ class Parameter(CParameter, AbstractWrapper):
             upper: float = 0.0,
             sameas: int = 0
         ) -> None: 
-        super().__init__()
+        self._m = CParameter()
         self.value = float(value)
         self.opti = opti
         self.lower = float(lower)
         self.upper = float(upper)
         self.sameas = int(sameas)
-
     
+    @property
+    def value(self):
+        return self._m.value
+    
+    @value.setter
+    def value(self, v):
+        self._m.value = v
+
+    @property
+    def lower(self):
+        return self._m.lower
+    
+    @lower.setter
+    def lower(self, v):
+        self._m.lower = v
+
+    @property
+    def upper(self):
+        return self._m.upper
+    
+    @upper.setter
+    def upper(self, v):
+        self._m.upper = v
+
+    @property
+    def opti(self):
+        return self._m.opti
+    
+    @opti.setter
+    def opti(self, v):
+        self._m.opti = v
+
+    @property
+    def sameas(self):
+        return self._m.sameas
+    
+    @sameas.setter
+    def sameas(self, v):
+        self._m.sameas = v

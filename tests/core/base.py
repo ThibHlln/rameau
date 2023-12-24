@@ -2,7 +2,7 @@ import numpy as np
 import pandas as pd
 import unittest
 import pygardenia.core as pg
-from pygardenia._utils import _build_type
+from pygardenia.core._utils import _build_type
 import pickle
 
 class DummyType:

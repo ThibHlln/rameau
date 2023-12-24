@@ -63,22 +63,16 @@ std::string COverflow::getLoss() {
 void init_overflow(nb::module_ &m) {
     nb::class_<COverflow>(m, "COverflow")
         .def(nb::init<bool>(), "alloc"_a = true)
-        .def("_getThreshold", &COverflow::getThreshold)
-        .def("_setThreshold", &COverflow::setThreshold)
-        .def("_getHalflife", &COverflow::getHalflife)
-        .def("_setHalflife", &COverflow::setHalflife)
-        .def("_getLoss", &COverflow::getLoss)
-        .def("_setLoss", &COverflow::setLoss);
-        //.def_prop_rw("__threshold",
-        //    [](COverflow &t) { return t.getThreshold(); },
-        //    [](COverflow &t, CParameter &v) { t.setThreshold(v); }
-        //)
-        //.def_prop_rw("__halflife",
-        //    [](COverflow &t) { return t.getHalflife(); },
-        //    [](COverflow &t, CParameter &v) { t.setHalflife(v); }
-        //)
-        //.def_prop_rw("__loss",
-        //    [](COverflow &t) { return t.getLoss(); },
-        //    [](COverflow &t, std::string v) { t.setLoss(v); }
-        //);
+        .def_prop_rw("threshold",
+            [](COverflow &t) { return t.getThreshold(); },
+            [](COverflow &t, CParameter &v) { t.setThreshold(v); }
+        )
+        .def_prop_rw("halflife",
+            [](COverflow &t) { return t.getHalflife(); },
+            [](COverflow &t, CParameter &v) { t.setHalflife(v); }
+        )
+        .def_prop_rw("loss",
+            [](COverflow &t) { return t.getLoss(); },
+            [](COverflow &t, std::string v) { t.setLoss(v); }
+        );
 }

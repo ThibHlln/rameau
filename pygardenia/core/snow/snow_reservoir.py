@@ -11,12 +11,10 @@ from pygardenia.core.parameter import Parameter
 from pygardenia.core.snow import DegreeDayParameters, SnowCorrectionParameters
 from pygardenia.core._abstract_wrapper import AbstractWrapper
 
-from pygardenia._typing import (
-    ParameterType,
-)
-from pygardenia._utils import _build_type, wrap_property
+from pygardenia._typing import ParameterType
+from pygardenia.core._utils import _build_type, wrap_property
 
-class SnowReservoir(CSnowReservoir, AbstractWrapper):
+class SnowReservoir(AbstractWrapper):
     """Class that initiates a snow reservoir in pygardenia.
     
     Parameters
@@ -36,7 +34,7 @@ class SnowReservoir(CSnowReservoir, AbstractWrapper):
             degree_day: Optional[Union[dict, DegreeDayParameters]] = None,
             snow_correction: Optional[Union[dict, SnowCorrectionParameters]] = None,
         ) -> None: 
-        super().__init__()
+        self._m = CSnowReservoir()
 
         self.meltign: Parameter
         self.retention: Parameter
@@ -57,35 +55,35 @@ class SnowReservoir(CSnowReservoir, AbstractWrapper):
     @property
     @wrap_property(Parameter)
     def melting(self):
-        return self.__melting
+        return self._m.melting
 
     @melting.setter
-    def melting(self, v):
-        self.__melting = v
+    def melting(self, v: Parameter):
+        self._m.melting = v._m
 
     @property
     @wrap_property(Parameter)
     def retention(self):
-        return self.__retention
+        return self._m.retention
 
     @retention.setter
-    def retention(self, v):
-        self.__retention = v
+    def retention(self, v: Parameter):
+        self._m.retention = v._m
 
     @property
     @wrap_property(DegreeDayParameters)
     def degree_day(self):
-        return self.__degree_day
+        return self._m.degree_day
 
     @degree_day.setter
-    def degree_day(self, v):
-        self.__degree_day = v
+    def degree_day(self, v: DegreeDayParameters):
+        self._m.degree_day = v._m
 
     @property
     @wrap_property(SnowCorrectionParameters)
     def snow_correction(self):
-        return self.__snow_correction
+        return self._m.snow_correction
 
     @snow_correction.setter
-    def snow_correction(self, v):
-        self.__snow_correction = v
+    def snow_correction(self, v: SnowCorrectionParameters):
+        self._m.snow_correction = v._m

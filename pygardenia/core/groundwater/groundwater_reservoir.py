@@ -14,9 +14,9 @@ from pygardenia.core._abstract_wrapper import AbstractWrapper
 from pygardenia._typing import (
     ParameterType,
 )
-from pygardenia._utils import _build_type, wrap_property
+from pygardenia.core._utils import _build_type, wrap_property
 
-class GroundwaterReservoir(CGroundwaterReservoir, AbstractWrapper):
+class GroundwaterReservoir(AbstractWrapper):
     """Class that initiates a groundwater reservoir in pygardenia.
     
     Parameters
@@ -38,7 +38,8 @@ class GroundwaterReservoir(CGroundwaterReservoir, AbstractWrapper):
             exchanges: ParameterType = None,
             overflow: Optional[Union[dict, OverflowParameters]] = None,
         ) -> None: 
-        super().__init__()
+
+        self._m = CGroundwaterReservoir()
 
         self.halflife_baseflow: Parameter
         self.halflife_drainage: Parameter
@@ -57,37 +58,35 @@ class GroundwaterReservoir(CGroundwaterReservoir, AbstractWrapper):
     @property
     @wrap_property(Parameter)
     def halflife_baseflow(self):
-        return self._getHalflifeBaseflow()
+        return self._m.halflife_baseflow
 
     @halflife_baseflow.setter
-    def halflife_baseflow(self, v):
-        self._setHalflifeBaseflow(v)
+    def halflife_baseflow(self, v: Parameter):
+        self._m.halflife_baseflow = v._m
 
     @property
     @wrap_property(Parameter)
     def halflife_drainage(self):
-        return self._getHalflifeDrainage()
+        return self._m.halflife_drainage
 
     @halflife_drainage.setter
-    def halflife_drainage(self, v):
-        self._setHalflifeDrainage(v)
+    def halflife_drainage(self, v: Parameter):
+        self._m.halflife_drainage = v._m
 
     @property
     @wrap_property(Parameter)
     def exchanges(self):
-        return self._getExchanges()
+        return self._m.exchanges
 
     @exchanges.setter
-    def exchanges(self, v):
-        self._setExchanges(v)
+    def exchanges(self, v: Parameter):
+        self._m.exchanges = v._m
 
     @property
     @wrap_property(OverflowParameters)
     def overflow(self):
-        return self._getOverflow()
-        #return self.__overflow
+        return self._m.overflow
 
     @overflow.setter
-    def overflow(self, v):
-        self._setOverflow(v)
-        #self.__overflow = v
+    def overflow(self, v: OverflowParameters):
+        self._m.overflow = v._m

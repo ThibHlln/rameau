@@ -9,9 +9,9 @@ from pygardenia.core import Parameter
 from pygardenia.core._abstract_wrapper import AbstractWrapper
 
 from pygardenia._typing import ParameterType
-from pygardenia._utils import _build_type, wrap_property
+from pygardenia.core._utils import _build_type, wrap_property
 
-class CorrectionParameters(CCorrection, AbstractWrapper):
+class CorrectionParameters(AbstractWrapper):
     """Class that initiates a set of correction parameters.
     
     Parameters
@@ -71,7 +71,7 @@ class CorrectionParameters(CCorrection, AbstractWrapper):
             pet: ParameterType = None,
             rainfall: ParameterType = None,
         ) -> None: 
-        super().__init__()
+        self._m = CCorrection()
 
         self.area: Parameter
         self.pet: Parameter
@@ -87,26 +87,26 @@ class CorrectionParameters(CCorrection, AbstractWrapper):
     @property
     @wrap_property(Parameter)
     def area(self):
-        return self._getArea()
+        return self._m.area
 
     @area.setter
-    def area(self, v):
-        self._setArea(v)
+    def area(self, v: Parameter):
+        self._m.area = v._m
 
     @property
     @wrap_property(Parameter)
     def pet(self):
-        return self._getPet()
+        return self._m.pet
 
     @pet.setter
-    def pet(self, v):
-        self._setPet(v)
+    def pet(self, v: Parameter):
+        self._m.pet = v._m
 
     @property
     @wrap_property(Parameter)
     def rainfall(self):
-        return self._getRainfall()
+        return self._m.area
 
     @rainfall.setter
-    def rainfall(self, v):
-        self._setRainfall(v)
+    def rainfall(self, v: Parameter):
+        self._m.rainfall = v._m

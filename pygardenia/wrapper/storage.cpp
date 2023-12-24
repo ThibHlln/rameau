@@ -48,8 +48,10 @@ bool CStorage::getRegression() {
 void init_storage(nb::module_ &m) {
     nb::class_<CStorage>(m, "CStorage")
         .def(nb::init<bool>(), "alloc"_a = true)
-        .def("_getCoefficient", &CStorage::getCoefficient)
-        .def("_setCoefficient", &CStorage::setCoefficient)
+        .def_prop_rw("coefficient",
+            [](CStorage &t) { return t.getCoefficient(); },
+            [](CStorage &t, CParameter &v) { t.setCoefficient(v); }
+        )
         .def_prop_rw("regression",
             [](CStorage &t) { return t.getRegression(); },
             [](CStorage &t, bool &v) { t.setRegression(v); }

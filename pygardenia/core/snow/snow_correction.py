@@ -9,9 +9,9 @@ from pygardenia.core import Parameter
 from pygardenia.core._abstract_wrapper import AbstractWrapper
 
 from pygardenia._typing import ParameterType
-from pygardenia._utils import _build_type, wrap_property
+from pygardenia.core._utils import _build_type, wrap_property
 
-class SnowCorrectionParameters(CSnowCorrection, AbstractWrapper):
+class SnowCorrectionParameters(AbstractWrapper):
     """Class that initiates a set of parameters for correcing inputs of the snow model.
     
     Parameters
@@ -29,7 +29,7 @@ class SnowCorrectionParameters(CSnowCorrection, AbstractWrapper):
             rainfall: ParameterType = None,
             temperature: ParameterType = None,
         ) -> None: 
-        super().__init__()
+        self._m = CSnowCorrection()
 
         self.rainfall: Parameter
         self.pet: Parameter
@@ -45,26 +45,26 @@ class SnowCorrectionParameters(CSnowCorrection, AbstractWrapper):
     @property
     @wrap_property(Parameter)
     def rainfall(self):
-        return self.__rainfall
+        return self._m.rainfall
 
     @rainfall.setter
-    def rainfall(self, v):
-        self.__rainfall = v
+    def rainfall(self, v: Parameter):
+        self._m.rainfall = v._m
 
     @property
     @wrap_property(Parameter)
     def temperature(self):
-        return self.__temperature
+        return self._m.temperature
 
     @temperature.setter
-    def temperature(self, v):
-        self.__temperature = v
+    def temperature(self, v: Parameter):
+        self._m.temperature = v._m
 
     @property
     @wrap_property(Parameter)
     def pet(self):
-        return self.__pet
+        return self._m.pet
 
     @pet.setter
-    def pet(self, v):
-        self.__pet = v
+    def pet(self, v: Parameter):
+        self._m.pet = v._m

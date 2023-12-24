@@ -31,7 +31,7 @@ class TestProgressiveReservoir(unittest.TestCase):
         )
         keys = list(self.refs.keys())
         for value1, value2 in zip(
-            deep_get(self.refs[keys[0]]), deep_get(foo[keys[0]].to_dict())
+            deep_get(self.refs[keys[0]]), deep_get(foo[keys[0]])
         ):
             self.assertAlmostEqual(value1, value2)
         self.assertEqual(foo[keys[1]], self.refs[keys[1]])

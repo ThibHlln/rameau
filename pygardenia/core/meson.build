@@ -5,6 +5,7 @@ subdir('snow')
 
 python_sources = [
   '__init__.py',
+  '_utils.py',
   '_abstract_wrapper.py',
   'correction.py',
   'files.py',

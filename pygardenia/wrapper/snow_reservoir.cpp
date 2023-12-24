@@ -71,19 +71,19 @@ CSnowCorrection CSnowReservoir::getSnowCorrection() {
 void init_snow_reservoir(nb::module_ &m) {
     nb::class_<CSnowReservoir>(m, "CSnowReservoir")
         .def(nb::init<bool>(), "alloc"_a = true)
-        .def_prop_rw("__melting",
+        .def_prop_rw("melting",
             [](CSnowReservoir &t) { return t.getMelting(); },
             [](CSnowReservoir &t, CParameter &v) { t.setMelting(v); }
         )
-        .def_prop_rw("__retention",
+        .def_prop_rw("retention",
             [](CSnowReservoir &t) { return t.getRetention(); },
             [](CSnowReservoir &t, CParameter &v) { t.setRetention(v); }
         )
-        .def_prop_rw("__degree_day",
+        .def_prop_rw("degree_day",
             [](CSnowReservoir &t) { return t.getDegreeDay(); },
             [](CSnowReservoir &t, CDegreeDay &v) { t.setDegreeDay(v); }
         )
-        .def_prop_rw("__snow_correction",
+        .def_prop_rw("snow_correction",
             [](CSnowReservoir &t) { return t.getSnowCorrection(); },
             [](CSnowReservoir &t, CSnowCorrection &v) { t.setSnowCorrection(v); }
         );

@@ -15,9 +15,9 @@ from pygardenia.core._abstract_wrapper import AbstractWrapper
 from pygardenia._typing import (
     ParameterType,
 )
-from pygardenia._utils import _build_type, wrap_property
+from pygardenia.core._utils import _build_type, wrap_property
 
-class GroundwaterParameters(CGroundwater, AbstractWrapper):
+class GroundwaterParameters(AbstractWrapper):
     """Class that initiates a groundwater parameters in pygardenia.
     
     Parameters
@@ -37,15 +37,14 @@ class GroundwaterParameters(CGroundwater, AbstractWrapper):
 
     def __init__(
             self,
-            reservoirs: list[GroundwaterReservoir],
+            reservoirs: list[GroundwaterReservoir] = [GroundwaterReservoir()],
             storage:  Optional[Union[dict, StorageParameters]]= None,
             base_level: ParameterType = None,
             weight: float = 0.0,
             obslim: list = [0.0, 0.0],
             observed_reservoir: int = 1,
         ) -> None: 
-        super().__init__()
-
+        self._m = CGroundwater()
         self.storage: StorageParameters
         self.base_level: Parameter
         self.obslim: list
@@ -62,55 +61,71 @@ class GroundwaterParameters(CGroundwater, AbstractWrapper):
         tmp = []
         if isinstance(reservoirs, list):
             if not bool(reservoirs):
-                raise ValueError("Empty list not allowed!")
-            for res in reservoirs:
-                if isinstance(res, dict):
-                    tmp.append(GroundwaterReservoir(**res))
-                else:
-                    tmp.append(res)
+                raise ValueError("Empty list not allowed.")
         elif isinstance(reservoirs, np.ndarray):
             if reservoirs.size == 0:
-                raise ValueError("Empty numpy.ndarray not allowed!")
-            for res in reservoirs:
-                if isinstance(res, dict):
-                    tmp.append(GroundwaterReservoir(**res))
-                else:
-                    tmp.append(res)
+                raise ValueError("Empty numpy.ndarray not allowed.")
         else:
             raise TypeError(f"Type {type(reservoirs)} not allowed.")
+
+        for res in reservoirs:
+            if isinstance(res, dict):
+                tmp.append(GroundwaterReservoir(**res))
+            else:
+                tmp.append(res)
+
         self.reservoirs = tmp
     
     @property
     @wrap_property(StorageParameters)
     def storage(self):
-        return self._getStorage()
+        return self._m.storage
 
     @storage.setter
-    def storage(self, v):
-        self._setStorage(v)
+    def storage(self, v: StorageParameters):
+        self._m.storage = v._m
 
     @property
     @wrap_property(Parameter)
     def base_level(self):
-        return self._getBaseLevel()
+        return self._m.base_level
 
     @base_level.setter
-    def base_level(self, v):
-        self._setBaseLevel(v)
+    def base_level(self, v: Parameter):
+        self._m.base_level = v._m
     
     @property
     def reservoirs(self):
-        m = []
-        for __reservoir in self._getReservoirs():
-            m.append(self._reservoir(__reservoir))
-        return m
+        return [self._ctopy_res(res) for res in self._m.reservoirs]
+
+    @wrap_property(GroundwaterReservoir)
+    def _ctopy_res(self, __reservoir):
+        return __reservoir
     
     @reservoirs.setter
-    def reservoirs(self, v):
-        self._setReservoirs(v)
-    
-    def _reservoir(self, __reservoir):
-        return GroundwaterReservoir(
-            **{key:getattr(__reservoir, key) 
-               for key in GroundwaterReservoir._computed_attributes}
-        )
+    def reservoirs(self, v: list):
+        self._m.reservoirs = [vv._m for vv in v]
+
+    @property
+    def weight(self):
+        return self._m.weight
+
+    @weight.setter
+    def weight(self, v: float):
+        self._m.weight = v
+
+    @property
+    def observed_reservoir(self):
+        return self._m.observed_reservoir
+
+    @observed_reservoir.setter
+    def observed_reservoir(self, v: int):
+        self._m.observed_reservoir = v
+
+    @property
+    def obslim(self):
+        return self._m.obslim
+
+    @obslim.setter
+    def obslim(self, v: list):
+        self._m.obslim = v

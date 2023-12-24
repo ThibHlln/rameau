@@ -48,7 +48,7 @@ bool CProgressiveReservoir::getPetDecrease() {
 void init_progressive_reservoir(nb::module_ &m) {
     nb::class_<CProgressiveReservoir>(m, "CProgressiveReservoir")
         .def(nb::init<bool>(), "alloc"_a = true)
-        .def_prop_rw("__capacity",
+        .def_prop_rw("capacity",
             [](CProgressiveReservoir &t) { return t.getCapacity(); },
             [](CProgressiveReservoir &t, CParameter &v) { t.setCapacity(v); }
         )

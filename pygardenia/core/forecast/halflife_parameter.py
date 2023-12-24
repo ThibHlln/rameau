@@ -7,7 +7,7 @@ from pygardenia.wrapper import CHalflifeParameter
 
 from pygardenia.core._abstract_wrapper import AbstractWrapper
 
-class HalflifeParameter(CHalflifeParameter, AbstractWrapper):
+class HalflifeParameter(AbstractWrapper):
     """Class that initiates a halflife correction value for forecast.
     
     HalflifeParameters
@@ -22,7 +22,15 @@ class HalflifeParameter(CHalflifeParameter, AbstractWrapper):
             self,
             halflife: float = 0.0,
         ) -> None: 
-        super().__init__()
+        self._m = CHalflifeParameter()
         self.halflife = float(halflife)
+    
+    @property
+    def halflife(self):
+        return self._m.halflife
+    
+    @halflife.setter
+    def halflife(self, v: float):
+        self._m.halflife = v
 
     

@@ -36,7 +36,7 @@ CParameter CThornthwaiteReservoir::getCapacity() {
 void init_thornthwaite_reservoir(nb::module_ &m) {
     nb::class_<CThornthwaiteReservoir>(m, "CThornthwaiteReservoir")
         .def(nb::init<bool>(), "alloc"_a = true)
-        .def_prop_rw("__capacity",
+        .def_prop_rw("capacity",
             [](CThornthwaiteReservoir &t) { return t.getCapacity(); },
             [](CThornthwaiteReservoir &t, CParameter &v) { t.setCapacity(v); }
         );

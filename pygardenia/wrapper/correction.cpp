@@ -59,10 +59,16 @@ CParameter CCorrection::getRainfall() {
 void init_correction(nb::module_ &m) {
     nb::class_<CCorrection>(m, "CCorrection")
         .def(nb::init<bool>(), "alloc"_a = true)
-        .def("_getArea", &CCorrection::getArea)
-        .def("_setArea", &CCorrection::setArea)
-        .def("_getPet", &CCorrection::getPet)
-        .def("_setPet", &CCorrection::setPet)
-        .def("_getRainfall", &CCorrection::getRainfall)
-        .def("_setRainfall", &CCorrection::setRainfall);
+        .def_prop_rw("area",
+            [](CCorrection &t) { return t.getArea(); },
+            [](CCorrection &t, CParameter &v) { t.setArea(v); }
+        )
+        .def_prop_rw("rainfall",
+            [](CCorrection &t) { return t.getRainfall(); },
+            [](CCorrection &t, CParameter &v) { t.setRainfall(v); }
+        )
+        .def_prop_rw("pet",
+            [](CCorrection &t) { return t.getPet(); },
+            [](CCorrection &t, CParameter &v) { t.setPet(v); }
+        );
 }

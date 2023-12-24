@@ -32,7 +32,7 @@ class TestOverflowParameters(unittest.TestCase):
         )
         keys = list(self.refs.keys())
         for key in keys[:2]:
-            for value1 , value2 in zip(deep_get(self.refs[key]), deep_get(foo[key].to_dict())):
+            for value1 , value2 in zip(deep_get(self.refs[key]), deep_get(foo[key])):
                 self.assertAlmostEqual(value1, value2)
         self.assertEqual(foo[keys[2]], self.refs[keys[2]])
     

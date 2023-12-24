@@ -59,15 +59,15 @@ CParameter CSnowCorrection::getPet() {
 void init_snow_correction(nb::module_ &m) {
     nb::class_<CSnowCorrection>(m, "CSnowCorrection")
         .def(nb::init<bool>(), "alloc"_a = true)
-        .def_prop_rw("__temperature",
+        .def_prop_rw("temperature",
             [](CSnowCorrection &t) { return t.getTemperature(); },
             [](CSnowCorrection &t, CParameter &v) { t.setTemperature(v); }
         )
-        .def_prop_rw("__pet",
+        .def_prop_rw("pet",
             [](CSnowCorrection &t) { return t.getPet(); },
             [](CSnowCorrection &t, CParameter &v) { t.setPet(v); }
         )
-        .def_prop_rw("__rainfall",
+        .def_prop_rw("rainfall",
             [](CSnowCorrection &t) { return t.getRainfall(); },
             [](CSnowCorrection &t, CParameter &v) { t.setRainfall(v); }
         );

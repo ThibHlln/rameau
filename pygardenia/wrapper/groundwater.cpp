@@ -33,12 +33,12 @@ CGroundwater::~CGroundwater() {
     }
 }
 
-void CGroundwater::setStorage(CParameter &v) {
+void CGroundwater::setStorage(CStorage &v) {
     groundwater_set_storage(&_ptr, &v._ptr);
 }
 
-CParameter CGroundwater::getStorage() {
-    CParameter v(false);
+CStorage CGroundwater::getStorage() {
+    CStorage v(false);
     groundwater_get_storage(&_ptr, &v._ptr);
     return v;
 }
@@ -85,7 +85,11 @@ int CGroundwater::getObservedReservoir() {
 
 void CGroundwater::setReservoirs(GwResVector &v) {
     int d = v.size();
-    groundwater_set_reservoirs(&_ptr, v.data(), &d);
+    void **p = new void* [d];
+    for (int i = 0; i < d; i++) {
+        p[i] = v[i]._ptr;
+    }
+    groundwater_set_reservoirs(&_ptr, p, &d);
 }
 
 GwResVector CGroundwater::getReservoirs() {
@@ -105,24 +109,18 @@ GwResVector CGroundwater::getReservoirs() {
 void init_groundwater(nb::module_ &m) {
     nb::class_<CGroundwater>(m, "CGroundwater")
         .def(nb::init<bool>(), "alloc"_a = true)
-        .def("_getStorage", &CGroundwater::getStorage)
-        .def("_setStorage", &CGroundwater::setStorage)
-        .def("_getBaseLevel", &CGroundwater::getBaseLevel)
-        .def("_setBaseLevel", &CGroundwater::setBaseLevel)
-        .def("_getReservoirs", &CGroundwater::getReservoirs)
-        .def("_setReservoirs", &CGroundwater::setReservoirs)
-        //.def_prop_rw("__storage",
-        //    [](CGroundwater &t) { return t.getStorage(); },
-        //    [](CGroundwater &t, CParameter &v) { t.setStorage(v); }
-        //)
-        //.def_prop_rw("__base_level",
-        //    [](CGroundwater &t) { return t.getBaseLevel(); },
-        //    [](CGroundwater &t, CParameter &v) { t.setBaseLevel(v); }
-        //)
-        //.def_prop_rw("__reservoirs",
-        //    [](CGroundwater &t) { return t.getReservoirs(); },
-        //    [](CGroundwater &t, GwResVector &v) { t.setReservoirs(v); }
-        //)
+        .def_prop_rw("storage",
+            [](CGroundwater &t) { return t.getStorage(); },
+            [](CGroundwater &t, CStorage &v) { t.setStorage(v); }
+        )
+        .def_prop_rw("base_level",
+            [](CGroundwater &t) { return t.getBaseLevel(); },
+            [](CGroundwater &t, CParameter &v) { t.setBaseLevel(v); }
+        )
+        .def_prop_rw("reservoirs",
+            [](CGroundwater &t) { return t.getReservoirs(); },
+            [](CGroundwater &t, GwResVector &v) { t.setReservoirs(v);}
+        )
         .def_prop_rw("weight",
             [](CGroundwater &t) { return t.getWeight(); },
             [](CGroundwater &t, float &v) { t.setWeight(v); }

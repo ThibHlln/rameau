@@ -4,13 +4,11 @@ subdir('snow')
 subdir('groundwater')
 
 python_sources = [
-  'base.py',
+  #'base.py',
   #'test_basin.py',
   'test_correction.py',
   'test_files.py',
   #'test_forecast_options.py',
-  #'test_forecast_parameters.py',
-  #'test_groundwater.py',
   #'test_input.py',
   #'test_input_control.py',
   #'test_input_format.py',

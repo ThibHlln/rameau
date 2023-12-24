@@ -11,9 +11,9 @@ from pygardenia.core._abstract_wrapper import AbstractWrapper
 from pygardenia._typing import (
     ParameterType,
 )
-from pygardenia._utils import _build_type, wrap_property
+from pygardenia.core._utils import _build_type, wrap_property
 
-class StorageParameters(CStorage, AbstractWrapper):
+class StorageParameters(AbstractWrapper):
     """Class that initiates storage parameters in pygardenia.
     
     Parameters
@@ -29,7 +29,8 @@ class StorageParameters(CStorage, AbstractWrapper):
             coefficient: ParameterType = None,
             regression=False
         ) -> None: 
-        super().__init__()
+
+        self._m = CStorage()
 
         self.coefficient: Parameter
 
@@ -41,8 +42,16 @@ class StorageParameters(CStorage, AbstractWrapper):
     @property
     @wrap_property(Parameter)
     def coefficient(self):
-        return self._getCoefficient()
+        return self._m.coefficient
 
     @coefficient.setter
-    def coefficient(self, v):
-        self._setCoefficient(v)
+    def coefficient(self, v: Parameter):
+        self._m.coefficient = v._m
+
+    @property
+    def regression(self):
+        return self._m.regression
+
+    @regression.setter
+    def regression(self, v: bool):
+        self._m.regression = v

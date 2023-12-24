@@ -9,9 +9,9 @@ from pygardenia.wrapper import CHalflifeCorrection
 
 from pygardenia.core.forecast import HalflifeParameter
 from pygardenia.core._abstract_wrapper import AbstractWrapper
-from pygardenia._utils import _build_type, wrap_property
+from pygardenia.core._utils import _build_type, wrap_property
 
-class HalflifeCorrection(CHalflifeCorrection, AbstractWrapper):
+class HalflifeCorrection(AbstractWrapper):
     """Class that initiates halflife corrections for forecast.
     
     Parameters
@@ -27,7 +27,7 @@ class HalflifeCorrection(CHalflifeCorrection, AbstractWrapper):
             river: Optional[Union[dict, HalflifeParameter]] = None,
             groundwater: Optional[Union[dict, HalflifeParameter]] = None,
         ) -> None: 
-        super().__init__()
+        self._m = CHalflifeCorrection()
 
         self.river: HalflifeParameter
         self.groundwater: HalflifeParameter
@@ -40,20 +40,20 @@ class HalflifeCorrection(CHalflifeCorrection, AbstractWrapper):
         @property
         @wrap_property(HalflifeParameter)
         def river(self):
-            return self.__river
+            return self._m.river
 
         @river.setter
-        def river(self, v):
-            self.__river = v
+        def river(self, v: HalflifeParameter):
+            self._m.river = v._m
         
         @property
         @wrap_property(HalflifeParameter)
         def groundwater(self):
-            return self.__groundwater
+            return self._m.groundwater
 
         @groundwater.setter
-        def groundwater(self, v):
-            self.__groundwater = v
+        def groundwater(self, v: HalflifeParameter):
+            self._m.groundwater = v._m
 
 
 

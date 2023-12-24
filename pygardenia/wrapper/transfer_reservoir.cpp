@@ -59,15 +59,15 @@ COverflow CTransferReservoir::getOverflow() {
 void init_transfer_reservoir(nb::module_ &m) {
     nb::class_<CTransferReservoir>(m, "CTransferReservoir")
         .def(nb::init<bool>(), "alloc"_a = true)
-        .def_prop_rw("__halflife",
+        .def_prop_rw("halflife",
             [](CTransferReservoir &t) { return t.getHalflife(); },
             [](CTransferReservoir &t, CParameter &v) { t.setHalflife(v); }
         )
-        .def_prop_rw("__runsee",
+        .def_prop_rw("runsee",
             [](CTransferReservoir &t) { return t.getRunsee(); },
             [](CTransferReservoir &t, CParameter &v) { t.setRunsee(v); }
         )
-        .def_prop_rw("__overflow",
+        .def_prop_rw("overflow",
             [](CTransferReservoir &t) { return t.getOverflow(); },
             [](CTransferReservoir &t, COverflow &v) { t.setOverflow(v); }
         );

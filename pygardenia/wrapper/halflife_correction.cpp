@@ -49,11 +49,11 @@ CHalflifeParameter CHalflifeCorrection::getGroundwater() {
 void init_halflife_correction(nb::module_ &m) {
     nb::class_<CHalflifeCorrection>(m, "CHalflifeCorrection")
         .def(nb::init<bool>(), "alloc"_a = true)
-        .def_prop_rw("__river",
+        .def_prop_rw("river",
             [](CHalflifeCorrection &t) { return t.getRiver(); },
             [](CHalflifeCorrection &t, CHalflifeParameter &v) { t.setRiver(v); }
         )
-        .def_prop_rw("__groundwater",
+        .def_prop_rw("groundwater",
             [](CHalflifeCorrection &t) { return t.getGroundwater(); },
             [](CHalflifeCorrection &t, CHalflifeParameter &v) { t.setGroundwater(v); }
         );

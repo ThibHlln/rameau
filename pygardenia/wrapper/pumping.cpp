@@ -48,11 +48,11 @@ CPumpingReservoir CPumping::getRiver() {
 void init_pumping(nb::module_ &m) {
     nb::class_<CPumping>(m, "CPumping")
         .def(nb::init<bool>(), "alloc"_a = true)
-        .def_prop_rw("__river",
+        .def_prop_rw("river",
             [](CPumping &t) { return t.getRiver(); },
             [](CPumping &t, CPumpingReservoir &v) { t.setRiver(v); }
         )
-        .def_prop_rw("__groundwater",
+        .def_prop_rw("groundwater",
             [](CPumping &t) { return t.getGroundwater(); },
             [](CPumping &t, CPumpingReservoir &v) { t.setGroundwater(v); }
         );

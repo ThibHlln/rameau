@@ -9,9 +9,9 @@ from pygardenia.core import Parameter
 from pygardenia.core._abstract_wrapper import AbstractWrapper
 
 from pygardenia._typing import ParameterType
-from pygardenia._utils import _build_type, wrap_property
+from pygardenia.core._utils import _build_type, wrap_property
 
-class ThornthwaiteReservoir(CThornthwaiteReservoir, AbstractWrapper):
+class ThornthwaiteReservoir(AbstractWrapper):
     """Class that initiates a thornthwaite reservoir in pygardenia.
     
     Parameters
@@ -25,7 +25,7 @@ class ThornthwaiteReservoir(CThornthwaiteReservoir, AbstractWrapper):
             self,
             capacity: ParameterType = None,
         ) -> None: 
-        super().__init__()
+        self._m = CThornthwaiteReservoir()
 
         self.capacity: Parameter
 
@@ -35,8 +35,8 @@ class ThornthwaiteReservoir(CThornthwaiteReservoir, AbstractWrapper):
     @property
     @wrap_property(Parameter)
     def capacity(self):
-        return self.__capacity
+        return self._m.capacity
 
     @capacity.setter
-    def capacity(self, v):
-        self.__capacity = v
+    def capacity(self, v: Parameter):
+        self._m.capacity = v._m

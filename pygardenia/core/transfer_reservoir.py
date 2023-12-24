@@ -11,12 +11,10 @@ from pygardenia.core.parameter import Parameter
 from pygardenia.core import OverflowParameters
 from pygardenia.core._abstract_wrapper import AbstractWrapper
 
-from pygardenia._typing import (
-    ParameterType,
-)
-from pygardenia._utils import _build_type, wrap_property
+from pygardenia._typing import ParameterType
+from pygardenia.core._utils import _build_type, wrap_property
 
-class TransferReservoir(CTransferReservoir, AbstractWrapper):
+class TransferReservoir(AbstractWrapper):
     """Class that initiates a transfer reservoir in pygardenia.
     
     Parameters
@@ -34,7 +32,7 @@ class TransferReservoir(CTransferReservoir, AbstractWrapper):
             runsee: ParameterType = None,
             overflow: Optional[Union[dict, OverflowParameters]] = None,
         ) -> None: 
-        super().__init__()
+        self._m = CTransferReservoir()
 
         self.halflife: Parameter
         self.runsee: Parameter
@@ -50,26 +48,26 @@ class TransferReservoir(CTransferReservoir, AbstractWrapper):
     @property
     @wrap_property(Parameter)
     def halflife(self):
-        return self.__halflife
+        return self._m.halflife
 
     @halflife.setter
-    def halflife(self, v):
-        self.__halflife = v
+    def halflife(self, v: Parameter):
+        self._m.halflife = v._m
 
     @property
     @wrap_property(Parameter)
     def runsee(self):
-        return self.__runsee
+        return self._m.runsee
 
     @runsee.setter
-    def runsee(self, v):
-        self.__runsee = v
+    def runsee(self, v: Parameter):
+        self._m.runsee = v._m
 
     @property
     @wrap_property(OverflowParameters)
     def overflow(self):
-        return self.__overflow
+        return self._m.overflow
 
     @overflow.setter
     def overflow(self, v):
-        self.__overflow = v
+        self._m.overflow = v._m

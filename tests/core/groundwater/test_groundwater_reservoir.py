@@ -41,7 +41,7 @@ class TestGroundwaterReservoir(unittest.TestCase):
         )
         for key in GroundwaterReservoir._computed_attributes:
             foo2 = foo[key]
-            for value1, value2 in zip(deep_get(self.refs), deep_get(foo2.to_dict())):
+            for value1, value2 in zip(deep_get(self.refs), deep_get(foo2)):
                 self.assertEqual(value1, value2)
     
     def test_init_type_error(self):
@@ -63,3 +63,13 @@ class TestGroundwaterReservoir(unittest.TestCase):
         foo_data = pickle.dumps(foo)
         foo_new = pickle.loads(foo_data)
         self.assertEqual(foo, foo_new)
+
+    def test_assign_overflow_value(self):
+        foo = GroundwaterReservoir(
+            overflow=dict(
+                threshold=dict(value=0.3)
+            )
+        )
+        foo.overflow.threshold.value = 0.2
+        self.assertAlmostEqual(foo.overflow.threshold.value, 0.2)
+        

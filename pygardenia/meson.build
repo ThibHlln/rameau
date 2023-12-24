@@ -10,7 +10,7 @@ nb_dir = run_command(py,
 src = [
     nb_dir + '/src/nb_internals.cpp',
     nb_dir + '/src/nb_func.cpp',
-    'nb_type.cpp',
+    nb_dir + '/src/nb_type.cpp',
     nb_dir + '/src/nb_enum.cpp',
     nb_dir + '/src/nb_ndarray.cpp',
     nb_dir + '/src/nb_static_property.cpp',
@@ -46,7 +46,6 @@ subdir('core')
 python_sources = [
   '__init__.py',
   '_typing.py',
-  '_utils.py',
 ]
 
 py.install_sources(

@@ -25,8 +25,8 @@ class CGroundwater {
         CParameter getBaseLevel();
         void setObservedReservoir(int &v);
         int getObservedReservoir();
-        void setStorage(CParameter &v);
-        CParameter getStorage();
+        void setStorage(CStorage &v);
+        CStorage getStorage();
         void setObslim(FloatArray &v);
         FloatArray getObslim();
 };

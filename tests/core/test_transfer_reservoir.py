@@ -38,7 +38,7 @@ class TestTransferReservoir(unittest.TestCase):
         )
         for key in TransferReservoir._computed_attributes:
             foo2 = foo[key]
-            for value1, value2 in zip(deep_get(self.refs), deep_get(foo2.to_dict())):
+            for value1, value2 in zip(deep_get(self.refs), deep_get(foo2)):
                 self.assertEqual(value1, value2)
     
     def test_init_type_error(self):

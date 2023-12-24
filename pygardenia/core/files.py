@@ -6,9 +6,9 @@
 from pygardenia.wrapper import CFiles
 
 from pygardenia.core._abstract_wrapper import AbstractWrapper
-from pygardenia._utils import _check_str
+from pygardenia.core._utils import _check_str
 
-class FilePaths(CFiles, AbstractWrapper):
+class FilePaths(AbstractWrapper):
     """Class that initiates a set of file paths.
     
     Parameters
@@ -45,7 +45,7 @@ class FilePaths(CFiles, AbstractWrapper):
             tree: str = '',
             states: str =''
         ) -> None: 
-        super().__init__()
+        self._m = CFiles()
 
         _check_str(rainfall)
         self.rainfall = rainfall
@@ -67,3 +67,83 @@ class FilePaths(CFiles, AbstractWrapper):
         self.groundwaterpumping = groundwaterpumping
         _check_str(states)
         self.states = states
+    
+    @property
+    def rainfall(self):
+        return self._m.rainfall
+    
+    @rainfall.setter
+    def rainfall(self, v: str):
+        self._m.rainfall = v
+
+    @property
+    def pet(self):
+        return self._m.pet
+    
+    @pet.setter
+    def pet(self, v: str):
+        self._m.pet = v
+
+    @property
+    def snow(self):
+        return self._m.snow
+    
+    @snow.setter
+    def snow(self, v: str):
+        self._m.snow = v
+
+    @property
+    def temperature(self):
+        return self._m.temperature
+    
+    @temperature.setter
+    def temperature(self, v: str):
+        self._m.temperature = v
+
+    @property
+    def riverobs(self):
+        return self._m.riverobs
+    
+    @riverobs.setter
+    def riverobs(self, v: str):
+        self._m.riverobs = v
+
+    @property
+    def riverpumping(self):
+        return self._m.riverpumping
+    
+    @riverpumping.setter
+    def riverpumping(self, v: str):
+        self._m.riverpumping = v
+
+    @property
+    def groundwaterobs(self):
+        return self._m.groundwaterobs
+    
+    @groundwaterobs.setter
+    def groundwaterobs(self, v: str):
+        self._m.groundwaterobs = v
+
+    @property
+    def groundwaterpumping(self):
+        return self._m.groundwaterpumping
+    
+    @groundwaterpumping.setter
+    def groundwaterpumping(self, v: str):
+        self._m.groundwaterpumping = v
+
+    @property
+    def tree(self):
+        return self._m.tree
+    
+    @tree.setter
+    def tree(self, v: str):
+        self._m.tree = v
+
+    @property
+    def states(self):
+        return self._m.states
+    
+    @states.setter
+    def states(self, v: str):
+        self._m.states = v

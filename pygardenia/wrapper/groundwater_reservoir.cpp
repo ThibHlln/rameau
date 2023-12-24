@@ -1,5 +1,6 @@
 #include <nanobind/nanobind.h>
 #include "groundwater_reservoir.h"
+#include <iostream>
 
 namespace nb = nanobind;
 using namespace nb::literals;
@@ -20,6 +21,11 @@ CGroundwaterReservoir::CGroundwaterReservoir(bool alloc) {
     if (_alloc) {
         groundwater_reservoir_alloc(&_ptr);
     }
+}
+
+CGroundwaterReservoir::CGroundwaterReservoir(const CGroundwaterReservoir& rhs) {
+    _alloc = false;
+    _ptr = rhs._ptr;
 }
 
 CGroundwaterReservoir::~CGroundwaterReservoir() {
@@ -71,28 +77,20 @@ COverflow CGroundwaterReservoir::getOverflow() {
 void init_groundwater_reservoir(nb::module_ &m) {
     nb::class_<CGroundwaterReservoir>(m, "CGroundwaterReservoir")
         .def(nb::init<bool>(), "alloc"_a = true)
-        //.def_prop_rw("__halflife_baseflow",
-        //    [](CGroundwaterReservoir &t) { return t.getHalflifeBaseflow(); },
-        //    [](CGroundwaterReservoir &t, CParameter &v) { t.setHalflifeBaseflow(v); }
-        //)
-        //.def_prop_rw("__halflife_drainage",
-        //    [](CGroundwaterReservoir &t) { return t.getHalflifeDrainage(); },
-        //    [](CGroundwaterReservoir &t, CParameter &v) { t.setHalflifeDrainage(v); }
-        //)
-        //.def_prop_rw("__exchanges",
-        //    [](CGroundwaterReservoir &t) { return t.getExchanges(); },
-        //    [](CGroundwaterReservoir &t, CParameter &v) { t.setExchanges(v); }
-        //)
-        .def("_getHalflifeBaseflow", &CGroundwaterReservoir::getHalflifeBaseflow)
-        .def("_setHalflifeBaseflow", &CGroundwaterReservoir::setHalflifeBaseflow)
-        .def("_getHalflifeDrainage", &CGroundwaterReservoir::getHalflifeDrainage)
-        .def("_setHalflifeDrainage", &CGroundwaterReservoir::setHalflifeDrainage)
-        .def("_getExchanges", &CGroundwaterReservoir::getExchanges)
-        .def("_setExchanges", &CGroundwaterReservoir::setExchanges)
-        .def("_getOverflow", &CGroundwaterReservoir::getOverflow)
-        .def("_setOverflow", &CGroundwaterReservoir::setOverflow);
-        //.def_prop_rw("__overflow",
-        //    [](CGroundwaterReservoir &t) { return t.getOverflow(); },
-        //    [](CGroundwaterReservoir &t, COverflow &v) { t.setOverflow(v); }
-        //);
+        .def_prop_rw("halflife_baseflow",
+            [](CGroundwaterReservoir &t) { return t.getHalflifeBaseflow(); },
+            [](CGroundwaterReservoir &t, CParameter &v) { t.setHalflifeBaseflow(v); }
+        )
+        .def_prop_rw("halflife_drainage",
+            [](CGroundwaterReservoir &t) { return t.getHalflifeDrainage(); },
+            [](CGroundwaterReservoir &t, CParameter &v) { t.setHalflifeDrainage(v); }
+        )
+        .def_prop_rw("exchanges",
+            [](CGroundwaterReservoir &t) { return t.getExchanges(); },
+            [](CGroundwaterReservoir &t, CParameter &v) { t.setExchanges(v); }
+        )
+        .def_prop_rw("overflow",
+            [](CGroundwaterReservoir &t) { return t.getOverflow(); },
+            [](CGroundwaterReservoir &t, COverflow &v) { t.setOverflow(v); }
+        );
 }

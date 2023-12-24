@@ -47,11 +47,11 @@ CParameter CDegreeDay::getCoefficient() {
 void init_degree_day(nb::module_ &m) {
     nb::class_<CDegreeDay>(m, "CDegreeDay")
         .def(nb::init<bool>(), "alloc"_a = true)
-        .def_prop_rw("__temperature",
+        .def_prop_rw("temperature",
             [](CDegreeDay &t) { return t.getTemperature(); },
             [](CDegreeDay &t, CParameter &v) { t.setTemperature(v); }
         )
-        .def_prop_rw("__coefficient",
+        .def_prop_rw("coefficient",
             [](CDegreeDay &t) { return t.getCoefficient(); },
             [](CDegreeDay &t, CParameter &v) { t.setCoefficient(v); }
         );
