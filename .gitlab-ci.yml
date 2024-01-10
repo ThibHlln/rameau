@@ -1,17 +1,18 @@
-image: python:3.8
+image: ubuntu:latest
 
 stages:
   - build
   - deploy
 
 before_script:
-  - python --version
-  - apt-get update -qy
-  - apt-get install -y apt-transport-https ca-certificates curl software-properties-common
+  - apt update -qy
+  - apt install -y apt-transport-https ca-certificates curl software-properties-common
   - curl -fsSL https://download.docker.com/linux/ubuntu/gpg | apt-key add -
-  - add-apt-repository "deb [arch=amd64] https://download.docker.com/linux/ubuntu $(lsb_release -cs) stable"
-  - apt-get update -qy
-  - apt-get install -y docker-ce
+  - add repository "deb [arch=amd64] https://download.docker.com/linux/ubuntu $(lsb_release -cs) stable"
+  - apt update -qy
+  - apt install -y docker-ce
+  - apt install python3.8
+  - python --version
 
 build:
   stage: build
