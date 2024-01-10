@@ -5,6 +5,9 @@ stages:
   - deploy
 
 build:
+  tags:
+    - brgm
+    - docker
   stage: build
   script:
     - pip install cibuildwheel
