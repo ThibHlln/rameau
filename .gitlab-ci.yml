@@ -1,4 +1,4 @@
-image: "nexus-docker.brgm.fr/brgm/python-build:0.1.0"
+image: "python:3.8"
 
 stages:
   - build
@@ -10,7 +10,7 @@ build:
     - docker
   stage: build
   script:
-    - pip install cibuildwheel
+    - pip install cibuildwheel==2.16.1
     - cibuildwheel --output-dir wheelhouse
   artifacts:
     paths:
