@@ -8,7 +8,7 @@ build:
   stage: build
   script:
     - pip install cibuildwheel
-    - cibuildwheel --out-dir wheelhouse
+    - cibuildwheel --output-dir wheelhouse
   artifacts:
     paths:
       - wheelhouse/*
