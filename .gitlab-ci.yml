@@ -6,6 +6,7 @@ stages:
 
 before_script:
   - python --version
+  - docker info
 
 build:
   tags:
