@@ -18,12 +18,12 @@ build:
     - cibuildwheel --output-dir wheelhouse
   artifacts:
     paths:
-      - wheelhouse/*
+      - wheelhouse/
 
 deploy:
   stage: deploy
   script:
     - pip install twine
-    - twine upload --config file .pypirc wheelhouse/*
+    - twine upload --config file .pypirc wheelhouse/
   only:
     - cicd
