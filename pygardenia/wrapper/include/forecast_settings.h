@@ -1,10 +1,10 @@
-
-#ifndef FORECASTSETTINGS
-#define FORECASTSETTINGS
+#pragma once
 #include <nanobind/stl/vector.h>
 #include <nanobind/stl/string.h>
+#include <nanobind/stl/chrono.h>
 #include "datetime_f.h"
 
+using namespace std::chrono;
 using IntVector = std::vector<int>;
 
 class CForecastSettings {
@@ -32,4 +32,3 @@ class CForecastSettings {
         void setCorrection(std::string &s);
         std::string getCorrection();
 };
-#endif

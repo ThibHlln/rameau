@@ -1,4 +1,7 @@
 #include "datetime_f.h"
+#include <nanobind/stl/chrono.h>
+
+using namespace std::chrono;
 
 class CInputFormat {
     private:

@@ -1,10 +1,8 @@
-#ifndef DATETIME_F
-#define DATETIME_F
-#include "my_chrono.h"
+#pragma once
+#include <nanobind/stl/map.h>
+#include <nanobind/stl/string.h>
 
-using namespace std::chrono;
-
-using datetime = time_point<system_clock, seconds>;
+using datetime = std::map<std::string, int>;
 
 class CDatetime_f {
     public:
@@ -15,4 +13,3 @@ class CDatetime_f {
         datetime getDatetime();
         void setDatetime(datetime &tp);
 };
-#endif

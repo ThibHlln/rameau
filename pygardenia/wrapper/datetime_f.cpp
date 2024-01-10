@@ -30,28 +30,30 @@ CDatetime_f::~CDatetime_f() {
 }
 
 datetime CDatetime_f::getDatetime() {
-    std::tm date;
+    datetime date;
     int year;
     int month;
+    int day;
+    int hour;
+    int minute;
+    int second;
     int ms;
     datetime_get_datetime(&_ptr,
-        &year, &month, &date.tm_mday,
-        &date.tm_hour, &date.tm_min, &date.tm_sec, &ms);
-    date.tm_year = year - 1900;
-    date.tm_mon = month - 1;
-    date.tm_isdst = -1;
-    datetime tp = datetime(seconds(std::mktime(&date)));
-    return tp;
+        &year, &month, &day,
+        &hour, &minute, &second, &ms);
+    date.insert({"year", year});
+    date.insert({"month", month});
+    date.insert({"day", day});
+    date.insert({"hour", hour});
+    date.insert({"minute", minute});
+    date.insert({"second", second});
+    return date;
 }
 
 void CDatetime_f::setDatetime(datetime &tp) {
-    std::time_t date_t = tp.time_since_epoch().count();
-    std::tm *date = std::localtime(&date_t);
-    int year = date->tm_year + 1900;
-    int month = date->tm_mon + 1;
     datetime_set_datetime(&_ptr,
-        &year, &month, &date->tm_mday,
-        &date->tm_hour, &date->tm_min, &date->tm_sec, 0
+        &tp["year"], &tp["month"], &tp["day"],
+        &tp["hour"], &tp["minute"], &tp["second"], 0
     );
 }
 

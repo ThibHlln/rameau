@@ -12,6 +12,25 @@ def wrap_property(cls):
         return factory
     return decorator
 
+def _get_datetime(func):
+    def factory(self, *args):
+        v = func(self, *args)
+        return datetime.datetime(
+            v["year"], v["month"], v["day"],
+            v["hour"], v["minute"], v["second"]
+        )
+    return factory
+
+def _set_datetime(func):
+    def factory(self, v):
+        _check_datetime(v)
+        v2 = {
+            "year":v.year, "month":v.month, "day":v.day,
+            "hour":v.hour, "minute":v.minute, "second":v.second
+        }
+        func(self, v2)
+    return factory
+
 # rsetattr and rgetattr from :
 # https://stackoverflow.com/questions/31174295/getattr-and-setattr-on-nested-subobjects-chained-properties/31174427#31174427
 def rsetattr(obj, attr, val):

@@ -9,7 +9,7 @@ import datetime
 from pygardenia.wrapper import COptimizationSettings
 
 from pygardenia.core._abstract_wrapper import AbstractWrapper
-from pygardenia.core._utils import _check_literal
+from pygardenia.core._utils import _check_literal, _set_datetime, _get_datetime
 from pygardenia._typing import MethodType, TransformationType, ObjFunctionType
 
 class OptimizationSettings(AbstractWrapper):
@@ -79,18 +79,22 @@ class OptimizationSettings(AbstractWrapper):
                 raise TypeError(f"Type {type(selected_basins)} not allowed.")
 
     @property
+    @_get_datetime
     def starting_date(self) -> datetime.datetime:
         return self._m.getStartingDate()
 
     @starting_date.setter
+    @_set_datetime
     def starting_date(self, v: datetime.datetime) -> None:
         self._m.setStartingDate(v)
 
     @property
+    @_get_datetime
     def ending_date(self) -> datetime.datetime:
         return self._m.getEndingDate()
 
     @ending_date.setter
+    @_set_datetime
     def ending_date(self, v: datetime.datetime) -> None:
         self._m.setEndingDate(v)
 

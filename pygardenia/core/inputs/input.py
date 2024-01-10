@@ -10,6 +10,7 @@ import pandas as pd
 
 from pygardenia.wrapper import CInput, CDatetime_f
 from pygardenia.core._abstract_wrapper import AbstractWrapper
+from pygardenia.core._utils import _set_datetime, _get_datetime
 
 class Input(AbstractWrapper):
     """Class that initiates an Input in pygardenia.
@@ -61,17 +62,27 @@ class Input(AbstractWrapper):
     def dates(self) -> pd.DatetimeIndex:
         dates = []
         for date_f in self._m.getDates():
-            dates.append(date_f.getDatetime())
+            dates.append(self._get_date(date_f.getDatetime()))
         return pd.DatetimeIndex(dates)
+    
+    @_get_datetime
+    def _get_date(self, date):
+        return date
 
     @dates.setter
     def dates(self, v: pd.DatetimeIndex) -> None:
         dates = []
         for date in v.to_pydatetime():
             a = CDatetime_f()
-            a.setDatetime(date)
+            a.setDatetime(self._set_dict_date(date))
             dates.append(a)
         self._m.setDates(dates)
+
+    def _set_dict_date(self, v):
+        return {
+            "year":v.year, "month":v.month, "day":v.day,
+            "hour":v.hour, "minute":v.minute, "second":v.second
+        }
 
     @property
     def data(self) -> np.ndarray:

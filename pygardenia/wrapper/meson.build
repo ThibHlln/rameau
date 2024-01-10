@@ -2,7 +2,7 @@ link_args = []
 
 if host_machine.system() == 'windows'
     if fc.get_id() == 'gcc'
-        link_args += ['-static', '-static-libgcc', '-lquadmath']
+        link_args += ['-static', '-static-libgcc', '-static-libstdc++', '-lquadmath']
     endif
 endif
 
@@ -95,6 +95,7 @@ py.extension_module(
     include_directories : inc_wrap_dir,
     install : true,
     subdir : 'pygardenia/wrapper/',
+    link_args : link_args
 )
 py.install_sources(
   '__init__.py',

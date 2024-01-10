@@ -1,4 +1,5 @@
 #include <nanobind/nanobind.h>
+#include <nanobind/stl/chrono.h>
 #include "input_format.h"
 #include "datetime_f.h"
 #include "helpers_timedelta.h"

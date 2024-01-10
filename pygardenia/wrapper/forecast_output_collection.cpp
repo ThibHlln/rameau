@@ -37,7 +37,6 @@ OutputVector CForecastOutputCollection::getRiverflow() {
         w->_ptr = p[i];
         v.push_back(w);
     }
-    delete p;
     return v;
 }
 
@@ -52,7 +51,6 @@ OutputVector CForecastOutputCollection::getWatertable() {
         w->_ptr = p[i];
         v.push_back(w);
     }
-    delete p;
     return v;
 }
 
@@ -67,7 +65,6 @@ DatesVector CForecastOutputCollection::getDates() {
         w->_ptr = p[i];
         v.push_back(w);
     }
-    delete p;
     return v;
 }
 

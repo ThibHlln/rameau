@@ -413,7 +413,7 @@ class TestSimulation(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmpdirname:
             fname = tmpdirname + '/foo'
             self.model.to_toml(fname)
-            with open(fname) as ff:
+            with open(fname, encoding="utf-8") as ff:
                 self.assertEqual(ff.read(), txt_test_to_toml)
 
 class TestModelFromToml(unittest.TestCase):

@@ -9,7 +9,7 @@ import datetime
 from pygardenia.wrapper import CSimulationSettings
 
 from pygardenia.core._abstract_wrapper import AbstractWrapper
-from pygardenia.core._utils import _build_type, wrap_property
+from pygardenia.core._utils import _build_type, wrap_property, _get_datetime, _set_datetime
 from pygardenia.core.settings import SpinupSettings
 
 class SimulationSettings(AbstractWrapper):
@@ -46,12 +46,12 @@ class SimulationSettings(AbstractWrapper):
             self.spinup_settings = SpinupSettings()
 
     @property
+    @_get_datetime
     def starting_date(self) -> datetime.datetime:
-        toto = self._m.getStartingDate()
-        return toto
-
+        return self._m.getStartingDate()
 
     @starting_date.setter
+    @_set_datetime
     def starting_date(self, v: datetime.datetime) -> None:
         self._m.setStartingDate(v)
 

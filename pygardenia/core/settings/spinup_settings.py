@@ -10,7 +10,7 @@ import numpy as np
 from pygardenia.wrapper import CSpinupSettings
 
 from pygardenia.core._abstract_wrapper import AbstractWrapper
-from pygardenia.core._utils import _check_literal
+from pygardenia.core._utils import _get_datetime, _set_datetime
 
 class SpinupSettings(AbstractWrapper):
     """Class that initiates optimization settings in pygardenia.
@@ -46,18 +46,22 @@ class SpinupSettings(AbstractWrapper):
             self.ending_date = datetime.datetime(9999, 12, 31)
 
     @property
+    @_get_datetime
     def starting_date(self) -> datetime.datetime:
         return self._m.getStartingDate()
 
     @starting_date.setter
+    @_set_datetime
     def starting_date(self, v: datetime.datetime) -> None:
         self._m.setStartingDate(v)
 
     @property
+    @_get_datetime
     def ending_date(self) -> datetime.datetime:
         return self._m.getEndingDate()
 
     @ending_date.setter
+    @_set_datetime
     def ending_date(self, v: datetime.datetime) -> None:
         self._m.setEndingDate(v)
 

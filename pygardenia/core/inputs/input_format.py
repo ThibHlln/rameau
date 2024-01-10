@@ -7,6 +7,7 @@ import datetime
 from pygardenia.wrapper import CInputFormat
 
 from pygardenia.core._abstract_wrapper import AbstractWrapper
+from pygardenia.core._utils import _set_datetime, _get_datetime
 
 class InputFormat(AbstractWrapper):
     """Class that initiates forecast settings in pygardenia.
@@ -37,10 +38,12 @@ class InputFormat(AbstractWrapper):
         self.time_step = time_step
 
     @property
+    @_get_datetime
     def starting_date(self) -> datetime.datetime:
         return self._m.getStartingDate()
 
     @starting_date.setter
+    @_set_datetime
     def starting_date(self, v: datetime.datetime) -> None:
         self._m.setStartingDate(v)
 

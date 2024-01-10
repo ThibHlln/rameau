@@ -54,7 +54,6 @@ DatesVector COutputCollection::getDates() {
         w->_ptr = p[i];
         v.push_back(w);
     }
-    delete p;
     return v;
 }
 
@@ -69,7 +68,6 @@ MetricsRiverflowVector COutputCollection::getMetricsRiverflow() {
         w->_ptr = p[i];
         v.push_back(w);
     }
-    delete p;
     return v;
 
 }
@@ -85,7 +83,6 @@ MetricsRiverflowVector COutputCollection::getMetricsOptiRiverflow() {
         w->_ptr = p[i];
         v.push_back(w);
     }
-    delete p;
     return v;
 }
 
@@ -100,7 +97,6 @@ MetricsWatertableVector COutputCollection::getMetricsWatertable() {
         w->_ptr = p[i];
         v.push_back(w);
     }
-    delete p;
     return v;
 
 }
@@ -116,7 +112,6 @@ MetricsWatertableVector COutputCollection::getMetricsOptiWatertable() {
         w->_ptr = p[i];
         v.push_back(w);
     }
-    delete p;
     return v;
 }
 

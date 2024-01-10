@@ -103,7 +103,6 @@ GwResVector CGroundwater::getReservoirs() {
         w->_ptr = p[i];
         v.push_back(w);
     }
-    delete p;
     return v;
 }
 

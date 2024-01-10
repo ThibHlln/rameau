@@ -9,7 +9,7 @@ import datetime
 from pygardenia.wrapper import CForecastSettings
 
 from pygardenia.core._abstract_wrapper import AbstractWrapper
-from pygardenia.core._utils import _check_literal
+from pygardenia.core._utils import _check_literal, _set_datetime, _get_datetime
 
 class ForecastSettings(AbstractWrapper):
     """Class that initiates forecast settings in pygardenia.
@@ -80,18 +80,22 @@ class ForecastSettings(AbstractWrapper):
         self.norain = norain
 
     @property
+    @_get_datetime
     def emission_date(self) -> datetime.datetime:
         return self._m.getEmissionDate()
 
     @emission_date.setter
+    @_set_datetime
     def emission_date(self, v: datetime.datetime) -> None:
         self._m.setEmissionDate(v)
 
     @property
+    @_get_datetime
     def pumping_date(self) -> datetime.datetime:
         return self._m.getPumpingDate()
 
     @pumping_date.setter
+    @_set_datetime
     def pumping_date(self, v: datetime.datetime) -> None:
         self._m.setPumpingDate(v)
 

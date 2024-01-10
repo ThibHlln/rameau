@@ -8,6 +8,7 @@ nb_dir = run_command(py,
 
 
 src = [
+    'wrapper/include/nb_defs.h', # needed for MINGW compatibility
     nb_dir + '/src/nb_internals.cpp',
     nb_dir + '/src/nb_func.cpp',
     nb_dir + '/src/nb_type.cpp',

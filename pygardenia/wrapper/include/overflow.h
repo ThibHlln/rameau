@@ -1,5 +1,4 @@
-#ifndef OVERFLOW
-#define OVERFLOW
+#pragma once
 #include <nanobind/stl/string.h>
 #include "parameter.h"
 
@@ -18,4 +17,3 @@ class COverflow {
         void setLoss(std::string &s);
         std::string getLoss();
 };
-#endif
