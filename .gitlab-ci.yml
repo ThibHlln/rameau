@@ -1,23 +1,12 @@
-image: ubuntu:latest
+image: python:3.8
 
 stages:
   - build
   - deploy
 
-before_script:
-  - apt update -qy
-  - apt install -y apt-transport-https ca-certificates curl software-properties-common
-  - curl -fsSL https://download.docker.com/linux/ubuntu/gpg | apt-key add -
-  - add repository "deb [arch=amd64] https://download.docker.com/linux/ubuntu $(lsb_release -cs) stable"
-  - apt update -qy
-  - apt install -y docker-ce
-  - apt install python3.8
-  - python --version
-
 build:
   stage: build
   script:
-    - docker info
     - pip install cibuildwheel
     - cibuildwheel --output-dir wheelhouse
   artifacts:
