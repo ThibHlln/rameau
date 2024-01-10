@@ -1,26 +1,25 @@
 module mod_simulation
     use mod_input
     use mod_tree
-    use mod_output_control
-    use mod_input_control
-    use mod_criteria
-    use mod_states_control
-    use mod_spinup_options
-    use mod_miscellaneous
-    use mod_simulation_options
-    use datetime_module
+    use mod_output_collection
+    use mod_input_collection
+    use mod_metrics
+    use mod_states_collection
+    use mod_spinup_settings
+    use mod_my_date
+    use mod_simulation_settings
 
     implicit none
 
     type :: simulation
-        type(simulation_options) :: sim_opts
-        class(input_control), pointer :: inputc
-        type(output_control) :: outputc
+        type(simulation_settings) :: sim_opts
+        class(input_collection), pointer :: inputc
+        type(output_collection) :: outputc
         type(input) :: riverpumping
         type(input) :: groundwaterpumping
         type(tree) :: basin_tree
         integer :: ntimestep
-        type(timedelta), allocatable :: deltat(:)
+        integer, allocatable :: deltat(:)
         real, allocatable :: area(:)
         logical, allocatable :: mask(:)
         real, allocatable :: rdelay(:, :)
@@ -40,8 +39,8 @@ module mod_simulation
         procedure :: riverflow_sum
         procedure :: watertable_simulation
         procedure :: delayed_data
-        procedure :: set_criteria
-        procedure :: compute_criteria
+        procedure :: set_metrics
+        procedure :: compute_metrics
         procedure :: set_final_states
     end type
 
@@ -49,9 +48,9 @@ contains
 
     subroutine init_simulation(self, sim_opts, inputc, outputc, basin_tree)
         class(simulation), intent(inout) :: self
-        type(simulation_options), intent(in) :: sim_opts
-        type(input_control), target, intent(in) :: inputc
-        type(output_control), intent(in) :: outputc
+        type(simulation_settings), intent(in) :: sim_opts
+        type(input_collection), target, intent(in) :: inputc
+        type(output_collection), intent(in) :: outputc
         type(tree), intent(in) :: basin_tree
 
         integer :: i, j
@@ -78,7 +77,7 @@ contains
 
     subroutine update_inputc(self, inputc)
         class(simulation), intent(inout) :: self
-        type(input_control), target, intent(in) :: inputc
+        type(input_collection), target, intent(in) :: inputc
 
         self%inputc => inputc
         if (allocated(self%mask)) deallocate(self%mask)
@@ -130,7 +129,7 @@ contains
 
     subroutine run(self, init_states, istart, iend, spinup)
         class(simulation), intent(inout) :: self
-        type(states_control), intent(in) :: init_states
+        type(states_collection), intent(in) :: init_states
         integer, optional, intent(in) :: istart
         integer, optional, intent(in) :: iend
         logical, optional, intent(in) :: spinup
@@ -138,7 +137,7 @@ contains
         integer :: kstart
         integer :: kend
         logical :: lspinup
-        type(states_control) :: init_spinup_states
+        type(states_collection) :: init_spinup_states
 
         kstart = self%sim_opts%istarting_date
         kend = self%ntimestep
@@ -146,6 +145,8 @@ contains
         if (present(istart)) kstart = istart
         if (present(iend)) kend = iend
         if (present(spinup)) lspinup = spinup
+
+        call self%outputc%init_to_zeros()
 
         if (lspinup) then
             call self%apply_spinup(init_states, init_spinup_states)
@@ -159,8 +160,8 @@ contains
 
     subroutine apply_spinup(self, init_states, init_spinup_states)
         class(simulation), intent(inout) :: self
-        type(states_control), intent(in) :: init_states
-        type(states_control), intent(out) :: init_spinup_states
+        type(states_collection), intent(in) :: init_states
+        type(states_collection), intent(out) :: init_spinup_states
 
         integer :: i
 
@@ -172,8 +173,10 @@ contains
                     self%sim_opts%spinup_opts%istarting_date, &
                     self%sim_opts%spinup_opts%iending_date &
                 )
+                call self%basin_tree%get_states(init_spinup_states)
             enddo
-            call self%basin_tree%get_states(init_spinup_states)
+            call self%watertable_simulation()
+            call self%riverflow_accumulation()
         endif
     end subroutine
 
@@ -183,7 +186,7 @@ contains
         integer :: i, j
 
         associate(basins => self%basin_tree%basins)
-
+        
         do i = 1, self%basin_tree%nbasin
             call basins(i)%river%concentration%init()
             call basins(i)%river%propagation%init()
@@ -253,7 +256,7 @@ contains
 
     subroutine local_run(self, init_states, istart, iend)
         class(simulation), intent(inout) :: self
-        type(states_control), intent(in) :: init_states
+        type(states_collection), intent(in) :: init_states
         integer, intent(in) :: istart
         integer, intent(in) :: iend
 
@@ -263,6 +266,7 @@ contains
         associate(oc => self%outputc)
 
         allocate(tmp(self%ntimestep))
+        tmp(:) = 0.0
 
         ! Initialisation of states
         call self%basin_tree%set_states(init_states)
@@ -275,7 +279,7 @@ contains
             if (.not. self%basin_tree%basins(j)%is_confluence) then
                 associate( &
                     bas => self%basin_tree%basins(j), &
-                    nres => self%basin_tree%basins(j)%gw%watertable_reservoir)
+                    nres => self%basin_tree%basins(j)%gw%observed_reservoir)
                 if (istart > 1) then
                     do i = 1, istart - 1
                         call self%local_riverflow_sum(i, j, tmp)
@@ -461,6 +465,11 @@ contains
         class(simulation), intent(inout) :: self
 
         integer :: i, j
+        logical, allocatable :: done(:)
+
+        allocate(done(self%basin_tree%nbasin))
+
+        done(:) = .false.
 
         associate(basins => self%basin_tree%basins, &
             oc => self%outputc)
@@ -475,15 +484,19 @@ contains
                         if (basins(j)%is_source) then
                             call self%riverflow_sum(j)
                             self%mask(j) = .false.
+                            done(j) = .true.
                         else if (.not. all(self%mask(basins(j)%iupstream))) then
-                            self%rdelay(:, 1:size(basins(j)%iupstream)) = &
-                                self%delayed_data(j)
-                            self%delayed_riverflow(:) = &
-                                sum(self%rdelay(:, 1:size(basins(j)%iupstream)), dim=2)
-                            call self%riverflow_sum(j)
-                            oc%riverflow%data(:, j) = oc%riverflow%data(:, j) + &
-                                self%delayed_riverflow(:)
-                            self%mask(j) = .false.
+                            if (all(done(basins(j)%iupstream))) then
+                                self%rdelay(:, 1:size(basins(j)%iupstream)) = &
+                                    self%delayed_data(j)
+                                self%delayed_riverflow(:) = &
+                                    sum(self%rdelay(:, 1:size(basins(j)%iupstream)), dim=2)
+                                call self%riverflow_sum(j)
+                                oc%riverflow%data(:, j) = oc%riverflow%data(:, j) + &
+                                    self%delayed_riverflow(:)
+                                self%mask(j) = .false.
+                                done(j) = .true.
+                            endif
                         endif
                     endif
                 enddo
@@ -499,7 +512,7 @@ contains
         associate( &
             basins => self%basin_tree%basins, &
             flow => self%outputc%riverflow%data(:, ibas), &
-            dt => self%deltat(:)%total_seconds(), &
+            dt => self%deltat, &
             oc => self%outputc &
         )
 
@@ -522,7 +535,7 @@ contains
 
         do j = 1, self%basin_tree%nbasin
             associate(bas => self%basin_tree%basins(j), &
-                nres => self%basin_tree%basins(j)%gw%watertable_reservoir)
+                nres => self%basin_tree%basins(j)%gw%observed_reservoir)
 
             if (self%basin_tree%ngw_reservoir > 0) then
                 oc%watertable%data(:, j) = bas%gw%base_level%value + &
@@ -565,19 +578,19 @@ contains
         end associate
     end function 
 
-    subroutine set_criteria(self)
+    subroutine set_metrics(self)
         class(simulation), intent(inout) :: self
 
-        call self%compute_criteria( &
-            self%outputc%crit_river, self%outputc%crit_gw, &
+        call self%compute_metrics( &
+            self%outputc%metrics_river, self%outputc%metrics_gw, &
             self%sim_opts%istarting_date, self%ntimestep &
         )
     end subroutine 
     
-    subroutine compute_criteria(self, crit_river, crit_gw, istart, iend)
+    subroutine compute_metrics(self, metrics_river, metrics_gw, istart, iend)
         class(simulation), intent(inout) :: self
-        type(criteria_riverflow), intent(out) :: crit_river(:)
-        type(criteria_groundwater), intent(out) :: crit_gw(:)
+        type(metrics_riverflow), intent(out) :: metrics_river(:)
+        type(metrics_groundwater), intent(out) :: metrics_gw(:)
         integer, intent(in), optional :: istart
         integer, intent(in), optional :: iend
 
@@ -595,22 +608,22 @@ contains
         if (allocated(ic%riverobs%data)) then
             jend = size(ic%riverobs%data, dim=1)
             if (present(iend)) jend = iend
-            crit_river(:)%nse = nse( &
+            metrics_river(:)%nse = nse( &
                 ic%riverobs%data(jstart:jend, :), &
                 oc%riverflow%data(jstart:jend, :), &
                 -2 &
             )
-            crit_river(:)%kge = kge( &
+            metrics_river(:)%kge = kge( &
                 ic%riverobs%data(jstart:jend, :), &
                 oc%riverflow%data(jstart:jend, :), &
                 -2 &
             )
-            crit_river(:)%kge_2012 = kge_2012( &
+            metrics_river(:)%kge_2012 = kge_2012( &
                 ic%riverobs%data(jstart:jend, :), &
                 oc%riverflow%data(jstart:jend, :), &
                 -2 &
             )
-            crit_river(:)%ratio = ratio( &
+            metrics_river(:)%ratio = ratio( &
                 ic%riverobs%data(jstart:jend, :), &
                 oc%riverflow%data(jstart:jend, :), &
                 -2 &
@@ -619,17 +632,17 @@ contains
             call sqrt_riverobs%transform("square root")
             sqrt_riverflow = oc%riverflow
             call sqrt_riverflow%transform("square root")
-            crit_river(:)%nse_sqrt = nse( &
+            metrics_river(:)%nse_sqrt = nse( &
                 sqrt_riverobs%data(jstart:jend, :), &
                 sqrt_riverflow%data(jstart:jend, :), &
                 -2 &
             )
-            crit_river(:)%kge_sqrt = kge( &
+            metrics_river(:)%kge_sqrt = kge( &
                 sqrt_riverobs%data(jstart:jend, :), &
                 sqrt_riverflow%data(jstart:jend, :), &
                 -2 &
             )
-            crit_river(:)%kge_2012_sqrt = kge_2012( &
+            metrics_river(:)%kge_2012_sqrt = kge_2012( &
                 sqrt_riverobs%data(jstart:jend, :), &
                 sqrt_riverflow%data(jstart:jend, :), &
                 -2 &
@@ -638,43 +651,43 @@ contains
             call log_riverobs%transform("log")
             log_riverflow = oc%riverflow
             call log_riverflow%transform("log")
-            crit_river(:)%nse_log = nse( &
+            metrics_river(:)%nse_log = nse( &
                 log_riverobs%data(jstart:jend, :), &
                 log_riverflow%data(jstart:jend, :), &
                 -2 &
             )
-            crit_river(:)%kge_log = kge( &
+            metrics_river(:)%kge_log = kge( &
                 log_riverobs%data(jstart:jend, :), &
                 log_riverflow%data(jstart:jend, :), &
                 -2 &
             )
-            crit_river(:)%kge_2012_log = kge_2012( &
+            metrics_river(:)%kge_2012_log = kge_2012( &
                 log_riverobs%data(jstart:jend, :), &
                 log_riverflow%data(jstart:jend, :), &
                 -2 &
             )
         else
-            crit_river(:)%nse = 1e+20
-            crit_river(:)%kge = 1e+20
-            crit_river(:)%kge_2012 = 1e+20
-            crit_river(:)%nse_sqrt = 1e+20
-            crit_river(:)%kge_sqrt = 1e+20
-            crit_river(:)%kge_2012_sqrt = 1e+20
-            crit_river(:)%nse_log = 1e+20
-            crit_river(:)%kge_log = 1e+20
-            crit_river(:)%kge_2012_log = 1e+20
+            metrics_river(:)%nse = 1e+20
+            metrics_river(:)%kge = 1e+20
+            metrics_river(:)%kge_2012 = 1e+20
+            metrics_river(:)%nse_sqrt = 1e+20
+            metrics_river(:)%kge_sqrt = 1e+20
+            metrics_river(:)%kge_2012_sqrt = 1e+20
+            metrics_river(:)%nse_log = 1e+20
+            metrics_river(:)%kge_log = 1e+20
+            metrics_river(:)%kge_2012_log = 1e+20
         endif
 
         if (allocated(self%inputc%groundwaterobs%data)) then
             jend = size(self%inputc%groundwaterobs%data, dim=1)
             if (present(iend)) jend = iend
-            crit_gw(:)%nse = nse( &
+            metrics_gw(:)%nse = nse( &
                 ic%groundwaterobs%data(jstart:jend, :), &
                 oc%watertable%data(jstart:jend, :), &
                 9999 &
             )
         else
-            crit_gw(:)%nse = 1e+20
+            metrics_gw(:)%nse = 1e+20
         endif
         
         end associate

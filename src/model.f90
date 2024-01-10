@@ -1,6 +1,5 @@
 module mod_model
     use tomlf
-    use datetime_module, only: datetime
     use iso_c_binding, only: c_int16_t, c_null_char
 
     use mod_simulation
@@ -9,23 +8,23 @@ module mod_model
 
     use mod_tree
 
-    use mod_input_control
-    use mod_output_control
+    use mod_input_collection
+    use mod_output_collection
     use mod_opti_control
     use mod_forecast_control
-    use mod_states_control
+    use mod_states_collection
 
     use mod_common_record
     use mod_basin_record
 
-    use mod_spinup_options
-    use mod_forecast_options
-    use mod_optimization
-    use mod_simulation_options
+    use mod_spinup_settings
+    use mod_forecast_settings
+    use mod_optimization_settings
+    use mod_simulation_settings
 
     use mod_output_format
 
-    use mod_miscellaneous
+    use mod_my_date
 
     implicit none
 
@@ -40,24 +39,27 @@ module mod_model
 
     type :: model
         type(tree) :: basin_tree
-        type(input_control) :: inputc
-        type(states_control) :: init_statesc
-        type(simulation_options) :: sim_opts
+        type(input_collection) :: inputc
+        type(states_collection) :: init_statesc
+        type(simulation_settings) :: sim_opts
 
         type(output_format) :: output_fmt
         type(opti_control) :: optic
         type(forecast_control) :: forecastc
+        type(error_type), allocatable :: error
     contains
-        procedure :: check_inputc_nbasin
         procedure :: check_statesc_nbasin
         procedure :: limit_observations
-        procedure :: load_from_toml
-        procedure :: dump_to_toml
+        procedure :: load_from_toml => model_load_from_toml
+        procedure :: model_load_from_toml
+        procedure :: dump_to_toml => model_dump_to_toml
+        procedure :: model_dump_to_toml
         procedure :: write_simulation
         procedure :: write_outputs_from_toml
         procedure :: run_simulation
         procedure :: run_optimization
         procedure :: run_forecast
+        procedure :: init_inputc_fcast
     end type
 
 contains
@@ -89,15 +91,23 @@ contains
 
         call com%load(trim(file_toml), context, error)
         if (allocated(error)) return
+        
+        if (.not. allocated(com%forecast%quantiles)) then
+            allocate(com%forecast%quantiles(5))
+            com%forecast%quantiles(:) = [10, 20, 50, 80, 90]
+        endif
 
         call bas%basin_tree%config_tree_from_file(com%filenames%tree, error)
         if (allocated(error)) return
+        call bas%basin_tree%set_nconfl()
+        call bas%basin_tree%set_strahler_order()
 
         call bas%load(trim(file_toml), context, error)
         if (allocated(error)) return
 
         call bas%basin_tree%set_ngw_reservoir()
         call bas%basin_tree%set_meteo()
+        call bas%basin_tree%set_obslim()
     end subroutine
 
     subroutine dump_bas_and_com(file_toml, com, bas)
@@ -142,60 +152,47 @@ contains
         enddo
     end subroutine
 
-    subroutine check_inputc_nbasin(self, error)
-        class(model), intent(inout) :: self
-        type(error_type), allocatable, intent(out) :: error
-
-        if (size(self%inputc%rainfall%data, dim=2) /= self%basin_tree%nbasin) then
-            call fatal_error( &
-                error, &
-                "Inconsistent number of basins in observation/meteo inputs" &
-            )
-            return 
-        endif
-    end subroutine
-
     subroutine limit_observations(self)
         class(model), intent(inout) :: self
 
         integer :: i 
 
-        associate(obs => self%inputc%riverobs%data)
         if (allocated(self%inputc%riverobs%data)) then
+            associate(obs => self%inputc%riverobs%data)
             do i = 1, self%basin_tree%nbasin
-                associate (obslim => self%basin_tree%basins(i)%river%obslim)
                 if (allocated(self%basin_tree%basins(i)%river%obslim)) then
-                    if (obslim(0) - obslim(1) >= 1e-6) then
+                    associate (ol => self%basin_tree%basins(i)%river%obslim)
+                    if (ol(1) - ol(2) >= 1e-6) then
                         where(obs(:, i) /= self%inputc%riverobs%nodata)
-                            where(obs(:, i) < obslim(0)) obs(:, i) = obslim(0)
-                            where(obs(:, i) > obslim(1)) obs(:, i) = obslim(1)
+                            where(obs(:, i) < ol(1)) obs(:, i) = self%inputc%riverobs%nodata
+                            where(obs(:, i) > ol(2)) obs(:, i) = self%inputc%riverobs%nodata
                         end where
                     endif
+                    end associate
                 endif
-                end associate
             enddo
+            end associate
         endif
-        end associate
 
-        associate(obs => self%inputc%groundwaterobs%data)
         if (allocated(self%inputc%groundwaterobs%data)) then
+            associate(obs => self%inputc%groundwaterobs%data)
             do i = 1, self%basin_tree%nbasin
-                associate (obslim => self%basin_tree%basins(i)%gw%obslim)
                 if (allocated(self%basin_tree%basins(i)%gw%obslim)) then
-                    if (obslim(0) - obslim(1) >= 1e-6) then
+                    associate(ol => self%basin_tree%basins(i)%gw%obslim)
+                    if (ol(1) - ol(2) >= 1e-6) then
                         where(obs(:, i) /= self%inputc%groundwaterobs%nodata)
-                            where(obs(:, i) < obslim(0)) obs(:, i) = obslim(0)
-                            where(obs(:, i) > obslim(1)) obs(:, i) = obslim(1)
+                            where(obs(:, i) < ol(1)) obs(:, i) = self%inputc%groundwaterobs%nodata
+                            where(obs(:, i) > ol(2)) obs(:, i) = self%inputc%groundwaterobs%nodata
                         end where
                     endif
+                    end associate
                 endif
-                end associate
             enddo
+            end associate
         endif
-        end associate
     end subroutine
 
-    subroutine load_from_toml(self, file_toml, error)
+    subroutine model_load_from_toml(self, file_toml, error)
         class(model), intent(inout) :: self
         character(len=*), intent(in) :: file_toml
         type(error_type), allocatable, intent(out) :: error
@@ -204,7 +201,7 @@ contains
         type(basin_record) :: bas
 
         type(toml_context) :: context
-
+ 
         call load_bas_and_com(file_toml, com, bas, context, error)
         if (allocated(error)) return
 
@@ -213,7 +210,7 @@ contains
         self%basin_tree = bas%basin_tree
 
         ! Init inputc and load from files
-        call self%inputc%init(com%input_fmt, self%basin_tree%nbasin)
+        call self%inputc%init(com%input_fmt)
         call self%inputc%read_meteo_from_files(com%filenames, error)
         if (allocated(error)) return
         call self%inputc%read_observation_from_files(com%filenames, error)
@@ -227,8 +224,6 @@ contains
         call self%inputc%check_observation_size(error)
         if (allocated(error)) return
 
-        call self%check_inputc_nbasin(error)
-        if (allocated(error)) return
 
         ! Init statesc
         if (com%filenames%states /= '') then
@@ -252,36 +247,22 @@ contains
 
         ! Init forecastc
         call self%forecastc%init(com%forecast)
-        if (com%forecast%forecast) then
-            call self%forecastc%fcast%inputc%init( &
-                com%forecast%inputc%fmt, self%basin_tree%nbasin &
-            )
-            call self%forecastc%fcast%inputc%read_meteo_from_files( &
-                com%forecast%inputc%filenames, error &
-            )
-            if (allocated(error)) return
-            call self%forecastc%fcast%inputc%read_observation_from_files( &
-                com%forecast%inputc%filenames, error &
-            )
-            if (allocated(error)) return
-
-        endif
 
         ! Init simulation options
         call self%sim_opts%init( &
             com%name, &
             com%starting_date, &
             com%spinup, &
-            self%inputc%rainfall%dates, &
+            self%inputc%rainfall%dates%date_sec, &
             error &
         )
         if (allocated(error)) return
     end subroutine
 
-    subroutine dump_to_toml(self, file_toml, sim_opts, basin_tree)
+    subroutine model_dump_to_toml(self, file_toml, sim_opts, basin_tree)
         class(model), intent(inout) :: self
         character(len=*), intent(in) :: file_toml
-        type(simulation_options), intent(in) :: sim_opts
+        type(simulation_settings), intent(in) :: sim_opts
         type(tree), intent(in) :: basin_tree
 
         type(common_record) :: com
@@ -328,14 +309,14 @@ contains
             call sim%outputc%write_budget(dir2, sim%basin_tree)
         endif
 
-        if (self%output_fmt%criteria) then
-            name = trim(dir)//'/criteria_watertable.csv'
-            call write_criteria_watertable( &
-                name, sim%outputc%crit_gw &
+        if (self%output_fmt%metrics) then
+            name = trim(dir)//'/metrics_watertable.csv'
+            call write_metrics_watertable( &
+                name, sim%outputc%metrics_gw &
             )
-            name = trim(dir)//'/criteria_riverflow.csv'
-            call write_criteria_riverflow( &
-                name, sim%outputc%crit_river &
+            name = trim(dir)//'/metrics_riverflow.csv'
+            call write_metrics_riverflow( &
+                name, sim%outputc%metrics_river &
             )
         endif
 
@@ -379,11 +360,11 @@ contains
                 call self%write_simulation(dir, sim, error)
                 if (allocated(error)) return
 
-                name = trim(dir)//'/criteria_optimization_watertable.csv'
-                call write_criteria(name, sim%outputc%crit_opti_gw)
-                name = trim(dir)//'/criteria_optimization_riverflow.csv'
-                call write_criteria( &
-                    name, sim%outputc%crit_opti_river &
+                name = trim(dir)//'/metrics_optimization_watertable.csv'
+                call write_metrics(name, sim%outputc%metrics_opti_gw)
+                name = trim(dir)//'/metrics_optimization_riverflow.csv'
+                call write_metrics( &
+                    name, sim%outputc%metrics_opti_river &
                 )
             endif
         end select
@@ -404,8 +385,8 @@ contains
         class(simulation), intent(out) :: sim
         type(error_type), allocatable, intent(out) :: error
 
-        type(output_control) :: outputc
-        type(input_control) :: inputc
+        type(output_collection) :: outputc
+        type(input_collection) :: inputc
 
         inputc = self%inputc
 
@@ -416,13 +397,13 @@ contains
         ! Init ouputc 
         call outputc%init( &
             inputc%rainfall%ntimestep, &
-            inputc%rainfall%dates, &
+            inputc%rainfall%dates%date, &
             self%basin_tree &
         )
 
         call sim%init(self%sim_opts, inputc, outputc, self%basin_tree)
         call sim%run(self%init_statesc)
-        call sim%set_criteria()
+        call sim%set_metrics()
         call sim%set_final_states()
     end subroutine
 
@@ -432,11 +413,11 @@ contains
         class(model), intent(inout) :: self
         class(simulation), intent(out) :: sim
         type(error_type), allocatable, intent(out) :: error
-        type(optimization), intent(in), optional :: opt
+        type(optimization_settings), intent(in), optional :: opt
 
-        type(output_control) :: outputc
-        type(input_control) :: inputc
-        type(optimization) :: opt_save
+        type(output_collection) :: outputc
+        type(input_collection) :: inputc
+        type(optimization_settings) :: opt_save
 
         inputc = self%inputc
 
@@ -446,7 +427,7 @@ contains
 
         call outputc%init( &
             self%inputc%rainfall%ntimestep, &
-            self%inputc%rainfall%dates, &
+            self%inputc%rainfall%dates%date, &
             self%basin_tree &
         )
         select type (sim)
@@ -457,11 +438,9 @@ contains
                 call self%optic%init(opt)
             endif
             call self%optic%optimize(sim, self%init_statesc, error)
+            sim%opt = self%optic%opt
             if (present(opt)) then
-                sim%opt = opt
                 call self%optic%init(opt_save)
-            else
-                sim%opt = self%optic%opt
             endif
             if (allocated(error)) return
         end select
@@ -471,77 +450,129 @@ contains
         class(model), intent(inout) :: self
         class(simulation), intent(out) :: sim
         type(error_type), allocatable, intent(out) :: error
-        type(forecast_options), intent(in), optional :: fcast
+        type(forecast_settings), intent(in), optional :: fcast
 
-        type(input_control) :: inputc
-        type(output_control) :: outputc
-        type(output_control) :: hist_outputc
-        type(forecast_options) :: fcast_save
-        type(states_control) :: statesc
-
-        inputc = self%inputc
-        call statesc%allocate_states( &
-            self%basin_tree%nbasin, &
-            self%basin_tree%ngw_reservoir &
-        )
+        type(input_collection) :: inputc
+        type(input_collection) :: inputc_ntimestep
+        type(output_collection) :: outputc
+        type(forecast_settings) :: fcast_save
+        type(states_collection) :: statesc
 
         if (present(fcast)) then
             fcast_save = self%forecastc%fcast
             call self%forecastc%init(fcast)
         endif
 
+        inputc = self%inputc
+
         select type(sim)
         class is (forecast_simulation)
+            ! Mandatory since it builds the ntimestep x nbasin data
+            call inputc%apply_meteo_weights(self%basin_tree, error)
+            if (allocated(error)) return
+            call inputc%set_deltat()
+
             call self%forecastc%config_forecast( &
-                self%init_statesc, &
-                inputc, &
-                outputc, &
-                self%basin_tree, &
-                error &
+                inputc, self%basin_tree, error &
             )
             if (allocated(error)) return
-
-            if (self%forecastc%fcast%emission_date < self%sim_opts%starting_date) then
+            if (self%forecastc%fcast%emission_date%date_sec < &
+                self%sim_opts%starting_date%date_sec) then
                 call fatal_error( &
                     error, &
                     "Emission date older than simulation starting date" &
                 )
                 return
             endif
- 
+
+            call self%init_inputc_fcast(inputc_ntimestep, &
+                self%forecastc%ntimestep, self%forecastc%dates)
+            if (allocated(error)) return
+            inputc = inputc + inputc_ntimestep
+
+            ! On construit outputc de 1 à n + ntimestep
+            call outputc%init(size(inputc%rainfall%dates), &
+                inputc%rainfall%dates%date, self%basin_tree)
+
             call sim%init(self%sim_opts, inputc, outputc, self%basin_tree)
-            call self%forecastc%get_emission_states(sim, statesc)
-            call self%forecastc%emit_ensemble_forecast(sim, statesc)
+
+            call statesc%allocate_states( &
+                self%basin_tree%nbasin, &
+                self%basin_tree%ngw_reservoir &
+            )
+
+            call self%forecastc%get_emission_states(sim, self%init_statesc, statesc)
+            call self%forecastc%emit_ensemble_forecast(sim, statesc, error)
+            if (allocated(error)) return
 
             if (self%forecastc%fcast%correction == 'halflife') then
                 call self%forecastc%output_correction_halflife( &
+                    sim%outputc%riverflow%data(self%forecastc%iemission, :), &
                     sim%fcast_outputc%riverflow, &
-                    inputc%riverobs, &
+                    self%inputc%riverobs, &
                     sim%basin_tree%basins(:)%forecast%river%halflife &
                 )
 
                 call self%forecastc%output_correction_halflife( &
+                    sim%outputc%watertable%data(self%forecastc%iemission, :), &
                     sim%fcast_outputc%watertable, &
-                    inputc%groundwaterobs, &
+                    self%inputc%groundwaterobs, &
                     sim%basin_tree%basins(:)%forecast%groundwater%halflife &
                 )
             endif
 
-            ! Update the inputc pointer since it changes while emitting forecasts
-            call sim%update_inputc(inputc)
-
-            ! Reallocate output_control in order to have only historic periods
-            call self%forecastc%reallocate_output_control(sim, hist_outputc)
-            sim%outputc = hist_outputc
-
+            sim%fcast = self%forecastc%fcast
             if (present(fcast)) then
-                sim%fcast = fcast
                 call self%forecastc%init(fcast_save)
-            else
-                sim%fcast = self%forecastc%fcast
             endif
-
         end select
     end subroutine
-end module mod_model
+
+    subroutine init_inputc_fcast(self, inputc, ntimestep, dates)
+        class(model), intent(inout) :: self
+        type(input_collection), intent(out) :: inputc
+        integer, intent(in) :: ntimestep
+        type(my_date), intent(in) :: dates(:)
+
+        call inputc%init(self%inputc%fmt)
+        call inputc%rainfall%allocate_from_integer( &
+            ntimestep, self%basin_tree%nbasin &
+        )
+        inputc%rainfall%dates(:) = dates(:)
+
+        call inputc%pet%allocate_from_integer( &
+            ntimestep, self%basin_tree%nbasin &
+        )
+        inputc%pet%dates(:) = dates(:)
+
+        if (allocated(self%inputc%snow%data)) then
+            call inputc%snow%allocate_from_integer( &
+                ntimestep, self%basin_tree%nbasin &
+            )
+            inputc%snow%dates(:) = dates(:)
+        endif
+
+        if (allocated(self%inputc%temperature%data)) then
+            call inputc%temperature%allocate_from_integer( &
+                ntimestep, self%basin_tree%nbasin &
+            )
+            inputc%temperature%dates(:) = dates(:)
+        endif
+
+        if (allocated(self%inputc%riverpumping%data)) then
+            call inputc%riverpumping%allocate_from_integer( &
+                ntimestep, self%basin_tree%nbasin &
+            )
+            inputc%riverpumping%dates(:) = dates(:)
+        endif
+
+        if (allocated(self%inputc%groundwaterpumping%data)) then
+            call inputc%groundwaterpumping%allocate_from_integer( &
+                ntimestep, self%basin_tree%nbasin &
+            )
+            inputc%groundwaterpumping%dates(:) = dates(:)
+        endif
+        call inputc%set_deltat()
+    end subroutine
+end module
 

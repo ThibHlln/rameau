@@ -1,0 +1,231 @@
+
+"""This module contains the simulations class in Pygardenia.
+
+.. codeauthor:: J.P. Vergnes, BRGM French Geological Survey.
+"""
+from typing import Literal
+from collections import defaultdict
+import pandas as pd
+import numpy as np
+
+from pygardenia.wrapper import (
+    CSimulation, COptiSimulation, CForecastSimulation
+)
+from pygardenia.core.settings import (
+    SimulationSettings, ForecastSettings, OptimizationSettings
+)
+from pygardenia.core import Tree
+
+from pygardenia.core._utils import wrap_property, _check_literal
+
+class Simulation():
+    """Pygardenia simulation.
+    """
+    _c_class = CSimulation
+    _metrics_riv_keys_meths = {
+        "nse":"getNSE",
+        "kge":"getKGE",
+        "kge_2012":"getKGE_2012",
+        "nse_sqrt":"getNSESqrt",
+        "kge_sqrt":"getKGESqrt",
+        "kge_2012_sqrt":"getKGE_2012Sqrt",
+        "nse_log":"getNSELog",
+        "kge_log":"getKGELog",
+        "kge_2012_log":"getKGE_2012Log",
+        "ratio":"getRatio",
+    }
+    _metrics_gw_keys_meths = {
+        "nse":"getNSE",
+    }
+
+    def __init__(self) -> None: 
+        self._m = self._c_class()
+
+    def _set_columns(self, header_type):
+        c = self.tree.connection
+        if header_type == 'id':
+            columns = list(c.keys())
+        elif header_type == 'name':
+            columns = [self.tree.basins[i].name for i in range(len(c))]
+        return columns
+
+    def _output_to_dataframe(self, data, header_type):
+        columns = self._set_columns(header_type)
+        if np.size(data) == 0:
+            return pd.DataFrame()
+        df = pd.DataFrame(
+            data,
+            index=self._m.getOutputs().getDates(),
+            columns=columns
+        )
+        df.index.name = "dates"
+        df.columns.name = "basins"
+        return df
+
+    def _metrics_to_dataframe(self, scores, columns, header_type):
+        if len(scores) > 0:
+            data = defaultdict(lambda :[])
+            index = self._set_columns(header_type)
+            for i in range(len(self.tree.connection)):
+                for key, value in columns.items():
+                    data[key].append(getattr(scores[i], value)())
+            df = pd.DataFrame(data, index=index).T
+            df.index.name = "metrics"
+            df.columns.name = "basins"
+            df = df.where(df != 1e+20, np.nan)
+            return df
+        else:
+            return pd.DataFrame()
+
+    def get_outputs(
+        self,
+        variable: Literal["riverflow", "watertable"] = 'riverflow',
+        header_type: Literal["id", "name"] = "name"
+    ) -> pd.DataFrame:
+
+        _check_literal(variable, ["riverflow", "watertable"])
+        _check_literal(header_type, ["id", "name"])
+
+        if variable == 'riverflow':
+            return self._output_to_dataframe(
+                self._m.getOutputs().getRiverflow().getData(), header_type
+            )
+        elif variable == 'watertable':
+            return self._output_to_dataframe(
+                self._m.getOutputs().getWatertable().getData(), header_type
+            )
+
+    def get_metrics(
+        self,
+        variable: Literal["riverflow", "watertable"] = 'riverflow',
+        header_type: Literal["id", "name"] = "name"
+    ) -> pd.DataFrame:
+
+        _check_literal(variable, ["riverflow", "watertable"])
+        _check_literal(header_type, ["id", "name"])
+
+        if variable == 'riverflow':
+            return self._metrics_to_dataframe(
+                self._m.getOutputs().getMetricsRiverflow(),
+                self._metrics_riv_keys_meths,
+                header_type
+            )
+        elif variable == 'watertable':
+            return self._metrics_to_dataframe(
+                self._m.getOutputs().getMetricsRiverflow(),
+                self._metrics_gw_keys_meths,
+                header_type
+            )
+
+    @property
+    @wrap_property(Tree)
+    def tree(self) -> Tree:
+        return self._m.getTree()
+
+    @property
+    @wrap_property(SimulationSettings)
+    def simulation_settings(self) -> SimulationSettings:
+        return self._m.getSimulationSettings()
+
+
+class OptiSimulation(Simulation):
+    """Pygardenia optimization simulation.
+    """
+    _c_class = COptiSimulation
+
+    def __init__(self) -> None: 
+        super.__init__()
+        self.optimization_settings: OptimizationSettings
+
+    def get_opti_metrics(
+        self,
+        variable: Literal["riverflow", "watertable"] = 'riverflow',
+        header_type: Literal["id", "name"] = "name"
+    ) -> pd.DataFrame:
+
+        _check_literal(variable, ["riverflow", "watertable"])
+        _check_literal(header_type, ["id", "name"])
+
+        if variable == 'riverflow':
+            return self._metrics_to_dataframe(
+                self._m.getOutputs().getMetricsOptiRiverflow(),
+                self._metrics_riv_keys_meths,
+                header_type
+            )
+        elif variable == 'watertable':
+            return self._metrics_to_dataframe(
+                self._m.getOutputs().getMetricsOptiWatertable(),
+                self._metrics_gw_keys_meths,
+                header_type
+            )
+
+
+    @property
+    @wrap_property(OptimizationSettings)
+    def optimization_settings(self) -> OptimizationSettings:
+        return self._m.getOptimizationSettings()
+
+class ForecastSimulation(OptiSimulation):
+    """Pygardenia forecast simulation.
+    """
+    _c_class = CForecastSimulation
+
+    def __init__(self) -> None: 
+        self._m = CForecastSimulation()
+
+    @property
+    @wrap_property(ForecastSettings)
+    def forecast_settings(self) -> ForecastSettings:
+        return self._m.getForecastSettings()
+
+    def get_forecast_output(
+        self,
+        variable: Literal["riverflow", "watertable"] = 'riverflow',
+        header_type: Literal["id", "name"] = "name"
+    ) -> pd.DataFrame:
+        _check_literal(variable, ["riverflow", "watertable"])
+        _check_literal(header_type, ["id", "name"])
+        columns = self._set_columns(header_type)
+        df2 = {}
+        j = 0
+        for i, output in enumerate(self._m.getForecastOutputs().getRiverflow()):
+            df = pd.DataFrame(
+                output.getData(),
+                index=self._m.getForecastOutputs().getDates(),
+                columns=columns
+            )
+            df.index.name = "dates"
+            df.columns.name = "basins"
+            if self.forecast_settings.norain and i == 0:
+                df2['norain'] = df
+            else:
+                if self.forecast_settings.quantiles_output:
+                    df2[f'{self.forecast_settings.quantiles[j]}%'] = df
+                else:
+                    df2[self.forecast_settings.year_members[j]] = df
+                j = j + 1
+        if df2:
+            df2 = pd.concat(df2, axis=1, names=['member'])
+            return df2
+        else:
+            return pd.DataFrame()
+
+    def get_output(
+            self,
+            variable: Literal["riverflow", "watertable"] = 'riverflow',
+            header_type: Literal["id", "name"] = "name"
+        ) -> pd.DataFrame:
+        _check_literal(variable, ["riverflow", "watertable"])
+        _check_literal(header_type, ["id", "name"])
+        emission_date = self.forecast_settings.emission_date
+        if variable == 'riverflow':
+            data = self._output_to_dataframe(
+                self._m.getOutputs().getRiverflow().getData(), header_type
+            )
+            return data.loc[:emission_date]
+        elif variable == 'watertable':
+            data = self._output_to_dataframe(
+                self._m.getOutputs().getWatertable().getData(),
+                header_type
+            )
+            return data.loc[:emission_date]

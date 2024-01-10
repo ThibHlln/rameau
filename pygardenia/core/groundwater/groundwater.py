@@ -1,0 +1,132 @@
+"""This module contains the GroundwaterParameters class in Pygardenia.
+
+.. codeauthor:: J.P. Vergnes, BRGM French Geological Survey.
+"""
+
+import numpy as np
+from typing import Union, Optional
+
+from pygardenia.wrapper import CGroundwater
+
+from pygardenia.core.parameter import Parameter
+from pygardenia.core.groundwater import StorageParameters, GroundwaterReservoir
+from pygardenia.core._abstract_wrapper import AbstractWrapper
+
+from pygardenia._typing import ParameterType
+from pygardenia.core._utils import _build_type, wrap_property
+
+class GroundwaterParameters(AbstractWrapper):
+    """Class that initiates a groundwater parameters in pygardenia.
+    
+    Parameters
+    ----------
+    reservoirs: list
+    storage: dict or :py:class:`pygardenia.core.groundwater.StorageParameters`, optional
+    base_level: dict or :py:class:`pygardenia.core.Parameter`, optional
+    weight: float, optional
+    obslim: list, optional
+    observed_reservoir: int, optional
+    """
+
+    _computed_attributes = (
+        "storage", "base_level", "weight", "obslim",
+        "observed_reservoir", "reservoirs"
+    )
+    _c_class = CGroundwater
+
+    def __init__(
+            self,
+            reservoirs: list[GroundwaterReservoir] = None,
+            storage:  Optional[Union[dict, StorageParameters]]= None,
+            base_level: ParameterType = None,
+            weight: float = 0.0,
+            obslim: list = [0.0, 0.0],
+            observed_reservoir: int = 1,
+        ) -> None: 
+        self._init_c()
+
+        if storage is not None:
+            self.storage = _build_type(storage, StorageParameters)
+        if base_level is not None:
+            self.base_level = _build_type(base_level, Parameter)
+        
+        self.weight = weight
+        self.obslim = obslim
+        self.observed_reservoir = observed_reservoir
+
+        if reservoirs is None:
+            reservoirs = [GroundwaterReservoir()]
+
+        tmp = []
+        if isinstance(reservoirs, list):
+            if not bool(reservoirs):
+                raise ValueError("Empty list not allowed.")
+        elif isinstance(reservoirs, np.ndarray):
+            if reservoirs.size == 0:
+                raise ValueError("Empty numpy.ndarray not allowed.")
+        else:
+            raise TypeError(f"Type {type(reservoirs)} not allowed.")
+
+
+        for res in reservoirs:
+            if isinstance(res, dict):
+                tmp.append(GroundwaterReservoir(**res))
+            else:
+                tmp.append(res)
+
+        self.reservoirs = tmp
+    
+    @property
+    @wrap_property(StorageParameters)
+    def storage(self) -> StorageParameters:
+        return self._m.getStorage()
+
+    @storage.setter
+    def storage(self, v: StorageParameters) -> None:
+        self._m.setStorage(v._m)
+
+    @property
+    @wrap_property(Parameter)
+    def base_level(self) -> Parameter:
+        return self._m.getBaseLevel()
+
+    @base_level.setter
+    def base_level(self, v: Parameter) -> None:
+        self._m.setBaseLevel(v._m)
+    
+    @property
+    def reservoirs(self) -> list[GroundwaterReservoir]:
+        return [self._ctopy_res(res) for res in self._m.getReservoirs()]
+
+    @wrap_property(GroundwaterReservoir)
+    def _ctopy_res(self, __reservoir):
+        return __reservoir
+    
+    @reservoirs.setter
+    def reservoirs(self, v: list) -> None:
+        self._m.setReservoirs([vv._m for vv in v])
+
+    @property
+    def weight(self) -> float:
+        return self._m.getWeight()
+
+    @weight.setter
+    def weight(self, v: float) -> None:
+        self._m.setWeight(v)
+
+    @property
+    def observed_reservoir(self) -> int:
+        return self._m.getObservedReservoir()
+
+    @observed_reservoir.setter
+    def observed_reservoir(self, v: int) -> None:
+        self._m.setObservedReservoir(v)
+
+    @property
+    def obslim(self) -> list[float]:
+        return self._m.getObslim()
+
+    @obslim.setter
+    def obslim(self, v: list) -> None:
+        if v:
+            self._m.setObslim(v)

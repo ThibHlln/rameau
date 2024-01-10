@@ -1,0 +1,133 @@
+#include <nanobind/nanobind.h>
+#include "output_collection.h"
+
+namespace nb = nanobind;
+using namespace nb::literals;
+
+extern "C" void output_collection_alloc(void *ptr);
+extern "C" void output_collection_dealloc(void *ptr);
+extern "C" void output_collection_get_dates_size(void *ptr, int *val);
+extern "C" void output_collection_get_dates(void *ptr, void *ptr1, int *val);
+extern "C" void output_collection_get_metrics_gw_size(void *ptr, int *val);
+extern "C" void output_collection_get_metrics_gw(void *ptr, void *ptr1, int *val);
+extern "C" void output_collection_get_metrics_riv_size(void *ptr, int *val);
+extern "C" void output_collection_get_metrics_riv(void *ptr, void *ptr1, int *val);
+extern "C" void output_collection_get_metrics_opti_gw_size(void *ptr, int *val);
+extern "C" void output_collection_get_metrics_opti_gw(void *ptr, void *ptr1, int *val);
+extern "C" void output_collection_get_metrics_opti_riv_size(void *ptr, int *val);
+extern "C" void output_collection_get_metrics_opti_riv(void *ptr, void *ptr1, int *val);
+extern "C" void output_collection_get_riverflow(void *ptr, void *ptr1);
+extern "C" void output_collection_get_watertable(void *ptr, void *ptr1);
+
+COutputCollection::COutputCollection(bool alloc) : _alloc { alloc} {
+    if (_alloc) {
+        output_collection_alloc(&_ptr);
+    }
+}
+
+COutputCollection::~COutputCollection() {
+    if (_alloc) {
+        output_collection_dealloc(&_ptr);
+    }
+}
+
+COutput COutputCollection::getRiverflow() {
+    COutput v(false);
+    output_collection_get_riverflow(&_ptr, &v._ptr);
+    return v;
+}
+
+COutput COutputCollection::getWatertable() {
+    COutput v(false);
+    output_collection_get_watertable(&_ptr, &v._ptr);
+    return v;
+}
+
+DatesVector COutputCollection::getDates() {
+    int d;
+    output_collection_get_dates_size(&_ptr, &d);
+    void **p = new void* [d];
+    output_collection_get_dates(&_ptr, p, &d);
+    DatesVector v;
+    for (int i = 0; i < d; i++) {
+        CDatetime_f* w = new CDatetime_f(false);
+        w->_ptr = p[i];
+        v.push_back(w);
+    }
+    delete p;
+    return v;
+}
+
+MetricsRiverflowVector COutputCollection::getMetricsRiverflow() {
+    int d;
+    output_collection_get_metrics_riv_size(&_ptr, &d);
+    void **p = new void* [d];
+    output_collection_get_metrics_riv(&_ptr, p, &d);
+    MetricsRiverflowVector v;
+    for (int i = 0; i < d; i++) {
+        CMetricsRiverflow* w = new CMetricsRiverflow(false);
+        w->_ptr = p[i];
+        v.push_back(w);
+    }
+    delete p;
+    return v;
+
+}
+
+MetricsRiverflowVector COutputCollection::getMetricsOptiRiverflow() {
+    int d;
+    output_collection_get_metrics_opti_riv_size(&_ptr, &d);
+    void **p = new void* [d];
+    output_collection_get_metrics_opti_riv(&_ptr, p, &d);
+    MetricsRiverflowVector v;
+    for (int i = 0; i < d; i++) {
+        CMetricsRiverflow* w = new CMetricsRiverflow(false);
+        w->_ptr = p[i];
+        v.push_back(w);
+    }
+    delete p;
+    return v;
+}
+
+MetricsWatertableVector COutputCollection::getMetricsWatertable() {
+    int d;
+    output_collection_get_metrics_gw_size(&_ptr, &d);
+    void **p = new void* [d];
+    output_collection_get_metrics_gw(&_ptr, p, &d);
+    MetricsWatertableVector v;
+    for (int i = 0; i < d; i++) {
+        CMetricsWatertable* w = new CMetricsWatertable(false);
+        w->_ptr = p[i];
+        v.push_back(w);
+    }
+    delete p;
+    return v;
+
+}
+
+MetricsWatertableVector COutputCollection::getMetricsOptiWatertable() {
+    int d;
+    output_collection_get_metrics_opti_gw_size(&_ptr, &d);
+    void **p = new void* [d];
+    output_collection_get_metrics_opti_gw(&_ptr, p, &d);
+    MetricsWatertableVector v;
+    for (int i = 0; i < d; i++) {
+        CMetricsWatertable* w = new CMetricsWatertable(false);
+        w->_ptr = p[i];
+        v.push_back(w);
+    }
+    delete p;
+    return v;
+}
+
+void init_output_collection(nb::module_ &m) {
+    nb::class_<COutputCollection>(m, "COutputCollection")
+        .def(nb::init<bool>(), "alloc"_a = true)
+        .def("getWatertable", &COutputCollection::getWatertable)
+        .def("getRiverflow", &COutputCollection::getRiverflow)
+        .def("getMetricsWatertable", &COutputCollection::getMetricsWatertable)
+        .def("getMetricsRiverflow", &COutputCollection::getMetricsRiverflow)
+        .def("getMetricsOptiWatertable", &COutputCollection::getMetricsOptiWatertable)
+        .def("getMetricsOptiRiverflow", &COutputCollection::getMetricsOptiRiverflow)
+        .def("getDates", &COutputCollection::getDates);
+}

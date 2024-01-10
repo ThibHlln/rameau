@@ -1,0 +1,94 @@
+"""This module contains the States class in Pygardenia.
+
+.. codeauthor:: J.P. Vergnes, BRGM French Geological Survey.
+"""
+
+from pygardenia.wrapper import CStates
+
+from pygardenia.core._abstract_wrapper import AbstractWrapper
+
+class States(AbstractWrapper):
+    """Class that initiates states.
+    
+    Parameters
+    ----------
+    h_thornthwaite: float, optional
+    h_progressive: float, optional
+    h_transfer: float, optional
+    h_snow: float, optional
+    r_snow: float, optional
+    h_groundwater: list, optional
+    """
+
+    _computed_attributes = (
+        "h_thornthwaite", "h_progressive", "h_transfer",
+        "h_snow", "r_snow", "h_groundwater"
+    )
+    _c_class = CStates
+
+    def __init__(
+            self,
+            h_thornthwaite: float = 0.0,
+            h_progressive: float = 0.0,
+            h_transfer: float = 0.0,
+            h_snow: float = 0.0,
+            r_snow: float = 0.0,
+            h_groundwater: list[float] = [0.0]
+        ) -> None: 
+        self._init_c()
+
+        self.h_thornthwaite = h_thornthwaite
+        self.h_progressive = h_progressive
+        self.h_transfer = h_transfer
+        self.h_snow = h_snow
+        self.r_snow = r_snow
+        self.h_groundwater = h_groundwater
+    
+    @property
+    def h_thornthwaite(self):
+        return self._m.getHThornthwaite()
+
+    @h_thornthwaite.setter
+    def h_thornthwaite(self, v: float):
+        self._m.setHThornthwaite(v)
+
+    @property
+    def h_progressive(self):
+        return self._m.getHProgressive()
+
+    @h_progressive.setter
+    def h_progressive(self, v: float):
+        self._m.setHProgressive(v)
+
+    @property
+    def h_transfer(self):
+        return self._m.getHTransfer()
+
+    @h_transfer.setter
+    def h_transfer(self, v: float):
+        self._m.setHTransfer(v)
+
+    @property
+    def h_snow(self):
+        return self._m.getHSnow()
+
+    @h_snow.setter
+    def h_snow(self, v: float):
+        self._m.setHSnow(v)
+
+    @property
+    def r_snow(self):
+        return self._m.getRSnow()
+
+    @r_snow.setter
+    def r_snow(self, v: float):
+        self._m.setRSnow(v)
+
+    @property
+    def h_groundwater(self):
+        return self._m.getHGroundwater()
+
+    @h_groundwater.setter
+    def h_groundwater(self, v: list):
+        if v:
+            self._m.setHGroundwater(v)

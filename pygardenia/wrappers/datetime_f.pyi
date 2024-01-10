@@ -1,6 +1,0 @@
-from typing import Union
-from datetime import datetime
-
-class Datetime_f:
-    def getDatime(self) -> Union[datetime, None]: ...
-    def setDatime(self, date: datetime) -> None: ...

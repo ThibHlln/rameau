@@ -1,9 +1,9 @@
 module mod_multiple_inputs
     use datetime_module
-
     use serde_error
     use mod_io
     use mod_input
+    use mod_my_date
 
     implicit none
     private
@@ -25,23 +25,44 @@ contains
         type(error_type), allocatable, intent(out) :: error
 
         character(len=1000) :: file_meteo
-        integer :: ntimestep
+        integer :: ntimestep, ntimestep2
+        integer :: nbasin_prev, nbasin
+        logical :: present
         integer :: i
 
-        self%ntimestep = 0
+        ntimestep2 = 0
         call count_lines(file, nlines, error=error)
         if (allocated(error)) return
         call open_file(file, iul, error=error)
         if (allocated(error)) return
         do i = 1, nlines
-            read(iul, *, iostat=ierr) file_meteo
+            present = .false.
+            read(iul, '(A)', iostat=ierr) file_meteo
             call count_lines(file_meteo, ntimestep, skiprows=1, error=error)
             if (allocated(error)) return
-            self%ntimestep = self%ntimestep + ntimestep
+            ntimestep2 = ntimestep2 + ntimestep
+
+            call count_columns(file_meteo, nbasin, 1, error)
+            if (allocated(error)) return
+
+            call check_present_date(file_meteo, present, error)
+            if (allocated(error)) return
+
+            if (present) then
+                nbasin = nbasin - 1
+            endif
+
+            if ((i > 1) .and. (nbasin_prev /= nbasin)) then
+                call fatal_error( &
+                    error, &
+                    "Inconsistent number of columns between multiple meteo files" &
+                )
+            endif
+            nbasin_prev = nbasin
         enddo
         close(iul)
 
-        call self%allocate_from_integer(self%ntimestep)
+        call self%allocate_from_integer(ntimestep2, nbasin)
     end subroutine allocate_from_file
 
     subroutine read_multiple_files(self, file, error)
@@ -49,21 +70,23 @@ contains
         character(len=*), intent(in) :: file
         type(error_type), allocatable, intent(out) :: error
 
-        type(Input) :: local
+        type(input) :: local
         character(len=1000) :: file2
         integer :: i, j
         integer :: pindice
         integer :: indice
+        type(my_date) :: start
+        type(datetime) :: start_tmp
 
         call open_file(file, iul, error=error)
         if (allocated(error)) return
+
         indice = 0
         pindice = 0
+        start = self%start
         do i = 1, nlines
-            read(iul, *, iostat=ierr) file2
-            call local%init( &
-                self%nbasin, self%start, self%delta &
-            )
+            read(iul, '(A)', iostat=ierr) file2
+            call local%init(start, self%delta)
             call local%allocate_from_file(file2, error)
             if (allocated(error)) return
             call local%read_data(file2, error)
@@ -78,6 +101,8 @@ contains
                 self%data(indice, :) = local%data(j, :)
             enddo
             pindice = indice
+            start_tmp = self%dates(pindice)%date + timedelta(seconds=self%delta)
+            call start%init(start_tmp)
         enddo
         close(iul)
     end subroutine read_multiple_files

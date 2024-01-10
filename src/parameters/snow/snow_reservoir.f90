@@ -2,7 +2,6 @@ module mod_snow_reservoir
     use mod_parameter
     use mod_degree_day
     use mod_snow_correction
-    use datetime_module
 
     implicit none
 
@@ -34,12 +33,12 @@ contains
 
     subroutine init_snow(self, deltat)
         class(snow_reservoir), intent(inout) :: self
-        type(timedelta), intent(in) :: deltat(:)
+        integer, intent(in) :: deltat(:)
 
         if (allocated(self%svalue)) deallocate(self%svalue)
         allocate(self%svalue(size(deltat)))
 
-        self%svalue(:) = self%soil_melting%value * deltat(:)%total_seconds() / 86400. / 10.
+        self%svalue(:) = self%soil_melting%value * deltat(:) / 86400. / 10.
         self%mvalue = self%max_retention%value * 0.01
 
         call self%degree_day%init(deltat)

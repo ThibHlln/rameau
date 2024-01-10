@@ -137,7 +137,7 @@ contains
         n = size(x, dim=1)
         i = count(x, dim=1)
 
-        if (i >= n / 2) then
+        if (i >= real(n) / 2.) then
             bool_maxcount = .true.
         else
             bool_maxcount = .false.

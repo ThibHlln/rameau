@@ -1,0 +1,85 @@
+#include <nanobind/nanobind.h>
+///#include <nanobind/intrusive/counter.inl>
+
+namespace nb = nanobind;
+using namespace nb::literals;
+
+void init_correction(nb::module_ &);
+void init_parameter(nb::module_ &);
+void init_degree_day(nb::module_ &);
+void init_snow_correction(nb::module_ &);
+void init_snow_reservoir(nb::module_ &);
+void init_pumping_reservoir(nb::module_ &);
+void init_pumping(nb::module_ &);
+void init_thornthwaite_reservoir(nb::module_ &);
+void init_progressive_reservoir(nb::module_ &);
+void init_storage(nb::module_ &);
+void init_overflow(nb::module_ &);
+void init_groundwater_reservoir(nb::module_ &);
+void init_files(nb::module_ &);
+void init_transfer_reservoir(nb::module_ &);
+void init_halflife_parameter(nb::module_ &);
+void init_halflife_correction(nb::module_ &);
+void init_groundwater(nb::module_ &);
+void init_forecast_settings(nb::module_ &);
+void init_optimization_settings(nb::module_ &);
+void init_spinup_settings(nb::module_ &);
+void init_simulation_settings(nb::module_ &);
+void init_meteo(nb::module_ &);
+void init_river(nb::module_ &);
+void init_input(nb::module_ &);
+void init_datetime_f(nb::module_ &);
+void init_input_format(nb::module_ &);
+void init_error_type(nb::module_ &);
+void init_metrics(nb::module_ &);
+void init_output(nb::module_ &);
+void init_basin(nb::module_ &);
+void init_tree(nb::module_ &);
+void init_input_collection(nb::module_ &);
+void init_output_collection(nb::module_ &);
+void init_states(nb::module_ &);
+void init_states_collection(nb::module_ &);
+void init_model(nb::module_ &);
+void init_forecast_output_collection(nb::module_ &);
+void init_simulation(nb::module_ &);
+
+NB_MODULE(cwrapper, m) {
+    init_parameter(m);
+    init_correction(m);
+    init_degree_day(m);
+    init_snow_correction(m);
+    init_snow_reservoir(m);
+    init_pumping_reservoir(m);
+    init_pumping(m);
+    init_thornthwaite_reservoir(m);
+    init_progressive_reservoir(m);
+    init_storage(m);
+    init_overflow(m);
+    init_groundwater_reservoir(m);
+    init_files(m);
+    init_transfer_reservoir(m);
+    init_halflife_parameter(m);
+    init_halflife_correction(m);
+    init_groundwater(m);
+    init_forecast_settings(m);
+    init_optimization_settings(m);
+    init_spinup_settings(m);
+    init_simulation_settings(m);
+    init_meteo(m);
+    init_river(m);
+    init_input(m);
+    init_datetime_f(m);
+    init_input_format(m);
+    init_error_type(m);
+    init_metrics(m);
+    init_output(m);
+    init_basin(m);
+    init_tree(m);
+    init_input_collection(m);
+    init_output_collection(m);
+    init_states(m);
+    init_states_collection(m);
+    init_model(m);
+    init_forecast_output_collection(m);
+    init_simulation(m);
+}

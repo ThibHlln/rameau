@@ -1,15 +1,15 @@
 module mod_abstract_input_output
-    use datetime_module
+    use mod_my_date
 
     implicit none
 
     type :: abstract_input_output
         real, allocatable :: data(:, :)
-        type(datetime), allocatable :: dates(:)
+        type(my_date), allocatable :: dates(:)
         integer :: ntimestep = 0
         integer :: nbasin = 0
-        integer :: nodata = -2
-        type(datetime) :: start ! Only needed if read from file
+        integer :: nodata = 0
+        type(my_date) :: start ! Only needed if read from file
         integer :: delta ! Only needed if read from file
     contains
         procedure :: allocate_from_integer
@@ -18,11 +18,13 @@ module mod_abstract_input_output
 
 contains
 
-    subroutine allocate_from_integer(self, ntimestep)
+    subroutine allocate_from_integer(self, ntimestep, nbasin)
         class(abstract_input_output), intent(inout) :: self
         integer, intent(in) :: ntimestep
+        integer, intent(in) :: nbasin
 
         self%ntimestep = ntimestep
+        self%nbasin = nbasin
         if (allocated(self%dates)) deallocate(self%dates)
         if (allocated(self%data)) deallocate(self%data)
         allocate(self%dates(self%ntimestep))

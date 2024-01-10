@@ -1,0 +1,74 @@
+#include <nanobind/nanobind.h>
+#include "tree.h"
+
+namespace nb = nanobind;
+using namespace nb::literals;
+
+extern "C" void tree_alloc(void *ptr);
+extern "C" void tree_dealloc(void *ptr);
+extern "C" void tree_get_basins_size(void *ptr, int* d);
+extern "C" void tree_get_basins(void *ptr, void *ptr1, int* d);
+extern "C" void tree_set_basins(void *ptr, void *ptr1, int *d);
+extern "C" void tree_get_connection(void *ptr, void *ptr1, int* d);
+extern "C" void tree_set_connection(void *ptr, void *ptr1, int *d);
+
+CTree::CTree(bool alloc) : _alloc { alloc} {
+    if (_alloc) {
+        tree_alloc(&_ptr);
+    }
+}
+
+CTree::~CTree() {
+    if (_alloc) {
+        tree_dealloc(&_ptr);
+    }
+}
+
+void CTree::setBasins(BasinVector &v) {
+    int d = v.size();
+    void **p = new void* [d];
+    for (int i = 0; i < d; i++) {
+        p[i] = v[i]->_ptr;
+    }
+    tree_set_basins(&_ptr, p, &d);
+}
+
+BasinVector CTree::getBasins() {
+    int d;
+    BasinVector v;
+    tree_get_basins_size(&_ptr, &d);
+    void **p = new void* [d];
+    tree_get_basins(&_ptr, p, &d);
+    for (int i = 0; i < d; i++) {
+        CBasin * w = new CBasin(false);
+        w->_ptr = p[i];
+        v.push_back(w);
+    }
+    return v;
+}
+
+void CTree::setConnection(SetIntNDArray &v) {
+    int d[2] = {int(v.shape(0)), int(v.shape(1))};
+    tree_set_connection(&_ptr, d, v.data());
+}
+GetIntNDArray CTree::getConnection() {
+    int d;
+    tree_get_basins_size(&_ptr, &d);
+    int *arr = new int [3 * d] {};
+    int d2[2] = {3, d};
+    tree_get_connection(&_ptr, d2, arr);
+    size_t shape[2] = {size_t(d2[0]), size_t(d2[1])};
+    int64_t strides[2] = {1, d2[0]};
+    nb::handle owner;
+    GetIntNDArray v(arr, 2, shape, owner, strides);
+    return v;
+}
+
+void init_tree(nb::module_ &m) {
+    nb::class_<CTree>(m, "CTree", nb::dynamic_attr())
+        .def(nb::init<bool>(), "alloc"_a = true)
+        .def("getBasins", &CTree::getBasins)
+        .def("setBasins", &CTree::setBasins)
+        .def("getConnection", &CTree::getConnection)
+        .def("setConnection", &CTree::setConnection);
+}

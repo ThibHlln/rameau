@@ -1,4 +1,4 @@
-import pygardenia as pg
+import pygardenia.core as pg
 import pandas as pd
 import unittest
 import os
@@ -13,12 +13,12 @@ class TestOptimizationSelleMorvillers(unittest.TestCase):
         self.sim = self.model.run_optimization()
 
     def test_opti_scores_watertable(self):
-        scores = self.sim.get_opti_scores(variable='watertable')
-        self.assertGreater(scores.loc[1, 'nse'], 0.9)
+        scores = self.sim.get_opti_metrics(variable='watertable')
+        self.assertGreater(scores.loc['nse', "Selle à Plachy"], 0.9)
 
     def test_opti_scores_riverflow(self):
-        scores = self.sim.get_opti_scores()
-        self.assertGreater(scores.loc[1, 'nse'], 0.8)
+        scores = self.sim.get_opti_metrics()
+        self.assertGreater(scores.loc['nse', "Selle à Plachy"], 0.8)
     
     def tearDown(self):
         os.chdir(os.path.dirname(__file__))
@@ -32,19 +32,19 @@ class TestSimulationSelleMorvillers(unittest.TestCase):
         self.sim = self.model.run_simulation()
 
     def test_scores_riverflow(self):
-        scores = self.sim.get_scores()
-        self.assertGreater(scores.loc[1, 'nse'], 0.5)
+        scores = self.sim.get_metrics(header_type="id")
+        self.assertGreater(scores.loc['nse', 1], 0.5)
 
     def test_scores_watertable(self):
-        scores = self.sim.get_scores()
-        self.assertGreater(scores.loc[1, 'nse'], 0.5)
+        scores = self.sim.get_metrics("watertable", header_type="id")
+        self.assertGreater(scores.loc['nse', 1], 0.5)
     
     def test_output_riverflow(self):
-        data = self.sim.get_output()
+        data = self.sim.get_outputs("riverflow")
         self.assertIsInstance(data, pd.DataFrame)
 
     def test_output_watertable(self):
-        data = self.sim.get_output('watertable')
+        data = self.sim.get_outputs('watertable')
         self.assertIsInstance(data, pd.DataFrame)
     
     def tearDown(self):
@@ -57,7 +57,7 @@ class TestForecastSelleMorvillers(unittest.TestCase):
         os.chdir(rep)
         self.model = pg.Model.from_toml("selle_morvillers.toml")
         bas = self.model.tree.basins[0]
-        bas.forecast_parameters.river = pg.ForecastCorrection(halflife=2)
+        bas.halflife_correction.river = pg.forecast.HalflifeParameter(halflife=2)
         self.sim = self.model.run_forecast(
             scope=datetime.timedelta(days=90),
             norain=True,

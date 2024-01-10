@@ -1,0 +1,94 @@
+#include <nanobind/nanobind.h>
+#include "input.h"
+
+namespace nb = nanobind;
+using namespace nb::literals;
+
+extern "C" void input_alloc(void *ptr);
+extern "C" void input_dealloc(void *ptr);
+extern "C" void input_get_nodata(void *ptr, int *val);
+extern "C" void input_set_nodata(void *ptr, int *val);
+extern "C" void input_get_nbasin(void *ptr, int *val);
+extern "C" void input_set_nbasin(void *ptr, int *val);
+//extern "C" void input_get_ntimestep(void *ptr, int *val);
+//extern "C" void input_set_ntimestep(void *ptr, int *val);
+extern "C" void input_get_data_size(void *ptr, int *d);
+extern "C" void input_get_data(void *ptr, int *d, float *val);
+extern "C" void input_set_data(void *ptr, int *d, float *val);
+extern "C" void input_get_dates_size(void *ptr, int *d);
+extern "C" void input_get_dates(void *ptr, void *ptr1, int *d);
+extern "C" void input_set_dates(void *ptr, void *ptr1, int *d);
+
+CInput::CInput(bool alloc) : _alloc { alloc} {
+    if (_alloc) {
+        input_alloc(&_ptr);
+    }
+}
+
+CInput::~CInput() {
+    if (_alloc) {
+        input_dealloc(&_ptr);
+    }
+}
+
+void CInput::setNodata(int &v) {
+    input_set_nodata(&_ptr, &v);
+}
+
+int CInput::getNodata() {
+    int v;
+    input_get_nodata(&_ptr, &v);
+    return v;
+}
+
+void CInput::setData(SetFloatNDArray &v) {
+    int d[2] = {int(v.shape(0)), int(v.shape(1))};
+    input_set_data(&_ptr, d, v.data());
+}
+
+GetFloatNDArray CInput::getData() {
+    int d[2];
+    input_get_data_size(&_ptr, d);
+    float *arr = new float [d[0] * d[1]] {};
+    input_get_data(&_ptr, d, arr);
+    size_t shape[2] = {size_t(d[0]), size_t(d[1])};
+    int64_t strides[2] = {1, d[0]};
+    nb::handle owner;
+    GetFloatNDArray v(arr, 2, shape, owner, strides);
+    return v;
+}
+
+void CInput::setDates(DatesVector &v) {
+    int d = v.size();
+    void **p = new void* [d];
+    for (int i = 0; i < d; i++) {
+        p[i] = v[i]->_ptr;
+    };
+    input_set_dates(&_ptr, p, &d);
+}
+
+DatesVector CInput::getDates() {
+    int d;
+    input_get_dates_size(&_ptr, &d);
+    void **p = new void* [d];
+    input_get_dates(&_ptr, p, &d);
+    DatesVector v;
+    for (int i = 0; i < d; i++) {
+        CDatetime_f* w = new CDatetime_f(false);
+        w->_ptr = p[i];
+        v.push_back(w);
+    }
+    delete p;
+    return v;
+}
+
+void init_input(nb::module_ &m) {
+    nb::class_<CInput>(m, "CInput")
+        .def(nb::init<bool>(), "alloc"_a = true)
+        .def("getNodata", &CInput::getNodata)
+        .def("setNodata", &CInput::setNodata)
+        .def("getData", &CInput::getData)
+        .def("setData", &CInput::setData)
+        .def("getDates", &CInput::getDates)
+        .def("setDates", &CInput::setDates);
+}

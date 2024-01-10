@@ -4,7 +4,7 @@ module mod_groundwater
     use mod_parameter
 
     type :: groundwater
-        integer :: watertable_reservoir = 1
+        integer :: observed_reservoir = 1
         real :: weight = 0.
         real, allocatable :: obslim(:)
         type(parameter) :: base_level = parameter( &

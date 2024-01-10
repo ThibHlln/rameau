@@ -1,0 +1,95 @@
+#include <nanobind/nanobind.h>
+#include <simulation.h>
+#include <iostream>
+
+namespace nb = nanobind;
+using namespace nb::literals;
+
+extern "C" void forecast_simulation_alloc(void *ptr);
+extern "C" void opti_simulation_alloc(void *ptr);
+extern "C" void simulation_alloc(void *ptr);
+extern "C" void simulation_dealloc(void *ptr);
+extern "C" void simulation_get_basin_tree(void *ptr, void *ptr1);
+extern "C" void simulation_get_output_collection(void *ptr, void *ptr1);
+extern "C" void simulation_get_simulation_settings(void *ptr, void *ptr1);
+extern "C" void opti_simulation_get_optimization_settings(void *ptr, void *ptr1);
+extern "C" void forecast_simulation_get_forecast_output_collection(void *ptr, void *ptr1);
+extern "C" void forecast_simulation_get_forecast_settings(void *ptr, void *ptr1);
+
+CSimulation::CSimulation() = default;
+CSimulation::CSimulation(bool alloc) : _alloc {alloc} {
+    _alloc = alloc;
+    if (_alloc) {
+        simulation_alloc(&_ptr);
+    }
+}
+
+CSimulation::~CSimulation() {
+    if (_alloc) {
+        simulation_dealloc(&_ptr);
+    }
+}
+
+CSimulationSettings CSimulation::getSimulationSettings() {
+    CSimulationSettings v(false);
+    simulation_get_simulation_settings(&_ptr, &v._ptr);
+    return v;
+}
+
+
+CTree CSimulation::getTree() {
+    CTree v(false);
+    simulation_get_basin_tree(&_ptr, &v._ptr);
+    return v;
+}
+
+COutputCollection CSimulation::getOutputs() {
+    COutputCollection v(false);
+    simulation_get_output_collection(&_ptr, &v._ptr);
+    return v;
+}
+
+COptiSimulation::COptiSimulation() = default;
+COptiSimulation::COptiSimulation(bool alloc) : _alloc {alloc} {
+    if (_alloc) {
+        opti_simulation_alloc(&_ptr);
+    }
+}
+
+COptimizationSettings COptiSimulation::getOptimizationSettings() {
+    COptimizationSettings v(false);
+    opti_simulation_get_optimization_settings(&_ptr, &v._ptr);
+    return v;
+}
+
+CForecastSimulation::CForecastSimulation(bool alloc) : _alloc {alloc} {
+    if (_alloc) {
+        forecast_simulation_alloc(&_ptr);
+    }
+}
+
+CForecastSettings CForecastSimulation::getForecastSettings() {
+    CForecastSettings v(false);
+    forecast_simulation_get_forecast_settings(&_ptr, &v._ptr);
+    return v;
+}
+
+CForecastOutputCollection CForecastSimulation::getForecastOutputs() {
+    CForecastOutputCollection v(false);
+    forecast_simulation_get_forecast_output_collection(&_ptr, &v._ptr);
+    return v;
+}
+
+
+void init_simulation(nb::module_ &m) {
+    nb::class_<CSimulation>(m, "CSimulation")
+        .def(nb::init<bool>(), "alloc"_a = true)
+        .def("getTree", &CSimulation::getTree)
+        .def("getSimulationSettings", &CSimulation::getSimulationSettings)
+        .def("getOutputs", &CSimulation::getOutputs);
+    nb::class_<COptiSimulation, CSimulation>(m, "COptiSimulation")
+        .def("getOptimizationSettings", &COptiSimulation::getOptimizationSettings);
+    nb::class_<CForecastSimulation, COptiSimulation>(m, "CForecastSimulation")
+        .def("getForecastSettings", &CForecastSimulation::getForecastSettings)
+        .def("getForecastOutputs", &CForecastSimulation::getForecastOutputs);
+}

@@ -1,0 +1,102 @@
+module mod_arrays_all
+    use mod_basin
+    use mod_tree
+
+    implicit none
+
+    type :: real_wrap_field
+        real, allocatable :: field(:)
+    end type
+
+    type :: int_wrap_field
+        integer, allocatable :: field(:)
+    end type
+
+
+    interface create_arrays
+        module procedure :: create_arrays_real
+        module procedure :: create_arrays_integer
+    end interface
+
+contains
+
+    subroutine create_arrays_real(nbasin, fields, field_out)
+        integer, intent(in) :: nbasin
+        type(real_wrap_field), intent(in) :: fields(:)
+        real, allocatable, intent(out) :: field_out(:)
+
+        integer :: i
+
+        integer, allocatable :: arr_sizes(:)
+        real, allocatable :: values2(:, :)
+        real, allocatable :: values3(:, :)
+
+        allocate(arr_sizes(nbasin))
+
+        arr_sizes(:) = 0
+        do i = 1, nbasin
+            if (allocated(fields(i)%field)) then
+                arr_sizes(i) = size(fields(i)%field)
+            endif
+        enddo
+        if ((arr_sizes(1) /= 0.0) .and. (all(arr_sizes(:) == arr_sizes(1)))) then
+            ! Enter condition means all fields are allocated 
+            ! since arr_sizes(:) /= 0.0
+            allocate(values2(nbasin, arr_sizes(1)))
+            allocate(values3(nbasin, arr_sizes(1)))
+            values2(:, :) = 0.0
+            values3(:, :) = 0.0
+            do i = 1, nbasin
+                values2(i, :) = fields(1)%field(:)
+                values3(i, :) = fields(i)%field(:)
+            enddo
+            if (all(values2 == values3)) then
+                ! Same list for all basins
+                allocate(field_out(arr_sizes(1)))
+                field_out = values2(1, :)
+            endif
+            deallocate(values2)
+            deallocate(values3)
+        endif
+    end subroutine
+
+    subroutine create_arrays_integer(nbasin, fields, field_out)
+        integer, intent(in) :: nbasin
+        type(int_wrap_field), intent(in) :: fields(:)
+        integer, allocatable, intent(out) :: field_out(:)
+
+        integer :: i
+
+        integer, allocatable :: arr_sizes(:)
+        integer, allocatable :: values2(:, :)
+        integer, allocatable :: values3(:, :)
+
+        allocate(arr_sizes(nbasin))
+
+        arr_sizes(:) = 0
+        do i = 1, nbasin
+            if (allocated(fields(i)%field)) then
+                arr_sizes(i) = size(fields(i)%field)
+            endif
+        enddo
+        if ((arr_sizes(1) /= 0.0) .and. (all(arr_sizes(:) == arr_sizes(1)))) then
+            ! Enter condition means all fields are allocated 
+            ! since arr_sizes(:) /= 0.0
+            allocate(values2(nbasin, arr_sizes(1)))
+            allocate(values3(nbasin, arr_sizes(1)))
+            values2(:, :) = 0.0
+            values3(:, :) = 0.0
+            do i = 1, nbasin
+                values2(i, :) = fields(1)%field(:)
+                values3(i, :) = fields(i)%field(:)
+            enddo
+            if (all(values2 == values3)) then
+                ! Same list for all basins
+                allocate(field_out(arr_sizes(1)))
+                field_out = values2(1, :)
+            endif
+            deallocate(values2)
+            deallocate(values3)
+        endif
+    end subroutine
+end module

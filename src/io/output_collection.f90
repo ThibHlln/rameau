@@ -1,0 +1,504 @@
+module mod_output_collection
+    use serde_error
+
+    use datetime_module
+
+    use mod_output
+    use mod_tree
+    use mod_metrics
+    use mod_output_format
+    use mod_states_collection
+    use mod_my_date
+
+    implicit none
+
+    type :: output_collection
+        type(output) :: riverflow
+        type(output) :: watertable
+
+        type(output) :: total_runoff
+        type(output) :: aet
+        type(output) :: upet
+
+        type(output) :: runoff
+        type(output) :: seepage
+        type(output) :: runoff_overflow
+
+        type(output) :: riverflow_local
+
+        type(output), allocatable :: baseflow(:)
+        type(output), allocatable :: drainage(:)
+        type(output), allocatable :: exchanges_flow(:)
+        type(output), allocatable :: gw_overflow(:)
+        type(output), allocatable :: gw_state(:)
+        type(datetime), allocatable :: dates(:)
+
+        type(metrics_riverflow), allocatable :: metrics_river(:)
+        type(metrics_groundwater), allocatable :: metrics_gw(:)
+        type(metrics_riverflow), allocatable :: metrics_opti_river(:)
+        type(metrics_groundwater), allocatable :: metrics_opti_gw(:)
+
+        type(states_collection) :: final_states
+    contains
+        procedure :: init => init_output_collection
+        procedure :: init_to_zeros
+        procedure :: write_output
+        procedure :: write_riverflow
+        procedure :: write_watertable
+        procedure :: write_budget
+        procedure :: write_states
+    end type output_collection
+
+contains
+
+    subroutine init_output_collection(self, ntimestep, dates, basin_tree)
+        class(output_collection), intent(inout) :: self
+        integer, intent(in) :: ntimestep
+        type(datetime), intent(in) :: dates(:)
+        type(tree), intent(in) :: basin_tree
+
+        integer :: nbasin
+        integer :: i
+
+        nbasin = basin_tree%nbasin
+
+        if (allocated(self%dates)) deallocate(self%dates)
+        allocate(self%dates(size(dates)))
+        self%dates = dates
+
+        call self%total_runoff%init(ntimestep, nbasin)
+        call self%aet%init(ntimestep, nbasin)
+        call self%upet%init(ntimestep, nbasin)
+
+        call self%runoff%init(ntimestep,nbasin)
+        call self%seepage%init(ntimestep, nbasin)
+        call self%runoff_overflow%init(ntimestep, nbasin)
+
+        call self%riverflow%init(ntimestep, nbasin)
+        call self%riverflow_local%init(ntimestep, nbasin)
+        self%riverflow%nodata = -2.
+
+        call self%watertable%init(ntimestep, nbasin)
+        self%watertable%nodata = 9999.
+
+        if (allocated(self%gw_state)) deallocate(self%gw_state)
+        if (allocated(self%baseflow)) deallocate(self%baseflow)
+        if (allocated(self%exchanges_flow)) deallocate(self%exchanges_flow)
+        if (allocated(self%drainage)) deallocate(self%drainage)
+        if (allocated(self%gw_overflow)) deallocate(self%gw_overflow)
+        allocate(self%gw_state(basin_tree%ngw_reservoir))
+        allocate(self%baseflow(basin_tree%ngw_reservoir))
+        allocate(self%exchanges_flow(basin_tree%ngw_reservoir))
+        allocate(self%drainage(basin_tree%ngw_reservoir))
+        allocate(self%gw_overflow(basin_tree%ngw_reservoir))
+        do i = 1, basin_tree%ngw_reservoir
+            call self%gw_state(i)%init(ntimestep, nbasin)
+            call self%baseflow(i)%init(ntimestep, nbasin)
+            call self%exchanges_flow(i)%init(ntimestep, nbasin)
+            call self%drainage(i)%init(ntimestep, nbasin)
+            call self%gw_overflow(i)%init(ntimestep, nbasin)
+        enddo
+
+        if (allocated(self%metrics_gw)) deallocate(self%metrics_gw)
+        allocate(self%metrics_gw(nbasin))
+
+        if (allocated(self%metrics_river)) deallocate(self%metrics_river)
+        allocate(self%metrics_river(nbasin))
+
+        if (allocated(self%metrics_opti_gw)) deallocate(self%metrics_opti_gw)
+        allocate(self%metrics_opti_gw(nbasin))
+
+        if (allocated(self%metrics_opti_river)) deallocate(self%metrics_opti_river)
+        allocate(self%metrics_opti_river(nbasin))
+
+        call self%final_states%allocate_states(nbasin, basin_tree%ngw_reservoir)
+    end subroutine 
+
+    subroutine init_to_zeros(self)
+        class(output_collection), intent(inout) :: self
+
+        integer :: i
+
+        self%total_runoff%data(:, :) = 0.0
+        self%aet%data(:, :) = 0.0
+        self%upet%data(:, :) = 0.0
+
+        self%runoff%data(:, :) = 0.0
+        self%seepage%data(:, :) = 0.0
+        self%runoff_overflow%data(:, :) = 0.0
+
+        self%riverflow%data(:, :) = 0.0
+        self%riverflow_local%data(:, :) = 0.0
+
+        self%watertable%data(:, :) = 0.0
+        do i = 1, size(self%gw_state)
+            self%gw_state(i)%data(:,:) = 0.0
+            self%baseflow(i)%data(:,:) = 0.0
+            self%exchanges_flow(i)%data(:,:) = 0.0
+            self%drainage(i)%data(:,:) = 0.0
+            self%gw_overflow(i)%data(:,:) = 0.0
+        enddo
+    end subroutine
+
+    subroutine write_parameters(name, basin_tree)
+        character(len=*), intent(in) :: name
+        type(tree), intent(in) :: basin_tree
+
+        integer :: i, j
+        integer :: iul, ierr
+        integer :: n
+        real, allocatable :: record(:)
+        character(len=64), allocatable :: header(:)
+        character(len=64) :: gw_header(5)
+        character(len=32) :: fmt
+
+        n = 23
+        allocate(header(n + 5 * basin_tree%ngw_reservoir))
+        allocate(record(n + 5 * basin_tree%ngw_reservoir))
+
+        record(:) = 0.0
+
+        header(1:23) = [ &
+            "Rainfall_corr", &
+            "PET_corr     ", &
+            "Area_corr    ", &
+            "Conc_time    ", &
+            "Prop_time    ", &
+            "Thorn_cap    ", &
+            "Progr_cap    ", &
+            "Trans_hl_seep", &
+            "Trans_coeff  ", &
+            "Overflow_thre", &
+            "Overflow_hl  ", &
+            "Snow_max_ret ", &
+            "Snow_soil_mel", &
+            "Snow_temp_cor", &
+            "Snow_evap cor", &
+            "Snow_rain_cor", &
+            "Snow_deg_coef", &
+            "Snow_deg_temp", &
+            "Pump_riv_rise", &
+            "Pump_riv_fall", &
+            "Pump_gw_rise ", &
+            "Pump_gw_fall ", &
+            "Gw_storage   " &
+        ]
+
+        gw_header = [ &
+            "Gw_drainag.", &
+            "Gw_baseflo.", &
+            "Gw_exchang.", &
+            "Gw_thresho.", &
+            "Gw_overflo." &
+        ]
+
+        do i = 1, basin_tree%ngw_reservoir
+            do j = 1, size(gw_header)
+                write(header(n  + 5 * (i-1) + j), "(A, I0)") trim(gw_header(j)), i
+            enddo
+        enddo
+
+        open(action='write', file=trim(name), iostat=ierr, newunit=iul)
+
+        write(fmt, '("(", I0, "(A13, ", A, "), A13)")') &
+            size(header) - 1, '";"'
+        write(iul, trim(fmt)) (trim(header(i)), i = 1, size(header))
+            
+        write(fmt, '("(", I0, "(F13.5, ", A, "), F13.5)")') &
+            size(header) - 1, '";"'
+
+        associate(bas => basin_tree%basins)
+        do i = 1, basin_tree%nbasin
+            record(1) = bas(i)%correction%rainfall%value
+            record(2) = bas(i)%correction%pet%value
+            record(3) = bas(i)%correction%area%value
+            record(4) = bas(i)%river%concentration%time%value
+            record(5) = bas(i)%river%propagation%time%value
+            record(6) = bas(i)%thornthwaite%capacity%value
+            record(7) = bas(i)%edijatno%capacity%value
+            record(8) = bas(i)%transfer%halflife%time%value
+            record(9) = bas(i)%transfer%runoffseepage%value
+            record(10) = bas(i)%transfer%overflow%threshold%value
+            record(11) = bas(i)%transfer%overflow%halflife%time%value
+            record(12) = bas(i)%snow%max_retention%value
+            record(13) = bas(i)%snow%soil_melting%value
+            record(14) = bas(i)%snow%correction%temperature%value
+            record(15) = bas(i)%snow%correction%evaporation%value
+            record(16) = bas(i)%snow%correction%rainfall_melting%value
+            record(17) = bas(i)%snow%degree_day%coefficient%value
+            record(18) = bas(i)%snow%degree_day%temperature%value
+            record(19) = bas(i)%pumping%river%halflife_rise%time%value
+            record(20) = bas(i)%pumping%river%halflife_fall%time%value
+            record(21) = bas(i)%pumping%gw%halflife_rise%time%value
+            record(22) = bas(i)%pumping%gw%halflife_fall%time%value
+            record(23) = bas(i)%gw%storage%coefficient%value
+            do j = 1, basin_tree%ngw_reservoir
+                if (j <= size(bas(i)%gw%res)) then
+                    record(n + 5 * (j-1) + 1) = bas(i)%gw%res(j)%halflife%tdrain%value
+                    record(n + 5 * (j-1) + 2) = bas(i)%gw%res(j)%halflife%tbaseflow%value
+                    record(n + 5 * (j-1) + 3) = bas(i)%gw%res(j)%exchanges%value
+                    record(n + 5 * (j-1) + 4) = bas(i)%gw%res(j)%overflow%halflife%time%value
+                    record(n + 5 * (j-1) + 5) = bas(i)%gw%res(j)%overflow%threshold%value
+                endif
+            enddo
+            write(iul, trim(fmt)) record
+        enddo
+        end associate
+
+        close(iul)
+    end subroutine
+
+    subroutine write_metrics_watertable(name, crit)
+        character(len=*), intent(in) :: name
+        type(metrics_groundwater), intent(in) :: crit(:)
+
+        call write_metrics(name, crit)
+    end subroutine
+
+    subroutine write_metrics_riverflow(name, crit)
+        character(len=*), intent(in) :: name
+        type(metrics_riverflow), intent(in) :: crit(:)
+
+        call write_metrics(name, crit)
+    end subroutine
+
+    subroutine write_metrics(name, crit)
+        character(len=*), intent(in) :: name
+        class(abstract_metrics), intent(in) :: crit(:)
+
+        real, allocatable :: metrics(:)
+        character(len=16), allocatable :: header(:)
+        character(len=32) :: fmt
+        integer :: i
+        integer :: iul, ierr
+        integer :: s
+
+        select type(crit)
+        class is (metrics_groundwater)
+            allocate(header(1))
+            allocate(metrics(1))
+            header = ["NSE"]
+        class is (metrics_riverflow)
+            allocate(header(10))
+            allocate(metrics(10))
+            header(1) = "NSE"
+            header(2) = "KGE"
+            header(3) = "KGE_2012"
+            header(4) = "NSE_sqrt"
+            header(5) = "KGE_sqrt"
+            header(6) = "KGE_2012_sqrt"
+            header(7) = "NSE_log"
+            header(8) = "KGE_log"
+            header(9) = "KGE_2012_log"
+            header(10) = "Ratio"
+        end select
+
+        open(action='write', file=trim(name), iostat=ierr, newunit=iul)
+
+        s = size(header)
+        if (s == 1) then
+            write(fmt, '("(A13)")')
+        else
+            write(fmt, '("(", I0, "(A13, ", A, "), A13)")') &
+                s - 1, '";"'
+        endif
+        write(iul, trim(fmt)) (trim(header(i)), i = 1, s)
+            
+        if (s == 1) then
+            write(fmt, '("(F13.2)")')
+        else
+            write(fmt, '("(", I0, "(F13.2, ", A, "), F13.2)")') &
+                s - 1, '";"'
+        endif
+
+        do i = 1, size(crit)
+            metrics(1) = crit(i)%nse
+            select type(crit)
+            class is (metrics_riverflow)
+                metrics(2) = crit(i)%kge
+                metrics(3) = crit(i)%kge_2012
+                metrics(4) = crit(i)%nse_sqrt
+                metrics(5) = crit(i)%kge_sqrt
+                metrics(6) = crit(i)%kge_2012_sqrt
+                metrics(7) = crit(i)%nse_log
+                metrics(8) = crit(i)%kge_log
+                metrics(9) = crit(i)%kge_2012_log
+                metrics(10) = crit(i)%ratio
+            end select
+            write(iul, trim(fmt)) metrics
+        enddo
+
+        close(iul)
+    end subroutine
+
+    subroutine write_riverflow(self, name, basin_tree, istart, iend)
+        class(output_collection), intent(inout) :: self
+        character(len=*), intent(in) :: name
+        type(tree), intent(in) :: basin_tree
+        integer, optional, intent(in) :: istart
+        integer, optional, intent(in) :: iend
+
+        call self%write_output( &
+            name, self%riverflow, basin_tree, istart, iend &
+        )
+    end subroutine
+
+    subroutine write_watertable(self, name, basin_tree, istart, iend)
+        class(output_collection), intent(inout) :: self
+        character(len=*), intent(in) :: name
+        type(tree), intent(in) :: basin_tree
+        integer, optional, intent(in) :: istart
+        integer, optional, intent(in) :: iend
+
+        call self%write_output( &
+            name, self%watertable, basin_tree, istart, iend &
+        )
+    end subroutine
+
+    subroutine write_output(self, name, field, basin_tree, istart, iend)
+        class(output_collection), intent(inout) :: self
+        character(len=*), intent(in) :: name
+        type(output), intent(inout) :: field
+        type(tree), intent(in) :: basin_tree
+        integer, optional, intent(in) :: istart
+        integer, optional, intent(in) :: iend
+
+        integer :: kstart
+        integer :: kend
+
+        kstart = 1
+        if (present(istart)) kstart = istart
+        kend = size(self%dates)
+        if (present(iend)) kend = iend
+
+        ! Per variables
+        call field%write( &
+            trim(name), &
+            basin_tree%basins, &
+            self%dates, &
+            istart, iend &
+        )
+    end subroutine
+
+    subroutine write_budget(self, dir, basin_tree)
+        class(output_collection), intent(inout) :: self
+        character(len=*), intent(in) :: dir
+        type(tree), intent(in) :: basin_tree
+
+        integer :: i, j, k
+        integer :: iul
+        integer :: ierr
+        integer :: n
+
+        character(len=1000) :: label
+        character(len=100), allocatable :: header(:)
+        character(len=21) :: gw_header(4)
+        character(len=32) :: fmt
+        real, allocatable :: record(:)
+
+        n = 4
+        allocate(header(n + 1 + 4 * basin_tree%ngw_reservoir))
+        allocate(record(n + 4 * basin_tree%ngw_reservoir))
+
+        gw_header(1) = "Baseflow."
+        gw_header(2) = "Drainage."
+        gw_header(3) = "Exchanges."
+        gw_header(4) = "Groundwater_overflow."
+
+        ! Per basins
+        header(1) = "Date"
+        header(2) = "Total_runoff"
+        header(3) = "Runoff"
+        header(4) = "Seepage"
+        header(5) = "Runoff_overflow"
+        do i = 1, basin_tree%ngw_reservoir
+            do j = 1, size(gw_header)
+                write(header((n + 1) * i + j), "(A, I0)") trim(gw_header(j)), i
+            enddo
+        enddo
+
+        do i = 1, basin_tree%nbasin
+            write(label, "(A, I0, A)") dir// &
+                "/basin_", basin_tree%basins(i)%id_basin, ".csv"
+
+            open(action='write', file=trim(label), iostat=ierr, newunit=iul)
+
+            write(fmt, '("(", I10, "(A, ", A, "), A)")') &
+                size(header) - 1, '";"'
+            write(iul, trim(fmt)) (trim(header(j)), j = 1, size(header))
+
+            write(fmt, '("(A, ", A, I0, "(F15.5, ", A, "), F15.5)")') &
+                '";"', size(header) - 1, '";"'
+
+            do j = 1, self%riverflow%ntimestep
+                record(1) = self%total_runoff%data(j, i)
+                record(2) = self%runoff%data(j, i)
+                record(3) = self%seepage%data(j, i)
+                record(4) = self%runoff_overflow%data(j, i)
+                do k = 1, basin_tree%ngw_reservoir
+                    record(n * k + 1) = self%baseflow(k)%data(j, i)
+                    record(n * k + 2) = self%drainage(k)%data(j, i)
+                    record(n * k + 3) = self%exchanges_flow(k)%data(j, i)
+                    record(n * k + 4) = self%gw_overflow(k)%data(j, i)
+                enddo
+                write(iul, fmt) self%dates(j)%strftime("%F %H:%M:%S"), record(:)
+            enddo
+            
+            close(iul)
+        enddo
+    end subroutine
+
+    subroutine write_states(self, name)
+        class(output_collection), intent(inout) :: self
+        character(len=*), intent(in) :: name
+
+        character(len=100), allocatable :: header(:)
+        character(len=32) :: fmt
+        integer :: i, j
+        integer :: nbasin, ngw_res
+        integer :: n
+        integer :: ierr, iul
+        real, allocatable :: record(:)
+
+        open(action='write', file=trim(name), iostat=ierr, newunit=iul)
+
+        n = 5
+        ngw_res = size(self%final_states%states(1)%h_groundwater)
+        nbasin = size(self%final_states%states)
+
+        allocate(header(n + ngw_res))
+        allocate(record(n + ngw_res))
+
+        header(1) = "h_thornthwaite"
+        header(2) = 'h_progressive'
+        header(3) = 'h_transfer'
+        header(4) = 'h_snow'
+        header(5) = 'r_snow'
+
+        do i = 1, ngw_res
+            write(header(n + i), '(A, I0)') 'h_groundwater.', i
+        enddo
+        
+        write(fmt, '("(", I10, "(A, ", A, "), A)")') &
+            size(header) - 1, '" "'
+        write(iul, trim(fmt)) (trim(header(j)), j = 1, size(header))
+
+        write(fmt, '("(A, ", A, I0, "(F15.5, ", A, "), F15.5)")') &
+            '" "', size(header) - 1, '" "'
+
+        do i = 1, nbasin
+            record(1) = self%final_states%states(i)%h_thornthwaite
+            record(2) = self%final_states%states(i)%h_edijatno
+            record(3) = self%final_states%states(i)%h_transfer
+            record(4) = self%final_states%states(i)%h_snow
+            record(5) = self%final_states%states(i)%r_snow
+            do j = 1, ngw_res
+                record(n + j) = self%final_states%states(i)%h_groundwater(j)
+            enddo
+            write(iul, fmt) record(:)
+        enddo
+
+        close(iul)
+    end subroutine
+
+end module mod_output_collection

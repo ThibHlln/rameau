@@ -2,7 +2,7 @@
 name = 'pygardenia'
 version = '0.0.1'
 description = 'Hydrological and transport modelling software developed at the French Geological Survey (BRGM)'
-requires-python = '>=3.9'
+requires-python = '>=3.8'
 readme = 'README.md'
 license = {file = 'LICENSE.txt'}
 authors = [
@@ -31,12 +31,12 @@ doc = [
 build-backend = 'mesonpy'
 requires = [
   'meson-python',
-  'cython',
   'meson',
   'numpy',
   'pandas',
   'fypp',
-  'ninja'
+  'ninja',
+  'nanobind==1.8.0'
 ]
 
 [tool.spin]
@@ -56,10 +56,7 @@ addopts = "-s"
 install = ['--tags=runtime, python-runtime']
 
 [tool.cibuildwheel]
-#build = "cp310-*"
-# Disable building PyPy wheels on all platforms
 skip = "pp*"
-#
+
 [tool.cibuildwheel.linux]
 archs = ["x86_64"]
-#manylinux-x86_64-image = "manylinux2014"

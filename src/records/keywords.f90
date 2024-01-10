@@ -13,7 +13,7 @@ module mod_keywords
     character(:), allocatable :: ycoefficient
     character(:), allocatable :: yconc
     character(:), allocatable :: ycorrection
-    character(:), allocatable :: ycriteria
+    character(:), allocatable :: ymetrics
     character(:), allocatable :: ycycles
     character(:), allocatable :: ydays
     character(:), allocatable :: ydegreeday
@@ -31,6 +31,7 @@ module mod_keywords
     character(:), allocatable :: yhalflife
     character(:), allocatable :: yhours
     character(:), allocatable :: yinput_format
+    character(:), allocatable :: yis_confluence
     character(:), allocatable :: ylast
     character(:), allocatable :: yloss
     character(:), allocatable :: ymax
@@ -67,9 +68,11 @@ module mod_keywords
     character(:), allocatable :: yriverobs
     character(:), allocatable :: yriverpumping
     character(:), allocatable :: yrunsee
+    character(:), allocatable :: ysameas
     character(:), allocatable :: yscope
     character(:), allocatable :: yseconds
     character(:), allocatable :: yselected_basins
+    character(:), allocatable :: ymethod
     character(:), allocatable :: ysnow
     character(:), allocatable :: yspinup
     character(:), allocatable :: ystarting_date
@@ -102,23 +105,23 @@ contains
 
     subroutine init_keywords()
         call set_key(yarea, 'area')
-        call set_key(ybaseflow, 'halflife-baseflow')
-        call set_key(ybaselevel, 'baselevel')
+        call set_key(ybaseflow, 'halflife_baseflow')
+        call set_key(ybaselevel, 'base_level')
         call set_key(ybasin, 'basin')
         call set_key(ybudget, 'budget')
         call set_key(ycap, 'capacity')
         call set_key(ycoefficient, 'coefficient')
         call set_key(yconc, 'concentration')
         call set_key(ycorrection, 'correction')
-        call set_key(ycriteria, 'criteria')
+        call set_key(ymetrics, 'metrics')
         call set_key(ycycles,'cycles')
         call set_key(ydays, 'days')
         call set_key(ydegreeday, 'degreeday')
-        call set_key(ydrainage, 'halflife-drainage')
-        call set_key(yemission, 'emission-date')
-        call set_key(yending_date, 'ending-date')
+        call set_key(ydrainage, 'halflife_drainage')
+        call set_key(yemission, 'emission_date')
+        call set_key(yending_date, 'ending_date')
         call set_key(yexchanges, 'exchanges')
-        call set_key(yfall , 'halflife-fall')
+        call set_key(yfall , 'halflife_fall')
         call set_key(yfiles, 'files')
         call set_key(yfirst, 'first')
         call set_key(yforecast, 'forecast')
@@ -127,22 +130,23 @@ contains
         call set_key(ygwpumping, 'groundwaterpumping')
         call set_key(yhalflife, 'halflife')
         call set_key(yhours, 'hours')
-        call set_key(yinput_format, 'input-format')
+        call set_key(yinput_format, 'input_format')
+        call set_key(yis_confluence, 'is_confluence')
         call set_key(ylast, 'last')
         call set_key(yloss, 'loss')
         call set_key(ymax, 'upper')
         call set_key(ymaxit, 'maxit')
         call set_key(ymelting, 'melting')
-        call set_key(ymembers, 'year-members')
+        call set_key(ymembers, 'year_members')
         call set_key(ymeteo, 'meteo')
-        call set_key(ymeteo_files, 'multiple-meteo-files')
+        call set_key(ymeteo_files, 'meteo_files')
         call set_key(ymin, 'lower')
         call set_key(yminimum, 'minimum')
         call set_key(yminutes, 'minutes')
         call set_key(yname, 'name')
         call set_key(ynorain, 'norain')
         call set_key(yobslim, 'obslim')
-        call set_key(yobjective_function, 'river-objective-function')
+        call set_key(yobjective_function, 'river_objective_function')
         call set_key(yopti, 'opti')
         call set_key(yoptimization, 'optimization')
         call set_key(youtput_format, 'outputs')
@@ -155,21 +159,23 @@ contains
         call set_key(ypumping, 'pumping')
         call set_key(ypumping_date, 'pumping_date')
         call set_key(yquantiles, "quantiles")
-        call set_key(yquantiles_output, "quantiles-output")
+        call set_key(yquantiles_output, "quantiles_output")
         call set_key(yrainfall, 'rainfall')
         call set_key(yregression, 'regression')
         call set_key(yretention, 'retention')
-        call set_key(yrise , 'halflife-rise')
+        call set_key(yrise , 'halflife_rise')
         call set_key(yriver, 'river')
         call set_key(yriverobs, 'riverobs')
         call set_key(yriverpumping, 'riverpumping')
         call set_key(yrunsee, 'runsee')
+        call set_key(ysameas, 'sameas')
         call set_key(yscope, 'scope')
         call set_key(yseconds, 'seconds')
-        call set_key(yselected_basins, 'method')
+        call set_key(yselected_basins, 'selected_basins')
+        call set_key(ymethod, 'method')
         call set_key(ysnow, 'snow')
         call set_key(yspinup, 'spinup')
-        call set_key(ystarting_date, 'starting-date')
+        call set_key(ystarting_date, 'starting_date')
         call set_key(ystates, 'states')
         call set_key(ystep, 'step')
         call set_key(ystorage, 'storage')
@@ -180,9 +186,9 @@ contains
         call set_key(ytransfer, 'transfer')
         call set_key(ytransformation, 'transformation')
         call set_key(ytree, 'tree')
-        call set_key(ytstep, 'time-step')
+        call set_key(ytstep, 'time_step')
         call set_key(yval, 'value')
-        call set_key(ywatertable, 'watertable')
+        call set_key(ywatertable, 'observed_reservoir')
         call set_key(yweight, 'weight')
         call set_key(yweights, 'weights')
         call set_key(yzones, 'columns')
