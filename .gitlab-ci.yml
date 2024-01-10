@@ -4,13 +4,17 @@ stages:
   - build
   - deploy
 
+before_script:
+  - python --version
+
 build:
   tags:
     - brgm
     - docker
   stage: build
   script:
-    - pip install cibuildwheel==2.16.1
+    - echo python --version
+    - pip install cibuildwheel
     - cibuildwheel --output-dir wheelhouse
   artifacts:
     paths:
