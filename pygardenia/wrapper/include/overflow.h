@@ -1,9 +1,7 @@
-#include <nanobind/nanobind.h>
+#ifndef OVERFLOW
+#define OVERFLOW
 #include <nanobind/stl/string.h>
 #include "parameter.h"
-
-namespace nb = nanobind;
-
 
 class COverflow {
     private:
@@ -20,3 +18,4 @@ class COverflow {
         void setLoss(std::string &s);
         std::string getLoss();
 };
+#endif

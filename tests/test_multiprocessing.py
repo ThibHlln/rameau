@@ -5,30 +5,30 @@ from functools import partial
 import pandas as pd
 import numpy as np
 
-import pygardenia.core as pg
+import pygardenia as pg
 
-def task(date, model):
+def task(date, model: pg.core.Model):
     sim = model.run_forecast(
         emission_date=date,
         scope=datetime.timedelta(days=4)
     )
     res = []
-    for data in sim.forecast_output_control.riverflow:
-        res.append(data.data)
+    for data in sim._m.getForecastOutputs().getRiverflow():
+        res.append(data.getData())
     return np.array(res)
 
 class TestParallel(unittest.TestCase):
     def setUp(self):
-        inputs = pg.InputControl(
+        inputs = pg.core.inputs.InputCollection(
             rainfall=np.random.random((900, 2)),
             pet=np.random.random((900, 2)),
             dates = pd.date_range(start="2000-1-1", periods=900)
         )
-        tree = pg.Tree(
-            basins=[pg.Basin(), pg.Basin()],
+        tree = pg.core.Tree(
+            basins=[pg.core.Basin(), pg.core.Basin()],
             connection={1:2, 2:0}
         )
-        self.model = pg.Model(tree, inputs)
+        self.model = pg.core.Model(tree, inputs)
 
     def test_multiprocessing_run_forecast(self):
         import multiprocessing

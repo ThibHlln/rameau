@@ -20,40 +20,38 @@ class HalflifeCorrection(AbstractWrapper):
     groundwater: dict or :py:class:`pygardenia.core.forecast.HalflifeParameter`, optional
     """
 
-    _computed_attributes = ('river', 'groundwater')
+    _computed_attributes = 'river', 'groundwater'
+    _c_class = CHalflifeCorrection
 
     def __init__(
             self,
             river: Optional[Union[dict, HalflifeParameter]] = None,
             groundwater: Optional[Union[dict, HalflifeParameter]] = None,
         ) -> None: 
-        self._m = CHalflifeCorrection()
-
-        self.river: HalflifeParameter
-        self.groundwater: HalflifeParameter
+        self._init_c()
 
         if river is not None:
             self.river = _build_type(river, HalflifeParameter)
         if groundwater is not None:
             self.groundwater = _build_type(groundwater, HalflifeParameter)
         
-        @property
-        @wrap_property(HalflifeParameter)
-        def river(self):
-            return self._m.river
+    @property
+    @wrap_property(HalflifeParameter)
+    def river(self) -> HalflifeParameter:
+        return self._m.getRiver()
 
-        @river.setter
-        def river(self, v: HalflifeParameter):
-            self._m.river = v._m
-        
-        @property
-        @wrap_property(HalflifeParameter)
-        def groundwater(self):
-            return self._m.groundwater
+    @river.setter
+    def river(self, v: HalflifeParameter) -> None:
+        self._m.setRiver(v._m)
+    
+    @property
+    @wrap_property(HalflifeParameter)
+    def groundwater(self) -> HalflifeParameter:
+        return self._m.getGroundwater()
 
-        @groundwater.setter
-        def groundwater(self, v: HalflifeParameter):
-            self._m.groundwater = v._m
+    @groundwater.setter
+    def groundwater(self, v: HalflifeParameter) -> None:
+        self._m.setGroundwater(v._m)
 
 
 

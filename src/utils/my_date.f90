@@ -23,7 +23,7 @@ module mod_my_date
 
     type :: my_date
         type(datetime) :: date
-        integer(i8) :: date_sec = huge(ii)
+        integer(i8) :: date_sec
     contains
         procedure :: init => init_from_date
         procedure :: init_from_sec
@@ -37,8 +37,12 @@ contains
         type(timedelta) :: dt
 
         self%date = date
-        dt = self%date - datetime(1900, 1, 1)
-        self%date_sec = int(dt%total_seconds(), i8)
+        if (date /= datetime(9999, 12, 31)) then
+            dt = self%date - datetime(1970, 1, 1)
+            self%date_sec = int(dt%total_seconds(), i8)
+        else
+            self%date_sec = huge(ii)
+        endif
     end subroutine
 
     subroutine init_from_sec(self, date_sec)
@@ -64,6 +68,6 @@ contains
         iminutes = int(minutes)
         seconds = (minutes - iminutes) * m2s
         iseconds = int(seconds)
-        self%date = datetime(1900, 1, 1) + timedelta(days=idays, minutes=iminutes, seconds=iseconds)
+        self%date = datetime(1970, 1, 1) + timedelta(days=idays, minutes=iminutes, seconds=iseconds)
     end subroutine
 end module

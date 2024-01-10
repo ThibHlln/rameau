@@ -8,19 +8,19 @@ module mod_model
 
     use mod_tree
 
-    use mod_input_control
-    use mod_output_control
+    use mod_input_collection
+    use mod_output_collection
     use mod_opti_control
     use mod_forecast_control
-    use mod_states_control
+    use mod_states_collection
 
     use mod_common_record
     use mod_basin_record
 
-    use mod_spinup_options
-    use mod_forecast_options
-    use mod_optimization_options
-    use mod_simulation_options
+    use mod_spinup_settings
+    use mod_forecast_settings
+    use mod_optimization_settings
+    use mod_simulation_settings
 
     use mod_output_format
 
@@ -39,13 +39,14 @@ module mod_model
 
     type :: model
         type(tree) :: basin_tree
-        type(input_control) :: inputc
-        type(states_control) :: init_statesc
-        type(simulation_options) :: sim_opts
+        type(input_collection) :: inputc
+        type(states_collection) :: init_statesc
+        type(simulation_settings) :: sim_opts
 
         type(output_format) :: output_fmt
         type(opti_control) :: optic
         type(forecast_control) :: forecastc
+        type(error_type), allocatable :: error
     contains
         procedure :: check_statesc_nbasin
         procedure :: limit_observations
@@ -98,6 +99,8 @@ contains
 
         call bas%basin_tree%config_tree_from_file(com%filenames%tree, error)
         if (allocated(error)) return
+        call bas%basin_tree%set_nconfl()
+        call bas%basin_tree%set_strahler_order()
 
         call bas%load(trim(file_toml), context, error)
         if (allocated(error)) return
@@ -161,8 +164,8 @@ contains
                     associate (ol => self%basin_tree%basins(i)%river%obslim)
                     if (ol(1) - ol(2) >= 1e-6) then
                         where(obs(:, i) /= self%inputc%riverobs%nodata)
-                            where(obs(:, i) < ol(1)) obs(:, i) = ol(1)
-                            where(obs(:, i) > ol(2)) obs(:, i) = ol(2)
+                            where(obs(:, i) < ol(1)) obs(:, i) = self%inputc%riverobs%nodata
+                            where(obs(:, i) > ol(2)) obs(:, i) = self%inputc%riverobs%nodata
                         end where
                     endif
                     end associate
@@ -178,8 +181,8 @@ contains
                     associate(ol => self%basin_tree%basins(i)%gw%obslim)
                     if (ol(1) - ol(2) >= 1e-6) then
                         where(obs(:, i) /= self%inputc%groundwaterobs%nodata)
-                            where(obs(:, i) < ol(1)) obs(:, i) = ol(1)
-                            where(obs(:, i) > ol(2)) obs(:, i) = ol(2)
+                            where(obs(:, i) < ol(1)) obs(:, i) = self%inputc%groundwaterobs%nodata
+                            where(obs(:, i) > ol(2)) obs(:, i) = self%inputc%groundwaterobs%nodata
                         end where
                     endif
                     end associate
@@ -259,7 +262,7 @@ contains
     subroutine model_dump_to_toml(self, file_toml, sim_opts, basin_tree)
         class(model), intent(inout) :: self
         character(len=*), intent(in) :: file_toml
-        type(simulation_options), intent(in) :: sim_opts
+        type(simulation_settings), intent(in) :: sim_opts
         type(tree), intent(in) :: basin_tree
 
         type(common_record) :: com
@@ -306,14 +309,14 @@ contains
             call sim%outputc%write_budget(dir2, sim%basin_tree)
         endif
 
-        if (self%output_fmt%criteria) then
-            name = trim(dir)//'/criteria_watertable.csv'
-            call write_criteria_watertable( &
-                name, sim%outputc%crit_gw &
+        if (self%output_fmt%metrics) then
+            name = trim(dir)//'/metrics_watertable.csv'
+            call write_metrics_watertable( &
+                name, sim%outputc%metrics_gw &
             )
-            name = trim(dir)//'/criteria_riverflow.csv'
-            call write_criteria_riverflow( &
-                name, sim%outputc%crit_river &
+            name = trim(dir)//'/metrics_riverflow.csv'
+            call write_metrics_riverflow( &
+                name, sim%outputc%metrics_river &
             )
         endif
 
@@ -357,11 +360,11 @@ contains
                 call self%write_simulation(dir, sim, error)
                 if (allocated(error)) return
 
-                name = trim(dir)//'/criteria_optimization_watertable.csv'
-                call write_criteria(name, sim%outputc%crit_opti_gw)
-                name = trim(dir)//'/criteria_optimization_riverflow.csv'
-                call write_criteria( &
-                    name, sim%outputc%crit_opti_river &
+                name = trim(dir)//'/metrics_optimization_watertable.csv'
+                call write_metrics(name, sim%outputc%metrics_opti_gw)
+                name = trim(dir)//'/metrics_optimization_riverflow.csv'
+                call write_metrics( &
+                    name, sim%outputc%metrics_opti_river &
                 )
             endif
         end select
@@ -382,8 +385,8 @@ contains
         class(simulation), intent(out) :: sim
         type(error_type), allocatable, intent(out) :: error
 
-        type(output_control) :: outputc
-        type(input_control) :: inputc
+        type(output_collection) :: outputc
+        type(input_collection) :: inputc
 
         inputc = self%inputc
 
@@ -400,7 +403,7 @@ contains
 
         call sim%init(self%sim_opts, inputc, outputc, self%basin_tree)
         call sim%run(self%init_statesc)
-        call sim%set_criteria()
+        call sim%set_metrics()
         call sim%set_final_states()
     end subroutine
 
@@ -410,11 +413,11 @@ contains
         class(model), intent(inout) :: self
         class(simulation), intent(out) :: sim
         type(error_type), allocatable, intent(out) :: error
-        type(optimization_options), intent(in), optional :: opt
+        type(optimization_settings), intent(in), optional :: opt
 
-        type(output_control) :: outputc
-        type(input_control) :: inputc
-        type(optimization_options) :: opt_save
+        type(output_collection) :: outputc
+        type(input_collection) :: inputc
+        type(optimization_settings) :: opt_save
 
         inputc = self%inputc
 
@@ -447,13 +450,13 @@ contains
         class(model), intent(inout) :: self
         class(simulation), intent(out) :: sim
         type(error_type), allocatable, intent(out) :: error
-        type(forecast_options), intent(in), optional :: fcast
+        type(forecast_settings), intent(in), optional :: fcast
 
-        type(input_control) :: inputc
-        type(input_control) :: inputc_ntimestep
-        type(output_control) :: outputc
-        type(forecast_options) :: fcast_save
-        type(states_control) :: statesc
+        type(input_collection) :: inputc
+        type(input_collection) :: inputc_ntimestep
+        type(output_collection) :: outputc
+        type(forecast_settings) :: fcast_save
+        type(states_collection) :: statesc
 
         if (present(fcast)) then
             fcast_save = self%forecastc%fcast
@@ -527,7 +530,7 @@ contains
 
     subroutine init_inputc_fcast(self, inputc, ntimestep, dates)
         class(model), intent(inout) :: self
-        type(input_control), intent(out) :: inputc
+        type(input_collection), intent(out) :: inputc
         integer, intent(in) :: ntimestep
         type(my_date), intent(in) :: dates(:)
 

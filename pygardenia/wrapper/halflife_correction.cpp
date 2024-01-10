@@ -12,8 +12,7 @@ extern "C" void halflife_correction_get_river(void *ptr, void *ptr1);
 extern "C" void halflife_correction_set_groundwater(void *ptr, void *ptr1);
 extern "C" void halflife_correction_get_groundwater(void *ptr, void *ptr1);
 
-CHalflifeCorrection::CHalflifeCorrection(bool alloc) {
-    _alloc = alloc;
+CHalflifeCorrection::CHalflifeCorrection(bool alloc) : _alloc { alloc} {
     if (_alloc) {
         halflife_correction_alloc(&_ptr);
     }
@@ -49,12 +48,8 @@ CHalflifeParameter CHalflifeCorrection::getGroundwater() {
 void init_halflife_correction(nb::module_ &m) {
     nb::class_<CHalflifeCorrection>(m, "CHalflifeCorrection")
         .def(nb::init<bool>(), "alloc"_a = true)
-        .def_prop_rw("river",
-            [](CHalflifeCorrection &t) { return t.getRiver(); },
-            [](CHalflifeCorrection &t, CHalflifeParameter &v) { t.setRiver(v); }
-        )
-        .def_prop_rw("groundwater",
-            [](CHalflifeCorrection &t) { return t.getGroundwater(); },
-            [](CHalflifeCorrection &t, CHalflifeParameter &v) { t.setGroundwater(v); }
-        );
+        .def("getRiver", &CHalflifeCorrection::getRiver)
+        .def("setRiver", &CHalflifeCorrection::setRiver)
+        .def("getGroundwater", &CHalflifeCorrection::getGroundwater)
+        .def("setGroundwater", &CHalflifeCorrection::setGroundwater);
 }

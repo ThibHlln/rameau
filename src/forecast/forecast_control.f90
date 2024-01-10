@@ -6,13 +6,13 @@ module mod_forecast_control
     
     use mod_input
     use mod_multiple_inputs
-    use mod_forecast_options
+    use mod_forecast_settings
     use mod_tree
-    use mod_input_control
-    use mod_output_control
-    use mod_forecast_output_control
+    use mod_input_collection
+    use mod_output_collection
+    use mod_forecast_output_collection
     use mod_forecast_simulation
-    use mod_states_control
+    use mod_states_collection
     use mod_forecast_quantiles
     use mod_my_date
     use mod_member
@@ -30,8 +30,8 @@ module mod_forecast_control
     integer, private :: emit_year
 
     type :: forecast_control
-        type(forecast_options) :: fcast
-        !type(states_control) :: init_statesc
+        type(forecast_settings) :: fcast
+        !type(states_collection) :: init_statesc
         integer :: iemission
         integer :: ntimestep
         integer, private :: nbasin
@@ -60,7 +60,7 @@ contains
     
     subroutine init_forecast_control(self, fcast)
         class(forecast_control), intent(inout) :: self
-        type(forecast_options), intent(in) :: fcast
+        type(forecast_settings), intent(in) :: fcast
 
         self%fcast = fcast
     end subroutine
@@ -177,7 +177,7 @@ contains
 
     subroutine config_forecast(self, inputc, basin_tree, error)
         class(forecast_control), intent(inout) :: self
-        type(input_control), intent(inout) :: inputc
+        type(input_collection), intent(inout) :: inputc
         type(tree), intent(in) :: basin_tree
         type(error_type), allocatable, intent(out) :: error
 
@@ -275,8 +275,8 @@ contains
         !! emission date
         class(forecast_control), intent(inout) :: self
         type(forecast_simulation), intent(inout) :: sim
-        type(states_control), intent(inout) :: init_states
-        type(states_control), intent(inout) :: final_states
+        type(states_collection), intent(inout) :: init_states
+        type(states_collection), intent(inout) :: final_states
 
         ! Run until emission date
         call sim%run( &
@@ -291,10 +291,10 @@ contains
         !! Emit the ensemble forecast
         class(forecast_control), intent(inout) :: self
         type(forecast_simulation), intent(inout) :: sim
-        type(states_control), intent(in) :: emit_states
+        type(states_collection), intent(in) :: emit_states
         type(error_type), allocatable, intent(out) :: error
 
-        type(input_control), target :: inputc_save
+        type(input_collection), target :: inputc_save
         type(my_date) :: start_date
         type(datetime) :: date
         integer(i8) :: end_sec
@@ -302,7 +302,7 @@ contains
         integer :: istart
         integer :: iend
         integer :: nmembers
-        type(forecast_output_control) :: oc_local
+        type(forecast_output_collection) :: oc_local
 
         nmembers = size(self%year_members)
 
@@ -429,8 +429,8 @@ contains
 
     subroutine set_quantiles(self, oc_local, oc_quantile)
         class(forecast_control), intent(inout) :: self
-        type(forecast_output_control), intent(in) :: oc_local
-        type(forecast_output_control), intent(out) :: oc_quantile
+        type(forecast_output_collection), intent(in) :: oc_local
+        type(forecast_output_collection), intent(out) :: oc_quantile
 
         integer :: nquantiles
         integer :: istart
@@ -588,8 +588,8 @@ contains
         endif
     end subroutine
 
-    !subroutine reallocate_meteo_input_control(inputc, istart, iend, dates)
-    !    type(input_control), intent(inout) :: inputc
+    !subroutine reallocate_meteo_input_collection(inputc, istart, iend, dates)
+    !    type(input_collection), intent(inout) :: inputc
     !    integer, intent(in) :: istart
     !    integer, intent(in) :: iend
     !    type(my_date), optional, intent(in) :: dates(:)

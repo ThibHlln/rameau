@@ -25,18 +25,15 @@ class TransferReservoir(AbstractWrapper):
     """
 
     _computed_attributes = ("halflife", "runsee", "overflow")
+    _c_class = CTransferReservoir
 
     def __init__(
-            self,
-            halflife: ParameterType = None,
-            runsee: ParameterType = None,
-            overflow: Optional[Union[dict, OverflowParameters]] = None,
-        ) -> None: 
-        self._m = CTransferReservoir()
-
-        self.halflife: Parameter
-        self.runsee: Parameter
-        self.overflow: OverflowParameters
+        self,
+        halflife: ParameterType = None,
+        runsee: ParameterType = None,
+        overflow: Optional[Union[dict, OverflowParameters]] = None,
+    ) -> None: 
+        self._init_c()
 
         if halflife is not None:
             self.halflife = _build_type(halflife, Parameter)
@@ -47,27 +44,27 @@ class TransferReservoir(AbstractWrapper):
     
     @property
     @wrap_property(Parameter)
-    def halflife(self):
-        return self._m.halflife
+    def halflife(self) -> Parameter:
+        return self._m.getHalflife()
 
     @halflife.setter
-    def halflife(self, v: Parameter):
-        self._m.halflife = v._m
+    def halflife(self, v: Parameter) -> None:
+        self._m.setHalflife(v._m)
 
     @property
     @wrap_property(Parameter)
-    def runsee(self):
-        return self._m.runsee
+    def runsee(self) -> Parameter:
+        return self._m.getRunsee()
 
     @runsee.setter
-    def runsee(self, v: Parameter):
-        self._m.runsee = v._m
+    def runsee(self, v: Parameter) -> None:
+        self._m.setRunsee(v._m)
 
     @property
     @wrap_property(OverflowParameters)
-    def overflow(self):
-        return self._m.overflow
+    def overflow(self) -> OverflowParameters:
+        return self._m.getOverflow()
 
     @overflow.setter
-    def overflow(self, v):
-        self._m.overflow = v._m
+    def overflow(self, v) -> None:
+        self._m.setOverflow(v._m)

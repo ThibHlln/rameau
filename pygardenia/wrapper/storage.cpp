@@ -11,8 +11,7 @@ extern "C" void storage_set_coefficient(void *ptr, void *ptr1);
 extern "C" void storage_get_regression(void *ptr, bool *v);
 extern "C" void storage_set_regression(void *ptr, bool *v);
 
-CStorage::CStorage(bool alloc) {
-    _alloc = alloc;
+CStorage::CStorage(bool alloc) : _alloc { alloc} {
     if (_alloc) {
         storage_alloc(&_ptr);
     }
@@ -48,12 +47,8 @@ bool CStorage::getRegression() {
 void init_storage(nb::module_ &m) {
     nb::class_<CStorage>(m, "CStorage")
         .def(nb::init<bool>(), "alloc"_a = true)
-        .def_prop_rw("coefficient",
-            [](CStorage &t) { return t.getCoefficient(); },
-            [](CStorage &t, CParameter &v) { t.setCoefficient(v); }
-        )
-        .def_prop_rw("regression",
-            [](CStorage &t) { return t.getRegression(); },
-            [](CStorage &t, bool &v) { t.setRegression(v); }
-        );
+        .def("getCoefficient", &CStorage::getCoefficient)
+        .def("setCoefficient", &CStorage::setCoefficient)
+        .def("getRegression", &CStorage::getRegression)
+        .def("setRegression", &CStorage::setRegression);
 }

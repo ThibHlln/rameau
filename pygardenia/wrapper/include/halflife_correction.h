@@ -1,7 +1,4 @@
-#include <nanobind/nanobind.h>
 #include "halflife_parameter.h"
-
-namespace nb = nanobind;
 
 class CHalflifeCorrection {
     private:

@@ -28,16 +28,14 @@ class DegreeDayParameters(AbstractWrapper):
     """
 
     _computed_attributes = ("coefficient", "temperature")
+    _c_class = CDegreeDay
 
     def __init__(
             self,
             coefficient: ParameterType = None,
             temperature: ParameterType = None,
         ) -> None: 
-        self._m = CDegreeDay()
-
-        self.coefficient: Parameter
-        self.temperature: Parameter
+        self._init_c()
 
         if coefficient is not None:
             self.coefficient = _build_type(coefficient, Parameter)
@@ -46,18 +44,18 @@ class DegreeDayParameters(AbstractWrapper):
     
     @property
     @wrap_property(Parameter)
-    def coefficient(self):
-        return self._m.coefficient
+    def coefficient(self) -> Parameter:
+        return self._m.getCoefficient()
 
     @coefficient.setter
-    def coefficient(self, v: Parameter):
-        self._m.coefficient = v._m
+    def coefficient(self, v: Parameter) -> None:
+        self._m.setCoefficient(v._m)
 
     @property
     @wrap_property(Parameter)
-    def temperature(self):
-        return self._m.temperature
+    def temperature(self) -> Parameter:
+        return self._m.getTemperature()
 
     @temperature.setter
-    def temperature(self, v: Parameter):
-        self._m.temperature = v._m
+    def temperature(self, v: Parameter) -> None:
+        self._m.setTemperature(v._m)

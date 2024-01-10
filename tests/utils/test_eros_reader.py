@@ -112,15 +112,15 @@ class TestErosReader(unittest.TestCase):
         gw_pump = {i:0 for i in range(1, 12)}
         riv_pump = {i:1 for i in range(1, 12)}
         opt, sim_opt, fmt, basins = eros.read_parameter(eros_file, gw_pump, riv_pump)
-        ref_opt = pg.OptimizationOptions(
+        ref_opt = pg.settings.OptimizationSettings(
             maxit=600,
             starting_date=datetime.datetime(1985, 1, 1),
             transformation='log'
         )
-        ref_fmt = pg.InputFormat()
-        ref_sim_opt = pg.SimulationOptions(
+        ref_fmt = pg.inputs.InputFormat()
+        ref_sim_opt = pg.settings.SimulationSettings(
             starting_date=datetime.datetime(1985, 1, 1),
-            spinup_options=pg.SpinupOptions(
+            spinup_settings=pg.settings.SpinupSettings(
                 ending_date=datetime.datetime(1984, 12, 31),
                 cycles=1
             )
@@ -133,7 +133,7 @@ class TestErosReader(unittest.TestCase):
         self.assertEqual(len(basins), 11)
         self.assertEqual(basins[2].river.area.value, 384)
         self.assertAlmostEqual(
-            basins[2].groundwater.baselevel.value,
+            basins[2].groundwater.base_level.value,
             172.92238, places=2
         )
 
@@ -146,15 +146,15 @@ class TestErosReader(unittest.TestCase):
         opt, sim_opt, fmt, basins = eros.read_parameter(
             eros_file, gw_pump, riv_pump
         )
-        ref_opt = pg.OptimizationOptions(
+        ref_opt = pg.settings.OptimizationSettings(
             maxit=600,
             starting_date=datetime.datetime(1985, 1, 1),
             transformation='log'
         )
-        ref_fmt = pg.InputFormat()
-        ref_sim_opt = pg.SimulationOptions(
+        ref_fmt = pg.inputs.InputFormat()
+        ref_sim_opt = pg.settings.SimulationSettings(
             starting_date=datetime.datetime(1985, 1, 1),
-            spinup_options=pg.SpinupOptions(
+            spinup_settings=pg.settings.SpinupSettings(
                 ending_date=datetime.datetime(1984, 12, 31),
                 cycles=1
             )
@@ -167,7 +167,7 @@ class TestErosReader(unittest.TestCase):
         self.assertEqual(len(basins), 11)
         self.assertEqual(basins[2].river.area.value, 384)
         self.assertAlmostEqual(
-            basins[2].groundwater.baselevel.value,
+            basins[2].groundwater.base_level.value,
             172.92238, places=2
         )
 

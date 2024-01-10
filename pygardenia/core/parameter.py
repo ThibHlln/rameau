@@ -37,21 +37,22 @@ class Parameter(AbstractWrapper):
     """
 
     _computed_attributes = ('value', 'opti', 'lower', 'upper', 'sameas')
+    _c_class = CParameter
 
     def __init__(
-            self,
-            value: float = 0.0,
-            opti: bool = False,
-            lower: float = 0.0,
-            upper: float = 0.0,
-            sameas: int = 0
-        ) -> None: 
-        self._m = CParameter()
-        self.value = float(value)
+        self,
+        value: float = 0.0,
+        opti: bool = False,
+        lower: float = 0.0,
+        upper: float = 0.0,
+        sameas: int = 0
+    ) -> None: 
+        self._init_c()
+        self.value = value
         self.opti = opti
-        self.lower = float(lower)
-        self.upper = float(upper)
-        self.sameas = int(sameas)
+        self.lower = lower
+        self.upper = upper
+        self.sameas = sameas
     
     @property
     def value(self):
@@ -59,7 +60,7 @@ class Parameter(AbstractWrapper):
     
     @value.setter
     def value(self, v):
-        self._m.value = v
+        self._m.value = float(v)
 
     @property
     def lower(self):
@@ -67,7 +68,7 @@ class Parameter(AbstractWrapper):
     
     @lower.setter
     def lower(self, v):
-        self._m.lower = v
+        self._m.lower = float(v)
 
     @property
     def upper(self):
@@ -75,7 +76,7 @@ class Parameter(AbstractWrapper):
     
     @upper.setter
     def upper(self, v):
-        self._m.upper = v
+        self._m.upper = float(v)
 
     @property
     def opti(self):
@@ -91,4 +92,4 @@ class Parameter(AbstractWrapper):
     
     @sameas.setter
     def sameas(self, v):
-        self._m.sameas = v
+        self._m.sameas = int(v)

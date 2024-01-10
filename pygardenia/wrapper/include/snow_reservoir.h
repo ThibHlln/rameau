@@ -1,8 +1,5 @@
-#include <nanobind/nanobind.h>
 #include "degree_day.h"
 #include "snow_correction.h"
-
-namespace nb = nanobind;
 
 class CSnowReservoir {
     private:

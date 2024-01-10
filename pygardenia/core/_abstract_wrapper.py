@@ -1,7 +1,7 @@
 from collections.abc import MutableMapping
 class AbstractWrapper(MutableMapping):
-
-    _computed_attributes = []
+    def _init_c(self):
+        self._m = self._c_class()
 
     def __getitem__(self, __key):
         return getattr(self, __key)
@@ -28,8 +28,15 @@ class AbstractWrapper(MutableMapping):
         return {key: getattr(self, key) for key in self._computed_attributes}
     
     # For pickling
-    def __setstate__(self, state):
-        self.__init__(**state)
+    def __setstate__(self, state: dict):
+        self._init_c()
+        for key, value in state.items():
+            setattr(self, key, value)
+    
+    @classmethod 
+    def makeit(cls):
+        self = cls.__new__(cls)
+        return self
 
     #def __eq__(self, other):
     #    a = []

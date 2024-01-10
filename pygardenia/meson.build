@@ -17,7 +17,7 @@ src = [
     nb_dir + '/src/common.cpp',
     nb_dir + '/src/error.cpp',
     nb_dir + '/src/trampoline.cpp',
-    nb_dir + '/src/implicit.cpp'
+    nb_dir + '/src/implicit.cpp',
 ]
 
 nb_inc = include_directories(
@@ -40,7 +40,7 @@ nb_dep = declare_dependency(
 )
 
 subdir('wrapper')
-#subdir('utils')
+subdir('utils')
 subdir('core')
 
 python_sources = [

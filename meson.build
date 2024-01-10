@@ -1,7 +1,7 @@
 # gardenia 9
 project(
     'gardenia',
-    ['fortran', 'c', 'cpp', 'cython'],
+    ['fortran', 'c', 'cpp'],
     default_options : [
         'buildtype=release',
         'b_vscrt=static_from_buildtype',

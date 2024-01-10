@@ -15,7 +15,7 @@ def create_model_from_eros(path, encoding='latin-1'):
     name = {row.iloc[0]:row.iloc[-1] for _, row in df.iterrows()}
     gw_pump = {row.iloc[0]:row.iloc[-2] for _, row in df.iterrows()}
     riv_pump = {row.iloc[0]:row.iloc[-3] for _, row in df.iterrows()}
-    files2 = pg.Files(
+    files2 = pg.FilePaths(
         rainfall=files["rainfall"],
         pet=files["pet"],
         temperature=files["temperature"],
@@ -24,11 +24,10 @@ def create_model_from_eros(path, encoding='latin-1'):
         riverpumping=files["riverpumping"],
         groundwaterobs=files["groundwaterobs"],
     )
-    optimization, sim_opts, input_format, basins = eros.read_parameter(
+    opt_opts, sim_opts, input_format, basins = eros.read_parameter(
         files["ros"], gw_pump, riv_pump, encoding=encoding
     )
-    inputs = pg.InputControl.from_files(
-        len(name),
+    inputs = pg.inputs.InputCollection.from_files(
         rainfall=files2.rainfall,
         pet=files2.pet,
         temperature=files2.temperature,
@@ -48,10 +47,10 @@ def create_model_from_eros(path, encoding='latin-1'):
     )
     model = pg.Model(
         tree=tree,
-        input_control=inputs,
-        simulation_options=sim_opts
+        input_collection=inputs,
+        simulation_settings=sim_opts,
+        optimization_settings=opt_opts
     )
-    model.optimization_options = optimization
     return model
 
 def scan_version_proj(line):
@@ -183,8 +182,8 @@ class ErosReader():
     
     def read_parameter(self, filename, gw_pump, riv_pump, encoding='latin-1'):
         optimization = {}
-        simulation_options = {}
-        spinup_options = {}
+        simulation_settings = {}
+        spinup_settings = {}
         input_format = {}
         with open(filename, 'r', encoding=encoding) as f:
             for line in f:
@@ -201,11 +200,11 @@ class ErosReader():
             else:
                 starting_date = datetime.datetime(fyear + start, 1, 1)
             optimization["starting_date"] = starting_date
-            simulation_options["starting_date"] = starting_date
-            spinup_options["ending_date"] = starting_date - datetime.timedelta(1)
-            spinup_options["cycles"] = left_int_equal(f.readline())
-            if spinup_options["cycles"] == 0:
-                spinup_options["cycles"] = 1
+            simulation_settings["starting_date"] = starting_date
+            spinup_settings["ending_date"] = starting_date - datetime.timedelta(1)
+            spinup_settings["cycles"] = left_int_equal(f.readline())
+            if spinup_settings["cycles"] == 0:
+                spinup_settings["cycles"] = 1
             final = left_int_equal(f.readline())
             if (final < 0): # Last year number if negative
                 if hydro == 1:
@@ -394,7 +393,7 @@ class ErosReader():
                 val, opt = float_opt(f.readline())
                 area = dict(value=val, opti=opt)
                 val, opt = float_opt(f.readline())
-                baselevel = dict(value=val, opti=opt)
+                base_level = dict(value=val, opti=opt)
                 val, opt, _ = float_opt_mem(f.readline())
                 correction_rainfall.update(dict(value=val, opti=opt))
                 val, opt, _ = float_opt_mem(f.readline())
@@ -473,7 +472,7 @@ class ErosReader():
                 groundwater_fall.update(dict(value=val, opti=opt))
                 for _ in range(26):
                     line = f.readline()
-                correction = pg.Correction(
+                correction = pg.CorrectionParameters(
                     area=correction_area,
                     rainfall=correction_rainfall,
                     pet=correction_pet
@@ -488,60 +487,60 @@ class ErosReader():
                 transfer = pg.TransferReservoir(
                     runsee=runsee,
                     halflife=halflife,
-                    overflow=pg.Overflow(
+                    overflow=pg.OverflowParameters(
                         threshold=transfer_overflow_threshold,
                         halflife=transfer_overflow_halflife,
                         loss=loss
                     )
                 )
-                gw1 = pg.GroundwaterReservoir(
+                gw1 = pg.groundwater.GroundwaterReservoir(
                     halflife_baseflow=gw1_baseflow,
                     halflife_drainage=gw1_drainage,
                     exchanges=gw1_exchanges,
-                    overflow=pg.Overflow(
+                    overflow=pg.OverflowParameters(
                         threshold=gw1_overflow_threshold
                     )
                 )
-                gw2 = pg.GroundwaterReservoir(
+                gw2 = pg.groundwater.GroundwaterReservoir(
                     halflife_baseflow=gw2_baseflow,
                 )
-                gw = pg.Groundwater(
+                gw = pg.groundwater.GroundwaterParameters(
                     weight=weight_gw,
-                    reservoir=[gw1, gw2],
-                    baselevel=baselevel,
-                    watertable=watertable,
-                    storage=pg.Storage(
+                    reservoirs=[gw1, gw2],
+                    base_level=base_level,
+                    observed_reservoir=watertable,
+                    storage=pg.groundwater.StorageParameters(
                         coefficient=storage_coeff,
                         regression=regression
                     )
                 )
-                river = pg.River(
+                river = pg.RiverParameters(
                     area=area,
                     minimum_riverflow=minimum,
-                    concentration=concentration,
-                    propagation=propagation,
+                    concentration_time=concentration,
+                    propagation_time=propagation,
                     weight=weight_riv
                 )
-                snow = pg.SnowReservoir(
+                snow = pg.snow.SnowReservoir(
                     retention=retention,
                     melting=melting,
-                    degreeday=pg.Degreeday(
+                    degree_day=pg.snow.DegreeDayParameters(
                         coefficient=degreeday_coefficient,
                         temperature=degreeday_temperature
                     ),
-                    correction=pg.SnowCorrection(
+                    snow_correction=pg.snow.SnowCorrectionParameters(
                         rainfall=snow_rainfall,
                         pet=snow_pet,
                         temperature=snow_temperature
                     )
                 )
-                pumping = pg.Pumping(
-                    river=pg.PumpingReservoir(
+                pumping = pg.pumping.Pumping(
+                    river=pg.pumping.PumpingReservoir(
                         coefficient=river_coefficient,
                         halflife_fall=river_fall,
                         halflife_rise=river_rise
                     ),
-                    groundwater=pg.PumpingReservoir(
+                    groundwater=pg.pumping.PumpingReservoir(
                         coefficient=groundwater_coefficient,
                         halflife_fall=groundwater_fall,
                         halflife_rise=groundwater_rise
@@ -558,10 +557,10 @@ class ErosReader():
                     groundwater=gw
                 )
                 basins.append(basin)
-        optimization = pg.OptimizationOptions(**optimization)
-        input_format = pg.InputFormat(**input_format)
-        simulation_options["spinup_options"] = pg.SpinupOptions(**spinup_options)
-        simulation_options = pg.SimulationOptions(**simulation_options)
-        return optimization, simulation_options, input_format, basins
+        optimization = pg.settings.OptimizationSettings(**optimization)
+        input_format = pg.inputs.InputFormat(**input_format)
+        simulation_settings["spinup_settings"] = pg.settings.SpinupSettings(**spinup_settings)
+        simulation_settings = pg.settings.SimulationSettings(**simulation_settings)
+        return optimization, simulation_settings, input_format, basins
             
     

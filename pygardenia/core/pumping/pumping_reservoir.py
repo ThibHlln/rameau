@@ -22,6 +22,7 @@ class PumpingReservoir(AbstractWrapper):
     """
 
     _computed_attributes = ("coefficient", "halflife_fall", "halflife_rise")
+    _c_class = CPumpingReservoir
 
     def __init__(
             self,
@@ -29,11 +30,7 @@ class PumpingReservoir(AbstractWrapper):
             halflife_fall: ParameterType = None,
             halflife_rise: ParameterType = None,
         ) -> None: 
-        self._m = CPumpingReservoir()
-
-        self.coefficient: Parameter
-        self.halflife_fall: Parameter
-        self.halflife_rise: Parameter
+        self._init_c()
 
         if coefficient is not None:
             self.coefficient = _build_type(coefficient, Parameter)
@@ -44,27 +41,27 @@ class PumpingReservoir(AbstractWrapper):
     
     @property
     @wrap_property(Parameter)
-    def coefficient(self):
-        return self._m.coefficient
+    def coefficient(self) -> Parameter:
+        return self._m.getCoefficient()
 
     @coefficient.setter
-    def coefficient(self, v: Parameter):
-        self._m.coefficient = v._m
+    def coefficient(self, v: Parameter) -> None:
+        self._m.setCoefficient(v._m)
 
     @property
     @wrap_property(Parameter)
-    def halflife_fall(self):
-        return self._m.halflife_fall
+    def halflife_fall(self) -> Parameter:
+        return self._m.getHalflifeFall()
 
     @halflife_fall.setter
-    def halflife_fall(self, v: Parameter):
-        self._m.halflife_fall = v._m
+    def halflife_fall(self, v: Parameter) -> None:
+        self._m.setHalflifeFall(v._m)
 
     @property
     @wrap_property(Parameter)
-    def halflife_rise(self):
-        return self._m.halflife_rise
+    def halflife_rise(self) -> Parameter:
+        return self._m.getHalflifeRise()
 
     @halflife_rise.setter
-    def halflife_rise(self, v: Parameter):
-        self._m.halflife_rise = v._m
+    def halflife_rise(self, v: Parameter) -> None:
+        self._m.setHalflifeRise(v._m)

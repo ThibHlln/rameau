@@ -1,0 +1,41 @@
+#include <nanobind/nanobind.h>
+#include "output.h"
+
+namespace nb = nanobind;
+using namespace nb::literals;
+
+extern "C" void output_alloc(void *ptr);
+extern "C" void output_dealloc(void *ptr);
+extern "C" void output_get_data_size(void *ptr, int *d);
+extern "C" void output_get_data(void *ptr, int *d, float *val);
+extern "C" void output_set_data(void *ptr, int *d, float *val);
+
+COutput::COutput(bool alloc) : _alloc { alloc} {
+    if (_alloc) {
+        output_alloc(&_ptr);
+    }
+}
+
+COutput::~COutput() {
+    if (_alloc) {
+        output_dealloc(&_ptr);
+    }
+}
+
+GetFloatNDArray COutput::getData() {
+    int d[2];
+    output_get_data_size(&_ptr, d);
+    float *arr = new float [d[0] * d[1]] {};
+    output_get_data(&_ptr, d, arr);
+    size_t shape[2] = {size_t(d[0]), size_t(d[1])};
+    int64_t strides[2] = {1, d[0]};
+    nb::handle owner;
+    GetFloatNDArray v(arr, 2, shape, owner, strides);
+    return v;
+}
+
+void init_output(nb::module_ &m) {
+    nb::class_<COutput>(m, "COutput")
+        .def(nb::init<bool>(), "alloc"_a = true)
+        .def("getData", &COutput::getData);
+}

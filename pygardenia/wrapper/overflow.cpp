@@ -14,8 +14,7 @@ extern "C" void overflow_set_halflife(void *ptr, void *ptr1);
 extern "C" void overflow_get_loss(void *ptr, char *v);
 extern "C" void overflow_set_loss(void *ptr, char *v);
 
-COverflow::COverflow(bool alloc) {
-    _alloc = alloc;
+COverflow::COverflow(bool alloc) : _alloc { alloc} {
     if (_alloc) {
         overflow_alloc(&_ptr);
     }
@@ -63,16 +62,10 @@ std::string COverflow::getLoss() {
 void init_overflow(nb::module_ &m) {
     nb::class_<COverflow>(m, "COverflow")
         .def(nb::init<bool>(), "alloc"_a = true)
-        .def_prop_rw("threshold",
-            [](COverflow &t) { return t.getThreshold(); },
-            [](COverflow &t, CParameter &v) { t.setThreshold(v); }
-        )
-        .def_prop_rw("halflife",
-            [](COverflow &t) { return t.getHalflife(); },
-            [](COverflow &t, CParameter &v) { t.setHalflife(v); }
-        )
-        .def_prop_rw("loss",
-            [](COverflow &t) { return t.getLoss(); },
-            [](COverflow &t, std::string v) { t.setLoss(v); }
-        );
+        .def("getThreshold", &COverflow::getThreshold)
+        .def("setThreshold", &COverflow::setThreshold)
+        .def("getHalflife", &COverflow::getHalflife)
+        .def("setHalflife", &COverflow::setHalflife)
+        .def("getLoss", &COverflow::getLoss)
+        .def("setLoss", &COverflow::setLoss);
 }

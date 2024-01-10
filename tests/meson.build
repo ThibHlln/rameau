@@ -1,10 +1,10 @@
 subdir('core')
-#subdir('utils')
-#subdir('examples')
+subdir('utils')
+subdir('examples')
 
 python_sources = [
-    '_helpers.py'
-  #'test_multiprocessing.py'
+    '_helpers.py',
+  'test_multiprocessing.py'
 ]
 
 py.install_sources(

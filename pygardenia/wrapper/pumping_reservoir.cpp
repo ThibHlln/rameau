@@ -13,8 +13,7 @@ extern "C" void pumping_reservoir_set_halflife_fall(void *ptr, void *ptr1);
 extern "C" void pumping_reservoir_get_coefficient(void *ptr, void *ptr1);
 extern "C" void pumping_reservoir_set_coefficient(void *ptr, void *ptr1);
 
-CPumpingReservoir::CPumpingReservoir(bool alloc) {
-    _alloc = alloc;
+CPumpingReservoir::CPumpingReservoir(bool alloc) : _alloc { alloc} {
     if (_alloc) {
         pumping_reservoir_alloc(&_ptr);
     }
@@ -59,16 +58,12 @@ CParameter CPumpingReservoir::getCoefficient() {
 void init_pumping_reservoir(nb::module_ &m) {
     nb::class_<CPumpingReservoir>(m, "CPumpingReservoir")
         .def(nb::init<bool>(), "alloc"_a = true)
-        .def_prop_rw("halflife_rise",
-            [](CPumpingReservoir &t) { return t.getHalflifeRise(); },
-            [](CPumpingReservoir &t, CParameter &v) { t.setHalflifeRise(v); }
-        )
-        .def_prop_rw("halflife_fall",
-            [](CPumpingReservoir &t) { return t.getHalflifeFall(); },
-            [](CPumpingReservoir &t, CParameter &v) { t.setHalflifeFall(v); }
-        )
-        .def_prop_rw("coefficient",
-            [](CPumpingReservoir &t) { return t.getCoefficient(); },
-            [](CPumpingReservoir &t, CParameter &v) { t.setCoefficient(v); }
-        );
+        .def("getCoefficient", &CPumpingReservoir::getCoefficient)
+        .def("setCoefficient", &CPumpingReservoir::setCoefficient)
+        .def("getHalflifeRise", &CPumpingReservoir::getHalflifeRise)
+        .def("setHalflifeRise", &CPumpingReservoir::setHalflifeRise)
+        .def("getHalflifeFall", &CPumpingReservoir::getHalflifeFall)
+        .def("setHalflifeFall", &CPumpingReservoir::setHalflifeFall)
+        .def("getCoefficient", &CPumpingReservoir::getCoefficient)
+        .def("setCoefficient", &CPumpingReservoir::setCoefficient);
 }

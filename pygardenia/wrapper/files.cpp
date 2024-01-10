@@ -38,8 +38,7 @@ extern "C" void files_get_states_size(void *ptr, int *l);
 extern "C" void files_get_states(void *ptr, char *val, int *l);
 extern "C" void files_set_states(void *ptr, char *val, int *l);
 
-CFiles::CFiles(bool alloc) {
-    _alloc = alloc;
+CFiles::CFiles(bool alloc) : _alloc {alloc} {
     if (_alloc) {
         files_alloc(&_ptr);
     }
@@ -214,44 +213,24 @@ std::string CFiles::getStates() {
 void init_files(nb::module_ &m) {
     nb::class_<CFiles>(m, "CFiles")
         .def(nb::init<bool>(), "alloc"_a = true)
-        .def_prop_rw("rainfall",
-            [](CFiles &t) { return t.getRainfall(); },
-            [](CFiles &t, std::string v) { t.setRainfall(v); }
-        )
-        .def_prop_rw("pet",
-            [](CFiles &t) { return t.getPet(); },
-            [](CFiles &t, std::string v) { t.setPet(v); }
-        )
-        .def_prop_rw("temperature",
-            [](CFiles &t) { return t.getTemperature(); },
-            [](CFiles &t, std::string v) { t.setTemperature(v); }
-        )
-        .def_prop_rw("snow",
-            [](CFiles &t) { return t.getSnow(); },
-            [](CFiles &t, std::string v) { t.setSnow(v); }
-        )
-        .def_prop_rw("tree",
-            [](CFiles &t) { return t.getTree(); },
-            [](CFiles &t, std::string v) { t.setTree(v); }
-        )
-        .def_prop_rw("riverobs",
-            [](CFiles &t) { return t.getRiverobs(); },
-            [](CFiles &t, std::string v) { t.setRiverobs(v); }
-        )
-        .def_prop_rw("riverpumping",
-            [](CFiles &t) { return t.getRiverpumping(); },
-            [](CFiles &t, std::string v) { t.setRiverpumping(v); }
-        )
-        .def_prop_rw("groundwaterobs",
-            [](CFiles &t) { return t.getGroundwaterobs(); },
-            [](CFiles &t, std::string v) { t.setGroundwaterobs(v); }
-        )
-        .def_prop_rw("groundwaterpumping",
-            [](CFiles &t) { return t.getGroundwaterpumping(); },
-            [](CFiles &t, std::string v) { t.setGroundwaterpumping(v); }
-        )
-        .def_prop_rw("states",
-            [](CFiles &t) { return t.getStates(); },
-            [](CFiles &t, std::string v) { t.setStates(v); }
-        );
+        .def("getRainfall", &CFiles::getRainfall)
+        .def("setRainfall", &CFiles::setRainfall)
+        .def("getPet", &CFiles::getPet)
+        .def("setPet", &CFiles::setPet)
+        .def("getTemperature", &CFiles::getTemperature)
+        .def("setTemperature", &CFiles::setTemperature)
+        .def("getSnow", &CFiles::getSnow)
+        .def("setSnow", &CFiles::setSnow)
+        .def("getTree", &CFiles::getTree)
+        .def("setTree", &CFiles::setTree)
+        .def("getRiverobs", &CFiles::getRiverobs)
+        .def("setRiverobs", &CFiles::setRiverobs)
+        .def("getRiverpumping", &CFiles::getRiverpumping)
+        .def("setRiverpumping", &CFiles::setRiverpumping)
+        .def("getGroundwaterobs", &CFiles::getGroundwaterobs)
+        .def("setGroundwaterobs", &CFiles::setGroundwaterobs)
+        .def("getGroundwaterpumping", &CFiles::getGroundwaterpumping)
+        .def("setGroundwaterpumping", &CFiles::setGroundwaterpumping)
+        .def("getStates", &CFiles::getStates)
+        .def("setStates", &CFiles::setStates);
 }

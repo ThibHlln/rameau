@@ -9,16 +9,15 @@ module mod_common_record
     use mod_files
     use mod_input_format
     use mod_output_format
-    use mod_optimization_options
-    use mod_forecast_options
-    use mod_spinup_options
+    use mod_optimization_settings
+    use mod_forecast_settings
+    use mod_spinup_settings
     use mod_my_date
 
     use mod_keywords
 
     implicit none
 
-    integer(i4), private :: ii4
     integer(i8), private :: ii
 
     type, extends(serde_record) :: common_record
@@ -27,9 +26,9 @@ module mod_common_record
         type(input_format) :: input_fmt
         type(output_format) :: output_fmt
         type(files) :: filenames
-        type(optimization_options) :: opt
-        type(forecast_options) :: forecast
-        type(spinup_options) :: spinup
+        type(optimization_settings) :: opt
+        type(forecast_settings) :: forecast
+        type(spinup_settings) :: spinup
     contains
         !> Read configuration data from TOML data structure
         procedure :: load_from_toml
@@ -55,13 +54,10 @@ contains
         if (allocated(error)) return
 
         call get_value(table, ystarting_date, date, &
-            datetime(huge(ii4), 1, 1), stat=stat, origin=origin)
+            datetime(9999, 12, 31), stat=stat, origin=origin)
         call error_message(yemission, 'datetime value', stat, origin, context, error)
         if (allocated(error)) return
-
-        if (date%getYear() /= huge(ii4)) then
-            call self%starting_date%init(date)
-        endif
+        call self%starting_date%init(date)
 
         call get_value(table, yinput_format, child, stat=stat, origin=origin)
         call error_message(yinput_format, 'table', stat, origin, context, error)
@@ -139,7 +135,7 @@ contains
     subroutine read_forecast(context, error, pinput, table)
         type(toml_context), intent(out) :: context
         type(error_type), allocatable, intent(out) :: error
-        type(forecast_options), intent(out) :: pinput
+        type(forecast_settings), intent(out) :: pinput
         type(toml_table), intent(inout) :: table
 
         type(toml_array), pointer :: array
@@ -154,19 +150,15 @@ contains
         call error_message(yforecast, 'logical value', stat, origin, context, error)
         if (allocated(error)) return
 
-        call get_value(table, yemission, date, datetime(huge(ii4), 1, 1), stat=stat, origin=origin)
+        call get_value(table, yemission, date, datetime(9999, 12, 31), stat=stat, origin=origin)
         call error_message(yemission, 'datetime value', stat, origin, context, error)
         if (allocated(error)) return
-        if (date%getYear() /= huge(ii4)) then
-            call pinput%emission_date%init(date)
-        endif
+        call pinput%emission_date%init(date)
 
-        call get_value(table, ypumping_date, date, datetime(huge(ii4), 1, 1), stat=stat, origin=origin)
+        call get_value(table, ypumping_date, date, datetime(9999, 12, 31), stat=stat, origin=origin)
         call error_message(ypumping_date, 'datetime value', stat, origin, context, error)
         if (allocated(error)) return
-        if (date%getYear() /= huge(ii4)) then
-            call pinput%pumping_date%init(date)
-        endif
+        call pinput%pumping_date%init(date)
 
         call get_value(table, yscope, child, stat=stat, origin=origin)
         call error_message(yscope, 'table', stat, origin, context, error)
@@ -237,7 +229,7 @@ contains
 
     subroutine read_year_members_array(context, pinput, array, error)
         type(toml_context), intent(out) :: context
-        type(forecast_options), intent(inout) :: pinput
+        type(forecast_settings), intent(inout) :: pinput
         type(toml_array), pointer, intent(inout) :: array
         type(error_type), allocatable, intent(out) :: error
 
@@ -274,7 +266,7 @@ contains
     subroutine read_year_members_table(context, error, pinput, table)
         type(toml_context), intent(out) :: context
         type(error_type), allocatable, intent(out) :: error
-        type(forecast_options), intent(inout) :: pinput
+        type(forecast_settings), intent(inout) :: pinput
         type(toml_table), intent(inout) :: table
 
         integer :: stat, origin
@@ -285,7 +277,7 @@ contains
 
         integer :: def
 
-        def = 1900
+        def = 9999
 
         call get_value(table, yfirst, first, def, &
             stat=stat, origin=origin)
@@ -332,13 +324,11 @@ contains
             context, error)
         if (allocated(error)) return
 
-        call get_value(table, ystarting_date, date, datetime(1900, 1, 1), stat=stat, origin=origin)
+        call get_value(table, ystarting_date, date, datetime(9999, 12, 31), stat=stat, origin=origin)
         call error_message(ystarting_date, 'datetime value', stat, origin, &
             context, error)
         if (allocated(error)) return
-        if (date%getYear() /= huge(ii4)) then
-            call pinput%starting_date%init(date)
-        endif
+        call pinput%starting_date%init(date)
 
         call get_value(table, ytstep, child, stat=stat, origin=origin)
         call error_message(ytstep, 'table', stat, origin, &
@@ -364,7 +354,7 @@ contains
             context, error)
         if (allocated(error)) return
 
-        call get_value(table, ycriteria, pinput%criteria, .true., &
+        call get_value(table, ymetrics, pinput%metrics, .true., &
             stat=stat, origin=origin)
         call error_message(ybudget, 'boolean value', stat, origin, &
             context, error)
@@ -459,7 +449,7 @@ contains
     subroutine read_spinup(context, error, pinput, table)
         type(toml_context), intent(out) :: context
         type(error_type), allocatable, intent(out) :: error
-        type(spinup_options), intent(out) :: pinput
+        type(spinup_settings), intent(out) :: pinput
         type(toml_table), intent(inout) :: table
 
         type(datetime) :: date
@@ -470,29 +460,25 @@ contains
             context, error)
         if (allocated(error)) return
 
-        call get_value(table, ystarting_date, date, datetime(huge(ii4), 1, 1), &
+        call get_value(table, ystarting_date, date, datetime(9999, 12, 31), &
             stat=stat, origin=origin)
         call error_message(ystarting_date, 'datetime value', stat, origin, &
             context, error)
         if (allocated(error)) return
-        if (date%getYear() /= huge(ii4)) then
-            call pinput%starting_date%init(date)
-        endif
+        call pinput%starting_date%init(date)
 
-        call get_value(table, yending_date, date, datetime(huge(ii4), 1, 1), &
+        call get_value(table, yending_date, date, datetime(9999, 12, 31), &
             stat=stat, origin=origin)
         call error_message(yending_date, 'datetime value', stat, origin, &
             context, error)
         if (allocated(error)) return
-        if (date%getYear() /= huge(ii4)) then
-            call pinput%ending_date%init(date)
-        endif
+        call pinput%ending_date%init(date)
     end subroutine
 
     subroutine read_optimization(context, error, pinput, table)
         type(toml_context), intent(out) :: context
         type(error_type), allocatable, intent(out) :: error
-        type(optimization_options), intent(out) :: pinput
+        type(optimization_settings), intent(out) :: pinput
         type(toml_table), intent(inout) :: table
 
         character(len=1024) :: fmt
@@ -505,23 +491,19 @@ contains
             context, error)
         if (allocated(error)) return
 
-        call get_value(table, ystarting_date, date, datetime(huge(ii4), 1, 1), &
+        call get_value(table, ystarting_date, date, datetime(9999, 12, 31), &
             stat=stat, origin=origin)
         call error_message(ystarting_date, 'datetime value', stat, origin, &
             context, error)
         if (allocated(error)) return
-        if (date%getYear() /= huge(ii4)) then
-            call pinput%starting_date%init(date)
-        endif
+        call pinput%starting_date%init(date)
 
-        call get_value(table, yending_date, date, datetime(huge(ii4), 1, 1), &
+        call get_value(table, yending_date, date, datetime(9999, 12, 31), &
             stat=stat, origin=origin)
         call error_message(yending_date, 'datetime value', stat, origin, &
             context, error)
         if (allocated(error)) return
-        if (date%getYear() /= huge(ii4)) then
-            call pinput%ending_date%init(date)
-        endif
+        call pinput%ending_date%init(date)
 
         call get_value(table, ytransformation, pinput%transformation, &
             "no", stat=stat, origin=origin)
@@ -588,7 +570,7 @@ contains
 
     subroutine write_spinup(table, pinput)
         class(toml_table), intent(inout) :: table
-        type(spinup_options), intent(inout) :: pinput
+        type(spinup_settings), intent(inout) :: pinput
 
         type(toml_table), pointer :: child
 
@@ -607,7 +589,7 @@ contains
 
     subroutine write_optimization(table, pinput)
         class(toml_table), intent(inout) :: table
-        type(optimization_options), intent(inout) :: pinput
+        type(optimization_settings), intent(inout) :: pinput
 
         type(toml_table), pointer :: child
 
@@ -635,7 +617,7 @@ contains
 
     subroutine write_forecast(table, pinput)
         type(toml_table), intent(inout) :: table
-        type(forecast_options), intent(in) :: pinput
+        type(forecast_settings), intent(in) :: pinput
 
         type(toml_table), pointer :: child
 
@@ -693,7 +675,7 @@ contains
         call get_value(table, youtput_format, child)
 
         call set_value(child, ybudget, pinput%budget)
-        call set_value(child, ycriteria, pinput%criteria)
+        call set_value(child, ymetrics, pinput%metrics)
         call set_value(child, yparameters, pinput%parameters)
         call set_value(child, ytoml, pinput%toml)
         call set_value(child, ystates, pinput%states)

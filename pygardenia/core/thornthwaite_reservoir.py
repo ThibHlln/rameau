@@ -20,23 +20,19 @@ class ThornthwaiteReservoir(AbstractWrapper):
     """
 
     _computed_attributes = ("capacity",)
+    _c_class = CThornthwaiteReservoir
 
-    def __init__(
-            self,
-            capacity: ParameterType = None,
-        ) -> None: 
-        self._m = CThornthwaiteReservoir()
-
-        self.capacity: Parameter
+    def __init__(self, capacity: ParameterType = None) -> None: 
+        self._init_c()
 
         if capacity is not None:
             self.capacity = _build_type(capacity, Parameter)
     
     @property
     @wrap_property(Parameter)
-    def capacity(self):
-        return self._m.capacity
+    def capacity(self) -> Parameter:
+        return self._m.getCapacity()
 
     @capacity.setter
-    def capacity(self, v: Parameter):
-        self._m.capacity = v._m
+    def capacity(self, v: Parameter) -> None:
+        self._m.setCapacity(v._m)

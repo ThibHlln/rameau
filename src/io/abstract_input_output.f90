@@ -8,7 +8,7 @@ module mod_abstract_input_output
         type(my_date), allocatable :: dates(:)
         integer :: ntimestep = 0
         integer :: nbasin = 0
-        integer :: nodata = -2
+        integer :: nodata = 0
         type(my_date) :: start ! Only needed if read from file
         integer :: delta ! Only needed if read from file
     contains

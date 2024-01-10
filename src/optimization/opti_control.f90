@@ -1,13 +1,13 @@
 module mod_opti_control
     use mod_opti_simulation
-    use mod_optimization_options
+    use mod_optimization_settings
     use mod_rosenbrock
-    use mod_states_control
+    use mod_states_collection
 
     implicit none
 
     type :: opti_control
-        type(optimization_options) :: opt
+        type(optimization_settings) :: opt
     contains
         procedure :: init => init_opti_control
         procedure :: optimize
@@ -16,7 +16,7 @@ module mod_opti_control
 contains
     subroutine init_opti_control(self, opt)
         class(opti_control), intent(inout) :: self
-        type(optimization_options), intent(in) :: opt
+        type(optimization_settings), intent(in) :: opt
 
         self%opt = opt
     end subroutine
@@ -24,7 +24,7 @@ contains
     subroutine optimize(self, sim, init_statesc, error)
         class(opti_control), intent(inout) :: self
         type(opti_simulation), intent(inout) :: sim
-        type(states_control), intent(in) :: init_statesc
+        type(states_collection), intent(in) :: init_statesc
         type(error_type), allocatable, intent(out) :: error
 
         type(rosenbrock) :: rosen
@@ -66,8 +66,8 @@ contains
 
         ! Last run with the latest computed parameters
         call sim%run(init_statesc)
-        call sim%set_criteria()
-        call sim%set_opti_criteria(rosen%iopti_start, rosen%iopti_end)
+        call sim%set_metrics()
+        call sim%set_opti_metrics(rosen%iopti_start, rosen%iopti_end)
         call sim%set_final_states()
     end subroutine
 

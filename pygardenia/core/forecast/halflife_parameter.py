@@ -16,21 +16,23 @@ class HalflifeParameter(AbstractWrapper):
         Float corresponding the halflife value.
     """
 
-    _computed_attributes = ('halflife',)
+    _computed_attributes = 'halflife',
+    _c_class = CHalflifeParameter
 
     def __init__(
             self,
             halflife: float = 0.0,
         ) -> None: 
-        self._m = CHalflifeParameter()
+        self._init_c()
+
         self.halflife = float(halflife)
     
     @property
-    def halflife(self):
-        return self._m.halflife
+    def halflife(self) -> float:
+        return self._m.getHalflife()
     
     @halflife.setter
-    def halflife(self, v: float):
-        self._m.halflife = v
+    def halflife(self, v: float) -> None:
+        self._m.setHalflife(v)
 
     

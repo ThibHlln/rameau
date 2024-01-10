@@ -3,7 +3,7 @@ module mod_tree
 
     use mod_io
     use mod_basin
-    use mod_states_control
+    use mod_states_collection
 
     implicit none
 
@@ -39,10 +39,6 @@ contains
 
         call self%read_tree_from_file(file, error)
         if (allocated(error)) return
-
-        call self%set_nconfl()
-
-        call self%set_strahler_order()
     end subroutine
 
     subroutine get_nbasin_from_file(file, nbasin, error)
@@ -114,7 +110,7 @@ contains
 
     subroutine get_states(self, statesc)
         class(tree), intent(inout) :: self
-        type(states_control), intent(inout) :: statesc
+        type(states_collection), intent(inout) :: statesc
 
         integer :: i, j
 
@@ -132,7 +128,7 @@ contains
 
     subroutine set_states(self, statesc)
         class(tree), intent(inout) :: self
-        type(states_control), intent(in) :: statesc
+        type(states_collection), intent(in) :: statesc
 
         integer :: i, j
 
@@ -157,33 +153,20 @@ contains
         integer :: i
         integer :: iul
         character(len=1024) :: message
-        integer, allocatable :: iconfl(:)
-        character(len=1024), allocatable :: names_basin(:)
+        character(len=100) :: buffer
         integer, allocatable :: id_basin(:)
         integer, allocatable :: id_downstream(:)
 
         allocate(id_basin(self%nbasin))
-        allocate(iconfl(self%nbasin))
-        allocate(names_basin(self%nbasin))
         allocate(id_downstream(self%nbasin))
-        iconfl(:) = 0
-        names_basin(:) = ''
         id_basin(:) = 0
         id_downstream(:) = 0
 
         call open_file(file, iul, 1, error)
         if (allocated(error)) return
 
-        do i=1, self%nbasin
-            read(iul, *, iostat=ierr) id_basin(i), id_downstream(i), &
-                iconfl(i), names_basin(i)
-            self%basins(i)%name = trim(names_basin(i))
-            self%basins(i)%id_basin = id_basin(i)
-            self%basins(i)%ibasin = i
-            self%basins(i)%id_downstream = id_downstream(i)
-            if (iconfl(i) /= 0) then
-                self%basins(i)%is_confluence = .true.
-            endif
+        do i = 1, self%nbasin
+            read(iul, "(A)", iostat=ierr) buffer
             if (ierr > 0) then
                 write(message, *) 'Error in reading "', trim(file), " line ", i + 1
                 call fatal_error(error, trim(message))
@@ -193,11 +176,13 @@ contains
                 call fatal_error(error, trim(message))
                 return
             endif
+            read(buffer, *) id_basin(i), id_downstream(i)
+            self%basins(i)%id_basin = id_basin(i)
+            self%basins(i)%ibasin = i
+            self%basins(i)%id_downstream = id_downstream(i)
         end do
 
         close(iul)
-        deallocate(iconfl)
-        deallocate(names_basin)
         deallocate(id_basin)
         deallocate(id_downstream)
     end subroutine

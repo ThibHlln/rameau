@@ -1,8 +1,5 @@
 #ifndef PARAMETER
 #define PARAMETER
-#include <nanobind/nanobind.h>
-
-namespace nb = nanobind;
 
 class CParameter {
     private:

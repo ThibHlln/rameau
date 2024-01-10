@@ -155,7 +155,31 @@ contains
 
         type(toml_table), pointer :: child
 
+        character(len=:), allocatable :: name
+        character(len=30) :: buffer
+
         integer :: stat, origin
+        integer :: i
+        logical :: b
+
+        call get_value(table, yname, name, "", stat=stat, origin=origin)
+        call error_message(yname, 'string value', stat, origin, context, error)
+        if (allocated(error)) return
+        do i = 1, size(input)
+            if (name == "") then
+                write(buffer, '("Basin", X, I0)') input(i)%id_basin
+                input(i)%name = trim(buffer)
+            else
+                input(i)%name = name
+            endif
+        enddo
+
+        call get_value(table, yis_confluence, b, .false., stat=stat, origin=origin)
+        call error_message(yis_confluence, 'boolean value', stat, origin, context, error)
+        if (allocated(error)) return
+        do i = 1, size(input)
+            input(i)%is_confluence = b
+        enddo
 
         call get_value(table, yforecast, child, requested=.false., stat=stat, origin=origin)
         call error_message(yforecast, 'table', stat, origin, context, error)
@@ -1212,12 +1236,30 @@ contains
         integer :: i, j
         character(len=1000) :: tmp
         type(parameter), allocatable :: ttime(:)
+        character(len=2048), allocatable :: names(:)
     
+        character(len=100) :: keys1(1)
         character(len=100) :: keys2(2)
         character(len=100) :: keys3(3)
         character(len=100) :: keys4(4)
 
         associate(b => self%basin_tree%basins)
+
+        allocate(names(self%basin_tree%nbasin))
+
+        keys1(1) = yname
+        names = [(b(j)%name, j = 1, self%basin_tree%nbasin)]
+        call write_value( &
+            child, trim(label), keys1,&
+            rbas%name, names, switch &
+        )
+
+        keys1(1) = yis_confluence
+        call write_value( &
+            child,  trim(label), keys1, &
+            rbas%is_confluence, &
+            b(:)%is_confluence, switch &
+        )
 
         keys2(1) = ymeteo
         keys2(2) = yzones

@@ -9,8 +9,7 @@ extern "C" void thornthwaite_reservoir_dealloc(void *ptr);
 extern "C" void thornthwaite_reservoir_get_capacity(void *ptr, void *ptr1);
 extern "C" void thornthwaite_reservoir_set_capacity(void *ptr, void *ptr1);
 
-CThornthwaiteReservoir::CThornthwaiteReservoir(bool alloc) {
-    _alloc = alloc;
+CThornthwaiteReservoir::CThornthwaiteReservoir(bool alloc) : _alloc { alloc} {
     if (_alloc) {
         thornthwaite_reservoir_alloc(&_ptr);
     }
@@ -36,8 +35,6 @@ CParameter CThornthwaiteReservoir::getCapacity() {
 void init_thornthwaite_reservoir(nb::module_ &m) {
     nb::class_<CThornthwaiteReservoir>(m, "CThornthwaiteReservoir")
         .def(nb::init<bool>(), "alloc"_a = true)
-        .def_prop_rw("capacity",
-            [](CThornthwaiteReservoir &t) { return t.getCapacity(); },
-            [](CThornthwaiteReservoir &t, CParameter &v) { t.setCapacity(v); }
-        );
+        .def("getCapacity", &CThornthwaiteReservoir::getCapacity)
+        .def("setCapacity", &CThornthwaiteReservoir::setCapacity);
 }

@@ -1,7 +1,5 @@
 #include <nanobind/nanobind.h>
 
-namespace nb = nanobind;
-
 class CHalflifeParameter {
     private:
         bool _alloc;

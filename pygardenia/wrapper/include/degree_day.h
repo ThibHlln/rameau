@@ -1,7 +1,4 @@
-#include <nanobind/nanobind.h>
 #include "parameter.h"
-
-namespace nb = nanobind;
 
 class CDegreeDay {
     private:

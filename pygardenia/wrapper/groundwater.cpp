@@ -1,5 +1,6 @@
 #include <nanobind/nanobind.h>
 #include "groundwater.h"
+#include <iostream>
 
 namespace nb = nanobind;
 using namespace nb::literals;
@@ -20,8 +21,7 @@ extern "C" void groundwater_set_storage(void *ptr, void *ptr1);
 extern "C" void groundwater_get_obslim(void *ptr, float *val);
 extern "C" void groundwater_set_obslim(void *ptr, float *val);
 
-CGroundwater::CGroundwater(bool alloc) {
-    _alloc = alloc;
+CGroundwater::CGroundwater(bool alloc) : _alloc { alloc} {
     if (_alloc) {
         groundwater_alloc(&_ptr);
     }
@@ -87,7 +87,7 @@ void CGroundwater::setReservoirs(GwResVector &v) {
     int d = v.size();
     void **p = new void* [d];
     for (int i = 0; i < d; i++) {
-        p[i] = v[i]._ptr;
+        p[i] = v[i]->_ptr;
     }
     groundwater_set_reservoirs(&_ptr, p, &d);
 }
@@ -99,38 +99,27 @@ GwResVector CGroundwater::getReservoirs() {
     void **p = new void* [d];
     groundwater_get_reservoirs(&_ptr, p, &d);
     for (int i = 0; i < d; i++) {
-        CGroundwaterReservoir w(false);
-        w._ptr = p[i];
+        CGroundwaterReservoir* w = new CGroundwaterReservoir(false);
+        w->_ptr = p[i];
         v.push_back(w);
     }
+    delete p;
     return v;
 }
 
 void init_groundwater(nb::module_ &m) {
     nb::class_<CGroundwater>(m, "CGroundwater")
         .def(nb::init<bool>(), "alloc"_a = true)
-        .def_prop_rw("storage",
-            [](CGroundwater &t) { return t.getStorage(); },
-            [](CGroundwater &t, CStorage &v) { t.setStorage(v); }
-        )
-        .def_prop_rw("base_level",
-            [](CGroundwater &t) { return t.getBaseLevel(); },
-            [](CGroundwater &t, CParameter &v) { t.setBaseLevel(v); }
-        )
-        .def_prop_rw("reservoirs",
-            [](CGroundwater &t) { return t.getReservoirs(); },
-            [](CGroundwater &t, GwResVector &v) { t.setReservoirs(v);}
-        )
-        .def_prop_rw("weight",
-            [](CGroundwater &t) { return t.getWeight(); },
-            [](CGroundwater &t, float &v) { t.setWeight(v); }
-        )
-        .def_prop_rw("obslim",
-            [](CGroundwater &t) { return t.getObslim(); },
-            [](CGroundwater &t, FloatArray &v) { t.setObslim(v); }
-        )
-        .def_prop_rw("observed_reservoir",
-            [](CGroundwater &t) { return t.getObservedReservoir(); },
-            [](CGroundwater &t, int &v) { t.setObservedReservoir(v); }
-        );
+        .def("getStorage", &CGroundwater::getStorage)
+        .def("setStorage", &CGroundwater::setStorage)
+        .def("getBaseLevel", &CGroundwater::getBaseLevel)
+        .def("setBaseLevel", &CGroundwater::setBaseLevel)
+        .def("getReservoirs", &CGroundwater::getReservoirs)
+        .def("setReservoirs", &CGroundwater::setReservoirs)
+        .def("getWeight", &CGroundwater::getWeight)
+        .def("setWeight", &CGroundwater::setWeight)
+        .def("getObslim", &CGroundwater::getObslim)
+        .def("setObslim", &CGroundwater::setObslim)
+        .def("getObservedReservoir", &CGroundwater::getObservedReservoir)
+        .def("setObservedReservoir", &CGroundwater::setObservedReservoir);
 }

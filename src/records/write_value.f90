@@ -38,7 +38,9 @@ contains
         do i = 1, size_key - 1
             call get_value(childs(i)%p, trim(key(i)), childs(i + 1)%p)
         enddo
-        childs(size_key)%p%implicit = .true.
+        if (size(key) > 1) then
+            childs(size_key)%p%implicit = .true.
+        endif
 
     end subroutine define_childs
 
@@ -188,14 +190,17 @@ contains
         logical, intent(in) :: write_all
 
         type(childsptr), allocatable :: childs(:)
+        integer :: i(size(b))
+
+        i = index(string=b(:), substring=value)
 
         if (write_all) then
-            if (all(b(:) == value)) then
+            if (all(i(:) == 1)) then
                 call define_childs(table, label, key, size(key), childs)
                 call set_value(childs(size(key))%p, trim(key(size(key))), trim(value))
             endif
         else
-            if (.not. all(b(:) == value)) then
+            if (.not. all(i(:) == 1)) then
                 call define_childs(table, label, key, size(key), childs)
                 call set_value(childs(size(key))%p, trim(key(size(key))), trim(value))
             endif

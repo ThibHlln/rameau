@@ -1,0 +1,217 @@
+"""This module contains the Basin class in Pygardenia.
+
+.. codeauthor:: J.P. Vergnes, BRGM French Geological Survey.
+"""
+
+from typing import Union, Optional
+
+from pygardenia.wrapper import CBasin
+
+from pygardenia.core import (
+    RiverParameters, CorrectionParameters,
+    ThornthwaiteReservoir, ProgressiveReservoir,
+    TransferReservoir, Meteo
+)
+from pygardenia.core.snow import SnowReservoir
+from pygardenia.core.pumping import Pumping
+from pygardenia.core.groundwater import GroundwaterParameters
+from pygardenia.core.forecast import HalflifeCorrection
+from pygardenia.core._abstract_wrapper import AbstractWrapper
+from pygardenia.core._utils import _build_type, wrap_property
+
+class Basin(AbstractWrapper):
+    """Class that initiates a river basin.
+    
+    Parameters
+    ----------
+    name: str, optional
+    correction: dict or :py:class:`pygardenia.core.CorrectionParameters`, optional
+    thornthwaite_reservoir: dict or :py:class:`pygardenia.core.ThornthwaiteReservoir`, optional
+    progressive_reservoir: dict or :py:class:`pygardenia.core.ProgressiveReservoir`, optional
+    transfer_reservoir: dict or :py:class:`pygardenia.core.TransferReservoir`, optional
+    snow_reservoir: dict or :py:class:`pygardenia.core.snow.SnowReservoir`, optional
+    river: dict or :py:class:`pygardenia.core.River`, optional
+    groundwater: dict or :py:class:`pygardenia.core.groundwater.GroundwaterParameters`, optional
+    pumping: dict or :py:class:`pygardenia.core.Pumping`, optional
+    meteo: dict or :py:class:`pygardenia.core.Meteo`, optional
+    halflife_correction: dict or :py:class:`pygardenia.core.forecast.HalflifeCorrection`, optional
+    is_confluence: bool, optional
+    """
+
+    _computed_attributes = (
+        "name", "is_confluence", "river",
+        "correction", "thornthwaite_reservoir",
+        "progressive_reservoir", "transfer_reservoir",
+        "snow_reservoir", "pumping", "groundwater",
+        "meteo", "halflife_correction", 
+    )
+    _c_class = CBasin
+
+    def __init__(
+            self,
+            name: str = '',
+            correction: Optional[Union[dict, CorrectionParameters]] = None,
+            thornthwaite_reservoir: Optional[Union[dict, ThornthwaiteReservoir]] = None,
+            progressive_reservoir: Optional[Union[dict, ProgressiveReservoir]] = None,
+            transfer_reservoir: Optional[Union[dict, TransferReservoir]] = None,
+            snow_reservoir: Optional[Union[dict, SnowReservoir]] = None,
+            river: Optional[Union[dict, RiverParameters]] = None,
+            groundwater: Optional[Union[dict, GroundwaterParameters]] = None,
+            pumping: Optional[Union[dict, Pumping]] = None,
+            meteo: Optional[Union[dict, Meteo]] = None,
+            halflife_correction: Optional[Union[dict, HalflifeCorrection]] = None,
+            is_confluence: bool = False,
+        ) -> None: 
+        self._init_c()
+
+        self.name = name
+        self.is_confluence = is_confluence
+
+        if river is not None:
+            self.river = _build_type(river, RiverParameters)
+        if correction is not None:
+            self.correction = _build_type(correction, CorrectionParameters)
+        if thornthwaite_reservoir is not None:
+            self.thornthwaite_reservoir = _build_type(
+                thornthwaite_reservoir, ThornthwaiteReservoir
+            )
+        if progressive_reservoir is not None:
+            self.progressive_reservoir = _build_type(
+                progressive_reservoir, ProgressiveReservoir
+            )
+        if transfer_reservoir is not None:
+            self.transfer_reservoir = _build_type(
+                transfer_reservoir, TransferReservoir
+            )
+        if snow_reservoir is not None:
+            self.snow_reservoir = _build_type(
+                snow_reservoir, SnowReservoir
+            )
+        if pumping is not None:
+            self.pumping = _build_type(
+                pumping, Pumping
+            )
+        if groundwater is not None:
+            self.groundwater = _build_type(
+                groundwater, GroundwaterParameters
+            )
+        else:
+            self.groundwater = GroundwaterParameters()
+        if meteo is not None:
+            self.meteo = _build_type(
+                meteo, Meteo
+            )
+        if halflife_correction is not None:
+            self.halflife_correction = _build_type(
+                halflife_correction, HalflifeCorrection
+            )
+    
+    @property
+    def name(self) -> str:
+        return self._m.getName()
+
+    @name.setter
+    def name(self, v: str) -> None:
+        self._m.setName(v)
+
+    @property
+    @wrap_property(RiverParameters)
+    def river(self) -> RiverParameters:
+        return self._m.getRiver()
+
+    @river.setter
+    def river(self, v: RiverParameters) -> None:
+        self._m.setRiver(v._m)
+
+    @property
+    @wrap_property(CorrectionParameters)
+    def correction(self) -> CorrectionParameters:
+        return self._m.getCorrection()
+
+    @correction.setter
+    def correction(self, v: CorrectionParameters) -> None:
+        self._m.setCorrection(v._m)
+
+    @property
+    @wrap_property(ThornthwaiteReservoir)
+    def thornthwaite_reservoir(self) -> ThornthwaiteReservoir:
+        return self._m.getThornthwaiteReservoir()
+
+    @thornthwaite_reservoir.setter
+    def thornthwaite_reservoir(self, v: ThornthwaiteReservoir) -> None:
+        self._m.setThornthwaiteReservoir(v._m)
+
+    @property
+    @wrap_property(ProgressiveReservoir)
+    def progressive_reservoir(self) -> ProgressiveReservoir:
+        return self._m.getProgressiveReservoir()
+
+    @progressive_reservoir.setter
+    def progressive_reservoir(self, v: ProgressiveReservoir) -> None:
+        self._m.setProgressiveReservoir(v._m)
+
+    @property
+    @wrap_property(TransferReservoir)
+    def transfer_reservoir(self) -> TransferReservoir:
+        return self._m.getTransferReservoir()
+
+    @transfer_reservoir.setter
+    def transfer_reservoir(self, v: TransferReservoir) -> None:
+        self._m.setTransferReservoir(v._m)
+
+    @property
+    @wrap_property(SnowReservoir)
+    def snow_reservoir(self) -> SnowReservoir:
+        return self._m.getSnowReservoir()
+
+    @snow_reservoir.setter
+    def snow_reservoir(self, v: SnowReservoir) -> None:
+        self._m.setSnowReservoir(v._m)
+
+    @property
+    @wrap_property(Pumping)
+    def pumping(self) -> Pumping:
+        return self._m.getPumping()
+
+    @pumping.setter
+    def pumping(self, v: Pumping) -> None:
+        self._m.setPumping(v._m)
+
+    @property
+    @wrap_property(GroundwaterParameters)
+    def groundwater(self) -> GroundwaterParameters:
+        return self._m.getGroundwater()
+
+    @groundwater.setter
+    def groundwater(self, v: GroundwaterParameters) -> None:
+        self._m.setGroundwater(v._m)
+
+    @property
+    @wrap_property(Meteo)
+    def meteo(self) -> Meteo:
+        return self._m.getMeteo()
+
+    @meteo.setter
+    def meteo(self, v: Meteo) -> None:
+        self._m.setMeteo(v._m)
+
+    @property
+    @wrap_property(HalflifeCorrection)
+    def halflife_correction(self) -> HalflifeCorrection:
+        return self._m.getHalflifeCorrection()
+
+    @halflife_correction.setter
+    def halflife_correction(self, v: HalflifeCorrection) -> None:
+        self._m.setHalflifeCorrection(v._m)
+
+    @property
+    def is_confluence(self) -> bool:
+        return self._m.getIsConfluence()
+
+    @is_confluence.setter
+    def is_confluence(self, v: bool) -> None:
+        self._m.setIsConfluence(v)
+
+    @property
+    def strahler_order(self) -> int:
+        return self._m.getStrahlerOrder()

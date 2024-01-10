@@ -1,13 +1,10 @@
-#include <nanobind/nanobind.h>
 #include <nanobind/stl/vector.h>
 #include <nanobind/stl/array.h>
 #include "storage.h"
 #include "groundwater_reservoir.h"
 
-namespace nb = nanobind;
-
 using FloatArray = std::array<float, 2>;
-using GwResVector = std::vector<CGroundwaterReservoir>;
+using GwResVector = std::vector<CGroundwaterReservoir *>;
 
 class CGroundwater {
     private:

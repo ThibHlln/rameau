@@ -22,16 +22,14 @@ class Pumping(AbstractWrapper):
     """
 
     _computed_attributes = ("river", "groundwater")
+    _c_class = CPumping
 
     def __init__(
             self,
             river: Optional[Union[dict, PumpingReservoir]] = None,
             groundwater: Optional[Union[dict, PumpingReservoir]] = None,
         ) -> None: 
-        self._m = CPumping()
-
-        self.river: PumpingReservoir
-        self.groundwater: PumpingReservoir
+        self._init_c()
 
         if river is not None:
             self.river = _build_type(river, PumpingReservoir)
@@ -40,18 +38,18 @@ class Pumping(AbstractWrapper):
     
     @property
     @wrap_property(PumpingReservoir)
-    def river(self):
-        return self._m.river
+    def river(self) -> PumpingReservoir:
+        return self._m.getRiver()
 
     @river.setter
-    def river(self, v: PumpingReservoir):
-        self._m.river = v._m
+    def river(self, v: PumpingReservoir) -> None:
+        self._m.setRiver(v._m)
 
     @property
     @wrap_property(PumpingReservoir)
-    def groundwater(self):
-        return self._m.groundwater
+    def groundwater(self) -> PumpingReservoir:
+        return self._m.getGroundwater()
 
     @groundwater.setter
-    def groundwater(self, v: PumpingReservoir):
-        self._m.groundwater = v._m
+    def groundwater(self, v: PumpingReservoir) -> None:
+        self._m.setGroundwater(v._m)

@@ -1,7 +1,4 @@
-#include <nanobind/nanobind.h>
 #include "pumping_reservoir.h"
-
-namespace nb = nanobind;
 
 class CPumping {
     private:

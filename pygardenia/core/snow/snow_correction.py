@@ -22,6 +22,7 @@ class SnowCorrectionParameters(AbstractWrapper):
     """
 
     _computed_attributes = ("pet", "temperature", "rainfall")
+    _c_class = CSnowCorrection
 
     def __init__(
             self,
@@ -29,11 +30,7 @@ class SnowCorrectionParameters(AbstractWrapper):
             rainfall: ParameterType = None,
             temperature: ParameterType = None,
         ) -> None: 
-        self._m = CSnowCorrection()
-
-        self.rainfall: Parameter
-        self.pet: Parameter
-        self.temperature: Parameter
+        self._init_c()
 
         if pet is not None:
             self.pet = _build_type(pet, Parameter)
@@ -44,27 +41,27 @@ class SnowCorrectionParameters(AbstractWrapper):
     
     @property
     @wrap_property(Parameter)
-    def rainfall(self):
-        return self._m.rainfall
+    def rainfall(self) -> Parameter:
+        return self._m.getRainfall()
 
     @rainfall.setter
-    def rainfall(self, v: Parameter):
-        self._m.rainfall = v._m
+    def rainfall(self, v: Parameter) -> None:
+        self._m.setRainfall(v._m)
 
     @property
     @wrap_property(Parameter)
-    def temperature(self):
-        return self._m.temperature
+    def temperature(self) -> Parameter:
+        return self._m.getTemperature()
 
     @temperature.setter
-    def temperature(self, v: Parameter):
-        self._m.temperature = v._m
+    def temperature(self, v: Parameter) -> None:
+        self._m.setTemperature(v._m)
 
     @property
     @wrap_property(Parameter)
-    def pet(self):
-        return self._m.pet
+    def pet(self) -> Parameter:
+        return self._m.getPET()
 
     @pet.setter
-    def pet(self, v: Parameter):
-        self._m.pet = v._m
+    def pet(self, v: Parameter) -> None:
+        self._m.setPET(v._m)

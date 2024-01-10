@@ -1,19 +1,28 @@
 subdir('forecast')
 subdir('groundwater')
+subdir('inputs')
 subdir('pumping')
 subdir('snow')
+subdir('settings')
+subdir('states')
 
 python_sources = [
   '__init__.py',
-  '_utils.py',
   '_abstract_wrapper.py',
+  '_utils.py',
+  'basin.py',
   'correction.py',
   'files.py',
+  'meteo.py',
+  'model.py',
   'overflow.py',
   'parameter.py',
   'progressive_reservoir.py',
+  'river.py',
+  'simulation.py',
   'thornthwaite_reservoir.py',
   'transfer_reservoir.py',
+  'tree.py',
 ]
 
 py.install_sources(

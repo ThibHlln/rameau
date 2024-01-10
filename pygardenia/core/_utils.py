@@ -1,14 +1,13 @@
 import datetime
 import functools
 
-
 # Decotator of getter property
 # Convert C++ subclass in Python class
 def wrap_property(cls):
     def decorator(func):
-        def factory(self, *args):
+        def factory(self, *args, **kwargs):
             b = cls.__new__(cls)
-            b._m = func(self, *args)
+            b._m = func(self, *args, **kwargs)
             return b
         return factory
     return decorator

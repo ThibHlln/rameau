@@ -21,23 +21,29 @@ void init_transfer_reservoir(nb::module_ &);
 void init_halflife_parameter(nb::module_ &);
 void init_halflife_correction(nb::module_ &);
 void init_groundwater(nb::module_ &);
+void init_forecast_settings(nb::module_ &);
+void init_optimization_settings(nb::module_ &);
+void init_spinup_settings(nb::module_ &);
+void init_simulation_settings(nb::module_ &);
+void init_meteo(nb::module_ &);
+void init_river(nb::module_ &);
+void init_input(nb::module_ &);
+void init_datetime_f(nb::module_ &);
+void init_input_format(nb::module_ &);
+void init_error_type(nb::module_ &);
+void init_metrics(nb::module_ &);
+void init_output(nb::module_ &);
+void init_basin(nb::module_ &);
+void init_tree(nb::module_ &);
+void init_input_collection(nb::module_ &);
+void init_output_collection(nb::module_ &);
+void init_states(nb::module_ &);
+void init_states_collection(nb::module_ &);
+void init_model(nb::module_ &);
+void init_forecast_output_collection(nb::module_ &);
+void init_simulation(nb::module_ &);
 
 NB_MODULE(cwrapper, m) {
-    ///nb::intrusive_init(
-    ///    [](PyObject *o) noexcept {
-    ///        nb::gil_scoped_acquire guard;
-    ///        Py_INCREF(o);
-    ///    },
-    ///    [](PyObject *o) noexcept {
-    ///        nb::gil_scoped_acquire guard;
-    ///        Py_DECREF(o);
-    ///    });
-
-    ///nb::class_<nb::intrusive_base>(
-    ///    m, "intrusive_base",
-    ///    nb::intrusive_ptr<nb::intrusive_base>(
-    ///        [](nb::intrusive_base *o, PyObject *po) noexcept { o->set_self_py(po); }));
-
     init_parameter(m);
     init_correction(m);
     init_degree_day(m);
@@ -55,4 +61,25 @@ NB_MODULE(cwrapper, m) {
     init_halflife_parameter(m);
     init_halflife_correction(m);
     init_groundwater(m);
+    init_forecast_settings(m);
+    init_optimization_settings(m);
+    init_spinup_settings(m);
+    init_simulation_settings(m);
+    init_meteo(m);
+    init_river(m);
+    init_input(m);
+    init_datetime_f(m);
+    init_input_format(m);
+    init_error_type(m);
+    init_metrics(m);
+    init_output(m);
+    init_basin(m);
+    init_tree(m);
+    init_input_collection(m);
+    init_output_collection(m);
+    init_states(m);
+    init_states_collection(m);
+    init_model(m);
+    init_forecast_output_collection(m);
+    init_simulation(m);
 }

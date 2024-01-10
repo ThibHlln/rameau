@@ -13,8 +13,7 @@ extern "C" void correction_set_rainfall(void *ptr, void *ptr1);
 extern "C" void correction_get_pet(void *ptr, void *ptr1);
 extern "C" void correction_set_pet(void *ptr, void *ptr1);
 
-CCorrection::CCorrection(bool alloc) {
-    _alloc = alloc;
+CCorrection::CCorrection(bool alloc) : _alloc {alloc} {
     if (_alloc) {
         correction_alloc(&_ptr);
     }
@@ -59,16 +58,10 @@ CParameter CCorrection::getRainfall() {
 void init_correction(nb::module_ &m) {
     nb::class_<CCorrection>(m, "CCorrection")
         .def(nb::init<bool>(), "alloc"_a = true)
-        .def_prop_rw("area",
-            [](CCorrection &t) { return t.getArea(); },
-            [](CCorrection &t, CParameter &v) { t.setArea(v); }
-        )
-        .def_prop_rw("rainfall",
-            [](CCorrection &t) { return t.getRainfall(); },
-            [](CCorrection &t, CParameter &v) { t.setRainfall(v); }
-        )
-        .def_prop_rw("pet",
-            [](CCorrection &t) { return t.getPet(); },
-            [](CCorrection &t, CParameter &v) { t.setPet(v); }
-        );
+        .def("getArea", &CCorrection::getArea)
+        .def("setArea", &CCorrection::setArea)
+        .def("getRainfall", &CCorrection::getRainfall)
+        .def("setRainfall", &CCorrection::setRainfall)
+        .def("getPet", &CCorrection::getPet)
+        .def("setPet", &CCorrection::setPet);
 }

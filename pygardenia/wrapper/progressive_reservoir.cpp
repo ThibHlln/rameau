@@ -11,8 +11,7 @@ extern "C" void edijatno_reservoir_set_capacity(void *ptr, void *ptr1);
 extern "C" void edijatno_reservoir_get_pet_decrease(void *ptr, bool *v);
 extern "C" void edijatno_reservoir_set_pet_decrease(void *ptr, bool *v);
 
-CProgressiveReservoir::CProgressiveReservoir(bool alloc) {
-    _alloc = alloc;
+CProgressiveReservoir::CProgressiveReservoir(bool alloc) : _alloc { alloc} {
     if (_alloc) {
         edijatno_reservoir_alloc(&_ptr);
     }
@@ -48,12 +47,8 @@ bool CProgressiveReservoir::getPetDecrease() {
 void init_progressive_reservoir(nb::module_ &m) {
     nb::class_<CProgressiveReservoir>(m, "CProgressiveReservoir")
         .def(nb::init<bool>(), "alloc"_a = true)
-        .def_prop_rw("capacity",
-            [](CProgressiveReservoir &t) { return t.getCapacity(); },
-            [](CProgressiveReservoir &t, CParameter &v) { t.setCapacity(v); }
-        )
-        .def_prop_rw("pet_decrease",
-            [](CProgressiveReservoir &t) { return t.getPetDecrease(); },
-            [](CProgressiveReservoir &t, bool &v) { t.setPetDecrease(v); }
-        );
+        .def("getCapacity", &CProgressiveReservoir::getCapacity)
+        .def("setCapacity", &CProgressiveReservoir::setCapacity)
+        .def("getPetDecrease", &CProgressiveReservoir::getPetDecrease)
+        .def("setPetDecrease", &CProgressiveReservoir::setPetDecrease);
 }

@@ -1,16 +1,12 @@
-#include <nanobind/nanobind.h>
 #include "overflow.h"
-
-namespace nb = nanobind;
 
 class CGroundwaterReservoir {
     private:
+        bool _alloc;
 
     public:
-        bool _alloc;
         void *_ptr;
         CGroundwaterReservoir(bool alloc);
-        CGroundwaterReservoir(const CGroundwaterReservoir& rhs);
         ~CGroundwaterReservoir();
         void setHalflifeBaseflow(CParameter &v);
         CParameter getHalflifeBaseflow();

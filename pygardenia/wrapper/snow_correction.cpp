@@ -13,8 +13,7 @@ extern "C" void snow_correction_set_pet(void *ptr, void *ptr1);
 extern "C" void snow_correction_get_temperature(void *ptr, void *ptr1);
 extern "C" void snow_correction_set_temperature(void *ptr, void *ptr1);
 
-CSnowCorrection::CSnowCorrection(bool alloc) {
-    _alloc = alloc;
+CSnowCorrection::CSnowCorrection(bool alloc) : _alloc { alloc} {
     if (_alloc) {
         snow_correction_alloc(&_ptr);
     }
@@ -59,16 +58,10 @@ CParameter CSnowCorrection::getPet() {
 void init_snow_correction(nb::module_ &m) {
     nb::class_<CSnowCorrection>(m, "CSnowCorrection")
         .def(nb::init<bool>(), "alloc"_a = true)
-        .def_prop_rw("temperature",
-            [](CSnowCorrection &t) { return t.getTemperature(); },
-            [](CSnowCorrection &t, CParameter &v) { t.setTemperature(v); }
-        )
-        .def_prop_rw("pet",
-            [](CSnowCorrection &t) { return t.getPet(); },
-            [](CSnowCorrection &t, CParameter &v) { t.setPet(v); }
-        )
-        .def_prop_rw("rainfall",
-            [](CSnowCorrection &t) { return t.getRainfall(); },
-            [](CSnowCorrection &t, CParameter &v) { t.setRainfall(v); }
-        );
+        .def("getTemperature", &CSnowCorrection::getTemperature)
+        .def("setTemperature", &CSnowCorrection::setTemperature)
+        .def("getPET", &CSnowCorrection::getPet)
+        .def("setPET", &CSnowCorrection::setPet)
+        .def("getRainfall", &CSnowCorrection::getRainfall)
+        .def("setRainfall", &CSnowCorrection::setRainfall);
 }

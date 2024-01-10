@@ -13,8 +13,7 @@ extern "C" void transfer_reservoir_set_runsee(void *ptr, void *ptr1);
 extern "C" void transfer_reservoir_get_overflow(void *ptr, void *ptr1);
 extern "C" void transfer_reservoir_set_overflow(void *ptr, void *ptr1);
 
-CTransferReservoir::CTransferReservoir(bool alloc) {
-    _alloc = alloc;
+CTransferReservoir::CTransferReservoir(bool alloc) : _alloc { alloc} {
     if (_alloc) {
         transfer_reservoir_alloc(&_ptr);
     }
@@ -59,16 +58,10 @@ COverflow CTransferReservoir::getOverflow() {
 void init_transfer_reservoir(nb::module_ &m) {
     nb::class_<CTransferReservoir>(m, "CTransferReservoir")
         .def(nb::init<bool>(), "alloc"_a = true)
-        .def_prop_rw("halflife",
-            [](CTransferReservoir &t) { return t.getHalflife(); },
-            [](CTransferReservoir &t, CParameter &v) { t.setHalflife(v); }
-        )
-        .def_prop_rw("runsee",
-            [](CTransferReservoir &t) { return t.getRunsee(); },
-            [](CTransferReservoir &t, CParameter &v) { t.setRunsee(v); }
-        )
-        .def_prop_rw("overflow",
-            [](CTransferReservoir &t) { return t.getOverflow(); },
-            [](CTransferReservoir &t, COverflow &v) { t.setOverflow(v); }
-        );
+        .def("getHalflife", &CTransferReservoir::getHalflife)
+        .def("setHalflife", &CTransferReservoir::setHalflife)
+        .def("getRunsee", &CTransferReservoir::getRunsee)
+        .def("setRunsee", &CTransferReservoir::setRunsee)
+        .def("getOverflow", &CTransferReservoir::getOverflow)
+        .def("setOverflow", &CTransferReservoir::setOverflow);
 }

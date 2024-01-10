@@ -3,20 +3,20 @@ module wrapper_model
     use serde_error
 
     use mod_model, only : model
-    use mod_input_control, only : input_control
-    use mod_output_control, only : output_control
+    use mod_input_collection, only : input_collection
+    use mod_output_collection, only : output_collection
     use mod_tree, only: tree
     use mod_simulation
     use mod_opti_simulation
     use mod_forecast_simulation
-    use mod_main, only: error, c_setlocale
+    use mod_main, only: c_setlocale
     use mod_utils_strings
-    use mod_optimization_options
-    use mod_forecast_options
+    use mod_optimization_settings
+    use mod_forecast_settings
     use mod_files
     use mod_keywords
-    use mod_states_control
-    use mod_simulation_options
+    use mod_states_collection
+    use mod_simulation_settings
 
     use wrapper_simulation, only: ptr_sim
 
@@ -53,13 +53,12 @@ contains
         type(c_ptr), intent(in) :: ptr1
 
         type(model), pointer :: var
-        type(states_control), pointer :: var1
+        type(states_collection), pointer :: var1
 
         call c_f_pointer(ptr, var)
         call c_f_pointer(ptr1, var1)
         var%init_statesc = var1
-        call var%check_statesc_nbasin(error)
-        if (allocated(error)) return
+        call var%check_statesc_nbasin(var%error)
     end subroutine
 
     subroutine model_get_init_states(ptr, ptr1) bind(c)
@@ -67,41 +66,49 @@ contains
         type(c_ptr), intent(out) :: ptr1
 
         type(model), pointer :: var
-        type(states_control), pointer :: var1
+        type(states_collection), pointer :: var1
 
         call c_f_pointer(ptr, var)
         var1 => var%init_statesc
         ptr1 = c_loc(var1)
     end subroutine
 
-    subroutine model_set_input_control(ptr, ptr1) bind(c)
+    subroutine model_set_inputs(ptr, ptr1) bind(c)
         type(c_ptr), intent(in) :: ptr
         type(c_ptr), intent(in) :: ptr1
 
         type(model), pointer :: var
-        type(input_control), pointer :: var1
+        type(input_collection), pointer :: var1
 
         call c_f_pointer(ptr, var)
         call c_f_pointer(ptr1, var1)
+        
+        if (.not. allocated(var1%snow)) then
+            allocate(input::var1%snow)
+        endif
+
+        if (.not. allocated(var1%temperature)) then
+            allocate(input::var1%temperature)
+        endif
 
         var%inputc = var1
 
-        call var%inputc%check_required_field(error)
-        if (allocated(error)) return
+        call var%inputc%check_required_field(var%error)
+        if (allocated(var%error)) return
 
-        call var%inputc%check_meteo_size(error)
-        if (allocated(error)) return
+        call var%inputc%check_meteo_size(var%error)
+        if (allocated(var%error)) return
 
-        call var%inputc%check_observation_size(error)
-        if (allocated(error)) return
+        call var%inputc%check_observation_size(var%error)
+        if (allocated(var%error)) return
     end subroutine
 
-    subroutine model_get_input_control(ptr, ptr1) bind(c)
+    subroutine model_get_inputs(ptr, ptr1) bind(c)
         type(c_ptr), intent(in) :: ptr
         type(c_ptr), intent(out) :: ptr1
 
         type(model), pointer :: var
-        type(input_control), pointer :: var1
+        type(input_collection), pointer :: var1
 
         call c_f_pointer(ptr, var)
         var1 => var%inputc
@@ -132,60 +139,60 @@ contains
         ptr1 = c_loc(var1)
     end subroutine
 
-    subroutine model_set_opt(ptr, ptr1) bind(c)
+    subroutine model_set_optimization_settings(ptr, ptr1) bind(c)
         type(c_ptr), intent(in) :: ptr
         type(c_ptr), intent(in) :: ptr1
 
         type(model), pointer :: var
-        type(optimization_options), pointer :: var1
+        type(optimization_settings), pointer :: var1
 
         call c_f_pointer(ptr, var)
         call c_f_pointer(ptr1, var1)
         var%optic%opt = var1
     end subroutine
 
-    subroutine model_get_opt(ptr, ptr1) bind(c)
+    subroutine model_get_optimization_settings(ptr, ptr1) bind(c)
         type(c_ptr), intent(in) :: ptr
         type(c_ptr), intent(out) :: ptr1
 
         type(model), pointer :: var
-        type(optimization_options), pointer :: var1
+        type(optimization_settings), pointer :: var1
 
         call c_f_pointer(ptr, var)
         var1 => var%optic%opt
         ptr1 = c_loc(var1)
     end subroutine
 
-    subroutine model_set_forecast_options(ptr, ptr1) bind(c)
+    subroutine model_set_forecast_settings(ptr, ptr1) bind(c)
         type(c_ptr), intent(in) :: ptr
         type(c_ptr), intent(in) :: ptr1
 
         type(model), pointer :: var
-        type(forecast_options), pointer :: var1
+        type(forecast_settings), pointer :: var1
 
         call c_f_pointer(ptr, var)
         call c_f_pointer(ptr1, var1)
         var%forecastc%fcast = var1
     end subroutine
 
-    subroutine model_get_forecast_options(ptr, ptr1) bind(c)
+    subroutine model_get_forecast_settings(ptr, ptr1) bind(c)
         type(c_ptr), intent(in) :: ptr
         type(c_ptr), intent(out) :: ptr1
 
         type(model), pointer :: var
-        type(forecast_options), pointer :: var1
+        type(forecast_settings), pointer :: var1
 
         call c_f_pointer(ptr, var)
         var1 => var%forecastc%fcast
         ptr1 = c_loc(var1)
     end subroutine
 
-    subroutine model_set_simulation_options(ptr, ptr1) bind(c)
+    subroutine model_set_simulation_settings(ptr, ptr1) bind(c)
         type(c_ptr), intent(in) :: ptr
         type(c_ptr), intent(in) :: ptr1
 
         type(model), pointer :: var
-        type(simulation_options), pointer :: var1
+        type(simulation_settings), pointer :: var1
 
         call c_f_pointer(ptr, var)
         call c_f_pointer(ptr1, var1)
@@ -195,16 +202,17 @@ contains
             var1%starting_date, &
             var1%spinup_opts, &
             var%inputc%rainfall%dates%date_sec, &
-            error &
+            var%error &
         )
+        if (allocated(var%error)) return
     end subroutine
 
-    subroutine model_get_simulation_options(ptr, ptr1) bind(c)
+    subroutine model_get_simulation_settings(ptr, ptr1) bind(c)
         type(c_ptr), intent(in) :: ptr
         type(c_ptr), intent(out) :: ptr1
 
         type(model), pointer :: var
-        type(simulation_options), pointer :: var1
+        type(simulation_settings), pointer :: var1
 
         call c_f_pointer(ptr, var)
         var1 => var%sim_opts
@@ -222,7 +230,7 @@ contains
         call c_f_pointer(ptr1, sim)
         select type(p => sim%ptr)
         class is (simulation)
-            call var%run_simulation(sim%ptr, error)
+            call var%run_simulation(p, var%error)
         end select
     end subroutine
 
@@ -233,14 +241,14 @@ contains
 
         type(model), pointer :: var
         type(ptr_sim), pointer :: sim
-        type(optimization_options), pointer :: opt
+        type(optimization_settings), pointer :: opt
 
         call c_f_pointer(ptr, var)
         call c_f_pointer(ptr1, sim)
         call c_f_pointer(ptr2, opt)
         select type(p => sim%ptr)
         class is (opti_simulation)
-            call var%run_optimization(sim%ptr, error, opt)
+            call var%run_optimization(sim%ptr, var%error, opt)
         end select
     end subroutine
 
@@ -251,14 +259,14 @@ contains
 
         type(model), pointer :: var
         type(ptr_sim), pointer :: sim
-        type(forecast_options), pointer :: fcast
+        type(forecast_settings), pointer :: fcast
 
         call c_f_pointer(ptr, var)
         call c_f_pointer(ptr1, sim)
         call c_f_pointer(ptr2, fcast)
         select type(p => sim%ptr)
         class is (forecast_simulation)
-            call var%run_forecast(sim%ptr, error, fcast)
+            call var%run_forecast(sim%ptr, var%error, fcast)
         end select
     end subroutine
 
@@ -300,7 +308,22 @@ contains
 
         call c_f_pointer(ptr, var)
         call copy_string_ctof(file_toml, file_toml1)
-        call var%load_from_toml(file_toml1, error)
-        if (allocated(error)) return
+        call var%load_from_toml(file_toml1, var%error)
+    end subroutine
+
+    subroutine model_get_error(ptr, ptr1) bind(c)
+        type(c_ptr), intent(in) :: ptr
+        type(c_ptr), intent(out) :: ptr1
+
+        type(model), pointer :: var
+        type(error_type), pointer :: var1
+
+        call c_f_pointer(ptr, var)
+        if (allocated(var%error)) then
+            var1 => var%error
+            ptr1 = c_loc(var1)
+        else
+            ptr1 = c_null_ptr
+        endif
     end subroutine
 end module

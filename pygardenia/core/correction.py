@@ -64,6 +64,7 @@ class CorrectionParameters(AbstractWrapper):
     """
 
     _computed_attributes = ("area", "pet", "rainfall")
+    _c_class = CCorrection
 
     def __init__(
             self,
@@ -71,11 +72,7 @@ class CorrectionParameters(AbstractWrapper):
             pet: ParameterType = None,
             rainfall: ParameterType = None,
         ) -> None: 
-        self._m = CCorrection()
-
-        self.area: Parameter
-        self.pet: Parameter
-        self.rainfall: Parameter
+        self._init_c()
 
         if area is not None:
             self.area = _build_type(area, Parameter)
@@ -86,27 +83,27 @@ class CorrectionParameters(AbstractWrapper):
     
     @property
     @wrap_property(Parameter)
-    def area(self):
-        return self._m.area
+    def area(self) -> Parameter:
+        return self._m.getArea()
 
     @area.setter
-    def area(self, v: Parameter):
-        self._m.area = v._m
+    def area(self, v: Parameter) -> None:
+        self._m.setArea(v._m)
 
     @property
     @wrap_property(Parameter)
     def pet(self):
-        return self._m.pet
+        return self._m.getPet()
 
     @pet.setter
-    def pet(self, v: Parameter):
-        self._m.pet = v._m
+    def pet(self, v: Parameter) -> None:
+        self._m.setPet(v._m)
 
     @property
     @wrap_property(Parameter)
     def rainfall(self):
-        return self._m.area
+        return self._m.getRainfall()
 
     @rainfall.setter
-    def rainfall(self, v: Parameter):
-        self._m.rainfall = v._m
+    def rainfall(self, v: Parameter) -> None:
+        self._m.setRainfall(v._m)

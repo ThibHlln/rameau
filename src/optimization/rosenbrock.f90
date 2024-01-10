@@ -1,14 +1,14 @@
 module mod_rosenbrock
     use kind_parameter, only: i8
-    use mod_optimization_options
+    use mod_optimization_settings
     use mod_opti_simulation
     use mod_parameter
-    use mod_criteria, only : nse, kge, kge_2012
+    use mod_metrics, only : nse, kge, kge_2012
     use mod_input
     use mod_output
     use mod_common_record
     use mod_ridge_regression
-    use mod_states_control
+    use mod_states_collection
     use mod_my_date
 
     implicit none
@@ -34,8 +34,8 @@ module mod_rosenbrock
         integer :: iopti_start
         integer :: iopti_end
         type(input) :: riverobs
-        type(optimization_options) :: opt
-        type(states_control) :: init_statesc
+        type(optimization_settings) :: opt
+        type(states_collection) :: init_statesc
     contains
         procedure :: init => init_rosen
         procedure :: finalize => finalize_rosen
@@ -61,8 +61,8 @@ contains
     subroutine init_rosen(self, sim, init_statesc, opt, error)
         class(rosenbrock), intent(inout) :: self
         type(opti_simulation), intent(in) :: sim
-        type(states_control), intent(in) :: init_statesc
-        type(optimization_options), intent(in) :: opt
+        type(states_collection), intent(in) :: init_statesc
+        type(optimization_settings), intent(in) :: opt
         type(error_type), allocatable, intent(out) :: error
 
         real :: dt
@@ -995,7 +995,7 @@ contains
         real, intent(out) :: f1
         type(parameter), intent(inout) :: xprim(:)
 
-        type(states_control) :: init_spinup_states
+        type(states_collection) :: init_spinup_states
 
         if (.not. ini) then
             ! Transfer from xpar(:) to param(:) (only optimized values)
@@ -1033,8 +1033,6 @@ contains
         else if (self%opt%objective_function == 'kge_2012') then
             call self%get_objective(f1, kge_2012)
         endif
-
-        print*, -f1
     end subroutine
 
     subroutine threshold_effect(self)

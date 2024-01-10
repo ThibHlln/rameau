@@ -1,19 +1,54 @@
 import unittest
-import pygardenia.core as pg
-import numpy as np
-from base import BaseTestCase
+from pygardenia.core import Meteo
 
-class TestMeteo(BaseTestCase.BaseInput):
+class TestMeteo(unittest.TestCase):
     def setUp(self):
-        self.obj = pg.Meteo
-        self.keys = dict(
-            zones=[1, 2, 3],
-            weights=np.array([1.1, 2.2, 3]).astype(np.float32),
+        self.refs = dict(
+            columns=[1, 2, 3],
+            weights=[1.1, 2.2, 3],
         )
-    #def test_constructor(self):
-    #    foo = pg.Meteo(
-    #        zones=[1, 2, 3],
-    #        weights=[1.1, 2.2, 3],
-    #    )
-    #    np.testing.assert_equal(foo.zones, [1, 2, 3])
-    #    np.testing.assert_almost_equal(foo.weights, [1.1, 2.2, 3.])
+
+    def test_properties_instances(self):
+        instances = {
+            "columns":list,
+            "weights":list
+        }
+        foo = Meteo(**{key:self.refs[key] for key in instances})
+        for key in Meteo._computed_attributes:
+            with self.subTest(key):
+                self.assertIsInstance(getattr(foo, key), instances[key])
+    
+    def test_properties_values(self):
+        foo = Meteo(
+            **{
+                key:self.refs[key]
+                for key in Meteo._computed_attributes
+            }
+        )
+        for key, value in foo.items():
+            if type(value) is list:
+                for i in range(len(value)):
+                    self.assertAlmostEqual(value[i], self.refs[key][i])
+            else:
+                self.assertEqual(value, self.refs[key])
+    
+    def test_init_type_error(self):
+        class DummyType:
+            pass
+        for key in Meteo._computed_attributes:
+            with self.subTest(key):
+                with self.assertRaises(TypeError):
+                    Meteo(**{key:DummyType()})
+    
+    def test_pickle(self):
+        import pickle
+        foo = Meteo(
+            **{
+                key:self.refs[key]
+                for key in Meteo._computed_attributes
+            }
+        )
+        foo_data = pickle.dumps(foo)
+        foo_new = pickle.loads(foo_data)
+        self.assertEqual(foo, foo_new)
+    

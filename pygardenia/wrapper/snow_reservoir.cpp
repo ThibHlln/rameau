@@ -15,8 +15,7 @@ extern "C" void snow_reservoir_set_degree_day(void *ptr, void *ptr1);
 extern "C" void snow_reservoir_get_correction(void *ptr, void *ptr1);
 extern "C" void snow_reservoir_set_correction(void *ptr, void *ptr1);
 
-CSnowReservoir::CSnowReservoir(bool alloc) {
-    _alloc = alloc;
+CSnowReservoir::CSnowReservoir(bool alloc) : _alloc { alloc}  {
     if (_alloc) {
         snow_reservoir_alloc(&_ptr);
     }
@@ -71,20 +70,12 @@ CSnowCorrection CSnowReservoir::getSnowCorrection() {
 void init_snow_reservoir(nb::module_ &m) {
     nb::class_<CSnowReservoir>(m, "CSnowReservoir")
         .def(nb::init<bool>(), "alloc"_a = true)
-        .def_prop_rw("melting",
-            [](CSnowReservoir &t) { return t.getMelting(); },
-            [](CSnowReservoir &t, CParameter &v) { t.setMelting(v); }
-        )
-        .def_prop_rw("retention",
-            [](CSnowReservoir &t) { return t.getRetention(); },
-            [](CSnowReservoir &t, CParameter &v) { t.setRetention(v); }
-        )
-        .def_prop_rw("degree_day",
-            [](CSnowReservoir &t) { return t.getDegreeDay(); },
-            [](CSnowReservoir &t, CDegreeDay &v) { t.setDegreeDay(v); }
-        )
-        .def_prop_rw("snow_correction",
-            [](CSnowReservoir &t) { return t.getSnowCorrection(); },
-            [](CSnowReservoir &t, CSnowCorrection &v) { t.setSnowCorrection(v); }
-        );
+        .def("getMelting", &CSnowReservoir::getMelting)
+        .def("setMelting", &CSnowReservoir::setMelting)
+        .def("getRetention", &CSnowReservoir::getRetention)
+        .def("setRetention", &CSnowReservoir::setRetention)
+        .def("getDegreeDay", &CSnowReservoir::getDegreeDay)
+        .def("setDegreeDay", &CSnowReservoir::setDegreeDay)
+        .def("getSnowCorrection", &CSnowReservoir::getSnowCorrection)
+        .def("setSnowCorrection", &CSnowReservoir::setSnowCorrection);
 }

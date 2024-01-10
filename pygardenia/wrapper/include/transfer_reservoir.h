@@ -1,7 +1,4 @@
-#include <nanobind/nanobind.h>
 #include "overflow.h"
-
-namespace nb = nanobind;
 
 class CTransferReservoir {
     private:

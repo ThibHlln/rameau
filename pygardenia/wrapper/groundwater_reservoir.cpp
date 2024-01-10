@@ -16,16 +16,10 @@ extern "C" void groundwater_reservoir_set_exchanges(void *ptr, void *ptr1);
 extern "C" void groundwater_reservoir_get_overflow(void *ptr, void *ptr1);
 extern "C" void groundwater_reservoir_set_overflow(void *ptr, void *ptr1);
 
-CGroundwaterReservoir::CGroundwaterReservoir(bool alloc) {
-    _alloc = alloc;
+CGroundwaterReservoir::CGroundwaterReservoir(bool alloc) : _alloc { alloc} {
     if (_alloc) {
         groundwater_reservoir_alloc(&_ptr);
     }
-}
-
-CGroundwaterReservoir::CGroundwaterReservoir(const CGroundwaterReservoir& rhs) {
-    _alloc = false;
-    _ptr = rhs._ptr;
 }
 
 CGroundwaterReservoir::~CGroundwaterReservoir() {
@@ -77,20 +71,12 @@ COverflow CGroundwaterReservoir::getOverflow() {
 void init_groundwater_reservoir(nb::module_ &m) {
     nb::class_<CGroundwaterReservoir>(m, "CGroundwaterReservoir")
         .def(nb::init<bool>(), "alloc"_a = true)
-        .def_prop_rw("halflife_baseflow",
-            [](CGroundwaterReservoir &t) { return t.getHalflifeBaseflow(); },
-            [](CGroundwaterReservoir &t, CParameter &v) { t.setHalflifeBaseflow(v); }
-        )
-        .def_prop_rw("halflife_drainage",
-            [](CGroundwaterReservoir &t) { return t.getHalflifeDrainage(); },
-            [](CGroundwaterReservoir &t, CParameter &v) { t.setHalflifeDrainage(v); }
-        )
-        .def_prop_rw("exchanges",
-            [](CGroundwaterReservoir &t) { return t.getExchanges(); },
-            [](CGroundwaterReservoir &t, CParameter &v) { t.setExchanges(v); }
-        )
-        .def_prop_rw("overflow",
-            [](CGroundwaterReservoir &t) { return t.getOverflow(); },
-            [](CGroundwaterReservoir &t, COverflow &v) { t.setOverflow(v); }
-        );
+        .def("getHalflifeBaseflow", &CGroundwaterReservoir::getHalflifeBaseflow)
+        .def("setHalflifeBaseflow", &CGroundwaterReservoir::setHalflifeBaseflow)
+        .def("getHalflifeDrainage", &CGroundwaterReservoir::getHalflifeDrainage)
+        .def("setHalflifeDrainage", &CGroundwaterReservoir::setHalflifeDrainage)
+        .def("getExchanges", &CGroundwaterReservoir::getExchanges)
+        .def("setExchanges", &CGroundwaterReservoir::setExchanges)
+        .def("getOverflow", &CGroundwaterReservoir::getOverflow)
+        .def("setOverflow", &CGroundwaterReservoir::setOverflow);
 }

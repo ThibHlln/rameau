@@ -11,8 +11,7 @@ extern "C" void degree_day_set_coefficient(void *ptr, void *ptr1);
 extern "C" void degree_day_get_temperature(void *ptr, void *ptr1);
 extern "C" void degree_day_set_temperature(void *ptr, void *ptr1);
 
-CDegreeDay::CDegreeDay(bool alloc) {
-    _alloc = alloc;
+CDegreeDay::CDegreeDay(bool alloc) : _alloc {alloc} {
     if (_alloc) {
         degree_day_alloc(&_ptr);
     }
@@ -47,12 +46,8 @@ CParameter CDegreeDay::getCoefficient() {
 void init_degree_day(nb::module_ &m) {
     nb::class_<CDegreeDay>(m, "CDegreeDay")
         .def(nb::init<bool>(), "alloc"_a = true)
-        .def_prop_rw("temperature",
-            [](CDegreeDay &t) { return t.getTemperature(); },
-            [](CDegreeDay &t, CParameter &v) { t.setTemperature(v); }
-        )
-        .def_prop_rw("coefficient",
-            [](CDegreeDay &t) { return t.getCoefficient(); },
-            [](CDegreeDay &t, CParameter &v) { t.setCoefficient(v); }
-        );
+        .def("getTemperature", &CDegreeDay::getTemperature)
+        .def("setTemperature", &CDegreeDay::setTemperature)
+        .def("getCoefficient", &CDegreeDay::getCoefficient)
+        .def("setCoefficient", &CDegreeDay::setCoefficient);
 }

@@ -11,9 +11,7 @@ from pygardenia.core.parameter import Parameter
 from pygardenia.core import OverflowParameters
 from pygardenia.core._abstract_wrapper import AbstractWrapper
 
-from pygardenia._typing import (
-    ParameterType,
-)
+from pygardenia._typing import ParameterType
 from pygardenia.core._utils import _build_type, wrap_property
 
 class GroundwaterReservoir(AbstractWrapper):
@@ -30,6 +28,7 @@ class GroundwaterReservoir(AbstractWrapper):
     _computed_attributes = (
         "halflife_baseflow", "halflife_drainage", "exchanges", "overflow"
     )
+    _c_class = CGroundwaterReservoir
 
     def __init__(
             self,
@@ -38,13 +37,7 @@ class GroundwaterReservoir(AbstractWrapper):
             exchanges: ParameterType = None,
             overflow: Optional[Union[dict, OverflowParameters]] = None,
         ) -> None: 
-
-        self._m = CGroundwaterReservoir()
-
-        self.halflife_baseflow: Parameter
-        self.halflife_drainage: Parameter
-        self.exchanges: Parameter
-        self.overflow: OverflowParameters
+        self._init_c()
 
         if halflife_baseflow is not None:
             self.halflife_baseflow = _build_type(halflife_baseflow, Parameter)
@@ -57,36 +50,36 @@ class GroundwaterReservoir(AbstractWrapper):
     
     @property
     @wrap_property(Parameter)
-    def halflife_baseflow(self):
-        return self._m.halflife_baseflow
+    def halflife_baseflow(self) -> Parameter:
+        return self._m.getHalflifeBaseflow()
 
     @halflife_baseflow.setter
-    def halflife_baseflow(self, v: Parameter):
-        self._m.halflife_baseflow = v._m
+    def halflife_baseflow(self, v: Parameter) -> None:
+        self._m.setHalflifeBaseflow(v._m)
 
     @property
     @wrap_property(Parameter)
-    def halflife_drainage(self):
-        return self._m.halflife_drainage
+    def halflife_drainage(self) -> Parameter:
+        return self._m.getHalflifeDrainage()
 
     @halflife_drainage.setter
-    def halflife_drainage(self, v: Parameter):
-        self._m.halflife_drainage = v._m
+    def halflife_drainage(self, v: Parameter) -> None:
+        self._m.setHalflifeDrainage(v._m)
 
     @property
     @wrap_property(Parameter)
-    def exchanges(self):
-        return self._m.exchanges
+    def exchanges(self) -> Parameter:
+        return self._m.getExchanges()
 
     @exchanges.setter
-    def exchanges(self, v: Parameter):
-        self._m.exchanges = v._m
+    def exchanges(self, v: Parameter) -> None:
+        self._m.setExchanges(v._m)
 
     @property
     @wrap_property(OverflowParameters)
-    def overflow(self):
-        return self._m.overflow
+    def overflow(self) -> OverflowParameters:
+        return self._m.getOverflow()
 
     @overflow.setter
-    def overflow(self, v: OverflowParameters):
-        self._m.overflow = v._m
+    def overflow(self, v: OverflowParameters) -> None:
+        self._m.setOverflow(v._m)

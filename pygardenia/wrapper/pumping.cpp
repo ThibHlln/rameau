@@ -11,8 +11,7 @@ extern "C" void pumping_set_river(void *ptr, void *ptr1);
 extern "C" void pumping_get_groundwater(void *ptr, void *ptr1);
 extern "C" void pumping_set_groundwater(void *ptr, void *ptr1);
 
-CPumping::CPumping(bool alloc) {
-    _alloc = alloc;
+CPumping::CPumping(bool alloc) : _alloc { alloc} {
     if (_alloc) {
         pumping_alloc(&_ptr);
     }
@@ -48,12 +47,8 @@ CPumpingReservoir CPumping::getRiver() {
 void init_pumping(nb::module_ &m) {
     nb::class_<CPumping>(m, "CPumping")
         .def(nb::init<bool>(), "alloc"_a = true)
-        .def_prop_rw("river",
-            [](CPumping &t) { return t.getRiver(); },
-            [](CPumping &t, CPumpingReservoir &v) { t.setRiver(v); }
-        )
-        .def_prop_rw("groundwater",
-            [](CPumping &t) { return t.getGroundwater(); },
-            [](CPumping &t, CPumpingReservoir &v) { t.setGroundwater(v); }
-        );
+        .def("getRiver", &CPumping::getRiver)
+        .def("setRiver", &CPumping::setRiver)
+        .def("getGroundwater", &CPumping::getGroundwater)
+        .def("setGroundwater", &CPumping::setGroundwater);
 }
