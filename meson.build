@@ -14,6 +14,7 @@ if fc.get_id() == 'gcc'
     if host_machine.system() == 'windows'
         add_global_arguments('-w', language: 'fortran')
     endif
+    add_global_arguments('-std=c++17', language: 'cpp')
 elif fc.get_id() in ['intel-llvm', 'intel', 'intel-llvm-cl', 'intel-cl']
     add_global_arguments('-fpp', language: 'fortran')
 endif
