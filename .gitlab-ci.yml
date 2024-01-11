@@ -1,15 +1,19 @@
-image: docker:alpine3.19
+image: apline3.19
 
 stages:
   - build
   - deploy
 
 before_script:
-  - apt update
-  - apt install -y python3.8
+  - apk update
+  - apk add --update docker openrc
+  - apk install -y python3.8
 
 build:
   stage: build
+  before_script:
+    - python --version
+    - docker --version
   script:
     - pip install cibuildwheel==2.11.2
     - cibuildwheel --output-dir wheelhouse
