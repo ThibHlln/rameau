@@ -18,7 +18,7 @@ build:
       - wheelhouse/
 
 .before_publish:
-  script:
+  before_script:
     - apk update
     - apk add --update --no-cache python3 && ln -sf python3 /usr/bin/python
     - apk add py3-pip
@@ -30,8 +30,8 @@ publish_snapshot:
     - brgm
     - docker
   stage: publish
-  before_script:
-    - before_publish
+  extends:
+    - .before_publish
   script:
     - echo $REGISTRY_NEXUS_USER
     - twine upload -u $REGISTRY_NEXUS_USER -p $REGISTRY_NEXUS_PASSWORD --repository-url ${NEXUS_URL}/pypi-snapshots/ wheelhouse/*
@@ -44,8 +44,8 @@ publish_release:
     - brgm
     - docker
   stage: publish
-  before_script:
-    - before_publish
+  extends:
+    - .before_publish
   script:
     - echo $REGISTRY_NEXUS_USER
     - twine upload -u $REGISTRY_NEXUS_USER -p $REGISTRY_NEXUS_PASSWORD --repository-url ${NEXUS_URL}/pypi-releases/ wheelhouse/*
