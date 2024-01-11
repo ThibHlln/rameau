@@ -9,10 +9,11 @@ build:
   before_script:
     - apk update
     - apk add --update --no-cache python3
+    - apk add py3-pip
     - python --version
     - docker --version
   script:
-    - pip3 install cibuildwheel==2.11.2
+    - pip install cibuildwheel==2.11.2
     - cibuildwheel --output-dir wheelhouse
   artifacts:
     paths:
