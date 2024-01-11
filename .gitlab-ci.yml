@@ -25,7 +25,7 @@ deploy:
     - apk add py3-pip
     - ls wheelhouse/
   script:
-    - pip install twine
+    - pip install --break-system-packages twine
     - twine upload --config file .pypirc wheelhouse/
   only:
     - cicd
