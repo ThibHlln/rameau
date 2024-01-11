@@ -36,7 +36,6 @@ requires = [
   'pandas',
   'fypp',
   'ninja',
-  'nanobind==1.8.0'
 ]
 
 [tool.spin]
@@ -60,3 +59,6 @@ skip = "pp*"
 
 [tool.cibuildwheel.linux]
 archs = ["x86_64"]
+
+[tool.cibuildwheel.windows]
+archs = ["AMD64"]

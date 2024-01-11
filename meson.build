@@ -22,6 +22,11 @@ endif
 py = import('python').find_installation(pure: false)
 dep_py = py.dependency()
 
+nb_dep = dependency(
+    'nanobind',
+    fallback: ['nanobind', 'nb_dep']
+)
+
 datetimefortran_dep = dependency(
     'datetime-fortran',
     fallback: ['datetime-fortran', 'datetimefortran_dep']

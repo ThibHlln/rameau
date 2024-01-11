@@ -395,6 +395,7 @@ sensi_param.prn
 
 # qnia distribution
 subprojects/datetime-fortran
+subprojects/nanobind
 subprojects/test-drive
 subprojects/toml-f
 subprojects/stdlib

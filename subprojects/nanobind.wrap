@@ -1,0 +1,8 @@
+
+[wrap-git]
+directory = nanobind
+url = https://github.com/wjakob/nanobind
+revision = v1.8.0
+patch_filename = nanobind_patch.zip
+patch_hash = 9fd5d9d481b0ffec5a2ae69c9a31041cb22e8efcb63253fa5505b1456824aa03
+clone-recursive = true
