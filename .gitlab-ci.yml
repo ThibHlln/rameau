@@ -10,8 +10,6 @@ build:
     - apk update
     - apk add --update --no-cache python3 && ln -sf python3 /usr/bin/python
     - apk add py3-pip
-    - python --version
-    - docker --version
   script:
     - pip install --break-system-packages cibuildwheel==2.11.2
     - cibuildwheel --output-dir wheelhouse
@@ -21,6 +19,11 @@ build:
 
 deploy:
   stage: deploy
+  before_script:
+    - apk update
+    - apk add --update --no-cache python3 && ln -sf python3 /usr/bin/python
+    - apk add py3-pip
+    - ls wheelhouse/
   script:
     - pip install twine
     - twine upload --config file .pypirc wheelhouse/
