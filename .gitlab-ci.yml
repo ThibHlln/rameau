@@ -1,4 +1,4 @@
-image: alpine3.19
+image: docker:25.0.0-rc.1-cli-alpine3.19
 
 stages:
   - build
@@ -6,7 +6,6 @@ stages:
 
 before_script:
   - apk update
-  - apk add --update docker openrc
   - apk install -y python3.8
 
 build:
