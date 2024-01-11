@@ -2,7 +2,7 @@ image: docker:25.0.0-rc.1-cli-alpine3.19
 
 stages:
   - build
-  - deploy
+  - publish
 
 build:
   stage: build
@@ -17,15 +17,36 @@ build:
     paths:
       - wheelhouse/
 
-deploy:
-  stage: deploy
-  before_script:
+.before_publish:
     - apk update
     - apk add --update --no-cache python3 && ln -sf python3 /usr/bin/python
     - apk add py3-pip
     - ls wheelhouse/
+
+
+publish_snapshot:
+  tags:
+    - brgm
+    - docker
+  stage: publish
+  before_script:
+    - .before_publish
   script:
-    - pip install --break-system-packages twine
-    - twine upload --config file .pypirc wheelhouse/
+    - echo $REGISTRY_NEXUS_USER
+    - twine upload -u $REGISTRY_NEXUS_USER -p $REGISTRY_NEXUS_PASSWORD --repository-url ${NEXUS_URL}/pypi-snapshots/ wheelhouse/*
+  when: manual
+  except:
+    - tags
+        
+publish_release:
+  tags:
+    - brgm
+    - docker
+  stage: publish
+  before_script:
+    - .before_publish
+  script:
+    - echo $REGISTRY_NEXUS_USER
+    - twine upload -u $REGISTRY_NEXUS_USER -p $REGISTRY_NEXUS_PASSWORD --repository-url ${NEXUS_URL}/pypi-releases/ wheelhouse/*
   only:
-    - cicd
+    - tags
