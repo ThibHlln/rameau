@@ -1,13 +1,12 @@
-image: docker
+image: docker:alpine3.19
 
 stages:
   - build
   - deploy
 
 before_script:
-  - curl -O https://www.python.org/ftp/python/3.8.9/python-3.8.9-amd64.exe
-  - python-3.8.9-amd64.exe /quiet InstallAllUsers=1 PrependPath=1
-  - python --version
+  - apt update
+  - apt install -y python3.8
 
 build:
   stage: build
