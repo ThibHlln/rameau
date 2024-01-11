@@ -1,8 +1,11 @@
-image: python:3.8
+image: docker
 
 stages:
   - build
   - deploy
+
+before_script:
+  - python --version
 
 build:
   stage: build
