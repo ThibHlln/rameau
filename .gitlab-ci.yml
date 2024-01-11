@@ -4,13 +4,11 @@ stages:
   - build
   - deploy
 
-before_script:
-  - apk update
-  - apk install -y python3.8
-
 build:
   stage: build
   before_script:
+    - apk update
+    - apk install -y python3.8
     - python --version
     - docker --version
   script:
