@@ -31,7 +31,7 @@ publish_snapshot:
     - docker
   stage: publish
   before_script:
-    - .before_publish
+    - before_publish
   script:
     - echo $REGISTRY_NEXUS_USER
     - twine upload -u $REGISTRY_NEXUS_USER -p $REGISTRY_NEXUS_PASSWORD --repository-url ${NEXUS_URL}/pypi-snapshots/ wheelhouse/*
@@ -45,7 +45,7 @@ publish_release:
     - docker
   stage: publish
   before_script:
-    - .before_publish
+    - before_publish
   script:
     - echo $REGISTRY_NEXUS_USER
     - twine upload -u $REGISTRY_NEXUS_USER -p $REGISTRY_NEXUS_PASSWORD --repository-url ${NEXUS_URL}/pypi-releases/ wheelhouse/*
