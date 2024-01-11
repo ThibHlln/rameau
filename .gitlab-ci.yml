@@ -1,4 +1,4 @@
-image: apline3.19
+image: alpine3.19
 
 stages:
   - build
