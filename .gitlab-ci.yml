@@ -1,15 +1,27 @@
-image: docker:25.0.0-rc.1-cli-alpine3.19
-
 stages:
   - build
   - publish
 
-build:
+build_linux:
   stage: build
+  image: docker:25.0.0-rc.1-cli-alpine3.19
   before_script:
     - apk update
     - apk add --update --no-cache python3 && ln -sf python3 /usr/bin/python
     - apk add py3-pip
+  script:
+    - pip install --break-system-packages cibuildwheel==2.11.2
+    - cibuildwheel --output-dir wheelhouse
+  artifacts:
+    paths:
+      - wheelhouse/
+
+build_windows:
+  stage: build
+  image: docker:25.0.0-rc.1-windowsservercore-ltsc2022
+  before_script:
+    - docker --version
+    - python --version
   script:
     - pip install --break-system-packages cibuildwheel==2.11.2
     - cibuildwheel --output-dir wheelhouse
@@ -24,8 +36,8 @@ build:
     - apk add py3-pip
     - pip install --break-system-packages twine
 
-
 publish_snapshot:
+  image: docker:25.0.0-rc.1-cli-alpine3.19
   tags:
     - brgm
     - docker
@@ -41,6 +53,7 @@ publish_snapshot:
     - tags
         
 publish_release:
+  image: docker:25.0.0-rc.1-cli-alpine3.19
   tags:
     - brgm
     - docker
