@@ -18,7 +18,7 @@ build_linux:
 
 build_windows:
   stage: build
-  image: docker:rc-windowsservercore-ltsc2022
+  image: docker:25.0.0-rc.1-windowsservercore-ltsc2022
   before_script:
     - docker --version
     - python --version
