@@ -55,7 +55,7 @@ contains
         deallocate(var)
     end subroutine
 
-    subroutine simulation_set_basin_tree(ptr, ptr1) bind(c)
+    subroutine simulation_set_watershed_tree(ptr, ptr1) bind(c)
         type(c_ptr), intent(in) :: ptr
         type(c_ptr), intent(in) :: ptr1
 
@@ -64,10 +64,10 @@ contains
 
         call c_f_pointer(ptr, var)
         call c_f_pointer(ptr1, var1)
-        var%ptr%basin_tree = var1
+        var%ptr%watershed_tree = var1
     end subroutine
 
-    subroutine simulation_get_basin_tree(ptr, ptr1) bind(c)
+    subroutine simulation_get_watershed_tree(ptr, ptr1) bind(c)
         type(c_ptr), intent(in) :: ptr
         type(c_ptr), intent(out) :: ptr1
 
@@ -75,7 +75,7 @@ contains
         type(tree), pointer ::var1
 
         call c_f_pointer(ptr, var)
-        var1 => var%ptr%basin_tree
+        var1 => var%ptr%watershed_tree
         ptr1 = c_loc(var1)
     end subroutine
 

@@ -7,7 +7,7 @@ module mod_keywords
     character(:), allocatable :: yarea
     character(:), allocatable :: ybaseflow
     character(:), allocatable :: ybaselevel
-    character(:), allocatable :: ybasin
+    character(:), allocatable :: ywatershed
     character(:), allocatable :: ybudget
     character(:), allocatable :: ycap
     character(:), allocatable :: ycoefficient
@@ -71,7 +71,7 @@ module mod_keywords
     character(:), allocatable :: ysameas
     character(:), allocatable :: yscope
     character(:), allocatable :: yseconds
-    character(:), allocatable :: yselected_basins
+    character(:), allocatable :: yselected_watersheds
     character(:), allocatable :: ymethod
     character(:), allocatable :: ysnow
     character(:), allocatable :: yspinup
@@ -107,16 +107,16 @@ contains
         call set_key(yarea, 'area')
         call set_key(ybaseflow, 'halflife_baseflow')
         call set_key(ybaselevel, 'base_level')
-        call set_key(ybasin, 'basin')
+        call set_key(ywatershed, 'watershed')
         call set_key(ybudget, 'budget')
         call set_key(ycap, 'capacity')
         call set_key(ycoefficient, 'coefficient')
-        call set_key(yconc, 'concentration')
+        call set_key(yconc, 'concentration_time')
         call set_key(ycorrection, 'correction')
         call set_key(ymetrics, 'metrics')
         call set_key(ycycles,'cycles')
         call set_key(ydays, 'days')
-        call set_key(ydegreeday, 'degreeday')
+        call set_key(ydegreeday, 'degree_day')
         call set_key(ydrainage, 'halflife_drainage')
         call set_key(yemission, 'emission_date')
         call set_key(yending_date, 'ending_date')
@@ -141,7 +141,7 @@ contains
         call set_key(ymeteo, 'meteo')
         call set_key(ymeteo_files, 'meteo_files')
         call set_key(ymin, 'lower')
-        call set_key(yminimum, 'minimum')
+        call set_key(yminimum, 'minimum_riverflow')
         call set_key(yminutes, 'minutes')
         call set_key(yname, 'name')
         call set_key(ynorain, 'norain')
@@ -155,7 +155,7 @@ contains
         call set_key(ypet, 'pet')
         call set_key(ypet_decrease, 'pet_decrease')
         call set_key(yprogressive, 'progressive')
-        call set_key(yprop, 'propagation')
+        call set_key(yprop, 'propagation_time')
         call set_key(ypumping, 'pumping')
         call set_key(ypumping_date, 'pumping_date')
         call set_key(yquantiles, "quantiles")
@@ -171,7 +171,7 @@ contains
         call set_key(ysameas, 'sameas')
         call set_key(yscope, 'scope')
         call set_key(yseconds, 'seconds')
-        call set_key(yselected_basins, 'selected_basins')
+        call set_key(yselected_watersheds, 'selected_watersheds')
         call set_key(ymethod, 'method')
         call set_key(ysnow, 'snow')
         call set_key(yspinup, 'spinup')

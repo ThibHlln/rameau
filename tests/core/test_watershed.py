@@ -3,14 +3,14 @@ import unittest
 from pygardenia.core import (
     RiverParameters, CorrectionParameters,
     ThornthwaiteReservoir, ProgressiveReservoir,
-    TransferReservoir, Meteo, Parameter, Basin
+    TransferReservoir, Meteo, Parameter, Watershed
 )
 from pygardenia.core.snow import SnowReservoir, DegreeDayParameters
 from pygardenia.core.pumping import Pumping, PumpingReservoir
 from pygardenia.core.groundwater import GroundwaterParameters, GroundwaterReservoir
 from pygardenia.core.forecast import HalflifeCorrection, HalflifeParameter
 
-class TestBasin(unittest.TestCase):
+class TestWatershed(unittest.TestCase):
     def setUp(self):
         ref = Parameter(value=0.3, lower=0.1, upper=0.5, opti=True, sameas=1)
         self.refs= {
@@ -59,8 +59,8 @@ class TestBasin(unittest.TestCase):
         }
 
     def test_is_instance(self):
-        foo = Basin()
-        self.assertIsInstance(foo, Basin)
+        foo = Watershed()
+        self.assertIsInstance(foo, Watershed)
 
     def test_properties_instances(self):
         instances = {
@@ -77,16 +77,16 @@ class TestBasin(unittest.TestCase):
             "meteo":Meteo,
             "halflife_correction":HalflifeCorrection
         }
-        for key in Basin._computed_attributes:
+        for key in Watershed._computed_attributes:
             with self.subTest(key):
-                foo = Basin(**{key:self.refs[key]})
+                foo = Watershed(**{key:self.refs[key]})
                 self.assertIsInstance(getattr(foo, key), instances[key])
 
     def test_properties_values(self):
-        foo = Basin(
+        foo = Watershed(
             **{
                 key:self.refs[key]
-                for key in Basin._computed_attributes
+                for key in Watershed._computed_attributes
             }
         )
         for key, value in foo.items():
@@ -96,17 +96,17 @@ class TestBasin(unittest.TestCase):
     def test_init_type_error(self):
         class DummyType:
             pass
-        for key in Basin._computed_attributes:
+        for key in Watershed._computed_attributes:
             with self.subTest(key):
                 with self.assertRaises(TypeError):
-                    Basin(**{key:DummyType()})
+                    Watershed(**{key:DummyType()})
 
     def test_pickle(self):
         import pickle
-        foo = Basin(
+        foo = Watershed(
             **{
                 key:self.refs[key]
-                for key in Basin._computed_attributes
+                for key in Watershed._computed_attributes
             }
         )
         foo_data = pickle.dumps(foo)

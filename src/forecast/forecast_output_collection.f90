@@ -19,10 +19,10 @@ module mod_forecast_output_collection
 
 contains
 
-    subroutine init_forecast_output_collection(self, ntimestep, nbasin, nmembers, dates)
+    subroutine init_forecast_output_collection(self, ntimestep, nwatershed, nmembers, dates)
         class(forecast_output_collection), intent(inout) :: self
         integer, intent(in) :: ntimestep
-        integer, intent(in) :: nbasin
+        integer, intent(in) :: nwatershed
         integer, intent(in) :: nmembers
         type(datetime), intent(in) :: dates(:)
 
@@ -38,39 +38,39 @@ contains
         allocate(self%watertable(nmembers))
 
         do i = 1, nmembers
-            call self%riverflow(i)%init(ntimestep, nbasin)
-            call self%watertable(i)%init(ntimestep, nbasin)
+            call self%riverflow(i)%init(ntimestep, nwatershed)
+            call self%watertable(i)%init(ntimestep, nwatershed)
         enddo
     end subroutine
 
-    subroutine write_riverflow_members(self, dir, basin_tree, years)
+    subroutine write_riverflow_members(self, dir, watershed_tree, years)
         class(forecast_output_collection), intent(inout) :: self
         character(len=*), intent(in) :: dir
-        type(tree), intent(in) :: basin_tree
+        type(tree), intent(in) :: watershed_tree
         character(len=15), intent(in) :: years(:)
 
         call self%write_members( &
-            dir, "riverflow", self%riverflow, basin_tree, years &
+            dir, "riverflow", self%riverflow, watershed_tree, years &
         )
     end subroutine
 
-    subroutine write_watertable_members(self, dir, basin_tree, years)
+    subroutine write_watertable_members(self, dir, watershed_tree, years)
         class(forecast_output_collection), intent(inout) :: self
         character(len=*), intent(in) :: dir
-        type(tree), intent(in) :: basin_tree
+        type(tree), intent(in) :: watershed_tree
         character(len=15), intent(in) :: years(:)
 
         call self%write_members( &
-            dir, "watertable", self%watertable, basin_tree, years &
+            dir, "watertable", self%watertable, watershed_tree, years &
         )
     end subroutine
 
-    subroutine write_members(self, dir, name, members, basin_tree, years)
+    subroutine write_members(self, dir, name, members, watershed_tree, years)
         class(forecast_output_collection), intent(inout) :: self
         character(len=*), intent(in) :: dir
         character(len=*), intent(in) :: name
         type(member), intent(in) :: members(:)
-        type(tree), intent(in) :: basin_tree
+        type(tree), intent(in) :: watershed_tree
         character(len=15), intent(in) :: years(:)
 
         integer :: i, j, k
@@ -78,9 +78,9 @@ contains
         character(len=1000) :: label
         character(len=32) :: fmt
 
-        do i = 1, basin_tree%nbasin
-            write(label, "(A, I0, A)") trim(dir)//"/"//trim(name)//"_basin_", &
-                basin_tree%basins(i)%id_basin, ".csv"
+        do i = 1, watershed_tree%nwatershed
+            write(label, "(A, I0, A)") trim(dir)//"/"//trim(name)//"_watershed_", &
+                watershed_tree%watersheds(i)%id_watershed, ".csv"
 
             open(action='write', file=trim(label), iostat=ierr, newunit=iul)
 

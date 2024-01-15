@@ -1,17 +1,17 @@
 [files]
-pet = "etp_moy_9_stat_selle_1985_2003.prn"
-rainfall = "pluv_moy_9_stat_selle_1985_2003.prn"
+pet = "pet_mean_9_stat_selle_1985_2003.prn"
+rainfall = "rainfall_mean_9_stat_selle_1985_2003.prn"
 tree = "selle_morvillers.csv"
-riverobs = "debit_selle_plachy_1985_2003.prn"
-groundwaterobs = "niv_morvillers_00608X0028_1985_2003.prn"
+riverobs = "riverflow_selle_plachy_1985_2003.prn"
+groundwaterobs = "watertable_morvillers_00608X0028_1985_2003.prn"
 [spinup]
 cycles = 1
 ending_date = 1988-12-31
 [optimization]
-maxit = 450
+maxit = 100
 starting_date = 1989-01-01
 river_objective_function = "nse"
-[basin.all]
+[watershed.all]
 name = "Selle à Plachy"
 river.weight = 5
 river.area = {value=524, opti=true}

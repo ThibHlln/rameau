@@ -1,11 +1,9 @@
-"""This module contains the Basin class in Pygardenia.
-
-.. codeauthor:: J.P. Vergnes, BRGM French Geological Survey.
 """
-
+Watershed.
+"""
 from typing import Union, Optional
 
-from pygardenia.wrapper import CBasin
+from pygardenia.wrapper import CWatershed
 
 from pygardenia.core import (
     RiverParameters, CorrectionParameters,
@@ -19,8 +17,9 @@ from pygardenia.core.forecast import HalflifeCorrection
 from pygardenia.core._abstract_wrapper import AbstractWrapper
 from pygardenia.core._utils import _build_type, wrap_property
 
-class Basin(AbstractWrapper):
-    """Class that initiates a river basin.
+class Watershed(AbstractWrapper):
+    """
+    Watershed.
     
     Parameters
     ----------
@@ -45,7 +44,7 @@ class Basin(AbstractWrapper):
         "snow_reservoir", "pumping", "groundwater",
         "meteo", "halflife_correction", 
     )
-    _c_class = CBasin
+    _c_class = CWatershed
 
     def __init__(
             self,
@@ -215,3 +214,7 @@ class Basin(AbstractWrapper):
     @property
     def strahler_order(self) -> int:
         return self._m.getStrahlerOrder()
+
+    @property
+    def id(self) -> int:
+        return self._m.getId()

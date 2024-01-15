@@ -6,7 +6,7 @@ import numpy as np
 from pygardenia.core import (
     RiverParameters, CorrectionParameters,
     ThornthwaiteReservoir, ProgressiveReservoir,
-    TransferReservoir, Meteo, Parameter, Basin, Tree
+    TransferReservoir, Meteo, Parameter, Watershed, Tree
 )
 from pygardenia.core.snow import SnowReservoir, DegreeDayParameters
 from pygardenia.core.pumping import Pumping, PumpingReservoir
@@ -60,18 +60,18 @@ class TestTree(unittest.TestCase):
                 river=HalflifeParameter(halflife=0.2)
             )
         }
-        basin1 = Basin(**self.refs)
+        watershed1 = Watershed(**self.refs)
         self.refs = {
-            'basins':[basin1],
+            'watersheds':[watershed1],
         }
 
     def test_is_instance(self):
-        foo = Tree(basins=[Basin()])
+        foo = Tree(watersheds=[Watershed()])
         self.assertIsInstance(foo, Tree)
 
     def test_properties_instances(self):
         instances = {
-            "basins":list,
+            "watersheds":list,
             "connection":dict
         }
         foo = Tree(**self.refs)
@@ -81,7 +81,7 @@ class TestTree(unittest.TestCase):
 
     def test_properties_values(self):
         foo = Tree(**self.refs)
-        self.assertEqual(foo["basins"], self.refs["basins"])
+        self.assertEqual(foo["watersheds"], self.refs["watersheds"])
     
     def test_init_type_error(self):
         class DummyType:
@@ -98,11 +98,11 @@ class TestTree(unittest.TestCase):
         foo_new = pickle.loads(foo_data)
         self.assertEqual(foo, foo_new)
 
-    def test_three_basin(self):
+    def test_three_watershed(self):
         tree = Tree(
-            basins=([
-                    Basin(),
-                    Basin(
+            watersheds=([
+                    Watershed(),
+                    Watershed(
                         groundwater=GroundwaterParameters(
                             reservoirs=[
                                 GroundwaterReservoir(),
@@ -110,7 +110,7 @@ class TestTree(unittest.TestCase):
                             ]
                         )
                     ),
-                    Basin()
+                    Watershed()
                 ]
             ),
             connection={
@@ -122,15 +122,15 @@ class TestTree(unittest.TestCase):
         strahl = [1, 1, 2]
         gw_res = [1, 2, 1]
         for i in range(3):
-            self.assertEqual(tree.basins[i].strahler_order, strahl[i])
-            self.assertEqual(len(tree.basins[i].groundwater.reservoirs), gw_res[i])
+            self.assertEqual(tree.watersheds[i].strahler_order, strahl[i])
+            self.assertEqual(len(tree.watersheds[i].groundwater.reservoirs), gw_res[i])
     
-    def test_three_basin_dict(self):
+    def test_three_watershed_dict(self):
         tree = Tree(
-            basins=dict(
+            watersheds=dict(
                 {
-                    10:Basin(),
-                    9:Basin(
+                    10:Watershed(),
+                    9:Watershed(
                         groundwater=GroundwaterParameters(
                             reservoirs=[
                                 GroundwaterReservoir(),
@@ -138,7 +138,7 @@ class TestTree(unittest.TestCase):
                             ]
                         )
                     ),
-                    14:Basin()
+                    14:Watershed()
                 }
             ),
             connection={
@@ -150,15 +150,15 @@ class TestTree(unittest.TestCase):
         strahl = [1, 1, 2]
         gw_res = [1, 2, 1]
         for i in range(3):
-            self.assertEqual(tree.basins[i].strahler_order, strahl[i])
-            self.assertEqual(len(tree.basins[i].groundwater.reservoirs), gw_res[i])
+            self.assertEqual(tree.watersheds[i].strahler_order, strahl[i])
+            self.assertEqual(len(tree.watersheds[i].groundwater.reservoirs), gw_res[i])
     
     def test_to_csv(self):
         tree = Tree(
-            basins=dict(
+            watersheds=dict(
                 {
-                    10:Basin(name="foo"),
-                    9:Basin(
+                    10:Watershed(name="foo"),
+                    9:Watershed(
                         groundwater=GroundwaterParameters(
                             reservoirs=[
                                 GroundwaterReservoir(),
@@ -166,7 +166,7 @@ class TestTree(unittest.TestCase):
                             ]
                         )
                     ),
-                    14:Basin(name='hého')
+                    14:Watershed(name='hého')
                 }
             ),
             connection={
@@ -176,7 +176,7 @@ class TestTree(unittest.TestCase):
             }
         )
         ref = (
-            'Basin Downstream\n'
+            'Watershed Downstream\n'
             '9 14\n'
             '10 14\n'
             '14 0\n'
@@ -191,7 +191,7 @@ class TestTree(unittest.TestCase):
     
     def test_from_csv(self):
         ref = (
-            'Basin Downstream\n'
+            'Watershed Downstream\n'
             '10 14\n'
             '9 14\n'
             '14 0'
@@ -202,10 +202,10 @@ class TestTree(unittest.TestCase):
                 f.write(ref)
             tree = Tree.from_csv(
                 fname,
-                basins=dict(
+                watersheds=dict(
                     {
-                        10:Basin(),
-                        9:Basin(
+                        10:Watershed(),
+                        9:Watershed(
                             groundwater=GroundwaterParameters(
                                 reservoirs=[
                                     GroundwaterReservoir(),
@@ -213,22 +213,22 @@ class TestTree(unittest.TestCase):
                                 ]
                             )
                         ),
-                        14:Basin()
+                        14:Watershed()
                     }
                 )
             )
             strahl = [1, 1, 2]
             gw_res = [1, 2, 1]
             for i in range(3):
-                self.assertEqual(tree.basins[i].strahler_order, strahl[i])
-                self.assertEqual(len(tree.basins[i].groundwater.reservoirs), gw_res[i])
+                self.assertEqual(tree.watersheds[i].strahler_order, strahl[i])
+                self.assertEqual(len(tree.watersheds[i].groundwater.reservoirs), gw_res[i])
     
     #def test_get_parameter(self):
     #    tree = Tree(**self.keys)
-    #    sr = tree.get_parameter("correction.rainfall.value", basin_id='name')
+    #    sr = tree.get_parameter("correction.rainfall.value", watershed_id='name')
     #    self.assertAlmostEqual(sr["foo"], 1.2)
 
     #def test_set_parameter(self):
     #    tree = self.obj(**self.keys)
     #    tree.set_parameter("correction.rainfall.value", 3.2)
-    #    self.assertAlmostEqual(tree.basins[0].correction.rainfall.value, 3.2)
+    #    self.assertAlmostEqual(tree.watersheds[0].correction.rainfall.value, 3.2)

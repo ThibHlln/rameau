@@ -1,15 +1,16 @@
-"""This module contains the States class in Pygardenia.
-
-.. codeauthor:: J.P. Vergnes, BRGM French Geological Survey.
+"""
+Model states.
 """
 
+from __future__ import annotations
 from pygardenia.wrapper import CStates
 
 from pygardenia.core._abstract_wrapper import AbstractWrapper
 
 class States(AbstractWrapper):
-    """Class that initiates states.
-    
+    """
+    Model states.
+
     Parameters
     ----------
     h_thornthwaite: float, optional
@@ -45,50 +46,50 @@ class States(AbstractWrapper):
         self.h_groundwater = h_groundwater
     
     @property
-    def h_thornthwaite(self):
+    def h_thornthwaite(self) -> float:
         return self._m.getHThornthwaite()
 
     @h_thornthwaite.setter
-    def h_thornthwaite(self, v: float):
+    def h_thornthwaite(self, v: float) -> None:
         self._m.setHThornthwaite(v)
 
     @property
-    def h_progressive(self):
+    def h_progressive(self) -> float:
         return self._m.getHProgressive()
 
     @h_progressive.setter
-    def h_progressive(self, v: float):
+    def h_progressive(self, v: float) -> None:
         self._m.setHProgressive(v)
 
     @property
-    def h_transfer(self):
+    def h_transfer(self) -> float:
         return self._m.getHTransfer()
 
     @h_transfer.setter
-    def h_transfer(self, v: float):
+    def h_transfer(self, v: float) -> None:
         self._m.setHTransfer(v)
 
     @property
-    def h_snow(self):
+    def h_snow(self) -> float:
         return self._m.getHSnow()
 
     @h_snow.setter
-    def h_snow(self, v: float):
+    def h_snow(self, v: float) -> None:
         self._m.setHSnow(v)
 
     @property
-    def r_snow(self):
+    def r_snow(self) -> float:
         return self._m.getRSnow()
 
     @r_snow.setter
-    def r_snow(self, v: float):
+    def r_snow(self, v: float) -> None:
         self._m.setRSnow(v)
 
     @property
-    def h_groundwater(self):
+    def h_groundwater(self) -> list[float]:
         return self._m.getHGroundwater()
 
     @h_groundwater.setter
-    def h_groundwater(self, v: list):
+    def h_groundwater(self, v: list[float]) -> None:
         if v:
             self._m.setHGroundwater(v)

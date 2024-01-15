@@ -9,7 +9,7 @@ module mod_input_collection
     implicit none
 
     type :: input_collection
-        integer :: nbasin
+        integer :: nwatershed
         type(files) :: filenames
         type(input_format) :: fmt
         class(input), allocatable :: rainfall
@@ -48,7 +48,7 @@ contains
 
         integer :: s1, s2
 
-        pos%nbasin = t1%nbasin
+        pos%nwatershed = t1%nwatershed
         allocate(input::pos%rainfall)
         pos%rainfall = t1%rainfall + t2%rainfall
         allocate(input::pos%pet)
@@ -308,22 +308,22 @@ contains
         endif
     end subroutine check_size
 
-    subroutine apply_meteo_weights(self, basin_tree, error)
+    subroutine apply_meteo_weights(self, watershed_tree, error)
         class(input_collection), intent(inout) :: self
-        type(tree), intent(in) :: basin_tree
+        type(tree), intent(in) :: watershed_tree
         type(error_type), allocatable, intent(out) :: error
 
         type(input) :: my_input
         
         call my_input%allocate_from_integer( &
-            self%rainfall%ntimestep, basin_tree%nbasin &
+            self%rainfall%ntimestep, watershed_tree%nwatershed &
         )
         my_input%dates(:) = self%rainfall%dates
         my_input%ntimestep = self%rainfall%ntimestep
-        my_input%nbasin = self%rainfall%nbasin
+        my_input%nwatershed = self%rainfall%nwatershed
         if (allocated(self%rainfall)) then
             if (allocated(self%rainfall%data)) then
-                call apply_weights(self%rainfall%data, basin_tree, my_input, error)
+                call apply_weights(self%rainfall%data, watershed_tree, my_input, error)
                 if (allocated(error)) return
                 self%rainfall = my_input
             endif
@@ -331,7 +331,7 @@ contains
 
         if (allocated(self%pet)) then
             if (allocated(self%pet%data)) then
-                call apply_weights(self%pet%data, basin_tree, my_input, error)
+                call apply_weights(self%pet%data, watershed_tree, my_input, error)
                 if (allocated(error)) return
                 self%pet = my_input
             endif
@@ -339,7 +339,7 @@ contains
 
         if (allocated(self%temperature)) then
             if (allocated(self%temperature%data)) then
-                call apply_weights(self%temperature%data, basin_tree, my_input, error)
+                call apply_weights(self%temperature%data, watershed_tree, my_input, error)
                 if (allocated(error)) return
                 self%temperature = my_input
             endif
@@ -347,16 +347,16 @@ contains
 
         if (allocated(self%snow)) then
             if (allocated(self%snow%data)) then
-                call apply_weights(self%snow%data, basin_tree, my_input, error)
+                call apply_weights(self%snow%data, watershed_tree, my_input, error)
                 if (allocated(error)) return
                 self%snow = my_input
             endif
         endif
     end subroutine apply_meteo_weights
 
-    subroutine apply_weights(arr, basin_tree, my_input, error)
+    subroutine apply_weights(arr, watershed_tree, my_input, error)
         real, intent(in) :: arr(:, :)
-        type(tree), intent(in) :: basin_tree
+        type(tree), intent(in) :: watershed_tree
         type(input), intent(inout) :: my_input
         type(error_type), allocatable, intent(out) :: error
 
@@ -364,27 +364,27 @@ contains
         integer :: i, j
         character(len=1024) :: message
 
-        allocate(arr_corr(basin_tree%nbasin))
+        allocate(arr_corr(watershed_tree%nwatershed))
 
         do i = 1, size(arr, dim=1)
             arr_corr(:) = 0.0
-            do j = 1, basin_tree%nbasin
+            do j = 1, watershed_tree%nwatershed
                 if ( &
-                    (size(basin_tree%basins(j)%meteo%zones) > size(arr, dim=2)) .or. &
-                    (maxval(basin_tree%basins(j)%meteo%zones) > size(arr, dim=2)) .or. &
-                    (minval(basin_tree%basins(j)%meteo%zones) < 1)) then
-                        write(message, "(A, I0)") "Error in meteo.zones for basin ", j
+                    (size(watershed_tree%watersheds(j)%meteo%zones) > size(arr, dim=2)) .or. &
+                    (maxval(watershed_tree%watersheds(j)%meteo%zones) > size(arr, dim=2)) .or. &
+                    (minval(watershed_tree%watersheds(j)%meteo%zones) < 1)) then
+                        write(message, "(A, I0)") "Error in meteo.zones for watershed ", j
                         call fatal_error(error, trim(message))
                         return
                 endif
-                if (size(basin_tree%basins(j)%meteo%weights) /= size(basin_tree%basins(j)%meteo%zones)) then
-                        write(message, "(A, I0)") "Error in meteo.weights for basin ", j
+                if (size(watershed_tree%watersheds(j)%meteo%weights) /= size(watershed_tree%watersheds(j)%meteo%zones)) then
+                        write(message, "(A, I0)") "Error in meteo.weights for watershed ", j
                         call fatal_error(error, trim(message))
                         return
                 endif
-                arr_corr(j) = sum(arr(i, basin_tree%basins(j)%meteo%zones) * &
-                    basin_tree%basins(j)%meteo%weights) / &
-                    sum(basin_tree%basins(j)%meteo%weights)
+                arr_corr(j) = sum(arr(i, watershed_tree%watersheds(j)%meteo%zones) * &
+                    watershed_tree%watersheds(j)%meteo%weights) / &
+                    sum(watershed_tree%watersheds(j)%meteo%weights)
             enddo
             my_input%data(i, :) = arr_corr(:)
         enddo

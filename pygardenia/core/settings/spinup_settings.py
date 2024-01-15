@@ -1,11 +1,9 @@
-"""This module contains the SpinupSettings class in Pygardenia.
-
-.. codeauthor:: J.P. Vergnes, BRGM French Geological Survey.
+"""
+Spinup settings.
 """
 
 from typing import Optional
 import datetime
-import numpy as np
 
 from pygardenia.wrapper import CSpinupSettings
 
@@ -13,7 +11,8 @@ from pygardenia.core._abstract_wrapper import AbstractWrapper
 from pygardenia.core._utils import _get_datetime, _set_datetime
 
 class SpinupSettings(AbstractWrapper):
-    """Class that initiates optimization settings in pygardenia.
+    """
+    Spinup settings.
     
     Parameters
     ----------

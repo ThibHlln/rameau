@@ -6,9 +6,9 @@ using namespace nb::literals;
 
 extern "C" void tree_alloc(void *ptr);
 extern "C" void tree_dealloc(void *ptr);
-extern "C" void tree_get_basins_size(void *ptr, int* d);
-extern "C" void tree_get_basins(void *ptr, void *ptr1, int* d);
-extern "C" void tree_set_basins(void *ptr, void *ptr1, int *d);
+extern "C" void tree_get_watersheds_size(void *ptr, int* d);
+extern "C" void tree_get_watersheds(void *ptr, void *ptr1, int* d);
+extern "C" void tree_set_watersheds(void *ptr, void *ptr1, int *d);
 extern "C" void tree_get_connection(void *ptr, void *ptr1, int* d);
 extern "C" void tree_set_connection(void *ptr, void *ptr1, int *d);
 
@@ -24,23 +24,23 @@ CTree::~CTree() {
     }
 }
 
-void CTree::setBasins(BasinVector &v) {
+void CTree::setWatersheds(WatershedVector &v) {
     int d = v.size();
     void **p = new void* [d];
     for (int i = 0; i < d; i++) {
         p[i] = v[i]->_ptr;
     }
-    tree_set_basins(&_ptr, p, &d);
+    tree_set_watersheds(&_ptr, p, &d);
 }
 
-BasinVector CTree::getBasins() {
+WatershedVector CTree::getWatersheds() {
     int d;
-    BasinVector v;
-    tree_get_basins_size(&_ptr, &d);
+    WatershedVector v;
+    tree_get_watersheds_size(&_ptr, &d);
     void **p = new void* [d];
-    tree_get_basins(&_ptr, p, &d);
+    tree_get_watersheds(&_ptr, p, &d);
     for (int i = 0; i < d; i++) {
-        CBasin * w = new CBasin(false);
+        CWatershed * w = new CWatershed(false);
         w->_ptr = p[i];
         v.push_back(w);
     }
@@ -53,7 +53,7 @@ void CTree::setConnection(SetIntNDArray &v) {
 }
 GetIntNDArray CTree::getConnection() {
     int d;
-    tree_get_basins_size(&_ptr, &d);
+    tree_get_watersheds_size(&_ptr, &d);
     int *arr = new int [3 * d] {};
     int d2[2] = {3, d};
     tree_get_connection(&_ptr, d2, arr);
@@ -67,8 +67,8 @@ GetIntNDArray CTree::getConnection() {
 void init_tree(nb::module_ &m) {
     nb::class_<CTree>(m, "CTree", nb::dynamic_attr())
         .def(nb::init<bool>(), "alloc"_a = true)
-        .def("getBasins", &CTree::getBasins)
-        .def("setBasins", &CTree::setBasins)
+        .def("getWatersheds", &CTree::getWatersheds)
+        .def("setWatersheds", &CTree::setWatersheds)
         .def("getConnection", &CTree::getConnection)
         .def("setConnection", &CTree::setConnection);
 }

@@ -1,5 +1,5 @@
 module mod_arrays_all
-    use mod_basin
+    use mod_watershed
     use mod_tree
 
     implicit none
@@ -20,8 +20,8 @@ module mod_arrays_all
 
 contains
 
-    subroutine create_arrays_real(nbasin, fields, field_out)
-        integer, intent(in) :: nbasin
+    subroutine create_arrays_real(nwatershed, fields, field_out)
+        integer, intent(in) :: nwatershed
         type(real_wrap_field), intent(in) :: fields(:)
         real, allocatable, intent(out) :: field_out(:)
 
@@ -31,10 +31,10 @@ contains
         real, allocatable :: values2(:, :)
         real, allocatable :: values3(:, :)
 
-        allocate(arr_sizes(nbasin))
+        allocate(arr_sizes(nwatershed))
 
         arr_sizes(:) = 0
-        do i = 1, nbasin
+        do i = 1, nwatershed
             if (allocated(fields(i)%field)) then
                 arr_sizes(i) = size(fields(i)%field)
             endif
@@ -42,16 +42,16 @@ contains
         if ((arr_sizes(1) /= 0.0) .and. (all(arr_sizes(:) == arr_sizes(1)))) then
             ! Enter condition means all fields are allocated 
             ! since arr_sizes(:) /= 0.0
-            allocate(values2(nbasin, arr_sizes(1)))
-            allocate(values3(nbasin, arr_sizes(1)))
+            allocate(values2(nwatershed, arr_sizes(1)))
+            allocate(values3(nwatershed, arr_sizes(1)))
             values2(:, :) = 0.0
             values3(:, :) = 0.0
-            do i = 1, nbasin
+            do i = 1, nwatershed
                 values2(i, :) = fields(1)%field(:)
                 values3(i, :) = fields(i)%field(:)
             enddo
             if (all(values2 == values3)) then
-                ! Same list for all basins
+                ! Same list for all watersheds
                 allocate(field_out(arr_sizes(1)))
                 field_out = values2(1, :)
             endif
@@ -60,8 +60,8 @@ contains
         endif
     end subroutine
 
-    subroutine create_arrays_integer(nbasin, fields, field_out)
-        integer, intent(in) :: nbasin
+    subroutine create_arrays_integer(nwatershed, fields, field_out)
+        integer, intent(in) :: nwatershed
         type(int_wrap_field), intent(in) :: fields(:)
         integer, allocatable, intent(out) :: field_out(:)
 
@@ -71,10 +71,10 @@ contains
         integer, allocatable :: values2(:, :)
         integer, allocatable :: values3(:, :)
 
-        allocate(arr_sizes(nbasin))
+        allocate(arr_sizes(nwatershed))
 
         arr_sizes(:) = 0
-        do i = 1, nbasin
+        do i = 1, nwatershed
             if (allocated(fields(i)%field)) then
                 arr_sizes(i) = size(fields(i)%field)
             endif
@@ -82,16 +82,16 @@ contains
         if ((arr_sizes(1) /= 0.0) .and. (all(arr_sizes(:) == arr_sizes(1)))) then
             ! Enter condition means all fields are allocated 
             ! since arr_sizes(:) /= 0.0
-            allocate(values2(nbasin, arr_sizes(1)))
-            allocate(values3(nbasin, arr_sizes(1)))
+            allocate(values2(nwatershed, arr_sizes(1)))
+            allocate(values3(nwatershed, arr_sizes(1)))
             values2(:, :) = 0.0
             values3(:, :) = 0.0
-            do i = 1, nbasin
+            do i = 1, nwatershed
                 values2(i, :) = fields(1)%field(:)
                 values3(i, :) = fields(i)%field(:)
             enddo
             if (all(values2 == values3)) then
-                ! Same list for all basins
+                ! Same list for all watersheds
                 allocate(field_out(arr_sizes(1)))
                 field_out = values2(1, :)
             endif

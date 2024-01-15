@@ -1,6 +1,5 @@
-"""This module contains the OverflowParameters class in Pygardenia.
-
-.. codeauthor:: J.P. Vergnes, BRGM French Geological Survey.
+"""
+Overflow parameters.
 """
 
 from typing import Literal
@@ -14,7 +13,8 @@ from pygardenia._typing import ParameterType
 from pygardenia.core._utils import _build_type, wrap_property, _check_literal
 
 class OverflowParameters(AbstractWrapper):
-    """Class that initiates a set of overflow parameters.
+    """
+    Overflow parameters.
     
     Parameters
     ----------

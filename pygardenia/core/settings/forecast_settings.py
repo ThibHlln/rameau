@@ -1,8 +1,8 @@
-"""This module contains the ForecastSettings class in Pygardenia.
-
-.. codeauthor:: J.P. Vergnes, BRGM French Geological Survey.
+"""
+Forecast settings.
 """
 
+from __future__ import annotations
 from typing import Union, Optional, Literal
 import datetime
 
@@ -12,7 +12,8 @@ from pygardenia.core._abstract_wrapper import AbstractWrapper
 from pygardenia.core._utils import _check_literal, _set_datetime, _get_datetime
 
 class ForecastSettings(AbstractWrapper):
-    """Class that initiates forecast settings in pygardenia.
+    """
+    Forecast settings.
     
     Parameters
     ----------

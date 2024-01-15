@@ -1,15 +1,16 @@
-"""This module contains the Model class in Pygardenia.
-
-.. codeauthor:: J.P. Vergnes, BRGM French Geological Survey.
+"""
+Pygardenia model.
 """
 from __future__ import annotations
 
 from typing import Union, Optional, Literal
 import datetime
+
 import pandas as pd
 import numpy as np
 
 from pygardenia.wrapper import CModel
+
 from pygardenia.core.settings import (
     SimulationSettings, ForecastSettings, OptimizationSettings
 )
@@ -17,13 +18,14 @@ from pygardenia.core.inputs import InputCollection
 from pygardenia.core.states import StatesCollection, States
 from pygardenia.core import Tree, Simulation, OptiSimulation, ForecastSimulation
 from pygardenia.core._utils import _check_literal
-from pygardenia._typing import MethodType, TransformationType, ObjFunctionType
-
 from pygardenia.core._abstract_wrapper import AbstractWrapper
 from pygardenia.core._utils import _build_type, wrap_property
 
+from pygardenia._typing import MethodType, TransformationType, ObjFunctionType
+
 class Model(AbstractWrapper):
-    """Class that initiates a Pygardenia parameter.
+    """
+    Pygardenia model.
     
     Parameters
     ----------
@@ -57,7 +59,7 @@ class Model(AbstractWrapper):
         self.tree = _build_type(tree, Tree)
         self.inputs = _build_type(inputs, InputCollection)
         if init_states is not None:
-            if isinstance(init_states, (list)):
+            if isinstance(init_states, list):
                 self.init_states = StatesCollection(states=init_states)
             else:
                 self.init_states = _build_type(init_states, StatesCollection)
@@ -101,10 +103,10 @@ class Model(AbstractWrapper):
         maxit: Optional[int] = None,
         starting_date: Optional[datetime.datetime] = None,
         ending_date: Optional[datetime.datetime] = None,
-        method: MethodType = "all",
-        transformation: TransformationType = "no",
-        river_objective_function: ObjFunctionType = 'nse',
-        selected_basins: Optional[list[int]] = None
+        method: MethodType = None,
+        transformation: TransformationType = None,
+        river_objective_function: ObjFunctionType = None,
+        selected_watersheds: Optional[list[int]] = None
     ) -> OptiSimulation:
         """
         Run an optimization.
@@ -114,7 +116,7 @@ class Model(AbstractWrapper):
             "ending_date":ending_date, "method":method,
             "transformation":transformation,
             "river_objective_function":river_objective_function,
-            "selected_basins":selected_basins
+            "selected_watersheds":selected_watersheds
         }
         kwargs = {}
         for key, value in attrs.items():
@@ -237,7 +239,7 @@ class Model(AbstractWrapper):
             columns=columns
         )
         df.index.name = "dates"
-        df.columns.name = "basins"
+        df.columns.name = "watersheds"
         if nan_nodata:
             df = df.where(df != data.nodata, np.nan)
         return df
@@ -247,7 +249,7 @@ class Model(AbstractWrapper):
         if header_type == 'id':
             columns = list(c.keys())
         elif header_type == 'name':
-            columns = [self.tree.basins[i].name for i in range(len(c))]
+            columns = [self.tree.watersheds[i].name for i in range(len(c))]
         return columns
         
     @property
@@ -278,7 +280,7 @@ class Model(AbstractWrapper):
     @init_states.setter
     def init_states(self, v: StatesCollection) -> None:
         e = self._m.setInitStates(v._m)
-        # Error if shape of 1D states differs of nbasin tree
+        # Error if shape of 1D states differs of nwatershed tree
         if e.getStat() != 0:
             raise RuntimeError(e.getMessage())
 

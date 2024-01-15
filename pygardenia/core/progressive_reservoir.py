@@ -1,6 +1,5 @@
-"""This module contains the ProgressiveReservoir class in Pygardenia.
-
-.. codeauthor:: J.P. Vergnes, BRGM French Geological Survey.
+"""
+Progressive reservoir.
 """
 
 from pygardenia.wrapper import CProgressiveReservoir
@@ -12,7 +11,8 @@ from pygardenia._typing import ParameterType
 from pygardenia.core._utils import _build_type, wrap_property, _check_bool
 
 class ProgressiveReservoir(AbstractWrapper):
-    """Class that initiates a progressive reservoir in pygardenia.
+    """
+    Progressive reservoir.
     
     Parameters
     ----------

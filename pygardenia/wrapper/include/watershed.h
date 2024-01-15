@@ -10,14 +10,14 @@
 #include "meteo.h"
 #include <nanobind/stl/string.h>
 
-class CBasin {
+class CWatershed {
     private:
         bool _alloc;
 
     public:
         void *_ptr;
-        CBasin(bool alloc);
-        ~CBasin();
+        CWatershed(bool alloc);
+        ~CWatershed();
         void setHalflifeCorrection(CHalflifeCorrection &v);
         CHalflifeCorrection getHalflifeCorrection();
         void setRiver(CRiver &v);
@@ -44,4 +44,5 @@ class CBasin {
         bool getIsConfluence();
         void setStrahlerOrder(int &v);
         int getStrahlerOrder();
+        int getId();
 };

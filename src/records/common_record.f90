@@ -244,7 +244,7 @@ contains
         endif
     end subroutine
 
-    subroutine read_selected_basins_array(context, pinput, array, error)
+    subroutine read_selected_watersheds_array(context, pinput, array, error)
         type(toml_context), intent(out) :: context
         integer, allocatable, intent(out) :: pinput(:)
         type(toml_array), pointer, intent(inout) :: array
@@ -253,7 +253,7 @@ contains
         integer :: stat, origin
 
         call get_value(array, pinput, stat=stat, origin=origin)
-        call error_message(yselected_basins, 'integer value', stat, origin, context, error)
+        call error_message(yselected_watersheds, 'integer value', stat, origin, context, error)
         if (allocated(error)) return
 
         if (size(pinput) == 0) then
@@ -532,14 +532,14 @@ contains
             return
         endif
 
-        call get_value(table, yselected_basins, array, &
+        call get_value(table, yselected_watersheds, array, &
             requested=.false., stat=stat, origin=origin)
-        call error_message(yselected_basins, 'array', &
+        call error_message(yselected_watersheds, 'array', &
             stat, origin, context, error)
         if (allocated(error)) return
 
         if (associated(array)) then
-            call read_selected_basins_array(context, pinput%selected_basins, array, error)
+            call read_selected_watersheds_array(context, pinput%selected_watersheds, array, error)
         endif
         if (allocated(error)) return
 
@@ -610,8 +610,8 @@ contains
         call set_value(child, yobjective_function, &
             pinput%objective_function)
 
-        if (allocated(pinput%selected_basins)) then
-            call write_selected_basins(child, pinput%selected_basins)
+        if (allocated(pinput%selected_watersheds)) then
+            call write_selected_watersheds(child, pinput%selected_watersheds)
         endif
     end subroutine
 
@@ -748,13 +748,13 @@ contains
         call set_value(array, pinput)
     end subroutine
 
-    subroutine write_selected_basins(table, pinput)
+    subroutine write_selected_watersheds(table, pinput)
         type(toml_table), intent(inout) :: table
         integer, intent(in) :: pinput(:)
 
         type(toml_array), pointer :: array
 
-        call get_value(table, yselected_basins, array)
+        call get_value(table, yselected_watersheds, array)
         call set_value(array, pinput)
     end subroutine
 

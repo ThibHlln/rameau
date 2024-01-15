@@ -3,11 +3,12 @@ import pandas as pd
 import unittest
 import os
 import datetime
+import importlib.resources
 
 class TestOptimizationSelleMorvillers(unittest.TestCase):
     def setUp(self):
         rep = os.path.join(os.path.dirname(__file__),
-            'examples/selle_morvillers')
+            'data')
         os.chdir(rep)
         self.model = pg.Model.from_toml("selle_morvillers.toml")
         self.sim = self.model.run_optimization()
@@ -26,7 +27,7 @@ class TestOptimizationSelleMorvillers(unittest.TestCase):
 class TestSimulationSelleMorvillers(unittest.TestCase):
     def setUp(self):
         rep = os.path.join(os.path.dirname(__file__),
-            'examples/selle_morvillers')
+            'data')
         os.chdir(rep)
         self.model = pg.Model.from_toml("selle_morvillers.toml")
         self.sim = self.model.run_simulation()
@@ -53,10 +54,10 @@ class TestSimulationSelleMorvillers(unittest.TestCase):
 class TestForecastSelleMorvillers(unittest.TestCase):
     def setUp(self):
         rep = os.path.join(os.path.dirname(__file__),
-            'examples/selle_morvillers')
+            'data')
         os.chdir(rep)
         self.model = pg.Model.from_toml("selle_morvillers.toml")
-        bas = self.model.tree.basins[0]
+        bas = self.model.tree.watersheds[0]
         bas.halflife_correction.river = pg.forecast.HalflifeParameter(halflife=2)
         self.sim = self.model.run_forecast(
             scope=datetime.timedelta(days=90),

@@ -1,6 +1,5 @@
-"""This module contains the Parameter class in Pygardenia.
-
-.. codeauthor:: J.P. Vergnes, BRGM French Geological Survey.
+"""
+Parameter.
 """
 
 from pygardenia.wrapper import CParameter
@@ -9,7 +8,8 @@ from pygardenia.core._abstract_wrapper import AbstractWrapper
 
 
 class Parameter(AbstractWrapper):
-    """Class that initiates a Pygardenia parameter.
+    """
+    Parameter.
     
     Parameters
     ----------
@@ -36,7 +36,7 @@ class Parameter(AbstractWrapper):
     >>> p = Parameter(value=2, opti=True, lower=-0.2, upper=0.2)
     """
 
-    _computed_attributes = ('value', 'opti', 'lower', 'upper', 'sameas')
+    _computed_attributes = 'value', 'opti', 'lower', 'upper', 'sameas'
     _c_class = CParameter
 
     def __init__(
@@ -55,41 +55,41 @@ class Parameter(AbstractWrapper):
         self.sameas = sameas
     
     @property
-    def value(self):
+    def value(self) -> float:
         return self._m.value
     
     @value.setter
-    def value(self, v):
+    def value(self, v: float):
         self._m.value = float(v)
 
     @property
-    def lower(self):
+    def lower(self) -> float:
         return self._m.lower
     
     @lower.setter
-    def lower(self, v):
+    def lower(self, v) -> None:
         self._m.lower = float(v)
 
     @property
-    def upper(self):
+    def upper(self) -> float:
         return self._m.upper
     
     @upper.setter
-    def upper(self, v):
+    def upper(self, v) -> None:
         self._m.upper = float(v)
 
     @property
-    def opti(self):
+    def opti(self) -> bool:
         return self._m.opti
     
     @opti.setter
-    def opti(self, v):
+    def opti(self, v) -> None:
         self._m.opti = v
 
     @property
-    def sameas(self):
+    def sameas(self) -> int:
         return self._m.sameas
     
     @sameas.setter
-    def sameas(self, v):
+    def sameas(self, v) -> None:
         self._m.sameas = int(v)

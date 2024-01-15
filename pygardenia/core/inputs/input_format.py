@@ -1,6 +1,5 @@
-"""This module contains the InputFormat class in Pygardenia.
-
-.. codeauthor:: J.P. Vergnes, BRGM French Geological Survey.
+"""
+Input format.
 """
 import datetime
 
@@ -10,7 +9,8 @@ from pygardenia.core._abstract_wrapper import AbstractWrapper
 from pygardenia.core._utils import _set_datetime, _get_datetime
 
 class InputFormat(AbstractWrapper):
-    """Class that initiates forecast settings in pygardenia.
+    """
+    Input format.
     
     Parameters
     ----------

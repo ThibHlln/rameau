@@ -1,6 +1,5 @@
-"""This module contains the InputCollection class in Pygardenia.
-
-.. codeauthor:: J.P. Vergnes, BRGM French Geological Survey.
+"""
+Input collection.
 """
 from __future__ import annotations
 
@@ -19,7 +18,8 @@ from pygardenia.core._utils import _build_type, wrap_property
 InputType = Optional[Union[np.ndarray, Input, pd.Series, pd.DataFrame]]
 
 class InputCollection(AbstractWrapper):
-    """Class that initiates an InputCollection in pygardenia.
+    """
+    Input collection.
     
     Parameters
     ----------

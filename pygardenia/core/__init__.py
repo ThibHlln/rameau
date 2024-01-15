@@ -8,7 +8,7 @@ from pygardenia.core.files import FilePaths
 from pygardenia.core.transfer_reservoir import TransferReservoir
 from pygardenia.core.meteo import Meteo
 from pygardenia.core.river import RiverParameters
-from pygardenia.core.basin import Basin
+from pygardenia.core.watershed import Watershed
 from pygardenia.core.tree import Tree
 from pygardenia.core.simulation import (
     Simulation, OptiSimulation, ForecastSimulation

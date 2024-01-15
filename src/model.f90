@@ -15,7 +15,7 @@ module mod_model
     use mod_states_collection
 
     use mod_common_record
-    use mod_basin_record
+    use mod_watershed_record
 
     use mod_spinup_settings
     use mod_forecast_settings
@@ -38,7 +38,7 @@ module mod_model
     end interface
 
     type :: model
-        type(tree) :: basin_tree
+        type(tree) :: watershed_tree
         type(input_collection) :: inputc
         type(states_collection) :: init_statesc
         type(simulation_settings) :: sim_opts
@@ -48,7 +48,7 @@ module mod_model
         type(forecast_control) :: forecastc
         type(error_type), allocatable :: error
     contains
-        procedure :: check_statesc_nbasin
+        procedure :: check_statesc_nwatershed
         procedure :: limit_observations
         procedure :: load_from_toml => model_load_from_toml
         procedure :: model_load_from_toml
@@ -86,7 +86,7 @@ contains
         character(len=*), intent(in) :: file_toml
         type(toml_context), intent(inout) :: context
         type(common_record), intent(inout) :: com
-        type(basin_record), intent(inout) :: bas
+        type(watershed_record), intent(inout) :: bas
         type(error_type), allocatable, intent(out) :: error
 
         call com%load(trim(file_toml), context, error)
@@ -97,51 +97,51 @@ contains
             com%forecast%quantiles(:) = [10, 20, 50, 80, 90]
         endif
 
-        call bas%basin_tree%config_tree_from_file(com%filenames%tree, error)
+        call bas%watershed_tree%config_tree_from_file(com%filenames%tree, error)
         if (allocated(error)) return
-        call bas%basin_tree%set_nconfl()
-        call bas%basin_tree%set_strahler_order()
+        call bas%watershed_tree%set_nconfl()
+        call bas%watershed_tree%set_strahler_order()
 
         call bas%load(trim(file_toml), context, error)
         if (allocated(error)) return
 
-        call bas%basin_tree%set_ngw_reservoir()
-        call bas%basin_tree%set_meteo()
-        call bas%basin_tree%set_obslim()
+        call bas%watershed_tree%set_ngw_reservoir()
+        call bas%watershed_tree%set_meteo()
+        call bas%watershed_tree%set_obslim()
     end subroutine
 
     subroutine dump_bas_and_com(file_toml, com, bas)
         character(len=*), intent(in) :: file_toml
 
         type(common_record), intent(inout) :: com
-        type(basin_record), intent(inout) :: bas
+        type(watershed_record), intent(inout) :: bas
 
         integer :: iul
 
         open(file=trim(file_toml), action='write', newunit=iul)
         call com%dump(iul)
-        call bas%dump_basin(iul)
+        call bas%dump_watershed(iul)
         close(iul)
     end subroutine
 
-    subroutine check_statesc_nbasin(self, error)
+    subroutine check_statesc_nwatershed(self, error)
         class(model), intent(inout) :: self
         type(error_type), allocatable, intent(out) :: error
 
         integer :: i
 
-        if (size(self%init_statesc%states) /= self%basin_tree%nbasin) then
+        if (size(self%init_statesc%states) /= self%watershed_tree%nwatershed) then
             call fatal_error( &
                 error, &
-                "Inconsistent number of basins in states" &
+                "Inconsistent number of watersheds in states" &
             )
             return 
         endif
 
-        do i = 1, self%basin_tree%nbasin
+        do i = 1, self%watershed_tree%nwatershed
             if ( &
                 size(self%init_statesc%states(i)%h_groundwater) /= &
-                self%basin_tree%ngw_reservoir &
+                self%watershed_tree%ngw_reservoir &
             ) then
                 call fatal_error( &
                     error, &
@@ -159,9 +159,9 @@ contains
 
         if (allocated(self%inputc%riverobs%data)) then
             associate(obs => self%inputc%riverobs%data)
-            do i = 1, self%basin_tree%nbasin
-                if (allocated(self%basin_tree%basins(i)%river%obslim)) then
-                    associate (ol => self%basin_tree%basins(i)%river%obslim)
+            do i = 1, self%watershed_tree%nwatershed
+                if (allocated(self%watershed_tree%watersheds(i)%river%obslim)) then
+                    associate (ol => self%watershed_tree%watersheds(i)%river%obslim)
                     if (ol(1) - ol(2) >= 1e-6) then
                         where(obs(:, i) /= self%inputc%riverobs%nodata)
                             where(obs(:, i) < ol(1)) obs(:, i) = self%inputc%riverobs%nodata
@@ -176,9 +176,9 @@ contains
 
         if (allocated(self%inputc%groundwaterobs%data)) then
             associate(obs => self%inputc%groundwaterobs%data)
-            do i = 1, self%basin_tree%nbasin
-                if (allocated(self%basin_tree%basins(i)%gw%obslim)) then
-                    associate(ol => self%basin_tree%basins(i)%gw%obslim)
+            do i = 1, self%watershed_tree%nwatershed
+                if (allocated(self%watershed_tree%watersheds(i)%gw%obslim)) then
+                    associate(ol => self%watershed_tree%watersheds(i)%gw%obslim)
                     if (ol(1) - ol(2) >= 1e-6) then
                         where(obs(:, i) /= self%inputc%groundwaterobs%nodata)
                             where(obs(:, i) < ol(1)) obs(:, i) = self%inputc%groundwaterobs%nodata
@@ -198,7 +198,7 @@ contains
         type(error_type), allocatable, intent(out) :: error
 
         type(common_record) :: com
-        type(basin_record) :: bas
+        type(watershed_record) :: bas
 
         type(toml_context) :: context
  
@@ -207,7 +207,7 @@ contains
 
         self%output_fmt = com%output_fmt
         self%inputc%filenames = com%filenames
-        self%basin_tree = bas%basin_tree
+        self%watershed_tree = bas%watershed_tree
 
         ! Init inputc and load from files
         call self%inputc%init(com%input_fmt)
@@ -232,11 +232,11 @@ contains
             )
         else
             call self%init_statesc%set_default_states( &
-                self%basin_tree%nbasin, self%basin_tree%ngw_reservoir &
+                self%watershed_tree%nwatershed, self%watershed_tree%ngw_reservoir &
             )
         endif
 
-        call self%check_statesc_nbasin(error)
+        call self%check_statesc_nwatershed(error)
         if (allocated(error)) return
 
         ! If any, frame the observation values
@@ -259,14 +259,14 @@ contains
         if (allocated(error)) return
     end subroutine
 
-    subroutine model_dump_to_toml(self, file_toml, sim_opts, basin_tree)
+    subroutine model_dump_to_toml(self, file_toml, sim_opts, watershed_tree)
         class(model), intent(inout) :: self
         character(len=*), intent(in) :: file_toml
         type(simulation_settings), intent(in) :: sim_opts
-        type(tree), intent(in) :: basin_tree
+        type(tree), intent(in) :: watershed_tree
 
         type(common_record) :: com
-        type(basin_record) :: bas
+        type(watershed_record) :: bas
 
         com%name = sim_opts%name
         com%starting_date = sim_opts%starting_date
@@ -277,7 +277,7 @@ contains
         com%opt = self%optic%opt
         com%forecast = self%forecastc%fcast
 
-        bas%basin_tree = basin_tree
+        bas%watershed_tree = watershed_tree
 
         call dump_bas_and_com(file_toml, com, bas)
     end subroutine
@@ -292,9 +292,9 @@ contains
         character(len=1000) :: dir2
 
         name = trim(dir)//'/riverflow.csv'
-        call sim%outputc%write_riverflow(name, sim%basin_tree)
+        call sim%outputc%write_riverflow(name, sim%watershed_tree)
         name = trim(dir)//'/watertable.csv'
-        call sim%outputc%write_watertable(name, sim%basin_tree)
+        call sim%outputc%write_watertable(name, sim%watershed_tree)
 
         if (self%output_fmt%states) then
             name = trim(dir)//'/final_states.csv'
@@ -306,7 +306,7 @@ contains
             call create_directory(dir2, error)
             if (allocated(error)) return
 
-            call sim%outputc%write_budget(dir2, sim%basin_tree)
+            call sim%outputc%write_budget(dir2, sim%watershed_tree)
         endif
 
         if (self%output_fmt%metrics) then
@@ -322,12 +322,12 @@ contains
 
         if (self%output_fmt%parameters) then
             name = trim(dir)//'/parameters.csv'
-            call write_parameters(name, sim%basin_tree)
+            call write_parameters(name, sim%watershed_tree)
         endif
 
         if (self%output_fmt%toml) then
             name = trim(dir)//"/parameters.toml"
-            call self%dump_to_toml(name, sim%sim_opts, sim%basin_tree)
+            call self%dump_to_toml(name, sim%sim_opts, sim%watershed_tree)
         endif
     
     end subroutine
@@ -390,7 +390,7 @@ contains
 
         inputc = self%inputc
 
-        call inputc%apply_meteo_weights(self%basin_tree, error)
+        call inputc%apply_meteo_weights(self%watershed_tree, error)
         if (allocated(error)) return
         call inputc%set_deltat()
 
@@ -398,10 +398,10 @@ contains
         call outputc%init( &
             inputc%rainfall%ntimestep, &
             inputc%rainfall%dates%date, &
-            self%basin_tree &
+            self%watershed_tree &
         )
 
-        call sim%init(self%sim_opts, inputc, outputc, self%basin_tree)
+        call sim%init(self%sim_opts, inputc, outputc, self%watershed_tree)
         call sim%run(self%init_statesc)
         call sim%set_metrics()
         call sim%set_final_states()
@@ -421,18 +421,18 @@ contains
 
         inputc = self%inputc
 
-        call inputc%apply_meteo_weights(self%basin_tree, error)
+        call inputc%apply_meteo_weights(self%watershed_tree, error)
         if (allocated(error)) return
         call inputc%set_deltat()
 
         call outputc%init( &
             self%inputc%rainfall%ntimestep, &
             self%inputc%rainfall%dates%date, &
-            self%basin_tree &
+            self%watershed_tree &
         )
         select type (sim)
         class is(opti_simulation)
-            call sim%init(self%sim_opts, inputc, outputc, self%basin_tree)
+            call sim%init(self%sim_opts, inputc, outputc, self%watershed_tree)
             if (present(opt)) then
                 opt_save = self%optic%opt
                 call self%optic%init(opt)
@@ -467,13 +467,13 @@ contains
 
         select type(sim)
         class is (forecast_simulation)
-            ! Mandatory since it builds the ntimestep x nbasin data
-            call inputc%apply_meteo_weights(self%basin_tree, error)
+            ! Mandatory since it builds the ntimestep x nwatershed data
+            call inputc%apply_meteo_weights(self%watershed_tree, error)
             if (allocated(error)) return
             call inputc%set_deltat()
 
             call self%forecastc%config_forecast( &
-                inputc, self%basin_tree, error &
+                inputc, self%watershed_tree, error &
             )
             if (allocated(error)) return
             if (self%forecastc%fcast%emission_date%date_sec < &
@@ -492,13 +492,13 @@ contains
 
             ! On construit outputc de 1 à n + ntimestep
             call outputc%init(size(inputc%rainfall%dates), &
-                inputc%rainfall%dates%date, self%basin_tree)
+                inputc%rainfall%dates%date, self%watershed_tree)
 
-            call sim%init(self%sim_opts, inputc, outputc, self%basin_tree)
+            call sim%init(self%sim_opts, inputc, outputc, self%watershed_tree)
 
             call statesc%allocate_states( &
-                self%basin_tree%nbasin, &
-                self%basin_tree%ngw_reservoir &
+                self%watershed_tree%nwatershed, &
+                self%watershed_tree%ngw_reservoir &
             )
 
             call self%forecastc%get_emission_states(sim, self%init_statesc, statesc)
@@ -510,14 +510,14 @@ contains
                     sim%outputc%riverflow%data(self%forecastc%iemission, :), &
                     sim%fcast_outputc%riverflow, &
                     self%inputc%riverobs, &
-                    sim%basin_tree%basins(:)%forecast%river%halflife &
+                    sim%watershed_tree%watersheds(:)%forecast%river%halflife &
                 )
 
                 call self%forecastc%output_correction_halflife( &
                     sim%outputc%watertable%data(self%forecastc%iemission, :), &
                     sim%fcast_outputc%watertable, &
                     self%inputc%groundwaterobs, &
-                    sim%basin_tree%basins(:)%forecast%groundwater%halflife &
+                    sim%watershed_tree%watersheds(:)%forecast%groundwater%halflife &
                 )
             endif
 
@@ -536,39 +536,39 @@ contains
 
         call inputc%init(self%inputc%fmt)
         call inputc%rainfall%allocate_from_integer( &
-            ntimestep, self%basin_tree%nbasin &
+            ntimestep, self%watershed_tree%nwatershed &
         )
         inputc%rainfall%dates(:) = dates(:)
 
         call inputc%pet%allocate_from_integer( &
-            ntimestep, self%basin_tree%nbasin &
+            ntimestep, self%watershed_tree%nwatershed &
         )
         inputc%pet%dates(:) = dates(:)
 
         if (allocated(self%inputc%snow%data)) then
             call inputc%snow%allocate_from_integer( &
-                ntimestep, self%basin_tree%nbasin &
+                ntimestep, self%watershed_tree%nwatershed &
             )
             inputc%snow%dates(:) = dates(:)
         endif
 
         if (allocated(self%inputc%temperature%data)) then
             call inputc%temperature%allocate_from_integer( &
-                ntimestep, self%basin_tree%nbasin &
+                ntimestep, self%watershed_tree%nwatershed &
             )
             inputc%temperature%dates(:) = dates(:)
         endif
 
         if (allocated(self%inputc%riverpumping%data)) then
             call inputc%riverpumping%allocate_from_integer( &
-                ntimestep, self%basin_tree%nbasin &
+                ntimestep, self%watershed_tree%nwatershed &
             )
             inputc%riverpumping%dates(:) = dates(:)
         endif
 
         if (allocated(self%inputc%groundwaterpumping%data)) then
             call inputc%groundwaterpumping%allocate_from_integer( &
-                ntimestep, self%basin_tree%nbasin &
+                ntimestep, self%watershed_tree%nwatershed &
             )
             inputc%groundwaterpumping%dates(:) = dates(:)
         endif

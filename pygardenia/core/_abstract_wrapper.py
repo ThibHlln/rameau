@@ -33,19 +33,8 @@ class AbstractWrapper(MutableMapping):
         for key, value in state.items():
             setattr(self, key, value)
     
-    @classmethod 
-    def makeit(cls):
-        self = cls.__new__(cls)
-        return self
-
     #def __eq__(self, other):
     #    a = []
     #    for key in self._computed_attributes:
     #        a.append(getattr(self, key) == getattr(other, key))
     #    return isinstance(other, type(self)) and all(a)
-    
-    #def __repr__(self):
-    #    return self.to_dict().__repr__()
-
-    #def __str__(self):
-    #    return self.to_dict().__str__()

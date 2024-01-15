@@ -7,7 +7,7 @@ module mod_abstract_input_output
         real, allocatable :: data(:, :)
         type(my_date), allocatable :: dates(:)
         integer :: ntimestep = 0
-        integer :: nbasin = 0
+        integer :: nwatershed = 0
         integer :: nodata = 0
         type(my_date) :: start ! Only needed if read from file
         integer :: delta ! Only needed if read from file
@@ -18,17 +18,17 @@ module mod_abstract_input_output
 
 contains
 
-    subroutine allocate_from_integer(self, ntimestep, nbasin)
+    subroutine allocate_from_integer(self, ntimestep, nwatershed)
         class(abstract_input_output), intent(inout) :: self
         integer, intent(in) :: ntimestep
-        integer, intent(in) :: nbasin
+        integer, intent(in) :: nwatershed
 
         self%ntimestep = ntimestep
-        self%nbasin = nbasin
+        self%nwatershed = nwatershed
         if (allocated(self%dates)) deallocate(self%dates)
         if (allocated(self%data)) deallocate(self%data)
         allocate(self%dates(self%ntimestep))
-        allocate(self%data(self%ntimestep, self%nbasin))
+        allocate(self%data(self%ntimestep, self%nwatershed))
         self%data(:, :) = 0.0
     end subroutine allocate_from_integer
 

@@ -1,6 +1,5 @@
-"""This module contains the HalflifeParameter class in Pygardenia.
-
-.. codeauthor:: J.P. Vergnes, BRGM French Geological Survey.
+"""
+Halflife correction parameter value.
 """
 
 from pygardenia.wrapper import CHalflifeParameter
@@ -8,9 +7,10 @@ from pygardenia.wrapper import CHalflifeParameter
 from pygardenia.core._abstract_wrapper import AbstractWrapper
 
 class HalflifeParameter(AbstractWrapper):
-    """Class that initiates a halflife correction value for forecast.
+    """
+    Halflife correction parameter value.
     
-    HalflifeParameters
+    Parameters
     ----------
     value: float, optional
         Float corresponding the halflife value.

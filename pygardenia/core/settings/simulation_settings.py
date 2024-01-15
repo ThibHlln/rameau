@@ -1,6 +1,5 @@
-"""This module contains the SimulationSettings class in Pygardenia.
-
-.. codeauthor:: J.P. Vergnes, BRGM French Geological Survey.
+"""
+Simulation settings.
 """
 
 from typing import Optional, Union
@@ -13,7 +12,8 @@ from pygardenia.core._utils import _build_type, wrap_property, _get_datetime, _s
 from pygardenia.core.settings import SpinupSettings
 
 class SimulationSettings(AbstractWrapper):
-    """Class that initiates simulation settings in pygardenia.
+    """
+    Simulation settings.
     
     Parameters
     ----------

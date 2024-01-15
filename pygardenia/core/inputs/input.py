@@ -1,8 +1,8 @@
-"""This module contains the Input class in Pygardenia.
-
-.. codeauthor:: J.P. Vergnes, BRGM French Geological Survey.
+"""
+Input.
 """
 
+from __future__ import annotations
 from typing import Optional
 
 import numpy as np
@@ -10,10 +10,11 @@ import pandas as pd
 
 from pygardenia.wrapper import CInput, CDatetime_f
 from pygardenia.core._abstract_wrapper import AbstractWrapper
-from pygardenia.core._utils import _set_datetime, _get_datetime
+from pygardenia.core._utils import _get_datetime
 
 class Input(AbstractWrapper):
-    """Class that initiates an Input in pygardenia.
+    """
+    Input.
     
     Parameters
     ----------

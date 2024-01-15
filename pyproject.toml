@@ -4,7 +4,7 @@ version = '0.0.1'
 description = 'Hydrological and transport modelling software developed at the French Geological Survey (BRGM)'
 requires-python = '>=3.8'
 readme = 'README.md'
-license = {file = 'LICENSE.txt'}
+license = {file = 'LICENSE'}
 authors = [
   {name = 'Vergnes Jean-Pierre', email = 'jp.vergnes@brgm.fr'},
 ]
@@ -19,11 +19,10 @@ test = [
   'pytest-subtests'
 ]
 build = [
-  'spin==0.3.0',
+  'spin',
 ]
 doc = [
   'sphinx',
-  'sphinx-autoapi',
   'pydata-sphinx-theme'
 ]
 
@@ -52,10 +51,11 @@ Build = [
 addopts = "-s" 
 
 [tool.meson-python.args]
-install = ['--tags=runtime, python-runtime']
+install = ['--tags=runtime, python-runtime, test']
 
 [tool.cibuildwheel]
-skip = "pp*"
+test-requires = ["pytest", "pytest-subtests"]
+test-command = "pytest {package}/tests"
 
 [tool.cibuildwheel.linux]
 archs = ["x86_64"]

@@ -34,7 +34,7 @@ module mod_forecast_control
         !type(states_collection) :: init_statesc
         integer :: iemission
         integer :: ntimestep
-        integer, private :: nbasin
+        integer, private :: nwatershed
         integer :: deltat
         type(my_date), allocatable :: dates(:)
         integer, allocatable, private :: year_members(:)
@@ -175,10 +175,10 @@ contains
         end do
     end subroutine
 
-    subroutine config_forecast(self, inputc, basin_tree, error)
+    subroutine config_forecast(self, inputc, watershed_tree, error)
         class(forecast_control), intent(inout) :: self
         type(input_collection), intent(inout) :: inputc
-        type(tree), intent(in) :: basin_tree
+        type(tree), intent(in) :: watershed_tree
         type(error_type), allocatable, intent(out) :: error
 
         call self%set_iemission(inputc%rainfall%dates%date_sec, error)
@@ -187,7 +187,7 @@ contains
         call self%set_forecast_dates(inputc%deltat, error)
         if (allocated(error)) return
 
-        self%nbasin = basin_tree%nbasin
+        self%nwatershed = watershed_tree%nwatershed
 
         call self%set_default_year_members(inputc%rainfall%dates, error)
         if (allocated(error)) return
@@ -284,7 +284,7 @@ contains
         )
         call sim%set_final_states()
         ! Get emission states
-        call sim%basin_tree%get_states(final_states)
+        call sim%watershed_tree%get_states(final_states)
     end subroutine
 
     subroutine emit_ensemble_forecast(self, sim, emit_states, error)
@@ -308,7 +308,7 @@ contains
 
         call oc_local%init( &
             self%ntimestep, &
-            self%nbasin, nmembers, self%dates%date &
+            self%nwatershed, nmembers, self%dates%date &
         )
 
         associate(oc => sim%outputc)
@@ -443,7 +443,7 @@ contains
         endif
 
         call oc_quantile%init( &
-            self%ntimestep, self%nbasin, nquantiles, self%dates%date &
+            self%ntimestep, self%nwatershed, nquantiles, self%dates%date &
         )
 
         if (self%fcast%norain) then
@@ -479,13 +479,13 @@ contains
         nmembers = size(inmembers)
         nquantiles = size(outmembers)
 
-        allocate(values(nmembers, self%ntimestep, self%nbasin))
+        allocate(values(nmembers, self%ntimestep, self%nwatershed))
 
         do i = 1, nmembers
             values(i, :, :) = inmembers(i)%data(:, :)
         enddo
 
-        do j = 1, self%nbasin
+        do j = 1, self%nwatershed
             do i = 1, self%ntimestep 
                 call ord_sort(values(:, i, j))
             enddo
@@ -512,9 +512,9 @@ contains
         real, allocatable :: error(:), coeff(:), coeff2(:)
         integer :: i, j
 
-        allocate(error(data_obs%nbasin))
-        allocate(coeff(data_obs%nbasin))
-        allocate(coeff2(data_obs%nbasin))
+        allocate(error(data_obs%nwatershed))
+        allocate(coeff(data_obs%nwatershed))
+        allocate(coeff2(data_obs%nwatershed))
 
         error(:) = 0.0
         coeff(:) = 0.0
@@ -546,11 +546,11 @@ contains
 
         name = trim(dir)//'/riverflow.csv'
         call sim%outputc%write_riverflow( &
-            name, sim%basin_tree, 1, self%iemission &
+            name, sim%watershed_tree, 1, self%iemission &
         )
         name = trim(dir)//'/watertable.csv'
         call sim%outputc%write_watertable( &
-            name, sim%basin_tree, 1, self%iemission &
+            name, sim%watershed_tree, 1, self%iemission &
         )
 
         if (self%fcast%quantiles_output) then
@@ -560,10 +560,10 @@ contains
         endif
 
         call sim%fcast_outputc%write_riverflow_members( &
-            dir, sim%basin_tree, header &
+            dir, sim%watershed_tree, header &
         )
         call sim%fcast_outputc%write_watertable_members( &
-            dir, sim%basin_tree, header &
+            dir, sim%watershed_tree, header &
         )
     end subroutine
 
@@ -636,7 +636,7 @@ contains
     !        field%ntimestep = ntimestep
     !        allocate(field%data( &
     !            field%ntimestep, &
-    !            field%nbasin &
+    !            field%nwatershed &
     !        ))
     !        allocate(field%dates(field%ntimestep))
     !        field%data(:, :) = tmp%data(istart:iend, :)

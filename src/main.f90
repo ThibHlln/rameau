@@ -42,7 +42,7 @@ program main
             if (allocated(error)) then
                 error stop error%message
             endif
-            my_model%basin_tree = my_sim%basin_tree
+            my_model%watershed_tree = my_sim%watershed_tree
         endif
     type is (simulation)
         call my_model%run_simulation(my_sim, error)

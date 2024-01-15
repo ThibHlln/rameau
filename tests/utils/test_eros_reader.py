@@ -35,10 +35,10 @@ import numpy as np
 #    return inputs
 #
 #def fake_read_parameter(*args, **kwargs):
-#    basins = [pg.Basin(), pg.Basin()]
+#    watersheds = [pg.Watershed(), pg.Watershed()]
 #    opt = pg.Optimization()
 #    input_fmt = pg.InputFormat()
-#    return opt, input_fmt, basins
+#    return opt, input_fmt, watersheds
 #
 #class TestConvertEros(unittest.TestCase):
 #    @patch.object(ErosReader, 'read_arbros', fake_read_arbros)
@@ -67,7 +67,7 @@ class TestErosReader(unittest.TestCase):
             "riverpumping":"Prelev_Marne_sansrest_2022.txt",
         }
         eros_file = os.path.join(os.path.dirname(__file__),
-            "helpers/data/eros_marne_v73a.eros")
+            "data/eros_marne_v73a.eros")
         files = eros.read_project(eros_file)
         for label in files_ref:
             with self.subTest(label):
@@ -76,7 +76,7 @@ class TestErosReader(unittest.TestCase):
     def test_read_arbros(self):
         eros = ErosReader()
         eros_file = os.path.join(os.path.dirname(__file__),
-            "helpers/data/eros_marne_v73.arbros")
+            "data/eros_marne_v73.arbros")
         ref_con = {
             1:2, 2:3, 3:4, 4:6, 5:6, 6:8, 7:8, 8:9,
             9:11, 10:11, 11:0
@@ -108,10 +108,10 @@ class TestErosReader(unittest.TestCase):
     def test_read_ros_v73c(self):
         eros = ErosReader()
         eros_file = os.path.join(os.path.dirname(__file__),
-            "helpers/data/eros_marne_v73c.ros")
+            "data/eros_marne_v73c.ros")
         gw_pump = {i:0 for i in range(1, 12)}
         riv_pump = {i:1 for i in range(1, 12)}
-        opt, sim_opt, fmt, basins = eros.read_parameter(eros_file, gw_pump, riv_pump)
+        opt, sim_opt, fmt, watersheds = eros.read_parameter(eros_file, gw_pump, riv_pump)
         ref_opt = pg.settings.OptimizationSettings(
             maxit=600,
             starting_date=datetime.datetime(1985, 1, 1),
@@ -130,20 +130,20 @@ class TestErosReader(unittest.TestCase):
             [opt, sim_opt, fmt]
         ):
             self.assertEqual(ref, d)
-        self.assertEqual(len(basins), 11)
-        self.assertEqual(basins[2].river.area.value, 384)
+        self.assertEqual(len(watersheds), 11)
+        self.assertEqual(watersheds[2].river.area.value, 384)
         self.assertAlmostEqual(
-            basins[2].groundwater.base_level.value,
+            watersheds[2].groundwater.base_level.value,
             172.92238, places=2
         )
 
     def test_read_ros_v73e(self):
         eros = ErosReader()
         eros_file = os.path.join(os.path.dirname(__file__),
-            "helpers/data/eros_marne_v73e.ros")
+            "data/eros_marne_v73e.ros")
         gw_pump = {i:0 for i in range(1, 12)}
         riv_pump = {i:1 for i in range(1, 12)}
-        opt, sim_opt, fmt, basins = eros.read_parameter(
+        opt, sim_opt, fmt, watersheds = eros.read_parameter(
             eros_file, gw_pump, riv_pump
         )
         ref_opt = pg.settings.OptimizationSettings(
@@ -164,10 +164,10 @@ class TestErosReader(unittest.TestCase):
             [opt, sim_opt, fmt]
         ):
             self.assertEqual(ref, d)
-        self.assertEqual(len(basins), 11)
-        self.assertEqual(basins[2].river.area.value, 384)
+        self.assertEqual(len(watersheds), 11)
+        self.assertEqual(watersheds[2].river.area.value, 384)
         self.assertAlmostEqual(
-            basins[2].groundwater.base_level.value,
+            watersheds[2].groundwater.base_level.value,
             172.92238, places=2
         )
 

@@ -9,7 +9,7 @@ extern "C" void forecast_simulation_alloc(void *ptr);
 extern "C" void opti_simulation_alloc(void *ptr);
 extern "C" void simulation_alloc(void *ptr);
 extern "C" void simulation_dealloc(void *ptr);
-extern "C" void simulation_get_basin_tree(void *ptr, void *ptr1);
+extern "C" void simulation_get_watershed_tree(void *ptr, void *ptr1);
 extern "C" void simulation_get_output_collection(void *ptr, void *ptr1);
 extern "C" void simulation_get_simulation_settings(void *ptr, void *ptr1);
 extern "C" void opti_simulation_get_optimization_settings(void *ptr, void *ptr1);
@@ -39,7 +39,7 @@ CSimulationSettings CSimulation::getSimulationSettings() {
 
 CTree CSimulation::getTree() {
     CTree v(false);
-    simulation_get_basin_tree(&_ptr, &v._ptr);
+    simulation_get_watershed_tree(&_ptr, &v._ptr);
     return v;
 }
 

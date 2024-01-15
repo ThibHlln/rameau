@@ -1,7 +1,6 @@
 
-"""This module contains the simulations class in Pygardenia.
-
-.. codeauthor:: J.P. Vergnes, BRGM French Geological Survey.
+"""
+Pygardenia simulations
 """
 from typing import Literal
 from collections import defaultdict
@@ -16,10 +15,11 @@ from pygardenia.core.settings import (
 )
 from pygardenia.core import Tree
 
-from pygardenia.core._utils import wrap_property, _check_literal
+from pygardenia.core._utils import wrap_property, _check_literal, _get_datetime
 
 class Simulation():
-    """Pygardenia simulation.
+    """
+    Pygardenia simulations.
     """
     _c_class = CSimulation
     _metrics_riv_keys_meths = {
@@ -46,20 +46,28 @@ class Simulation():
         if header_type == 'id':
             columns = list(c.keys())
         elif header_type == 'name':
-            columns = [self.tree.basins[i].name for i in range(len(c))]
+            columns = [self.tree.watersheds[i].name for i in range(len(c))]
         return columns
+
+    @_get_datetime
+    def _get_date(self, date):
+        return date
 
     def _output_to_dataframe(self, data, header_type):
         columns = self._set_columns(header_type)
         if np.size(data) == 0:
             return pd.DataFrame()
+
         df = pd.DataFrame(
             data,
-            index=self._m.getOutputs().getDates(),
+            index=[
+                self._get_date(d.getDatetime())
+                for d in self._m.getOutputs().getDates()
+            ],
             columns=columns
         )
         df.index.name = "dates"
-        df.columns.name = "basins"
+        df.columns.name = "watersheds"
         return df
 
     def _metrics_to_dataframe(self, scores, columns, header_type):
@@ -71,7 +79,7 @@ class Simulation():
                     data[key].append(getattr(scores[i], value)())
             df = pd.DataFrame(data, index=index).T
             df.index.name = "metrics"
-            df.columns.name = "basins"
+            df.columns.name = "watersheds"
             df = df.where(df != 1e+20, np.nan)
             return df
         else:
@@ -191,11 +199,14 @@ class ForecastSimulation(OptiSimulation):
         for i, output in enumerate(self._m.getForecastOutputs().getRiverflow()):
             df = pd.DataFrame(
                 output.getData(),
-                index=self._m.getForecastOutputs().getDates(),
+                index=[
+                    self._get_date(d.getDatetime())
+                    for d in self._m.getForecastOutputs().getDates()
+                ],
                 columns=columns
             )
             df.index.name = "dates"
-            df.columns.name = "basins"
+            df.columns.name = "watersheds"
             if self.forecast_settings.norain and i == 0:
                 df2['norain'] = df
             else:

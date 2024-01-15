@@ -24,7 +24,7 @@ def create_model_from_eros(path, encoding='latin-1'):
         riverpumping=files["riverpumping"],
         groundwaterobs=files["groundwaterobs"],
     )
-    opt_opts, sim_opts, input_format, basins = eros.read_parameter(
+    opt_opts, sim_opts, input_format, watersheds = eros.read_parameter(
         files["ros"], gw_pump, riv_pump, encoding=encoding
     )
     inputs = pg.inputs.InputCollection.from_files(
@@ -38,11 +38,11 @@ def create_model_from_eros(path, encoding='latin-1'):
         input_format=input_format
     )
     for key, value in is_c.items():
-        basins[key - 1].is_confluence = value
+        watersheds[key - 1].is_confluence = value
     for key, value in name.items():
-        basins[key - 1].name = value
+        watersheds[key - 1].name = value
     tree = pg.Tree(
-        basins=basins,
+        watersheds=watersheds,
         connection=con
     )
     model = pg.Model(
@@ -362,7 +362,7 @@ class ErosReader():
             for _ in range(21): # On saute les nitrates
                 f.readline()
 
-            basins = []
+            watersheds = []
             ibas = 1
             while True:
                 line = f.readline() # *** Options hydroclimatiques ...
@@ -546,7 +546,7 @@ class ErosReader():
                         halflife_rise=groundwater_rise
                     ),
                 )
-                basin = pg.Basin(
+                watershed = pg.Watershed(
                     river=river,
                     correction=correction,
                     thornthwaite_reservoir=thorn,
@@ -556,11 +556,11 @@ class ErosReader():
                     pumping=pumping,
                     groundwater=gw
                 )
-                basins.append(basin)
+                watersheds.append(watershed)
         optimization = pg.settings.OptimizationSettings(**optimization)
         input_format = pg.inputs.InputFormat(**input_format)
         simulation_settings["spinup_settings"] = pg.settings.SpinupSettings(**spinup_settings)
         simulation_settings = pg.settings.SimulationSettings(**simulation_settings)
-        return optimization, simulation_settings, input_format, basins
+        return optimization, simulation_settings, input_format, watersheds
             
     

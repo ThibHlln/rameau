@@ -176,21 +176,21 @@ contains
         call copy_string_ftoc(var%objective_function, val)
     end subroutine
 
-    subroutine optimization_settings_get_selected_basins_size(ptr, d) bind(c)
+    subroutine optimization_settings_get_selected_watersheds_size(ptr, d) bind(c)
         type(c_ptr), intent(in) :: ptr
         integer(c_int), intent(out) :: d
 
         type(optimization_settings), pointer :: var
 
         call c_f_pointer(ptr, var)
-        if (allocated(var%selected_basins)) then
-            d = size(var%selected_basins)
+        if (allocated(var%selected_watersheds)) then
+            d = size(var%selected_watersheds)
         else
             d = 0
         endif
     end subroutine
 
-    subroutine optimization_settings_get_selected_basins(ptr, val, d) bind(c)
+    subroutine optimization_settings_get_selected_watersheds(ptr, val, d) bind(c)
         type(c_ptr), intent(in) :: ptr
         integer(c_int), intent(in) :: d
         integer(c_int), intent(out) :: val(d)
@@ -198,12 +198,12 @@ contains
         type(optimization_settings), pointer :: var
 
         call c_f_pointer(ptr, var)
-        if (allocated(var%selected_basins)) then
-            val(:) = var%selected_basins
+        if (allocated(var%selected_watersheds)) then
+            val(:) = var%selected_watersheds
         endif
     end subroutine
 
-    subroutine optimization_settings_set_selected_basins(ptr, val, d) bind(c)
+    subroutine optimization_settings_set_selected_watersheds(ptr, val, d) bind(c)
         type(c_ptr), intent(in) :: ptr
         integer(c_int), intent(in) :: d
         integer(c_int), intent(in) :: val(d)
@@ -211,8 +211,8 @@ contains
         type(optimization_settings), pointer :: var
 
         call c_f_pointer(ptr, var)
-        if (allocated(var%selected_basins)) deallocate(var%selected_basins)
-        allocate(var%selected_basins(d))
-        var%selected_basins(:) = val(:)
+        if (allocated(var%selected_watersheds)) deallocate(var%selected_watersheds)
+        allocate(var%selected_watersheds(d))
+        var%selected_watersheds(:) = val(:)
     end subroutine
 end module

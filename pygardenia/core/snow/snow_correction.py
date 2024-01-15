@@ -1,6 +1,5 @@
-"""This module contains the SnowCorrectionParameters class in Pygardenia.
-
-.. codeauthor:: J.P. Vergnes, BRGM French Geological Survey.
+"""
+Snow correction parameters.
 """
 
 from pygardenia.wrapper import CSnowCorrection
@@ -12,7 +11,8 @@ from pygardenia._typing import ParameterType
 from pygardenia.core._utils import _build_type, wrap_property
 
 class SnowCorrectionParameters(AbstractWrapper):
-    """Class that initiates a set of parameters for correcing inputs of the snow model.
+    """
+    Snow correction parameters.
     
     Parameters
     ----------

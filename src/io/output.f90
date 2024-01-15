@@ -1,7 +1,7 @@
 module mod_output
     use datetime_module
 
-    use mod_basin
+    use mod_watershed
     use mod_abstract_input_output
 
     implicit none
@@ -16,22 +16,22 @@ module mod_output
 
 contains
 
-    subroutine initialize_output(self, ntimestep, nbasin)
+    subroutine initialize_output(self, ntimestep, nwatershed)
         class(output), intent(inout) :: self
         integer, intent(in) :: ntimestep
-        integer, intent(in) :: nbasin
+        integer, intent(in) :: nwatershed
 
-        self%nbasin = nbasin
+        self%nwatershed = nwatershed
         self%ntimestep = ntimestep
         if (allocated(self%data)) deallocate(self%data)
-        allocate(self%data(self%ntimestep, self%nbasin))
+        allocate(self%data(self%ntimestep, self%nwatershed))
         self%data(:, :) = 0.0
     end subroutine initialize_output
 
-    subroutine write(self, file, basins, dates, istart, iend)
+    subroutine write(self, file, watersheds, dates, istart, iend)
         class(output), intent(inout) :: self
         character(len=*), intent(in) :: file
-        type(basin), intent(in) :: basins(:)
+        type(watershed), intent(in) :: watersheds(:)
         type(datetime), intent(in) :: dates(:)
         integer, optional, intent(in) :: istart
         integer, optional, intent(in) :: iend
@@ -50,20 +50,20 @@ contains
         open (action='write', file=file, iostat=ierr, newunit=iul)
 
         ! Header
-        if (self%nbasin == 1) then
+        if (self%nwatershed == 1) then
             write(fmt, '("(A19,", A, " I15)")') '";"'
         else
             write(fmt, '("(A19, ", A, I0, "(I15, ", A, "), I15)")') &
-                '";"', self%nbasin - 1, '";"'
+                '";"', self%nwatershed - 1, '";"'
         endif
-        write(iul, trim(fmt)) "Date", (basins(i)%id_basin, i = 1, self%nbasin)
+        write(iul, trim(fmt)) "Date", (watersheds(i)%id_watershed, i = 1, self%nwatershed)
 
         ! Data
-        if (self%nbasin == 1) then
+        if (self%nwatershed == 1) then
             write(fmt, '("(A,", A, " F15.5)")') '";"'
         else
             write(fmt, '("(A, ", A, I0, "(F15.5, ", A, "), F15.5)")') &
-                '";"', self%nbasin - 1, '";"'
+                '";"', self%nwatershed - 1, '";"'
         endif
         do i = kstart, kend
             write(iul, fmt) dates(i)%strftime("%F %H:%M:%S"), self%data(i, :)

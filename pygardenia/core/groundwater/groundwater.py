@@ -1,8 +1,8 @@
-"""This module contains the GroundwaterParameters class in Pygardenia.
-
-.. codeauthor:: J.P. Vergnes, BRGM French Geological Survey.
+"""
+Groundwater.
 """
 
+from __future__ import annotations
 import numpy as np
 from typing import Union, Optional
 
@@ -16,7 +16,8 @@ from pygardenia._typing import ParameterType
 from pygardenia.core._utils import _build_type, wrap_property
 
 class GroundwaterParameters(AbstractWrapper):
-    """Class that initiates a groundwater parameters in pygardenia.
+    """
+    Groundwater.
     
     Parameters
     ----------

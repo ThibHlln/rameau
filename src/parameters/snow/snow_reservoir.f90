@@ -38,7 +38,7 @@ contains
         if (allocated(self%svalue)) deallocate(self%svalue)
         allocate(self%svalue(size(deltat)))
 
-        self%svalue(:) = self%soil_melting%value * deltat(:) / 86400. / 10.
+        self%svalue = self%soil_melting%value * deltat / 86400. / 10.
         self%mvalue = self%max_retention%value * 0.01
 
         call self%degree_day%init(deltat)
@@ -65,7 +65,7 @@ contains
 
         if (self%h == 0) self%r = 0.
         h0 = self%h
-        self%h = self%h + snow
+        self%h = h0 + snow
 
         call self%soil_melt(istep, soilmelt)
         call self%degree_day_melt(istep, temp, tempmelt)

@@ -1,6 +1,6 @@
 """This module contains the StorageParameters class in Pygardenia.
 
-.. codeauthor:: J.P. Vergnes, BRGM French Geological Survey.
+
 """
 
 from pygardenia.wrapper import CStorage

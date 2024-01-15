@@ -7,7 +7,7 @@ subdir('inputs')
 subdir('states')
 
 python_sources = [
-  'test_basin.py',
+  'test_watershed.py',
   'test_correction.py',
   'test_files.py',
   'test_meteo.py',

@@ -1,6 +1,5 @@
-"""This module contains the DegreeDayParameters class in Pygardenia.
-
-.. codeauthor:: J.P. Vergnes, BRGM French Geological Survey.
+"""
+Degree day model parameters.
 """
 
 from pygardenia.wrapper import CDegreeDay
@@ -12,7 +11,8 @@ from pygardenia._typing import ParameterType
 from pygardenia.core._utils import _build_type, wrap_property
 
 class DegreeDayParameters(AbstractWrapper):
-    """Class that initiates a set of parameters for the degree-day snow model.
+    """
+    Degree day model parameters.
     
     Parameters
     ----------

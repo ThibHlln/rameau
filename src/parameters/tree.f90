@@ -2,15 +2,15 @@ module mod_tree
     use serde_error
 
     use mod_io
-    use mod_basin
+    use mod_watershed
     use mod_states_collection
 
     implicit none
 
     type, public :: tree
-        integer :: nbasin = 0
+        integer :: nwatershed = 0
         integer :: nconfl = 0
-        type(basin), allocatable :: basins(:)
+        type(watershed), allocatable :: watersheds(:)
         integer :: ngw_reservoir = 0
     contains
         procedure :: set_nconfl
@@ -31,22 +31,22 @@ contains
         character(len=*), intent(in) :: file
         type(error_type), allocatable, intent(out) :: error
 
-        call get_nbasin_from_file(file, self%nbasin, error)
+        call get_nwatershed_from_file(file, self%nwatershed, error)
         if (allocated(error)) return
 
-        if (allocated(self%basins)) deallocate(self%basins)
-        allocate(self%basins(self%nbasin))
+        if (allocated(self%watersheds)) deallocate(self%watersheds)
+        allocate(self%watersheds(self%nwatershed))
 
         call self%read_tree_from_file(file, error)
         if (allocated(error)) return
     end subroutine
 
-    subroutine get_nbasin_from_file(file, nbasin, error)
+    subroutine get_nwatershed_from_file(file, nwatershed, error)
         character(len=*), intent(in) :: file
-        integer, intent(out) :: nbasin
+        integer, intent(out) :: nwatershed
         type(error_type), allocatable, intent(out) :: error
 
-        call count_lines(file, nbasin, 1, error)
+        call count_lines(file, nwatershed, 1, error)
         if (allocated(error)) return
     end subroutine
 
@@ -54,22 +54,22 @@ contains
         class(tree), intent(inout) :: self
         logical, allocatable :: mask(:)
 
-        allocate(mask(self%nbasin))
+        allocate(mask(self%nwatershed))
         mask(:) = .false.
-        where(self%basins(:)%is_confluence) mask(:) = .true.
+        where(self%watersheds(:)%is_confluence) mask(:) = .true.
         self%nconfl = count(mask)
         deallocate(mask)
     end subroutine
 
     subroutine set_ngw_reservoir(self)
-        ! Set the maximum number of gw reservoirs among all the basins
+        ! Set the maximum number of gw reservoirs among all the watersheds
         class(tree), intent(inout) :: self
 
         integer :: i
 
-        do i = 1, size(self%basins)
-            if (self%ngw_reservoir < size(self%basins(i)%gw%res)) then
-                self%ngw_reservoir = size(self%basins(i)%gw%res)
+        do i = 1, size(self%watersheds)
+            if (self%ngw_reservoir < size(self%watersheds(i)%gw%res)) then
+                self%ngw_reservoir = size(self%watersheds(i)%gw%res)
             endif
         enddo
     end subroutine
@@ -79,14 +79,14 @@ contains
 
         integer :: i
 
-        do i = 1, self%nbasin
-            if (.not. allocated(self%basins(i)%river%obslim)) then
-                allocate(self%basins(i)%river%obslim(2))
-                self%basins(i)%river%obslim(:) = [0.0, 0.0]
+        do i = 1, self%nwatershed
+            if (.not. allocated(self%watersheds(i)%river%obslim)) then
+                allocate(self%watersheds(i)%river%obslim(2))
+                self%watersheds(i)%river%obslim(:) = [0.0, 0.0]
             endif
-            if (.not. allocated(self%basins(i)%gw%obslim)) then
-                allocate(self%basins(i)%gw%obslim(2))
-                self%basins(i)%gw%obslim(:) = [0.0, 0.0]
+            if (.not. allocated(self%watersheds(i)%gw%obslim)) then
+                allocate(self%watersheds(i)%gw%obslim(2))
+                self%watersheds(i)%gw%obslim(:) = [0.0, 0.0]
             endif
         enddo
     end subroutine
@@ -96,14 +96,14 @@ contains
 
         integer :: i
 
-        do i = 1, size(self%basins)
-            if (.not. allocated(self%basins(i)%meteo%zones)) then
-                allocate(self%basins(i)%meteo%zones(1))
-                self%basins(i)%meteo%zones(1) = self%basins(i)%ibasin
+        do i = 1, size(self%watersheds)
+            if (.not. allocated(self%watersheds(i)%meteo%zones)) then
+                allocate(self%watersheds(i)%meteo%zones(1))
+                self%watersheds(i)%meteo%zones(1) = self%watersheds(i)%iwatershed
             endif
-            if (.not. allocated(self%basins(i)%meteo%weights)) then
-                allocate(self%basins(i)%meteo%weights(1))
-                self%basins(i)%meteo%weights(1) = 1
+            if (.not. allocated(self%watersheds(i)%meteo%weights)) then
+                allocate(self%watersheds(i)%meteo%weights(1))
+                self%watersheds(i)%meteo%weights(1) = 1
             endif
         enddo
     end subroutine
@@ -114,14 +114,14 @@ contains
 
         integer :: i, j
 
-        statesc%states(:)%h_snow = self%basins(:)%snow%h
-        statesc%states(:)%r_snow = self%basins(:)%snow%r
-        statesc%states(:)%h_thornthwaite = self%basins(:)%thornthwaite%sw
-        statesc%states(:)%h_edijatno = self%basins(:)%edijatno%sw
-        statesc%states(:)%h_transfer = self%basins(:)%transfer%h
-        do i=1, self%nbasin
-            do j=1, size(self%basins(i)%gw%res)
-                statesc%states(i)%h_groundwater(j) = self%basins(i)%gw%res(j)%h
+        statesc%states(:)%h_snow = self%watersheds(:)%snow%h
+        statesc%states(:)%r_snow = self%watersheds(:)%snow%r
+        statesc%states(:)%h_thornthwaite = self%watersheds(:)%thornthwaite%sw
+        statesc%states(:)%h_edijatno = self%watersheds(:)%edijatno%sw
+        statesc%states(:)%h_transfer = self%watersheds(:)%transfer%h
+        do i=1, self%nwatershed
+            do j=1, size(self%watersheds(i)%gw%res)
+                statesc%states(i)%h_groundwater(j) = self%watersheds(i)%gw%res(j)%h
             enddo
         enddo
     end subroutine
@@ -132,14 +132,14 @@ contains
 
         integer :: i, j
 
-        self%basins(:)%snow%h = statesc%states(:)%h_snow
-        self%basins(:)%snow%r = statesc%states(:)%r_snow
-        self%basins(:)%thornthwaite%sw = statesc%states(:)%h_thornthwaite
-        self%basins(:)%edijatno%sw = statesc%states(:)%h_edijatno
-        self%basins(:)%transfer%h = statesc%states(:)%h_transfer
-        do i=1, self%nbasin
-            do j=1, size(self%basins(i)%gw%res)
-                self%basins(i)%gw%res(j)%h = statesc%states(i)%h_groundwater(j)
+        self%watersheds(:)%snow%h = statesc%states(:)%h_snow
+        self%watersheds(:)%snow%r = statesc%states(:)%r_snow
+        self%watersheds(:)%thornthwaite%sw = statesc%states(:)%h_thornthwaite
+        self%watersheds(:)%edijatno%sw = statesc%states(:)%h_edijatno
+        self%watersheds(:)%transfer%h = statesc%states(:)%h_transfer
+        do i=1, self%nwatershed
+            do j=1, size(self%watersheds(i)%gw%res)
+                self%watersheds(i)%gw%res(j)%h = statesc%states(i)%h_groundwater(j)
             enddo
         enddo
     end subroutine
@@ -154,18 +154,18 @@ contains
         integer :: iul
         character(len=1024) :: message
         character(len=100) :: buffer
-        integer, allocatable :: id_basin(:)
+        integer, allocatable :: id_watershed(:)
         integer, allocatable :: id_downstream(:)
 
-        allocate(id_basin(self%nbasin))
-        allocate(id_downstream(self%nbasin))
-        id_basin(:) = 0
+        allocate(id_watershed(self%nwatershed))
+        allocate(id_downstream(self%nwatershed))
+        id_watershed(:) = 0
         id_downstream(:) = 0
 
         call open_file(file, iul, 1, error)
         if (allocated(error)) return
 
-        do i = 1, self%nbasin
+        do i = 1, self%nwatershed
             read(iul, "(A)", iostat=ierr) buffer
             if (ierr > 0) then
                 write(message, *) 'Error in reading "', trim(file), " line ", i + 1
@@ -176,14 +176,14 @@ contains
                 call fatal_error(error, trim(message))
                 return
             endif
-            read(buffer, *) id_basin(i), id_downstream(i)
-            self%basins(i)%id_basin = id_basin(i)
-            self%basins(i)%ibasin = i
-            self%basins(i)%id_downstream = id_downstream(i)
+            read(buffer, *) id_watershed(i), id_downstream(i)
+            self%watersheds(i)%id_watershed = id_watershed(i)
+            self%watersheds(i)%iwatershed = i
+            self%watersheds(i)%id_downstream = id_downstream(i)
         end do
 
         close(iul)
-        deallocate(id_basin)
+        deallocate(id_watershed)
         deallocate(id_downstream)
     end subroutine
 
@@ -195,32 +195,32 @@ contains
         integer :: id, id_us
         integer :: num_us
         integer :: order
-        logical :: mask(self%nbasin)
+        logical :: mask(self%nwatershed)
 
         integer, allocatable :: id_sources(:)
         integer, allocatable :: order_us(:)
 
         integer :: order_max
 
-        associate(id_basin => self%basins(:)%id_basin, &
-            id_downstream => self%basins(:)%id_downstream)
-        ! Definition of downstream/upstream basins for each basin
+        associate(id_watershed => self%watersheds(:)%id_watershed, &
+            id_downstream => self%watersheds(:)%id_downstream)
+        ! Definition of downstream/upstream watersheds for each watershed
         jsource = 0
-        do i = 1, self%nbasin
-            self%basins(i)%idownstream = findloc(id_basin(:), id_downstream(i), dim=1)
+        do i = 1, self%nwatershed
+            self%watersheds(i)%idownstream = findloc(id_watershed(:), id_downstream(i), dim=1)
             mask(:) = .false.
-            where(id_downstream(:) == id_basin(i)) mask(:) = .true.
-            if (allocated(self%basins(i)%iupstream)) deallocate(self%basins(i)%iupstream)
-            allocate(self%basins(i)%iupstream(count(mask)))
-            if (size(self%basins(i)%iupstream) == 0) then
+            where(id_downstream(:) == id_watershed(i)) mask(:) = .true.
+            if (allocated(self%watersheds(i)%iupstream)) deallocate(self%watersheds(i)%iupstream)
+            allocate(self%watersheds(i)%iupstream(count(mask)))
+            if (size(self%watersheds(i)%iupstream) == 0) then
                 jsource = jsource + 1
-                self%basins(i)%is_source = .true.
+                self%watersheds(i)%is_source = .true.
             else
                 jupstream = 0
-                do j = 1, self%nbasin
-                    if (id_downstream(j) == id_basin(i)) then
+                do j = 1, self%nwatershed
+                    if (id_downstream(j) == id_watershed(i)) then
                         jupstream = jupstream + 1
-                        self%basins(i)%iupstream(jupstream) = j
+                        self%watersheds(i)%iupstream(jupstream) = j
                     endif
                 enddo
             endif
@@ -228,8 +228,8 @@ contains
         ! Definition of the river sources
         allocate(id_sources(jsource))
         jsource = 0
-        do i = 1, self%nbasin
-            if (self%basins(i)%is_source) then
+        do i = 1, self%nwatershed
+            if (self%watersheds(i)%is_source) then
                 jsource = jsource + 1
                 id_sources(jsource) = i
             endif
@@ -237,32 +237,32 @@ contains
         ! Definition of the Strahler order
         do i = 1, size(id_sources)
             id = id_sources(i)
-            self%basins(id)%strahler_order = 1
+            self%watersheds(id)%strahler_order = 1
 
-            id = self%basins(id)%idownstream
+            id = self%watersheds(id)%idownstream
             do while (id > 0)
-                num_us = size(self%basins(id)%iupstream)
+                num_us = size(self%watersheds(id)%iupstream)
                 if (num_us == 1) then
-                    id_us = self%basins(id)%iupstream(1)
-                    self%basins(id)%strahler_order = self%basins(id_us)%strahler_order
+                    id_us = self%watersheds(id)%iupstream(1)
+                    self%watersheds(id)%strahler_order = self%watersheds(id_us)%strahler_order
                 else if (num_us > 1) then
                     allocate(order_us(num_us))
                     do j = 1, num_us
-                        id_us = self%basins(id)%iupstream(j)
-                        order_us(j) = self%basins(id_us)%strahler_order
+                        id_us = self%watersheds(id)%iupstream(j)
+                        order_us(j) = self%watersheds(id_us)%strahler_order
                     enddo
                     order_max = maxval(order_us)
                     mask(:size(order_us)) = .false.
                     where(order_us(:) == order_max) mask(:size(order_us)) = .true.
                     order = count(mask(:size(order_us)))
                     if (order == 1) then
-                        self%basins(id)%strahler_order = order_max
+                        self%watersheds(id)%strahler_order = order_max
                     else if (order > 1) then
-                        self%basins(id)%strahler_order = order_max + 1
+                        self%watersheds(id)%strahler_order = order_max + 1
                     endif
                     deallocate(order_us)
                 endif
-                id = self%basins(id)%idownstream
+                id = self%watersheds(id)%idownstream
             enddo
         enddo
         deallocate(id_sources)

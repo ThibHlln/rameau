@@ -1,4 +1,4 @@
-module mod_basin_record
+module mod_watershed_record
     use iso_fortran_env, only : stderr => error_unit, stdout => output_unit
     use serde_class, only : serde_record
     use serde_error
@@ -12,7 +12,7 @@ module mod_basin_record
     use mod_groundwater_reservoir
     use mod_snow_reservoir
     use mod_groundwater
-    use mod_basin
+    use mod_watershed
     use mod_tree
     use mod_correction
     use mod_parameter
@@ -34,22 +34,22 @@ module mod_basin_record
     implicit none
     private
 
-    public :: basin_record
+    public :: watershed_record
 
-    type, extends(serde_record) :: basin_record
-        type(tree) :: basin_tree
+    type, extends(serde_record) :: watershed_record
+        type(tree) :: watershed_tree
     contains
         procedure :: load_from_toml
         procedure :: dump_to_toml
-        procedure :: dump_basin
-        procedure, private :: create_all_basin
-        procedure, private :: write_basin
-    end type basin_record
+        procedure :: dump_watershed
+        procedure, private :: create_all_watershed
+        procedure, private :: write_watershed
+    end type watershed_record
 
 contains
 
     subroutine load_from_toml(self, table, context, error)
-        class(basin_record), intent(inout) :: self
+        class(watershed_record), intent(inout) :: self
         type(toml_table), intent(inout) :: table
         type(toml_context), intent(out) :: context
         type(error_type), allocatable, intent(out) :: error
@@ -58,16 +58,16 @@ contains
 
         integer :: stat, origin
 
-        call get_value(table, ybasin, child, stat=stat, origin=origin)
-        call error_message(ybasin, 'table', stat, origin, context, error)
+        call get_value(table, ywatershed, child, stat=stat, origin=origin)
+        call error_message(ywatershed, 'table', stat, origin, context, error)
         if (allocated(error)) return
 
-        call read_basins(context, error, self%basin_tree, child)
+        call read_watersheds(context, error, self%watershed_tree, child)
         if (allocated(error)) return
 
     end subroutine load_from_toml
 
-    subroutine read_basins(context, error, input, table)
+    subroutine read_watersheds(context, error, input, table)
         type(toml_context), intent(out) :: context
         type(error_type), allocatable, intent(out) :: error
         type(tree), intent(inout) :: input
@@ -79,7 +79,7 @@ contains
         integer :: stat, origin
         integer :: i
         integer :: ipos
-        logical :: is_basin
+        logical :: is_watershed
 
 
         call table%get_keys(list)
@@ -90,54 +90,54 @@ contains
             call error_message(list(i)%key, 'table', stat, origin, context, error)
             if (allocated(error)) return
             if (list(i)%key == 'all') then
-                call read_basin(context, error, input%basins, child)
+                call read_watershed(context, error, input%watersheds, child)
                 if (allocated(error)) return
             endif
         enddo
 
-        ! Read each basin
+        ! Read each watershed
         do i = 1, size(list)
-            is_basin = .false.
+            is_watershed = .false.
             call get_value(table, list(i)%key, child, stat=stat, origin=origin)
             call error_message(list(i)%key, 'table', stat, origin, context, error)
             if (allocated(error)) return
             if (list(i)%key /= 'all') then
-                call basin_exists(input, list(i)%key, is_basin, ipos)
-                if (is_basin) then
-                    call read_basin(context, error, input%basins(ipos:ipos), child)
+                call watershed_exists(input, list(i)%key, is_watershed, ipos)
+                if (is_watershed) then
+                    call read_watershed(context, error, input%watersheds(ipos:ipos), child)
                     if (allocated(error)) return
                 else
-                    write(stdout, *) "Warning: basin ", list(i)%key, " not found"
+                    write(stdout, *) "Warning: watershed ", list(i)%key, " not found"
                 endif
             endif
         enddo
-    end subroutine read_basins
+    end subroutine read_watersheds
 
-    subroutine basin_exists(basin_tree, str, is_basin, num)
-        type(tree), intent(inout) :: basin_tree
+    subroutine watershed_exists(watershed_tree, str, is_watershed, num)
+        type(tree), intent(inout) :: watershed_tree
 
         character(len=*), intent(in) :: str
-        logical, intent(out) :: is_basin
+        logical, intent(out) :: is_watershed
         integer, intent(out) :: num
 
         integer :: i
         integer :: ierr
         logical, allocatable :: mask(:)
 
-        allocate(mask(basin_tree%nbasin))
+        allocate(mask(watershed_tree%nwatershed))
 
         read(str, *, iostat=ierr) num
 
         if (ierr == 0) then
-            mask = num == basin_tree%basins(:)%id_basin
-            is_basin = any(mask)
-            if (is_basin) then
-                num = findloc(basin_tree%basins(:)%id_basin, num, dim=1)
+            mask = num == watershed_tree%watersheds(:)%id_watershed
+            is_watershed = any(mask)
+            if (is_watershed) then
+                num = findloc(watershed_tree%watersheds(:)%id_watershed, num, dim=1)
             endif
         else
-            do i=1, basin_tree%nbasin
-                if (str == basin_tree%basins(i)%name) then
-                    is_basin = .true.
+            do i=1, watershed_tree%nwatershed
+                if (str == watershed_tree%watersheds(i)%name) then
+                    is_watershed = .true.
                     num = i
                     exit
                 endif
@@ -145,12 +145,12 @@ contains
         endif
 
         deallocate(mask)
-    end subroutine basin_exists
+    end subroutine watershed_exists
 
-    subroutine read_basin(context, error, input, table)
+    subroutine read_watershed(context, error, input, table)
         type(toml_context), intent(out) :: context
         type(error_type), allocatable, intent(out) :: error
-        type(basin), intent(inout) :: input(:)
+        type(watershed), intent(inout) :: input(:)
         type(toml_table), intent(inout) :: table
 
         type(toml_table), pointer :: child
@@ -167,7 +167,7 @@ contains
         if (allocated(error)) return
         do i = 1, size(input)
             if (name == "") then
-                write(buffer, '("Basin", X, I0)') input(i)%id_basin
+                write(buffer, '("Watershed", X, I0)') input(i)%id_watershed
                 input(i)%name = trim(buffer)
             else
                 input(i)%name = name
@@ -273,7 +273,7 @@ contains
             call read_snow(context, error, input%snow, child)
             if (allocated(error)) return
         end if
-    end subroutine read_basin
+    end subroutine read_watershed
 
     subroutine read_forecast(context, error, input, table)
         type(toml_context), intent(out) :: context
@@ -442,7 +442,7 @@ contains
     subroutine read_river(context, error, input, table)
         type(toml_context), intent(out) :: context
         type(error_type), allocatable, intent(out) :: error
-        type(basin), intent(inout) :: input(:)
+        type(watershed), intent(inout) :: input(:)
         type(toml_table), intent(inout) :: table
 
         integer :: i
@@ -540,7 +540,7 @@ contains
     subroutine read_groundwater(context, error, input, table)
         type(toml_context), intent(out) :: context
         type(error_type), allocatable, intent(out) :: error
-        type(basin), intent(inout) :: input(:)
+        type(watershed), intent(inout) :: input(:)
         type(toml_table), intent(inout) :: table
 
         type(toml_table), pointer :: child
@@ -793,7 +793,7 @@ contains
     subroutine read_meteo(context, error, input, table)
         type(toml_context), intent(out) :: context
         type(error_type), allocatable, intent(out) :: error
-        type(basin), intent(inout) :: input(:)
+        type(watershed), intent(inout) :: input(:)
         type(toml_table), intent(inout) :: table
 
         type(toml_array), pointer :: array
@@ -1192,44 +1192,44 @@ contains
 
     end subroutine read_parameter
 
-    subroutine dump_basin(self, unit)
-        class(basin_record), intent(inout) :: self
+    subroutine dump_watershed(self, unit)
+        class(watershed_record), intent(inout) :: self
         integer, intent(in) :: unit
 
         call self%dump(unit)
-    end subroutine dump_basin
+    end subroutine dump_watershed
 
     subroutine dump_to_toml(self, table)
-        class(basin_record), intent(inout) :: self
+        class(watershed_record), intent(inout) :: self
         type(toml_table), intent(inout) :: table
 
         type(toml_table), pointer :: child
 
         integer :: i
         character(len=1000) :: label
-        type(basin) :: abas
+        type(watershed) :: abas
 
-        call get_value(table, ybasin, child)
+        call get_value(table, ywatershed, child)
         child%implicit = .true.
 
-        call self%create_all_basin(abas)
+        call self%create_all_watershed(abas)
 
-        call self%write_basin(child, abas, abas, "all", .true.)
+        call self%write_watershed(child, abas, abas, "all", .true.)
     
-        do i = 1, self%basin_tree%nbasin
-            write(label, "(I0)") self%basin_tree%basins(i)%ibasin
-            call self%write_basin( &
-                child, abas, self%basin_tree%basins(i), &
+        do i = 1, self%watershed_tree%nwatershed
+            write(label, "(I0)") self%watershed_tree%watersheds(i)%iwatershed
+            call self%write_watershed( &
+                child, abas, self%watershed_tree%watersheds(i), &
                 trim(label), .false. &
             )
         enddo
     end subroutine dump_to_toml
 
-    subroutine write_basin(self, child, abas, rbas, label, switch)
-        class(basin_record), intent(inout) :: self
+    subroutine write_watershed(self, child, abas, rbas, label, switch)
+        class(watershed_record), intent(inout) :: self
         type(toml_table), intent(inout) :: child
-        type(basin), intent(in) :: abas
-        type(basin), intent(in) :: rbas
+        type(watershed), intent(in) :: abas
+        type(watershed), intent(in) :: rbas
         character(len=*), intent(in) :: label
         logical, intent(in) :: switch
 
@@ -1243,12 +1243,12 @@ contains
         character(len=100) :: keys3(3)
         character(len=100) :: keys4(4)
 
-        associate(b => self%basin_tree%basins)
+        associate(b => self%watershed_tree%watersheds)
 
-        allocate(names(self%basin_tree%nbasin))
+        allocate(names(self%watershed_tree%nwatershed))
 
         keys1(1) = yname
-        names = [(b(j)%name, j = 1, self%basin_tree%nbasin)]
+        names = [(b(j)%name, j = 1, self%watershed_tree%nwatershed)]
         call write_value( &
             child, trim(label), keys1,&
             rbas%name, names, switch &
@@ -1473,30 +1473,30 @@ contains
             b(:)%gw%storage%coefficient, switch &
         )
 
-        allocate(ttime(self%basin_tree%nbasin))
+        allocate(ttime(self%watershed_tree%nwatershed))
         do i = 1, size(rbas%gw%res)
             ! b%gw%res(i) is always allocated since size(rbas%gw%res) <= size(b%gw%res)
             write(tmp, "(I0)") i
-            ttime = [(b(j)%gw%res(i)%halflife%tbaseflow, j = 1, self%basin_tree%nbasin)]
+            ttime = [(b(j)%gw%res(i)%halflife%tbaseflow, j = 1, self%watershed_tree%nwatershed)]
             keys3(2) = trim(tmp)
             keys3(3) = ybaseflow
             call write_value( &
                 child,  trim(label), keys3,&
                 rbas%gw%res(i)%halflife%tbaseflow, ttime, switch &
             )
-            ttime = [(b(j)%gw%res(i)%halflife%tdrain, j = 1, self%basin_tree%nbasin)]
+            ttime = [(b(j)%gw%res(i)%halflife%tdrain, j = 1, self%watershed_tree%nwatershed)]
             keys3(3) = ydrainage
             call write_value( &
                 child,  trim(label), keys3, &
                 rbas%gw%res(i)%halflife%tdrain, ttime, switch &
             )
-            ttime = [(b(j)%gw%res(i)%exchanges, j = 1, self%basin_tree%nbasin)]
+            ttime = [(b(j)%gw%res(i)%exchanges, j = 1, self%watershed_tree%nwatershed)]
             keys3(3) = yexchanges
             call write_value( &
                 child,  trim(label), keys3, &
                 rbas%gw%res(i)%exchanges, ttime, switch &
             )
-            ttime = [(b(j)%gw%res(i)%overflow%threshold, j = 1, self%basin_tree%nbasin)]
+            ttime = [(b(j)%gw%res(i)%overflow%threshold, j = 1, self%watershed_tree%nwatershed)]
             keys4(1) = ygroundwater
             keys4(2) = trim(tmp)
             keys4(3) = yoverflow
@@ -1505,7 +1505,7 @@ contains
                 child,  trim(label), keys4, &
                 rbas%gw%res(i)%overflow%threshold, ttime, switch &
             )
-            ttime = [(b(j)%gw%res(i)%overflow%halflife%time, j = 1, self%basin_tree%nbasin)]
+            ttime = [(b(j)%gw%res(i)%overflow%halflife%time, j = 1, self%watershed_tree%nwatershed)]
             keys4(4) = yhalflife
             call write_value( &
                 child,  trim(label), keys4, &
@@ -1614,11 +1614,11 @@ contains
         )
 
         end associate
-    end subroutine write_basin
+    end subroutine write_watershed
 
-    subroutine create_all_basin(self, abas)
-        class(basin_record), intent(inout) :: self
-        type(basin), intent(out) :: abas
+    subroutine create_all_watershed(self, abas)
+        class(watershed_record), intent(inout) :: self
+        type(watershed), intent(out) :: abas
 
         integer :: i, j
         integer :: nres
@@ -1628,47 +1628,47 @@ contains
         type(real_wrap_field), allocatable :: rfields(:)
         type(int_wrap_field), allocatable :: ifields(:)
 
-        associate(b => self%basin_tree%basins)
+        associate(b => self%watershed_tree%watersheds)
 
-        allocate(rfields(self%basin_tree%nbasin))
-        allocate(ifields(self%basin_tree%nbasin))
+        allocate(rfields(self%watershed_tree%nwatershed))
+        allocate(ifields(self%watershed_tree%nwatershed))
 
-        do i = 1, self%basin_tree%nbasin
+        do i = 1, self%watershed_tree%nwatershed
             if (allocated(ifields(i)%field)) deallocate(ifields(i)%field)
             if (allocated(b(i)%meteo%zones)) then
                 allocate(ifields(i)%field(size(b(i)%meteo%zones)))
                 ifields(i)%field(:) = b(i)%meteo%zones
             endif
         enddo
-        call create_arrays(self%basin_tree%nbasin, ifields, abas%meteo%zones)
+        call create_arrays(self%watershed_tree%nwatershed, ifields, abas%meteo%zones)
 
-        do i = 1, self%basin_tree%nbasin
+        do i = 1, self%watershed_tree%nwatershed
             if (allocated(rfields(i)%field)) deallocate(rfields(i)%field)
             if (allocated(b(i)%meteo%weights)) then
                 allocate(rfields(i)%field(size(b(i)%meteo%weights)))
                 rfields(i)%field(:) = b(i)%meteo%weights
             endif
         enddo
-        call create_arrays(self%basin_tree%nbasin, rfields, abas%meteo%weights)
+        call create_arrays(self%watershed_tree%nwatershed, rfields, abas%meteo%weights)
 
 
-        do i = 1, self%basin_tree%nbasin
+        do i = 1, self%watershed_tree%nwatershed
             if (allocated(rfields(i)%field)) deallocate(rfields(i)%field)
             if (allocated(b(i)%river%obslim)) then
                 allocate(rfields(i)%field(size(b(i)%river%obslim)))
                 rfields(i)%field(:) = b(i)%river%obslim
             endif
         enddo
-        call create_arrays(self%basin_tree%nbasin, rfields, abas%river%obslim)
+        call create_arrays(self%watershed_tree%nwatershed, rfields, abas%river%obslim)
 
-        do i = 1, self%basin_tree%nbasin
+        do i = 1, self%watershed_tree%nwatershed
             if (allocated(rfields(i)%field)) deallocate(rfields(i)%field)
             if (allocated(b(i)%gw%obslim)) then
                 allocate(rfields(i)%field(size(b(i)%gw%obslim)))
                 rfields(i)%field(:) = b(i)%gw%obslim
             endif
         enddo
-        call create_arrays(self%basin_tree%nbasin, rfields, abas%gw%obslim)
+        call create_arrays(self%watershed_tree%nwatershed, rfields, abas%gw%obslim)
 
         abas%forecast%groundwater%halflife = maxcount(b(:)%forecast%groundwater%halflife)
         abas%forecast%river%halflife = maxcount(b(:)%forecast%river%halflife)
@@ -1699,11 +1699,11 @@ contains
         abas%gw%storage%regression = maxcount(b(:)%gw%storage%regression)
         abas%gw%storage%coefficient = maxcount(b(:)%gw%storage%coefficient)
 
-        ! If basins have different number of gw reservoirs,
+        ! If watersheds have different number of gw reservoirs,
         ! "all" keeps the minimum number of gw reservoirs
-        nres = self%basin_tree%ngw_reservoir
-        do i = 1, self%basin_tree%ngw_reservoir
-            do j = 1, self%basin_tree%nbasin
+        nres = self%watershed_tree%ngw_reservoir
+        do i = 1, self%watershed_tree%ngw_reservoir
+            do j = 1, self%watershed_tree%nwatershed
                 if (i > size(b(j)%gw%res)) then
                     nres = i - 1
                     exit
@@ -1712,7 +1712,7 @@ contains
         enddo
 
         allocate(abas%gw%res(nres))
-        allocate(ttime(self%basin_tree%nbasin))
+        allocate(ttime(self%watershed_tree%nwatershed))
 
         do i = 1, nres
             ttime = [(b(j)%gw%res(i)%halflife%tbaseflow, j = 1, size(b))]
@@ -1746,4 +1746,4 @@ contains
         end associate
     end subroutine
 
-end module mod_basin_record
+end module mod_watershed_record

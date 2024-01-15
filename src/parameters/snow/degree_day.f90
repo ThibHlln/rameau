@@ -22,6 +22,6 @@ contains
         if (allocated(self%cvalue)) deallocate(self%cvalue)
         allocate(self%cvalue(size(deltat)))
 
-        self%cvalue(:) = self%coefficient%value * deltat(:) / 86400.
+        self%cvalue = self%coefficient%value * deltat / 86400.
     end subroutine init_degree_day
 end module mod_degree_day

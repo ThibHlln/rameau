@@ -26,7 +26,7 @@ class COptimizationSettings {
         std::string getTransformation();
         void setObjectiveFunction(std::string &s);
         std::string getObjectiveFunction();
-        void setSelectedBasins(IntVector &v);
-        IntVector getSelectedBasins();
+        void setSelectedWatersheds(IntVector &v);
+        IntVector getSelectedWatersheds();
 };
 #endif

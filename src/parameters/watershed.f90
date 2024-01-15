@@ -1,4 +1,4 @@
-module mod_basin
+module mod_watershed
     use mod_correction
     use mod_pumping
     use mod_thornthwaite_reservoir
@@ -15,10 +15,10 @@ module mod_basin
 
     public
 
-    type :: basin
+    type :: watershed
         character(len=:), allocatable :: name
-        integer :: id_basin = 1
-        integer :: ibasin = 1
+        integer :: id_watershed = 1
+        integer :: iwatershed = 1
         integer :: id_downstream = 0
         integer :: idownstream = 0
         integer, allocatable :: iupstream(:)
@@ -41,4 +41,4 @@ module mod_basin
         type(snow_reservoir) :: snow
         type(pumping) :: pumping
     end type
-end module mod_basin
+end module mod_watershed

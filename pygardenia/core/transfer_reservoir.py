@@ -1,6 +1,5 @@
-"""This module contains the TransferReservoir class in Pygardenia.
-
-.. codeauthor:: J.P. Vergnes, BRGM French Geological Survey.
+"""
+Transfer reservoir.
 """
 
 from typing import Union, Optional
@@ -15,16 +14,36 @@ from pygardenia._typing import ParameterType
 from pygardenia.core._utils import _build_type, wrap_property
 
 class TransferReservoir(AbstractWrapper):
-    """Class that initiates a transfer reservoir in pygardenia.
+    """
+    Transfer reservoir.
     
     Parameters
     ----------
     halflife: dict or :py:class:`pygardenia.core.Parameter`, optional
     runsee: dict or :py:class:`pygardenia.core.Parameter`, optional
     overflow: dict or :py:class:`pygardenia.core.OverflowParameters`, optional
+
+
+    Notes
+    -----
+
+    \[
+        \frac{dH}{dt} = -q_r - q_s
+    \]
+
+   \left \{
+   \begin{array}{r c l}
+      q_r & = & -\frac{H^2}{Rt_{h}} \\
+      q_s & = & \frac{H}{t_{h}} \\
+   \end{array}
+   \right
+    
+
+    Examples
+    --------
     """
 
-    _computed_attributes = ("halflife", "runsee", "overflow")
+    _computed_attributes = "halflife", "runsee", "overflow"
     _c_class = CTransferReservoir
 
     def __init__(

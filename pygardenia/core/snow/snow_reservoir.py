@@ -1,6 +1,5 @@
-"""This module contains the SnowReservoir class in Pygardenia.
-
-.. codeauthor:: J.P. Vergnes, BRGM French Geological Survey.
+"""
+Snow reservoir.
 """
 
 from typing import Union, Optional
@@ -15,7 +14,8 @@ from pygardenia._typing import ParameterType
 from pygardenia.core._utils import _build_type, wrap_property
 
 class SnowReservoir(AbstractWrapper):
-    """Class that initiates a snow reservoir in pygardenia.
+    """
+    Snow reservoir.
     
     Parameters
     ----------

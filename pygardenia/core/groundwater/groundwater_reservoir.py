@@ -1,6 +1,5 @@
-"""This module contains the GroundwaterReservoir class in Pygardenia.
-
-.. codeauthor:: J.P. Vergnes, BRGM French Geological Survey.
+"""
+Groundwater reservoir.
 """
 
 from typing import Union, Optional
@@ -15,7 +14,8 @@ from pygardenia._typing import ParameterType
 from pygardenia.core._utils import _build_type, wrap_property
 
 class GroundwaterReservoir(AbstractWrapper):
-    """Class that initiates a groundwater reservoir in pygardenia.
+    """
+    Groundwater reservoir.
     
     Parameters
     ----------

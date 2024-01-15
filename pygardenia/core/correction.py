@@ -1,6 +1,5 @@
-"""This module contains the CorrectionParameters class in Pygardenia.
-
-.. codeauthor:: J.P. Vergnes, BRGM French Geological Survey.
+"""
+Correction parameters.
 """
 
 from pygardenia.wrapper import CCorrection
@@ -12,7 +11,8 @@ from pygardenia._typing import ParameterType
 from pygardenia.core._utils import _build_type, wrap_property
 
 class CorrectionParameters(AbstractWrapper):
-    """Class that initiates a set of correction parameters.
+    """
+    Correction parameters.
     
     Parameters
     ----------

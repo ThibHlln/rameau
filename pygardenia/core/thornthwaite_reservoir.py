@@ -1,6 +1,5 @@
-"""This module contains the ThornthwaiteReservoir class in Pygardenia.
-
-.. codeauthor:: J.P. Vergnes, BRGM French Geological Survey.
+"""
+Thornthwaite reservoir.
 """
 
 from pygardenia.wrapper import CThornthwaiteReservoir
@@ -12,14 +11,15 @@ from pygardenia._typing import ParameterType
 from pygardenia.core._utils import _build_type, wrap_property
 
 class ThornthwaiteReservoir(AbstractWrapper):
-    """Class that initiates a thornthwaite reservoir in pygardenia.
-    
+    """
+    Thornthwaite reservoir.
+
     Parameters
     ----------
     capacity: dict or :py:class:`pygardenia.core.Parameter`, optional
     """
 
-    _computed_attributes = ("capacity",)
+    _computed_attributes = "capacity",
     _c_class = CThornthwaiteReservoir
 
     def __init__(self, capacity: ParameterType = None) -> None: 

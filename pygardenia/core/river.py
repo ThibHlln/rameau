@@ -1,21 +1,18 @@
-"""This module contains the RiverParameters class in Pygardenia.
-
-.. codeauthor:: J.P. Vergnes, BRGM French Geological Survey.
 """
-
-import numpy as np
-from typing import Union, Optional
-
+River parameters.
+"""
+from __future__ import annotations
 from pygardenia.wrapper import CRiver
 
 from pygardenia.core.parameter import Parameter
 from pygardenia.core._abstract_wrapper import AbstractWrapper
-
-from pygardenia._typing import ParameterType
 from pygardenia.core._utils import _build_type, wrap_property
 
+from pygardenia._typing import ParameterType
+
 class RiverParameters(AbstractWrapper):
-    """Class that initiates river parameters in pygardenia.
+    """
+    River parameters.
     
     Parameters
     ----------

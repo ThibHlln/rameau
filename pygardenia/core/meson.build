@@ -10,7 +10,7 @@ python_sources = [
   '__init__.py',
   '_abstract_wrapper.py',
   '_utils.py',
-  'basin.py',
+  'watershed.py',
   'correction.py',
   'files.py',
   'meteo.py',

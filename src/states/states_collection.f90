@@ -29,16 +29,16 @@ contains
         call self%set_states_from_file(tmp)
     end subroutine
 
-    subroutine allocate_states(self, nbasin, ngw_res)
+    subroutine allocate_states(self, nwatershed, ngw_res)
         class(states_collection), intent(inout) :: self
-        integer, intent(in) :: nbasin
+        integer, intent(in) :: nwatershed
         integer, intent(in) :: ngw_res
 
         integer :: i
 
         if (allocated(self%states)) deallocate(self%states)
-        allocate(self%states(nbasin))
-        do i = 1, nbasin
+        allocate(self%states(nwatershed))
+        do i = 1, nwatershed
             allocate(self%states(i)%h_groundwater(ngw_res))
         enddo
     end subroutine
@@ -61,21 +61,21 @@ contains
         enddo
     end subroutine
 
-    subroutine set_default_states(self, nbasin, ngw_res)
+    subroutine set_default_states(self, nwatershed, ngw_res)
         class(states_collection), intent(inout) :: self
-        integer, intent(in) :: nbasin
+        integer, intent(in) :: nwatershed
         integer, intent(in) :: ngw_res
 
         integer :: i, j
 
-        call self%allocate_states(nbasin, ngw_res)
+        call self%allocate_states(nwatershed, ngw_res)
 
         self%states(:)%h_thornthwaite = 0.0
         self%states(:)%h_edijatno = 0.0
         self%states(:)%h_transfer = 0.0
         self%states(:)%h_snow = 0.0
         self%states(:)%r_snow = 0.0
-        do i = 1, nbasin
+        do i = 1, nwatershed
             do j = 1, ngw_res
                 self%states(i)%h_groundwater(j) = 0.0
             enddo

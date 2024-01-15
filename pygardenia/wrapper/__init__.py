@@ -29,7 +29,7 @@ from pygardenia.wrapper.cwrapper import (
     CMetricsWatertable,
     CMetricsRiverflow,
     COutput,
-    CBasin,
+    CWatershed,
     CTree,
     CInputCollection,
     COutputCollection,

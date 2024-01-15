@@ -22,9 +22,9 @@ extern "C" void optimization_settings_get_objective_function(void *ptr, void *pt
 extern "C" void optimization_settings_set_objective_function(void *ptr, void *ptr1, int* d);
 extern "C" void optimization_settings_get_maxit(void *ptr, int *val);
 extern "C" void optimization_settings_set_maxit(void *ptr, int *val);
-extern "C" void optimization_settings_get_selected_basins_size(void *ptr, int *d);
-extern "C" void optimization_settings_get_selected_basins(void *ptr, int *val, int *d);
-extern "C" void optimization_settings_set_selected_basins(void *ptr, int *val, int *d);
+extern "C" void optimization_settings_get_selected_watersheds_size(void *ptr, int *d);
+extern "C" void optimization_settings_get_selected_watersheds(void *ptr, int *val, int *d);
+extern "C" void optimization_settings_set_selected_watersheds(void *ptr, int *val, int *d);
 
 COptimizationSettings::COptimizationSettings(bool alloc) : _alloc { alloc} {
     if (_alloc) {
@@ -112,16 +112,16 @@ std::string COptimizationSettings::getObjectiveFunction() {
     return s;
 }
 
-void COptimizationSettings::setSelectedBasins(IntVector &v) {
+void COptimizationSettings::setSelectedWatersheds(IntVector &v) {
     int d = v.size();
-    optimization_settings_set_selected_basins(&_ptr, v.data(), &d);
+    optimization_settings_set_selected_watersheds(&_ptr, v.data(), &d);
 }
 
-IntVector COptimizationSettings::getSelectedBasins() {
+IntVector COptimizationSettings::getSelectedWatersheds() {
     int d;
-    optimization_settings_get_selected_basins_size(&_ptr, &d);
+    optimization_settings_get_selected_watersheds_size(&_ptr, &d);
     IntVector v(d);
-    optimization_settings_get_selected_basins(&_ptr, v.data(), &d);
+    optimization_settings_get_selected_watersheds(&_ptr, v.data(), &d);
     return v;
 }
 
@@ -151,6 +151,6 @@ void init_optimization_settings(nb::module_ &m) {
         .def("setObjectiveFunction", &COptimizationSettings::setObjectiveFunction)
         .def("getMaxit", &COptimizationSettings::getMaxit)
         .def("setMaxit", &COptimizationSettings::setMaxit)
-        .def("getSelectedBasins", &COptimizationSettings::getSelectedBasins)
-        .def("setSelectedBasins", &COptimizationSettings::setSelectedBasins);
+        .def("getSelectedWatersheds", &COptimizationSettings::getSelectedWatersheds)
+        .def("setSelectedWatersheds", &COptimizationSettings::setSelectedWatersheds);
 }

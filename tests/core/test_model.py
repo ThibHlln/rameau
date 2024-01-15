@@ -11,7 +11,7 @@ import pandas as pd
 from pygardenia.core.inputs import InputCollection
 from pygardenia.core import (
     RiverParameters, Parameter, ThornthwaiteReservoir,
-    TransferReservoir, Basin, Tree, Model, Simulation,
+    TransferReservoir, Watershed, Tree, Model, Simulation,
     OptiSimulation, ForecastSimulation, ProgressiveReservoir,
     FilePaths
 )
@@ -31,7 +31,7 @@ tree = "tree"
 maxit = 250
 starting_date = 1989-01-01
 river_objective_function = "nse"
-[basin.all]
+[watershed.all]
 river.weight = 5
 river.area = {value=524, opti=false}
 thornthwaite.capacity = {value=0, opti=true, sameas=0, lower=0.1, upper=350}
@@ -86,7 +86,7 @@ starting_date = 2000-01-01 00:00:00.000
 transformation = "no"
 method = "all"
 river_objective_function = "nse"
-[basin.all]
+[watershed.all]
 name = ""
 is_confluence = false
 meteo.columns = [ 1 ]
@@ -99,9 +99,9 @@ correction.pet = { value = 0.00000, lower = -15.00000, upper = 15.00000, opti = 
 river.weight = 1.00000
 river.obslim = [ 0.00000, 0.00000 ]
 river.area = { value = 0.20000, lower = 0.10000, upper = 0.30000, opti = true, sameas = 0 }
-river.minimum = { value = 0.00000, lower = 0.00000, upper = 0.00000, opti = false, sameas = 0 }
-river.concentration = { value = 0.00000, lower = 0.00000, upper = 10.00000, opti = false, sameas = 0 }
-river.propagation = { value = 0.00000, lower = 0.00000, upper = 45.00000, opti = false, sameas = 0 }
+river.minimum_riverflow = { value = 0.00000, lower = 0.00000, upper = 0.00000, opti = false, sameas = 0 }
+river.concentration_time = { value = 0.00000, lower = 0.00000, upper = 10.00000, opti = false, sameas = 0 }
+river.propagation_time = { value = 0.00000, lower = 0.00000, upper = 45.00000, opti = false, sameas = 0 }
 thornthwaite.capacity = { value = 0.30000, lower = 0.10000, upper = 0.30000, opti = false, sameas = 0 }
 progressive.pet_decrease = false
 progressive.capacity = { value = 150.00000, lower = 0.00000, upper = 650.00000, opti = false, sameas = 0 }
@@ -124,8 +124,8 @@ groundwater.1.overflow.halflife = { value = 0.00000, lower = 0.00100, upper = 20
 snow.correction.temperature = { value = 0.00000, lower = -20.00000, upper = 20.00000, opti = false, sameas = 0 }
 snow.correction.pet = { value = 0.00000, lower = -20.00000, upper = 20.00000, opti = false, sameas = 0 }
 snow.correction.rainfall = { value = 0.00000, lower = 0.00100, upper = 20.00000, opti = false, sameas = 0 }
-snow.degreeday.coefficient = { value = 0.00000, lower = 0.00100, upper = 7.00000, opti = false, sameas = 0 }
-snow.degreeday.temperature = { value = 0.00000, lower = -2.00000, upper = 2.00000, opti = false, sameas = 0 }
+snow.degree_day.coefficient = { value = 0.00000, lower = 0.00100, upper = 7.00000, opti = false, sameas = 0 }
+snow.degree_day.temperature = { value = 0.00000, lower = -2.00000, upper = 2.00000, opti = false, sameas = 0 }
 snow.retention = { value = 0.00000, lower = 0.00000, upper = 0.00000, opti = false, sameas = 0 }
 snow.melting = { value = 0.00000, lower = 0.00000, upper = 0.00000, opti = false, sameas = 0 }
 pumping.river.coefficient = { value = 1.00000, lower = 0.00000, upper = 0.00000, opti = false, sameas = 0 }
@@ -145,7 +145,7 @@ class TestModel(unittest.TestCase):
             rainfall=self.data, pet=self.data,
             riverobs=self.data, dates=self.dates,
         )
-        basin_keys = {
+        watershed_keys = {
             "river":RiverParameters(area=self.ref),
             "thornthwaite_reservoir":ThornthwaiteReservoir(capacity=self.ref),
             "transfer_reservoir":TransferReservoir(halflife=self.ref),
@@ -154,9 +154,9 @@ class TestModel(unittest.TestCase):
                 storage=StorageParameters(coefficient=self.ref)
             ),
         }
-        basin1 = Basin(**basin_keys)
-        basin2 = Basin(**basin_keys)
-        tree = Tree(basins=[basin1, basin2], connection={1:2, 2:0})
+        watershed1 = Watershed(**watershed_keys)
+        watershed2 = Watershed(**watershed_keys)
+        tree = Tree(watersheds=[watershed1, watershed2], connection={1:2, 2:0})
         sim_set = SimulationSettings(
             name='foo',
             starting_date=datetime.datetime(2000, 1, 1),
@@ -257,7 +257,7 @@ class TestSimulation(unittest.TestCase):
             riverobs=self.data, dates=self.dates,
         )
         inputs.file_paths.rainfall = 'foo/f o o/féo'
-        basin_keys = {
+        watershed_keys = {
             "river":RiverParameters(area=self.ref),
             "thornthwaite_reservoir":ThornthwaiteReservoir(capacity=self.ref2),
             "transfer_reservoir":TransferReservoir(halflife=self.ref),
@@ -266,9 +266,9 @@ class TestSimulation(unittest.TestCase):
                 storage=StorageParameters(coefficient=self.ref)
             ),
         }
-        basin1 = Basin(**basin_keys)
-        basin2 = Basin(**basin_keys)
-        tree = Tree(basins=[basin1, basin2], connection={1:2, 2:0})
+        watershed1 = Watershed(**watershed_keys)
+        watershed2 = Watershed(**watershed_keys)
+        tree = Tree(watersheds=[watershed1, watershed2], connection={1:2, 2:0})
         sim_set = SimulationSettings(
             name='foo',
             starting_date=datetime.datetime(2000, 1, 1),
@@ -368,6 +368,7 @@ class TestSimulation(unittest.TestCase):
         )
         data = sim.get_forecast_output()
         self.assertIsInstance(data, pd.DataFrame)
+        self.assertIsInstance(data.index[0], datetime.datetime)
 
     def test_1_scope_forecast(self):
         sim = self.model.run_forecast(
@@ -450,8 +451,8 @@ class TestModelFromToml(unittest.TestCase):
                 )
             ]
         )
-        basin = Basin(
-            name="Basin 1",
+        watershed = Watershed(
+            name="Watershed 1",
             river=river,
             thornthwaite_reservoir=thorn,
             progressive_reservoir=prog,
@@ -471,7 +472,7 @@ class TestModelFromToml(unittest.TestCase):
         )
         model_ref = Model(
             tree=Tree(
-                basins=[basin]
+                watersheds=[watershed]
             ),
             inputs=inputs,
             optimization_settings=opt
@@ -497,9 +498,9 @@ class TestModelFromToml(unittest.TestCase):
         self.assertEqual(model.init_states,  model_ref.init_states)
         self.assertEqual(model.inputs.file_paths,  model_ref.inputs.file_paths)
         np.testing.assert_almost_equal(model.inputs.rainfall.data,  model_ref.inputs.rainfall.data, decimal=6)
-        for key in Basin._computed_attributes:
+        for key in Watershed._computed_attributes:
             with self.subTest(key):
-                self.assertEqual(model.tree.basins[0][key], model_ref.tree.basins[0][key])
+                self.assertEqual(model.tree.watersheds[0][key], model_ref.tree.watersheds[0][key])
     
     def tearDown(self):
         shutil.rmtree(self.tmpdirname, ignore_errors=True)

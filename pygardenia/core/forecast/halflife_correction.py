@@ -1,6 +1,5 @@
-"""This module contains the HalflifeCorrection class in Pygardenia.
-
-.. codeauthor:: J.P. Vergnes, BRGM French Geological Survey.
+"""
+Halflife correction.
 """
 
 from typing import Union, Optional
@@ -12,7 +11,8 @@ from pygardenia.core._abstract_wrapper import AbstractWrapper
 from pygardenia.core._utils import _build_type, wrap_property
 
 class HalflifeCorrection(AbstractWrapper):
-    """Class that initiates halflife corrections for forecast.
+    """
+    Halflife correction.
     
     Parameters
     ----------

@@ -1,9 +1,9 @@
-"""This module contains the OptimizationSettings class in Pygardenia.
-
-.. codeauthor:: J.P. Vergnes, BRGM French Geological Survey.
+"""
+Optimization settings.
 """
 
-from typing import Optional, Literal
+from __future__ import annotations
+from typing import Optional
 import datetime
 
 from pygardenia.wrapper import COptimizationSettings
@@ -13,7 +13,8 @@ from pygardenia.core._utils import _check_literal, _set_datetime, _get_datetime
 from pygardenia._typing import MethodType, TransformationType, ObjFunctionType
 
 class OptimizationSettings(AbstractWrapper):
-    """Class that initiates optimization settings in pygardenia.
+    """
+    Optimization settings.
     
     Parameters
     ----------
@@ -23,13 +24,13 @@ class OptimizationSettings(AbstractWrapper):
     method: str, optional
     river_objective_function: str, optional
     maxit: int, optional
-    selected_basins: list, optional
+    selected_watersheds: list, optional
     """
 
     _computed_attributes = (
         "maxit", "starting_date",
         "ending_date", "method", "transformation",
-        "river_objective_function", "selected_basins"
+        "river_objective_function", "selected_watersheds"
     )
     _c_class = COptimizationSettings
 
@@ -41,7 +42,7 @@ class OptimizationSettings(AbstractWrapper):
         method: MethodType = "all",
         transformation: TransformationType = "no",
         river_objective_function: ObjFunctionType = 'nse',
-        selected_basins: Optional[list[int]] = None
+        selected_watersheds: Optional[list[int]] = None
     ) -> None: 
         self._init_c()
 
@@ -72,11 +73,11 @@ class OptimizationSettings(AbstractWrapper):
         )
         self.river_objective_function = river_objective_function
 
-        if selected_basins is not None:
-            if isinstance(selected_basins, list):
-                self.selected_basins = selected_basins
+        if selected_watersheds is not None:
+            if isinstance(selected_watersheds, list):
+                self.selected_watersheds = selected_watersheds
             else:
-                raise TypeError(f"Type {type(selected_basins)} not allowed.")
+                raise TypeError(f"Type {type(selected_watersheds)} not allowed.")
 
     @property
     @_get_datetime
@@ -123,13 +124,13 @@ class OptimizationSettings(AbstractWrapper):
         self._m.setObjectiveFunction(v)
 
     @property
-    def selected_basins(self) -> list[int]:
-        return self._m.getSelectedBasins()
+    def selected_watersheds(self) -> list[int]:
+        return self._m.getSelectedWatersheds()
 
-    @selected_basins.setter
-    def selected_basins(self, v) -> None:
+    @selected_watersheds.setter
+    def selected_watersheds(self, v) -> None:
         if v:
-            self._m.setSelectedBasins(v)
+            self._m.setSelectedWatersheds(v)
 
     @property
     def maxit(self) -> int:

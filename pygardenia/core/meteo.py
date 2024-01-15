@@ -1,8 +1,8 @@
-"""This module contains the Meteo class in Pygardenia.
-
-.. codeauthor:: J.P. Vergnes, BRGM French Geological Survey.
+"""
+Meteo parameters.
 """
 
+from __future__ import annotations
 from typing import Union
 import numpy as np
 
@@ -11,7 +11,8 @@ from pygardenia.wrapper import CMeteo
 from pygardenia.core._abstract_wrapper import AbstractWrapper
 
 class Meteo(AbstractWrapper):
-    """Class that initiates meteo parameters in pygardenia.
+    """
+    Meteo parameters.
     
     Parameters
     ----------

@@ -1,6 +1,5 @@
-"""This module contains the PumpingReservoir class in Pygardenia.
-
-.. codeauthor:: J.P. Vergnes, BRGM French Geological Survey.
+"""
+Pumping reservoir.
 """
 
 from pygardenia.wrapper import CPumpingReservoir
@@ -12,7 +11,8 @@ from pygardenia._typing import ParameterType
 from pygardenia.core._utils import _build_type, wrap_property
 
 class PumpingReservoir(AbstractWrapper):
-    """Class that initiates a pumping reservoir in pygardenia.
+    """
+    Pumping reservoir.
     
     Parameters
     ----------

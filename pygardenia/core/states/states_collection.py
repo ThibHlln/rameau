@@ -1,9 +1,8 @@
-"""This module contains the StatesCollection class in Pygardenia.
-
-.. codeauthor:: J.P. Vergnes, BRGM French Geological Survey.
+"""
+States collection.
 """
 
-import numpy as np
+from __future__ import annotations
 from typing import Union
 
 from pygardenia.wrapper import CStatesCollection
@@ -14,7 +13,8 @@ from pygardenia.core._abstract_wrapper import AbstractWrapper
 from pygardenia.core._utils import wrap_property
 
 class StatesCollection(AbstractWrapper):
-    """Class that initiates a states collection in pygardenia.
+    """
+    States collection.
     
     Parameters
     ----------
@@ -39,7 +39,7 @@ class StatesCollection(AbstractWrapper):
     
     
     @property
-    def states(self):
+    def states(self) -> list[States]:
         return [self._ctopy_sta(sta) for sta in self._m.getStates()]
 
     @wrap_property(States)
@@ -47,5 +47,5 @@ class StatesCollection(AbstractWrapper):
         return __states
     
     @states.setter
-    def states(self, v: list):
+    def states(self, v: list) -> None:
         self._m.setStates([vv._m for vv in v])

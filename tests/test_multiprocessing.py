@@ -25,7 +25,7 @@ class TestParallel(unittest.TestCase):
             dates = pd.date_range(start="2000-1-1", periods=900)
         )
         tree = pg.core.Tree(
-            basins=[pg.core.Basin(), pg.core.Basin()],
+            watersheds=[pg.core.Watershed(), pg.core.Watershed()],
             connection={1:2, 2:0}
         )
         self.model = pg.core.Model(tree, inputs)

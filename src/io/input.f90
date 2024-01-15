@@ -69,23 +69,23 @@ contains
         type(error_type), allocatable, intent(out) :: error
 
         integer :: ntimestep
-        integer :: nbasin
+        integer :: nwatershed
         logical :: present
 
         call count_lines(file, ntimestep, 1, error)
         if (allocated(error)) return
 
-        call count_columns(file, nbasin, 1, error)
+        call count_columns(file, nwatershed, 1, error)
         if (allocated(error)) return
 
         call check_present_date(file, present, error)
         if (allocated(error)) return
 
         if (present) then
-            nbasin = nbasin - 1
+            nwatershed = nwatershed - 1
         endif
 
-        call self%allocate_from_integer(ntimestep, nbasin)
+        call self%allocate_from_integer(ntimestep, nwatershed)
     end subroutine
 
     subroutine check_present_date(file, present, error)
@@ -119,7 +119,7 @@ contains
         integer :: i
         integer :: ierr
         integer :: ival
-        character(len=30 + (self%nbasin) * 30) :: buffer
+        character(len=30 + (self%nwatershed) * 30) :: buffer
         character(len=1024) :: message
         logical :: present
 

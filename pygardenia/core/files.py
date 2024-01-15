@@ -1,6 +1,5 @@
-"""This module contains the FilePaths class in Pygardenia.
-
-.. codeauthor:: J.P. Vergnes, BRGM French Geological Survey.
+"""
+File paths.
 """
 
 from pygardenia.wrapper import CFiles
@@ -9,7 +8,8 @@ from pygardenia.core._abstract_wrapper import AbstractWrapper
 #from pygardenia.core._utils import _check_str
 
 class FilePaths(AbstractWrapper):
-    """Class that initiates a set of file paths.
+    """
+    File paths.
     
     Parameters
     ----------

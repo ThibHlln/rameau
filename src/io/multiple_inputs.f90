@@ -26,7 +26,7 @@ contains
 
         character(len=1000) :: file_meteo
         integer :: ntimestep, ntimestep2
-        integer :: nbasin_prev, nbasin
+        integer :: nwatershed_prev, nwatershed
         logical :: present
         integer :: i
 
@@ -42,27 +42,27 @@ contains
             if (allocated(error)) return
             ntimestep2 = ntimestep2 + ntimestep
 
-            call count_columns(file_meteo, nbasin, 1, error)
+            call count_columns(file_meteo, nwatershed, 1, error)
             if (allocated(error)) return
 
             call check_present_date(file_meteo, present, error)
             if (allocated(error)) return
 
             if (present) then
-                nbasin = nbasin - 1
+                nwatershed = nwatershed - 1
             endif
 
-            if ((i > 1) .and. (nbasin_prev /= nbasin)) then
+            if ((i > 1) .and. (nwatershed_prev /= nwatershed)) then
                 call fatal_error( &
                     error, &
                     "Inconsistent number of columns between multiple meteo files" &
                 )
             endif
-            nbasin_prev = nbasin
+            nwatershed_prev = nwatershed
         enddo
         close(iul)
 
-        call self%allocate_from_integer(ntimestep2, nbasin)
+        call self%allocate_from_integer(ntimestep2, nwatershed)
     end subroutine allocate_from_file
 
     subroutine read_multiple_files(self, file, error)
@@ -91,7 +91,7 @@ contains
             if (allocated(error)) return
             call local%read_data(file2, error)
             if (allocated(error)) return
-            if (self%nbasin /= local%nbasin) then
+            if (self%nwatershed /= local%nwatershed) then
                call fatal_error(error, "Error: inconsistent number of columns in input files")
                return
             endif

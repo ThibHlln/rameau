@@ -47,18 +47,18 @@ class AbstractFormat:
 
 
 class YearBook(AbstractFormat):
-    def get_basins(self):
+    def get_watersheds(self):
         with open(self.file) as f:
             txt = f.read()
         txt = txt.lower().split("unite")
-        nbasins = len(txt) - 1
+        nwatersheds = len(txt) - 1
         step = len(txt[-1].splitlines()) - 1
-        return nbasins, step
+        return nwatersheds, step
 
     def read(self):
-        nbasins, step = self.get_basins()
+        nwatersheds, step = self.get_watersheds()
         df2 = []
-        for i in range(nbasins):
+        for i in range(nwatersheds):
             df = pd.read_csv(
                 self.file,
                 skiprows=1 + i*(step + 1),

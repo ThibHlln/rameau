@@ -58,7 +58,7 @@ contains
         call c_f_pointer(ptr, var)
         call c_f_pointer(ptr1, var1)
         var%init_statesc = var1
-        call var%check_statesc_nbasin(var%error)
+        call var%check_statesc_nwatershed(var%error)
     end subroutine
 
     subroutine model_get_init_states(ptr, ptr1) bind(c)
@@ -124,7 +124,7 @@ contains
 
         call c_f_pointer(ptr, var)
         call c_f_pointer(ptr1, var1)
-        var%basin_tree = var1
+        var%watershed_tree = var1
     end subroutine
 
     subroutine model_get_tree(ptr, ptr1) bind(c)
@@ -135,7 +135,7 @@ contains
         type(tree), pointer :: var1
 
         call c_f_pointer(ptr, var)
-        var1 => var%basin_tree
+        var1 => var%watershed_tree
         ptr1 = c_loc(var1)
     end subroutine
 
@@ -277,8 +277,8 @@ contains
 
         call c_f_pointer(ptr, var)
         call var%init_statesc%set_default_states( &
-            var%basin_tree%nbasin, &
-            var%basin_tree%ngw_reservoir &
+            var%watershed_tree%nwatershed, &
+            var%watershed_tree%ngw_reservoir &
         )
     end subroutine
 
@@ -289,13 +289,13 @@ contains
         type(c_ptr), intent(in) :: ptr1
 
         type(model), pointer :: var
-        type(tree), pointer :: basin_tree
+        type(tree), pointer :: watershed_tree
         character(len=len1) :: file_toml1
 
         call c_f_pointer(ptr, var)
-        call c_f_pointer(ptr1, basin_tree)
+        call c_f_pointer(ptr1, watershed_tree)
         call copy_string_ctof(file_toml, file_toml1)
-        call var%dump_to_toml(file_toml1, var%sim_opts, basin_tree)
+        call var%dump_to_toml(file_toml1, var%sim_opts, watershed_tree)
     end subroutine
 
     subroutine model_load_from_toml(ptr, file_toml, len1) bind(c)

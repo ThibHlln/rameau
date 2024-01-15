@@ -1,6 +1,6 @@
 module wrapper_tree
     use iso_c_binding
-    use mod_basin, only: basin
+    use mod_watershed, only: watershed
     use mod_tree
     use mod_main, only: error
     use mod_utils_strings
@@ -27,23 +27,23 @@ contains
         deallocate(var)
     end subroutine
 
-    subroutine tree_set_basins(ptr, ptr1, d) bind(c)
+    subroutine tree_set_watersheds(ptr, ptr1, d) bind(c)
         type(c_ptr), intent(in) :: ptr
         integer(c_int), intent(in) :: d
         type(c_ptr), intent(in) :: ptr1(1:d)
 
         integer :: i
         type(tree), pointer :: var
-        type(basin), pointer :: var2
+        type(watershed), pointer :: var2
 
         call c_f_pointer(ptr, var)
-        if (allocated(var%basins)) deallocate(var%basins)
-        allocate(var%basins(d))
+        if (allocated(var%watersheds)) deallocate(var%watersheds)
+        allocate(var%watersheds(d))
         do i=1, d
             call c_f_pointer(ptr1(i), var2)
-            var%basins(i) = var2
+            var%watersheds(i) = var2
         enddo
-        var%nbasin = d
+        var%nwatershed = d
 
         call var%set_nconfl()
         call var%set_ngw_reservoir()
@@ -51,7 +51,7 @@ contains
         call var%set_obslim()
     end subroutine
 
-    subroutine tree_get_basins_size(ptr, d) bind(c)
+    subroutine tree_get_watersheds_size(ptr, d) bind(c)
         type(c_ptr), intent(in) :: ptr
         integer(c_int), intent(out) :: d
 
@@ -59,26 +59,26 @@ contains
         type(tree), pointer :: var
 
         call c_f_pointer(ptr, var)
-        if (allocated(var%basins)) then
-            ds = size(var%basins)
+        if (allocated(var%watersheds)) then
+            ds = size(var%watersheds)
             d = ds(1)
         else
             d = 0
         endif
     end subroutine
 
-    subroutine tree_get_basins(ptr, ptr1, d) bind(c)
+    subroutine tree_get_watersheds(ptr, ptr1, d) bind(c)
         type(c_ptr), intent(in) :: ptr
         integer(c_int), intent(in) :: d
         type(c_ptr), target, intent(out) :: ptr1(d)
 
         integer :: i
         type(tree), pointer :: var
-        type(basin), pointer :: var1(:)
+        type(watershed), pointer :: var1(:)
 
         call c_f_pointer(ptr, var)
-        if (allocated(var%basins)) then
-            var1(1:d) => var%basins(:)
+        if (allocated(var%watersheds)) then
+            var1(1:d) => var%watersheds(:)
             do i=1, d
                 ptr1(i) = c_loc(var1(i))
             enddo
@@ -96,9 +96,9 @@ contains
         call c_f_pointer(ptr, var)
 
         do i = 1, d(2)
-            var%basins(i)%ibasin = val(1, i)
-            var%basins(i)%id_basin = val(2, i)
-            var%basins(i)%id_downstream = val(3, i)
+            var%watersheds(i)%iwatershed = val(1, i)
+            var%watersheds(i)%id_watershed = val(2, i)
+            var%watersheds(i)%id_downstream = val(3, i)
         enddo
 
         call var%set_strahler_order()
@@ -115,9 +115,9 @@ contains
         call c_f_pointer(ptr, var)
 
         do i = 1, d(2)
-            val(1, i) = var%basins(i)%ibasin
-            val(2, i) = var%basins(i)%id_basin
-            val(3, i) = var%basins(i)%id_downstream
+            val(1, i) = var%watersheds(i)%iwatershed
+            val(2, i) = var%watersheds(i)%id_watershed
+            val(3, i) = var%watersheds(i)%id_downstream
         enddo
     end subroutine
 
