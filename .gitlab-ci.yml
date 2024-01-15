@@ -16,20 +16,6 @@ build_linux:
     paths:
       - wheelhouse/
 
-build_windows:
-  stage: build
-  image: docker:25.0.0-rc.1-windowsservercore-ltsc2022
-  before_script:
-    - docker rmi
-    - docker --version
-    - python --version
-  script:
-    - pip install --break-system-packages cibuildwheel==2.11.2
-    - cibuildwheel --output-dir wheelhouse
-  artifacts:
-    paths:
-      - wheelhouse/
-
 .before_publish:
   before_script:
     - apk update
