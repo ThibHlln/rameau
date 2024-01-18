@@ -16,7 +16,7 @@ transfer.runsee = {value=9999.0, opti=false, sameas=0, lower=1e-3, upper=9999}
 transfer.halflife = {value=1, opti=true, sameas=0, lower=0.015, upper=20}
 groundwater.weight = 1
 groundwater.base_level = { opti = true }
-groundwater.storage.regression = false
+groundwater.storage.regression = true
 groundwater.storage.coefficient = {value=100, opti=true, lower=0.02, upper=50}
 groundwater.1.exchanges = {value=0, opti=true, sameas=0, lower=-40, upper=40}
 groundwater.1.halflife_baseflow = {value=6, opti=true, sameas=0, lower=1.5, upper=35}

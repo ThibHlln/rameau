@@ -1,7 +1,6 @@
 import pygardenia.core as pg
 import unittest
 import os
-import pylab as plt
 
 class TestOptimizationPerpignan(unittest.TestCase):
     def setUp(self):
