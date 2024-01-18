@@ -13,6 +13,8 @@ module mod_rosenbrock
 
     implicit none
 
+    real, private :: f1_prec
+
     type(parameter), private, allocatable :: param(:)
     integer, private, allocatable :: param_id_watershed(:, :)
     logical, private, allocatable :: param_opti_save(:)
@@ -87,6 +89,8 @@ contains
                 npara(i) = npara(i) + 5
             enddo
         enddo
+
+        f1_prec = +1e+10
 
         ! Check consitence of sameas option for groundwater reservoirs
         do i = 1, self%sim%watershed_tree%nwatershed
@@ -577,10 +581,6 @@ contains
         if (watersheds(ibas)%river%minimum_riverflow%opti) then
             n = n + 1
             ipos_min_flow = n
-            if (.not. watersheds(ibas)%river%area%opti) then
-                n = n + 1
-                ipos_area = n
-            endif
         endif
 
         if (n == 0) then
@@ -641,9 +641,9 @@ contains
         if (.not. all(ridge%x%std == 0)) then
             ! Not possible if infinite slope
             if (((ipos_min_flow> 0) .and. n > 2)) then
-                call ridge%quasi_newton_ridge(0.5, 0.1, 100, r)
+                call ridge%k_fold_cross_validation(r)
             else if (n > 1) then
-                call ridge%quasi_newton_ridge(0.5, 0.1, 100, r)
+                call ridge%k_fold_cross_validation(r)
             else
                 call ridge%quasi_newton_ridge(0., 0., 0, r)
             endif
@@ -681,8 +681,7 @@ contains
 
         associate(watersheds => self%sim%watershed_tree%watersheds, &
             nres => self%sim%watershed_tree%watersheds(ibas)%gw%observed_reservoir, &
-            oc => self%sim%outputc &
-        )
+            oc => self%sim%outputc)
 
         n = 0
 
@@ -697,15 +696,9 @@ contains
         if (watersheds(ibas)%gw%base_level%opti) then
             n = n + 1
             ipos_base_level = n
-            if (.not. watersheds(ibas)%gw%storage%opti_regression) then
-                n = n + 1
-                ipos_storage = n
-            endif
         endif
 
-        if (n == 0) then
-            return
-        endif
+        if (n == 0) return
         
         m = count((y(self%iopti_start:self%iopti_end) /= nodata))
 
@@ -723,8 +716,7 @@ contains
 
         tmp(:) = pack( &
             oc%gw_state(nres)%data( &
-                self%iopti_start:self%iopti_end, &
-                ibas &
+                self%iopti_start:self%iopti_end, ibas &
             ), &
             y(self%iopti_start:self%iopti_end) /= nodata &
         )
@@ -739,8 +731,7 @@ contains
         if (allocated(self%sim%groundwaterpumping%data)) then
             tmp(:) = pack( &
                 self%sim%groundwaterpumping%data( &
-                    self%iopti_start:self%iopti_end, &
-                    ibas &
+                    self%iopti_start:self%iopti_end, ibas &
                 ), &
                 y(self%iopti_start:self%iopti_end) /= nodata &
             )
@@ -748,13 +739,16 @@ contains
             if (ipos_pump_coef > 0) then
                 ridge%x(ipos_pump_coef)%value = tmp(:)
             else
-                ridge%y%value(:) = ridge%y%value(:) - tmp(:) * &
-                    watersheds(ibas)%pumping%gw%coefficient%value
+                ridge%y%value(:) = ridge%y%value(:) - &
+                    watersheds(ibas)%gw%base_level%value
             endif
         endif
 
         if (ipos_base_level > 0) then
             ridge%x(ipos_base_level)%value = [(1, i=1, m)]
+        else
+            ridge%y%value(:) = ridge%y%value(:) - tmp(:) * &
+                watersheds(ibas)%pumping%gw%coefficient%value
         endif
 
         call ridge%standardize()
@@ -762,9 +756,9 @@ contains
         if (.not. all(ridge%x%std == 0)) then
             ! Not possible if infinite slope
             if (((ipos_base_level > 0) .and. n > 2)) then
-                call ridge%quasi_newton_ridge(0.5, 0.1, 100, r)
+                call ridge%k_fold_cross_validation(r)
             else if (n > 1) then
-                call ridge%quasi_newton_ridge(0.5, 0.1, 100, r)
+                call ridge%k_fold_cross_validation(r)
             else
                 call ridge%quasi_newton_ridge(0., 0., 0, r)
             endif
@@ -774,7 +768,7 @@ contains
                 watersheds(ibas)%gw%base_level%value = ridge%s(ipos_base_level)
             endif
             if (watersheds(ibas)%gw%storage%opti_regression) then
-                watersheds(ibas)%gw%storage%coefficient%value = max(1. / (1000 * ridge%s(ipos_storage)), 0.) * 100
+                watersheds(ibas)%gw%storage%coefficient%value = 1. / (1000 * ridge%s(ipos_storage)) * 100
             endif
             if (watersheds(ibas)%pumping%gw%coefficient%opti) then
                 watersheds(ibas)%pumping%gw%coefficient%value = ridge%s(ipos_pump_coef)
@@ -996,7 +990,9 @@ contains
         type(parameter), intent(inout) :: xprim(:)
 
         type(states_collection) :: init_spinup_states
+        type(tree) :: tree_save
 
+        tree_save = self%sim%watershed_tree
         if (.not. ini) then
             ! Transfer from xpar(:) to param(:) (only optimized values)
             call set_param_opti(xpar)
@@ -1032,6 +1028,14 @@ contains
             call self%get_objective(f1, kge)
         else if (self%opt%objective_function == 'kge_2012') then
             call self%get_objective(f1, kge_2012)
+        endif
+
+        if (f1 >= f1_prec + 1e-6) then
+            ! No gain so we take the previous parameters
+            self%sim%watershed_tree = tree_save
+        else
+            f1_prec = f1
+            !print*, f1_prec
         endif
     end subroutine
 

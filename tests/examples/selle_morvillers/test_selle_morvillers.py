@@ -41,11 +41,11 @@ class TestSimulationSelleMorvillers(unittest.TestCase):
         self.assertGreater(scores.loc['nse', 1], 0.5)
     
     def test_output_riverflow(self):
-        data = self.sim.get_outputs("riverflow")
+        data = self.sim.get_output("riverflow")
         self.assertIsInstance(data, pd.DataFrame)
 
     def test_output_watertable(self):
-        data = self.sim.get_outputs('watertable')
+        data = self.sim.get_output('watertable')
         self.assertIsInstance(data, pd.DataFrame)
     
     def tearDown(self):

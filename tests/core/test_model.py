@@ -300,13 +300,13 @@ class TestSimulation(unittest.TestCase):
     
     def test_get_output_riverflow(self):
         sim = self.model.run_simulation()
-        data = sim.get_outputs()
+        data = sim.get_output()
         self.assertIsInstance(data, pd.DataFrame)
         self.assertEqual(data.shape, (3, 2))
 
     def test_get_output_watertable(self):
         sim = self.model.run_simulation()
-        data = sim.get_outputs("watertable")
+        data = sim.get_output("watertable")
         self.assertIsInstance(data, pd.DataFrame)
         self.assertEqual(data.shape, (3, 2))
 

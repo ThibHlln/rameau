@@ -20,6 +20,9 @@ module mod_ridge_regression
         procedure :: func
         procedure :: standardize
         procedure :: destandardize
+        procedure :: compute_mse
+        procedure :: prediction
+        procedure :: k_fold_cross_validation
     end type
 
 contains
@@ -82,20 +85,106 @@ contains
 
     end subroutine regression
 
+    subroutine prediction(self)
+        class(ridge_regression), intent(inout) :: self
+
+        integer :: i
+
+        self%ys%value = 0.0
+        do i = 1, size(self%x)
+            self%ys%value = self%ys%value + self%x(i)%value(:) * self%s(i)
+        enddo
+    end subroutine
+
+    subroutine compute_mse(self, mse)
+        class(ridge_regression), intent(inout) :: self
+        real, intent(out) :: mse
+
+        mse = sum((self%y%value - self%ys%value)**2) / size(self%y%value)
+    end subroutine
+
     subroutine func(self, lambda, mse)
         class(ridge_regression), intent(inout) :: self
         real, intent(in) :: lambda
         real, intent(out) :: mse
 
-        integer :: i
-
         call self%regression(lambda, self%s)
-        self%ys%value(:) = 0.0
-        do i = 1, size(self%x)
-            self%ys%value(:) = self%ys%value(:) + self%x(i)%value(:) * self%s(i)
-        enddo
-        mse = sum((self%y%value - self%ys%value)**2) / size(self%y%value)
+        call self%prediction()
+        call self%compute_mse(mse)
     end subroutine func
+
+    subroutine k_fold_cross_validation(self, r1)
+        class(ridge_regression), intent(inout) :: self
+        real, intent(out) :: r1
+
+        type(ridge_regression) :: ro
+        real, allocatable :: l(:)
+        real, allocatable :: r(:)
+        real, allocatable :: pi(:, :)
+        integer :: i, ii, i2, j
+
+        integer :: p
+        integer :: n, n2
+        integer :: kfold_size
+        integer :: s, e
+
+        ! Size of observations
+        n = size(self%y%value)
+        p = 11
+
+        allocate(r(p))
+        allocate(l(p))
+        l = [(0.5 * (i - 1), i=1, p)]
+
+        kfold_size = 10
+        n2 = floor(real(n) / kfold_size)
+        allocate(pi(n, p))
+
+        ! Loop over set of observations
+        do i = 1, kfold_size
+            s = n - (min(i * n2, n) - (i - 1) * n2)
+            allocate(ro%y%value(s))
+            allocate(ro%x(size(self%x)))
+            do j = 1, size(self%x)
+                allocate(ro%x(j)%value(s))
+            enddo
+
+            ii = 1
+            s = (i - 1) * n2 + 1
+            e = min(i * n2, n)
+            do i2 = 1, n
+                if ((i2 >= s) .and. (i2 <= e)) then
+                    ! we exclude observations
+                    cycle
+                else
+                    ro%y%value(ii) = self%y%value(i2)
+                    do j = 1, size(self%x)
+                        ro%x(j)%value(ii) = self%x(j)%value(i2)
+                    enddo
+                    ii = ii + 1
+                endif
+            enddo
+            ! loop over all possible values of lambda
+            do i2 = 1, p
+                ! regressions with excluded observation
+                call ro%regression(l(i2), self%s)
+                ! prediction of the excluded observation 
+                call self%prediction()
+                pi(s:e, i2) = self%ys%value(s:e)
+            enddo
+
+            deallocate(ro%y%value)
+            deallocate(ro%x)
+        enddo
+
+        ! MSE of the predictions
+        do i2 = 1, p
+            r(i2) = sum((self%y%value - pi(:, i2))**2) / n
+        enddo
+
+        i = minloc(r, dim=1)
+        call self%func(l(i), r1)
+    end subroutine
 
     subroutine quasi_newton_ridge(self, lstart, h, maxit, r1)
         class(ridge_regression), intent(inout) :: self

@@ -1,0 +1,16 @@
+Perpignan : Niveaux influencés par des Pompages
+ << Années Hydrologiques >>
+ #<V8.1># --- Fin du texte libre --- ; Ne pas modifier/retirer cette ligne
+Perpignan_Pompage_1970_2006.gar                             = Paramètres et Options
+Pluie_Perpignan_1970_2006.prn                               = Pluies
+ETP_Perpignan_1970_2006.prn                                 = Évapo-Transpirations Potentielles (ETP)
+                                                            = Débits de Rivière
+Niveaux_Brut_Perpignan_1970_2006.prn                        = Niveaux de Nappe
+                                                            = Températures de l'air
+                                                            = Précipitations Neigeuses
+                                                            = Pluies pour Prévision
+                                                            = ETP pour Prévision
+                                                            = Températures pour Prévision
+                                                            = Précipitations neigeuses pour Prévision
+Pomp_Jour_Perpignan_1970_2007.prn                           = Injections/Pompages
+                                                            = Mailles météo et Pondérations

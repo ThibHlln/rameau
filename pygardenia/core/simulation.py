@@ -85,7 +85,7 @@ class Simulation():
         else:
             return pd.DataFrame()
 
-    def get_outputs(
+    def get_output(
         self,
         variable: Literal["riverflow", "watertable"] = 'riverflow',
         header_type: Literal["id", "name"] = "name"

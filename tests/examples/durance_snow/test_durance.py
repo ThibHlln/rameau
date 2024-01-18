@@ -1,9 +1,6 @@
 import pygardenia.core as pg
-import pandas as pd
 import unittest
 import os
-import datetime
-import pylab as plt
 
 class TestOptimizationDurance(unittest.TestCase):
     def setUp(self):
