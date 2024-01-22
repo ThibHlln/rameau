@@ -42,7 +42,7 @@ contains
             childs(size_key)%p%implicit = .true.
         endif
 
-    end subroutine define_childs
+    end subroutine 
 
     subroutine write_parameter(table, label, key, value, b, write_all)
         type(toml_table), intent(inout) :: table
@@ -108,7 +108,7 @@ contains
                 call set_value(childs(size(key) + 1)%p, ysameas, int(value%sameas))
             endif
         endif
-    end subroutine write_parameter
+    end subroutine 
 
     subroutine write_real(table, label, key, value, b, write_all)
         type(toml_table), intent(inout) :: table
@@ -132,7 +132,7 @@ contains
                 call set_value(childs(size(key))%p, trim(key(size(key))), value)
             endif
         endif
-    end subroutine write_real
+    end subroutine 
 
     subroutine write_integer(table, label, key, value, b, write_all)
         type(toml_table), intent(inout) :: table
@@ -156,7 +156,7 @@ contains
                 call set_value(childs(size(key))%p, trim(key(size(key))), value)
             endif
         endif
-    end subroutine write_integer
+    end subroutine 
 
     subroutine write_logical(table, label, key, value, b, write_all)
         type(toml_table), intent(inout) :: table
@@ -179,7 +179,7 @@ contains
                 call set_value(childs(size(key))%p, trim(key(size(key))), value)
             endif
         endif
-    end subroutine write_logical
+    end subroutine
 
     subroutine write_char(table, label, key, value, b, write_all)
         type(toml_table), intent(inout) :: table
@@ -205,7 +205,7 @@ contains
                 call set_value(childs(size(key))%p, trim(key(size(key))), trim(value))
             endif
         endif
-    end subroutine write_char
+    end subroutine 
 
     subroutine write_array_real(table, label, key, value, b, write_all)
         type(toml_table), intent(inout) :: table
@@ -232,7 +232,7 @@ contains
             endif
         endif
 
-    end subroutine write_array_real
+    end subroutine 
 
     subroutine write_array_integer(table, label, key, value, b, write_all)
         type(toml_table), intent(inout) :: table
@@ -259,5 +259,5 @@ contains
             endif
         endif
 
-    end subroutine write_array_integer
+    end subroutine 
 end module mod_write_value

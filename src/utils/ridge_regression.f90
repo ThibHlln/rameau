@@ -294,7 +294,7 @@ contains
 
         n = size(a, dim=1)
 
-        l(:, :) = 0.0
+        l = 0.0
 
         l(1, 1) = sqrt(a(1, 1))
 

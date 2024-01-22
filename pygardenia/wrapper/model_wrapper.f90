@@ -9,12 +9,10 @@ module wrapper_model
     use mod_simulation
     use mod_opti_simulation
     use mod_forecast_simulation
-    use mod_main, only: c_setlocale
     use mod_utils_strings
     use mod_optimization_settings
     use mod_forecast_settings
     use mod_files
-    use mod_keywords
     use mod_states_collection
     use mod_simulation_settings
 
@@ -32,9 +30,6 @@ contains
         type(model), pointer :: var
 
         allocate(var)
-
-        call c_setlocale()
-        call init_keywords()
 
         ptr = c_loc(var)
     end subroutine
@@ -242,6 +237,7 @@ contains
         type(model), pointer :: var
         type(ptr_sim), pointer :: sim
         type(optimization_settings), pointer :: opt
+
 
         call c_f_pointer(ptr, var)
         call c_f_pointer(ptr1, sim)

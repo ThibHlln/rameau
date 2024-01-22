@@ -80,7 +80,7 @@ class Simulation():
             df = pd.DataFrame(data, index=index).T
             df.index.name = "metrics"
             df.columns.name = "watersheds"
-            df = df.where(df != 1e+20, np.nan)
+            df = df.where(df < 1e+20, np.nan)
             return df
         else:
             return pd.DataFrame()

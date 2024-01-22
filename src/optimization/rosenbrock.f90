@@ -979,6 +979,9 @@ contains
                 )
         endif
 
+        print*, "river", na_river
+        print*, "gw", na_gw
+
         end associate
     end subroutine
 
@@ -1035,7 +1038,6 @@ contains
             self%sim%watershed_tree = tree_save
         else
             f1_prec = f1
-            !print*, f1_prec
         endif
     end subroutine
 

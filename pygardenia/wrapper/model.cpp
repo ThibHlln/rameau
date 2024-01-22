@@ -1,9 +1,19 @@
 #include <nanobind/nanobind.h>
 #include <model.h>
 #include <iostream>
+#include <signal.h>
 
 namespace nb = nanobind;
 using namespace nb::literals;
+
+extern "C" void my_sig_handler(int signum){
+    if (signum != 0) {
+        PyErr_SetInterrupt();
+        if (PyErr_CheckSignals() != 0) {
+            throw nb::python_error();
+        }
+    }
+}
 
 extern "C" void model_alloc(void *ptr);
 extern "C" void model_dealloc(void *ptr);

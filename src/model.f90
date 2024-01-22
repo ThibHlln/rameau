@@ -298,7 +298,7 @@ contains
 
         if (self%output_fmt%states) then
             name = trim(dir)//'/final_states.csv'
-            call sim%outputc%write_states(name)
+            call sim%outputc%write_states(name, sim%watershed_tree)
         endif
 
         if (self%output_fmt%budget) then
@@ -312,11 +312,11 @@ contains
         if (self%output_fmt%metrics) then
             name = trim(dir)//'/metrics_watertable.csv'
             call write_metrics_watertable( &
-                name, sim%outputc%metrics_gw &
+                name, sim%outputc%metrics_gw, self%watershed_tree &
             )
             name = trim(dir)//'/metrics_riverflow.csv'
             call write_metrics_riverflow( &
-                name, sim%outputc%metrics_river &
+                name, sim%outputc%metrics_river, self%watershed_tree &
             )
         endif
 
@@ -329,7 +329,6 @@ contains
             name = trim(dir)//"/parameters.toml"
             call self%dump_to_toml(name, sim%sim_opts, sim%watershed_tree)
         endif
-    
     end subroutine
 
     subroutine write_outputs_from_toml(self, sim, error)
@@ -361,10 +360,12 @@ contains
                 if (allocated(error)) return
 
                 name = trim(dir)//'/metrics_optimization_watertable.csv'
-                call write_metrics(name, sim%outputc%metrics_opti_gw)
+                call write_metrics( &
+                    name, sim%outputc%metrics_opti_gw, self%watershed_tree &
+                )
                 name = trim(dir)//'/metrics_optimization_riverflow.csv'
                 call write_metrics( &
-                    name, sim%outputc%metrics_opti_river &
+                    name, sim%outputc%metrics_opti_river, self%watershed_tree &
                 )
             endif
         end select

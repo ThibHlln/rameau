@@ -148,64 +148,66 @@ contains
         integer :: iul, ierr
         integer :: n
         real, allocatable :: record(:)
-        character(len=64), allocatable :: header(:)
-        character(len=64) :: gw_header(5)
-        character(len=32) :: fmt
+        character(len=19), allocatable :: header(:)
+        character(len=19) :: gw_header(5)
+        character(len=64) :: fmt
 
         n = 23
-        allocate(header(n + 5 * watershed_tree%ngw_reservoir))
+        allocate(header(n + 2 + 5 * watershed_tree%ngw_reservoir))
         allocate(record(n + 5 * watershed_tree%ngw_reservoir))
 
         record(:) = 0.0
 
-        header(1:23) = [ &
-            "Rainfall_corr", &
-            "PET_corr     ", &
-            "Area_corr    ", &
-            "Conc_time    ", &
-            "Prop_time    ", &
-            "Thorn_cap    ", &
-            "Progr_cap    ", &
-            "Trans_hl_seep", &
-            "Trans_coeff  ", &
-            "Overflow_thre", &
-            "Overflow_hl  ", &
-            "Snow_max_ret ", &
-            "Snow_soil_mel", &
-            "Snow_temp_cor", &
-            "Snow_evap cor", &
-            "Snow_rain_cor", &
-            "Snow_deg_coef", &
-            "Snow_deg_temp", &
-            "Pump_riv_rise", &
-            "Pump_riv_fall", &
-            "Pump_gw_rise ", &
-            "Pump_gw_fall ", &
-            "Gw_storage   " &
+        header(1:25) = [ &
+            "ID                 ", &
+            "Name               ", &
+            "Rainfall_corr      ", &
+            "PET_corr           ", &
+            "Area_corr          ", &
+            "Concentration_time ", &
+            "Propagation_time   ", &
+            "Thorn_capacity     ", &
+            "Progr_capacity     ", &
+            "Transfer_halflife  ", &
+            "Transfer_runsee    ", &
+            "Overflow_threshold ", &
+            "Overflow_halflife  ", &
+            "Snow_retention     ", &
+            "Snow_soil_melting  ", &
+            "Snow_temp_corr     ", &
+            "Snow_pet_corr      ", &
+            "Snow_rainfall_corr ", &
+            "Snow_degreeday_coef", &
+            "Snow_degreeday_temp", &
+            "Pump_riv_rise      ", &
+            "Pump_riv_fall      ", &
+            "Pump_gw_rise       ", &
+            "Pump_gw_fall       ", &
+            "Gw_storage         " &
         ]
 
         gw_header = [ &
-            "Gw_drainag.", &
-            "Gw_baseflo.", &
-            "Gw_exchang.", &
-            "Gw_thresho.", &
-            "Gw_overflo." &
+            "Gw_drainage. ", &
+            "Gw_baseflow. ", &
+            "Gw_exchanges.", &
+            "Gw_threshold.", &
+            "Gw_overflow. " &
         ]
 
         do i = 1, watershed_tree%ngw_reservoir
             do j = 1, size(gw_header)
-                write(header(n  + 5 * (i-1) + j), "(A, I0)") trim(gw_header(j)), i
+                write(header(n + 2 + 5 * (i-1) + j), "(A, I0)") trim(gw_header(j)), i
             enddo
         enddo
 
         open(action='write', file=trim(name), iostat=ierr, newunit=iul)
 
-        write(fmt, '("(", I0, "(A13, ", A, "), A13)")') &
+        write(fmt, '("(", I0, "(A19, ", A, "), A19)")') &
             size(header) - 1, '";"'
         write(iul, trim(fmt)) (trim(header(i)), i = 1, size(header))
             
-        write(fmt, '("(", I0, "(F13.5, ", A, "), F13.5)")') &
-            size(header) - 1, '";"'
+        write(fmt, '("(I19, ", A, ", A19, ", A, ", " I0, "(F19.5, ", A, "), F19.5)")') &
+            '";"', '";"', size(record) - 1, '";"'
 
         associate(bas => watershed_tree%watersheds)
         do i = 1, watershed_tree%nwatershed
@@ -241,77 +243,81 @@ contains
                     record(n + 5 * (j-1) + 5) = bas(i)%gw%res(j)%overflow%threshold%value
                 endif
             enddo
-            write(iul, trim(fmt)) record
+            write(iul, trim(fmt)) bas(i)%id_watershed, trim(bas(i)%name), record
         enddo
         end associate
 
         close(iul)
     end subroutine
 
-    subroutine write_metrics_watertable(name, crit)
+    subroutine write_metrics_watertable(name, crit, watershed_tree)
         character(len=*), intent(in) :: name
         type(metrics_groundwater), intent(in) :: crit(:)
+        type(tree), intent(in) :: watershed_tree
 
-        call write_metrics(name, crit)
+        call write_metrics(name, crit, watershed_tree)
     end subroutine
 
-    subroutine write_metrics_riverflow(name, crit)
+    subroutine write_metrics_riverflow(name, crit, watershed_tree)
         character(len=*), intent(in) :: name
         type(metrics_riverflow), intent(in) :: crit(:)
+        type(tree), intent(in) :: watershed_tree
 
-        call write_metrics(name, crit)
+        call write_metrics(name, crit, watershed_tree)
     end subroutine
 
-    subroutine write_metrics(name, crit)
+    subroutine write_metrics(name, crit, watershed_tree)
         character(len=*), intent(in) :: name
         class(abstract_metrics), intent(in) :: crit(:)
+        type(tree), intent(in) :: watershed_tree
 
         real, allocatable :: metrics(:)
         character(len=16), allocatable :: header(:)
-        character(len=32) :: fmt
+        character(len=64) :: fmt
         integer :: i
         integer :: iul, ierr
-        integer :: s
+        integer :: n
 
         select type(crit)
         class is (metrics_groundwater)
-            allocate(header(1))
+            allocate(header(3))
             allocate(metrics(1))
-            header = ["NSE"]
+            header(1) = "ID"
+            header(2) = "Name"
+            header(3) = "NSE"
+            n = 1
         class is (metrics_riverflow)
-            allocate(header(10))
+            allocate(header(12))
             allocate(metrics(10))
-            header(1) = "NSE"
-            header(2) = "KGE"
-            header(3) = "KGE_2012"
-            header(4) = "NSE_sqrt"
-            header(5) = "KGE_sqrt"
-            header(6) = "KGE_2012_sqrt"
-            header(7) = "NSE_log"
-            header(8) = "KGE_log"
-            header(9) = "KGE_2012_log"
-            header(10) = "Ratio"
+            header(1) = "ID"
+            header(2) = "Name"
+            header(3) = "NSE"
+            header(4) = "KGE"
+            header(5) = "KGE_2012"
+            header(6) = "NSE_sqrt"
+            header(7) = "KGE_sqrt"
+            header(8) = "KGE_2012_sqrt"
+            header(9) = "NSE_log"
+            header(10) = "KGE_log"
+            header(11) = "KGE_2012_log"
+            header(12) = "Ratio"
+            n = 10
         end select
 
         open(action='write', file=trim(name), iostat=ierr, newunit=iul)
 
-        s = size(header)
-        if (s == 1) then
-            write(fmt, '("(A13)")')
-        else
-            write(fmt, '("(", I0, "(A13, ", A, "), A13)")') &
-                s - 1, '";"'
-        endif
-        write(iul, trim(fmt)) (trim(header(i)), i = 1, s)
+        write(fmt, '("(", I0, "(A13, ", A, "), A13)")') &
+            size(header) - 1, '";"'
+        write(iul, trim(fmt)) (trim(header(i)), i = 1, size(header))
             
-        if (s == 1) then
-            write(fmt, '("(F13.2)")')
+        if (n == 1) then
+            write(fmt, '("(I13, ", A, ", A13, ", A, ", F13.2)")') '";"', '";"'
         else
-            write(fmt, '("(", I0, "(F13.2, ", A, "), F13.2)")') &
-                s - 1, '";"'
+            write(fmt, '("(I13, ", A, ", A13, ", A, ", " I0, "(F13.2, ", A, "), F13.2)")') &
+                '";"', '";"', n - 1, '";"'
         endif
 
-        do i = 1, size(crit)
+        do i = 1, watershed_tree%nwatershed
             metrics(1) = crit(i)%nse
             select type(crit)
             class is (metrics_riverflow)
@@ -325,7 +331,8 @@ contains
                 metrics(9) = crit(i)%kge_2012_log
                 metrics(10) = crit(i)%ratio
             end select
-            write(iul, trim(fmt)) metrics
+            write(iul, trim(fmt)) watershed_tree%watersheds(i)%id_watershed, &
+                trim(watershed_tree%watersheds(i)%name), metrics
         enddo
 
         close(iul)
@@ -400,10 +407,10 @@ contains
         allocate(header(n + 1 + 4 * watershed_tree%ngw_reservoir))
         allocate(record(n + 4 * watershed_tree%ngw_reservoir))
 
-        gw_header(1) = "Baseflow."
-        gw_header(2) = "Drainage."
-        gw_header(3) = "Exchanges."
-        gw_header(4) = "Groundwater_overflow."
+        gw_header(1) = "Gw_baseflow."
+        gw_header(2) = "Gw_drainage."
+        gw_header(3) = "Gw_exchanges."
+        gw_header(4) = "Gw_overflow."
 
         ! Per watersheds
         header(1) = "Date"
@@ -413,22 +420,22 @@ contains
         header(5) = "Runoff_overflow"
         do i = 1, watershed_tree%ngw_reservoir
             do j = 1, size(gw_header)
-                write(header((n + 1) * i + j), "(A, I0)") trim(gw_header(j)), i
+                write(header(1 + 4*i + j), "(A, I0)") trim(gw_header(j)), i
             enddo
         enddo
 
         do i = 1, watershed_tree%nwatershed
-            write(label, "(A, I0, A)") dir// &
+            write(label, "(A, I0, A)") trim(dir)// &
                 "/watershed_", watershed_tree%watersheds(i)%id_watershed, ".csv"
 
             open(action='write', file=trim(label), iostat=ierr, newunit=iul)
 
-            write(fmt, '("(", I10, "(A, ", A, "), A)")') &
+            write(fmt, '("(", I10, "(A19, ", A, "), A19)")') &
                 size(header) - 1, '";"'
             write(iul, trim(fmt)) (trim(header(j)), j = 1, size(header))
 
-            write(fmt, '("(A, ", A, I0, "(F15.5, ", A, "), F15.5)")') &
-                '";"', size(header) - 1, '";"'
+            write(fmt, '("(A, ", A, I0, "(F19.5, ", A, "), F19.5)")') &
+                '";"', size(record) - 1, '";"'
 
             do j = 1, self%riverflow%ntimestep
                 record(1) = self%total_runoff%data(j, i)
@@ -448,9 +455,10 @@ contains
         enddo
     end subroutine
 
-    subroutine write_states(self, name)
+    subroutine write_states(self, name, watershed_tree)
         class(output_collection), intent(inout) :: self
         character(len=*), intent(in) :: name
+        type(tree), intent(in) :: watershed_tree
 
         character(len=100), allocatable :: header(:)
         character(len=32) :: fmt
@@ -466,25 +474,26 @@ contains
         ngw_res = size(self%final_states%states(1)%h_groundwater)
         nwatershed = size(self%final_states%states)
 
-        allocate(header(n + ngw_res))
+        allocate(header(n + 1 + ngw_res))
         allocate(record(n + ngw_res))
 
-        header(1) = "h_thornthwaite"
-        header(2) = 'h_progressive'
-        header(3) = 'h_transfer'
-        header(4) = 'h_snow'
-        header(5) = 'r_snow'
+        header(1) = "ID"
+        header(2) = "h_thornthwaite"
+        header(3) = 'h_progressive'
+        header(4) = 'h_transfer'
+        header(5) = 'h_snow'
+        header(6) = 'r_snow'
 
         do i = 1, ngw_res
-            write(header(n + i), '(A, I0)') 'h_groundwater.', i
+            write(header(n + 1 + i), '(A, I0)') 'h_groundwater.', i
         enddo
         
-        write(fmt, '("(", I10, "(A, ", A, "), A)")') &
+        write(fmt, '("(", I0, "(A19, ", A, "), A19)")') &
             size(header) - 1, '" "'
         write(iul, trim(fmt)) (trim(header(j)), j = 1, size(header))
 
-        write(fmt, '("(A, ", A, I0, "(F15.5, ", A, "), F15.5)")') &
-            '" "', size(header) - 1, '" "'
+        write(fmt, '("(I19, ", A, ", " I0, "(F19.5, ", A, "), F19.5)")') &
+            '" "', size(record) - 1, '" "'
 
         do i = 1, nwatershed
             record(1) = self%final_states%states(i)%h_thornthwaite
@@ -495,7 +504,7 @@ contains
             do j = 1, ngw_res
                 record(n + j) = self%final_states%states(i)%h_groundwater(j)
             enddo
-            write(iul, fmt) record(:)
+            write(iul, fmt) watershed_tree%watersheds(i)%id_watershed, record
         enddo
 
         close(iul)

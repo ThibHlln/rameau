@@ -32,6 +32,7 @@ module mod_watershed_record
     use mod_keywords
 
     implicit none
+
     private
 
     public :: watershed_record
@@ -120,7 +121,6 @@ contains
         logical, intent(out) :: is_watershed
         integer, intent(out) :: num
 
-        integer :: i
         integer :: ierr
         logical, allocatable :: mask(:)
 
@@ -128,20 +128,14 @@ contains
 
         read(str, *, iostat=ierr) num
 
+        is_watershed = .false.
+
         if (ierr == 0) then
             mask = num == watershed_tree%watersheds(:)%id_watershed
             is_watershed = any(mask)
             if (is_watershed) then
                 num = findloc(watershed_tree%watersheds(:)%id_watershed, num, dim=1)
             endif
-        else
-            do i=1, watershed_tree%nwatershed
-                if (str == watershed_tree%watersheds(i)%name) then
-                    is_watershed = .true.
-                    num = i
-                    exit
-                endif
-            enddo
         endif
 
         deallocate(mask)

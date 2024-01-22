@@ -25,7 +25,7 @@ contains
         real, allocatable :: tmp(:, :)
 
         call loadtxt(file, tmp, skiprows=1)
-        call self%allocate_states(size(tmp, dim=1), size(tmp, dim=2))
+        call self%allocate_states(size(tmp, dim=1), size(tmp, dim=2) - 1) ! -1 to skip id
         call self%set_states_from_file(tmp)
     end subroutine
 
@@ -49,14 +49,14 @@ contains
 
         integer :: i, j
 
-        self%states(:)%h_thornthwaite = tmp(:, 1)
-        self%states(:)%h_edijatno = tmp(:, 2)
-        self%states(:)%h_transfer = tmp(:, 3)
-        self%states(:)%h_snow = tmp(:, 4)
-        self%states(:)%r_snow = tmp(:, 5)
+        self%states(:)%h_thornthwaite = tmp(:, 2) ! start from 2 to avoid id
+        self%states(:)%h_edijatno = tmp(:, 3)
+        self%states(:)%h_transfer = tmp(:, 4)
+        self%states(:)%h_snow = tmp(:, 5)
+        self%states(:)%r_snow = tmp(:, 6)
         do i = 1, size(self%states)
             do j = 1, size(self%states(i)%h_groundwater)
-                self%states(i)%h_groundwater(j) = tmp(i, 5 + j)
+                self%states(i)%h_groundwater(j) = tmp(i, 6 + j)
             enddo
         enddo
     end subroutine
