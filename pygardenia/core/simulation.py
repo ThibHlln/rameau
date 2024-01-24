@@ -120,7 +120,7 @@ class Simulation():
             )
         elif variable == 'watertable':
             return self._metrics_to_dataframe(
-                self._m.getOutputs().getMetricsRiverflow(),
+                self._m.getOutputs().getMetricsWatertable(),
                 self._metrics_gw_keys_meths,
                 header_type
             )

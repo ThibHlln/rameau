@@ -30,7 +30,8 @@ class OptimizationSettings(AbstractWrapper):
     _computed_attributes = (
         "maxit", "starting_date",
         "ending_date", "method", "transformation",
-        "river_objective_function", "selected_watersheds"
+        "river_objective_function", "selected_watersheds",
+        "verbose"
     )
     _c_class = COptimizationSettings
 
@@ -42,7 +43,8 @@ class OptimizationSettings(AbstractWrapper):
         method: MethodType = "all",
         transformation: TransformationType = "no",
         river_objective_function: ObjFunctionType = 'nse',
-        selected_watersheds: Optional[list[int]] = None
+        selected_watersheds: Optional[list[int]] = None,
+        verbose: bool = False
     ) -> None: 
         self._init_c()
 
@@ -78,6 +80,8 @@ class OptimizationSettings(AbstractWrapper):
                 self.selected_watersheds = selected_watersheds
             else:
                 raise TypeError(f"Type {type(selected_watersheds)} not allowed.")
+        
+        self.verbose = verbose
 
     @property
     @_get_datetime
@@ -139,3 +143,11 @@ class OptimizationSettings(AbstractWrapper):
     @maxit.setter
     def maxit(self, v: int) -> None:
         self._m.setMaxit(v)
+
+    @property
+    def verbose(self) -> bool:
+        return self._m.getVerbose()
+
+    @verbose.setter
+    def verbose(self, v: bool) -> None:
+        self._m.setVerbose(v)

@@ -16,6 +16,8 @@ class COptimizationSettings {
         ~COptimizationSettings();
         void setMaxit(int &v);
         int getMaxit();
+        void setVerbose(bool &v);
+        bool getVerbose();
         void setStartingDate(datetime &v);
         datetime getStartingDate();
         void setEndingDate(datetime &v);

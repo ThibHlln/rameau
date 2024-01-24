@@ -10,5 +10,6 @@ module mod_optimization_settings
         integer :: maxit
         character(len=:), allocatable :: objective_function
         integer, allocatable :: selected_watersheds(:)
+        logical :: verbose
     end type
 end module mod_optimization_settings

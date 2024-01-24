@@ -86,6 +86,7 @@ starting_date = 2000-01-01 00:00:00.000
 transformation = "no"
 method = "all"
 river_objective_function = "nse"
+verbose = false
 [watershed.all]
 name = ""
 is_confluence = false

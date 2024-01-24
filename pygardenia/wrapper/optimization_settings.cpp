@@ -22,6 +22,8 @@ extern "C" void optimization_settings_get_objective_function(void *ptr, void *pt
 extern "C" void optimization_settings_set_objective_function(void *ptr, void *ptr1, int* d);
 extern "C" void optimization_settings_get_maxit(void *ptr, int *val);
 extern "C" void optimization_settings_set_maxit(void *ptr, int *val);
+extern "C" void optimization_settings_get_verbose(void *ptr, bool *val);
+extern "C" void optimization_settings_set_verbose(void *ptr, bool *val);
 extern "C" void optimization_settings_get_selected_watersheds_size(void *ptr, int *d);
 extern "C" void optimization_settings_get_selected_watersheds(void *ptr, int *val, int *d);
 extern "C" void optimization_settings_set_selected_watersheds(void *ptr, int *val, int *d);
@@ -135,6 +137,16 @@ int COptimizationSettings::getMaxit() {
     return d;
 }
 
+void COptimizationSettings::setVerbose(bool &v) {
+    optimization_settings_set_verbose(&_ptr, &v);
+}
+
+bool COptimizationSettings::getVerbose() {
+    bool d;
+    optimization_settings_get_verbose(&_ptr, &d);
+    return d;
+}
+
 
 void init_optimization_settings(nb::module_ &m) {
     nb::class_<COptimizationSettings>(m, "COptimizationSettings")
@@ -151,6 +163,8 @@ void init_optimization_settings(nb::module_ &m) {
         .def("setObjectiveFunction", &COptimizationSettings::setObjectiveFunction)
         .def("getMaxit", &COptimizationSettings::getMaxit)
         .def("setMaxit", &COptimizationSettings::setMaxit)
+        .def("getVerbose", &COptimizationSettings::getVerbose)
+        .def("setVerbose", &COptimizationSettings::setVerbose)
         .def("getSelectedWatersheds", &COptimizationSettings::getSelectedWatersheds)
         .def("setSelectedWatersheds", &COptimizationSettings::setSelectedWatersheds);
 }

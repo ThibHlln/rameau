@@ -70,10 +70,10 @@ contains
 
         if ((self%halflife%tdrain%value > 0) .and. (self%halflife%tbaseflow%value) > 0.) then
             baseflow = self%halflife%time%value / self%halflife%tbaseflow%value * flow
-        else if (self%halflife%tdrain%value > 0.) then
-            baseflow = 0.
-        else
+        else if (self%halflife%tbaseflow%value > 0.) then
             baseflow = flow
+        else
+            baseflow = 0.0
         endif
     end subroutine get_baseflow
 
@@ -84,10 +84,10 @@ contains
 
         if ((self%halflife%tdrain%value > 0) .and. (self%halflife%tbaseflow%value) > 0.) then
             drainage = self%halflife%time%value / self%halflife%tdrain%value * flow
-        else if (self%halflife%tbaseflow%value > 0.) then
-            drainage = 0.
-        else
+        else if (self%halflife%tdrain%value > 0) then
             drainage = flow
+        else
+            drainage = 0.0
         endif
     end subroutine get_drainage
 

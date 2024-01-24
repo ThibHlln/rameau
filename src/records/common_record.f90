@@ -543,6 +543,12 @@ contains
         endif
         if (allocated(error)) return
 
+        call get_value(table, yverbose, pinput%verbose, &
+            .false., stat=stat, origin=origin)
+        call error_message(yverbose, 'boolean value', stat, origin, &
+            context, error)
+        if (allocated(error)) return
+
     end subroutine
 
     subroutine dump_to_toml(self, table)
@@ -613,6 +619,8 @@ contains
         if (allocated(pinput%selected_watersheds)) then
             call write_selected_watersheds(child, pinput%selected_watersheds)
         endif
+
+        call set_value(child, yverbose, pinput%verbose)
     end subroutine
 
     subroutine write_forecast(table, pinput)

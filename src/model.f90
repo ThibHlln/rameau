@@ -250,11 +250,7 @@ contains
 
         ! Init simulation options
         call self%sim_opts%init( &
-            com%name, &
-            com%starting_date, &
-            com%spinup, &
-            self%inputc%rainfall%dates%date_sec, &
-            error &
+            com%name, com%starting_date, com%spinup &
         )
         if (allocated(error)) return
     end subroutine
@@ -391,6 +387,11 @@ contains
 
         inputc = self%inputc
 
+        call self%sim_opts%config_simulation_settings( &
+            inputc%rainfall%dates%date_sec, error &
+        )
+        if (allocated(error)) return
+
         call inputc%apply_meteo_weights(self%watershed_tree, error)
         if (allocated(error)) return
         call inputc%set_deltat()
@@ -421,6 +422,11 @@ contains
         type(optimization_settings) :: opt_save
 
         inputc = self%inputc
+
+        call self%sim_opts%config_simulation_settings( &
+            inputc%rainfall%dates%date_sec, error &
+        )
+        if (allocated(error)) return
 
         call inputc%apply_meteo_weights(self%watershed_tree, error)
         if (allocated(error)) return
@@ -465,6 +471,11 @@ contains
         endif
 
         inputc = self%inputc
+
+        call self%sim_opts%config_simulation_settings( &
+            inputc%rainfall%dates%date_sec, error &
+        )
+        if (allocated(error)) return
 
         select type(sim)
         class is (forecast_simulation)

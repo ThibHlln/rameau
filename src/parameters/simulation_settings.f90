@@ -16,21 +16,26 @@ module mod_simulation_settings
         type(spinup_settings) :: spinup_opts
     contains
         procedure :: init  => init_simulation_settings
+        procedure :: config_simulation_settings
     end type
 
 contains
 
-    subroutine init_simulation_settings(self, name, starting_date, spin_opts, dates, error)
+    subroutine init_simulation_settings(self, name, starting_date, spin_opts)
         class(simulation_settings), intent(inout) :: self
         character(len=*), intent(in) :: name
         type(my_date), intent(in) :: starting_date
         type(spinup_settings), intent(in) :: spin_opts
-        integer(i8), intent(in) :: dates(:)
-        type(error_type), allocatable, intent(out) :: error
 
         self%name = name
         self%starting_date = starting_date
         self%spinup_opts = spin_opts
+    end subroutine
+
+    subroutine config_simulation_settings(self, dates, error)
+        class(simulation_settings), intent(inout) :: self
+        integer(i8), intent(in) :: dates(:)
+        type(error_type), allocatable, intent(out) :: error
 
         ! Check consistency of starting_date
         if (self%starting_date%date_sec /= huge(ii)) then

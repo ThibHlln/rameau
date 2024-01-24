@@ -1,4 +1,5 @@
 module mod_rosenbrock
+    use iso_fortran_env, only: stdout => output_unit
     use kind_parameter, only: i8
     use mod_optimization_settings
     use mod_opti_simulation
@@ -17,8 +18,10 @@ module mod_rosenbrock
 
     type(parameter), private, allocatable :: param(:)
     integer, private, allocatable :: param_id_watershed(:, :)
+
     logical, private, allocatable :: param_opti_save(:)
-    logical, private, allocatable :: mask_watershed(:)
+    logical, private, allocatable :: param_reg_opti_save(:)
+
     integer, private, allocatable :: mask_index_watershed(:)
 
     abstract interface
@@ -38,11 +41,13 @@ module mod_rosenbrock
         type(input) :: riverobs
         type(optimization_settings) :: opt
         type(states_collection) :: init_statesc
+        logical, allocatable :: mask_watershed(:)
     contains
         procedure :: init => init_rosen
         procedure :: finalize => finalize_rosen
         procedure :: update_mask
         procedure :: rosace_argum_tol_opt
+        procedure :: update_opti
         procedure, private :: foptim
         procedure, private :: check_opti_obs
         procedure, private :: check_opti_date
@@ -70,6 +75,9 @@ contains
         real :: dt
         integer :: i, j
         integer, allocatable :: npara(:)
+        integer :: n
+
+        f1_prec = +1e+10
 
         self%sim = sim
         self%opt = opt
@@ -78,19 +86,42 @@ contains
         self%iopti_start = sim%sim_opts%istarting_date
         self%iopti_end = size(sim%inputc%rainfall%dates)
 
+
         associate(bas => self%sim%watershed_tree%watersheds)
 
-        allocate(npara(sim%watershed_tree%nwatershed- self%sim%watershed_tree%nconfl))
+        do i = 1, self%sim%watershed_tree%nwatershed
+            if(bas(i)%gw%storage%regression .and. (bas(i)%gw%storage%coefficient%opti)) then
+                bas(i)%gw%storage%opti_regression = .true.
+                bas(i)%gw%storage%coefficient%opti = .false.
+            endif
+        enddo
 
         ! Number of parameters for all watersheds except for confluence
-        do i = 1, self%sim%watershed_tree%nwatershed - self%sim%watershed_tree%nconfl
+        n = self%sim%watershed_tree%nwatershed- self%sim%watershed_tree%nconfl
+        allocate(npara(n))
+        do i = 1, n
             npara(i) = 23
             do j = 1, size(bas(i)%gw%res)
                 npara(i) = npara(i) + 5
             enddo
         enddo
 
-        f1_prec = +1e+10
+        ! Allocations
+        if (allocated(param)) deallocate(param)
+        allocate(param(sum(npara)))
+        if (allocated(param_id_watershed)) deallocate(param_id_watershed)
+        allocate(param_id_watershed(size(param), 2))
+
+        if (allocated(param_opti_save)) deallocate(param_opti_save)
+        allocate(param_opti_save(size(param)))
+        if (allocated(param_reg_opti_save)) deallocate(param_reg_opti_save)
+        allocate(param_reg_opti_save(self%sim%watershed_tree%nwatershed * 6))
+
+        if (allocated(self%mask_watershed)) deallocate(self%mask_watershed)
+        allocate(self%mask_watershed(self%sim%watershed_tree%nwatershed))
+
+        ! Initialization for all watersheds
+        self%mask_watershed = .true.
 
         ! Check consitence of sameas option for groundwater reservoirs
         do i = 1, self%sim%watershed_tree%nwatershed
@@ -108,21 +139,6 @@ contains
             enddo
         enddo
 
-        ! Allocations
-        if (allocated(param)) deallocate(param)
-        allocate(param(sum(npara)))
-        if (allocated(param_id_watershed)) deallocate(param_id_watershed)
-        allocate(param_id_watershed(size(param), 2))
-        if (allocated(param_opti_save)) deallocate(param_opti_save)
-        allocate(param_opti_save(size(param)))
-        if (allocated(mask_watershed)) deallocate(mask_watershed)
-        allocate(mask_watershed(self%sim%watershed_tree%nwatershed))
-        if (allocated(mask_index_watershed)) deallocate(mask_index_watershed)
-        allocate(mask_index_watershed(self%sim%watershed_tree%nwatershed))
-
-        ! Initialization for all watersheds
-        mask_watershed(:) = .true.
-
         param(:) = parameter()
         ! Transfer parameters from simulation to param(:)
         call self%get_param()
@@ -130,7 +146,17 @@ contains
         ! according to lower and upper bounds for param(:)
         call set_param_opti_and_bounds()
 
+        ! Save optimization flags before defining id_watershed
         param_opti_save(:) = param(:)%opti
+
+        do i = 1, self%sim%watershed_tree%nwatershed
+            param_reg_opti_save((i - 1) * 6 + 1) = bas(i)%gw%base_level%opti
+            param_reg_opti_save((i - 1) * 6 + 2) = bas(i)%gw%storage%opti_regression
+            param_reg_opti_save((i - 1) * 6 + 3) = bas(i)%river%area%opti
+            param_reg_opti_save((i - 1) * 6 + 4) = bas(i)%river%minimum_riverflow%opti
+            param_reg_opti_save((i - 1) * 6 + 5) = bas(i)%pumping%gw%coefficient%opti
+            param_reg_opti_save((i - 1) * 6 + 6) = bas(i)%pumping%river%coefficient%opti
+        enddo
 
         ! Define param_id_watershed (id_watershed, indice of npara)
         ! It does not change for the rest of the simulation
@@ -138,9 +164,8 @@ contains
 
         ! Equalize values according to sameas for param(:)
         call self%set_param_sameas_values()
-        ! Transfer parameters from param(:) to simulation
-        call self%set_param()
 
+        ! Check data
         if ((.not.allocated(self%sim%inputc%groundwaterobs%data)) .and. &
             (.not. allocated(self%sim%inputc%riverobs%data))) then
             call fatal_error(error, "Observations needed for optimization.")
@@ -204,17 +229,11 @@ contains
             self%sim%inputc%rainfall%dates(self%iopti_end)%date &
         )
 
+        ! Transformation of riverobs
         if (allocated(self%sim%inputc%riverobs%data)) then
             self%riverobs = self%sim%inputc%riverobs
             call self%riverobs%transform(opt%transformation)
         endif
-
-        do i = 1, self%sim%watershed_tree%nwatershed
-            if(bas(i)%gw%storage%regression .and. (bas(i)%gw%storage%coefficient%opti)) then
-                bas(i)%gw%storage%opti_regression = .true.
-                bas(i)%gw%storage%coefficient%opti = .false.
-            endif
-        enddo
 
         end associate
     end subroutine
@@ -321,27 +340,25 @@ contains
 
     subroutine update_mask(self, mask, error)
         class(rosenbrock), intent(inout) :: self
-        logical, intent(in) :: mask(:)
+        logical, intent(inout) :: mask(:)
         type(error_type), allocatable, intent(out) :: error
 
         integer :: i, j
         integer :: id_bas
 
-        mask_watershed(:) = mask(:)
-
         ! Filter by selected watersheds to optimize
         if (allocated(self%opt%selected_watersheds)) then
             do i = 1, self%sim%watershed_tree%nwatershed
-                if (mask_watershed(i) .and. (all(self%opt%selected_watersheds /= &
+                if (mask(i) .and. (all(self%opt%selected_watersheds /= &
                         self%sim%watershed_tree%watersheds(i)%id_watershed))) then
-                    mask_watershed(i) = .false.
+                    mask(i) = .false.
                 endif
             enddo
         endif
 
         ! Set index of mask_watershed
         if (allocated(mask_index_watershed)) deallocate(mask_index_watershed)
-        allocate(mask_index_watershed(count(mask_watershed)))
+        allocate(mask_index_watershed(count(mask)))
 
         if (size(mask_index_watershed, dim=1) == 0) then
             call fatal_error(error, &
@@ -352,7 +369,7 @@ contains
 
         j = 1
         do i = 1, self%sim%watershed_tree%nwatershed
-            if (mask_watershed(i)) then
+            if (mask(i)) then
                 mask_index_watershed(j) = i
                 j = j + 1
             endif
@@ -363,9 +380,15 @@ contains
 
         ! Set opti to false if mask_watershed is false.
         do i = 1, self%sim%watershed_tree%nwatershed
-            if (.not. mask_watershed(i)) then
+            if (.not. mask(i)) then
                 id_bas = self%sim%watershed_tree%watersheds(i)%id_watershed
-                where(param_id_watershed(:, 1) == id_bas) param(:)%opti = .false.
+                where(param_id_watershed(:, 1) == id_bas) param%opti = .false.
+                self%sim%watershed_tree%watersheds(i)%gw%base_level%opti = .false.
+                self%sim%watershed_tree%watersheds(i)%gw%storage%opti_regression = .false.
+                self%sim%watershed_tree%watersheds(i)%river%area%opti = .false.
+                self%sim%watershed_tree%watersheds(i)%river%minimum_riverflow%opti = .false.
+                self%sim%watershed_tree%watersheds(i)%pumping%gw%coefficient%opti = .false.
+                self%sim%watershed_tree%watersheds(i)%pumping%river%coefficient%opti = .false.
             endif
         enddo
 
@@ -376,10 +399,39 @@ contains
             )
             return
         endif
+
+        ! Transfer parameters from param(:) to simulation
+        call self%set_param()
+
+        self%mask_watershed = mask
     end subroutine
 
-    subroutine update_opti()
-        param(:)%opti = param_opti_save(:)
+    subroutine update_opti(self)
+        class(rosenbrock), intent(inout) :: self
+
+        integer :: i
+        integer :: nreg = 6
+
+        self%mask_watershed = .true.
+
+        call self%get_param()
+
+        param%opti = param_opti_save
+
+        associate(bas => self%sim%watershed_tree%watersheds)
+
+        do i = 1, self%sim%watershed_tree%nwatershed
+            bas(i)%gw%base_level%opti = param_reg_opti_save((i - 1) * nreg + 1)
+            bas(i)%gw%storage%opti_regression = param_reg_opti_save((i - 1) * nreg + 2)
+            bas(i)%river%area%opti = param_reg_opti_save((i - 1) * nreg + 3)
+            bas(i)%river%minimum_riverflow%opti = param_reg_opti_save((i - 1) * nreg + 4)
+            bas(i)%pumping%gw%coefficient%opti = param_reg_opti_save((i - 1) * nreg + 5)
+            bas(i)%pumping%river%coefficient%opti = param_reg_opti_save((i - 1) * nreg + 6)
+        enddo
+
+        call self%set_param()
+
+        end associate
     end subroutine
 
     subroutine set_param_opti_and_bounds()
@@ -410,9 +462,9 @@ contains
                         id_par = param_id_watershed(j, 2)
                         ! Look fo the indice iloc in param that corresponds
                         ! to (id_bas, id_par)
-                        mask(:) = .false.
+                        mask = .false.
                         where((param_id_watershed(:, 1) == id_bas) .and. &
-                            (param_id_watershed(:, 2) == id_par)) mask(:) = .true.
+                            (param_id_watershed(:, 2) == id_par)) mask = .true.
                         iloc = findloc(mask, .true., dim=1)
                         ! iloc could be equal to j if parameter of watershed sameas itself
                         if ((iloc > 0) .and. (iloc /= j)) then
@@ -673,11 +725,14 @@ contains
         real, allocatable :: tmp(:)
         integer :: n, m
         integer :: i
-        integer :: ipos_storage = 0
-        integer :: ipos_base_level = 0
-        integer :: ipos_pump_coef = 0
+        integer :: ipos_storage
+        integer :: ipos_base_level
+        integer :: ipos_pump_coef
         real :: r
 
+        ipos_storage = 0
+        ipos_base_level = 0
+        ipos_pump_coef = 0
 
         associate(watersheds => self%sim%watershed_tree%watersheds, &
             nres => self%sim%watershed_tree%watersheds(ibas)%gw%observed_reservoir, &
@@ -697,6 +752,7 @@ contains
             n = n + 1
             ipos_base_level = n
         endif
+        
 
         if (n == 0) return
         
@@ -714,7 +770,7 @@ contains
         ridge%y%value = pack(y(self%iopti_start:self%iopti_end), &
             y(self%iopti_start:self%iopti_end) /= nodata)
 
-        tmp(:) = pack( &
+        tmp = pack( &
             oc%gw_state(nres)%data( &
                 self%iopti_start:self%iopti_end, ibas &
             ), &
@@ -722,14 +778,14 @@ contains
         )
 
         if (ipos_storage > 0) then
-            ridge%x(ipos_storage)%value = tmp(:)
+            ridge%x(ipos_storage)%value = tmp
         else
-            ridge%y%value = ridge%y%value - tmp(:) * 0.1 &
+            ridge%y%value = ridge%y%value - tmp * 0.1 &
                 / watersheds(ibas)%gw%storage%coefficient%value
         endif
 
         if (allocated(self%sim%groundwaterpumping%data)) then
-            tmp(:) = pack( &
+            tmp = pack( &
                 self%sim%groundwaterpumping%data( &
                     self%iopti_start:self%iopti_end, ibas &
                 ), &
@@ -737,9 +793,9 @@ contains
             )
 
             if (ipos_pump_coef > 0) then
-                ridge%x(ipos_pump_coef)%value = tmp(:)
+                ridge%x(ipos_pump_coef)%value = tmp
             else
-                ridge%y%value(:) = ridge%y%value(:) - &
+                ridge%y%value = ridge%y%value - &
                     watersheds(ibas)%gw%base_level%value
             endif
         endif
@@ -747,8 +803,7 @@ contains
         if (ipos_base_level > 0) then
             ridge%x(ipos_base_level)%value = [(1, i=1, m)]
         else
-            ridge%y%value(:) = ridge%y%value(:) - tmp(:) * &
-                watersheds(ibas)%pumping%gw%coefficient%value
+            ridge%y%value = ridge%y%value - watersheds(ibas)%gw%base_level%value
         endif
 
         call ridge%standardize()
@@ -790,7 +845,7 @@ contains
         itmp = 0
         do i = 1, size(bas)
             nres = size(self%sim%watershed_tree%watersheds(i)%gw%res)
-            if (mask_watershed(i) .and. (.not. bas(i)%is_confluence)) then
+            if (self%mask_watershed(i) .and. (.not. bas(i)%is_confluence)) then
                 bas(i)%correction%rainfall = param(itmp + 1) 
                 bas(i)%correction%pet = param(itmp + 2)
                 ! Divide by 10 for coming back to true value
@@ -843,7 +898,7 @@ contains
         itmp = 0
         do i = 1, self%sim%watershed_tree%nwatershed
             nres = size(self%sim%watershed_tree%watersheds(i)%gw%res)
-            if (mask_watershed(i) .and. (.not. bas(i)%is_confluence)) then
+            if (self%mask_watershed(i) .and. (.not. bas(i)%is_confluence)) then
                 param(itmp + 1) = bas(i)%correction%rainfall
                 param(itmp + 2) = bas(i)%correction%pet
                 param(itmp + 3) = bas(i)%correction%area
@@ -979,16 +1034,13 @@ contains
                 )
         endif
 
-        print*, "river", na_river
-        print*, "gw", na_gw
-
         end associate
     end subroutine
 
-    subroutine foptim(self, xpar, ini, f1, xprim)
+    subroutine foptim(self, xpar, iter, f1, xprim)
         class(rosenbrock), intent(inout) :: self
         type(parameter), intent(in) :: xpar(:)
-        logical, intent(in) :: ini
+        integer, intent(in) :: iter
         real, intent(out) :: f1
         type(parameter), intent(inout) :: xprim(:)
 
@@ -996,7 +1048,8 @@ contains
         type(tree) :: tree_save
 
         tree_save = self%sim%watershed_tree
-        if (.not. ini) then
+
+        if (iter > 0) then
             ! Transfer from xpar(:) to param(:) (only optimized values)
             call set_param_opti(xpar)
             ! Equalize values according to sameas for param(:)
@@ -1038,6 +1091,10 @@ contains
             self%sim%watershed_tree = tree_save
         else
             f1_prec = f1
+        endif
+
+        if (self%opt%verbose) then
+            write(stdout, "(A10, I0, A23, F9.6)") "Iteration ", iter, ": objective function = ", -f1_prec
         endif
     end subroutine
 
@@ -1133,7 +1190,7 @@ contains
         iexis_rotat = 0
         i_reinit = 1
         ! Itération Zéro : K = 0
-        call self%foptim(xpar, .true., f1, xprim)
+        call self%foptim(xpar, k, f1, xprim)
         j = 0
         xpar(:) = xprim(:)
         f0 = f1
@@ -1167,7 +1224,7 @@ contains
                     xpar(l)%value = min(max(xpar(l)%value, xpar(l)%lower), xpar(l)%upper )
                 enddo
                 ! Itération suivante
-                call self%foptim(xpar, .false., f1, xprim)
+                call self%foptim(xpar, k, f1, xprim)
 
                 lh = 0
                 ! Test si les bornes sont atteintes => LH = 1

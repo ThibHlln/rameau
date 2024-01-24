@@ -215,4 +215,22 @@ contains
         allocate(var%selected_watersheds(d))
         var%selected_watersheds(:) = val(:)
     end subroutine
+
+    subroutine optimization_settings_set_verbose(ptr, val) bind(c)
+        type(c_ptr), intent(in) :: ptr
+        logical(c_bool), intent(in) :: val
+
+        type(optimization_settings), pointer :: var
+        call c_f_pointer(ptr, var)
+        var%verbose = val
+    end subroutine
+
+    subroutine optimization_settings_get_verbose(ptr, val) bind(c)
+        type(c_ptr), intent(in) :: ptr
+        logical(c_bool), intent(out) :: val
+
+        type(optimization_settings), pointer :: var
+        call c_f_pointer(ptr, var)
+        val = var%verbose
+    end subroutine
 end module

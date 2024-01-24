@@ -88,6 +88,7 @@ module mod_keywords
     character(:), allocatable :: ytree
     character(:), allocatable :: ytstep
     character(:), allocatable :: yval
+    character(:), allocatable :: yverbose
     character(:), allocatable :: ywatertable
     character(:), allocatable :: yweight
     character(:), allocatable :: yweights
@@ -188,6 +189,7 @@ contains
         call set_key(ytree, 'tree')
         call set_key(ytstep, 'time_step')
         call set_key(yval, 'value')
+        call set_key(yverbose, 'verbose')
         call set_key(ywatertable, 'observed_reservoir')
         call set_key(yweight, 'weight')
         call set_key(yweights, 'weights')

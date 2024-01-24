@@ -11,7 +11,8 @@ class TestOptimizationSettings(unittest.TestCase):
             "method":"strahler",
             "transformation":"square root",
             "river_objective_function":"kge",
-            "selected_watersheds":[1, 2]
+            "selected_watersheds":[1, 2],
+            "verbose":True
         }
 
     def test_properties_instances(self):
@@ -22,7 +23,8 @@ class TestOptimizationSettings(unittest.TestCase):
             "method":str,
             "transformation":str,
             "river_objective_function":str,
-            "selected_watersheds":list
+            "selected_watersheds":list,
+            "verbose":bool
         }
         for key in OptimizationSettings._computed_attributes:
             with self.subTest(key):

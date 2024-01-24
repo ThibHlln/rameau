@@ -28,40 +28,39 @@ contains
         type(error_type), allocatable, intent(out) :: error
 
         type(rosenbrock) :: rosen
-        logical, allocatable :: mask_watershed(:)
+        logical, allocatable :: mask(:)
         integer :: i
 
-        allocate(mask_watershed(sim%watershed_tree%nwatershed))
+        allocate(mask(sim%watershed_tree%nwatershed))
 
         call rosen%init(sim, init_statesc, self%opt, error)
         if (allocated(error)) return
 
         if (self%opt%method == "all") then
-            mask_watershed(:) = .true.
-            call rosen%update_mask(mask_watershed, error)
+            mask(:) = .true.
+            call rosen%update_mask(mask, error)
             if (allocated(error)) return
             call rosen%rosace_argum_tol_opt(1e-6)
         else if (self%opt%method == "independent") then
             do i = 1, sim%watershed_tree%nwatershed
-                mask_watershed(:) = .false.
-                mask_watershed(i) = .true.
-                call rosen%update_mask(mask_watershed, error)
+                mask(:) = .false.
+                mask(i) = .true.
+                call rosen%update_mask(mask, error)
                 if (allocated(error)) return
                 call rosen%rosace_argum_tol_opt(1e-6)
-                call update_opti()
             enddo
         else if (self%opt%method == "strahler") then
             do i = 1, maxval(sim%watershed_tree%watersheds(:)%strahler_order)
-                mask_watershed(:) = .false.
+                mask(:) = .false.
                 where(sim%watershed_tree%watersheds(:)%strahler_order == i)  &
-                    mask_watershed(:) = .true.
-                call rosen%update_mask(mask_watershed, error)
+                    mask(:) = .true.
+                call rosen%update_mask(mask, error)
                 if (allocated(error)) return
                 call rosen%rosace_argum_tol_opt(1e-6)
-                call update_opti()
             enddo
         endif
 
+        call rosen%update_opti()
         call rosen%finalize(sim)
 
         ! Last run with the latest computed parameters

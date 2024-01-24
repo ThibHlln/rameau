@@ -192,14 +192,6 @@ contains
         call c_f_pointer(ptr, var)
         call c_f_pointer(ptr1, var1)
         var%sim_opts = var1
-        call var%sim_opts%init( &
-            var1%name, &
-            var1%starting_date, &
-            var1%spinup_opts, &
-            var%inputc%rainfall%dates%date_sec, &
-            var%error &
-        )
-        if (allocated(var%error)) return
     end subroutine
 
     subroutine model_get_simulation_settings(ptr, ptr1) bind(c)

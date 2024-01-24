@@ -106,7 +106,8 @@ class Model(AbstractWrapper):
         method: MethodType = None,
         transformation: TransformationType = None,
         river_objective_function: ObjFunctionType = None,
-        selected_watersheds: Optional[list[int]] = None
+        selected_watersheds: Optional[list[int]] = None,
+        verbose = None
     ) -> OptiSimulation:
         """
         Run an optimization.
@@ -116,7 +117,8 @@ class Model(AbstractWrapper):
             "ending_date":ending_date, "method":method,
             "transformation":transformation,
             "river_objective_function":river_objective_function,
-            "selected_watersheds":selected_watersheds
+            "selected_watersheds":selected_watersheds,
+            "verbose":verbose
         }
         kwargs = {}
         for key, value in attrs.items():

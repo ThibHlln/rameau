@@ -40,5 +40,5 @@ from pygardenia.wrapper.cwrapper import (
     CSimulation,
     COptiSimulation,
     CForecastSimulation,
-    init_pygardenia
+    _init_pygardenia
 )
