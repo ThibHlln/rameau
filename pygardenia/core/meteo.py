@@ -12,12 +12,26 @@ from pygardenia.core._abstract_wrapper import AbstractWrapper
 
 class Meteo(AbstractWrapper):
     """
-    Meteo parameters.
+    Meteorological parameters to calculate meteorological time series of a given
+    watershed from the inputs
     
     Parameters
     ----------
-    columns: list or numpy.ndarray, optional
-    weights: list or numpy.ndarray, optional
+    columns : list or numpy.ndarray
+        Column numbers of input files used to calculate meteorological time
+        series. Index of column numbers starts from 1.
+
+    weights : list or numpy.ndarray
+        Weights to be applied to each meteorlogical time series corresponding to
+        the column numbers in the columns keyword argument.
+
+    Notes
+    -----
+
+    The meteorological time series (rainfall, potential evapotranspiration,
+    snowfall or temperature) provided for a given watershed are derived from the
+    weighted average of the whole meteorological time series defined in a
+    pygardenia model.
     """
 
     _computed_attributes = "columns", "weights"
@@ -43,6 +57,9 @@ class Meteo(AbstractWrapper):
             self.weights = weights.tolist()
         else:
             raise TypeError(f"Type {type(weights)} not allowed.")
+        
+        if len(columns) != len(weights):
+            raise ValueError("Inconsistent sizes between weights and column.")
         
     @property
     def columns(self) -> list:

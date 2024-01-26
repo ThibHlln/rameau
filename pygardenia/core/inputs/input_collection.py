@@ -1,5 +1,6 @@
 """
-Input collection.
+Input collection
+----------------
 """
 from __future__ import annotations
 
@@ -15,22 +16,53 @@ from pygardenia.core.inputs import Input, InputFormat
 from pygardenia.core._abstract_wrapper import AbstractWrapper
 from pygardenia.core._utils import _build_type, wrap_property
 
-InputType = Optional[Union[np.ndarray, Input, pd.Series, pd.DataFrame]]
+InputType = Optional[Union[np.ndarray, Input, pd.DataFrame]]
 
 class InputCollection(AbstractWrapper):
     """
-    Input collection.
-    
+    Collection of pygardenia.core.inputs.Input objects representing either
+    meteorological, observations, or pumping data time series for a given set of
+    watersheds.
+
+    Data are passed to the constructor by keyword arguments which names refer to
+    the type of data to store (e.g. rainfall, riverflow observations, etc.).
+    Keyword arguments accept pygardenia.core.inputs.Input, numpy.ndarray or
+    pandas.DataFrame. In the case of numpy.ndarray or pandas.DataFrame, data is
+    converted into pygardenia.core.inputs.Input in the constructor.
+
+    If a pandas.DataFrame with a pandas.DatetimeIndex as index is passed,
+    this index is used to set the input dates.
+
     Parameters
     ----------
-    rainfall: dict or :py:class:`pygardenia.core.inputs.Input`, optional
-    pet: dict or :py:class:`pygardenia.core.inputs.Input`, optional
-    temperature: dict or :py:class:`pygardenia.core.inputs.Input`, optional
-    snow: dict or :py:class:`pygardenia.core.inputs.Input`, optional
-    riverobs: dict or :py:class:`pygardenia.core.inputs.Input`, optional
-    groundwaterobs: dict or :py:class:`pygardenia.core.inputs.Input`, optional
-    riverpumping: dict or :py:class:`pygardenia.core.inputs.Input`, optional
-    groundwaterpumping: dict or :py:class:`pygardenia.core.inputs.Input`, optional
+    rainfall : numpy.ndarray, pygardenia.core.inputs.Input, pandas.DataFrame, optional
+        Time series of rainfall (mm).
+    pet : numpy.ndarray, pygardenia.core.inputs.Input, pandas.DataFrame, optional
+        Time series of potential evapotranspiration in mm.
+    temperature : numpy.ndarray, pygardenia.core.inputs.Input, pandas.DataFrame, optional
+        Time series of temperature (°C).
+    snow : numpy.ndarray, pygardenia.core.inputs.Input, pandas.DataFrame, optional
+        Time series of snow (mm).
+    riverobs : numpy.ndarray, pygardenia.core.inputs.Input, pandas.DataFrame, optional
+        Time series of riverflow observation (m3/s).
+    groundwaterobs : numpy.ndarray, pygardenia.core.inputs.Input, pandas.DataFrame, optional
+        Time series of groundwater level observation (m NGF).
+    riverpumping : numpy.ndarray, pygardenia.core.inputs.Input, pandas.DataFrame, optional
+        Time series of river pumping (m3/s).
+    groundwaterpumping : numpy.ndarray, pygardenia.core.inputs.Input, pandas.DataFrame, optional
+        Time series of groundwater level pumping (m3/s)
+    dates : pandas.DatetimeIndex, optional
+        If present, overrides the dates of all the inputs in the collection.
+    
+    Notes
+    -----
+
+    The consistency between each inputs (i.e. shapes of dates and data) is done
+    when setting the collection of inputs to the pygardenia model either
+    through the constructor or by attribute assignment.
+
+    Columns number in pygardenia.core.Meteo correspond to the column number of
+    the data stored in the rainfall, pet, snow and temperature inputs.
     """
 
     _computed_attributes = (
@@ -82,25 +114,23 @@ class InputCollection(AbstractWrapper):
         self.input_format = InputFormat()
     
     def _build_input(self, var, dates):
-        if isinstance(var, np.ndarray):
-            var2 = Input(data=var)
-        elif isinstance(var, Input):
-            var2 = var
-        elif isinstance(var, pd.Series):
-            var2 = Input(var.to_numpy().reshape(-1, 1))
-            if isinstance(var.index, pd.DatetimeIndex):
-                var2.dates = var.index
-        elif isinstance(var, pd.DataFrame):
-            var2 = Input(data=var.to_numpy())
-            if isinstance(var.index, pd.DatetimeIndex):
-                var2.dates = var.index
-        else:
-            raise TypeError(f"Type {type(var)} not allowed.")
+        kwargs = {}
         if dates is not None:
             if not isinstance(dates, pd.DatetimeIndex):
                 raise TypeError(f"Type {type(var)} not allowed.")
-            var2.dates = dates
-        return var2
+            kwargs["dates"] = dates
+
+        if isinstance(var, np.ndarray):
+            var = Input(data=var, **kwargs)
+        elif isinstance(var, pd.DataFrame):
+            if isinstance(var.index, pd.DatetimeIndex) and not kwargs:
+                var = Input(data=var.to_numpy(), dates=var.index)
+            else:
+                var = Input(data=var.to_numpy(), **kwargs)
+        else:
+            raise TypeError(f"Type {type(var)} not allowed.")
+
+        return var
 
     @staticmethod
     def from_files(

@@ -3,22 +3,30 @@ import pandas as pd
 import unittest
 import os
 import datetime
-import importlib.resources
 
 class TestOptimizationSelleMorvillers(unittest.TestCase):
     def setUp(self):
         rep = os.path.join(os.path.dirname(__file__),
             'data')
         os.chdir(rep)
-        self.model = pg.Model.from_toml("selle_morvillers.toml")
-        self.sim = self.model.run_optimization()
 
     def test_opti_scores_watertable(self):
-        scores = self.sim.get_opti_metrics(variable='watertable')
+        model = pg.Model.from_toml("selle_morvillers.toml")
+        sim = model.run_optimization()
+        scores = sim.get_opti_metrics(variable='watertable')
         self.assertGreater(scores.loc['nse', "Selle à Plachy"], 0.9)
 
     def test_opti_scores_riverflow(self):
-        scores = self.sim.get_opti_metrics()
+        model = pg.Model.from_toml("selle_morvillers.toml")
+        sim = model.run_optimization()
+        scores = sim.get_opti_metrics()
+        self.assertGreater(scores.loc['nse', "Selle à Plachy"], 0.8)
+
+    def test_storage_bounds(self):
+        model = pg.Model.from_toml("selle_morvillers.toml")
+        model.tree.watersheds[0].groundwater.storage.regression = False
+        sim = model.run_optimization()
+        scores = sim.get_opti_metrics()
         self.assertGreater(scores.loc['nse', "Selle à Plachy"], 0.8)
     
     def tearDown(self):
@@ -66,9 +74,15 @@ class TestForecastSelleMorvillers(unittest.TestCase):
             correction='halflife'
         )
 
-    def test_get_forecast_output(self):
+    def test_get_forecast_output_watertable(self):
         data = self.sim.get_forecast_output(variable='watertable')
         self.assertEqual(len(data.columns), 6)
+        self.assertGreater(data.iloc[0, 0], 194)
+
+    def test_get_forecast_output_riverflow(self):
+        data = self.sim.get_forecast_output()
+        self.assertEqual(len(data.columns), 6)
+        self.assertGreater(data.iloc[0, 0], 10)
     
     def tearDown(self):
         os.chdir(os.path.dirname(__file__))

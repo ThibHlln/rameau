@@ -196,7 +196,11 @@ class ForecastSimulation(OptiSimulation):
         columns = self._set_columns(header_type)
         df2 = {}
         j = 0
-        for i, output in enumerate(self._m.getForecastOutputs().getRiverflow()):
+        if variable == "riverflow":
+            outputs = self._m.getForecastOutputs().getRiverflow()
+        elif variable == "watertable":
+            outputs = self._m.getForecastOutputs().getWatertable()
+        for i, output in enumerate(outputs):
             df = pd.DataFrame(
                 output.getData(),
                 index=[

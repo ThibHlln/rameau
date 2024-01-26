@@ -22,25 +22,6 @@ class TransferReservoir(AbstractWrapper):
     halflife: dict or :py:class:`pygardenia.core.Parameter`, optional
     runsee: dict or :py:class:`pygardenia.core.Parameter`, optional
     overflow: dict or :py:class:`pygardenia.core.OverflowParameters`, optional
-
-
-    Notes
-    -----
-
-    \[
-        \frac{dH}{dt} = -q_r - q_s
-    \]
-
-   \left \{
-   \begin{array}{r c l}
-      q_r & = & -\frac{H^2}{Rt_{h}} \\
-      q_s & = & \frac{H}{t_{h}} \\
-   \end{array}
-   \right
-    
-
-    Examples
-    --------
     """
 
     _computed_attributes = "halflife", "runsee", "overflow"

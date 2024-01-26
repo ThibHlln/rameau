@@ -1,5 +1,6 @@
 """
-Input format.
+Input format
+------------
 """
 import datetime
 

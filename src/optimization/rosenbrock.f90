@@ -633,6 +633,10 @@ contains
         if (watersheds(ibas)%river%minimum_riverflow%opti) then
             n = n + 1
             ipos_min_flow = n
+            if (n == 1) then
+                n = n + 1
+                ipos_area = n
+            endif
         endif
 
         if (n == 0) then
@@ -751,6 +755,10 @@ contains
         if (watersheds(ibas)%gw%base_level%opti) then
             n = n + 1
             ipos_base_level = n
+            if (n == 1) then
+                n = n + 1
+                ipos_storage = n
+            endif
         endif
         
 

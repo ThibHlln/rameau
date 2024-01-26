@@ -8,7 +8,7 @@ from pygardenia.core import Parameter
 from pygardenia.core._abstract_wrapper import AbstractWrapper
 
 from pygardenia._typing import ParameterType
-from pygardenia.core._utils import _build_type, wrap_property, _check_bool
+from pygardenia.core._utils import _build_type, wrap_property
 
 class ProgressiveReservoir(AbstractWrapper):
     """

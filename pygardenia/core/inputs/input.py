@@ -1,5 +1,6 @@
 """
-Input.
+Input
+-----
 """
 
 from __future__ import annotations
@@ -14,13 +15,21 @@ from pygardenia.core._utils import _get_datetime
 
 class Input(AbstractWrapper):
     """
-    Input.
+    Input wrapping time series data as a two-dimensional numpy array and the
+    corresponding dates.
     
     Parameters
     ----------
-    data: np.ndarray.
-    dates: :py:class:`pandas.DatetimeIndex`, optional.
-    nodata: int, optional.
+    data : numpy.ndarray.
+        Two-dimensional array containing the time series to store. Rows
+        corresponds to the dates and columns corresponds to the number of
+        watersheds of the model.
+    dates : pandas.DatetimeIndex, optional.
+        Dates of the time series represented as a
+        :py:class:`pandas.DatetimeIndex` datetime index. If not provided, a
+        default daily datetime index starting from 1900-01-01.
+    nodata : int, optional.
+        Integer value corresponding to missing data in the two-dimensional array.
     """
 
     _computed_attributes = ("data", "dates", "nodata")
