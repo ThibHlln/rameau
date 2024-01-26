@@ -31,6 +31,8 @@ tree = "tree"
 maxit = 250
 starting_date = 1989-01-01
 river_objective_function = "nse"
+[forecast]
+scope = { days = 6 }
 [watershed.all]
 river.weight = 5
 river.area = {value=524, opti=false}
@@ -476,7 +478,10 @@ class TestModelFromToml(unittest.TestCase):
                 watersheds=[watershed]
             ),
             inputs=inputs,
-            optimization_settings=opt
+            optimization_settings=opt,
+            forecast_settings=ForecastSettings(
+                scope = datetime.timedelta(days=6)
+            )
         )
         fname = self.tmpdirname + '/rainfall'
         with open(fname , 'w') as f:

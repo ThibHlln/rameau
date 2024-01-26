@@ -144,9 +144,9 @@ class Model(AbstractWrapper):
         year_members: Optional[list[int]] = None,
         correction: Optional[Literal["no", "halflife"]] = None,
         pumping_date: Optional[datetime.datetime] = None,
-        quantiles_output: bool = False,
+        quantiles_output: bool = None,
         quantiles: Optional[list[int]] = None,
-        norain: bool = False
+        norain: bool = None
     ) -> ForecastSimulation:
         """
         Run a forecast.
