@@ -253,8 +253,7 @@ contains
                 millisecond=millisecond)
             call start_date%init(date)
             end_sec = start_date%date_sec + int(self%fcast%scope%delta_sec, i8)
-            if (.not. (any(dates(:) == start_date%date_sec) .and. &
-                any(dates(:) == end_sec))) then
+            if ((start_date%date_sec < dates(1)) .and. (end_sec > dates(size(dates)))) then
                 call fatal_error(error, "Forecast scope outside of the&
                     & forecast ensemble members.")
                 return

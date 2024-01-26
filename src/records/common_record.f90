@@ -113,7 +113,7 @@ contains
         integer :: stat, origin
         integer :: days, hours, minutes, seconds
 
-        call get_value(table, ydays, days, 1, stat=stat, origin=origin)
+        call get_value(table, ydays, days, 0, stat=stat, origin=origin)
         call error_message(ydays, 'integer value', stat, origin, context, error)
         if (allocated(error)) return
 
@@ -130,6 +130,9 @@ contains
         if (allocated(error)) return
 
         pinput = timedelta(days, hours, minutes, seconds, 0)
+        if (pinput%total_seconds() == 0) then
+            pinput = timedelta(1, 0, 0, 0, 0)
+        endif
     end subroutine
 
     subroutine read_forecast(context, error, pinput, table)

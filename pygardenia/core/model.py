@@ -140,12 +140,12 @@ class Model(AbstractWrapper):
     def run_forecast(
         self,
         emission_date: Optional[datetime.datetime] = None,
-        scope: Union[int, float] = datetime.timedelta(1),
+        scope: Union[int, float] = None,
         year_members: Optional[list[int]] = None,
         correction: Optional[Literal["no", "halflife"]] = None,
         pumping_date: Optional[datetime.datetime] = None,
         quantiles_output: bool = False,
-        quantiles: Optional[list[int]] = [10, 20, 50, 80, 90],
+        quantiles: Optional[list[int]] = None,
         norain: bool = False
     ) -> ForecastSimulation:
         """
