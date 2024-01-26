@@ -65,7 +65,7 @@ class YearBook(AbstractFormat):
                 header=None,
                 index_col =-1,
                 encoding="latin-1",
-                delim_whitespace=True,
+                sep='\s+',
                 usecols=range(13),
                 nrows=step
             )
@@ -96,7 +96,7 @@ class YearBookDaily(AbstractFormat):
                 skiprows=1 + (1 + step) *(year - years[0]),
                 usecols=range(13),
                 encoding="latin-1",
-                delim_whitespace=True,
+                sep='\s+',
                 header=None,
                 index_col=-1,
                 nrows=step

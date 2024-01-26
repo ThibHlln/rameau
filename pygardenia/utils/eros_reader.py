@@ -174,7 +174,7 @@ class ErosReader():
                 f,
                 skipfooter=1,
                 engine='python',
-                delim_whitespace=True,
+                sep='\s+',
                 header=None
             )
             df.columns = header

@@ -94,7 +94,7 @@ contains
         
         if (.not. allocated(com%forecast%quantiles)) then
             allocate(com%forecast%quantiles(5))
-            com%forecast%quantiles(:) = [10, 20, 50, 80, 90]
+            com%forecast%quantiles = [10, 20, 50, 80, 90]
         endif
 
         call bas%watershed_tree%config_tree_from_file(com%filenames%tree, error)
@@ -518,19 +518,23 @@ contains
             if (allocated(error)) return
 
             if (self%forecastc%fcast%correction == 'halflife') then
-                call self%forecastc%output_correction_halflife( &
-                    sim%outputc%riverflow%data(self%forecastc%iemission, :), &
-                    sim%fcast_outputc%riverflow, &
-                    self%inputc%riverobs, &
-                    sim%watershed_tree%watersheds(:)%forecast%river%halflife &
-                )
+                if (allocated(self%inputc%riverobs%data)) then
+                    call self%forecastc%output_correction_halflife( &
+                        sim%outputc%riverflow%data(self%forecastc%iemission, :), &
+                        sim%fcast_outputc%riverflow, &
+                        self%inputc%riverobs, &
+                        sim%watershed_tree%watersheds%forecast%river%halflife &
+                    )
+                endif
 
-                call self%forecastc%output_correction_halflife( &
-                    sim%outputc%watertable%data(self%forecastc%iemission, :), &
-                    sim%fcast_outputc%watertable, &
-                    self%inputc%groundwaterobs, &
-                    sim%watershed_tree%watersheds(:)%forecast%groundwater%halflife &
-                )
+                if (allocated(self%inputc%groundwaterobs%data)) then
+                    call self%forecastc%output_correction_halflife( &
+                        sim%outputc%watertable%data(self%forecastc%iemission, :), &
+                        sim%fcast_outputc%watertable, &
+                        self%inputc%groundwaterobs, &
+                        sim%watershed_tree%watersheds%forecast%groundwater%halflife &
+                    )
+                endif
             endif
 
             sim%fcast = self%forecastc%fcast
@@ -550,39 +554,39 @@ contains
         call inputc%rainfall%allocate_from_integer( &
             ntimestep, self%watershed_tree%nwatershed &
         )
-        inputc%rainfall%dates(:) = dates(:)
+        inputc%rainfall%dates = dates
 
         call inputc%pet%allocate_from_integer( &
             ntimestep, self%watershed_tree%nwatershed &
         )
-        inputc%pet%dates(:) = dates(:)
+        inputc%pet%dates = dates
 
         if (allocated(self%inputc%snow%data)) then
             call inputc%snow%allocate_from_integer( &
                 ntimestep, self%watershed_tree%nwatershed &
             )
-            inputc%snow%dates(:) = dates(:)
+            inputc%snow%dates = dates
         endif
 
         if (allocated(self%inputc%temperature%data)) then
             call inputc%temperature%allocate_from_integer( &
                 ntimestep, self%watershed_tree%nwatershed &
             )
-            inputc%temperature%dates(:) = dates(:)
+            inputc%temperature%dates = dates
         endif
 
         if (allocated(self%inputc%riverpumping%data)) then
             call inputc%riverpumping%allocate_from_integer( &
                 ntimestep, self%watershed_tree%nwatershed &
             )
-            inputc%riverpumping%dates(:) = dates(:)
+            inputc%riverpumping%dates = dates
         endif
 
         if (allocated(self%inputc%groundwaterpumping%data)) then
             call inputc%groundwaterpumping%allocate_from_integer( &
                 ntimestep, self%watershed_tree%nwatershed &
             )
-            inputc%groundwaterpumping%dates(:) = dates(:)
+            inputc%groundwaterpumping%dates = dates
         endif
         call inputc%set_deltat()
     end subroutine

@@ -8,7 +8,7 @@ groundwaterobs = "watertable_morvillers_00608X0028_1985_2003.prn"
 cycles = 1
 ending_date = 1988-12-31
 [optimization]
-maxit = 150
+maxit = 200
 starting_date = 1989-01-01
 river_objective_function = "nse"
 [watershed.all]

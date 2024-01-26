@@ -516,23 +516,23 @@ contains
         allocate(coeff(data_obs%nwatershed))
         allocate(coeff2(data_obs%nwatershed))
 
-        error(:) = 0.0
-        coeff(:) = 0.0
-        where(hl(:) /= 0.0) coeff(:) = exp(-log(2.0) / hl(:))
+        error = 0.0
+        coeff = 0.0
+        where(hl /= 0.0) coeff = exp(-log(2.0) / hl)
         
         do i = 1, size(data_sim)
-            coeff2(:) = coeff(:)
+            coeff2 = coeff
             where(data_obs%data(self%iemission, :) /= data_obs%nodata) &
-                error = data_emit(:) - data_obs%data(self%iemission, :)
-            data_sim(i)%data(1, :) = data_sim(i)%data(1, :) - error(:)
+                error = data_emit - data_obs%data(self%iemission, :)
+            data_sim(i)%data(1, :) = data_sim(i)%data(1, :) - error
             do j = 2, self%ntimestep
-                data_sim(i)%data(j, :) = data_sim(i)%data(j, :) - error(:) * coeff2(:)
-                coeff2(:) = coeff2(:) * coeff(:)
-                if (all(coeff2(:) == 0.0)) then
+                data_sim(i)%data(j, :) = data_sim(i)%data(j, :) - error * coeff2
+                coeff2 = coeff2(:) * coeff(:)
+                if (all(coeff2 == 0.0)) then
                     exit
                 endif
             end do
-            data_sim(i)%data(:, :) = max(data_sim(i)%data(:, :), 0.)
+            data_sim(i)%data = max(data_sim(i)%data, 0.)
         end do
     end subroutine
 

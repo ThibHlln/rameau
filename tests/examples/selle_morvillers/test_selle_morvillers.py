@@ -26,8 +26,8 @@ class TestOptimizationSelleMorvillers(unittest.TestCase):
         model = pg.Model.from_toml("selle_morvillers.toml")
         model.tree.watersheds[0].groundwater.storage.regression = False
         sim = model.run_optimization()
-        scores = sim.get_opti_metrics()
-        self.assertGreater(scores.loc['nse', "Selle à Plachy"], 0.8)
+        scores = sim.get_opti_metrics("watertable")
+        self.assertGreater(scores.loc['nse', "Selle à Plachy"], 0.9)
     
     def tearDown(self):
         os.chdir(os.path.dirname(__file__))

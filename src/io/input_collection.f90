@@ -1,4 +1,5 @@
 module mod_input_collection
+    use kind_parameter, only: i4, i8
     use serde_error
     use mod_tree
     use mod_input
@@ -273,13 +274,14 @@ contains
         class(input_collection), intent(inout) :: self
 
         integer :: ntimestep
+        integer(kind=i8), allocatable :: d(:)
 
         ntimestep = self%rainfall%ntimestep
         if (allocated(self%deltat)) deallocate(self%deltat)
         allocate(self%deltat(ntimestep))
-        self%deltat(:ntimestep - 1) = &
-            int(self%rainfall%dates(2:)%date_sec - &
-            self%rainfall%dates(:ntimestep-1)%date_sec, i4)
+        allocate(d(ntimestep - 1))
+        d = self%rainfall%dates(2:)%date_sec - self%rainfall%dates(:ntimestep-1)%date_sec
+        self%deltat(:ntimestep - 1) = int(d, i4)
         self%deltat(ntimestep) = self%deltat(ntimestep - 1)
     end subroutine
 
