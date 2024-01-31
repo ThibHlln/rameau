@@ -1,5 +1,5 @@
 """
-Meteo parameters.
+Collection of meteorological parameters.
 """
 
 from __future__ import annotations
@@ -12,8 +12,8 @@ from pygardenia.core._abstract_wrapper import AbstractWrapper
 
 class Meteo(AbstractWrapper):
     """
-    Meteorological parameters to calculate meteorological time series of a given
-    watershed from the inputs
+    Collection of meteorological parameters to calculate meteorological time
+    series of a given watershed from given inputs.
     
     Parameters
     ----------
@@ -22,16 +22,16 @@ class Meteo(AbstractWrapper):
         series. Index of column numbers starts from 1.
 
     weights : list or numpy.ndarray
-        Weights to be applied to each meteorlogical time series corresponding to
-        the column numbers in the columns keyword argument.
+        Weights to be applied to each meteorological time series corresponding
+        to the column numbers of the ``columns`` keyword argument.
 
     Notes
     -----
 
-    The meteorological time series (rainfall, potential evapotranspiration,
-    snowfall or temperature) provided for a given watershed are derived from the
-    weighted average of the whole meteorological time series defined in a
-    pygardenia model.
+    The meteorological time series (rainfall, |PET|, snowfall or temperature)
+    provided for a given watershed are derived from the weighted average of the
+    meteorological time series assigned to the ``columns`` keyword values using
+    the ``weights`` keyword values for averaging.
     """
 
     _computed_attributes = "columns", "weights"

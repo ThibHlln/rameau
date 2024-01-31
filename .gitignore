@@ -403,4 +403,10 @@ subprojects/test-drive.wrap
 
 .pytest_cache
 
+
+# cibuildwheels
 wheelhouse
+
+# doctest
+_build
+generated

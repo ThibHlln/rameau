@@ -23,6 +23,9 @@ class GroundwaterReservoir(AbstractWrapper):
     halflife_drainage: dict or :py:class:`pygardenia.core.Parameter`, optional
     exchanges: dict or :py:class:`pygardenia.core.Parameter`, optional
     overflow: dict or :py:class:`pygardenia.core.OverflowParameters`, optional
+
+    Notes
+    -----
     """
 
     _computed_attributes = (

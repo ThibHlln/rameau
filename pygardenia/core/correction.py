@@ -1,5 +1,5 @@
 """
-Correction parameters.
+Collection of correction parameters.
 """
 
 from pygardenia.wrapper import CCorrection
@@ -12,55 +12,54 @@ from pygardenia.core._utils import _build_type, wrap_property
 
 class CorrectionParameters(AbstractWrapper):
     """
-    Correction parameters.
+    Collection of correction parameters used when running a simulation.
     
     Parameters
     ----------
-    area: dict or :py:class:`pygardenia.core.Parameter`, optional
-        Multiplicative coefficient (-) correcting the drainage area used for
-        computing discharge at watershed outlet.
-
-        Should be optimized only when drainage area is poorly known (e.g. loss
-        in karstic watershed, multiple watershed outlets, water source supply).
-
-        Recommanded initial value: 0
-    pet: dict or :py:class:`pygardenia.core.Parameter`, optional
-        Potential EvapoTranspiration (PET) water level correction coefficient
-        (%) designed to compensate for any poor representativeness of observed
-        PET data obtained from scattered meteorological stations. This
-        correction is applied to all time steps.
-
-        Recommended inital value: 0%.
-    rainfall: dict or :py:class:`pygardenia.core.Parameter`, optional
+    area: dict or :class:`pygardenia.core.Parameter`, optional
+        Multiplicative coefficient (-) correcting the drainage area of the
+        watershed. Should be optimized only when drainage area is poorly known
+        (e.g. loss in karstic watershed, multiple watershed outlets, water
+        source supply). Recommended initial value: 0.
+    pet: dict or :class:`pygardenia.core.Parameter`, optional
+        |PET| water level correction coefficient (%) designed to compensate for
+        any poor representativeness of observed |PET| data obtained from
+        scattered meteorological stations. This correction is applied to all
+        time steps.  Recommended inital value: 0%.
+    rainfall: dict or :class:`pygardenia.core.Parameter`, optional
         Rainfall water level correction coefficient (%) designed to compensate
         for any poor representativeness of observed rainfall data obtained from
         scattered meteorological stations. This correction is applied both to
-        liquid and snow rainfall at all time steps.
-
-        Should be optimized only when rainfall is poorly known (e.g. mountainous
-        areas).
-        
-        Recommended inital value: 0%.
+        liquid and snow rainfall at all time steps. Should be optimized only
+        when rainfall is poorly known (e.g. mountainous areas). Recommended
+        inital value: 0%.
     
     Notes
     -----
 
-    The PET correction coefficient also takes into account cultural factors
+    The |PET| correction coefficient also takes into account cultural factors
     defining maximum evaporation at a given vegetative stage.
     
     Examples
     --------
 
-    To multiply the drainage area by 1.2 and to increase PET by 5% at all time
+    To multiply the drainage area by 1.2 and to increase |PET| by 5% at all time
     steps:
 
-    >>> area = Parameter(value=0.2)
+    >>> area = pg.Parameter(value=0.2)
     >>> pet = dict(value=5)
     >>> corrections = pg.CorrectionParameters(area=area, pet=pet)
+    >>> round(corrections.area.value, 6)
+    0.2
+    >>> corrections.pet.value
+    5.0
 
     To optimize the correction coefficient of drainage area between 0.3 and 3:
 
-    >>> area = Parameter(lower=0.3, upper=3, opti=True)
+    >>> area = pg.Parameter(lower=0.3, upper=3, opti=True)
+    >>> corrections = pg.CorrectionParameters(area=area)
+    >>> corrections.area.opti
+    True
     """
 
     _computed_attributes = ("area", "pet", "rainfall")

@@ -176,37 +176,24 @@ class Model(AbstractWrapper):
             "rainfall", "pet", "snow", "temperature",
             "riverobs", "groundwaterobs",
             "riverpumping", "groundwaterpumping"
-            ] = 'rainfall',
+        ] = 'rainfall',
         header_type: Literal["id", "name"] = "name"
     ) -> pd.DataFrame:
         """
         Get input.
         """
-        _check_literal(variable, [
-            "rainfall", "pet", "snow", "temperature",
-            "riverobs", "groundwaterobs",
-            "riverpumping", "groundwaterpumping"
-            ])
+        _check_literal(
+            variable,
+            [
+                "rainfall", "pet", "snow", "temperature",
+                "riverobs", "groundwaterobs",
+                "riverpumping", "groundwaterpumping"
+            ]
+        )
         _check_literal(header_type, ["id", "name"])
-        ic = self.inputs
-        if variable == 'rainfall':
-            return self._input_to_dataframe(ic.rainfall, header_type)
-        elif variable == 'pet':
-            return self._input_to_dataframe(ic.pet, header_type)
-        elif variable == 'snow':
-            return self._input_to_dataframe(ic.snow, header_type)
-        elif variable == 'temperature':
-            return self._input_to_dataframe(ic.temperature, header_type)
-        elif variable == 'riverobs':
-            return self._input_to_dataframe(ic.riverobs, header_type, True)
-        elif variable == 'groundwaterobs':
-            return self._input_to_dataframe(ic.groundwaterobs, header_type, True)
-        elif variable == 'riverpumping':
-            return self._input_to_dataframe(ic.riverpumping, header_type)
-        elif variable == 'groundwaterpumping':
-            return self._input_to_dataframe(ic.groundwaterpumping, header_type)
-        else:
-            raise ValueError(f'Unknown keyword value {variable}.')
+        return self._input_to_dataframe(
+            getattr(self.inputs, variable), header_type
+        )
 
     @staticmethod
     def from_toml(path: str) -> Model:

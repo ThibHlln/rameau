@@ -1,5 +1,5 @@
 """
-Watershed connection tree object.
+Watershed connection tree.
 """
 from __future__ import annotations
 from typing import Union, Optional, Dict, List
@@ -23,54 +23,52 @@ class Tree(AbstractWrapper):
     Parameters
     ----------
     watersheds : list or dict
-        list of :py:class:`pygardenia.core.Watershed` for this watershed
-        connection tree. Ids of each watershed are deduced from their
-        positions in the list, starting from 1. If provided as dictionary, keys
-        correspond to the ids of the watersheds and values either to
-        :py:class:`pygardenia.core.Watershed` object or dict. Keys needs to be
-        consistent with the ones provided for the connection keyword.
+        If provided as list, identifiers of each
+        :class:`pygardenia.core.Watershed`are deduced from their positions in
+        the list, starting from 1. If provided as dictionary, keys correspond to
+        user-defined identifiers. Identifiers needs to be consistent with the
+        ones provided for the ``connection`` keyword.
 
     connection : dict, optional
-        Dictionary of key/value integer pairs. Each integer corresponds to a
-        watershed id starting from 1. Dictionary elements describe the
-        connection between upstream watersheds (key id integer) and downstream
-        watersheds(value id integer). A 0 downstream value means that
-        the corresponding upstream watershed is the watershed outlet.
+        Dictionary of key/value integer pairs representing a watershed
+        identifier starting from 1. Dictionary elements describe the connection
+        between upstream watersheds and downstream watersheds. A 0 downstream
+        value means that the corresponding upstream watershed is the watershed
+        outlet.
     
     Returns
     -------
-    :py:class:`pygardenia.core.Watershed`
+    :class:`pygardenia.core.Tree`
         
     Examples
     --------
     Creation of three watersheds with default dummy parameters:
 
-    >>> b1 = Watershed()
-    >>> b2 = Watershed()
-    >>> b3 = Watershed()
+    >>> b1 = pg.Watershed()
+    >>> b2 = pg.Watershed()
+    >>> b3 = pg.Watershed()
 
-    Creation of a connection tree object with the previous three watersheds
-    with their connections. Here b1 is connected to b3, b2 to b3, and b3 is
-    the watershed outlet.
+    Creation of a watershed connection tree. Here b1 is connected to b3, b2 to
+    b3, and b3 is the watershed outlet.
 
-    >>> t = Tree(watersheds=[b1, b2, b3], connection={1:3, 2:3, 3:0})
+    >>> t = pg.Tree(watersheds=[b1, b2, b3], connection={1:3, 2:3, 3:0})
     >>> for w in t.watersheds:
-        print(f"Basin {w.id}: {w.strahler_order}")
-    Basin 1: 1
-    Basin 2: 1
-    Basin 3: 2
+    ...     print(f"Watershed {w.id}: {w.strahler_order}")
+    Watershed 1: 1
+    Watershed 2: 1
+    Watershed 3: 2
 
-    *watersheds* keyword argument can be a dictionary with arbitrary id values
-    as keys.
+    The ``watersheds`` keyword argument can be a dictionary with user-defined
+    identifiers.
 
-    >>> t = Tree(
-        watersheds={9: b1, 1: b2, 2: b3}, connection={9:2, 1:2, 2:0}
-    )
+    >>> t = pg.Tree(
+    ...     watersheds={9: b1, 1: b2, 2: b3}, connection={9:2, 1:2, 2:0}
+    ... )
     >>> for w in t.watersheds:
-        print(f"Basin {w.id}: {w.strahler_order}")
-    Basin 1 : 1
-    Basin 2 : 2
-    Basin 9 : 1
+    ...     print(f"Watershed {w.id}: {w.strahler_order}")
+    Watershed 1: 1
+    Watershed 2: 2
+    Watershed 9: 1
     """
 
     _computed_attributes = "watersheds", "connection"  # Order matters
@@ -106,37 +104,37 @@ class Tree(AbstractWrapper):
         path : str
             File path to csv file.
         watersheds : list or dict
-            list of :py:class:`pygardenia.core.Watershed` for this watershed
+            list of :class:`pygardenia.core.Watershed` for this watershed
             connection tree. Ids of each watershed are deduced from their
             positions in the list, starting from 1. If provided as dictionary, keys
             correspond to the ids of the watersheds and values either to
-            :py:class:`pygardenia.core.Watershed` object or dict. Keys needs to be
-            consistent with the ones provided for the connection keyword.
+            :class:`pygardenia.core.Watershed` object or dict. Keys needs to be
+            consistent with the ``connection`` keyword.
         
         Returns
         -------
-        :py:class:`pygardenia.core.Tree`
+        :class:`pygardenia.core.Tree`
 
         Examples
         --------
-        An example of csv file is shown below:
+        The content of an example of connection tree csv file for three
+        watersheds is shown below::
 
-        .. data.csv
+            Watershed Downstream
+            1 3
+            2 3
+            3 0
+        
+        Assuming this content is written in the :file:`data/connection.csv` file,
+        building a tree is done with:
 
-            ::
-
-                Watershed Downstream
-                1 3
-                2 3
-                3 0
-
-        >>> wds = [Watershed() for i in range(3)]
-        >>> t = Tree.from_csv(path="data.csv", watersheds=wds)
+        >>> wds = [pg.Watershed() for i in range(3)]
+        >>> t = pg.Tree.from_csv(path="data/connection.csv", watersheds=wds)
         >>> for w in t.watersheds:
-            print(f"Basin {w.id}: {w.strahler_order}")
-        Basin 1: 1
-        Basin 2: 1
-        Basin 3: 2
+        ...     print(f"Watershed {w.id}: {w.strahler_order}")
+        Watershed 1: 1
+        Watershed 2: 1
+        Watershed 3: 2
         """
         data = np.loadtxt(path, skiprows=1, dtype=int)
         connection = {row[0]:row[1] for row in data}
@@ -150,16 +148,13 @@ class Tree(AbstractWrapper):
         ----------
         path : str
             File path of csv file to export.
-
-        Examples
-        --------
-        >>> t = Tree([Basin()])
-        >>> t.to_csv("data.csv")
         """
         header = "Watershed Downstream\n"
         with open(path, 'w') as f:
             f.write(header)
-            data = np.array([[key, value] for key, value in self.connection.items()])
+            data = np.array(
+                [[key, value] for key, value in self.connection.items()]
+            )
             np.savetxt(f, data, fmt='%d')
     
     @property
@@ -200,6 +195,8 @@ class Tree(AbstractWrapper):
             watersheds = [watersheds[key] for key in watersheds.keys()]
         else:
             raise TypeError(f"{type(watersheds)} type not allowed.")
-        watersheds2 = [Watershed(**b) if isinstance(b, dict) else b for b in watersheds]
+        watersheds2 = [
+            Watershed(**b) if isinstance(b, dict) else b for b in watersheds
+        ]
         self._m.setWatersheds([b._m for b in watersheds2])
     

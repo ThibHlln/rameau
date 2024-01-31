@@ -1,39 +1,36 @@
 """
-Parameter.
+Physical parameter.
 """
 
 from pygardenia.wrapper import CParameter
 
 from pygardenia.core._abstract_wrapper import AbstractWrapper
 
-
 class Parameter(AbstractWrapper):
     """
-    Parameter.
+    Physical parameter.
     
     Parameters
     ----------
-    value: float, optional
-        Float corresponding the parameter value.
-    opti: bool, optional
-        Defines whether the parameter is to be optimized or not 
-        (Default=True).
-    lower: float, optional
-        Float corresponding to the lower bound of the parameter value for the 
-        Rosenbrock method.
-    upper: float, optional
-        Float corresponding to the upper bound of the parameter value for the 
-        Rosenbrock method.
-    sameas: int, optional
-        Integer specifying the watershed identifier to which this parameter
-        must be equal if opti=True. A value of 0 indicates that this parameter 
-        will be optimized independently of the other watersheds.
+    value : float, optional
+        Parameter value.
+    opti : bool, optional
+        True for optimizing the parameter.
+    lower : float, optional
+        Lower bound value in case of bound-constrained optimization.
+    upper : float, optional
+        Upper bound value in case of bound-constrained optimization.
+    sameas : int, optional
+        Watershed identifier to which this parameter must be equal when running
+        an optimization. 0 value means an independent parameter value.
     
     Examples
     --------
-    A minimal working example of the Parameter class is shown below:
+    A minimal working example is shown below:
 
-    >>> p = Parameter(value=2, opti=True, lower=-0.2, upper=0.2)
+    >>> p = pg.Parameter(value=2, opti=True, lower=-0.2, upper=0.2)
+    >>> p.value
+    2.0
     """
 
     _computed_attributes = 'value', 'opti', 'lower', 'upper', 'sameas'
