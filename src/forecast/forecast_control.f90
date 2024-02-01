@@ -278,9 +278,7 @@ contains
         type(states_collection), intent(inout) :: final_states
 
         ! Run until emission date
-        call sim%run( &
-            init_states, iend=self%iemission, spinup=.true. &
-        )
+        call sim%run(init_states, iend=self%iemission)
         call sim%set_final_states()
         ! Get emission states
         call sim%watershed_tree%get_states(final_states)
@@ -402,12 +400,14 @@ contains
                 endif
             endif
 
-            call sim%run( &
+            call sim%local_run( &
                 emit_states, &
                 self%iemission + 1, &
-                self%iemission + self%ntimestep, &
-                spinup=.false. &
+                self%iemission + self%ntimestep &
             )
+            call sim%watertable_simulation()
+            call sim%riverflow_accumulation()
+
             oc_local%riverflow(i)%data(:, :) = oc%riverflow%data( &
                 self%iemission + 1:self%iemission + self%ntimestep, : &
             )

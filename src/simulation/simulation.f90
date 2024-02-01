@@ -35,7 +35,7 @@ module mod_simulation
         procedure :: run
         procedure, private :: production_function
         procedure, private :: transfer_function
-        procedure, private :: riverflow_accumulation
+        procedure :: riverflow_accumulation
         procedure :: riverflow_sum
         procedure :: watertable_simulation
         procedure :: delayed_data
@@ -127,32 +127,25 @@ contains
         endif
     end subroutine 
 
-    subroutine run(self, init_states, istart, iend, spinup)
+    subroutine run(self, init_states, istart, iend)
         class(simulation), intent(inout) :: self
         type(states_collection), intent(in) :: init_states
         integer, optional, intent(in) :: istart
         integer, optional, intent(in) :: iend
-        logical, optional, intent(in) :: spinup
 
         integer :: kstart
         integer :: kend
-        logical :: lspinup
         type(states_collection) :: init_spinup_states
 
         kstart = self%sim_opts%istarting_date
         kend = self%ntimestep
-        lspinup = .true.
         if (present(istart)) kstart = istart
         if (present(iend)) kend = iend
-        if (present(spinup)) lspinup = spinup
 
         call self%outputc%init_to_zeros()
 
-        if (lspinup) then
-            call self%apply_spinup(init_states, init_spinup_states)
-        else
-            init_spinup_states = init_states
-        endif
+        call self%apply_spinup(init_states, init_spinup_states)
+
         call self%local_run(init_spinup_states, kstart, kend)
         call self%watertable_simulation()
         call self%riverflow_accumulation()

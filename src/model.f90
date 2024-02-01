@@ -542,6 +542,7 @@ contains
                 call self%forecastc%init(fcast_save)
             endif
         end select
+
     end subroutine
 
     subroutine init_inputc_fcast(self, inputc, ntimestep, dates)

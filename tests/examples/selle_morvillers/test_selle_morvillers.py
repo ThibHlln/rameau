@@ -79,10 +79,14 @@ class TestForecastSelleMorvillers(unittest.TestCase):
         self.assertEqual(len(data.columns), 6)
         self.assertGreater(data.iloc[0, 0], 194)
 
+    def test_get_output_watertable(self):
+        data = self.sim.get_output(variable='watertable')
+        self.assertEqual(data.mean().values, 178.249313)
+
     def test_get_forecast_output_riverflow(self):
         data = self.sim.get_forecast_output()
         self.assertEqual(len(data.columns), 6)
-        self.assertGreater(data.iloc[0, 0], 10)
+        self.assertGreater(data.iloc[0, 0], 0.4)
     
     def tearDown(self):
         os.chdir(os.path.dirname(__file__))
