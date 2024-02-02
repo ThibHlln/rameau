@@ -62,7 +62,7 @@ module mod_edijatno_reservoir
                 end if
             end if
             self%sw = max(0., self%sw)
-            aet = rainr + psw - self%sw
+            aet = rain + psw - self%sw
             upet = pet - aet
         else if (rainr > 0.) then
             aet = pet

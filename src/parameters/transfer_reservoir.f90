@@ -54,7 +54,6 @@ contains
         seepage = r * log(1 + h0 / (r * t))
         runoff = max(h0 - self%h - seepage, 0.)
         seepage = (h0 - self%h) - runoff
-        self%h = max(self%h, 0.)
 
         if (self%h_max < self%h) then
             self%h_max = self%h

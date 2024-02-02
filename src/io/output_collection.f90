@@ -13,16 +13,24 @@ module mod_output_collection
     implicit none
 
     type :: output_collection
+
         type(output) :: riverflow
         type(output) :: watertable
 
-        type(output) :: total_runoff
-        type(output) :: aet
+        type(output) :: rainfall
+        type(output) :: snow
+        type(output) :: pet
         type(output) :: upet
+        type(output) :: aet
+        type(output) :: total_runoff
+        type(output) :: h_snow
+        type(output) :: h_thorn
+        type(output) :: h_prog
 
         type(output) :: runoff
-        type(output) :: seepage
         type(output) :: runoff_overflow
+        type(output) :: seepage
+        type(output) :: h_soil
 
         type(output) :: riverflow_local
 
@@ -66,13 +74,20 @@ contains
         allocate(self%dates(size(dates)))
         self%dates = dates
 
-        call self%total_runoff%init(ntimestep, nwatershed)
-        call self%aet%init(ntimestep, nwatershed)
+        call self%rainfall%init(ntimestep, nwatershed)
+        call self%snow%init(ntimestep, nwatershed)
+        call self%pet%init(ntimestep, nwatershed)
         call self%upet%init(ntimestep, nwatershed)
+        call self%aet%init(ntimestep, nwatershed)
+        call self%total_runoff%init(ntimestep, nwatershed)
+        call self%h_snow%init(ntimestep, nwatershed)
+        call self%h_thorn%init(ntimestep, nwatershed)
+        call self%h_prog%init(ntimestep, nwatershed)
 
         call self%runoff%init(ntimestep,nwatershed)
-        call self%seepage%init(ntimestep, nwatershed)
         call self%runoff_overflow%init(ntimestep, nwatershed)
+        call self%seepage%init(ntimestep, nwatershed)
+        call self%h_soil%init(ntimestep, nwatershed)
 
         call self%riverflow%init(ntimestep, nwatershed)
         call self%riverflow_local%init(ntimestep, nwatershed)
@@ -119,13 +134,20 @@ contains
 
         integer :: i
 
-        self%total_runoff%data(:, :) = 0.0
-        self%aet%data(:, :) = 0.0
+        self%rainfall%data(:, :) = 0.0
+        self%snow%data(:, :) = 0.0
+        self%pet%data(:, :) = 0.0
         self%upet%data(:, :) = 0.0
+        self%aet%data(:, :) = 0.0
+        self%total_runoff%data(:, :) = 0.0
+        self%h_snow%data(:, :) = 0.0
+        self%h_thorn%data(:, :) = 0.0
+        self%h_prog%data(:, :) = 0.0
 
         self%runoff%data(:, :) = 0.0
-        self%seepage%data(:, :) = 0.0
         self%runoff_overflow%data(:, :) = 0.0
+        self%seepage%data(:, :) = 0.0
+        self%h_soil%data(:, :) = 0.0
 
         self%riverflow%data(:, :) = 0.0
         self%riverflow_local%data(:, :) = 0.0
@@ -395,32 +417,43 @@ contains
         integer :: i, j, k
         integer :: iul
         integer :: ierr
-        integer :: n
+        integer :: n, ngw
 
         character(len=1000) :: label
         character(len=100), allocatable :: header(:)
-        character(len=21) :: gw_header(4)
+        character(len=21) :: gw_header(5)
         character(len=32) :: fmt
         real, allocatable :: record(:)
 
-        n = 4
-        allocate(header(n + 1 + 4 * watershed_tree%ngw_reservoir))
-        allocate(record(n + 4 * watershed_tree%ngw_reservoir))
+        n = 13
+        ngw = 5
+        allocate(header(n + 1 + ngw * watershed_tree%ngw_reservoir))
+        allocate(record(n + ngw * watershed_tree%ngw_reservoir))
 
         gw_header(1) = "Gw_baseflow."
         gw_header(2) = "Gw_drainage."
         gw_header(3) = "Gw_exchanges."
         gw_header(4) = "Gw_overflow."
+        gw_header(5) = "Gw_h."
 
         ! Per watersheds
         header(1) = "Date"
-        header(2) = "Total_runoff"
-        header(3) = "Runoff"
-        header(4) = "Seepage"
-        header(5) = "Runoff_overflow"
+        header(2) = "Rainfall"
+        header(3) = "Snow"
+        header(4) = "PET"
+        header(5) = "UPET"
+        header(6) = "AET"
+        header(7) = "Total_runoff"
+        header(8) = "H_snow"
+        header(9) = "H_thorn"
+        header(10) = "H_prog"
+        header(11) = "Soil_runoff"
+        header(12) = "Soil_overflow"
+        header(13) = "Soil_seepage"
+        header(14) = "H_soil"
         do i = 1, watershed_tree%ngw_reservoir
-            do j = 1, size(gw_header)
-                write(header(1 + 4*i + j), "(A, I0)") trim(gw_header(j)), i
+            do j = 1, ngw
+                write(header(1 + n +  (i - 1) * ngw + j), "(A, I0)") trim(gw_header(j)), i
             enddo
         enddo
 
@@ -438,17 +471,27 @@ contains
                 '";"', size(record) - 1, '";"'
 
             do j = 1, self%riverflow%ntimestep
-                record(1) = self%total_runoff%data(j, i)
-                record(2) = self%runoff%data(j, i)
-                record(3) = self%seepage%data(j, i)
-                record(4) = self%runoff_overflow%data(j, i)
+                record(1) = self%rainfall%data(j, i)
+                record(2) = self%snow%data(j, i)
+                record(3) = self%pet%data(j, i)
+                record(4) = self%upet%data(j, i)
+                record(5) = self%aet%data(j, i)
+                record(6) = self%total_runoff%data(j, i)
+                record(7) = self%h_snow%data(j, i)
+                record(8) = self%h_thorn%data(j, i)
+                record(9) = self%h_prog%data(j, i)
+                record(10) = self%runoff%data(j, i)
+                record(11) = self%runoff_overflow%data(j, i)
+                record(12) = self%seepage%data(j, i)
+                record(13) = self%h_soil%data(j, i)
                 do k = 1, watershed_tree%ngw_reservoir
-                    record(n * k + 1) = self%baseflow(k)%data(j, i)
-                    record(n * k + 2) = self%drainage(k)%data(j, i)
-                    record(n * k + 3) = self%exchanges_flow(k)%data(j, i)
-                    record(n * k + 4) = self%gw_overflow(k)%data(j, i)
+                    record(n + (k - 1) * ngw + 1) = self%baseflow(k)%data(j, i)
+                    record(n + (k - 1) * ngw + 2) = self%drainage(k)%data(j, i)
+                    record(n + (k - 1) * ngw + 3) = self%exchanges_flow(k)%data(j, i)
+                    record(n + (k - 1) * ngw + 4) = self%gw_overflow(k)%data(j, i)
+                    record(n + (k - 1) * ngw + 5) = self%gw_state(k)%data(j, i)
                 enddo
-                write(iul, fmt) self%dates(j)%strftime("%F %H:%M:%S"), record(:)
+                write(iul, fmt) self%dates(j)%strftime("%F %H:%M:%S"), record
             enddo
             
             close(iul)

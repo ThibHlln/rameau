@@ -320,6 +320,7 @@ contains
 
         aet_thorn = 0.
         aet_edij = 0.
+        aet_snow = 0.
         rain_soil = 0.
         pet_soil = 0.
         runoff_soil = 0.
@@ -396,9 +397,15 @@ contains
             )
         endif
 
-        oc%total_runoff%data(istep, ibas) = runoff_soil + melt_snow + runoff_snow
+        oc%rainfall%data(istep, ibas) = rainfall
+        oc%snow%data(istep, ibas) = snow
+        oc%pet%data(istep, ibas) = pet
         oc%upet%data(istep, ibas) =  upet_soil
         oc%aet%data(istep, ibas) = aet_thorn + aet_edij + aet_snow
+        oc%total_runoff%data(istep, ibas) = runoff_soil + melt_snow + runoff_snow
+        oc%h_snow%data(istep, ibas) = watersheds(ibas)%snow%h
+        oc%h_thorn%data(istep, ibas) = watersheds(ibas)%thornthwaite%sw
+        oc%h_prog%data(istep, ibas) = watersheds(ibas)%edijatno%sw
 
         end associate
 
@@ -439,18 +446,22 @@ contains
                     oc%exchanges_flow(i)%data(istep, ibas) &
                 )
                 seepage_gw = oc%drainage(i)%data(istep, ibas)
+                oc%gw_state(i)%data(istep, ibas) = bas%gw%res(i)%h 
             enddo
         else
             oc%runoff%data(istep, ibas) = oc%total_runoff%data(istep, ibas)
-            oc%seepage%data(istep, ibas) = 0.
             oc%runoff_overflow%data(istep, ibas) = 0.
+            oc%seepage%data(istep, ibas) = 0.
             do i = 1, self%watershed_tree%ngw_reservoir
                 oc%baseflow(i)%data(istep, ibas) = 0.
                 oc%exchanges_flow(i)%data(istep, ibas) = 0.
                 oc%gw_state(i)%data(istep, ibas) = 0.
                 oc%gw_overflow(i)%data(istep, ibas) = 0.
+                oc%gw_state(i)%data(istep, ibas) = 0.
             enddo
         endif
+
+        oc%h_soil%data(istep, ibas) = bas%transfer%h
 
         end associate
     end subroutine

@@ -43,17 +43,15 @@ contains
         h0 = self%h + seepage
         overfl = 0.
 
-        if (ot > 0.) then
-            if (h0 > ot) then
-                overfl = (h0 - ot) / rt
-                h0 = max(h0 - overfl, 0.)
-            endif
-        endif
-
-        end associate
-
         flow = min(h0 / self%halflife%value(istep), h0)
         self%h = h0 - flow
+
+        if (ot > 0.) then
+            if (self%h > ot) then
+                overfl = (self%h - ot) / rt
+                self%h = max(self%h - overfl, 0.)
+            endif
+        endif
 
         gw_state = self%h
 
@@ -61,6 +59,7 @@ contains
             self%h_max = self%h
         endif
 
+        end associate
     end subroutine drain
 
     subroutine get_baseflow(self, flow, baseflow)
