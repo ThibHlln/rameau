@@ -28,7 +28,7 @@ module mod_rosenbrock
         function objective_function(obs, sim, abs) result(value)
             real, intent(in) :: obs(:, :)
             real, intent(in) :: sim(:, :)
-            integer, intent(in) :: abs
+            real, intent(in) :: abs
             real, allocatable :: value(:)
         end function
     end interface
@@ -603,7 +603,7 @@ contains
         class(rosenbrock), intent(inout) :: self
         integer, intent(in) :: ibas
         real, intent(in) :: y(:)
-        integer, intent(in) :: nodata
+        real, intent(in) :: nodata
 
         type(ridge_regression) :: ridge
         real, allocatable :: tmp(:)
@@ -723,7 +723,7 @@ contains
         class(rosenbrock), intent(inout) :: self
         integer, intent(in) :: ibas
         real, intent(in) :: y(:)
-        integer, intent(in) :: nodata
+        real, intent(in) :: nodata
 
         type(ridge_regression) :: ridge
         real, allocatable :: tmp(:)

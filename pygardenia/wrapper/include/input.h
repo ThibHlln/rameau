@@ -17,8 +17,8 @@ class CInput {
         void *_ptr;
         CInput(bool alloc);
         ~CInput();
-        void setNodata(int &v);
-        int getNodata();
+        void setNodata(float &v);
+        float getNodata();
         void setData(SetFloatNDArray &v);
         GetFloatNDArray getData();
         void setDates(DatesVector &v);

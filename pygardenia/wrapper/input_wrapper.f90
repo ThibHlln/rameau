@@ -21,7 +21,7 @@ contains
 
     subroutine input_get_nodata(ptr, val) bind(c)
         type(c_ptr), intent(in) :: ptr
-        integer(c_int), intent(out) :: val
+        real(c_float), intent(out) :: val
 
         type(input), pointer :: var
         call c_f_pointer(ptr, var)
@@ -30,7 +30,7 @@ contains
 
     subroutine input_set_nodata(ptr, val) bind(c)
         type(c_ptr), intent(in) :: ptr
-        integer(c_int), intent(in) :: val
+        real(c_float), intent(in) :: val
 
         type(input), pointer :: var
         call c_f_pointer(ptr, var)

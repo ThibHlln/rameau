@@ -112,11 +112,11 @@ class TestInputCollection(unittest.TestCase):
     def test_groundwater_nan(self):
         data_in = np.array([[0.2, 0.4], [np.nan, 5], [3, 3]])
         foo = InputCollection(groundwaterobs=data_in)
-        data_in2 = np.array([[0.2, 0.4], [-9999., 5], [3, 3]])
+        data_in2 = np.array([[0.2, 0.4], [1e+20, 5], [3, 3]], dtype=np.float32)
         np.testing.assert_almost_equal(foo.groundwaterobs.data, data_in2)
 
     def test_river_nan(self):
         data_in = np.array([[0.2, 0.4], [np.nan, 5], [3, 3]])
         foo = InputCollection(riverobs=data_in)
-        data_in2 = np.array([[0.2, 0.4], [-9999., 5], [3, 3]])
+        data_in2 = np.array([[0.2, 0.4], [1e+20, 5], [3, 3]], dtype=np.float32)
         np.testing.assert_almost_equal(foo.riverobs.data, data_in2)

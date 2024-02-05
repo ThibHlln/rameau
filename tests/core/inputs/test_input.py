@@ -13,13 +13,13 @@ class TestInput(unittest.TestCase):
 
     def test_input_nan(self):
         foo = Input(data=np.array([[np.nan, 2]]))
-        np.testing.assert_array_equal(foo.data, [[-9999., 2]])
+        np.testing.assert_array_equal(foo.data, np.array([[1e+20, 2]], dtype=np.float32))
 
     def test_properties_instances(self):
         instances = {
             "data": np.ndarray,
             "dates": pd.DatetimeIndex,
-            "nodata": int
+            "nodata": float
         }
         foo = Input(**{key:self.refs[key] for key in instances})
         for key in Input._computed_attributes:

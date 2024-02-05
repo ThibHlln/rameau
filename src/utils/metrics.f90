@@ -24,7 +24,7 @@ contains
     function ratio(obs, sim, abs)
         real, intent(in) :: obs(:, :)
         real, intent(in) :: sim(:, :)
-        integer, intent(in) :: abs
+        real, intent(in) :: abs
 
         real, allocatable :: ratio(:)
 
@@ -66,7 +66,7 @@ contains
     function kge_2012(obs, sim, abs)
         real, intent(in) :: obs(:, :)
         real, intent(in) :: sim(:, :)
-        integer, intent(in) :: abs
+        real, intent(in) :: abs
 
         real, allocatable :: kge_2012(:)
 
@@ -126,7 +126,7 @@ contains
     function kge(obs, sim, abs)
         real, intent(in) :: obs(:, :)
         real, intent(in) :: sim(:, :)
-        integer, intent(in) :: abs
+        real, intent(in) :: abs
 
         real, allocatable :: kge(:)
 
@@ -180,7 +180,7 @@ contains
     function nse(obs, sim, abs)
         real, intent(in) :: obs(:, :)
         real, intent(in) :: sim(:, :)
-        integer, intent(in) :: abs
+        real, intent(in) :: abs
 
         real, allocatable :: nse(:)
 

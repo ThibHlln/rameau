@@ -192,7 +192,7 @@ class Model(AbstractWrapper):
         )
         _check_literal(header_type, ["id", "name"])
         return self._input_to_dataframe(
-            getattr(self.inputs, variable), header_type
+            getattr(self.inputs, variable), header_type, True
         )
 
     @staticmethod

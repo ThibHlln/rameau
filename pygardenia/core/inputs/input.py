@@ -28,7 +28,7 @@ class Input(AbstractWrapper):
         Dates of the time series represented as a
         :py:class:`pandas.DatetimeIndex` datetime index. If not provided, a
         default daily datetime index starting from 1900-01-01.
-    nodata : int, optional.
+    nodata : float, optional.
         Integer value corresponding to missing data in the two-dimensional array.
     """
 
@@ -39,11 +39,11 @@ class Input(AbstractWrapper):
             self,
             data: np.ndarray[float, float],
             dates: Optional[pd.DatetimeIndex] = None,
-            nodata: int = -9999.
+            nodata: float = 1e+20
         ) -> None: 
         self._init_c()
 
-        self.nodata = int(nodata)
+        self.nodata = float(nodata)
         self.data = data
 
         ntimestep = data.shape[0]
@@ -61,11 +61,11 @@ class Input(AbstractWrapper):
         self.dates = dates
     
     @property
-    def nodata(self) -> int:
+    def nodata(self) -> float:
         return self._m.getNodata()
 
     @nodata.setter
-    def nodata(self, v: int) -> None:
+    def nodata(self, v: float) -> None:
         self._m.setNodata(v)
 
     @property

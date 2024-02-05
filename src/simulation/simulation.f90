@@ -616,22 +616,22 @@ contains
             metrics_river(:)%nse = nse( &
                 ic%riverobs%data(jstart:jend, :), &
                 oc%riverflow%data(jstart:jend, :), &
-                -2 &
+                -2. &
             )
             metrics_river(:)%kge = kge( &
                 ic%riverobs%data(jstart:jend, :), &
                 oc%riverflow%data(jstart:jend, :), &
-                -2 &
+                -2. &
             )
             metrics_river(:)%kge_2012 = kge_2012( &
                 ic%riverobs%data(jstart:jend, :), &
                 oc%riverflow%data(jstart:jend, :), &
-                -2 &
+                -2. &
             )
             metrics_river(:)%ratio = ratio( &
                 ic%riverobs%data(jstart:jend, :), &
                 oc%riverflow%data(jstart:jend, :), &
-                -2 &
+                -2. &
             )
             sqrt_riverobs = ic%riverobs
             call sqrt_riverobs%transform("square root")
@@ -640,17 +640,17 @@ contains
             metrics_river(:)%nse_sqrt = nse( &
                 sqrt_riverobs%data(jstart:jend, :), &
                 sqrt_riverflow%data(jstart:jend, :), &
-                -2 &
+                -2. &
             )
             metrics_river(:)%kge_sqrt = kge( &
                 sqrt_riverobs%data(jstart:jend, :), &
                 sqrt_riverflow%data(jstart:jend, :), &
-                -2 &
+                -2. &
             )
             metrics_river(:)%kge_2012_sqrt = kge_2012( &
                 sqrt_riverobs%data(jstart:jend, :), &
                 sqrt_riverflow%data(jstart:jend, :), &
-                -2 &
+                -2. &
             )
             log_riverobs = ic%riverobs
             call log_riverobs%transform("log")
@@ -659,17 +659,17 @@ contains
             metrics_river(:)%nse_log = nse( &
                 log_riverobs%data(jstart:jend, :), &
                 log_riverflow%data(jstart:jend, :), &
-                -2 &
+                -2. &
             )
             metrics_river(:)%kge_log = kge( &
                 log_riverobs%data(jstart:jend, :), &
                 log_riverflow%data(jstart:jend, :), &
-                -2 &
+                -2. &
             )
             metrics_river(:)%kge_2012_log = kge_2012( &
                 log_riverobs%data(jstart:jend, :), &
                 log_riverflow%data(jstart:jend, :), &
-                -2 &
+                -2. &
             )
         else
             metrics_river(:)%nse = 1e+20
@@ -689,7 +689,7 @@ contains
             metrics_gw(:)%nse = nse( &
                 ic%groundwaterobs%data(jstart:jend, :), &
                 oc%watertable%data(jstart:jend, :), &
-                9999 &
+                9999. &
             )
         else
             metrics_gw(:)%nse = 1e+20

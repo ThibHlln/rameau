@@ -6,8 +6,8 @@ using namespace nb::literals;
 
 extern "C" void input_alloc(void *ptr);
 extern "C" void input_dealloc(void *ptr);
-extern "C" void input_get_nodata(void *ptr, int *val);
-extern "C" void input_set_nodata(void *ptr, int *val);
+extern "C" void input_get_nodata(void *ptr, float *val);
+extern "C" void input_set_nodata(void *ptr, float *val);
 extern "C" void input_get_nwatershed(void *ptr, int *val);
 extern "C" void input_set_nwatershed(void *ptr, int *val);
 //extern "C" void input_get_ntimestep(void *ptr, int *val);
@@ -31,12 +31,12 @@ CInput::~CInput() {
     }
 }
 
-void CInput::setNodata(int &v) {
+void CInput::setNodata(float &v) {
     input_set_nodata(&_ptr, &v);
 }
 
-int CInput::getNodata() {
-    int v;
+float CInput::getNodata() {
+    float v;
     input_get_nodata(&_ptr, &v);
     return v;
 }
