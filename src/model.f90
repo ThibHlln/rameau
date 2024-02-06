@@ -404,7 +404,7 @@ contains
         )
 
         call sim%init(self%sim_opts, inputc, outputc, self%watershed_tree)
-        call sim%run(self%init_statesc)
+        call sim%super_run(self%init_statesc)
         call sim%set_metrics()
         call sim%set_final_states()
     end subroutine

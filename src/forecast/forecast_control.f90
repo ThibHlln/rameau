@@ -160,7 +160,7 @@ contains
         integer :: i
 
         self%deltat = deltat(self%iemission)
-        if (.not. all(deltat(:) == self%deltat)) then
+        if (.not. all(deltat == self%deltat)) then
             call fatal_error(error, "Forecast not allowed with variable timesteps")
             return
         endif
@@ -197,7 +197,7 @@ contains
 
         if (allocated(self%year_members)) deallocate(self%year_members)
         allocate(self%year_members(size(self%fcast%year_members)))
-        self%year_members(:) = self%fcast%year_members(:)
+        self%year_members = self%fcast%year_members
 
         ! If necessary, add no rain
         call self%set_norain()
@@ -219,11 +219,11 @@ contains
         if (self%fcast%norain) then
             nmembers = size(self%year_members)
             allocate(tmp(nmembers))
-            tmp(:) = self%year_members
+            tmp = self%year_members
             deallocate(self%year_members)
             allocate(self%year_members(nmembers + 1))
             self%year_members(1) = tmp(1)
-            self%year_members(2:nmembers + 1) = tmp(:)
+            self%year_members(2:nmembers + 1) = tmp
             deallocate(tmp)
         endif
     end subroutine
@@ -278,7 +278,7 @@ contains
         type(states_collection), intent(inout) :: final_states
 
         ! Run until emission date
-        call sim%run(init_states, iend=self%iemission)
+        call sim%super_run(init_states, iend=self%iemission)
         call sim%set_final_states()
         ! Get emission states
         call sim%watershed_tree%get_states(final_states)
@@ -400,13 +400,11 @@ contains
                 endif
             endif
 
-            call sim%local_run( &
+            call sim%run( &
                 emit_states, &
                 self%iemission + 1, &
                 self%iemission + self%ntimestep &
             )
-            call sim%watertable_simulation()
-            call sim%riverflow_accumulation()
 
             oc_local%riverflow(i)%data(:, :) = oc%riverflow%data( &
                 self%iemission + 1:self%iemission + self%ntimestep, : &
@@ -526,7 +524,7 @@ contains
             data_sim(i)%data(1, :) = data_sim(i)%data(1, :) - error
             do j = 2, self%ntimestep
                 data_sim(i)%data(j, :) = data_sim(i)%data(j, :) - error * coeff2
-                coeff2 = coeff2(:) * coeff(:)
+                coeff2 = coeff2 * coeff
                 if (all(coeff2 == 0.0)) then
                     exit
                 endif

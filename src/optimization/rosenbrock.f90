@@ -36,8 +36,6 @@ module mod_rosenbrock
     type, public :: rosenbrock
         type(opti_simulation) :: sim
         integer :: n
-        integer :: iopti_start
-        integer :: iopti_end
         type(input) :: riverobs
         type(optimization_settings) :: opt
         type(states_collection) :: init_statesc
@@ -50,11 +48,6 @@ module mod_rosenbrock
         procedure :: update_opti
         procedure, private :: foptim
         procedure, private :: check_opti_obs
-        procedure, private :: check_opti_date
-        procedure, private :: check_groundwater_sameas
-        procedure, private :: regressions
-        procedure, private :: correlation_watertable
-        procedure, private :: correlation_riverflow
         procedure, private :: get_objective
         procedure, private :: get_param
         procedure, private :: set_param
@@ -67,37 +60,47 @@ contains
 
     subroutine init_rosen(self, sim, init_statesc, opt, error)
         class(rosenbrock), intent(inout) :: self
-        type(opti_simulation), intent(in) :: sim
+        type(opti_simulation), intent(inout) :: sim
         type(states_collection), intent(in) :: init_statesc
         type(optimization_settings), intent(in) :: opt
         type(error_type), allocatable, intent(out) :: error
 
-        real :: dt
         integer :: i, j
         integer, allocatable :: npara(:)
         integer :: n
+        integer :: iopti_start
+        integer :: iopti_end
 
         f1_prec = +1e+10
 
-        self%sim = sim
+        iopti_start = sim%sim_opts%istarting_date
+        iopti_end = size(sim%inputc%rainfall%dates)
+
         self%opt = opt
         self%init_statesc = init_statesc
 
-        self%iopti_start = sim%sim_opts%istarting_date
-        self%iopti_end = size(sim%inputc%rainfall%dates)
+        ! Init optimization simulation
+        call sim%init_opti(opt%starting_date, opt%ending_date, error)
+        if (allocated(error)) return
 
+        ! Transformation of riverobs
+        if (allocated(sim%inputc%riverobs%data)) then
+            self%riverobs = sim%inputc%riverobs
+            call self%riverobs%transform(opt%transformation)
+        endif
 
-        associate(bas => self%sim%watershed_tree%watersheds)
+        call self%opt%starting_date%init( &
+            sim%inputc%rainfall%dates(sim%iopti_start)%date &
+        )
 
-        do i = 1, self%sim%watershed_tree%nwatershed
-            if(bas(i)%gw%storage%regression .and. (bas(i)%gw%storage%coefficient%opti)) then
-                bas(i)%gw%storage%opti_regression = .true.
-                bas(i)%gw%storage%coefficient%opti = .false.
-            endif
-        enddo
+        call self%opt%ending_date%init( &
+            sim%inputc%rainfall%dates(sim%iopti_end)%date &
+        )
+
+        associate(bas => sim%watershed_tree%watersheds)
 
         ! Number of parameters for all watersheds except for confluence
-        n = self%sim%watershed_tree%nwatershed- self%sim%watershed_tree%nconfl
+        n = sim%watershed_tree%nwatershed- sim%watershed_tree%nconfl
         allocate(npara(n))
         do i = 1, n
             npara(i) = 23
@@ -105,6 +108,8 @@ contains
                 npara(i) = npara(i) + 5
             enddo
         enddo
+
+        self%sim = sim
 
         ! Allocations
         if (allocated(param)) deallocate(param)
@@ -123,23 +128,7 @@ contains
         ! Initialization for all watersheds
         self%mask_watershed = .true.
 
-        ! Check consitence of sameas option for groundwater reservoirs
-        do i = 1, self%sim%watershed_tree%nwatershed
-            do j = 1, size(bas(i)%gw%res)
-                call self%check_groundwater_sameas(bas(i)%gw%res(j)%exchanges, j, error)
-                if (allocated(error)) return
-                call self%check_groundwater_sameas(bas(i)%gw%res(j)%halflife%tdrain, j, error)
-                if (allocated(error)) return
-                call self%check_groundwater_sameas(bas(i)%gw%res(j)%halflife%tbaseflow, j, error)
-                if (allocated(error)) return
-                call self%check_groundwater_sameas(bas(i)%gw%res(j)%overflow%halflife%time, j, error)
-                if (allocated(error)) return
-                call self%check_groundwater_sameas(bas(i)%gw%res(j)%overflow%threshold, j, error)
-                if (allocated(error)) return
-            enddo
-        enddo
-
-        param(:) = parameter()
+        param = parameter()
         ! Transfer parameters from simulation to param(:)
         call self%get_param()
         ! Adjust opti according to sameas and adjust values 
@@ -147,7 +136,7 @@ contains
         call set_param_opti_and_bounds()
 
         ! Save optimization flags before defining id_watershed
-        param_opti_save(:) = param(:)%opti
+        param_opti_save = param%opti
 
         do i = 1, self%sim%watershed_tree%nwatershed
             param_reg_opti_save((i - 1) * 6 + 1) = bas(i)%gw%base_level%opti
@@ -157,6 +146,7 @@ contains
             param_reg_opti_save((i - 1) * 6 + 5) = bas(i)%pumping%gw%coefficient%opti
             param_reg_opti_save((i - 1) * 6 + 6) = bas(i)%pumping%river%coefficient%opti
         enddo
+        end associate
 
         ! Define param_id_watershed (id_watershed, indice of npara)
         ! It does not change for the rest of the simulation
@@ -165,77 +155,6 @@ contains
         ! Equalize values according to sameas for param(:)
         call self%set_param_sameas_values()
 
-        ! Check data
-        if ((.not.allocated(self%sim%inputc%groundwaterobs%data)) .and. &
-            (.not. allocated(self%sim%inputc%riverobs%data))) then
-            call fatal_error(error, "Observations needed for optimization.")
-            return
-        endif
-
-        if (any(bas(:)%river%weight /= 0.) .and. &
-            (.not. allocated(self%sim%inputc%riverobs%data))) then
-            call fatal_error(error, "River observations needed for optimization.")
-            return
-        endif
-
-        if (any(bas(:)%gw%weight /= 0.) .and. &
-            (.not. allocated(self%sim%inputc%groundwaterobs%data))) then
-            call fatal_error(error, "Groundwater observations needed for optimization.")
-            return
-        endif
-
-        if (any(bas(:)%river%area%opti)) then
-            dt = real(sim%deltat(1))
-            if (.not. all(sim%deltat == dt)) then
-                call fatal_error(error, ("Area optimization through regression &
-                                   & not allowed with variable timesteps"))
-                return
-            endif
-        endif
-
-        call self%check_opti_date(opt%starting_date%date_sec, self%iopti_start)
-        if (self%iopti_start < 0) then
-            self%iopti_start = self%sim%sim_opts%istarting_date
-        else if (self%iopti_start < self%sim%sim_opts%istarting_date) then
-            call fatal_error(error, &
-                'Optimization starting date older than simulation starting date' &
-            )
-            return
-        else if (self%iopti_start == 0) then
-            call fatal_error(error, &
-                'Optimization starting date not included in time steps.' &
-            )
-            return
-        endif
-        call self%opt%starting_date%init( &
-            self%sim%inputc%rainfall%dates(self%iopti_start)%date &
-        )
-
-        call self%check_opti_date(opt%ending_date%date_sec, self%iopti_end)
-        if (self%iopti_end < 0) then
-            self%iopti_end = self%sim%ntimestep
-        else if (self%iopti_end < self%iopti_start) then
-            call fatal_error(error, &
-                'Optimization ending date older than optimization starting date' &
-            )
-            return
-        else if (self%iopti_end == 0) then
-            call fatal_error(error, &
-                'Optimization ending date not included in time steps.' &
-            )
-            return
-        endif
-        call self%opt%ending_date%init( &
-            self%sim%inputc%rainfall%dates(self%iopti_end)%date &
-        )
-
-        ! Transformation of riverobs
-        if (allocated(self%sim%inputc%riverobs%data)) then
-            self%riverobs = self%sim%inputc%riverobs
-            call self%riverobs%transform(opt%transformation)
-        endif
-
-        end associate
     end subroutine
 
     subroutine set_param_id_watershed(self, npara)
@@ -264,31 +183,6 @@ contains
         enddo
     end subroutine
 
-    subroutine check_groundwater_sameas(self, par, ires, error)
-        class(rosenbrock), intent(inout) :: self
-        type(parameter), intent(in) :: par
-        integer, intent(in) :: ires
-        type(error_type), allocatable, intent(out) :: error
-
-        integer :: i
-        integer :: id
-
-        id = par%sameas
-        if (id /= 0) then
-            do i = 1, self%sim%watershed_tree%nwatershed
-                if (self%sim%watershed_tree%watersheds(i)%id_watershed == id) then
-                    if (ires > size(self%sim%watershed_tree%watersheds(i)%gw%res)) then
-                        call fatal_error( &
-                            error, &
-                            "Error in sameas option for groundwater" &
-                        )
-                        return
-                    endif
-                endif
-            enddo
-        endif
-    end subroutine
-
     subroutine finalize_rosen(self, sim)
         class(rosenbrock), intent(inout) :: self
         type(opti_simulation), intent(inout) :: sim
@@ -303,39 +197,9 @@ contains
             endif
         enddo
 
-        sim%watershed_tree%watersheds(:) = self%sim%watershed_tree%watersheds(:)
+        sim%watershed_tree%watersheds = self%sim%watershed_tree%watersheds
 
         end associate
-    end subroutine
-
-    subroutine check_opti_date(self, date, iopti)
-        class(rosenbrock), intent(inout) :: self
-        integer(i8), intent(in) :: date
-        integer, intent(out) :: iopti
-
-        integer :: iopti_gw = 0
-        integer :: iopti_river = 0
-
-        integer(i8) :: ii
-
-        iopti = -1
-
-        if (date /= huge(ii)) then
-            if (allocated(self%sim%inputc%riverobs%dates)) then
-                iopti_river = findloc( &
-                    self%sim%inputc%riverobs%dates%date_sec, date, dim=1 &
-                )
-            endif
-
-            if (allocated(self%sim%inputc%groundwaterobs%dates)) then
-                iopti_gw = findloc( &
-                    self%sim%inputc%groundwaterobs%dates%date_sec, &
-                    date, dim=1 &
-                )
-            endif
-
-            iopti = max(iopti_river, iopti_gw)
-        endif
     end subroutine
 
     subroutine update_mask(self, mask, error)
@@ -435,12 +299,12 @@ contains
     end subroutine
 
     subroutine set_param_opti_and_bounds()
-        where(param(:)%sameas /= 0) param(:)%opti = .false.
-        where(param(:)%opti)
-            where(param(:)%value < param(:)%lower) &
-                param(:)%value = param(:)%lower + 1e-4
-            where(param(:)%value > param(:)%upper) &
-                param(:)%value = param(:)%upper - 1e-4
+        where(param%sameas /= 0) param%opti = .false.
+        where(param%opti)
+            where(param%value < param%lower) &
+                param%value = param%lower + 1e-4
+            where(param%value > param%upper) &
+                param%value = param%upper - 1e-4
         end where
     end subroutine
 
@@ -489,8 +353,8 @@ contains
 
         associate(bas => self%sim%watershed_tree%watersheds)
 
-        if (all(bas(mask_index_watershed(:))%river%weight == 0.) .and. &
-            all(bas(mask_index_watershed(:))%gw%weight == 0.)) then
+        if (all(bas(mask_index_watershed)%river%weight == 0.) .and. &
+            all(bas(mask_index_watershed)%gw%weight == 0.)) then
             message = "All weights are equal to zero for optimization of watersheds:"
             do i = 1, size(mask_index_watershed)
                 write(yywatershed, '(X, I0)') mask_index_watershed(i)
@@ -505,7 +369,7 @@ contains
         do i = 1, size(mask_index_watershed)
             if (bas(mask_index_watershed(i))%river%weight /= 0.) then
                 if (all(robs%data( &
-                        self%iopti_start:self%iopti_end, mask_index_watershed(i) &
+                        self%sim%iopti_start:self%sim%iopti_end, mask_index_watershed(i) &
                     ) == robs%nodata)) then
                     skip = .true.
                     exit
@@ -513,7 +377,7 @@ contains
             endif
             if (bas(mask_index_watershed(i))%gw%weight /= 0.) then
                 if (all(gwobs%data( &
-                    self%iopti_start:self%iopti_end, mask_index_watershed(i) &
+                    self%sim%iopti_start:self%sim%iopti_end, mask_index_watershed(i) &
                 ) == gwobs%nodata)) then
                     skip = .true.
                     exit
@@ -528,314 +392,6 @@ contains
             message = message // trim(yywatershed)
             call fatal_error(error, trim(message))
             return
-        endif
-
-        end associate
-    end subroutine
-
-    subroutine regressions(self)
-        class(rosenbrock), intent(inout) :: self
-
-        integer :: i, j
-        logical, allocatable :: done(:)
-
-        allocate(done(self%sim%watershed_tree%nwatershed))
-
-        done(:) = .false.
-
-        if (allocated(self%sim%inputc%groundwaterobs%data)) then
-            do i = 1, self%sim%watershed_tree%nwatershed
-                call self%correlation_watertable( &
-                    i, &
-                    self%sim%inputc%groundwaterobs%data(:, i), &
-                    self%sim%inputc%groundwaterobs%nodata &
-                )
-            enddo
-
-            call self%sim%watertable_simulation()
-        endif
-
-        associate(watersheds => self%sim%watershed_tree%watersheds, &
-            oc => self%sim%outputc)
-
-        self%sim%rdelay(:, :) = 0.0
-        do i = 1, maxval(watersheds%strahler_order)
-            self%sim%mask(:) = .false.
-            where(watersheds(:)%strahler_order == i) self%sim%mask(:) = .true.
-            do while (any(self%sim%mask))
-                do j = 1, self%sim%watershed_tree%nwatershed
-                    if (self%sim%mask(j)) then
-                        if (watersheds(j)%is_source) then
-                            call self%correlation_riverflow( &
-                                j, self%sim%inputc%riverobs%data(:, j), &
-                                self%sim%inputc%riverobs%nodata &
-                            )
-                            call self%sim%riverflow_sum(j)
-                            self%sim%mask(j) = .false.
-                            done(j) = .true.
-                        else if (.not. all(self%sim%mask(watersheds(j)%iupstream))) then
-                            if (all(done(watersheds(j)%iupstream))) then
-                                self%sim%rdelay(:, 1:size(watersheds(j)%iupstream)) = &
-                                    self%sim%delayed_data(j)
-                                self%sim%delayed_riverflow(:) = &
-                                    sum(self%sim%rdelay(:, 1:size(watersheds(j)%iupstream)), dim=2)
-                                call self%correlation_riverflow( &
-                                    j, &
-                                    self%sim%inputc%riverobs%data(:, j) - self%sim%delayed_riverflow(:), &
-                                    self%sim%inputc%riverobs%nodata &
-                                )
-                                call self%sim%riverflow_sum(j)
-                                oc%riverflow%data(:, j) = oc%riverflow%data(:, j) + &
-                                    self%sim%delayed_riverflow(:)
-                                self%sim%mask(j) = .false.
-                                done(j) = .true.
-                            endif
-                        endif
-                    endif
-                enddo
-            enddo
-        enddo
-
-        end associate
-    end subroutine
-
-    subroutine correlation_riverflow(self, ibas, y, nodata)
-        class(rosenbrock), intent(inout) :: self
-        integer, intent(in) :: ibas
-        real, intent(in) :: y(:)
-        real, intent(in) :: nodata
-
-        type(ridge_regression) :: ridge
-        real, allocatable :: tmp(:)
-        integer :: n, m
-        integer :: i
-        integer :: ipos_area = 0
-        integer :: ipos_pump_coef = 0
-        integer :: ipos_min_flow = 0
-        real :: r
-        
-        associate( &
-            watersheds => self%sim%watershed_tree%watersheds, &
-            dt => self%sim%deltat(:), &
-            oc => self%sim%outputc &
-        )
-
-        n = 0
-
-        if (watersheds(ibas)%river%area%opti) then
-            n = n + 1
-            ipos_area = n
-        endif
-        if (watersheds(ibas)%pumping%river%coefficient%opti) then
-            n = n + 1
-            ipos_pump_coef = n
-        endif
-        if (watersheds(ibas)%river%minimum_riverflow%opti) then
-            n = n + 1
-            ipos_min_flow = n
-            if (n == 1) then
-                n = n + 1
-                ipos_area = n
-            endif
-        endif
-
-        if (n == 0) then
-            return
-        endif
-        
-        m = count((y(self%iopti_start:self%iopti_end) /= nodata))
-
-        allocate(ridge%x(n))
-        do i = 1, n
-            allocate(ridge%x(i)%value(m))
-        enddo
-        allocate(ridge%y%value(m))
-        allocate(ridge%ys%value(m))
-        allocate(ridge%s(n))
-        allocate(tmp(m))
-
-        ridge%y%value = pack(y(self%iopti_start:self%iopti_end), &
-            y(self%iopti_start:self%iopti_end) /= nodata)
-
-        tmp(:) = pack( &
-                oc%riverflow_local%data( &
-                    self%iopti_start:self%iopti_end,  &
-                    ibas &
-                ), &
-                y(self%iopti_start:self%iopti_end) /= nodata &
-            )
-        if (ipos_area > 0) then
-            ridge%x(ipos_area)%value = tmp
-        else
-            ! If no area optimization, remove the contribution
-            ridge%y%value(:) = ridge%y%value(:) - &
-                watersheds(ibas)%river%area%value * 1e+3 * tmp(:) / real(dt(1)) ! mm/dt => m3/s and km2 => m2
-        endif
-
-        if (allocated(self%sim%riverpumping%data)) then
-            tmp(:) = pack( &
-                    self%sim%riverpumping%data( &
-                        self%iopti_start:self%iopti_end, &
-                        ibas &
-                    ), &
-                    y(self%iopti_start:self%iopti_end) /= nodata &
-                )
-            if (ipos_pump_coef > 0) then
-                ridge%x(ipos_pump_coef)%value = tmp(:)
-            else
-            ! If no coefficient optimization, remove the contribution
-                ridge%y%value(:) = ridge%y%value(:) - watersheds(ibas)%pumping%river%coefficient%value * tmp(:)
-            endif
-        endif
-
-        if (ipos_min_flow > 0) then
-            ridge%x(ipos_min_flow)%value = [(1, i=1, m)]
-        endif
-
-        call ridge%standardize()
-
-        if (.not. all(ridge%x%std == 0)) then
-            ! Not possible if infinite slope
-            if (((ipos_min_flow> 0) .and. n > 2)) then
-                call ridge%k_fold_cross_validation(r)
-            else if (n > 1) then
-                call ridge%k_fold_cross_validation(r)
-            else
-                call ridge%quasi_newton_ridge(0., 0., 0, r)
-            endif
-            call ridge%destandardize()
-
-            if (watersheds(ibas)%river%area%opti) then
-                watersheds(ibas)%river%area%value = ridge%s(ipos_area)  * 1e-3 * real(dt(1)) ! m3/mm to km2
-            endif
-            if (watersheds(ibas)%river%minimum_riverflow%opti) then
-                watersheds(ibas)%river%minimum_riverflow%value = max(ridge%s(ipos_min_flow), 0.)
-            endif
-            if (watersheds(ibas)%pumping%river%coefficient%opti) then
-                watersheds(ibas)%pumping%river%coefficient%value = ridge%s(ipos_pump_coef)
-            endif
-        endif
-
-        end associate
-    end subroutine
-
-    subroutine correlation_watertable(self, ibas, y, nodata)
-        class(rosenbrock), intent(inout) :: self
-        integer, intent(in) :: ibas
-        real, intent(in) :: y(:)
-        real, intent(in) :: nodata
-
-        type(ridge_regression) :: ridge
-        real, allocatable :: tmp(:)
-        integer :: n, m
-        integer :: i
-        integer :: ipos_storage
-        integer :: ipos_base_level
-        integer :: ipos_pump_coef
-        real :: r
-
-        ipos_storage = 0
-        ipos_base_level = 0
-        ipos_pump_coef = 0
-
-        associate(watersheds => self%sim%watershed_tree%watersheds, &
-            nres => self%sim%watershed_tree%watersheds(ibas)%gw%observed_reservoir, &
-            oc => self%sim%outputc)
-
-        n = 0
-
-        if (watersheds(ibas)%gw%storage%opti_regression) then
-            n = n + 1
-            ipos_storage = n
-        endif
-        if (watersheds(ibas)%pumping%gw%coefficient%opti) then
-            n = n + 1
-            ipos_pump_coef = n
-        endif
-        if (watersheds(ibas)%gw%base_level%opti) then
-            n = n + 1
-            ipos_base_level = n
-            if (n == 1) then
-                n = n + 1
-                ipos_storage = n
-            endif
-        endif
-        
-
-        if (n == 0) return
-        
-        m = count((y(self%iopti_start:self%iopti_end) /= nodata))
-
-        allocate(ridge%x(n))
-        do i = 1, n
-            allocate(ridge%x(i)%value(m))
-        enddo
-        allocate(ridge%y%value(m))
-        allocate(ridge%ys%value(m))
-        allocate(ridge%s(n))
-        allocate(tmp(m))
-
-        ridge%y%value = pack(y(self%iopti_start:self%iopti_end), &
-            y(self%iopti_start:self%iopti_end) /= nodata)
-
-        tmp = pack( &
-            oc%gw_state(nres)%data( &
-                self%iopti_start:self%iopti_end, ibas &
-            ), &
-            y(self%iopti_start:self%iopti_end) /= nodata &
-        )
-
-        if (ipos_storage > 0) then
-            ridge%x(ipos_storage)%value = tmp
-        else
-            ridge%y%value = ridge%y%value - tmp * 0.1 &
-                / watersheds(ibas)%gw%storage%coefficient%value
-        endif
-
-        if (allocated(self%sim%groundwaterpumping%data)) then
-            tmp = pack( &
-                self%sim%groundwaterpumping%data( &
-                    self%iopti_start:self%iopti_end, ibas &
-                ), &
-                y(self%iopti_start:self%iopti_end) /= nodata &
-            )
-
-            if (ipos_pump_coef > 0) then
-                ridge%x(ipos_pump_coef)%value = tmp
-            else
-                ridge%y%value = ridge%y%value - &
-                    watersheds(ibas)%gw%base_level%value
-            endif
-        endif
-
-        if (ipos_base_level > 0) then
-            ridge%x(ipos_base_level)%value = [(1, i=1, m)]
-        else
-            ridge%y%value = ridge%y%value - watersheds(ibas)%gw%base_level%value
-        endif
-
-        call ridge%standardize()
-
-        if (.not. all(ridge%x%std == 0)) then
-            ! Not possible if infinite slope
-            if (((ipos_base_level > 0) .and. n > 2)) then
-                call ridge%k_fold_cross_validation(r)
-            else if (n > 1) then
-                call ridge%k_fold_cross_validation(r)
-            else
-                call ridge%quasi_newton_ridge(0., 0., 0, r)
-            endif
-            call ridge%destandardize()
-
-            if (watersheds(ibas)%gw%base_level%opti) then
-                watersheds(ibas)%gw%base_level%value = ridge%s(ipos_base_level)
-            endif
-            if (watersheds(ibas)%gw%storage%opti_regression) then
-                watersheds(ibas)%gw%storage%coefficient%value = 1. / (1000 * ridge%s(ipos_storage)) * 100
-            endif
-            if (watersheds(ibas)%pumping%gw%coefficient%opti) then
-                watersheds(ibas)%pumping%gw%coefficient%value = ridge%s(ipos_pump_coef)
-            endif
         endif
 
         end associate
@@ -995,50 +551,50 @@ contains
         allocate(na_gw(self%sim%watershed_tree%nwatershed))
         allocate(na_river(self%sim%watershed_tree%nwatershed))
 
-        if (any(bas(mask_index_watershed(:))%river%weight /= 0.)) then
+        if (any(bas(mask_index_watershed)%river%weight /= 0.)) then
             tmp_out = oc%riverflow
             call tmp_out%transform(self%opt%transformation)
             ! na_river only computed for mask_index_watershed
             na_river = fobj_riv( &
                 self%riverobs%data( &
-                    self%iopti_start:self%iopti_end, mask_index_watershed(:) &
+                    self%sim%iopti_start:self%sim%iopti_end, mask_index_watershed &
                 ), &
                 tmp_out%data( &
-                    self%iopti_start:self%iopti_end, mask_index_watershed(:) &
+                    self%sim%iopti_start:self%sim%iopti_end, mask_index_watershed &
                 ), &
                 tmp_out%nodata &
             )
-            tmp = tmp + sum(bas(mask_index_watershed(:))%river%weight, mask=na_river(:) /= 1e+20)
+            tmp = tmp + sum(bas(mask_index_watershed)%river%weight, mask=na_river /= 1e+20)
         endif
             
-        if (any(bas(mask_index_watershed(:))%gw%weight /= 0.)) then
+        if (any(bas(mask_index_watershed)%gw%weight /= 0.)) then
             tmp_out = oc%watertable
             ! na_gw only computed for mask_index_watershed
             na_gw = nse( &
                 ic%groundwaterobs%data( &
-                    self%iopti_start:self%iopti_end, mask_index_watershed(:) &
+                    self%sim%iopti_start:self%sim%iopti_end, mask_index_watershed &
                 ), &
                 tmp_out%data( &
-                    self%iopti_start:self%iopti_end, mask_index_watershed(:) &
+                    self%sim%iopti_start:self%sim%iopti_end, mask_index_watershed &
                 ), &
                 tmp_out%nodata &
             )
-            tmp = tmp +  sum(bas(mask_index_watershed(:))%gw%weight, mask=na_gw(:) /= 1e+20)
+            tmp = tmp +  sum(bas(mask_index_watershed)%gw%weight, mask=na_gw /= 1e+20)
         endif
 
-        if (any(bas(mask_index_watershed(:))%river%weight /= 0.)) then
+        if (any(bas(mask_index_watershed)%river%weight /= 0.)) then
             objective = objective - &
                 sum( &
-                    na_river(:) * bas(mask_index_watershed(:))%river%weight / tmp, &
-                    mask=na_river(:) /= 1e+20 &
+                    na_river * bas(mask_index_watershed)%river%weight / tmp, &
+                    mask=na_river /= 1e+20 &
                 )
         endif
 
-        if (any(bas(mask_index_watershed(:))%gw%weight /= 0.)) then
+        if (any(bas(mask_index_watershed)%gw%weight /= 0.)) then
             objective = objective - &
                 sum( &
-                    na_gw(:) * bas(mask_index_watershed(:))%gw%weight / tmp, &
-                    mask=na_gw(:) /= 1e+20 &
+                    na_gw * bas(mask_index_watershed)%gw%weight / tmp, &
+                    mask=na_gw /= 1e+20 &
                 )
         endif
 
@@ -1071,12 +627,11 @@ contains
         call self%sim%apply_spinup( &
             self%init_statesc, init_spinup_states &
         )
-        call self%sim%local_run( &
+        call self%sim%run( &
             init_spinup_states, &
             self%sim%sim_opts%istarting_date, &
             self%sim%ntimestep &
         )
-        call self%regressions()
 
         ! Set threshold effect only for parameter opti = True
         ! inside simulation (not in param)
@@ -1200,7 +755,7 @@ contains
         ! Itération Zéro : K = 0
         call self%foptim(xpar, k, f1, xprim)
         j = 0
-        xpar(:) = xprim(:)
+        xpar = xprim
         f0 = f1
         df = 0.
         if (k >= self%opt%maxit) return
@@ -1217,9 +772,9 @@ contains
             ! e() = "Pas" pour l'exploration
             if (i_reinit == 1) then
                 i_reinit = 0
-                e(:) = 0.1
-                a3(:) = 2.
-                d(:) = 0.
+                e = 0.1
+                a3 = 2.
+                d = 0.
             endif
             j = 1
             bal_axe_j: do while (.true.)
@@ -1247,7 +802,7 @@ contains
                     ! Échec franc : Détérioration de plus de TOL
                     df = f1 - f0
                     ! On reprend les paramètres précedents et pour l'exploration -1/2 pas
-                    xpar(:) = xp(:)
+                    xpar = xp
                     e(j) = -0.5 * e(j)
                     if (a3(j) < 1.5) a3(j) = 0.
                 else
@@ -1283,7 +838,7 @@ contains
                     endif
                     ! Modification des paramètres
                     ! (Ici donc uniquement si Gain)
-                    xpar(:) = xprim(:)
+                    xpar = xprim
                     df = f0 - f1
                     if (lh /= 1) then
                         ! Ici : On ne touche pas une Borne
@@ -1293,7 +848,7 @@ contains
                             ! (On a peut être un effet de seuil)
                             ! (On avait multiplié E par 3 => On le redivise)
                             e(j) = e(j) / 3.
-                            xpar(:) = xp(:)
+                            xpar = xp
                         endif
                     endif
                     ! On actualise F0 = Meilleur critère rencontré

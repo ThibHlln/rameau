@@ -37,23 +37,23 @@ contains
         if (allocated(error)) return
 
         if (self%opt%method == "all") then
-            mask(:) = .true.
+            mask = .true.
             call rosen%update_mask(mask, error)
             if (allocated(error)) return
             call rosen%rosace_argum_tol_opt(1e-6)
         else if (self%opt%method == "independent") then
             do i = 1, sim%watershed_tree%nwatershed
-                mask(:) = .false.
+                mask = .false.
                 mask(i) = .true.
                 call rosen%update_mask(mask, error)
                 if (allocated(error)) return
                 call rosen%rosace_argum_tol_opt(1e-6)
             enddo
         else if (self%opt%method == "strahler") then
-            do i = 1, maxval(sim%watershed_tree%watersheds(:)%strahler_order)
-                mask(:) = .false.
-                where(sim%watershed_tree%watersheds(:)%strahler_order == i)  &
-                    mask(:) = .true.
+            do i = 1, maxval(sim%watershed_tree%watersheds%strahler_order)
+                mask = .false.
+                where(sim%watershed_tree%watersheds%strahler_order == i)  &
+                    mask = .true.
                 call rosen%update_mask(mask, error)
                 if (allocated(error)) return
                 call rosen%rosace_argum_tol_opt(1e-6)
@@ -64,9 +64,9 @@ contains
         call rosen%finalize(sim)
 
         ! Last run with the latest computed parameters
-        call sim%run(init_statesc)
+        call sim%super_run(init_statesc)
         call sim%set_metrics()
-        call sim%set_opti_metrics(rosen%iopti_start, rosen%iopti_end)
+        call sim%set_opti_metrics()
         call sim%set_final_states()
     end subroutine
 
