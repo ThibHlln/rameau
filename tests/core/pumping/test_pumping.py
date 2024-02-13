@@ -1,13 +1,13 @@
 import unittest
-from _helpers import deep_get
 
 from pygardenia.core.pumping import Pumping, PumpingReservoir
+from pygardenia.core import Parameter
 
 
 class TestPumping(unittest.TestCase):
     def setUp(self):
-        ref = dict(value=0.3, lower=0.1, upper=0.5, opti=True, sameas=1)
-        ref2 = dict(
+        ref = Parameter(value=0.3, lower=0.1, upper=0.5, opti=True, sameas=1)
+        ref2 = PumpingReservoir(
             halflife_fall=ref, halflife_rise=ref, coefficient=ref
         )
         self.refs = dict(river=ref2, groundwater=ref2)
@@ -23,16 +23,9 @@ class TestPumping(unittest.TestCase):
                 self.assertIsInstance(getattr(foo, key), PumpingReservoir)
     
     def test_properties_values(self):
-        foo = Pumping(
-            **{
-                key:self.refs[key]
-                for key in Pumping._computed_attributes
-            }
-        )
+        foo = Pumping(**self.refs)
         for key in Pumping._computed_attributes:
-            foo2 = foo[key]
-            for value1, value2 in zip(deep_get(self.refs), deep_get(foo2)):
-                self.assertEqual(value1, value2)
+            self.assertEqual(foo[key], self.refs[key])
     
     def test_init_type_error(self):
         class DummyType:

@@ -1,14 +1,13 @@
 import unittest
 
-from _helpers import deep_get
 
 from pygardenia.core.groundwater import GroundwaterReservoir
 from pygardenia.core import Parameter, OverflowParameters
 
 class TestGroundwaterReservoir(unittest.TestCase):
     def setUp(self):
-        ref = dict(value=0.3, lower=0.1, upper=0.5, opti=True, sameas=1)
-        overflow = dict(threshold=ref, halflife=ref)
+        ref = Parameter(value=0.3, lower=0.1, upper=0.5, opti=True, sameas=1)
+        overflow = OverflowParameters(threshold=ref, halflife=ref)
         self.refs = {
             "halflife_baseflow":ref, 
             "halflife_drainage": ref,
@@ -33,16 +32,9 @@ class TestGroundwaterReservoir(unittest.TestCase):
                 self.assertIsInstance(getattr(foo, key), instances[key])
     
     def test_properties_values(self):
-        foo = GroundwaterReservoir(
-            **{
-                key:self.refs[key]
-                for key in GroundwaterReservoir._computed_attributes
-            }
-        )
+        foo = GroundwaterReservoir(**self.refs)
         for key in GroundwaterReservoir._computed_attributes:
-            foo2 = foo[key]
-            for value1, value2 in zip(deep_get(self.refs), deep_get(foo2)):
-                self.assertEqual(value1, value2)
+            self.assertEqual(foo[key], self.refs[key])
     
     def test_init_type_error(self):
         class DummyType:

@@ -5,7 +5,7 @@ from pygardenia.core import Parameter
 
 class TestDegreedayParameters(unittest.TestCase):
     def setUp(self):
-        self.ref = dict(value=0.3, lower=0.1, upper=0.5, opti=True, sameas=1)
+        self.ref = Parameter(value=0.3, lower=0.1, upper=0.5, opti=True, sameas=1)
 
     def test_is_instance(self):
         foo = SnowCorrectionParameters()
@@ -18,16 +18,11 @@ class TestDegreedayParameters(unittest.TestCase):
                 self.assertIsInstance(getattr(foo, key), Parameter)
     
     def test_properties_values(self):
-        foo = SnowCorrectionParameters(
-            **{
-                key:self.ref
-                for key in SnowCorrectionParameters._computed_attributes
-            }
+        foo = SnowCorrectionParameters(**{
+            i:self.ref for i in SnowCorrectionParameters._computed_attributes}
         )
         for key in SnowCorrectionParameters._computed_attributes:
-            foo2 = foo[key]
-            for key_ref in self.ref:
-                self.assertAlmostEqual(foo2[key_ref], self.ref[key_ref])
+            self.assertAlmostEqual(foo[key], self.ref)
     
     def test_init_type_error(self):
         class DummyType:
