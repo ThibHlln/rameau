@@ -1,7 +1,7 @@
 python_sources = [
   '__init__.py',
-  'halflife_parameter.py',
-  'halflife_correction.py',
+  'forecast_parameter.py',
+  'forecast_correction.py',
 ]
 
 py.install_sources(

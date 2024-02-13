@@ -64,6 +64,7 @@ contains
         call rosen%finalize(sim)
 
         ! Last run with the latest computed parameters
+        sim%local_run => local_run_standard
         call sim%super_run(init_statesc)
         call sim%set_metrics()
         call sim%set_opti_metrics()

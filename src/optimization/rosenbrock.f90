@@ -624,9 +624,11 @@ contains
 
         call self%sim%outputc%init_to_zeros()
 
+        self%sim%local_run => local_run_standard
         call self%sim%apply_spinup( &
             self%init_statesc, init_spinup_states &
         )
+        self%sim%local_run => local_run_opti
         call self%sim%run( &
             init_spinup_states, &
             self%sim%sim_opts%istarting_date, &

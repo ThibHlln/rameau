@@ -14,6 +14,7 @@ module mod_forecast_control
     use mod_forecast_simulation
     use mod_states_collection
     use mod_forecast_quantiles
+    use mod_forecast_correction
     use mod_my_date
     use mod_member
 
@@ -175,6 +176,64 @@ contains
         end do
     end subroutine
 
+    subroutine set_kalman_date(cor, inputc, error)
+        type(forecast_correction), intent(inout) :: cor(:)
+        type(input_collection), intent(in) :: inputc
+        type(error_type), allocatable, intent(out) :: error
+
+        integer :: i
+        integer(i8) :: iopti
+
+        do i = 1, size(cor)
+            if (cor(i)%river%kalman_date%date_sec /= huge(ii)) then
+                if (.not. allocated(inputc%riverobs%data))  then
+                    call fatal_error(error, &
+                        "No river observations for kalman filter")
+                    return
+                endif
+                iopti = findloc( &
+                    inputc%rainfall%dates%date_sec, &
+                    cor(i)%river%kalman_date%date_sec, dim=1 &
+                )
+                if (iopti /= 0) then
+                    cor(i)%river%ikalman_start = iopti
+                else
+                    call fatal_error(error, &
+                        "River kalman date not found in simulation dates")
+                    return
+                endif
+            endif
+            if (cor(i)%groundwater%kalman_date%date_sec /= huge(ii)) then
+                if (.not. allocated(inputc%groundwaterobs%data))  then
+                    call fatal_error(error, &
+                        "No groundwater observations for kalman filter")
+                    return
+                endif
+                iopti = findloc( &
+                    inputc%rainfall%dates%date_sec, &
+                    cor(i)%groundwater%kalman_date%date_sec, dim=1 &
+                )
+                if (iopti /= 0) then
+                    cor(i)%groundwater%ikalman_start = iopti
+                else
+                    call fatal_error(error, &
+                        "Groundwater kalman date not found in simulation dates")
+                    return
+                endif
+            endif
+            iopti = min( &
+                cor(i)%river%ikalman_start, &
+                cor(i)%groundwater%ikalman_start &
+            )
+            if (iopti == huge(ii)) then
+                call fatal_error(error, &
+                    "Kalman correction set but no kalman dates defined")
+                return
+            endif
+        enddo
+
+    end subroutine
+
     subroutine config_forecast(self, inputc, watershed_tree, error)
         class(forecast_control), intent(inout) :: self
         type(input_collection), intent(inout) :: inputc
@@ -278,7 +337,13 @@ contains
         type(states_collection), intent(inout) :: final_states
 
         ! Run until emission date
+        if (self%fcast%correction == 'ekf') then
+            sim%local_run => local_run_kalman
+        else
+            sim%local_run => local_run_standard
+        endif
         call sim%super_run(init_states, iend=self%iemission)
+        sim%local_run => local_run_standard
         call sim%set_final_states()
         ! Get emission states
         call sim%watershed_tree%get_states(final_states)

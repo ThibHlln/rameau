@@ -32,6 +32,7 @@ module mod_keywords
     character(:), allocatable :: yhours
     character(:), allocatable :: yinput_format
     character(:), allocatable :: yis_confluence
+    character(:), allocatable :: ykalman_date
     character(:), allocatable :: ylast
     character(:), allocatable :: yloss
     character(:), allocatable :: ymax
@@ -133,6 +134,7 @@ contains
         call set_key(yhours, 'hours')
         call set_key(yinput_format, 'input_format')
         call set_key(yis_confluence, 'is_confluence')
+        call set_key(ykalman_date, 'kalman_date')
         call set_key(ylast, 'last')
         call set_key(yloss, 'loss')
         call set_key(ymax, 'upper')

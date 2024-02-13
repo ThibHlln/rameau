@@ -6,7 +6,8 @@ module mod_watershed
     use mod_transfer_reservoir
     use mod_snow_reservoir
     use mod_groundwater
-    use mod_halflife_correction
+    use mod_forecast_correction
+    use mod_extended_kalman_filter
 
     use mod_river
     use mod_meteo
@@ -29,7 +30,7 @@ module mod_watershed
         logical :: is_confluence = .false.
         
         type(meteo) :: meteo
-        type(halflife_correction) :: forecast
+        type(forecast_correction) :: forecast
 
         type(river) :: river
         type(groundwater) :: gw

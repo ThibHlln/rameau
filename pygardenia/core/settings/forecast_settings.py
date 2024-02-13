@@ -38,7 +38,7 @@ class ForecastSettings(AbstractWrapper):
             emission_date: Optional[datetime.datetime] = None,
             scope: Union[int, float] = datetime.timedelta(1),
             year_members: Optional[list[int]] = None,
-            correction: Optional[Literal["no", "halflife"]] = None,
+            correction: Optional[Literal["no", "halflife", "ekf"]] = None,
             pumping_date: Optional[datetime.datetime] = None,
             quantiles_output: bool = False,
             quantiles: Optional[list[int]] = [10, 20, 50, 80, 90],
@@ -61,7 +61,7 @@ class ForecastSettings(AbstractWrapper):
         if correction is None:
             correction = "no"
         _check_literal(
-            correction, ["no", "halflife"]
+            correction, ["no", "halflife", "ekf"]
         )
         self.correction = correction
 

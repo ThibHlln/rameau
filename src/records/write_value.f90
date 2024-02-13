@@ -1,11 +1,16 @@
 module mod_write_value
+    use kind_parameter, only : i8
     use mod_parameter
     use tomlf
     use mod_keywords
+    use mod_my_date
+    use datetime_compat
 
     implicit none
 
     private :: define_childs
+
+    integer(i8), private :: ii
 
     type childsptr
       type(toml_table), pointer :: p
@@ -19,6 +24,7 @@ module mod_write_value
         module procedure :: write_integer
         module procedure :: write_char
         module procedure :: write_parameter
+        module procedure :: write_datetime
     end interface write_value
 
 contains
@@ -57,57 +63,83 @@ contains
 
         if (write_all) then
             if ( &
-                all(b(:)%value == value%value) .or. &
-                all(b(:)%lower == value%lower) .or. &
-                all(b(:)%upper == value%upper) .or. &
-                all(b(:)%opti .eqv. value%opti) .or.&
-                all(b(:)%sameas == value%sameas)  &
+                all(b%value == value%value) .or. &
+                all(b%lower == value%lower) .or. &
+                all(b%upper == value%upper) .or. &
+                all(b%opti .eqv. value%opti) .or.&
+                all(b%sameas == value%sameas)  &
             ) then
                 call define_childs(table, label, key, size(key) + 1, childs)
                 childs(size(key) + 1)%p%inline = .true.
             endif
-            if (all(b(:)%value == value%value)) then
+            if (all(b%value == value%value)) then
                 call set_value(childs(size(key) + 1)%p, yval, anint(value%value * 1e5)/1e5)
             endif
-            if (all(b(:)%lower == value%lower)) then
+            if (all(b%lower == value%lower)) then
                 call set_value(childs(size(key) + 1)%p, ymin, anint(value%lower * 1e5)/1e5)
             endif
-            if (all(b(:)%upper == value%upper)) then
+            if (all(b%upper == value%upper)) then
                 call set_value(childs(size(key) + 1)%p, ymax, anint(value%upper * 1e5)/1e5)
             endif
-            if (all(b(:)%opti .eqv. value%opti)) then
+            if (all(b%opti .eqv. value%opti)) then
                 call set_value(childs(size(key) + 1)%p, yopti, value%opti)
             endif
-            if (all(b(:)%sameas == value%sameas)) then
+            if (all(b%sameas == value%sameas)) then
                 call set_value(childs(size(key) + 1)%p, ysameas, int(value%sameas))
             endif
         else
             if ( &
-                (.not. all(b(:)%value == value%value)) .or. &
-                (.not. all(b(:)%lower == value%lower)) .or. &
-                (.not. all(b(:)%upper == value%upper)) .or. &
-                (.not. all(b(:)%opti .eqv. value%opti)) .or.&
-                (.not. all(b(:)%sameas == value%sameas))  &
+                (.not. all(b%value == value%value)) .or. &
+                (.not. all(b%lower == value%lower)) .or. &
+                (.not. all(b%upper == value%upper)) .or. &
+                (.not. all(b%opti .eqv. value%opti)) .or.&
+                (.not. all(b%sameas == value%sameas))  &
             ) then
                 call define_childs(table, label, key, size(key) + 1, childs)
                 childs(size(key) + 1)%p%inline = .true.
             endif
-            if (.not. all(b(:)%value == value%value)) then
+            if (.not. all(b%value == value%value)) then
                 call set_value(childs(size(key) + 1)%p, yval, anint(value%value * 1e5)/1e5)
             endif
-            if (.not. all(b(:)%lower == value%lower)) then
+            if (.not. all(b%lower == value%lower)) then
                 call set_value(childs(size(key) + 1)%p, ymin, anint(value%lower* 1e5)/1e5)
             endif
-            if (.not. all(b(:)%upper == value%upper)) then
+            if (.not. all(b%upper == value%upper)) then
                 call set_value(childs(size(key) + 1)%p, ymax, anint(value%upper * 1e5)/1e5)
             endif
-            if (.not. all(b(:)%opti .eqv. value%opti)) then
+            if (.not. all(b%opti .eqv. value%opti)) then
                 call set_value(childs(size(key) + 1)%p, yopti, value%opti)
             endif
-            if (.not. all(b(:)%sameas == value%sameas)) then
+            if (.not. all(b%sameas == value%sameas)) then
                 call set_value(childs(size(key) + 1)%p, ysameas, int(value%sameas))
             endif
         endif
+    end subroutine 
+
+    subroutine write_datetime(table, label, key, value, b, write_all)
+        type(toml_table), intent(inout) :: table
+        character(len=*), intent(in) :: label
+        character(len=100), intent(in) :: key(:)
+        type(my_date), intent(in) :: value
+        type(my_date), intent(in) :: b(:)
+        logical, intent(in) :: write_all
+
+        type(childsptr), allocatable :: childs(:)
+
+        if (value%date_sec /= huge(ii)) then
+            if (write_all) then
+                if (all(b%date_sec == value%date_sec)) then
+                    call define_childs(table, label, key, size(key), childs)
+                    call set_value(childs(size(key))%p, trim(key(size(key))), value%date)
+                endif
+            else
+                if (.not. all(b%date_sec == value%date_sec)) then
+                    call define_childs(table, label, key, size(key), childs)
+                    call set_value(childs(size(key))%p, trim(key(size(key))), value%date)
+                endif
+            endif
+        endif
+
     end subroutine 
 
     subroutine write_real(table, label, key, value, b, write_all)
@@ -122,12 +154,12 @@ contains
 
 
         if (write_all) then
-            if (all(b(:) == value)) then
+            if (all(b == value)) then
                 call define_childs(table, label, key, size(key), childs)
                 call set_value(childs(size(key))%p, trim(key(size(key))), value)
             endif
         else
-            if (.not. all(b(:) == value)) then
+            if (.not. all(b == value)) then
                 call define_childs(table, label, key, size(key), childs)
                 call set_value(childs(size(key))%p, trim(key(size(key))), value)
             endif
@@ -146,12 +178,12 @@ contains
 
 
         if (write_all) then
-            if (all(b(:) == value)) then
+            if (all(b == value)) then
                 call define_childs(table, label, key, size(key), childs)
                 call set_value(childs(size(key))%p, trim(key(size(key))), value)
             endif
         else
-            if (.not. all(b(:) == value)) then
+            if (.not. all(b == value)) then
                 call define_childs(table, label, key, size(key), childs)
                 call set_value(childs(size(key))%p, trim(key(size(key))), value)
             endif
@@ -169,12 +201,12 @@ contains
         type(childsptr), allocatable :: childs(:)
 
         if (write_all) then
-            if (all(b(:) .eqv. value)) then
+            if (all(b .eqv. value)) then
                 call define_childs(table, label, key, size(key), childs)
                 call set_value(childs(size(key))%p, trim(key(size(key))), value)
             endif
         else
-            if (.not. all(b(:) .eqv. value)) then
+            if (.not. all(b .eqv. value)) then
                 call define_childs(table, label, key, size(key), childs)
                 call set_value(childs(size(key))%p, trim(key(size(key))), value)
             endif
@@ -192,15 +224,15 @@ contains
         type(childsptr), allocatable :: childs(:)
         integer :: i(size(b))
 
-        i = index(string=b(:), substring=value)
+        i = index(string=b, substring=value)
 
         if (write_all) then
-            if (all(i(:) == 1)) then
+            if (all(i == 1)) then
                 call define_childs(table, label, key, size(key), childs)
                 call set_value(childs(size(key))%p, trim(key(size(key))), trim(value))
             endif
         else
-            if (.not. all(i(:) == 1)) then
+            if (.not. all(i == 1)) then
                 call define_childs(table, label, key, size(key), childs)
                 call set_value(childs(size(key))%p, trim(key(size(key))), trim(value))
             endif

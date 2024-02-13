@@ -1,7 +1,7 @@
 
 python_sources = [
-  'test_halflife_parameter.py',
-  'test_halflife_correction.py',
+  'test_forecast_parameter.py',
+  'test_forecast_correction.py',
 ]
 
 py.install_sources(

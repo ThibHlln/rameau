@@ -21,17 +21,19 @@ module mod_simulation
         integer :: ntimestep
         integer, allocatable :: deltat(:)
         real, allocatable :: area(:)
+        real, allocatable :: flow_local(:)
         real :: t_min
+        procedure(abstract_local_run), pointer :: local_run
     contains
         procedure :: init => init_simulation
-        procedure, private :: input_correction
+        procedure :: input_correction
+        procedure :: convert_to_model_obs
         procedure :: apply_spinup
         procedure :: update_inputc
         procedure :: local_riverflow_sum
         procedure :: super_run
         procedure :: run
-        procedure :: local_run
-        procedure :: production_function
+        procedure :: production_function 
         procedure :: transfer_function
         procedure :: riverflow_sum
         procedure :: watertable_simulation
@@ -40,6 +42,16 @@ module mod_simulation
         procedure :: compute_metrics
         procedure :: set_final_states
     end type
+
+    abstract interface
+        subroutine abstract_local_run(self, istart, iend, ibas)
+            import simulation
+            class(simulation), intent(inout) :: self
+            integer, intent(in) :: istart
+            integer, intent(in) :: iend
+            integer, intent(in) :: ibas
+        end subroutine
+    end interface
 
 contains
 
@@ -82,6 +94,10 @@ contains
         if (allocated(self%deltat)) deallocate(self%deltat)
         allocate(self%deltat(self%ntimestep))
         self%deltat = self%inputc%deltat
+
+        if (allocated(self%flow_local)) deallocate(self%flow_local)
+        allocate(self%flow_local(self%ntimestep))
+        self%flow_local = 0.0
 
         if (allocated(self%inputc%riverpumping%data)) then
             self%riverpumping = self%inputc%riverpumping
@@ -187,10 +203,9 @@ contains
         end associate
     end subroutine
 
-    subroutine local_riverflow_sum(self, i, j, tmp)
+    subroutine local_riverflow_sum(self, i, j)
         class(simulation), intent(inout) :: self
         integer, intent(in) :: i, j
-        real, intent(inout) :: tmp(:)
 
         integer :: k
 
@@ -199,34 +214,31 @@ contains
             bas => self%watershed_tree%watersheds(j) &
         )
 
-        tmp(i) = oc%runoff%data(i, j)
+        self%flow_local(i) = oc%runoff%data(i, j)
 
         if ((trim(bas%transfer%overflow%loss) /= "loss") .and. &
             (trim(bas%transfer%overflow%loss) /= "groundwater")) then
-            tmp(i) = tmp(i) + oc%runoff_overflow%data(i, j)
+            self%flow_local(i) = self%flow_local(i) + oc%runoff_overflow%data(i, j)
         endif
 
         do k = 1, size(oc%baseflow)
-            tmp(i) = tmp(i) + oc%baseflow(k)%data(i,j)
-            tmp(i) = tmp(i) + oc%gw_overflow(k)%data(i,j)
-            tmp(i) = tmp(i) + oc%exchanges_flow(k)%data(i,j)
+            self%flow_local(i) = self%flow_local(i) + oc%baseflow(k)%data(i,j)
+            self%flow_local(i) = self%flow_local(i) + oc%gw_overflow(k)%data(i,j)
+            self%flow_local(i) = self%flow_local(i) + oc%exchanges_flow(k)%data(i,j)
         enddo
 
         end associate
     end subroutine
 
-    subroutine local_run(self, istart, iend, ibas)
+    subroutine local_run_standard(self, istart, iend, ibas)
         class(simulation), intent(inout) :: self
         integer, intent(in) :: istart
         integer, intent(in) :: iend
         integer, intent(in) :: ibas
         
-        real, allocatable :: flow(:)
-
         integer :: i
 
-        allocate(flow(self%ntimestep))
-        flow = 0.0
+        self%flow_local = 0.0
 
         associate( &
             watersheds => self%watershed_tree%watersheds, &
@@ -238,15 +250,29 @@ contains
                 call self%production_function(i, ibas)
                 call self%transfer_function(i, ibas)
             endif
-            call self%local_riverflow_sum(i, ibas, flow) ! mm
-            oc%riverflow_local%data(i, ibas) = &
-                watersheds(ibas)%river%concentration%delayed_flow(flow, i)
-            call self%riverflow_sum(i, ibas) ! Intantaneous m3/s
-            oc%riverflow%data(i, ibas) = oc%riverflow%data(i, ibas) + &
-                sum(self%delayed_data(i, ibas))
-            call self%watertable_simulation(i, ibas)
-            ! Analyse Kalman  -> update states for k and riverflow at i timestep
+            call self%convert_to_model_obs(i, ibas)
         enddo
+
+        end associate
+    end subroutine
+
+    subroutine convert_to_model_obs(self, istep, ibas)
+        class(simulation), intent(inout) :: self
+        integer, intent(in) :: istep
+        integer, intent(in) :: ibas
+
+        associate( &
+            watersheds => self%watershed_tree%watersheds, &
+            oc => self%outputc &
+        )
+
+        call self%local_riverflow_sum(istep, ibas) ! mm
+        oc%riverflow_local%data(istep, ibas) = &
+            watersheds(ibas)%river%concentration%delayed_flow(self%flow_local, istep)
+        call self%riverflow_sum(istep, ibas) ! Intantaneous m3/s
+        oc%riverflow%data(istep, ibas) = oc%riverflow%data(istep, ibas) + &
+            sum(self%delayed_data(istep, ibas))
+        call self%watertable_simulation(istep, ibas)
 
         end associate
     end subroutine
@@ -261,10 +287,7 @@ contains
         logical, allocatable :: mask(:)
         logical, allocatable :: done(:)
 
-        associate( &
-            watersheds => self%watershed_tree%watersheds, &
-            oc => self%outputc &
-        )
+        associate(watersheds => self%watershed_tree%watersheds)
 
         allocate(mask(self%watershed_tree%nwatershed))
         mask = .false.

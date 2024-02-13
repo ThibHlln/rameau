@@ -18,18 +18,13 @@ class TestOverflowParameters(unittest.TestCase):
         }
 
     def test_properties_instances(self):
+        foo = OverflowParameters(**self.refs)
         for key in OverflowParameters._computed_attributes:
             with self.subTest(key):
-                foo = OverflowParameters(**{key:self.refs[key]})
                 self.assertIsInstance(getattr(foo, key), self.instances[key])
     
     def test_properties_values(self):
-        foo = OverflowParameters(
-            **{
-                key:self.refs[key]
-                for key in OverflowParameters._computed_attributes
-            }
-        )
+        foo = OverflowParameters(**self.refs)
         keys = list(self.refs.keys())
         for key in keys[:2]:
             for value1 , value2 in zip(deep_get(self.refs[key]), deep_get(foo[key])):

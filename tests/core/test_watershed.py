@@ -8,7 +8,7 @@ from pygardenia.core import (
 from pygardenia.core.snow import SnowReservoir, DegreeDayParameters
 from pygardenia.core.pumping import Pumping, PumpingReservoir
 from pygardenia.core.groundwater import GroundwaterParameters, GroundwaterReservoir
-from pygardenia.core.forecast import HalflifeCorrection, HalflifeParameter
+from pygardenia.core.forecast import ForecastCorrection, ForecastParameter
 
 class TestWatershed(unittest.TestCase):
     def setUp(self):
@@ -53,8 +53,8 @@ class TestWatershed(unittest.TestCase):
                 columns=[3, 5],
                 weights=[1.2, 1.3]
             ),
-            "halflife_correction":HalflifeCorrection(
-                river=HalflifeParameter(halflife=0.2)
+            "forecast_correction":ForecastCorrection(
+                river=ForecastParameter(halflife=0.2)
             )
         }
 
@@ -75,7 +75,7 @@ class TestWatershed(unittest.TestCase):
             "pumping":Pumping,
             "groundwater":GroundwaterParameters,
             "meteo":Meteo,
-            "halflife_correction":HalflifeCorrection
+            "forecast_correction":ForecastCorrection
         }
         for key in Watershed._computed_attributes:
             with self.subTest(key):

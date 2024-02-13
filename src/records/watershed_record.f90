@@ -4,6 +4,7 @@ module mod_watershed_record
     use serde_error
     use tomlf
     use stdlib_sorting
+    use datetime_module
 
     use mod_pumping
     use mod_thornthwaite_reservoir
@@ -22,8 +23,8 @@ module mod_watershed_record
     use mod_gw_halflife
     use mod_degree_day
 
-    use mod_halflife_correction
-    use mod_halflife_parameter
+    use mod_forecast_correction
+    use mod_forecast_parameter
 
     use mod_maxcount
     use mod_write_value
@@ -175,14 +176,12 @@ contains
             input(i)%is_confluence = b
         enddo
 
-        call get_value(table, yforecast, child, requested=.false., stat=stat, origin=origin)
+        call get_value(table, yforecast, child, stat=stat, origin=origin)
         call error_message(yforecast, 'table', stat, origin, context, error)
         if (allocated(error)) return
 
-        if (associated(child)) then
-            call read_forecast(context, error, input%forecast, child)
-            if (allocated(error)) return
-        end if
+        call read_forecast(context, error, input%forecast, child)
+        if (allocated(error)) return
 
         call get_value(table, yriver, child, requested=.false., stat=stat, origin=origin)
         call error_message(yriver, 'table', stat, origin, context, error)
@@ -272,47 +271,53 @@ contains
     subroutine read_forecast(context, error, input, table)
         type(toml_context), intent(out) :: context
         type(error_type), allocatable, intent(out) :: error
-        type(halflife_correction), intent(inout) :: input(:)
+        type(forecast_correction), intent(inout) :: input(:)
         type(toml_table), intent(inout) :: table
 
         type(toml_table), pointer :: child
 
         integer :: stat, origin
 
-        call get_value(table, yriver, child, requested=.false., stat=stat, origin=origin)
+        call get_value(table, yriver, child, stat=stat, origin=origin)
         call error_message(yriver, 'table', stat, origin, context, error)
         if (allocated(error)) return
 
-        if (associated(child)) then
-            call read_halflife_parameter(context, error, input%river, child)
-            if (allocated(error)) return
-        end if
+        call read_forecast_parameter(context, error, input%river, child)
+        if (allocated(error)) return
 
-        call get_value(table, ygroundwater, child, requested=.false., stat=stat, origin=origin)
+        call get_value(table, ygroundwater, child, stat=stat, origin=origin)
         call error_message(ygroundwater, 'table', stat, origin, context, error)
         if (allocated(error)) return
 
-        if (associated(child)) then
-            call read_halflife_parameter(context, error, input%groundwater, child)
-            if (allocated(error)) return
-        end if
-
+        call read_forecast_parameter(context, error, input%groundwater, child)
+        if (allocated(error)) return
     end subroutine
 
-    subroutine read_halflife_parameter(context, error, input, table)
+    subroutine read_forecast_parameter(context, error, input, table)
         type(toml_context), intent(out) :: context
         type(error_type), allocatable, intent(out) :: error
-        type(halflife_parameter), intent(inout) :: input(:)
+        type(forecast_parameter), intent(inout) :: input(:)
         type(toml_table), intent(inout) :: table
 
+        type(datetime) :: date
         integer :: stat, origin
+        integer :: i
 
         real :: val
 
-        call get_value(table, yhalflife, val, stat=stat, origin=origin)
+        call get_value(table, yhalflife, val, 0.0, stat=stat, origin=origin)
         call error_message(yhalflife, 'real value', stat, origin, context, error)
         if (allocated(error)) return
         input(:)%halflife = val
+
+        call get_value(table, ykalman_date, date, &
+            datetime(9999, 12, 31), stat=stat, origin=origin)
+        call error_message(ykalman_date, 'datetime value', stat, origin, context, error)
+        if (allocated(error)) return
+        do i = 1, size(input)
+            call input(i)%kalman_date%init(date)
+        enddo
+
     end subroutine
 
     subroutine read_snow(context, error, input, table)
@@ -1283,11 +1288,26 @@ contains
             b(:)%forecast%river%halflife, switch &
         )
 
+        keys3(3) = ykalman_date
+        call write_value( &
+            child, trim(label), keys3, &
+            rbas%forecast%river%kalman_date, &
+            b(:)%forecast%river%kalman_date, switch &
+        )
+
         keys3(2) = ygroundwater
+        keys3(3) = yhalflife
         call write_value( &
             child, trim(label), keys3, &
             rbas%forecast%groundwater%halflife, &
             b(:)%forecast%groundwater%halflife, switch &
+        )
+
+        keys3(3) = ykalman_date
+        call write_value( &
+            child, trim(label), keys3, &
+            rbas%forecast%groundwater%kalman_date, &
+            b(:)%forecast%groundwater%kalman_date, switch &
         )
 
         keys2(1)= ycorrection
@@ -1622,6 +1642,8 @@ contains
         type(real_wrap_field), allocatable :: rfields(:)
         type(int_wrap_field), allocatable :: ifields(:)
 
+        type(my_date) :: tmp_date
+
         associate(b => self%watershed_tree%watersheds)
 
         allocate(rfields(self%watershed_tree%nwatershed))
@@ -1666,6 +1688,14 @@ contains
 
         abas%forecast%groundwater%halflife = maxcount(b(:)%forecast%groundwater%halflife)
         abas%forecast%river%halflife = maxcount(b(:)%forecast%river%halflife)
+
+        tmp_date%date_sec = maxcount(b(:)%forecast%groundwater%kalman_date%date_sec)
+        call tmp_date%init_from_sec(tmp_date%date_sec)
+        abas%forecast%groundwater%kalman_date = tmp_date
+
+        tmp_date%date_sec = maxcount(b(:)%forecast%river%kalman_date%date_sec)
+        call tmp_date%init_from_sec(tmp_date%date_sec)
+        abas%forecast%river%kalman_date = tmp_date
 
         abas%correction%area = maxcount(b(:)%correction%area)
         abas%correction%rainfall = maxcount(b(:)%correction%rainfall)

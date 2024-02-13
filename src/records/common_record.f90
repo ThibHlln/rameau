@@ -1,5 +1,5 @@
 module mod_common_record
-    use kind_parameter, only : i4
+    use kind_parameter, only : i8
     use serde_class, only : serde_record
     use serde_error
     use tomlf

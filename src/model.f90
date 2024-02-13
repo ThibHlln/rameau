@@ -1,4 +1,5 @@
 module mod_model
+    use kind_parameter, only: i8
     use tomlf
     use iso_c_binding, only: c_int16_t, c_null_char
 
@@ -27,6 +28,8 @@ module mod_model
     use mod_my_date
 
     implicit none
+
+    integer(i8), private :: ii
 
     interface
         function mkdir(path, mode) bind(c, name="mkdir")
@@ -404,6 +407,7 @@ contains
         )
 
         call sim%init(self%sim_opts, inputc, outputc, self%watershed_tree)
+        sim%local_run => local_run_standard
         call sim%super_run(self%init_statesc)
         call sim%set_metrics()
         call sim%set_final_states()
@@ -513,6 +517,13 @@ contains
                 self%watershed_tree%ngw_reservoir &
             )
 
+            if (self%forecastc%fcast%correction == 'ekf') then
+                call set_kalman_date( &
+                    sim%watershed_tree%watersheds%forecast, &
+                    inputc, error)
+                if (allocated(error)) return
+            endif
+
             call self%forecastc%get_emission_states(sim, self%init_statesc, statesc)
             call self%forecastc%emit_ensemble_forecast(sim, statesc, error)
             if (allocated(error)) return
@@ -535,6 +546,9 @@ contains
                         sim%watershed_tree%watersheds%forecast%groundwater%halflife &
                     )
                 endif
+            else if (self%forecastc%fcast%correction == 'ekf') then
+                sim%watershed_tree%watersheds%forecast%river%ikalman_start = huge(ii)
+                sim%watershed_tree%watersheds%forecast%groundwater%ikalman_start = huge(ii)
             endif
 
             sim%fcast = self%forecastc%fcast
@@ -574,6 +588,20 @@ contains
                 ntimestep, self%watershed_tree%nwatershed &
             )
             inputc%temperature%dates = dates
+        endif
+
+        if (allocated(self%inputc%riverobs%data)) then
+            call inputc%riverobs%allocate_from_integer( &
+                ntimestep, self%watershed_tree%nwatershed &
+            )
+            inputc%riverobs%dates = dates
+        endif
+
+        if (allocated(self%inputc%groundwaterobs%data)) then
+            call inputc%groundwaterobs%allocate_from_integer( &
+                ntimestep, self%watershed_tree%nwatershed &
+            )
+            inputc%groundwaterobs%dates = dates
         endif
 
         if (allocated(self%inputc%riverpumping%data)) then

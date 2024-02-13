@@ -13,7 +13,7 @@ from pygardenia.core import (
 from pygardenia.core.snow import SnowReservoir
 from pygardenia.core.pumping import Pumping
 from pygardenia.core.groundwater import GroundwaterParameters
-from pygardenia.core.forecast import HalflifeCorrection
+from pygardenia.core.forecast import ForecastCorrection
 from pygardenia.core._abstract_wrapper import AbstractWrapper
 from pygardenia.core._utils import _build_type, wrap_property
 
@@ -33,7 +33,7 @@ class Watershed(AbstractWrapper):
     groundwater: dict or :py:class:`pygardenia.core.groundwater.GroundwaterParameters`, optional
     pumping: dict or :py:class:`pygardenia.core.Pumping`, optional
     meteo: dict or :py:class:`pygardenia.core.Meteo`, optional
-    halflife_correction: dict or :py:class:`pygardenia.core.forecast.HalflifeCorrection`, optional
+    forecast_correction: dict or :py:class:`pygardenia.core.forecast.ForecastCorrection`, optional
     is_confluence: bool, optional
     """
 
@@ -42,7 +42,7 @@ class Watershed(AbstractWrapper):
         "correction", "thornthwaite_reservoir",
         "progressive_reservoir", "transfer_reservoir",
         "snow_reservoir", "pumping", "groundwater",
-        "meteo", "halflife_correction", 
+        "meteo", "forecast_correction", 
     )
     _c_class = CWatershed
 
@@ -58,7 +58,7 @@ class Watershed(AbstractWrapper):
             groundwater: Optional[Union[dict, GroundwaterParameters]] = None,
             pumping: Optional[Union[dict, Pumping]] = None,
             meteo: Optional[Union[dict, Meteo]] = None,
-            halflife_correction: Optional[Union[dict, HalflifeCorrection]] = None,
+            forecast_correction: Optional[Union[dict, ForecastCorrection]] = None,
             is_confluence: bool = False,
         ) -> None: 
         self._init_c()
@@ -100,10 +100,12 @@ class Watershed(AbstractWrapper):
             self.meteo = _build_type(
                 meteo, Meteo
             )
-        if halflife_correction is not None:
-            self.halflife_correction = _build_type(
-                halflife_correction, HalflifeCorrection
+        if forecast_correction is not None:
+            self.forecast_correction = _build_type(
+                forecast_correction, ForecastCorrection
             )
+        else:
+            self.forecast_correction = ForecastCorrection()
     
     @property
     def name(self) -> str:
@@ -195,13 +197,13 @@ class Watershed(AbstractWrapper):
         self._m.setMeteo(v._m)
 
     @property
-    @wrap_property(HalflifeCorrection)
-    def halflife_correction(self) -> HalflifeCorrection:
-        return self._m.getHalflifeCorrection()
+    @wrap_property(ForecastCorrection)
+    def forecast_correction(self) -> ForecastCorrection:
+        return self._m.getForecastCorrection()
 
-    @halflife_correction.setter
-    def halflife_correction(self, v: HalflifeCorrection) -> None:
-        self._m.setHalflifeCorrection(v._m)
+    @forecast_correction.setter
+    def forecast_correction(self, v: ForecastCorrection) -> None:
+        self._m.setForecastCorrection(v._m)
 
     @property
     def is_confluence(self) -> bool:

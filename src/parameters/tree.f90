@@ -55,8 +55,8 @@ contains
         logical, allocatable :: mask(:)
 
         allocate(mask(self%nwatershed))
-        mask(:) = .false.
-        where(self%watersheds(:)%is_confluence) mask(:) = .true.
+        mask = .false.
+        where(self%watersheds%is_confluence) mask = .true.
         self%nconfl = count(mask)
         deallocate(mask)
     end subroutine
@@ -82,11 +82,11 @@ contains
         do i = 1, self%nwatershed
             if (.not. allocated(self%watersheds(i)%river%obslim)) then
                 allocate(self%watersheds(i)%river%obslim(2))
-                self%watersheds(i)%river%obslim(:) = [0.0, 0.0]
+                self%watersheds(i)%river%obslim = [0.0, 0.0]
             endif
             if (.not. allocated(self%watersheds(i)%gw%obslim)) then
                 allocate(self%watersheds(i)%gw%obslim(2))
-                self%watersheds(i)%gw%obslim(:) = [0.0, 0.0]
+                self%watersheds(i)%gw%obslim = [0.0, 0.0]
             endif
         enddo
     end subroutine
@@ -114,11 +114,11 @@ contains
 
         integer :: i, j
 
-        statesc%states(:)%h_snow = self%watersheds(:)%snow%h
-        statesc%states(:)%r_snow = self%watersheds(:)%snow%r
-        statesc%states(:)%h_thornthwaite = self%watersheds(:)%thornthwaite%sw
-        statesc%states(:)%h_edijatno = self%watersheds(:)%edijatno%sw
-        statesc%states(:)%h_transfer = self%watersheds(:)%transfer%h
+        statesc%states%h_snow = self%watersheds%snow%h
+        statesc%states%r_snow = self%watersheds%snow%r
+        statesc%states%h_thornthwaite = self%watersheds%thornthwaite%sw
+        statesc%states%h_edijatno = self%watersheds%edijatno%sw
+        statesc%states%h_transfer = self%watersheds%transfer%h
         do i=1, self%nwatershed
             do j=1, size(self%watersheds(i)%gw%res)
                 statesc%states(i)%h_groundwater(j) = self%watersheds(i)%gw%res(j)%h
@@ -132,11 +132,11 @@ contains
 
         integer :: i, j
 
-        self%watersheds(:)%snow%h = statesc%states(:)%h_snow
-        self%watersheds(:)%snow%r = statesc%states(:)%r_snow
-        self%watersheds(:)%thornthwaite%sw = statesc%states(:)%h_thornthwaite
-        self%watersheds(:)%edijatno%sw = statesc%states(:)%h_edijatno
-        self%watersheds(:)%transfer%h = statesc%states(:)%h_transfer
+        self%watersheds%snow%h = statesc%states%h_snow
+        self%watersheds%snow%r = statesc%states%r_snow
+        self%watersheds%thornthwaite%sw = statesc%states%h_thornthwaite
+        self%watersheds%edijatno%sw = statesc%states%h_edijatno
+        self%watersheds%transfer%h = statesc%states%h_transfer
         do i=1, self%nwatershed
             do j=1, size(self%watersheds(i)%gw%res)
                 self%watersheds(i)%gw%res(j)%h = statesc%states(i)%h_groundwater(j)
@@ -159,8 +159,8 @@ contains
 
         allocate(id_watershed(self%nwatershed))
         allocate(id_downstream(self%nwatershed))
-        id_watershed(:) = 0
-        id_downstream(:) = 0
+        id_watershed = 0
+        id_downstream = 0
 
         call open_file(file, iul, 1, error)
         if (allocated(error)) return
@@ -202,14 +202,14 @@ contains
 
         integer :: order_max
 
-        associate(id_watershed => self%watersheds(:)%id_watershed, &
-            id_downstream => self%watersheds(:)%id_downstream)
+        associate(id_watershed => self%watersheds%id_watershed, &
+            id_downstream => self%watersheds%id_downstream)
         ! Definition of downstream/upstream watersheds for each watershed
         jsource = 0
         do i = 1, self%nwatershed
-            self%watersheds(i)%idownstream = findloc(id_watershed(:), id_downstream(i), dim=1)
-            mask(:) = .false.
-            where(id_downstream(:) == id_watershed(i)) mask(:) = .true.
+            self%watersheds(i)%idownstream = findloc(id_watershed, id_downstream(i), dim=1)
+            mask = .false.
+            where(id_downstream == id_watershed(i)) mask = .true.
             if (allocated(self%watersheds(i)%iupstream)) deallocate(self%watersheds(i)%iupstream)
             allocate(self%watersheds(i)%iupstream(count(mask)))
             if (size(self%watersheds(i)%iupstream) == 0) then
@@ -253,7 +253,7 @@ contains
                     enddo
                     order_max = maxval(order_us)
                     mask(:size(order_us)) = .false.
-                    where(order_us(:) == order_max) mask(:size(order_us)) = .true.
+                    where(order_us == order_max) mask(:size(order_us)) = .true.
                     order = count(mask(:size(order_us)))
                     if (order == 1) then
                         self%watersheds(id)%strahler_order = order_max

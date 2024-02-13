@@ -18,7 +18,6 @@ module mod_opti_simulation
         procedure :: set_opti_metrics
         procedure, private :: check_groundwater_sameas
         procedure, private :: check_opti_date
-        procedure :: local_run => local_run_opti
         procedure, private :: correlation_riverflow
         procedure, private :: correlation_watertable
     end type
@@ -214,18 +213,16 @@ contains
     end subroutine
 
     subroutine local_run_opti(self, istart, iend, ibas)
-        class(opti_simulation), intent(inout) :: self
+        class(simulation), intent(inout) :: self
         integer, intent(in) :: istart
         integer, intent(in) :: iend
         integer, intent(in) :: ibas
         
-        real, allocatable :: flow(:)
         real, allocatable :: delayed_riverflow(:)
 
         integer :: i
 
-        allocate(flow(self%ntimestep))
-        flow = 0.0
+        self%flow_local = 0.0
 
         allocate(delayed_riverflow(self%ntimestep))
         delayed_riverflow = 0.0
@@ -240,27 +237,30 @@ contains
                 call self%production_function(i, ibas)
                 call self%transfer_function(i, ibas)
             endif
-            call self%local_riverflow_sum(i, ibas, flow) ! mm
+            call self%local_riverflow_sum(i, ibas) ! mm
             oc%riverflow_local%data(i, ibas) = &
-                watersheds(ibas)%river%concentration%delayed_flow(flow, i)
+                watersheds(ibas)%river%concentration%delayed_flow(self%flow_local, i)
             delayed_riverflow(i) = sum(self%delayed_data(i, ibas))
         enddo
 
-        if (allocated(self%inputc%riverobs%data)) then
-            call self%correlation_riverflow( &
-                ibas, &
-                self%inputc%riverobs%data(:, ibas) - delayed_riverflow, &
-                self%inputc%riverobs%nodata &
-            )
-        endif
+        select type(self)
+        class is (opti_simulation)
+            if (allocated(self%inputc%riverobs%data)) then
+                call self%correlation_riverflow( &
+                    ibas, &
+                    self%inputc%riverobs%data(:, ibas) - delayed_riverflow, &
+                    self%inputc%riverobs%nodata &
+                )
+            endif
 
-        if (allocated(self%inputc%groundwaterobs%data)) then
-            call self%correlation_watertable( &
-                ibas, &
-                self%inputc%groundwaterobs%data(:, ibas), &
-                self%inputc%groundwaterobs%nodata &
-            )
-        endif
+            if (allocated(self%inputc%groundwaterobs%data)) then
+                call self%correlation_watertable( &
+                    ibas, &
+                    self%inputc%groundwaterobs%data(:, ibas), &
+                    self%inputc%groundwaterobs%nodata &
+                )
+            endif
+        end select
 
         do i = 1, iend
             call self%riverflow_sum(i, ibas) ! Intantaneous m3/s
