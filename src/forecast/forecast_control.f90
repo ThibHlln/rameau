@@ -336,14 +336,20 @@ contains
         type(states_collection), intent(inout) :: init_states
         type(states_collection), intent(inout) :: final_states
 
+        type(states_collection) :: init_spinup_states
+
+        call sim%outputc%init_to_zeros()
+
+        sim%local_run => local_run_standard
+        call sim%apply_spinup(init_states, init_spinup_states)
+
         ! Run until emission date
         if (self%fcast%correction == 'ekf') then
             sim%local_run => local_run_kalman
-        else
-            sim%local_run => local_run_standard
         endif
-        call sim%super_run(init_states, iend=self%iemission)
+        call sim%run(init_spinup_states, sim%sim_opts%istarting_date, self%iemission)
         sim%local_run => local_run_standard
+
         call sim%set_final_states()
         ! Get emission states
         call sim%watershed_tree%get_states(final_states)

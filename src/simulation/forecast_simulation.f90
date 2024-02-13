@@ -28,14 +28,14 @@ module mod_forecast_simulation
 
 contains
 
-    subroutine treat_obs(self, ibas, obs, iekf_start, n, imode, o, istep)
+    subroutine treat_obs(self, istep, ibas, obs, iekf_start, n, imode, o)
         class(forecast_simulation), intent(inout) :: self
         class(abstract_input_output), intent(inout) :: obs
+        integer, intent(in) :: istep
         integer, intent(in) :: ibas
         integer(i8), intent(in) :: iekf_start
         integer, intent(inout) :: n
         integer, optional, intent(in) :: imode
-        integer, optional, intent(in) :: istep
         real, optional, intent(inout) :: o(:)
 
         integer :: mode
@@ -60,9 +60,10 @@ contains
         endif
     end subroutine
 
-    subroutine get_obs_dim(self, ibas, n)
+    subroutine get_obs_dim(self, istep, ibas, n)
         ! Get dimension of observation vector
         class(forecast_simulation), intent(inout) :: self
+        integer, intent(in) :: istep
         integer, intent(in) :: ibas
         integer, intent(out) :: n
 
@@ -70,11 +71,11 @@ contains
 
         associate(ekf => self%watershed_tree%watersheds(ibas)%forecast)
         call self%treat_obs( &
-            ibas, self%inputc%riverobs, &
+            istep, ibas, self%inputc%riverobs, &
             ekf%river%ikalman_start, n &
         )
         call self%treat_obs( &
-            ibas, self%inputc%groundwaterobs, &
+            istep, ibas, self%inputc%groundwaterobs, &
             ekf%groundwater%ikalman_start, n &
         )
         end associate
@@ -92,14 +93,14 @@ contains
 
         associate(ekf => self%watershed_tree%watersheds(ibas)%forecast)
         call self%treat_obs( &
-            ibas, self%inputc%riverobs, &
+            istep, ibas, self%inputc%riverobs, &
             ekf%river%ikalman_start, n, mode, &
-            obs, istep &
+            obs &
         )
         call self%treat_obs( &
-            ibas, self%inputc%groundwaterobs, &
+            istep, ibas, self%inputc%groundwaterobs, &
             ekf%groundwater%ikalman_start, n, mode, &
-            obs, istep &
+            obs &
         )
         end associate
     end subroutine
@@ -116,14 +117,14 @@ contains
 
         associate(ekf => self%watershed_tree%watersheds(ibas)%forecast)
         call self%treat_obs( &
-            ibas, self%outputc%riverflow, &
+            istep, ibas, self%outputc%riverflow, &
             ekf%river%ikalman_start, n, mode, &
-            obs, istep &
+            obs &
         )
         call self%treat_obs( &
-            ibas, self%outputc%watertable, &
+            istep, ibas, self%outputc%watertable, &
             ekf%groundwater%ikalman_start, n, mode, &
-            obs, istep &
+            obs &
         )
         end associate
     end subroutine
@@ -259,7 +260,6 @@ contains
 
         self%flow_local = 0.0
 
-        print*, 'ok'
         select type(self)
         class is (forecast_simulation)
             ! Get dimension of states vector
@@ -295,13 +295,15 @@ contains
                         ekf%e_analysis = init_e
                     endif
 
-                    call self%get_obs_dim(ibas, nobs_dim)
+                    call self%get_obs_dim(i, ibas, nobs_dim)
 
                     if (nobs_dim > 0) then
                         ! Observation available
                         call ekf%allocate_obs(nobs_dim)
                         if (allocated(obs)) deallocate(obs)
                         allocate(obs(nobs_dim))
+                        if (allocated(obs_model)) deallocate(obs_model)
+                        allocate(obs_model(nobs_dim))
                     
                         ! Get observations
                         call self%open_obs(i, ibas, obs, 1)
@@ -345,6 +347,7 @@ contains
 
         ! Forecast error estimate
         call ekf%error_forecast()
+        error stop
     end subroutine
 
     subroutine tangent_linear_model(self, istep, ibas, ekf)
@@ -383,7 +386,7 @@ contains
         ! Loop perturbation
         do i = 1, nstate
             dx = 0.0
-            dx(i) = 0.1
+            dx(i) = 1.0
             ! Perturb the states
             states1 = states_ref + dx
             call self%open_local_state(ibas, states1, 2) ! Set
@@ -404,6 +407,18 @@ contains
                 ekf%h_lin(j, i) = (obs1(j) - obs_ref(j)) / dx(i)
             enddo
         enddo
+        call self%open_local_state(ibas, states_ref, 2) ! Set
+        call self%production_function(istep, ibas)
+        call self%transfer_function(istep, ibas)
+        call self%open_local_state(ibas, states1, 1) ! Get
+        call self%convert_to_model_obs(istep, ibas)
+        call self%open_obs(istep, ibas, obs1, 1) ! Get
+        print*, obs_ref
+        print*, obs1
+        dx = 1.0
+        print*, matmul(ekf%h_lin, dx)
+        print*, obs_ref + matmul(ekf%h_lin, dx)
+        error stop
     end subroutine
 
 end module
