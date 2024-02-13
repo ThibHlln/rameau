@@ -47,8 +47,6 @@ contains
     type(input_collection) function add(t1, t2) result(pos)
         type(input_collection), intent(in) :: t1, t2
 
-        integer :: s1, s2
-
         pos%nwatershed = t1%nwatershed
         allocate(input::pos%rainfall)
         pos%rainfall = t1%rainfall + t2%rainfall
@@ -80,11 +78,7 @@ contains
             pos%groundwaterpumping = t1%groundwaterpumping + &
                 t2%groundwaterpumping
         endif
-        s1 = size(t1%deltat)
-        s2 = size(t2%deltat)
-        allocate(pos%deltat(s1 + s2))
-        pos%deltat(1:s1) = t1%deltat(:)
-        pos%deltat(s1 + 1:s1 + s2) = t2%deltat(:)
+        call pos%set_deltat()
     end function
 
     subroutine init_input_collection(self, input_fmt)
