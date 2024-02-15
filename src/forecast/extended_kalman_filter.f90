@@ -100,7 +100,8 @@ contains
 
         self%h_lin_t = transpose(self%h_lin)
 
-        tmp = matmul(self%h_lin, self%e_analysis)
+        ! Kalman gain
+        tmp = matmul(self%h_lin, self%e_forecast)
         tmp2 = matmul(tmp, self%h_lin_t) + self%e_observation
 
         ! Inverse of matrice

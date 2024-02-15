@@ -32,7 +32,6 @@ module mod_forecast_control
 
     type :: forecast_control
         type(forecast_settings) :: fcast
-        !type(states_collection) :: init_statesc
         integer :: iemission
         integer :: ntimestep
         integer, private :: nwatershed

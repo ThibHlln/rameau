@@ -197,6 +197,7 @@ contains
             enddo
         enddo
 
+        self%area = watersheds%river%area%value
         where(.not. watersheds%river%area%opti) self%area = &
             watersheds%river%area%value  * watersheds%correction%area%value
 
@@ -438,6 +439,7 @@ contains
         oc%aet%data(istep, ibas) = aet_thorn + aet_edij + aet_snow
         oc%total_runoff%data(istep, ibas) = runoff_soil + melt_snow + runoff_snow
         oc%h_snow%data(istep, ibas) = watersheds(ibas)%snow%h
+        oc%r_snow%data(istep, ibas) = watersheds(ibas)%snow%r
         oc%h_thorn%data(istep, ibas) = watersheds(ibas)%thornthwaite%sw
         oc%h_prog%data(istep, ibas) = watersheds(ibas)%edijatno%sw
 

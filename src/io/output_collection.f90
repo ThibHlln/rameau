@@ -24,6 +24,7 @@ module mod_output_collection
         type(output) :: aet
         type(output) :: total_runoff
         type(output) :: h_snow
+        type(output) :: r_snow
         type(output) :: h_thorn
         type(output) :: h_prog
 
@@ -81,6 +82,7 @@ contains
         call self%aet%init(ntimestep, nwatershed)
         call self%total_runoff%init(ntimestep, nwatershed)
         call self%h_snow%init(ntimestep, nwatershed)
+        call self%r_snow%init(ntimestep, nwatershed)
         call self%h_thorn%init(ntimestep, nwatershed)
         call self%h_prog%init(ntimestep, nwatershed)
 
@@ -141,6 +143,7 @@ contains
         self%aet%data(:, :) = 0.0
         self%total_runoff%data(:, :) = 0.0
         self%h_snow%data(:, :) = 0.0
+        self%r_snow%data(:, :) = 0.0
         self%h_thorn%data(:, :) = 0.0
         self%h_prog%data(:, :) = 0.0
 
