@@ -25,6 +25,7 @@ module mod_forecast_simulation
         procedure, private :: process_local_state
         procedure, private :: get_local_state_dim
         procedure, private :: open_local_state
+        procedure, private :: check_limit_states
         procedure, private :: compute_covariance
     end type
 
@@ -251,6 +252,29 @@ contains
         end associate
     end subroutine
 
+    subroutine check_limit_states(self, ibas, estates)
+        class(forecast_simulation), intent(inout) :: self
+        integer, intent(in) :: ibas
+        real, intent(inout) :: estates(:, :)
+
+        integer :: n
+        real :: p
+        
+        n = 0
+
+        p = self%watershed_tree%watersheds(ibas)%thornthwaite%capacity%value
+        if (p > 0) then
+            n = n + 1
+            estates(:, n) = min(max(estates(:, n), 0.0), p)
+        endif
+
+        p = self%watershed_tree%watersheds(ibas)%edijatno%capacity%value
+        if (p > 0) then
+            n = n + 1
+            estates(:, n) = min(max(estates(:, n), 0.0), p)
+        endif
+    end subroutine
+
     subroutine compute_covariance(self, istart, iend, ibas, nstate, cov)
         class(forecast_simulation), intent(inout) :: self
         integer, intent(in) :: istart
@@ -435,7 +459,13 @@ contains
                                 estates(j, k1:k2) = estates(j, k1:k2) + dx
                             enddo
                         endif
+                        ! Check limit states
                         estates = max(estates, 0.0)
+                        do k = 1, ndelay
+                            k1 = 1 + (k - 1) * nstate2 / ndelay
+                            k2 = k * nstate2 / ndelay
+                            call self%check_limit_states(ibas, estates(:, k1:k2))
+                        enddo
 
                         ! Set states to model
                         k1 = nstate2 / ndelay
