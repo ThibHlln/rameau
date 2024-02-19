@@ -376,7 +376,10 @@ contains
         real, allocatable :: cov(:, :)
         real, allocatable :: cov_obs(:, :)
         real, allocatable :: estates(:, :)
+        real, allocatable :: estates_anom(:, :)
+        real, allocatable :: estates_mean(:)
         real, allocatable :: eobs(:, :)
+        real, allocatable :: eobs_mean(:)
         real, allocatable :: dx(:)
         real, allocatable :: du(:)
         real, allocatable :: init_h(:)
@@ -408,6 +411,8 @@ contains
             nstate2 = nstate * ndelay
 
             allocate(estates(nens, nstate2))
+            allocate(estates_anom(nens, nstate2))
+            allocate(estates_mean(nstate2))
             allocate(dx(nstate))
 
             istart_ekf = min( &
@@ -445,6 +450,8 @@ contains
                     if (nobs_dim > 0) then
                         if (allocated(eobs)) deallocate(eobs)
                         allocate(eobs(nens, nobs_dim))
+                        if (allocated(eobs_mean)) deallocate(eobs_mean)
+                        allocate(eobs_mean(nobs_dim))
                     endif
 
                     ! Generate forecast ensemble states
@@ -502,6 +509,11 @@ contains
                         allocate(cov_obs(nobs_dim, nobs_dim))
                         call ekf%allocate_model(nstate2, nobs_dim)
 
+                        estates_mean = sum(estates, dim=1) / nens
+                        do j = 1, nens
+                            estates_anom(j, :) = estates(j, :) - estates_mean
+                        enddo
+
                         ! Get observations
                         call self%open_obs(i, ibas, obs, 1)
 
@@ -514,14 +526,20 @@ contains
                         ! Compute K
                         call ekf%compute_k()
 
+                        ! Compue Ktilde
+                        call ekf%compute_k_tilde()
+
                         ! Analysis
-                        cov_obs(1, 1) = (0.1 * obs(1)) **2
+                        eobs_mean = sum(eobs, dim=1) / nens
                         do j = 1, nens
                             ! Perturbation of observations
-                            call perturb_states(nobs_dim, cov_obs, du)
-                            obs2 = obs + du
-                            obs2 = max(obs2, 0.0)
-                            call ekf%analysis(obs2, eobs(j, :), estates(j, :))
+                            call ekf%analysis_transform(eobs(j, :) - eobs_mean, estates_anom(j, :))
+                        enddo
+
+                        call ekf%analysis(obs, eobs_mean, estates_mean)
+
+                        do j = 1, nens
+                            estates(j, :) = estates_mean + estates_anom(j, :)
                         enddo
 
                         ! Update state
