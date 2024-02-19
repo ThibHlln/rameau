@@ -18,6 +18,7 @@ contains
     subroutine init_delay_flow(self)
         class(delay_flow), intent(inout) :: self
 
+        self%time%value = max(self%time%value, 0.0)
         self%ifloor = floor(self%time%value)
         self%iceiling = ceiling(self%time%value)
         self%xrest = self%time%value - self%ifloor

@@ -1,5 +1,5 @@
 sources = files([
-    'forecast/extended_kalman_filter.f90',
+    'forecast/ensemble_kalman_filter.f90',
     'forecast/forecast_quantiles.f90',
     'forecast/forecast_control.f90',
     'forecast/forecast_output_collection.f90',

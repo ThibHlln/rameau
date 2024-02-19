@@ -1,12 +1,11 @@
-module mod_extended_kalman_filter
+module mod_ensemble_kalman_filter
     use mod_states
     use mod_matinv
     use random
-    use mod_ridge_regression, only: cholesky_decomposition
 
     implicit none
 
-    type :: extended_kalman_filter
+    type :: ensemble_kalman_filter
         real, allocatable :: cross_correlation(:, :)
         real, allocatable :: correlation_obs(:, :)
         real, allocatable :: e_observation(:, :)
@@ -21,7 +20,7 @@ module mod_extended_kalman_filter
 contains
 
     subroutine allocate_model(self, nstate, nobs)
-        class(extended_kalman_filter), intent(inout) :: self
+        class(ensemble_kalman_filter), intent(inout) :: self
         integer, intent(in) :: nstate, nobs
 
         if (allocated(self%cross_correlation)) deallocate(self%cross_correlation)
@@ -50,41 +49,24 @@ contains
         real, allocatable :: zeros(:)
         real, allocatable :: d(:)
         real, allocatable :: f(:)
-        real, allocatable :: l(:, :)
         integer :: ier
 
         allocate(zeros(nstate))
         allocate(d(nstate*(nstate + 1)/2))
         allocate(f(nstate*(nstate + 1)/2))
-        allocate(l(nstate, nstate))
         allocate(x(nstate))
 
-        call cholesky_decomposition(cov(:, :), l)
-
-        zeros = 0
+        zeros = 0.0
         do i = 1, nstate
             do j = i, nstate
                 d(j*(j-1)/2 + i) = cov(i, j)
             enddo
         enddo
-        do i = 1, nstate
-            do j = 1, i
-                f((j-1)*(2*nstate-j)/2 + i) = l(i, j)
-            enddo
-        enddo
-        call random_mvnorm(&
-            nstate, &
-            zeros, &
-            d, &
-            f, &
-            .false., &
-            x, &
-            ier &
-        )
+        call random_mvnorm(nstate, zeros, d, f, .true., x, ier)
     end subroutine
 
     subroutine error_forecast(self, estates, eobs)
-        class(extended_kalman_filter), intent(inout) :: self
+        class(ensemble_kalman_filter), intent(inout) :: self
         real, intent(in) :: estates(:, :)
         real, intent(in) :: eobs(:, :)
 
@@ -124,7 +106,7 @@ contains
     end subroutine
 
     subroutine compute_k(self)
-        class(extended_kalman_filter), intent(inout) :: self
+        class(ensemble_kalman_filter), intent(inout) :: self
 
         real, allocatable :: tmp(:, :)
 
@@ -144,7 +126,7 @@ contains
     end subroutine
 
     subroutine analysis(self, obs, obs_model, x)
-        class(extended_kalman_filter), intent(inout) :: self
+        class(ensemble_kalman_filter), intent(inout) :: self
         real, intent(in) :: obs(:)
         real, intent(in) :: obs_model(:)
         real, intent(inout) :: x(:)
