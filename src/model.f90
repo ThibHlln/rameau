@@ -517,7 +517,7 @@ contains
                 self%watershed_tree%ngw_reservoir &
             )
 
-            if (self%forecastc%fcast%correction == 'ekf') then
+            if (self%forecastc%fcast%correction == 'enkf') then
                 call set_kalman_date( &
                     sim%watershed_tree%watersheds%forecast, &
                     inputc, error)
@@ -546,7 +546,7 @@ contains
                         sim%watershed_tree%watersheds%forecast%groundwater%halflife &
                     )
                 endif
-            else if (self%forecastc%fcast%correction == 'ekf') then
+            else if (self%forecastc%fcast%correction == 'enkf') then
                 sim%watershed_tree%watersheds%forecast%river%ikalman_start = huge(ii)
                 sim%watershed_tree%watersheds%forecast%groundwater%ikalman_start = huge(ii)
             endif

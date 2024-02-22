@@ -137,7 +137,6 @@ contains
 
         ! Save optimization flags before defining id_watershed
         param_opti_save = param%opti
-
         do i = 1, self%sim%watershed_tree%nwatershed
             param_reg_opti_save((i - 1) * 6 + 1) = bas(i)%gw%base_level%opti
             param_reg_opti_save((i - 1) * 6 + 2) = bas(i)%gw%storage%opti_regression
@@ -154,7 +153,6 @@ contains
 
         ! Equalize values according to sameas for param(:)
         call self%set_param_sameas_values()
-
     end subroutine
 
     subroutine set_param_id_watershed(self, npara)
@@ -653,6 +651,7 @@ contains
 
         if (f1 >= f1_prec + 1e-6) then
             ! No gain so we take the previous parameters
+            ! Already done in rosenbrock but usefull for regression parameters
             self%sim%watershed_tree = tree_save
         else
             f1_prec = f1

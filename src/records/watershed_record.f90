@@ -276,7 +276,16 @@ contains
 
         type(toml_table), pointer :: child
 
+        integer :: i
         integer :: stat, origin
+        character(len=:), allocatable :: name
+
+        call get_value(table, yvariable, name, "riverflow", stat=stat, origin=origin)
+        call error_message(yvariable, 'string value', stat, origin, context, error)
+        if (allocated(error)) return
+        do i = 1, size(input)
+            input(i)%variable = trim(name)
+        enddo
 
         call get_value(table, yriver, child, stat=stat, origin=origin)
         call error_message(yriver, 'table', stat, origin, context, error)
@@ -1257,7 +1266,7 @@ contains
         call write_value( &
             child,  trim(label), keys1, &
             rbas%is_confluence, &
-            b(:)%is_confluence, switch &
+            b%is_confluence, switch &
         )
 
         keys2(1) = ymeteo
@@ -1279,20 +1288,28 @@ contains
             )
         endif
 
+        keys2(1) = yforecast
+        keys2(2) = yvariable
+        call write_value( &
+            child, trim(label), keys2, &
+            rbas%forecast%variable, &
+            b%forecast%variable, switch &
+        )
+
         keys3(1) = yforecast
         keys3(2) = yriver
         keys3(3) = yhalflife
         call write_value( &
             child, trim(label), keys3, &
             rbas%forecast%river%halflife, &
-            b(:)%forecast%river%halflife, switch &
+            b%forecast%river%halflife, switch &
         )
 
         keys3(3) = ykalman_date
         call write_value( &
             child, trim(label), keys3, &
             rbas%forecast%river%kalman_date, &
-            b(:)%forecast%river%kalman_date, switch &
+            b%forecast%river%kalman_date, switch &
         )
 
         keys3(2) = ygroundwater
@@ -1300,14 +1317,14 @@ contains
         call write_value( &
             child, trim(label), keys3, &
             rbas%forecast%groundwater%halflife, &
-            b(:)%forecast%groundwater%halflife, switch &
+            b%forecast%groundwater%halflife, switch &
         )
 
         keys3(3) = ykalman_date
         call write_value( &
             child, trim(label), keys3, &
             rbas%forecast%groundwater%kalman_date, &
-            b(:)%forecast%groundwater%kalman_date, switch &
+            b%forecast%groundwater%kalman_date, switch &
         )
 
         keys2(1)= ycorrection
@@ -1315,21 +1332,21 @@ contains
         call write_value( &
             child, trim(label), keys2, &
             rbas%correction%area, &
-            b(:)%correction%area, switch &
+            b%correction%area, switch &
         )
 
         keys2(2)= yrainfall
         call write_value( &
             child, trim(label), keys2, &
             rbas%correction%rainfall, &
-            b(:)%correction%rainfall, switch &
+            b%correction%rainfall, switch &
         )
 
         keys2(2)= ypet
         call write_value( &
             child, trim(label), keys2, &
             rbas%correction%pet, &
-            b(:)%correction%pet, switch &
+            b%correction%pet, switch &
         )
 
         keys2(1)= yriver
@@ -1337,7 +1354,7 @@ contains
         call write_value( &
             child,  trim(label), keys2, &
             rbas%river%weight, &
-            b(:)%river%weight, switch &
+            b%river%weight, switch &
         )
 
         keys2(1) = yriver
@@ -1354,28 +1371,28 @@ contains
         call write_value( &
             child,  trim(label), keys2, &
             rbas%river%area, &
-            b(:)%river%area, switch &
+            b%river%area, switch &
         )
 
         keys2(2)= yminimum
         call write_value( &
             child,  trim(label), keys2, &
             rbas%river%minimum_riverflow, &
-            b(:)%river%minimum_riverflow, switch &
+            b%river%minimum_riverflow, switch &
         )
 
         keys2(2)= yconc
         call write_value( &
             child,  trim(label), keys2, &
             rbas%river%concentration%time, &
-            b(:)%river%concentration%time, switch &
+            b%river%concentration%time, switch &
         )
 
         keys2(2)= yprop
         call write_value( &
             child,  trim(label), keys2, &
             rbas%river%propagation%time, &
-            b(:)%river%propagation%time, switch &
+            b%river%propagation%time, switch &
         )
 
         keys2(1) = ythornthwaite
@@ -1383,7 +1400,7 @@ contains
         call write_value( &
             child,  trim(label), keys2, &
             rbas%thornthwaite%capacity, &
-            b(:)%thornthwaite%capacity, switch &
+            b%thornthwaite%capacity, switch &
         )
 
         keys2(1) = yprogressive
@@ -1391,14 +1408,14 @@ contains
         call write_value( &
             child,  trim(label), keys2, &
             rbas%edijatno%pet_decrease, &
-            b(:)%edijatno%pet_decrease, switch &
+            b%edijatno%pet_decrease, switch &
         )
 
         keys2(2) = ycap
         call write_value( &
             child,  trim(label), keys2, &
             rbas%edijatno%capacity, &
-            b(:)%edijatno%capacity, switch &
+            b%edijatno%capacity, switch &
         )
 
         keys2(1) = ytransfer
@@ -1406,14 +1423,14 @@ contains
         call write_value( &
             child,  trim(label), keys2, &
             rbas%transfer%runoffseepage, &
-            b(:)%transfer%runoffseepage, switch &
+            b%transfer%runoffseepage, switch &
         )
 
         keys2(2) = yhalflife
         call write_value( &
             child,  trim(label), keys2, &
             rbas%transfer%halflife%time, &
-            b(:)%transfer%halflife%time, switch &
+            b%transfer%halflife%time, switch &
         )
 
         keys3(1) = ytransfer
@@ -1422,21 +1439,21 @@ contains
         call write_value( &
             child,  trim(label), keys3, &
             rbas%transfer%overflow%loss, &
-            b(:)%transfer%overflow%loss, switch &
+            b%transfer%overflow%loss, switch &
         )
 
         keys3(3) = ythreshold
         call write_value( &
             child,  trim(label), keys3, &
             rbas%transfer%overflow%threshold, &
-            b(:)%transfer%overflow%threshold, switch &
+            b%transfer%overflow%threshold, switch &
         )
 
         keys3(3) = yhalflife
         call write_value( &
             child,  trim(label), keys3, &
             rbas%transfer%overflow%halflife%time, &
-            b(:)%transfer%overflow%halflife%time, switch &
+            b%transfer%overflow%halflife%time, switch &
         )
 
         keys2(1) = ygroundwater
@@ -1444,7 +1461,7 @@ contains
         call write_value( &
             child,  trim(label), keys2, &
             rbas%gw%weight, &
-            b(:)%gw%weight, switch &
+            b%gw%weight, switch &
         )
 
         keys2(1) = ygroundwater
@@ -1461,14 +1478,14 @@ contains
         call write_value( &
             child,  trim(label), keys2, &
             rbas%gw%base_level, &
-            b(:)%gw%base_level, switch &
+            b%gw%base_level, switch &
         )
 
         keys2(2) = ywatertable
         call write_value( &
             child,  trim(label), keys2, &
             rbas%gw%observed_reservoir, &
-            b(:)%gw%observed_reservoir, switch &
+            b%gw%observed_reservoir, switch &
         )
 
         keys3(1) = ygroundwater
@@ -1477,14 +1494,14 @@ contains
         call write_value( &
             child,  trim(label), keys3, &
             rbas%gw%storage%regression, &
-            b(:)%gw%storage%regression, switch &
+            b%gw%storage%regression, switch &
         )
 
         keys3(3) = ycoefficient
         call write_value( &
             child,  trim(label), keys3, &
             rbas%gw%storage%coefficient, &
-            b(:)%gw%storage%coefficient, switch &
+            b%gw%storage%coefficient, switch &
         )
 
         allocate(ttime(self%watershed_tree%nwatershed))
@@ -1533,21 +1550,21 @@ contains
         call write_value( &
             child,  trim(label), keys3, &
             rbas%snow%correction%temperature, &
-            b(:)%snow%correction%temperature, switch &
+            b%snow%correction%temperature, switch &
         )
 
         keys3(3) = ypet
         call write_value( &
             child,  trim(label), keys3, &
             rbas%snow%correction%evaporation, &
-            b(:)%snow%correction%evaporation, switch &
+            b%snow%correction%evaporation, switch &
         )
 
         keys3(3) = yrainfall
         call write_value( &
             child,  trim(label), keys3, &
             rbas%snow%correction%rainfall_melting, &
-            b(:)%snow%correction%rainfall_melting, switch &
+            b%snow%correction%rainfall_melting, switch &
         )
 
         keys3(2) = ydegreeday
@@ -1555,7 +1572,7 @@ contains
         call write_value( &
             child,  trim(label), keys3, &
             rbas%snow%degree_day%coefficient, &
-            b(:)%snow%degree_day%coefficient, switch &
+            b%snow%degree_day%coefficient, switch &
         )
 
         keys3(2) = ydegreeday
@@ -1563,7 +1580,7 @@ contains
         call write_value( &
             child,  trim(label), keys3, &
             rbas%snow%degree_day%temperature, &
-            b(:)%snow%degree_day%temperature, switch &
+            b%snow%degree_day%temperature, switch &
         )
 
         keys2(1) = ysnow
@@ -1571,7 +1588,7 @@ contains
         call write_value( &
             child,  trim(label), keys2, &
             rbas%snow%max_retention, &
-            b(:)%snow%max_retention, switch &
+            b%snow%max_retention, switch &
         )
 
         keys2(1) = ysnow
@@ -1579,7 +1596,7 @@ contains
         call write_value( &
             child,  trim(label), keys2, &
             rbas%snow%soil_melting, &
-            b(:)%snow%soil_melting, switch &
+            b%snow%soil_melting, switch &
         )
 
         keys3(1) = ypumping
@@ -1588,21 +1605,21 @@ contains
         call write_value( &
             child,  trim(label), keys3, &
             rbas%pumping%river%coefficient, &
-            b(:)%pumping%river%coefficient, switch &
+            b%pumping%river%coefficient, switch &
         )
 
         keys3(3) = yrise
         call write_value( &
             child,  trim(label), keys3, &
             rbas%pumping%river%halflife_rise%time, &
-            b(:)%pumping%river%halflife_rise%time, switch &
+            b%pumping%river%halflife_rise%time, switch &
         )
 
         keys3(3) = yfall
         call write_value( &
             child,  trim(label), keys3, &
             rbas%pumping%river%halflife_fall%time, &
-            b(:)%pumping%river%halflife_fall%time, switch &
+            b%pumping%river%halflife_fall%time, switch &
         )
 
         keys3(2) = ygroundwater
@@ -1610,21 +1627,21 @@ contains
         call write_value( &
             child,  trim(label), keys3, &
             rbas%pumping%gw%coefficient, &
-            b(:)%pumping%gw%coefficient, switch &
+            b%pumping%gw%coefficient, switch &
         )
 
         keys3(3) = yrise
         call write_value( &
             child,  trim(label), keys3, &
             rbas%pumping%gw%halflife_rise%time, &
-            b(:)%pumping%gw%halflife_rise%time, switch &
+            b%pumping%gw%halflife_rise%time, switch &
         )
 
         keys3(3) = yfall
         call write_value( &
             child,  trim(label), keys3, &
             rbas%pumping%gw%halflife_fall%time, &
-            b(:)%pumping%gw%halflife_fall%time, switch &
+            b%pumping%gw%halflife_fall%time, switch &
         )
 
         end associate
@@ -1653,7 +1670,7 @@ contains
             if (allocated(ifields(i)%field)) deallocate(ifields(i)%field)
             if (allocated(b(i)%meteo%zones)) then
                 allocate(ifields(i)%field(size(b(i)%meteo%zones)))
-                ifields(i)%field(:) = b(i)%meteo%zones
+                ifields(i)%field = b(i)%meteo%zones
             endif
         enddo
         call create_arrays(self%watershed_tree%nwatershed, ifields, abas%meteo%zones)
@@ -1662,7 +1679,7 @@ contains
             if (allocated(rfields(i)%field)) deallocate(rfields(i)%field)
             if (allocated(b(i)%meteo%weights)) then
                 allocate(rfields(i)%field(size(b(i)%meteo%weights)))
-                rfields(i)%field(:) = b(i)%meteo%weights
+                rfields(i)%field = b(i)%meteo%weights
             endif
         enddo
         call create_arrays(self%watershed_tree%nwatershed, rfields, abas%meteo%weights)
@@ -1672,7 +1689,7 @@ contains
             if (allocated(rfields(i)%field)) deallocate(rfields(i)%field)
             if (allocated(b(i)%river%obslim)) then
                 allocate(rfields(i)%field(size(b(i)%river%obslim)))
-                rfields(i)%field(:) = b(i)%river%obslim
+                rfields(i)%field = b(i)%river%obslim
             endif
         enddo
         call create_arrays(self%watershed_tree%nwatershed, rfields, abas%river%obslim)
@@ -1681,47 +1698,49 @@ contains
             if (allocated(rfields(i)%field)) deallocate(rfields(i)%field)
             if (allocated(b(i)%gw%obslim)) then
                 allocate(rfields(i)%field(size(b(i)%gw%obslim)))
-                rfields(i)%field(:) = b(i)%gw%obslim
+                rfields(i)%field = b(i)%gw%obslim
             endif
         enddo
         call create_arrays(self%watershed_tree%nwatershed, rfields, abas%gw%obslim)
 
-        abas%forecast%groundwater%halflife = maxcount(b(:)%forecast%groundwater%halflife)
-        abas%forecast%river%halflife = maxcount(b(:)%forecast%river%halflife)
+        abas%forecast%groundwater%halflife = maxcount(b%forecast%groundwater%halflife)
+        abas%forecast%river%halflife = maxcount(b%forecast%river%halflife)
 
-        tmp_date%date_sec = maxcount(b(:)%forecast%groundwater%kalman_date%date_sec)
+        tmp_date%date_sec = maxcount(b%forecast%groundwater%kalman_date%date_sec)
         call tmp_date%init_from_sec(tmp_date%date_sec)
         abas%forecast%groundwater%kalman_date = tmp_date
 
-        tmp_date%date_sec = maxcount(b(:)%forecast%river%kalman_date%date_sec)
+        tmp_date%date_sec = maxcount(b%forecast%river%kalman_date%date_sec)
         call tmp_date%init_from_sec(tmp_date%date_sec)
         abas%forecast%river%kalman_date = tmp_date
 
-        abas%correction%area = maxcount(b(:)%correction%area)
-        abas%correction%rainfall = maxcount(b(:)%correction%rainfall)
-        abas%correction%pet = maxcount(b(:)%correction%pet)
+        abas%forecast%variable = maxcount(b%forecast%variable)
 
-        abas%river%weight = maxcount(b(:)%river%weight)
-        abas%river%area = maxcount(b(:)%river%area)
-        abas%river%minimum_riverflow = maxcount(b(:)%river%minimum_riverflow)
-        abas%river%concentration%time = maxcount(b(:)%river%concentration%time)
-        abas%river%propagation%time = maxcount(b(:)%river%propagation%time)
+        abas%correction%area = maxcount(b%correction%area)
+        abas%correction%rainfall = maxcount(b%correction%rainfall)
+        abas%correction%pet = maxcount(b%correction%pet)
 
-        abas%thornthwaite%capacity = maxcount(b(:)%thornthwaite%capacity)
+        abas%river%weight = maxcount(b%river%weight)
+        abas%river%area = maxcount(b%river%area)
+        abas%river%minimum_riverflow = maxcount(b%river%minimum_riverflow)
+        abas%river%concentration%time = maxcount(b%river%concentration%time)
+        abas%river%propagation%time = maxcount(b%river%propagation%time)
 
-        abas%edijatno%capacity = maxcount(b(:)%edijatno%capacity)
-        abas%edijatno%pet_decrease = maxcount(b(:)%edijatno%pet_decrease)
+        abas%thornthwaite%capacity = maxcount(b%thornthwaite%capacity)
 
-        abas%transfer%runoffseepage = maxcount(b(:)%transfer%runoffseepage)
-        abas%transfer%halflife%time = maxcount(b(:)%transfer%halflife%time)
-        abas%transfer%overflow%loss = maxcount(b(:)%transfer%overflow%loss)
-        abas%transfer%overflow%threshold = maxcount(b(:)%transfer%overflow%threshold)
-        abas%transfer%overflow%halflife%time = maxcount(b(:)%transfer%overflow%halflife%time)
+        abas%edijatno%capacity = maxcount(b%edijatno%capacity)
+        abas%edijatno%pet_decrease = maxcount(b%edijatno%pet_decrease)
 
-        abas%gw%weight = maxcount(b(:)%gw%weight)
-        abas%gw%base_level = maxcount(b(:)%gw%base_level)
-        abas%gw%storage%regression = maxcount(b(:)%gw%storage%regression)
-        abas%gw%storage%coefficient = maxcount(b(:)%gw%storage%coefficient)
+        abas%transfer%runoffseepage = maxcount(b%transfer%runoffseepage)
+        abas%transfer%halflife%time = maxcount(b%transfer%halflife%time)
+        abas%transfer%overflow%loss = maxcount(b%transfer%overflow%loss)
+        abas%transfer%overflow%threshold = maxcount(b%transfer%overflow%threshold)
+        abas%transfer%overflow%halflife%time = maxcount(b%transfer%overflow%halflife%time)
+
+        abas%gw%weight = maxcount(b%gw%weight)
+        abas%gw%base_level = maxcount(b%gw%base_level)
+        abas%gw%storage%regression = maxcount(b%gw%storage%regression)
+        abas%gw%storage%coefficient = maxcount(b%gw%storage%coefficient)
 
         ! If watersheds have different number of gw reservoirs,
         ! "all" keeps the minimum number of gw reservoirs
@@ -1751,21 +1770,21 @@ contains
             abas%gw%res(i)%overflow%halflife%time = maxcount(ttime)
         enddo
 
-        abas%snow%correction%temperature = maxcount(b(:)%snow%correction%temperature)
-        abas%snow%correction%evaporation = maxcount(b(:)%snow%correction%evaporation)
-        abas%snow%correction%rainfall_melting = maxcount(b(:)%snow%correction%rainfall_melting)
-        abas%snow%degree_day%coefficient = maxcount(b(:)%snow%degree_day%coefficient)
-        abas%snow%degree_day%temperature = maxcount(b(:)%snow%degree_day%temperature)
-        abas%snow%max_retention = maxcount(b(:)%snow%max_retention)
-        abas%snow%soil_melting = maxcount(b(:)%snow%soil_melting)
+        abas%snow%correction%temperature = maxcount(b%snow%correction%temperature)
+        abas%snow%correction%evaporation = maxcount(b%snow%correction%evaporation)
+        abas%snow%correction%rainfall_melting = maxcount(b%snow%correction%rainfall_melting)
+        abas%snow%degree_day%coefficient = maxcount(b%snow%degree_day%coefficient)
+        abas%snow%degree_day%temperature = maxcount(b%snow%degree_day%temperature)
+        abas%snow%max_retention = maxcount(b%snow%max_retention)
+        abas%snow%soil_melting = maxcount(b%snow%soil_melting)
 
-        abas%pumping%river%coefficient = maxcount(b(:)%pumping%river%coefficient)
-        abas%pumping%river%halflife_rise%time = maxcount(b(:)%pumping%river%halflife_rise%time)
-        abas%pumping%river%halflife_fall%time = maxcount(b(:)%pumping%river%halflife_fall%time)
+        abas%pumping%river%coefficient = maxcount(b%pumping%river%coefficient)
+        abas%pumping%river%halflife_rise%time = maxcount(b%pumping%river%halflife_rise%time)
+        abas%pumping%river%halflife_fall%time = maxcount(b%pumping%river%halflife_fall%time)
 
-        abas%pumping%gw%coefficient = maxcount(b(:)%pumping%gw%coefficient)
-        abas%pumping%gw%halflife_rise%time = maxcount(b(:)%pumping%gw%halflife_rise%time)
-        abas%pumping%gw%halflife_fall%time = maxcount(b(:)%pumping%gw%halflife_fall%time)
+        abas%pumping%gw%coefficient = maxcount(b%pumping%gw%coefficient)
+        abas%pumping%gw%halflife_rise%time = maxcount(b%pumping%gw%halflife_rise%time)
+        abas%pumping%gw%halflife_fall%time = maxcount(b%pumping%gw%halflife_fall%time)
 
         end associate
     end subroutine

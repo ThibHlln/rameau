@@ -142,7 +142,7 @@ class Model(AbstractWrapper):
         emission_date: Optional[datetime.datetime] = None,
         scope: Union[int, float] = None,
         year_members: Optional[list[int]] = None,
-        correction: Optional[Literal["no", "halflife", "ekf"]] = None,
+        correction: Optional[Literal["no", "halflife", "enkf"]] = None,
         pumping_date: Optional[datetime.datetime] = None,
         quantiles_output: bool = None,
         quantiles: Optional[list[int]] = None,

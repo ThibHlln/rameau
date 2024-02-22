@@ -2,7 +2,7 @@
 Halflife correction.
 """
 
-from typing import Union, Optional
+from typing import Union, Optional, Literal
 
 from pygardenia.wrapper import CForecastCorrection
 
@@ -20,15 +20,18 @@ class ForecastCorrection(AbstractWrapper):
     groundwater: dict or :py:class:`pygardenia.core.forecast.ForecastParameter`, optional
     """
 
-    _computed_attributes = 'river', 'groundwater'
+    _computed_attributes = 'river', 'groundwater', 'da_priority'
     _c_class = CForecastCorrection
 
     def __init__(
             self,
+            da_priority: Literal["riverflow", "watertable"] = 'riverflow',
             river: Optional[Union[dict, ForecastParameter]] = None,
             groundwater: Optional[Union[dict, ForecastParameter]] = None,
         ) -> None: 
         self._init_c()
+
+        self.da_priority = da_priority
 
         if river is not None:
             self.river = _build_type(river, ForecastParameter)
@@ -39,6 +42,14 @@ class ForecastCorrection(AbstractWrapper):
         else:
             self.groundwater = ForecastParameter()
         
+    @property
+    def da_priority(self) -> str:
+        return self._m.getDAPriority()
+
+    @da_priority.setter
+    def da_priority(self, v: str) -> None:
+        self._m.setDAPriority(v)
+
     @property
     @wrap_property(ForecastParameter)
     def river(self) -> ForecastParameter:

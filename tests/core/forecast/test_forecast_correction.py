@@ -5,24 +5,28 @@ from pygardenia.core.forecast import ForecastCorrection, ForecastParameter
 
 class TestForecastCorrection(unittest.TestCase):
     def setUp(self):
-        self.ref = dict(halflife=1.3)
+        self.ref = ForecastParameter(halflife=1.3)
         self.refs = {
+            'da_priority':'watertable',
             'river':self.ref,
             'groundwater':self.ref
         }
 
     def test_properties_instances(self):
+        instances = {
+            'da_priority':str,
+            'river':ForecastParameter,
+            'groundwater':ForecastParameter
+        }
         foo = ForecastCorrection(**self.refs)
         for key in ForecastCorrection._computed_attributes:
             with self.subTest(key):
-                self.assertIsInstance(getattr(foo, key), ForecastParameter)
+                self.assertIsInstance(getattr(foo, key), instances[key])
     
     def test_properties_values(self):
         foo = ForecastCorrection(**self.refs)
         for key in ForecastCorrection._computed_attributes:
-            foo2 = foo[key]
-            for key_ref in self.ref:
-                self.assertAlmostEqual(foo2[key_ref], self.ref[key_ref])
+            self.assertEqual(foo[key], self.refs[key])
     
     def test_init_type_error(self):
         class DummyType:

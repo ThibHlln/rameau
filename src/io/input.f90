@@ -48,6 +48,7 @@ contains
         pos%dates(:size(t1%dates)) = t1%dates(:)
         pos%dates(size(t1%dates) + 1:) = t2%dates(:)
         pos%ntimestep = t1%ntimestep + t2%ntimestep
+        pos%nodata = t1%nodata
     end function
 
     subroutine init_input(self, start, delta)

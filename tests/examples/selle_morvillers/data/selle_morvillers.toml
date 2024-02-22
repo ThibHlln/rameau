@@ -14,7 +14,7 @@ river_objective_function = "nse"
 [watershed.all]
 name = "Selle à Plachy"
 river.weight = 5
-river.area = {value=524, opti=true}
+river.area = {value=524, opti=false}
 thornthwaite.capacity = {value=0, opti=true, sameas=0, lower=0.1, upper=350}
 progressive.capacity = {value=180, opti=true, sameas=0, lower=0.000, upper=650}
 transfer.runsee = {value=600, opti=true, sameas=0, lower=5, upper=9999}

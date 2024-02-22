@@ -94,6 +94,7 @@ name = ""
 is_confluence = false
 meteo.columns = [ 1 ]
 meteo.weights = [ 1.00000 ]
+forecast.da_priority = "riverflow"
 forecast.river.halflife = 0.00000
 forecast.groundwater.halflife = 0.00000
 correction.area = { value = 1.00000, lower = 0.00100, upper = 7.00000, opti = false, sameas = 0 }

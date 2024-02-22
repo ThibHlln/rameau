@@ -343,7 +343,7 @@ contains
         call sim%apply_spinup(init_states, init_spinup_states)
 
         ! Run until emission date
-        if (self%fcast%correction == 'ekf') then
+        if (self%fcast%correction == 'enkf') then
             sim%local_run => local_run_kalman
         endif
         call sim%run(init_spinup_states, sim%sim_opts%istarting_date, self%iemission)
@@ -654,62 +654,6 @@ contains
             enddo
         endif
     end subroutine
-
-    !subroutine reallocate_meteo_input_collection(inputc, istart, iend, dates)
-    !    type(input_collection), intent(inout) :: inputc
-    !    integer, intent(in) :: istart
-    !    integer, intent(in) :: iend
-    !    type(my_date), optional, intent(in) :: dates(:)
-
-    !    integer, allocatable :: tmp(:)
-
-    !    call reallocate_input(inputc%rainfall, istart, iend)
-    !    if (present(dates)) inputc%rainfall%dates(:) = dates(:)
-
-    !    call reallocate_input(inputc%pet, istart, iend)
-    !    if (present(dates)) inputc%pet%dates(:) = dates(:)
-
-    !    if (allocated(inputc%snow%data)) then
-    !        call reallocate_input(inputc%snow, istart, iend)
-    !        if (present(dates)) inputc%snow%dates(:) = dates(:)
-    !    endif
-
-    !    if (allocated(inputc%temperature%data)) then
-    !        call reallocate_input(inputc%temperature, istart, iend)
-    !        if (present(dates)) inputc%temperature%dates(:) = dates(:)
-    !    endif
-
-    !    allocate(tmp(iend - istart + 1))
-    !    tmp(:) = inputc%deltat(istart:iend)
-    !    deallocate(inputc%deltat)
-    !    allocate(inputc%deltat(size(tmp)))
-    !    inputc%deltat(:) = tmp(:)
-    !end subroutine
-
-    !subroutine reallocate_input(field, istart, iend)
-    !    class(input), allocatable, intent(inout) :: field
-    !    integer, intent(in) :: istart
-    !    integer, intent(in) :: iend
-    !    
-    !    type(input) :: tmp
-    !    integer :: ntimestep
-
-    !    ntimestep = iend - istart + 1
-
-    !    if (allocated(field%data)) then
-    !        tmp = field
-    !        deallocate(field%data)
-    !        deallocate(field%dates)
-    !        field%ntimestep = ntimestep
-    !        allocate(field%data( &
-    !            field%ntimestep, &
-    !            field%nwatershed &
-    !        ))
-    !        allocate(field%dates(field%ntimestep))
-    !        field%data(:, :) = tmp%data(istart:iend, :)
-    !        field%dates(:) = tmp%dates(istart:iend)
-    !    endif
-    !end subroutine
 
     subroutine transfer_inputc_data(iset, istart, iend, jstart, jend)
         type(input), intent(inout) :: iset

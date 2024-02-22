@@ -120,8 +120,8 @@ contains
         allocate(tmp, source=self%correlation_obs)
         allocate(tmp2, source=self%correlation_obs)
 
-        tmp = sqrt(self%correlation_obs + self%e_observation)
-        tmp2 = tmp + sqrt(self%e_observation)
+        tmp = sqrt(max(self%correlation_obs + self%e_observation, 0.0))
+        tmp2 = tmp + sqrt(max(self%e_observation, 0.0))
 
         ! Inverse of matrice
         if (size(tmp, dim=1) == 1) then

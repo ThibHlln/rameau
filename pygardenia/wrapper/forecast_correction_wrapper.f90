@@ -3,6 +3,7 @@ module wrapper_forecast_correction
     use mod_forecast_correction, only : forecast_correction
     use mod_forecast_parameter, only : forecast_parameter
     use mod_parameter, only : parameter
+    use mod_utils_strings
 
     implicit none
   
@@ -24,6 +25,26 @@ contains
         type(forecast_correction), pointer :: var
         call c_f_pointer(ptr, var)
         deallocate(var)
+    end subroutine
+
+    subroutine forecast_correction_set_da_priority(ptr, val) bind(c)
+        type(c_ptr), intent(in) :: ptr
+        character(kind=c_char), intent(in) :: val(20 + 1)
+
+        type(forecast_correction), pointer :: var
+
+        call c_f_pointer(ptr, var)
+        call copy_string_ctof(val, var%variable)
+    end subroutine
+
+    subroutine forecast_correction_get_da_priority(ptr, val) bind(c)
+        type(c_ptr), intent(in) :: ptr
+        character(kind=c_char), intent(out) :: val(20 + 1)
+
+        type(forecast_correction), pointer :: var
+
+        call c_f_pointer(ptr, var)
+        call copy_string_ftoc(var%variable, val)
     end subroutine
   
     subroutine forecast_correction_set_river(ptr, ptr1) bind(c)
