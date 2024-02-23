@@ -11,7 +11,7 @@ from pygardenia.core import (
 from pygardenia.core.snow import SnowReservoir, DegreeDayParameters
 from pygardenia.core.pumping import Pumping, PumpingReservoir
 from pygardenia.core.groundwater import GroundwaterParameters, GroundwaterReservoir
-from pygardenia.core.forecast import HalflifeCorrection, HalflifeParameter
+from pygardenia.core.forecast import ForecastCorrection, ForecastParameter
 
 class TestTree(unittest.TestCase):
     def setUp(self):
@@ -56,8 +56,8 @@ class TestTree(unittest.TestCase):
                 columns=[3, 5],
                 weights=[1.2, 1.3]
             ),
-            "halflife_correction":HalflifeCorrection(
-                river=HalflifeParameter(halflife=0.2)
+            "forecast_correction":ForecastCorrection(
+                river=ForecastParameter(halflife=0.2)
             )
         }
         watershed1 = Watershed(**self.refs)

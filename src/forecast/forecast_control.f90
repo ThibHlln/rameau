@@ -14,6 +14,7 @@ module mod_forecast_control
     use mod_forecast_simulation
     use mod_states_collection
     use mod_forecast_quantiles
+    use mod_forecast_correction
     use mod_my_date
     use mod_member
 
@@ -31,7 +32,6 @@ module mod_forecast_control
 
     type :: forecast_control
         type(forecast_settings) :: fcast
-        !type(states_collection) :: init_statesc
         integer :: iemission
         integer :: ntimestep
         integer, private :: nwatershed
@@ -160,7 +160,7 @@ contains
         integer :: i
 
         self%deltat = deltat(self%iemission)
-        if (.not. all(deltat(:) == self%deltat)) then
+        if (.not. all(deltat == self%deltat)) then
             call fatal_error(error, "Forecast not allowed with variable timesteps")
             return
         endif
@@ -173,6 +173,64 @@ contains
         do i = 2, self%ntimestep
             call self%dates(i)%init_from_sec(self%dates(i-1)%date_sec + int(self%deltat, i8))
         end do
+    end subroutine
+
+    subroutine set_kalman_date(cor, inputc, error)
+        type(forecast_correction), intent(inout) :: cor(:)
+        type(input_collection), intent(in) :: inputc
+        type(error_type), allocatable, intent(out) :: error
+
+        integer :: i
+        integer(i8) :: iopti
+
+        do i = 1, size(cor)
+            if (cor(i)%river%kalman_date%date_sec /= huge(ii)) then
+                if (.not. allocated(inputc%riverobs%data))  then
+                    call fatal_error(error, &
+                        "No river observations for kalman filter")
+                    return
+                endif
+                iopti = findloc( &
+                    inputc%rainfall%dates%date_sec, &
+                    cor(i)%river%kalman_date%date_sec, dim=1 &
+                )
+                if (iopti /= 0) then
+                    cor(i)%river%ikalman_start = iopti
+                else
+                    call fatal_error(error, &
+                        "River kalman date not found in simulation dates")
+                    return
+                endif
+            endif
+            if (cor(i)%groundwater%kalman_date%date_sec /= huge(ii)) then
+                if (.not. allocated(inputc%groundwaterobs%data))  then
+                    call fatal_error(error, &
+                        "No groundwater observations for kalman filter")
+                    return
+                endif
+                iopti = findloc( &
+                    inputc%rainfall%dates%date_sec, &
+                    cor(i)%groundwater%kalman_date%date_sec, dim=1 &
+                )
+                if (iopti /= 0) then
+                    cor(i)%groundwater%ikalman_start = iopti
+                else
+                    call fatal_error(error, &
+                        "Groundwater kalman date not found in simulation dates")
+                    return
+                endif
+            endif
+            iopti = min( &
+                cor(i)%river%ikalman_start, &
+                cor(i)%groundwater%ikalman_start &
+            )
+            if (iopti == huge(ii)) then
+                call fatal_error(error, &
+                    "Kalman correction set but no kalman dates defined")
+                return
+            endif
+        enddo
+
     end subroutine
 
     subroutine config_forecast(self, inputc, watershed_tree, error)
@@ -197,7 +255,7 @@ contains
 
         if (allocated(self%year_members)) deallocate(self%year_members)
         allocate(self%year_members(size(self%fcast%year_members)))
-        self%year_members(:) = self%fcast%year_members(:)
+        self%year_members = self%fcast%year_members
 
         ! If necessary, add no rain
         call self%set_norain()
@@ -219,11 +277,11 @@ contains
         if (self%fcast%norain) then
             nmembers = size(self%year_members)
             allocate(tmp(nmembers))
-            tmp(:) = self%year_members
+            tmp = self%year_members
             deallocate(self%year_members)
             allocate(self%year_members(nmembers + 1))
             self%year_members(1) = tmp(1)
-            self%year_members(2:nmembers + 1) = tmp(:)
+            self%year_members(2:nmembers + 1) = tmp
             deallocate(tmp)
         endif
     end subroutine
@@ -277,8 +335,20 @@ contains
         type(states_collection), intent(inout) :: init_states
         type(states_collection), intent(inout) :: final_states
 
+        type(states_collection) :: init_spinup_states
+
+        call sim%outputc%init_to_zeros()
+
+        sim%local_run => local_run_standard
+        call sim%apply_spinup(init_states, init_spinup_states)
+
         ! Run until emission date
-        call sim%run(init_states, iend=self%iemission)
+        if (self%fcast%correction == 'enkf') then
+            sim%local_run => local_run_kalman
+        endif
+        call sim%run(init_spinup_states, sim%sim_opts%istarting_date, self%iemission)
+        sim%local_run => local_run_standard
+
         call sim%set_final_states()
         ! Get emission states
         call sim%watershed_tree%get_states(final_states)
@@ -400,13 +470,11 @@ contains
                 endif
             endif
 
-            call sim%local_run( &
+            call sim%run( &
                 emit_states, &
                 self%iemission + 1, &
                 self%iemission + self%ntimestep &
             )
-            call sim%watertable_simulation()
-            call sim%riverflow_accumulation()
 
             oc_local%riverflow(i)%data(:, :) = oc%riverflow%data( &
                 self%iemission + 1:self%iemission + self%ntimestep, : &
@@ -526,7 +594,7 @@ contains
             data_sim(i)%data(1, :) = data_sim(i)%data(1, :) - error
             do j = 2, self%ntimestep
                 data_sim(i)%data(j, :) = data_sim(i)%data(j, :) - error * coeff2
-                coeff2 = coeff2(:) * coeff(:)
+                coeff2 = coeff2 * coeff
                 if (all(coeff2 == 0.0)) then
                     exit
                 endif
@@ -586,62 +654,6 @@ contains
             enddo
         endif
     end subroutine
-
-    !subroutine reallocate_meteo_input_collection(inputc, istart, iend, dates)
-    !    type(input_collection), intent(inout) :: inputc
-    !    integer, intent(in) :: istart
-    !    integer, intent(in) :: iend
-    !    type(my_date), optional, intent(in) :: dates(:)
-
-    !    integer, allocatable :: tmp(:)
-
-    !    call reallocate_input(inputc%rainfall, istart, iend)
-    !    if (present(dates)) inputc%rainfall%dates(:) = dates(:)
-
-    !    call reallocate_input(inputc%pet, istart, iend)
-    !    if (present(dates)) inputc%pet%dates(:) = dates(:)
-
-    !    if (allocated(inputc%snow%data)) then
-    !        call reallocate_input(inputc%snow, istart, iend)
-    !        if (present(dates)) inputc%snow%dates(:) = dates(:)
-    !    endif
-
-    !    if (allocated(inputc%temperature%data)) then
-    !        call reallocate_input(inputc%temperature, istart, iend)
-    !        if (present(dates)) inputc%temperature%dates(:) = dates(:)
-    !    endif
-
-    !    allocate(tmp(iend - istart + 1))
-    !    tmp(:) = inputc%deltat(istart:iend)
-    !    deallocate(inputc%deltat)
-    !    allocate(inputc%deltat(size(tmp)))
-    !    inputc%deltat(:) = tmp(:)
-    !end subroutine
-
-    !subroutine reallocate_input(field, istart, iend)
-    !    class(input), allocatable, intent(inout) :: field
-    !    integer, intent(in) :: istart
-    !    integer, intent(in) :: iend
-    !    
-    !    type(input) :: tmp
-    !    integer :: ntimestep
-
-    !    ntimestep = iend - istart + 1
-
-    !    if (allocated(field%data)) then
-    !        tmp = field
-    !        deallocate(field%data)
-    !        deallocate(field%dates)
-    !        field%ntimestep = ntimestep
-    !        allocate(field%data( &
-    !            field%ntimestep, &
-    !            field%nwatershed &
-    !        ))
-    !        allocate(field%dates(field%ntimestep))
-    !        field%data(:, :) = tmp%data(istart:iend, :)
-    !        field%dates(:) = tmp%dates(istart:iend)
-    !    endif
-    !end subroutine
 
     subroutine transfer_inputc_data(iset, istart, iend, jstart, jend)
         type(input), intent(inout) :: iset

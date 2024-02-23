@@ -6,8 +6,8 @@ using namespace nb::literals;
 
 extern "C" void watershed_alloc(void *ptr);
 extern "C" void watershed_dealloc(void *ptr);
-extern "C" void watershed_get_halflife_correction(void *ptr, void *ptr1);
-extern "C" void watershed_set_halflife_correction(void *ptr, void *ptr1);
+extern "C" void watershed_get_forecast_correction(void *ptr, void *ptr1);
+extern "C" void watershed_set_forecast_correction(void *ptr, void *ptr1);
 extern "C" void watershed_get_river(void *ptr, void *ptr1);
 extern "C" void watershed_set_river(void *ptr, void *ptr1);
 extern "C" void watershed_get_correction(void *ptr, void *ptr1);
@@ -58,13 +58,13 @@ CWatershed::~CWatershed() {
     }
 }
 
-void CWatershed::setHalflifeCorrection(CHalflifeCorrection &v) {
-    watershed_set_halflife_correction(&_ptr, &v._ptr);
+void CWatershed::setForecastCorrection(CForecastCorrection &v) {
+    watershed_set_forecast_correction(&_ptr, &v._ptr);
 }
 
-CHalflifeCorrection CWatershed::getHalflifeCorrection() {
-    CHalflifeCorrection v(false);
-    watershed_get_halflife_correction(&_ptr, &v._ptr);
+CForecastCorrection CWatershed::getForecastCorrection() {
+    CForecastCorrection v(false);
+    watershed_get_forecast_correction(&_ptr, &v._ptr);
     return v;
 }
 
@@ -205,8 +205,8 @@ void init_watershed(nb::module_ &m) {
         .def(nb::init<bool>(), "alloc"_a = true)
         .def("getRiver", &CWatershed::getRiver)
         .def("setRiver", &CWatershed::setRiver)
-        .def("getHalflifeCorrection", &CWatershed::getHalflifeCorrection)
-        .def("setHalflifeCorrection", &CWatershed::setHalflifeCorrection)
+        .def("getForecastCorrection", &CWatershed::getForecastCorrection)
+        .def("setForecastCorrection", &CWatershed::setForecastCorrection)
         .def("getCorrection", &CWatershed::getCorrection)
         .def("setCorrection", &CWatershed::setCorrection)
         .def("getThornthwaiteReservoir", &CWatershed::getThornthwaiteReservoir)

@@ -66,7 +66,7 @@ class TestForecastSelleMorvillers(unittest.TestCase):
         os.chdir(rep)
         self.model = pg.Model.from_toml("selle_morvillers.toml")
         bas = self.model.tree.watersheds[0]
-        bas.halflife_correction.river = pg.forecast.HalflifeParameter(halflife=2)
+        bas.forecast_correction.river = pg.forecast.ForecastParameter(halflife=2)
         self.sim = self.model.run_forecast(
             scope=datetime.timedelta(days=90),
             norain=True,
@@ -87,6 +87,68 @@ class TestForecastSelleMorvillers(unittest.TestCase):
         data = self.sim.get_forecast_output()
         self.assertEqual(len(data.columns), 6)
         self.assertGreater(data.iloc[0, 0], 0.4)
+    
+    def tearDown(self):
+        os.chdir(os.path.dirname(__file__))
+
+class TestForecastKalmanSelleMorvillers(unittest.TestCase):
+    def setUp(self):
+        rep = os.path.join(os.path.dirname(__file__),
+            'data')
+        os.chdir(rep)
+        self.model = pg.Model.from_toml("selle_morvillers.toml")
+
+    def test_kalman_simulation(self):
+        import pylab as plt
+        kalman_date = datetime.datetime(1989, 1, 1)
+        emit_date = datetime.datetime(2002, 1, 1)
+        scope = datetime.timedelta(days=180)
+        end_date = emit_date + scope
+        bas = self.model.tree.watersheds[0]
+        bas.forecast_correction.da_priority = 'watertable'
+        #bas.forecast_correction.river = pg.forecast.ForecastParameter(
+        #    kalman_date=kalman_date
+        #)
+        bas.forecast_correction.groundwater = pg.forecast.ForecastParameter(
+            kalman_date=kalman_date
+        )
+        #sim1 = self.model.run_optimization()
+        #self.model.tree = sim1.tree
+        sim2 = self.model.run_forecast(
+            scope=scope,
+            year_members=[emit_date.year],
+            emission_date = emit_date,
+            correction='enkf'
+        )
+        self.assertIsInstance(sim2, pg.ForecastSimulation)
+        #fig, ax = plt.subplots()
+        #obs = self.model.get_input("groundwaterobs").loc[kalman_date:end_date, :]
+        #res1 = sim1.get_output("watertable").loc[kalman_date:end_date, :]
+        #resk = sim2.get_output("watertable").loc[kalman_date:end_date, :]
+        #resk2 = sim2.get_forecast_output("watertable")
+        #print(resk)
+        #ax.plot(obs.index, obs.interpolate(), label="obs", ls='--')
+        #ax.plot(res1.index, res1, label='sim')
+        #ax.plot(resk.index, resk, label='kalman')
+        #ax.plot(resk2.index, resk2, label='kalman-forecast')
+        #ax.legend()
+        #ax.grid()
+        #plt.show()
+
+        #fig, ax = plt.subplots()
+        #obs = self.model.get_input("riverobs").loc[kalman_date:end_date, :]
+        #res1 = sim1.get_output().loc[kalman_date:end_date, :]
+        #resk = sim2.get_output().loc[kalman_date:end_date, :]
+        #resk2 = sim2.get_forecast_output()
+        #print(resk)
+        #ax.plot(obs.index, obs.interpolate(), label="obs", ls='--')
+        #ax.plot(res1.index, res1, label='sim')
+        #ax.plot(resk.index, resk, label='kalman')
+        #ax.plot(resk2.index, resk2, label='kalman-forecast')
+        #ax.legend()
+        #ax.grid()
+        #plt.show()
+
     
     def tearDown(self):
         os.chdir(os.path.dirname(__file__))

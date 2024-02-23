@@ -1,5 +1,6 @@
 module mod_maxcount
     use stdlib_sorting, only: sort
+    use kind_parameter, only: i8
 
     use mod_parameter
 
@@ -8,6 +9,7 @@ module mod_maxcount
     interface maxcount
         module procedure :: real_maxcount
         module procedure :: int_maxcount
+        module procedure :: int_8_maxcount
         module procedure :: bool_maxcount
         module procedure :: char_maxcount
         module procedure :: par_maxcount
@@ -88,6 +90,42 @@ contains
         int_maxcount  = values2(i)
     
     end function int_maxcount
+
+    integer(i8) function int_8_maxcount(x)
+        integer(i8), intent(in) :: x(:)
+
+        integer(i8), allocatable :: values(:)
+        integer(i8), allocatable :: values2(:)
+        integer, allocatable :: pos(:)
+        integer :: i, j, icount
+        integer :: n
+
+        n = size(x, dim=1)
+
+        allocate(values(n))
+        allocate(values2(n))
+        allocate(pos(n))
+
+        values(:) = x(:)
+        call sort(values)
+        values2(:) = x(1)
+        pos(:) = 1
+
+        j = 1
+        icount = 1
+        do i = 2, n
+            if (values(i) /= values(i - 1)) then
+                values2(j) = values(i -1)
+                pos(j) = icount
+                j = j + 1
+                icount = 0
+            endif
+            icount = icount + 1
+        enddo
+
+        i = maxloc(pos(:), dim=1)
+        int_8_maxcount = values2(i)
+    end function
 
     function char_maxcount(x)
         character(len=*), intent(in) :: x(:)

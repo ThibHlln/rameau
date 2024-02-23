@@ -39,7 +39,7 @@ contains
         if (allocated(self%states)) deallocate(self%states)
         allocate(self%states(nwatershed))
         do i = 1, nwatershed
-            allocate(self%states(i)%h_groundwater(ngw_res))
+            call self%states(i)%allocate_gw(ngw_res)
         enddo
     end subroutine
 
@@ -49,11 +49,11 @@ contains
 
         integer :: i, j
 
-        self%states(:)%h_thornthwaite = tmp(:, 2) ! start from 2 to avoid id
-        self%states(:)%h_edijatno = tmp(:, 3)
-        self%states(:)%h_transfer = tmp(:, 4)
-        self%states(:)%h_snow = tmp(:, 5)
-        self%states(:)%r_snow = tmp(:, 6)
+        self%states%h_thornthwaite = tmp(:, 2) ! start from 2 to avoid id
+        self%states%h_edijatno = tmp(:, 3)
+        self%states%h_transfer = tmp(:, 4)
+        self%states%h_snow = tmp(:, 5)
+        self%states%r_snow = tmp(:, 6)
         do i = 1, size(self%states)
             do j = 1, size(self%states(i)%h_groundwater)
                 self%states(i)%h_groundwater(j) = tmp(i, 6 + j)
@@ -70,11 +70,11 @@ contains
 
         call self%allocate_states(nwatershed, ngw_res)
 
-        self%states(:)%h_thornthwaite = 0.0
-        self%states(:)%h_edijatno = 0.0
-        self%states(:)%h_transfer = 0.0
-        self%states(:)%h_snow = 0.0
-        self%states(:)%r_snow = 0.0
+        self%states%h_thornthwaite = 0.0
+        self%states%h_edijatno = 0.0
+        self%states%h_transfer = 0.0
+        self%states%h_snow = 0.0
+        self%states%r_snow = 0.0
         do i = 1, nwatershed
             do j = 1, ngw_res
                 self%states(i)%h_groundwater(j) = 0.0

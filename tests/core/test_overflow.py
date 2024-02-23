@@ -17,16 +17,16 @@ class TestOverflowParameters(unittest.TestCase):
         }
 
     def test_properties_instances(self):
+        foo = OverflowParameters(**self.refs)
         for key in OverflowParameters._computed_attributes:
             with self.subTest(key):
-                foo = OverflowParameters(**{key:self.refs[key]})
                 self.assertIsInstance(getattr(foo, key), self.instances[key])
     
     def test_properties_values(self):
         foo = OverflowParameters(**self.refs)
         for key in OverflowParameters._computed_attributes:
             self.assertEqual(foo[key], self.refs[key])
-    
+
     def test_init_type_error(self):
         class DummyType:
             pass

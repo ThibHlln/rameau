@@ -1,4 +1,4 @@
-#include "halflife_correction.h"
+#include "forecast_correction.h"
 #include "river.h"
 #include "correction.h"
 #include "thornthwaite_reservoir.h"
@@ -18,8 +18,8 @@ class CWatershed {
         void *_ptr;
         CWatershed(bool alloc);
         ~CWatershed();
-        void setHalflifeCorrection(CHalflifeCorrection &v);
-        CHalflifeCorrection getHalflifeCorrection();
+        void setForecastCorrection(CForecastCorrection &v);
+        CForecastCorrection getForecastCorrection();
         void setRiver(CRiver &v);
         CRiver getRiver();
         void setCorrection(CCorrection &v);
