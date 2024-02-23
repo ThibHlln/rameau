@@ -37,8 +37,6 @@ py.extension_module(
       'forecast_parameter.cpp',
       'forecast_parameter_wrapper.f90',
       'helpers_timedelta.cpp',
-      'init_pygardenia.cpp',
-      'init_pygardenia.f90',
       'input.cpp',
       'input_collection.cpp',
       'input_collection_wrapper.f90',

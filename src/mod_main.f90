@@ -8,9 +8,4 @@ module mod_main
     type(error_type), allocatable, target :: error
     type(model) :: my_model
     class(simulation), allocatable :: my_sim
-
-    interface
-        subroutine c_setlocale() bind(c, name='c_setlocale')
-        end subroutine
-    end interface
 end module mod_main

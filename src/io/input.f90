@@ -6,6 +6,7 @@ module mod_input
     use mod_abstract_input_output
     use mod_io
     use mod_my_date, only: my_date
+    use mod_c_interface, only: c_setlocale
 
     implicit none
 
@@ -55,6 +56,7 @@ contains
         class(input), intent(inout) :: self
         type(my_date), intent(in) :: start
         integer, intent(in) :: delta
+
 
         if (start%date_sec /= huge(ii)) then
             self%start = start
@@ -123,6 +125,8 @@ contains
         character(len=30 + (self%nwatershed) * 30) :: buffer
         character(len=1024) :: message
         logical :: present
+
+        call c_setlocale()
 
         call check_present_date(file, present, error)
         if (allocated(error)) return

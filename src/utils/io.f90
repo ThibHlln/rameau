@@ -28,7 +28,7 @@ contains
         ierr = 0
         inquire(file=file_name, exist=file_exists)
         if (.not. file_exists) then
-            write(message, '(3a)')'"', trim(file_name), '" not found.'
+            write(message, '(3a)')'"', trim(file_name), '" filepath not found.'
             call fatal_error(error, trim(message))
             return
         end if

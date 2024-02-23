@@ -2,6 +2,7 @@ module mod_model
     use kind_parameter, only: i8
     use tomlf
     use iso_c_binding, only: c_int16_t, c_null_char
+    use mod_keywords
 
     use mod_simulation
     use mod_opti_simulation
@@ -121,6 +122,8 @@ contains
 
         integer :: iul
 
+        call init_keywords()
+
         open(file=trim(file_toml), action='write', newunit=iul)
         call com%dump(iul)
         call bas%dump_watershed(iul)
@@ -204,6 +207,8 @@ contains
         type(watershed_record) :: bas
 
         type(toml_context) :: context
+
+        call init_keywords()
  
         call load_bas_and_com(file_toml, com, bas, context, error)
         if (allocated(error)) return

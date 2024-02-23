@@ -42,10 +42,8 @@ void init_states_collection(nb::module_ &);
 void init_model(nb::module_ &);
 void init_forecast_output_collection(nb::module_ &);
 void init_simulation(nb::module_ &);
-void init_pygardenia(nb::module_ &);
 
 NB_MODULE(cwrapper, m) {
-    init_pygardenia(m);
     init_parameter(m);
     init_correction(m);
     init_degree_day(m);

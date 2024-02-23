@@ -9,6 +9,7 @@ module mod_output_collection
     use mod_output_format
     use mod_states_collection
     use mod_my_date
+    use mod_c_interface, only: c_setlocale
 
     implicit none
 
@@ -68,6 +69,8 @@ contains
 
         integer :: nwatershed
         integer :: i
+
+        call c_setlocale()
 
         nwatershed = watershed_tree%nwatershed
 

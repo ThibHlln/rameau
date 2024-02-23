@@ -102,8 +102,9 @@ contains
         character(len=:), allocatable, intent(inout) :: ytxt
         character(len=*), intent(in) :: yin
 
-        if (allocated(ytxt)) deallocate(ytxt)
-        ytxt = yin
+        if (.not. allocated(ytxt)) then
+            ytxt = yin
+        endif
     end subroutine
 
     subroutine init_keywords()

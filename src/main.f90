@@ -14,9 +14,6 @@ program main
 
     character(len=1024) :: file_toml
 
-    call init_keywords()
-    call c_setlocale()
-
     call get_command_argument(1, file_toml, ilength, ierr)
     if (ierr /= 0) then
         error stop "Error in command-line"
