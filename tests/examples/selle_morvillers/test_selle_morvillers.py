@@ -99,7 +99,6 @@ class TestForecastKalmanSelleMorvillers(unittest.TestCase):
         self.model = pg.Model.from_toml("selle_morvillers.toml")
 
     def test_kalman_simulation(self):
-        import pylab as plt
         kalman_date = datetime.datetime(1989, 1, 1)
         emit_date = datetime.datetime(2002, 1, 1)
         scope = datetime.timedelta(days=180)
