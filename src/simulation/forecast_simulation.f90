@@ -595,8 +595,6 @@ contains
                         do j = 1, nens
                             call self%check_limit_states(ibas, estates(j, :))
                         enddo
-
-                        init_h = sum(estates(:, 1:nstate2/ndelay), dim=1) / (nens - 1)
                     endif
                     init_h = sum(estates(:, 1:nstate2/ndelay), dim=1) / (nens - 1)
                     call self%open_local_state(ibas, init_h, 2) 
