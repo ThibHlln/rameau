@@ -12,16 +12,35 @@ from pygardenia._typing import ParameterType
 
 class RiverParameters(AbstractWrapper):
     """
-    River parameters.
+    Parameters for calculating and/or optimizing river flow in m3/s.
     
     Parameters
     ----------
-    area: dict or :py:class:`pygardenia.core.groundwater.StorageParameters`, optional
-    minimum_riverflow: dict or :py:class:`pygardenia.core.Parameter`, optional
-    concentration_time: dict or :py:class:`pygardenia.core.Parameter`, optional
-    propagation_time: dict or :py:class:`pygardenia.core.Parameter`, optional
-    weight: float, optional
-    obslim: list, optional
+    area : dict or :class:`pygardenia.core.Parameter`, optional
+        Watershed area (km²). This parameter can be optimized by regression by
+        specifying opti=True. In this case, the eventual multiplicative
+        correction factor defined in ... is not applied.
+    minimum_riverflow : dict or :class:`pygardenia.core.Parameter`, optional
+        Minimum flow rate imposed in the river (m3/s). This parameter can be
+        optimized by regression by specifying opti=True.
+    concentration_time : dict or :py:class:`pygardenia.core.Parameter`, optional
+        Watershed concentration time (time step).
+    propagation_time : dict or :py:class:`pygardenia.core.Parameter`, optional
+        Watershed propagation time (time step). This is the time required for the
+        sum of flows from upstream catchments to reach the outlet of the current
+        catchment.
+    weight : float, optional
+        Weight given to river flow of the current catchment in the objective
+        function when estimating model parameters. A zero value means no
+        optimization of river flow for the current catchment.
+    obslim : list, optional
+        A list of two float values corresponding to the minimum and maximum
+        limits of observed river flow values to take into account for 
+        model parameter estimation.
+
+    Returns
+    -------
+    :class:`pygardenia.core.RiverParameters`
     """
 
     _computed_attributes = (
@@ -36,7 +55,7 @@ class RiverParameters(AbstractWrapper):
         minimum_riverflow: ParameterType = None,
         concentration_time: ParameterType = None,
         propagation_time: ParameterType = None,
-        weight: float = 1,
+        weight: float = 1.0,
         obslim: list = [0.0, 0.0]
     ) -> None: 
         self._init_c()

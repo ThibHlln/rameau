@@ -168,7 +168,7 @@ contains
             do i = 1, self%watershed_tree%nwatershed
                 if (allocated(self%watershed_tree%watersheds(i)%river%obslim)) then
                     associate (ol => self%watershed_tree%watersheds(i)%river%obslim)
-                    if (ol(1) - ol(2) >= 1e-6) then
+                    if (ol(2) - ol(1) >= 1e-6) then
                         where(obs(:, i) /= self%inputc%riverobs%nodata)
                             where(obs(:, i) < ol(1)) obs(:, i) = self%inputc%riverobs%nodata
                             where(obs(:, i) > ol(2)) obs(:, i) = self%inputc%riverobs%nodata
@@ -185,7 +185,7 @@ contains
             do i = 1, self%watershed_tree%nwatershed
                 if (allocated(self%watershed_tree%watersheds(i)%gw%obslim)) then
                     associate(ol => self%watershed_tree%watersheds(i)%gw%obslim)
-                    if (ol(1) - ol(2) >= 1e-6) then
+                    if (ol(2) - ol(1) >= 1e-6) then
                         where(obs(:, i) /= self%inputc%groundwaterobs%nodata)
                             where(obs(:, i) < ol(1)) obs(:, i) = self%inputc%groundwaterobs%nodata
                             where(obs(:, i) > ol(2)) obs(:, i) = self%inputc%groundwaterobs%nodata
