@@ -16,7 +16,16 @@ class ThornthwaiteReservoir(AbstractWrapper):
 
     Parameters
     ----------
-    capacity: dict or :py:class:`pygardenia.core.Parameter`, optional
+    capacity: dict or :class:`pygardenia.core.Parameter`, optional
+        Soil water holding capacity (mm).
+    
+    Notes
+    -----
+    :cite:p:`1948:thornthwaite_approach`
+    
+    Returns
+    -------
+    :class:`pygardenia.core.ThornthwaiteReservoir`
     """
 
     _computed_attributes = "capacity",

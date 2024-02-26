@@ -4,6 +4,7 @@
 namespace nb = nanobind;
 using namespace nb::literals;
 
+
 void init_correction(nb::module_ &);
 void init_parameter(nb::module_ &);
 void init_degree_day(nb::module_ &);
@@ -44,6 +45,7 @@ void init_forecast_output_collection(nb::module_ &);
 void init_simulation(nb::module_ &);
 
 NB_MODULE(cwrapper, m) {
+    nb::set_leak_warnings(false);
     init_parameter(m);
     init_correction(m);
     init_degree_day(m);

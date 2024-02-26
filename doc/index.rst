@@ -11,6 +11,7 @@ Welcome to pygardenia's documentation!
    :caption: Contents:
 
    api
+   references
 
 Indices and tables
 ==================

@@ -23,7 +23,8 @@ build = [
 ]
 doc = [
   'sphinx',
-  'pydata-sphinx-theme'
+  'pydata-sphinx-theme',
+  'sphinxcontrib-bibtex',
 ]
 
 [build-system]

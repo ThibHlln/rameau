@@ -18,7 +18,6 @@ extern "C" void forecast_simulation_get_forecast_settings(void *ptr, void *ptr1)
 
 CSimulation::CSimulation() = default;
 CSimulation::CSimulation(bool alloc) : _alloc {alloc} {
-    _alloc = alloc;
     if (_alloc) {
         simulation_alloc(&_ptr);
     }

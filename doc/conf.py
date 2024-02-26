@@ -10,7 +10,7 @@
 # https://www.sphinx-doc.org/en/master/usage/configuration.html#project-information
 
 project = 'pygardenia'
-copyright = '2024, Jean-Pierre Vergnes'
+copyright = '2024, BRGM'
 author = 'Jean-Pierre Vergnes'
 release = '0.0.1'
 
@@ -18,6 +18,7 @@ release = '0.0.1'
 # https://www.sphinx-doc.org/en/master/usage/configuration.html#general-configuration
 
 extensions = [
+    'sphinxcontrib.bibtex',
     'sphinx.ext.duration',
     'sphinx.ext.doctest',
     'sphinx.ext.autodoc',
@@ -30,6 +31,9 @@ extensions = [
 
 templates_path = ['_templates']
 exclude_patterns = ['_build', 'Thumbs.db', '.DS_Store']
+
+bibtex_bibfiles = ['refs.bib']
+bibtex_reference_style = 'author_year'
 
 #napoleon_use_admonition_for_example = True
 

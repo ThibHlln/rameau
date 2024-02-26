@@ -17,10 +17,20 @@ class ProgressiveReservoir(AbstractWrapper):
     Parameters
     ----------
     capacity: dict or :py:class:`pygardenia.core.Parameter`, optional
+        Soil water holding capacity (mm).
     pet_decrease: bool, optional
+        |PET| decrease when soil water content is lower than 50%.
+
+    Notes
+    -----
+
+
+    Returns
+    -------
+    :class:`pygardenia.core.ProgressiveReservoir`
     """
 
-    _computed_attributes = ("capacity", "pet_decrease")
+    _computed_attributes = "capacity", "pet_decrease"
     _c_class = CProgressiveReservoir
 
     def __init__(
