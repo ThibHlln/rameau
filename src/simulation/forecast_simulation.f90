@@ -455,7 +455,7 @@ contains
             call self%get_local_state_dim(ibas, ndelay, nstate)
 
             call self%compute_covariance(istart, &
-                self%inputc%rainfall%ntimestep, ibas, nstate, cov)
+                iend, ibas, nstate, cov)
 
             ! Size of states to update
             nstate2 = nstate * ndelay
