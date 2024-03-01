@@ -208,7 +208,7 @@ contains
 
         call self%compute_metrics( &
             self%outputc%metrics_opti_river, self%outputc%metrics_opti_gw, &
-            self%iopti_start, self%iopti_end &
+            istart=self%iopti_start, iend=self%iopti_end, lopti=.true. &
         )
     end subroutine
 

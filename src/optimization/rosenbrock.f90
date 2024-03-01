@@ -14,6 +14,11 @@ module mod_rosenbrock
 
     implicit none
 
+    type :: mask_index
+        integer, allocatable :: riv(:)
+        integer, allocatable :: gw(:)
+    end type
+
     real, private :: f1_prec
 
     type(parameter), private, allocatable :: param(:)
@@ -22,7 +27,7 @@ module mod_rosenbrock
     logical, private, allocatable :: param_opti_save(:)
     logical, private, allocatable :: param_reg_opti_save(:)
 
-    integer, private, allocatable :: mask_index_watershed(:)
+    type(mask_index), private :: mask_index_watershed
 
     abstract interface
         function objective_function(obs, sim, abs) result(value)
@@ -205,35 +210,57 @@ contains
         logical, intent(inout) :: mask(:)
         type(error_type), allocatable, intent(out) :: error
 
-        integer :: i, j
+        integer :: i
         integer :: id_bas
+        integer :: ngw, nriv
 
+        associate(watersheds => self%sim%watershed_tree%watersheds)
+
+        ngw = 0
+        nriv = 0
         ! Filter by selected watersheds to optimize
         if (allocated(self%opt%selected_watersheds)) then
             do i = 1, self%sim%watershed_tree%nwatershed
                 if (mask(i) .and. (all(self%opt%selected_watersheds /= &
-                        self%sim%watershed_tree%watersheds(i)%id_watershed))) then
+                        watersheds(i)%id_watershed))) then
                     mask(i) = .false.
                 endif
             enddo
         endif
 
-        ! Set index of mask_watershed
-        if (allocated(mask_index_watershed)) deallocate(mask_index_watershed)
-        allocate(mask_index_watershed(count(mask)))
+        do i = 1, self%sim%watershed_tree%nwatershed
+            if (mask(i)) then
+                if (watersheds(i)%river%weight /= 0) nriv = nriv + 1
+                if (watersheds(i)%gw%weight /= 0) ngw = ngw + 1
+            endif
+        enddo
 
-        if (size(mask_index_watershed, dim=1) == 0) then
+        ! Set index of mask_watershed
+        if (allocated(mask_index_watershed%riv)) deallocate(mask_index_watershed%riv)
+        allocate(mask_index_watershed%riv(nriv))
+        if (allocated(mask_index_watershed%gw)) deallocate(mask_index_watershed%gw)
+        allocate(mask_index_watershed%gw(ngw))
+
+        if ((size(mask_index_watershed%riv, dim=1) == 0) .and. &
+             (size(mask_index_watershed%gw, dim=1) == 0)) then
             call fatal_error(error, &
                 'No watersheds to optimize.' &
             )
             return
         endif
 
-        j = 1
+        nriv = 0
+        ngw = 0
         do i = 1, self%sim%watershed_tree%nwatershed
             if (mask(i)) then
-                mask_index_watershed(j) = i
-                j = j + 1
+                if (watersheds(i)%river%weight /= 0) then
+                    nriv = nriv + 1
+                    mask_index_watershed%riv(nriv) = i
+                endif
+                if (watersheds(i)%gw%weight /= 0) then
+                    ngw = ngw + 1
+                    mask_index_watershed%gw(ngw) = i
+                endif
             endif
         enddo
 
@@ -243,14 +270,14 @@ contains
         ! Set opti to false if mask_watershed is false.
         do i = 1, self%sim%watershed_tree%nwatershed
             if (.not. mask(i)) then
-                id_bas = self%sim%watershed_tree%watersheds(i)%id_watershed
+                id_bas = watersheds(i)%id_watershed
                 where(param_id_watershed(:, 1) == id_bas) param%opti = .false.
-                self%sim%watershed_tree%watersheds(i)%gw%base_level%opti = .false.
-                self%sim%watershed_tree%watersheds(i)%gw%storage%opti_regression = .false.
-                self%sim%watershed_tree%watersheds(i)%river%area%opti = .false.
-                self%sim%watershed_tree%watersheds(i)%river%minimum_riverflow%opti = .false.
-                self%sim%watershed_tree%watersheds(i)%pumping%gw%coefficient%opti = .false.
-                self%sim%watershed_tree%watersheds(i)%pumping%river%coefficient%opti = .false.
+                watersheds(i)%gw%base_level%opti = .false.
+                watersheds(i)%gw%storage%opti_regression = .false.
+                watersheds(i)%river%area%opti = .false.
+                watersheds(i)%river%minimum_riverflow%opti = .false.
+                watersheds(i)%pumping%gw%coefficient%opti = .false.
+                watersheds(i)%pumping%river%coefficient%opti = .false.
             endif
         enddo
 
@@ -266,6 +293,8 @@ contains
         call self%set_param()
 
         self%mask_watershed = mask
+
+        end associate
     end subroutine
 
     subroutine update_opti(self)
@@ -343,53 +372,81 @@ contains
         type(error_type), allocatable, intent(out) :: error
 
         integer :: i
+        integer :: nriv
+        integer :: ngw
         character(len=:), allocatable :: message
         character(len=1000) :: yywatershed
         logical :: skip
 
         skip = .false.
 
-        associate(bas => self%sim%watershed_tree%watersheds)
+        associate(bas => self%sim%watershed_tree%watersheds, &
+            robs => self%sim%inputc%riverobs, &
+            gwobs => self%sim%inputc%groundwaterobs)
 
-        if (all(bas(mask_index_watershed)%river%weight == 0.) .and. &
-            all(bas(mask_index_watershed)%gw%weight == 0.)) then
-            message = "All weights are equal to zero for optimization of watersheds:"
-            do i = 1, size(mask_index_watershed)
-                write(yywatershed, '(X, I0)') mask_index_watershed(i)
-                message = message // trim(yywatershed)
+        nriv = size(mask_index_watershed%riv)
+        ngw = size(mask_index_watershed%gw)
+
+        if (nriv > 0) then
+            if (all(bas(mask_index_watershed%riv)%river%weight == 0.)) then
+                message = "All river weights are equal to zero for optimization of watersheds:"
+                do i = 1, nriv
+                    write(yywatershed, '(X, I0)') mask_index_watershed%riv(i)
+                    message = message // trim(yywatershed)
+                enddo
+                call fatal_error(error, trim(message))
+                return
+            endif
+
+            do i = 1, nriv
+                if (bas(mask_index_watershed%riv(i))%river%weight /= 0.) then
+                    if (all(robs%data( &
+                            self%sim%iopti_start:self%sim%iopti_end, &
+                            mask_index_watershed%riv(i) &
+                        ) == robs%nodata)) then
+                        skip = .true.
+                        exit
+                    endif
+                endif
             enddo
-            call fatal_error(error, trim(message))
-            return
+            if (skip) then
+                message = 'Riverflow observations unavailable for optimization of watershed :'
+                write(yywatershed, '(X, I0)') mask_index_watershed%riv(i)
+                message = message // trim(yywatershed)
+                call fatal_error(error, trim(message))
+                return
+            endif
         endif
 
-        associate(robs => self%sim%inputc%riverobs, &
-            gwobs => self%sim%inputc%groundwaterobs)
-        do i = 1, size(mask_index_watershed)
-            if (bas(mask_index_watershed(i))%river%weight /= 0.) then
-                if (all(robs%data( &
-                        self%sim%iopti_start:self%sim%iopti_end, mask_index_watershed(i) &
-                    ) == robs%nodata)) then
-                    skip = .true.
-                    exit
-                endif
+        if (ngw > 0) then
+            if (all(bas(mask_index_watershed%gw)%gw%weight == 0.)) then
+                message = "All groundwater weights are equal to zero for optimization of watersheds:"
+                do i = 1, ngw
+                    write(yywatershed, '(X, I0)') mask_index_watershed%gw(i)
+                    message = message // trim(yywatershed)
+                enddo
+                call fatal_error(error, message)
+                return
             endif
-            if (bas(mask_index_watershed(i))%gw%weight /= 0.) then
-                if (all(gwobs%data( &
-                    self%sim%iopti_start:self%sim%iopti_end, mask_index_watershed(i) &
-                ) == gwobs%nodata)) then
-                    skip = .true.
-                    exit
+            do i = 1, ngw
+                if (bas(mask_index_watershed%gw(i))%gw%weight /= 0.) then
+                    if (all(gwobs%data( &
+                            self%sim%iopti_start:self%sim%iopti_end, &
+                            mask_index_watershed%gw(i) &
+                        ) == gwobs%nodata)) then
+                        skip = .true.
+                        exit
+                    endif
                 endif
-            endif
-        enddo
-        end associate
+            enddo
 
-        if (skip) then
-            message = 'No observations available for optimization of watershed :'
-            write(yywatershed, '(X, I0)') mask_index_watershed(i)
-            message = message // trim(yywatershed)
-            call fatal_error(error, trim(message))
-            return
+            if (skip) then
+                message = 'Watertable level observations unavailable for optimization of watershed :'
+                write(yywatershed, '(X, I0)') mask_index_watershed%riv(i)
+                message = message // trim(yywatershed)
+                call fatal_error(error, trim(message))
+                return
+            endif
         endif
 
         end associate
@@ -549,49 +606,49 @@ contains
         allocate(na_gw(self%sim%watershed_tree%nwatershed))
         allocate(na_river(self%sim%watershed_tree%nwatershed))
 
-        if (any(bas(mask_index_watershed)%river%weight /= 0.)) then
+        if (any(bas(mask_index_watershed%riv)%river%weight /= 0.)) then
             tmp_out = oc%riverflow
             call tmp_out%transform(self%opt%transformation)
             ! na_river only computed for mask_index_watershed
             na_river = fobj_riv( &
                 self%riverobs%data( &
-                    self%sim%iopti_start:self%sim%iopti_end, mask_index_watershed &
+                    self%sim%iopti_start:self%sim%iopti_end, mask_index_watershed%riv &
                 ), &
                 tmp_out%data( &
-                    self%sim%iopti_start:self%sim%iopti_end, mask_index_watershed &
+                    self%sim%iopti_start:self%sim%iopti_end, mask_index_watershed%riv &
                 ), &
-                tmp_out%nodata &
+                self%riverobs%nodata &
             )
-            tmp = tmp + sum(bas(mask_index_watershed)%river%weight, mask=na_river /= 1e+20)
+            tmp = tmp + sum(bas(mask_index_watershed%riv)%river%weight, mask=na_river /= 1e+20)
         endif
             
-        if (any(bas(mask_index_watershed)%gw%weight /= 0.)) then
+        if (any(bas(mask_index_watershed%gw)%gw%weight /= 0.)) then
             tmp_out = oc%watertable
             ! na_gw only computed for mask_index_watershed
             na_gw = nse( &
                 ic%groundwaterobs%data( &
-                    self%sim%iopti_start:self%sim%iopti_end, mask_index_watershed &
+                    self%sim%iopti_start:self%sim%iopti_end, mask_index_watershed%gw &
                 ), &
                 tmp_out%data( &
-                    self%sim%iopti_start:self%sim%iopti_end, mask_index_watershed &
+                    self%sim%iopti_start:self%sim%iopti_end, mask_index_watershed%gw &
                 ), &
-                tmp_out%nodata &
+                ic%groundwaterobs%nodata &
             )
-            tmp = tmp +  sum(bas(mask_index_watershed)%gw%weight, mask=na_gw /= 1e+20)
+            tmp = tmp +  sum(bas(mask_index_watershed%gw)%gw%weight, mask=na_gw /= 1e+20)
         endif
 
-        if (any(bas(mask_index_watershed)%river%weight /= 0.)) then
+        if (any(bas(mask_index_watershed%riv)%river%weight /= 0.)) then
             objective = objective - &
                 sum( &
-                    na_river * bas(mask_index_watershed)%river%weight / tmp, &
+                    na_river * bas(mask_index_watershed%riv)%river%weight / tmp, &
                     mask=na_river /= 1e+20 &
                 )
         endif
 
-        if (any(bas(mask_index_watershed)%gw%weight /= 0.)) then
+        if (any(bas(mask_index_watershed%gw)%gw%weight /= 0.)) then
             objective = objective - &
                 sum( &
-                    na_gw * bas(mask_index_watershed)%gw%weight / tmp, &
+                    na_gw * bas(mask_index_watershed%gw)%gw%weight / tmp, &
                     mask=na_gw /= 1e+20 &
                 )
         endif

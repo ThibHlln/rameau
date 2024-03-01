@@ -40,6 +40,7 @@ module mod_simulation
         procedure :: delayed_data
         procedure :: set_metrics
         procedure :: compute_metrics
+        procedure, private :: mask_localobs
         procedure :: set_final_states
     end type
 
@@ -588,84 +589,95 @@ contains
         )
     end subroutine 
     
-    subroutine compute_metrics(self, metrics_river, metrics_gw, istart, iend)
+    subroutine compute_metrics(self, metrics_river, metrics_gw, istart, iend, lopti)
         class(simulation), intent(inout) :: self
         type(metrics_riverflow), intent(out) :: metrics_river(:)
         type(metrics_groundwater), intent(out) :: metrics_gw(:)
         integer, intent(in), optional :: istart
         integer, intent(in), optional :: iend
+        logical, intent(in), optional :: lopti
 
         integer :: jstart, jend
+        logical :: mopti
+        type(input) :: localobs
         type(input) :: sqrt_riverobs
         type(output) :: sqrt_riverflow
         type(input) :: log_riverobs
         type(output) :: log_riverflow
 
-        associate( oc => self%outputc, &
-            ic => self%inputc)
         jstart = 1
         if (present(istart)) jstart = istart
+
+        mopti = .false.
+        if (present(lopti)) mopti = lopti
+
+        associate( oc => self%outputc, &
+            ic => self%inputc)
+
+        localobs = ic%riverobs
+
+        call self%mask_localobs(mopti, localobs, "riv")
 
         if (allocated(ic%riverobs%data)) then
             jend = size(ic%riverobs%data, dim=1)
             if (present(iend)) jend = iend
             metrics_river%nse = nse( &
-                ic%riverobs%data(jstart:jend, :), &
+                localobs%data(jstart:jend, :), &
                 oc%riverflow%data(jstart:jend, :), &
-                -2. &
+                localobs%nodata &
             )
             metrics_river%kge = kge( &
-                ic%riverobs%data(jstart:jend, :), &
+                localobs%data(jstart:jend, :), &
                 oc%riverflow%data(jstart:jend, :), &
-                -2. &
+                localobs%nodata &
             )
             metrics_river%kge_2012 = kge_2012( &
-                ic%riverobs%data(jstart:jend, :), &
+                localobs%data(jstart:jend, :), &
                 oc%riverflow%data(jstart:jend, :), &
-                -2. &
+                localobs%nodata &
             )
             metrics_river%ratio = ratio( &
-                ic%riverobs%data(jstart:jend, :), &
+                localobs%data(jstart:jend, :), &
                 oc%riverflow%data(jstart:jend, :), &
-                -2. &
+                localobs%nodata &
             )
-            sqrt_riverobs = ic%riverobs
+            sqrt_riverobs = localobs
             call sqrt_riverobs%transform("square root")
             sqrt_riverflow = oc%riverflow
             call sqrt_riverflow%transform("square root")
             metrics_river%nse_sqrt = nse( &
                 sqrt_riverobs%data(jstart:jend, :), &
                 sqrt_riverflow%data(jstart:jend, :), &
-                -2. &
+                sqrt_riverobs%nodata &
             )
             metrics_river%kge_sqrt = kge( &
                 sqrt_riverobs%data(jstart:jend, :), &
                 sqrt_riverflow%data(jstart:jend, :), &
-                -2. &
+                sqrt_riverobs%nodata &
             )
             metrics_river%kge_2012_sqrt = kge_2012( &
                 sqrt_riverobs%data(jstart:jend, :), &
                 sqrt_riverflow%data(jstart:jend, :), &
-                -2. &
+                sqrt_riverobs%nodata &
             )
-            log_riverobs = ic%riverobs
+            log_riverobs = localobs
             call log_riverobs%transform("log")
             log_riverflow = oc%riverflow
             call log_riverflow%transform("log")
             metrics_river%nse_log = nse( &
                 log_riverobs%data(jstart:jend, :), &
                 log_riverflow%data(jstart:jend, :), &
-                -2. &
+                log_riverobs%nodata &
             )
             metrics_river%kge_log = kge( &
                 log_riverobs%data(jstart:jend, :), &
                 log_riverflow%data(jstart:jend, :), &
-                -2. &
+                log_riverobs%nodata &
             )
             metrics_river%kge_2012_log = kge_2012( &
                 log_riverobs%data(jstart:jend, :), &
                 log_riverflow%data(jstart:jend, :), &
-                -2. &
+                log_riverobs%nodata &
             )
         else
             metrics_river%nse = 1e+20
@@ -680,18 +692,45 @@ contains
         endif
 
         if (allocated(self%inputc%groundwaterobs%data)) then
+            localobs = ic%groundwaterobs
+
+            call self%mask_localobs(mopti, localobs, "gw ")
+
             jend = size(self%inputc%groundwaterobs%data, dim=1)
             if (present(iend)) jend = iend
             metrics_gw%nse = nse( &
-                ic%groundwaterobs%data(jstart:jend, :), &
+                localobs%data(jstart:jend, :), &
                 oc%watertable%data(jstart:jend, :), &
-                9999. &
+                localobs%nodata &
             )
         else
             metrics_gw%nse = 1e+20
         endif
         
         end associate
+    end subroutine
+
+    subroutine mask_localobs(self, lopti, localobs, switch)
+        class(simulation), intent(inout) :: self
+        type(input), intent(inout) :: localobs
+        logical, intent(in) :: lopti
+        character(len=3), intent(in) :: switch
+
+        integer :: i
+        real :: weight
+        
+        if (lopti) then
+            do i = 1, self%watershed_tree%nwatershed
+                if (switch == "gw ") then
+                    weight = self%watershed_tree%watersheds(i)%gw%weight
+                else 
+                    weight = self%watershed_tree%watersheds(i)%river%weight
+                endif
+                if (weight == 0) then
+                    localobs%data(:, i) = localobs%nodata
+                endif
+            enddo
+        endif
     end subroutine
 
     subroutine set_final_states(self)
