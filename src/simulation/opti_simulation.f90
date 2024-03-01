@@ -228,7 +228,7 @@ contains
         delayed_riverflow = 0.0
 
         associate( &
-            watersheds => self%watershed_tree%watersheds, &
+            watershed => self%watershed_tree%watersheds(ibas), &
             oc => self%outputc &
         )
 
@@ -239,26 +239,30 @@ contains
             endif
             call self%local_riverflow_sum(i, ibas) ! mm
             oc%riverflow_local%data(i, ibas) = &
-                watersheds(ibas)%river%concentration%delayed_flow(self%flow_local, i)
+                watershed%river%concentration%delayed_flow(self%flow_local, i)
             delayed_riverflow(i) = sum(self%delayed_data(i, ibas))
         enddo
 
         select type(self)
         class is (opti_simulation)
             if (allocated(self%inputc%riverobs%data)) then
-                call self%correlation_riverflow( &
-                    ibas, &
-                    self%inputc%riverobs%data(:, ibas) - delayed_riverflow, &
-                    self%inputc%riverobs%nodata &
-                )
+                if (watershed%river%weight > 0 ) then
+                    call self%correlation_riverflow( &
+                        ibas, &
+                        self%inputc%riverobs%data(:, ibas) - delayed_riverflow, &
+                        self%inputc%riverobs%nodata &
+                    )
+                endif
             endif
 
             if (allocated(self%inputc%groundwaterobs%data)) then
-                call self%correlation_watertable( &
-                    ibas, &
-                    self%inputc%groundwaterobs%data(:, ibas), &
-                    self%inputc%groundwaterobs%nodata &
-                )
+                if (watershed%gw%weight > 0 ) then
+                    call self%correlation_watertable( &
+                        ibas, &
+                        self%inputc%groundwaterobs%data(:, ibas), &
+                        self%inputc%groundwaterobs%nodata &
+                    )
+                endif
             endif
         end select
 

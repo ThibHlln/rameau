@@ -23,6 +23,7 @@ module mod_simulation
         real, allocatable :: area(:)
         real, allocatable :: flow_local(:)
         real :: t_min
+        integer :: iend
         procedure(abstract_local_run), pointer :: local_run
     contains
         procedure :: init => init_simulation

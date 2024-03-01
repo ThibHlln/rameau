@@ -50,7 +50,7 @@ contains
             mode = 0
         endif
 
-        if (istep <= self%inputc%rainfall%ntimestep) then
+        if (istep <= self%iend) then
             if (allocated(obs%data) .and. (iekf_start /= huge(ii))) then
                 if (obs%data(istep, ibas) /= obs%nodata) then
                     n = n + 1
@@ -185,11 +185,10 @@ contains
         endif
     end subroutine
 
-    subroutine get_local_state_dim(self, ibas, ndelay, n)
+    subroutine get_local_state_dim(self, ibas, n)
         ! Get dimension of observation vector
         class(forecast_simulation), intent(inout) :: self
         integer, intent(in) :: ibas
-        integer, intent(in) :: ndelay
         integer, intent(out) :: n
 
         integer :: i, j
@@ -389,7 +388,7 @@ contains
             oc => self%outputc &
         )
 
-        if (iq <= self%inputc%rainfall%ntimestep) then
+        if (iq <= self%iend) then
             oc%riverflow_local%data(iq, ibas) = &
                 watersheds(ibas)%river%concentration%delayed_flow(self%flow_local, iq)
             call self%riverflow_sum(iq, ibas) ! Intantaneous m3/s
@@ -440,6 +439,7 @@ contains
             oc => self%outputc &
         )
         self%flow_local = 0.0
+        self%iend = iend
 
         allocate(cond_ekf(2))
 
@@ -452,7 +452,7 @@ contains
         select type(self)
         class is (forecast_simulation)
             ! Get dimension of states vector
-            call self%get_local_state_dim(ibas, ndelay, nstate)
+            call self%get_local_state_dim(ibas, nstate)
 
             call self%compute_covariance(istart, &
                 iend, ibas, nstate, cov)
@@ -482,6 +482,7 @@ contains
             ! i : loop over Qobs time step
             do i = 1 + conc%iceiling, iend + conc%iceiling
                 ! istep : loop mm reservoirs
+                ! 1 <= istep <= iend = ntimestep
                 istep = i - conc%iceiling
 
                 ! Delay istart_ekf according to concentration time
@@ -562,7 +563,7 @@ contains
                         ! Smooth forecast estimate
                         do k = 1, ndelay
                             istep_k = istep + (k - 1)
-                            if (istep_k <= self%inputc%rainfall%ntimestep) then
+                            if (istep_k <= iend) then
                                 k1 = 1 + (k - 1) * nstate2 / ndelay
                                 k2 = k * nstate2 / ndelay
                                 call self%production_function(istep + (k - 1), ibas)
@@ -597,22 +598,22 @@ contains
                         enddo
                     endif
                     init_h = sum(estates(:, 1:nstate2/ndelay), dim=1) / (nens - 1)
-                    call self%open_local_state(ibas, init_h, 2) 
+                    call self%open_local_state(ibas, init_h, 2) ! Set
                     do k = 1, ndelay
                         istep_k = istep + (k-1)
-                        if (istep_k <= self%inputc%rainfall%ntimestep) then
+                        if (istep_k <= iend) then
                             call self%production_function(istep + (k - 1), ibas)
                             call self%transfer_function(istep + (k - 1), ibas)
                             call self%local_riverflow_sum(istep + (k - 1), ibas) ! mm
                         endif
                     enddo
                     call self%convert_to_model_obs2(i, istep, ibas)
-                    call self%open_local_state(ibas, init_h, 2) 
+                    call self%open_local_state(ibas, init_h, 2) ! Set
                 else
                     if (istep >= istart) then
                         do k = 1, ndelay
                             istep_k = istep + (k-1)
-                            if (istep_k <= self%inputc%rainfall%ntimestep) then
+                            if (istep_k <= iend) then
                                 call self%production_function(istep + (k - 1), ibas)
                                 call self%transfer_function(istep + (k - 1), ibas)
                             endif
@@ -620,7 +621,7 @@ contains
                     endif
                     do k = 1, ndelay
                         istep_k = istep + (k-1)
-                        if (istep_k <= self%inputc%rainfall%ntimestep) then
+                        if (istep_k <= iend) then
                             call self%local_riverflow_sum(istep + (k - 1), ibas) ! mm
                         endif
                     enddo
