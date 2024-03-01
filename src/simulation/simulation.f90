@@ -614,11 +614,11 @@ contains
         associate( oc => self%outputc, &
             ic => self%inputc)
 
-        localobs = ic%riverobs
-
-        call self%mask_localobs(mopti, localobs, "riv")
-
         if (allocated(ic%riverobs%data)) then
+            localobs = ic%riverobs
+
+            call self%mask_localobs(mopti, localobs, "riv")
+
             jend = size(ic%riverobs%data, dim=1)
             if (present(iend)) jend = iend
             metrics_river%nse = nse( &
