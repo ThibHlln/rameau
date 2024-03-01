@@ -38,7 +38,7 @@ def create_model_from_eros(path, encoding='latin-1'):
         input_format=input_format
     )
     for key, value in is_c.items():
-        watersheds[key - 1].is_confluence = value
+        watersheds[key - 1].is_confluence = bool(value)
     for key, value in name.items():
         watersheds[key - 1].name = value
     tree = pg.Tree(
@@ -47,7 +47,7 @@ def create_model_from_eros(path, encoding='latin-1'):
     )
     model = pg.Model(
         tree=tree,
-        input_collection=inputs,
+        inputs=inputs,
         simulation_settings=sim_opts,
         optimization_settings=opt_opts
     )
