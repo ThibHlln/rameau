@@ -136,12 +136,12 @@ class InputCollection(AbstractWrapper):
     def from_files(
             rainfall: str = '',
             pet: str = '',
-            snow:str = '',
-            temperature:str = '',
-            riverobs:str = '',
-            riverpumping:str = '',
-            groundwaterobs:str = '',
-            groundwaterpumping:str = '',
+            snow: str = '',
+            temperature: str = '',
+            riverobs: str = '',
+            riverpumping: str = '',
+            groundwaterobs: str = '',
+            groundwaterpumping: str = '',
             input_format: Optional[Union[dict, InputFormat]] = None
         ) -> InputCollection:
 
