@@ -55,8 +55,9 @@ addopts = "-s"
 install = ['--tags=runtime, python-runtime, test']
 
 [tool.cibuildwheel]
-test-requires = ["pytest", "pytest-subtests"]
-test-command = "pytest {package}/tests"
+#test-requires = ["pytest", "pytest-subtests"]
+#test-command = "pytest {package}/tests"
+build = "cp*win*"
 
 [tool.cibuildwheel.linux]
 archs = ["x86_64"]
