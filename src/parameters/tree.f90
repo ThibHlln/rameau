@@ -4,6 +4,7 @@ module mod_tree
     use mod_io
     use mod_watershed
     use mod_states_collection
+    use mod_c_interface, only: c_setlocale
 
     implicit none
 
@@ -156,6 +157,8 @@ contains
         character(len=100) :: buffer
         integer, allocatable :: id_watershed(:)
         integer, allocatable :: id_downstream(:)
+
+        call c_setlocale()
 
         allocate(id_watershed(self%nwatershed))
         allocate(id_downstream(self%nwatershed))

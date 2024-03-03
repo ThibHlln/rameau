@@ -4,6 +4,7 @@ module mod_states_collection
 
     use mod_states
     use mod_io
+    use mod_c_interface, only: c_setlocale
 
     implicit none
     
@@ -23,6 +24,8 @@ contains
         character(len=*), intent(in) :: file
 
         real, allocatable :: tmp(:, :)
+
+        call c_setlocale()
 
         call loadtxt(file, tmp, skiprows=1)
         call self%allocate_states(size(tmp, dim=1), size(tmp, dim=2) - 1) ! -1 to skip id

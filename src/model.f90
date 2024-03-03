@@ -3,6 +3,7 @@ module mod_model
     use tomlf
     use iso_c_binding, only: c_int16_t, c_null_char
     use mod_keywords
+    use mod_c_interface, only: c_setlocale
 
     use mod_simulation
     use mod_opti_simulation
@@ -208,6 +209,8 @@ contains
 
         type(toml_context) :: context
 
+        call c_setlocale()
+
         call init_keywords()
  
         call load_bas_and_com(file_toml, com, bas, context, error)
@@ -271,6 +274,8 @@ contains
 
         type(common_record) :: com
         type(watershed_record) :: bas
+
+        call c_setlocale()
 
         com%name = sim_opts%name
         com%starting_date = sim_opts%starting_date
@@ -343,6 +348,8 @@ contains
         character(len=:), allocatable :: name
         character(len=1000) :: dir
         character(len=1000) :: dir2
+
+        call c_setlocale()
 
         write(dir, '("outputs-", A)') trim(sim%sim_opts%name)
 
