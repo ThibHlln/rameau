@@ -357,11 +357,17 @@ contains
 
         aet_thorn = 0.
         aet_edij = 0.
-        aet_snow = 0.
+
         rain_soil = 0.
         pet_soil = 0.
         runoff_soil = 0.
         upet_soil = 0.
+
+        aet_snow = 0.
+        soil_melt_snow = 0.
+        melt_snow = 0.
+        upet_snow = 0.
+        runoff_snow = 0.
 
         associate( &
             watersheds => self%watershed_tree%watersheds, &
@@ -404,25 +410,25 @@ contains
             )
             pet_soil = upet_snow
             rain_soil = rainfall
-            if (watersheds(ibas)%snow%h > 0) then
+            if (watersheds(ibas)%snow%h > 0.0) then
                 rain_soil = soil_melt_snow
             else
                 rain_soil = soil_melt_snow + rainfall
             endif
         else
-            runoff_snow = 0
-            melt_snow = 0
+            runoff_snow = 0.0
+            melt_snow = 0.0
             pet_soil = pet
             rain_soil = rainfall
         endif
 
-        if (thmax > 0) then
+        if (thmax > 0.0) then
             call watersheds(ibas)%thornthwaite%production( &
                 rain_soil, pet_soil, runoff_soil, aet_thorn, upet_soil &
             )
         endif
-        if (edmax > 0) then
-            if (thmax > 0) then
+        if (edmax > 0.0) then
+            if (thmax > 0.0) then
                 rain_soil = runoff_soil
                 pet_soil = upet_soil
             endif
@@ -430,7 +436,7 @@ contains
                 rain_soil, pet_soil, runoff_soil, aet_edij, upet_soil &
             )
         endif
-        if ((thmax == 0) .and. (edmax == 0)) then
+        if ((thmax == 0.0) .and. (edmax == 0.0)) then
             call watersheds(ibas)%thornthwaite%production( &
                 rain_soil, pet_soil, runoff_soil, aet_thorn, upet_soil &
             )
