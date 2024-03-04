@@ -9,8 +9,7 @@ authors = [
   {name = 'Vergnes Jean-Pierre', email = 'jp.vergnes@brgm.fr'},
 ]
 dependencies = [
-  "numpy",
-  "pandas",
+  "pandas>=2.0.0",
 ]
 
 [project.optional-dependencies]
@@ -32,8 +31,7 @@ build-backend = 'mesonpy'
 requires = [
   'meson-python',
   'meson',
-  'numpy',
-  'pandas',
+  'pandas>=2.0.0',
   'fypp',
   'ninja',
 ]
