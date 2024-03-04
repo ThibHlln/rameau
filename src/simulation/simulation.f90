@@ -393,6 +393,10 @@ contains
                     snow = 0.0
                 endif
             endif
+            print*, "correction", watersheds(ibas)%snow%correction%temperature%value
+            print*, "temp", temp
+            print*, "snow", snow
+            print*, "rainfall", rainfall
 
             call watersheds(ibas)%snow%production(istep, &
                 rainfall, pet, &
