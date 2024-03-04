@@ -374,6 +374,8 @@ contains
             (1 + watersheds(ibas)%correction%rainfall%value / 100.)
         pet = self%inputc%pet%data(istep, ibas) * &
             (1 + watersheds(ibas)%correction%pet%value / 100.)
+        temp = 0.
+        snow = 0.
 
         if (allocated(self%inputc%temperature%data)) then
             temp = self%inputc%temperature%data(istep, ibas) + &
@@ -393,10 +395,6 @@ contains
                     snow = 0.0
                 endif
             endif
-            print*, "correction", watersheds(ibas)%snow%correction%temperature%value
-            print*, "temp", temp
-            print*, "snow", snow
-            print*, "rainfall", rainfall
 
             call watersheds(ibas)%snow%production(istep, &
                 rainfall, pet, &
