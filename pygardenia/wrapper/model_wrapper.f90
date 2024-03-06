@@ -93,9 +93,6 @@ contains
 
         call var%inputc%check_meteo_size(var%error)
         if (allocated(var%error)) return
-
-        call var%inputc%check_observation_size(var%error)
-        if (allocated(var%error)) return
     end subroutine
 
     subroutine model_get_inputs(ptr, ptr1) bind(c)

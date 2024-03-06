@@ -13,6 +13,7 @@ module mod_forecast_simulation
     implicit none
 
     integer(kind=i8), private :: ii
+    !real, private, allocatable :: petp_save(:, :)
 
     type, extends(opti_simulation) :: forecast_simulation
         type(forecast_output_collection) :: fcast_outputc
@@ -22,12 +23,12 @@ module mod_forecast_simulation
         procedure, private :: get_obs_dim
         procedure, private :: open_obs
         procedure, private :: open_obs_model
-        procedure, private :: process_local_state
         procedure, private :: get_local_state_dim
         procedure, private :: open_local_state
         procedure, private :: check_limit_states
         procedure, private :: compute_covariance
         procedure, private :: convert_to_model_obs2
+        procedure, private :: foreward_model
     end type
 
 contains
@@ -155,10 +156,9 @@ contains
         end associate
     end subroutine
 
-    subroutine process_local_state(self, cond, n, imode, s, val)
+    subroutine process_local_state(cond, n, imode, s, val)
         ! mode = 1 => get
         ! mode = 2 => set
-        class(forecast_simulation), intent(inout) :: self
         logical, intent(in) :: cond
         integer, intent(inout) :: n
         integer, optional, intent(in) :: imode
@@ -191,7 +191,7 @@ contains
         integer, intent(in) :: ibas
         integer, intent(out) :: n
 
-        integer :: i, j
+        integer :: i
         logical :: cond
 
         associate(watershed => self%watershed_tree%watersheds(ibas))
@@ -199,22 +199,22 @@ contains
         n = 0
 
         cond = watershed%thornthwaite%capacity%value > 0
-        call self%process_local_state(cond, n)
+        call process_local_state(cond, n)
 
         cond = watershed%edijatno%capacity%value > 0
-        call self%process_local_state(cond, n)
+        call process_local_state(cond, n)
 
         cond = watershed%transfer%runoffseepage%value > 0
-        call self%process_local_state(cond, n)
+        call process_local_state(cond, n)
 
         cond = allocated(self%inputc%temperature%data)
-        call self%process_local_state(cond, n)
-        call self%process_local_state(cond, n)
+        call process_local_state(cond, n)
+        call process_local_state(cond, n)
 
         if (allocated(watershed%gw%res)) then
             do i = 1, size(watershed%gw%res)
                 cond = watershed%gw%res(i)%halflife%time%value > 0
-                call self%process_local_state(cond, n)
+                call process_local_state(cond, n)
             enddo
         endif
         end associate
@@ -235,27 +235,27 @@ contains
         n = 0
 
         cond = watershed%thornthwaite%capacity%value > 0
-        call self%process_local_state(cond, n, mode, s, &
+        call process_local_state(cond, n, mode, s, &
             watershed%thornthwaite%sw)
 
         cond = watershed%edijatno%capacity%value > 0
-        call self%process_local_state(cond, n, mode, s, &
+        call process_local_state(cond, n, mode, s, &
             watershed%edijatno%sw)
 
         cond = watershed%transfer%runoffseepage%value > 0
-        call self%process_local_state(cond, n, mode, s, &
+        call process_local_state(cond, n, mode, s, &
             watershed%transfer%h)
 
         cond = allocated(self%inputc%temperature%data)
-        call self%process_local_state(cond, n, mode, s, &
+        call process_local_state(cond, n, mode, s, &
             watershed%snow%h)
-        call self%process_local_state(cond, n, mode, s, &
+        call process_local_state(cond, n, mode, s, &
             watershed%snow%r)
 
         if (allocated(watershed%gw%res)) then
             do i = 1, size(watershed%gw%res)
                 cond = watershed%gw%res(i)%halflife%time%value > 0
-                call self%process_local_state(cond, n, mode, s, &
+                call process_local_state(cond, n, mode, s, &
                     watershed%gw%res(i)%h)
             enddo
         endif
@@ -297,7 +297,6 @@ contains
         real, allocatable, intent(out) :: cov(:, :)
 
         real, allocatable :: cstates(:, :)
-        real, allocatable :: cstates_cycles(:, :)
 
         integer :: i, j
         integer :: n
@@ -312,7 +311,6 @@ contains
 
         self%local_run => local_run_standard
         call self%local_run(istart, iend, ibas)
-        call self%set_metrics()
         self%local_run => local_run_kalman
 
         call self%open_local_state(ibas, s, 2) ! Set
@@ -373,7 +371,7 @@ contains
             enddo
         enddo
 
-        cov = 0.0025 * cov
+        cov = (0.1)**2 * cov
 
         end associate
     end subroutine
@@ -399,6 +397,40 @@ contains
 
         end associate
     end subroutine
+
+!    subroutine perturb_meteo(self, ibas)
+!        class(forecast_simulation), intent(inout) :: self
+!        integer, intent(in) :: ibas
+!
+!        real :: phip
+!        real :: epsilonp
+!        real :: tau
+!        real :: harvest
+!        real, allocatable :: rho(:)
+!        real, allocatable :: p(:)
+!
+!        allocate(rho(self%inputc%rainfall%ntimestep))
+!        allocate(p(self%inputc%rainfall%ntimestep))
+!        allocate(petp_save(self%inputc%rainfall%ntimestep, 2))
+!
+!        epsilonp = 0.65
+!        tau = 1
+!        rho = 1 - self%deltat / tau
+!
+!        ! White noise
+!        call perturb_states(1, (\1\), )
+!
+!        ! Error initialization
+!        call perturb_states()
+!        
+!        ! Evolution with time
+!        call random_number(harvest)
+!
+!        up = 0.5 * erfc(s / sqrt(2))
+!        phip = (1 - epsilonp) + 2 * up * epislonp
+!
+!        p = phip * self%inputc%rainfall(:, ibas)
+!    end subroutine
 
     subroutine local_run_kalman(self, istart, iend, ibas)
         class(simulation), intent(inout) :: self
@@ -438,7 +470,7 @@ contains
             conc => self%watershed_tree%watersheds(ibas)%river%concentration, &
             oc => self%outputc &
         )
-        self%flow_local = 0.0
+        self%flow_local(istart:iend) = 0.0
         self%iend = iend
 
         allocate(cond_ekf(2))
@@ -447,7 +479,7 @@ contains
         ndelay = conc%iceiling - conc%ifloor + 1
 
         ! Ensemble size
-        nens = 200
+        nens = 100
 
         select type(self)
         class is (forecast_simulation)
@@ -455,7 +487,7 @@ contains
             call self%get_local_state_dim(ibas, nstate)
 
             call self%compute_covariance(istart, &
-                iend, ibas, nstate, cov)
+                self%inputc%rainfall%ntimestep, ibas, nstate, cov)
 
             ! Size of states to update
             nstate2 = nstate * ndelay
@@ -480,15 +512,12 @@ contains
             )
 
             ! i : loop over Qobs time step
-            do i = 1 + conc%iceiling, iend + conc%iceiling
+            do i = istart + conc%iceiling, iend + conc%iceiling
                 ! istep : loop mm reservoirs
                 ! 1 <= istep <= iend = ntimestep
                 istep = i - conc%iceiling
 
-                ! Delay istart_ekf according to concentration time
-                if ((istep >= max(istart_ekf - conc%iceiling, 1)) .and. &
-                    (istep >= istart)) then
-
+                if (i >= max(istart_ekf, 1 + conc%iceiling)) then
                     ! Initiliazation of reservoirs
                     if (.not. allocated(init_h)) then
                         allocate(init_h(nstate))
@@ -535,12 +564,12 @@ contains
                         ! Error observations
                         if (nobs_dim == 1) then
                             if (cond_ekf(1)) then
-                                ekf%e_observation = (0.05 * obs(1)) **2
+                                ekf%e_observation = (0.1 * obs(1)) **2
                             else
                                 ekf%e_observation = 0.01
                             endif
                         else
-                            ekf%e_observation(1, 1) = (0.05 * obs(1)) **2
+                            ekf%e_observation(1, 1) = (0.1 * obs(1)) **2
                             ekf%e_observation(2, 2) = 0.01
                         endif
                     endif
@@ -553,7 +582,7 @@ contains
                         if (cond) then
                             call perturb_states(nstate, cov, dx)
                             estates(j, 1:k1) = estates(j, 1:k1) + dx
-                            ! Check limit states
+                            ! Check limit states after perturbations
                             call self%check_limit_states(ibas, estates(j, 1:k1))
                         endif
 
@@ -569,7 +598,8 @@ contains
                                 call self%production_function(istep + (k - 1), ibas)
                                 call self%transfer_function(istep + (k - 1), ibas)
                                 call self%local_riverflow_sum(istep + (k - 1), ibas) ! mm
-                                call self%open_local_state(ibas, estates(j, k1:k2), 1) 
+                                ! Forecast states
+                                call self%open_local_state(ibas, estates(j, k1:k2), 1)
                             endif
                         enddo
                         call self%convert_to_model_obs2(i, istep, ibas)
@@ -590,46 +620,48 @@ contains
                         do j = 1, nens
                             call perturb_states(nobs_dim, ekf%e_observation, du)
                             obs2 = obs + du
-                            call ekf%analysis(obs, eobs(j, :), estates(j, :))
-                        enddo
-
-                        do j = 1, nens
+                            call ekf%analysis(obs2, eobs(j, :), estates(j, :))
+                            ! Check limit states after analysis
                             call self%check_limit_states(ibas, estates(j, :))
                         enddo
                     endif
+
+                    ! Ensemble mean
                     init_h = sum(estates(:, 1:nstate2/ndelay), dim=1) / (nens - 1)
                     call self%open_local_state(ibas, init_h, 2) ! Set
-                    do k = 1, ndelay
-                        istep_k = istep + (k-1)
-                        if (istep_k <= iend) then
-                            call self%production_function(istep + (k - 1), ibas)
-                            call self%transfer_function(istep + (k - 1), ibas)
-                            call self%local_riverflow_sum(istep + (k - 1), ibas) ! mm
-                        endif
-                    enddo
-                    call self%convert_to_model_obs2(i, istep, ibas)
+
+                    ! Forward model converts states to model observations
+                    call self%foreward_model(ndelay, i, istep, ibas)
+                    
+                    ! Finall reopen analysis states
                     call self%open_local_state(ibas, init_h, 2) ! Set
                 else
-                    if (istep >= istart) then
-                        do k = 1, ndelay
-                            istep_k = istep + (k-1)
-                            if (istep_k <= iend) then
-                                call self%production_function(istep + (k - 1), ibas)
-                                call self%transfer_function(istep + (k - 1), ibas)
-                            endif
-                        enddo
-                    endif
-                    do k = 1, ndelay
-                        istep_k = istep + (k-1)
-                        if (istep_k <= iend) then
-                            call self%local_riverflow_sum(istep + (k - 1), ibas) ! mm
-                        endif
-                    enddo
-                    call self%convert_to_model_obs2(i, istep, ibas)
+                    call self%foreward_model(ndelay, i, istep, ibas)
                 endif
             enddo
         end select
 
         end associate
+    end subroutine
+
+    subroutine foreward_model(self, ndelay, iq, istep, ibas)
+        class(forecast_simulation), intent(inout) :: self
+        integer, intent(in) :: ndelay
+        integer, intent(in) :: iq
+        integer, intent(in) :: istep
+        integer, intent(in) :: ibas
+
+        integer :: k
+        integer :: istep_k
+
+        do k = 1, ndelay
+            istep_k = istep + (k-1)
+            if (istep_k <= self%iend) then
+                call self%production_function(istep + (k - 1), ibas)
+                call self%transfer_function(istep + (k - 1), ibas)
+                call self%local_riverflow_sum(istep + (k - 1), ibas) ! mm
+            endif
+        enddo
+        call self%convert_to_model_obs2(iq, istep, ibas)
     end subroutine
 end module

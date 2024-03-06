@@ -222,7 +222,7 @@ contains
 
         integer :: i
 
-        self%flow_local = 0.0
+        self%flow_local(istart:iend) = 0.0
 
         allocate(delayed_riverflow(self%ntimestep))
         delayed_riverflow = 0.0
@@ -232,11 +232,9 @@ contains
             oc => self%outputc &
         )
 
-        do i = 1, iend
-            if (i >= istart) then
-                call self%production_function(i, ibas)
-                call self%transfer_function(i, ibas)
-            endif
+        do i = istart, iend
+            call self%production_function(i, ibas)
+            call self%transfer_function(i, ibas)
             call self%local_riverflow_sum(i, ibas) ! mm
             oc%riverflow_local%data(i, ibas) = &
                 watershed%river%concentration%delayed_flow(self%flow_local, i)
@@ -266,7 +264,7 @@ contains
             endif
         end select
 
-        do i = 1, iend
+        do i = istart, iend
             call self%riverflow_sum(i, ibas) ! Intantaneous m3/s
             oc%riverflow%data(i, ibas) = oc%riverflow%data(i, ibas) + &
                 delayed_riverflow(i)

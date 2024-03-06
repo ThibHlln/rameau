@@ -554,7 +554,7 @@ class ErosReader():
                     transfer_reservoir=transfer,
                     snow_reservoir=snow,
                     pumping=pumping,
-                    groundwater=gw
+                    groundwater=gw,
                 )
                 watersheds.append(watershed)
         optimization = pg.settings.OptimizationSettings(**optimization)

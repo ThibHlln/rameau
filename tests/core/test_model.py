@@ -92,7 +92,6 @@ verbose = false
 [watershed.all]
 name = ""
 is_confluence = false
-meteo.columns = [ 1 ]
 meteo.weights = [ 1.00000 ]
 forecast.da_priority = "riverflow"
 forecast.river.halflife = 0.00000
@@ -138,6 +137,10 @@ pumping.river.halflife_fall = { value = 0.00000, lower = 0.05000, upper = 15.000
 pumping.groundwater.coefficient = { value = 1.00000, lower = 0.00000, upper = 0.00000, opti = false, sameas = 0 }
 pumping.groundwater.halflife_rise = { value = 0.00000, lower = 0.05000, upper = 10.00000, opti = false, sameas = 0 }
 pumping.groundwater.halflife_fall = { value = 0.00000, lower = 0.05000, upper = 15.00000, opti = false, sameas = 0 }
+[watershed.1]
+meteo.columns = [ 1 ]
+[watershed.2]
+meteo.columns = [ 2 ]
 """
 
 class TestModel(unittest.TestCase):

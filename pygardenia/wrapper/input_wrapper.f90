@@ -111,6 +111,7 @@ contains
         if (allocated(t%data)) deallocate(t%data)
         allocate(t%data(d(1), d(2)))
         t%data(:, :) = var(:, :)
+        t%nwatershed = d(2)
     end subroutine
     
     subroutine input_get_dates_size(ptr, d) bind(c)

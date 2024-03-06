@@ -30,7 +30,6 @@ module mod_simulation
         procedure :: input_correction
         procedure :: convert_to_model_obs
         procedure :: apply_spinup
-        procedure :: update_inputc
         procedure :: local_riverflow_sum
         procedure :: super_run
         procedure :: run
@@ -82,13 +81,6 @@ contains
                 self%watershed_tree%watersheds(i)%gw%res(j)%h_max = 0.0
             enddo
         enddo
-
-        call self%update_inputc(inputc)
-    end subroutine 
-
-    subroutine update_inputc(self, inputc)
-        class(simulation), intent(inout) :: self
-        type(input_collection), target, intent(in) :: inputc
 
         self%inputc => inputc
         self%ntimestep = self%inputc%rainfall%ntimestep
@@ -159,8 +151,9 @@ contains
         endif
     end subroutine
 
-    subroutine input_correction(self)
+    subroutine input_correction(self, istart, iend)
         class(simulation), intent(inout) :: self
+        integer, intent(in) :: istart, iend
 
         integer :: i, j
 
@@ -182,7 +175,7 @@ contains
             enddo
         enddo
 
-        do i = 1, self%ntimestep
+        do i = istart, iend
             do j = 1, self%watershed_tree%nwatershed
                 if (allocated(self%riverpumping%data)) then
                     call watersheds(j)%pumping%river%pumping_budget( &
@@ -241,18 +234,16 @@ contains
         
         integer :: i
 
-        self%flow_local = 0.0
+        self%flow_local(istart:iend) = 0.0
 
         associate( &
             watersheds => self%watershed_tree%watersheds, &
             oc => self%outputc &
         )
 
-        do i = 1, iend
-            if (i >= istart) then
-                call self%production_function(i, ibas)
-                call self%transfer_function(i, ibas)
-            endif
+        do i = istart, iend
+            call self%production_function(i, ibas)
+            call self%transfer_function(i, ibas)
             call self%convert_to_model_obs(i, ibas)
         enddo
 
@@ -302,7 +293,7 @@ contains
         call self%watershed_tree%set_states(init_states)
 
         ! Initialization and corrections of inputs
-        call self%input_correction()
+        call self%input_correction(istart, iend)
 
         ! Strahler loop
         do i = 1, maxval(watersheds%strahler_order)
@@ -377,9 +368,9 @@ contains
         )
 
         rainfall = self%inputc%rainfall%data(istep, ibas) * &
-            (1 + watersheds(ibas)%correction%rainfall%value / 100.)
+            (1 + watersheds(ibas)%correction%rainfall%value * 0.01)
         pet = self%inputc%pet%data(istep, ibas) * &
-            (1 + watersheds(ibas)%correction%pet%value / 100.)
+            (1 + watersheds(ibas)%correction%pet%value * 0.01)
         temp = 0.
         snow = 0.
 
@@ -409,7 +400,6 @@ contains
                 aet_snow, upet_snow &
             )
             pet_soil = upet_snow
-            rain_soil = rainfall
             if (watersheds(ibas)%snow%h > 0.0) then
                 rain_soil = soil_melt_snow
             else

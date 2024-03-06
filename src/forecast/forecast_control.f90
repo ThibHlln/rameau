@@ -52,6 +52,7 @@ module mod_forecast_control
         procedure, private :: set_quantiles
         procedure, private :: process_quantiles
         procedure, private :: check_scope
+        procedure :: shift_pumping
         procedure :: write_forecast
         procedure, private :: set_header
     end type
@@ -354,12 +355,41 @@ contains
         call sim%watershed_tree%get_states(final_states)
     end subroutine
 
-    subroutine emit_ensemble_forecast(self, sim, emit_states, error)
+    subroutine shift_pumping(self, field, error)
+        class(forecast_control), intent(inout) :: self
+        type(input), intent(inout) :: field
+        type(error_type), allocatable, intent(out) :: error
+
+        integer :: istart
+        integer :: iend
+        integer(i8) :: end_sec
+
+        if (allocated(field%data)) then
+            if (self%fcast%pumping_date%date_sec /= huge(ii)) then
+                istart = findloc(field%dates%date_sec, &
+                    self%fcast%pumping_date%date_sec, dim=1)
+                end_sec = self%fcast%pumping_date%date_sec + int(self%fcast%scope%delta_sec, i8)
+                iend = findloc(field%dates%date_sec, end_sec, dim=1)
+                if ((istart == 0) .or. (iend == 0)) then
+                    call fatal_error( &
+                        error, "Pumping data not available for forecast." &
+                    )
+                    return
+                endif
+                call transfer_inputc_data( &
+                    field, &
+                    self%iemission, self%iemission + self%ntimestep, & 
+                    istart, iend &
+                )
+            endif
+        endif
+    end subroutine
+
+    subroutine emit_ensemble_forecast(self, sim, emit_states)
         !! Emit the ensemble forecast
         class(forecast_control), intent(inout) :: self
         type(forecast_simulation), intent(inout) :: sim
         type(states_collection), intent(in) :: emit_states
-        type(error_type), allocatable, intent(out) :: error
 
         type(input_collection), target :: inputc_save
         type(my_date) :: start_date
@@ -431,55 +461,16 @@ contains
                     istart, iend &
                 )
             endif
-            if (allocated(sim%inputc%groundwaterpumping%data)) then
-                if (self%fcast%pumping_date%date_sec /= huge(ii)) then
-                    istart = findloc(sim%inputc%rainfall%dates%date_sec, &
-                        self%fcast%pumping_date%date_sec, dim=1)
-                    end_sec = self%fcast%pumping_date%date_sec + int(self%fcast%scope%delta_sec, i8)
-                    iend = findloc(sim%inputc%rainfall%dates%date_sec, end_sec, dim=1)
-                    if (istart == 0) then
-                        call fatal_error( &
-                            error, "Pumping date not available in data" &
-                        )
-                        return
-                    endif
-                    call transfer_inputc_data( &
-                        sim%inputc%groundwaterpumping, &
-                        self%iemission + 1, self%iemission + self%ntimestep, & 
-                        istart, iend &
-                    )
-                endif
-            endif
-            if (allocated(sim%inputc%riverpumping%data)) then
-                if (self%fcast%pumping_date%date_sec /= huge(ii)) then
-                    istart = findloc(sim%inputc%rainfall%dates%date_sec, &
-                        self%fcast%pumping_date%date_sec, dim=1)
-                    end_sec = self%fcast%pumping_date%date_sec + int(self%fcast%scope%delta_sec, i8)
-                    iend = findloc(sim%inputc%rainfall%dates%date_sec, end_sec, dim=1)
-                    if (istart == 0) then
-                        call fatal_error( &
-                            error, "Pumping date not available in data" &
-                        )
-                        return
-                    endif
-                    call transfer_inputc_data( &
-                        sim%inputc%riverpumping, &
-                        self%iemission + 1, self%iemission + self%ntimestep, & 
-                        istart, iend &
-                    )
-                endif
-            endif
-
             call sim%run( &
                 emit_states, &
                 self%iemission + 1, &
                 self%iemission + self%ntimestep &
             )
 
-            oc_local%riverflow(i)%data(:, :) = oc%riverflow%data( &
+            oc_local%riverflow(i)%data = oc%riverflow%data( &
                 self%iemission + 1:self%iemission + self%ntimestep, : &
             )
-            oc_local%watertable(i)%data(:, :) = oc%watertable%data( &
+            oc_local%watertable(i)%data = oc%watertable%data( &
                 self%iemission + 1:self%iemission + self%ntimestep, : &
             )
             sim%inputc => inputc_save
