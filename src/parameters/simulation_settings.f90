@@ -1,5 +1,5 @@
 module mod_simulation_settings
-    use kind_parameter, only: i8
+    use stdlib_kinds, only: i8 => int64
     use datetime_module
     use mod_spinup_settings
     use serde_error

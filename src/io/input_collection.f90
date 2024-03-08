@@ -1,5 +1,5 @@
 module mod_input_collection
-    use kind_parameter, only: i4, i8
+    use stdlib_kinds, only: i4 => int32, i8 => int64
     use serde_error
     use mod_tree
     use mod_input

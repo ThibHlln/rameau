@@ -1,6 +1,6 @@
 module mod_my_date
     use datetime_module
-    use kind_parameter, only: i8, i4, dp
+    use stdlib_kinds, only: i8 => int64, i4 => int32, dp
 
     implicit none
 

@@ -523,6 +523,7 @@ contains
             flow = watershed%river%minimum_riverflow%value
         endif
 
+        flow = max(flow, 0.0)
         end associate
     end subroutine
 

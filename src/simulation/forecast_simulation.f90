@@ -6,9 +6,9 @@ module mod_forecast_simulation
     use mod_states
     use mod_ensemble_kalman_filter
     use mod_abstract_input_output
-    use kind_parameter, only: i8
     use random
     use mod_ridge_regression, only: cholesky_decomposition
+    use stdlib_kinds, only: i8 => int64
 
     implicit none
 

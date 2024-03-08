@@ -1,5 +1,5 @@
 module mod_model
-    use kind_parameter, only: i8
+    use stdlib_kinds, only: i8 => int64
     use tomlf
     use iso_c_binding, only: c_int16_t, c_null_char
     use mod_keywords

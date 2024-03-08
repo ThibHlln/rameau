@@ -91,7 +91,7 @@ py.extension_module(
       'tree_wrapper.f90',
       'utils_strings.f90',
     ],
-    dependencies : [dep_py, nb_dep, libgardenia_dep, datetimefortran_dep, tomlf_dep],
+    dependencies : [dep_py, nb_dep, libgardenia_dep, datetimefortran_dep, tomlf_dep, stdlib_dep],
     include_directories : inc_wrap_dir,
     install : true,
     subdir : 'pygardenia/wrapper/',

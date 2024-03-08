@@ -1,6 +1,6 @@
 module mod_forecast_parameter
     use mod_my_date
-    use kind_parameter, only: i8
+    use stdlib_kinds, only: i8 => int64
 
     integer(kind=i8), private :: ii
 
