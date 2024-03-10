@@ -7,8 +7,11 @@ module mod_forecast_simulation
     use mod_ensemble_kalman_filter
     use mod_abstract_input_output
     use random
-    use mod_ridge_regression, only: cholesky_decomposition
     use stdlib_kinds, only: i8 => int64
+    use stdlib_sorting
+    use stdlib_random, only: random_seed
+    use stdlib_stats_distribution_normal, only: rvs_normal
+    use stdlib_stats_distribution_uniform, only: rvs_uniform
 
     implicit none
 
@@ -29,6 +32,9 @@ module mod_forecast_simulation
         procedure, private :: compute_covariance
         procedure, private :: convert_to_model_obs2
         procedure, private :: foreward_model
+        procedure, private :: perturb_meteo
+        procedure, private :: apply_meteo
+        procedure, private :: get_q10
     end type
 
 contains
@@ -273,7 +279,7 @@ contains
         
         n = 0
 
-        estates = max(estates, 0.0)
+        estates = max(estates, 1e-3)
 
         p = self%watershed_tree%watersheds(ibas)%thornthwaite%capacity%value
         if (p > 0) then
@@ -294,7 +300,7 @@ contains
         integer, intent(in) :: iend
         integer, intent(in) :: ibas
         integer, intent(in) :: nstate
-        real, allocatable, intent(out) :: cov(:, :)
+        real, intent(out) :: cov(:, :)
 
         real, allocatable :: cstates(:, :)
 
@@ -321,8 +327,6 @@ contains
 
         allocate(cstates(ndates, nstate))
         cstates = 0.0
-        allocate(cov(nstate, nstate))
-        cov = 0.0
 
         associate(watershed => self%watershed_tree%watersheds(ibas))
         
@@ -371,7 +375,7 @@ contains
             enddo
         enddo
 
-        cov = (0.1)**2 * cov
+        cov = 0.1 * cov
 
         end associate
     end subroutine
@@ -388,7 +392,7 @@ contains
 
         if (iq <= self%iend) then
             oc%riverflow_local%data(iq, ibas) = &
-                watersheds(ibas)%river%concentration%delayed_flow(self%flow_local, iq)
+                watersheds(ibas)%river%concentration%delayed_flow(oc%riverflow_local%datat , iq)
             call self%riverflow_sum(iq, ibas) ! Intantaneous m3/s
             oc%riverflow%data(iq, ibas) = oc%riverflow%data(iq, ibas) + &
                 sum(self%delayed_data(iq, ibas))
@@ -398,39 +402,120 @@ contains
         end associate
     end subroutine
 
-!    subroutine perturb_meteo(self, ibas)
-!        class(forecast_simulation), intent(inout) :: self
-!        integer, intent(in) :: ibas
-!
-!        real :: phip
-!        real :: epsilonp
-!        real :: tau
-!        real :: harvest
-!        real, allocatable :: rho(:)
-!        real, allocatable :: p(:)
-!
-!        allocate(rho(self%inputc%rainfall%ntimestep))
-!        allocate(p(self%inputc%rainfall%ntimestep))
-!        allocate(petp_save(self%inputc%rainfall%ntimestep, 2))
-!
-!        epsilonp = 0.65
-!        tau = 1
-!        rho = 1 - self%deltat / tau
-!
-!        ! White noise
-!        call perturb_states(1, (\1\), )
-!
-!        ! Error initialization
-!        call perturb_states()
-!        
-!        ! Evolution with time
-!        call random_number(harvest)
-!
-!        up = 0.5 * erfc(s / sqrt(2))
-!        phip = (1 - epsilonp) + 2 * up * epislonp
-!
-!        p = phip * self%inputc%rainfall(:, ibas)
-!    end subroutine
+    subroutine perturb_meteo(self, ibas, nens, petp)
+        class(forecast_simulation), intent(inout) :: self
+        integer, intent(in) :: ibas
+        integer, intent(in) :: nens
+        real, allocatable, intent(out) :: petp(:, :, :)
+
+        real :: w
+        real :: epsilonp
+        real :: tau(2)
+        real, allocatable :: rho(:, :)
+        real, allocatable :: s(:, :)
+        real, allocatable :: up(:, :)
+        real, allocatable :: phip(:, :)
+
+        integer :: i, j, k
+        integer :: seed_put, seed_get
+
+
+        allocate(rho(self%inputc%rainfall%ntimestep, 2))
+        allocate(s(2, nens))
+        allocate(up(2, nens))
+        allocate(phip(2, nens))
+        allocate(petp(self%inputc%rainfall%ntimestep, 2, nens))
+
+        w = 0.
+        epsilonp = 0.20
+        tau = (/86400., 2 * 86400./)
+        rho(:, 1) = 1 - self%deltat / tau(1)
+        rho(:, 2) = 1 - self%deltat / tau(2)
+        s = 0.0
+        up = 0.0
+        phip = 0.0
+
+        seed_put = 1
+        call random_seed(seed_put, seed_get)
+
+        ! Error initialization
+        do i = 1, 2
+            do j = 1, nens
+                s(i, j) = rvs_uniform()
+            enddo
+        enddo
+
+        do i = 1, self%inputc%rainfall%ntimestep
+            seed_put = 1 + i
+            call random_seed(seed_put, seed_get)
+
+            do j = 1, 2
+                do k = 1, nens
+                    ! White noise
+                    w = rvs_normal()
+                    ! Error time evolution
+                    s(j, k) = rho(i, j) * s(j, k) + sqrt(1 - rho(i, j)**2) * w
+                enddo
+            enddo
+
+            ! Generation of uniform random numbers
+            up = 0.5 * erfc(s / sqrt(2.0))
+
+            ! Generation of the multiplicative perturbations of model inputs
+            phip = (1 - epsilonp) + 2 * up * epsilonp
+
+            petp(i, 1, :) = self%inputc%rainfall%data(i, ibas) * phip(1, :)
+            petp(i, 2, :) = self%inputc%pet%data(i, ibas) * phip(2, :)
+        enddo
+        
+        petp = max(petp, 0.0)
+    end subroutine
+
+    subroutine get_q10(self, ibas, q10)
+        class(forecast_simulation), intent(inout) :: self
+        integer, intent(in) :: ibas
+        real, intent(out) :: q10
+
+        real :: real_num
+        integer :: nmembers
+
+        real, allocatable :: values(:)
+        integer :: num(2)
+        real :: remainder
+
+        q10 = 0.0
+
+        nmembers = count( &
+            self%inputc%riverobs%data(:, ibas) /= self%inputc%riverobs%nodata, &
+            dim=1 &
+        )
+
+        if (nmembers > 0) then
+            allocate(values(nmembers))
+            values = pack( &
+                self%inputc%riverobs%data(:, ibas), &
+                self%inputc%riverobs%data(:, ibas) /= self%inputc%riverobs%nodata &
+            )
+
+            real_num = 1 + 10. * (nmembers - 1) * 0.01
+            num(1) = max(floor(real_num), 1)
+            num(2) = min(1 + floor(real_num), nmembers)
+            remainder = real_num - num(1)
+
+            call ord_sort(values)
+
+            q10 = (1 - remainder) * values(num(1)) + remainder * values(num(2))
+        endif
+    end subroutine
+
+    subroutine apply_meteo(self, ibas, petp)
+        class(forecast_simulation), intent(inout) :: self
+        integer, intent(in) :: ibas
+        real, intent(in) :: petp(:, :)
+
+        self%inputc%rainfall%data(:, ibas) = petp(:, 1)
+        self%inputc%pet%data(:, ibas) = petp(:, 2)
+    end subroutine
 
     subroutine local_run_kalman(self, istart, iend, ibas)
         class(simulation), intent(inout) :: self
@@ -438,10 +523,8 @@ contains
         integer, intent(in) :: iend
         integer, intent(in) :: ibas
 
-        integer :: i, j, k
-        integer :: k1, k2
+        integer :: i, j, k, iq
         integer :: istep
-        integer :: istep_k
         integer :: ndelay
         integer :: nobs_dim
         integer :: nens
@@ -452,52 +535,70 @@ contains
         logical, allocatable :: cond_ekf(:)
         logical :: cond
 
-        real, allocatable :: cov(:, :)
-        real, allocatable :: cov_obs(:, :)
         real, allocatable :: estates(:, :)
-        real, allocatable :: estates_anom(:, :)
-        real, allocatable :: estates_mean(:)
+        real, allocatable :: estates_var(:, :, :)
         real, allocatable :: eobs(:, :)
-        real, allocatable :: eobs_mean(:)
         real, allocatable :: dx(:)
-        real, allocatable :: du(:)
-        real, allocatable :: init_h(:)
+        real, allocatable :: dpert(:, :)
         real, allocatable :: obs(:)
-        real, allocatable :: obs2(:)
+        real, allocatable :: obspert(:, :)
+        real, allocatable :: estates_forward(:)
+
+        real, allocatable :: petp_ens(:, :, :)
+        real, allocatable :: petp_save(:, :)
+
+        real :: q10
+        real :: mea
 
         associate( &
             watershed => self%watershed_tree%watersheds(ibas), &
             conc => self%watershed_tree%watersheds(ibas)%river%concentration, &
             oc => self%outputc &
         )
-        self%flow_local(istart:iend) = 0.0
-        self%iend = iend
 
         allocate(cond_ekf(2))
 
+        ! Initialize variable
+        q10 = 0.0
+        mea = 0.0
+        self%flow_local(istart:iend) = 0.0
+        self%iend = iend
+        cond = .false.
         ! Number of time step for smoother
         ndelay = conc%iceiling - conc%ifloor + 1
-
         ! Ensemble size
         nens = 100
 
         select type(self)
         class is (forecast_simulation)
+            ! Model inputs perturbation
+            allocate(petp_save(self%inputc%rainfall%ntimestep, 2))
+            petp_save(:, 1) = self%inputc%rainfall%data(:, ibas)
+            petp_save(:, 2) = self%inputc%pet%data(:, ibas)
+            call self%perturb_meteo(ibas, nens, petp_ens)
+            
+            ! Get Q10
+            !if (allocated(self%inputc%riverobs%data)) then
+            !    call self%get_q10(ibas, q10)
+            !endif
+
             ! Get dimension of states vector
             call self%get_local_state_dim(ibas, nstate)
-
-            call self%compute_covariance(istart, &
-                self%inputc%rainfall%ntimestep, ibas, nstate, cov)
 
             ! Size of states to update
             nstate2 = nstate * ndelay
 
-            allocate(estates(nens, nstate2))
-            estates = 0.0
-            allocate(estates_anom(nens, nstate2))
-            allocate(estates_mean(nstate2))
+            ! Allocation
+            allocate(estates(nstate2, nens))
+            allocate(estates_forward(nstate2))
+            allocate(estates_var(nstate, nstate, nens))
             allocate(dx(nstate))
+            estates = 0.0
+            estates_var = 0.0
+            estates_forward = 0.0
+            dx = 0.0
 
+            ! Maximum number of observations to take into account
             nobs_kalman = 0
             if (watershed%forecast%river%ikalman_start /= huge(ii)) then
                 nobs_kalman = nobs_kalman + 1
@@ -506,29 +607,40 @@ contains
                 nobs_kalman = nobs_kalman + 1
             endif
 
+            ! Start of the enkf
             istart_ekf = min( &
                 watershed%forecast%river%ikalman_start, &
                 watershed%forecast%groundwater%ikalman_start &
             )
 
-            ! i : loop over Qobs time step
+            ! Warm up for all ensemble members
+            ! Initialize estates
+            do i = 1, nens
+                call self%open_local_state(ibas, estates(:nstate, i), 1)
+                call self%apply_meteo(ibas, petp_ens(:, :, i))
+                if (self%sim_opts%spinup_opts%cycles > 0) then
+                    do j = 1, self%sim_opts%spinup_opts%cycles
+                        do iq = self%sim_opts%spinup_opts%istarting_date + conc%iceiling, &
+                            self%sim_opts%spinup_opts%iending_date + conc%iceiling
+                            istep = iq - conc%iceiling
+                            call self%foreward_model(ndelay, iq, istep, ibas, estates(:, i))
+                        enddo
+                    enddo
+                endif
+                call self%compute_covariance(istart, &
+                    self%inputc%rainfall%ntimestep, ibas, nstate, estates_var(:, :, i))
+            enddo
+
+            ! Loop over obs time step
             do i = istart + conc%iceiling, iend + conc%iceiling
                 ! istep : loop mm reservoirs
                 ! 1 <= istep <= iend = ntimestep
                 istep = i - conc%iceiling
 
+                cond = .false.
+                ! If data assimilation initializing variable
                 if (i >= max(istart_ekf, 1 + conc%iceiling)) then
-                    ! Initiliazation of reservoirs
-                    if (.not. allocated(init_h)) then
-                        allocate(init_h(nstate))
-                        ! Get init from istep
-                        call self%open_local_state(ibas, init_h, 1)
-                        ! Init ensemble states
-                        do j = 1, nens
-                            estates(j, 1:nstate2/ndelay) = init_h
-                        enddo
-                    endif
-
+                    ! Get observation dimension
                     call self%get_obs_dim(i, istep, ibas, cond_ekf)
                     nobs_dim = count(cond_ekf)
 
@@ -541,22 +653,24 @@ contains
                     else
                         cond = nobs_dim == 1
                     endif
+
+                    ! If observations available
                     if (cond) then
                         ! Allocations
                         if (allocated(obs)) deallocate(obs)
                         allocate(obs(nobs_dim))
-                        if (allocated(obs2)) deallocate(obs2)
-                        allocate(obs2(nobs_dim))
-                        if (allocated(du)) deallocate(du)
-                        allocate(du(nobs_dim))
-                        if (allocated(cov_obs)) deallocate(cov_obs)
-                        allocate(cov_obs(nobs_dim, nobs_dim))
+                        obs = 0.0
+                        if (allocated(obspert)) deallocate(obspert)
+                        allocate(obspert(nobs_dim, nens))
+                        obspert = 0.0
+                        if (allocated(dpert)) deallocate(dpert)
+                        allocate(dpert(nobs_dim, nens))
+                        dpert = 0.0
                         call ekf%allocate_model(nstate2, nobs_dim)
 
                         if (allocated(eobs)) deallocate(eobs)
-                        allocate(eobs(nens, nobs_dim))
-                        if (allocated(eobs_mean)) deallocate(eobs_mean)
-                        allocate(eobs_mean(nobs_dim))
+                        allocate(eobs(nobs_dim, nens))
+                        eobs = 0.
 
                         ! Get observations
                         call self%open_obs(i, istep, ibas, obs, 1)
@@ -564,7 +678,7 @@ contains
                         ! Error observations
                         if (nobs_dim == 1) then
                             if (cond_ekf(1)) then
-                                ekf%e_observation = (0.1 * obs(1)) **2
+                                ekf%e_observation = (0.1 * obs(1)) **2!max(q10**2, (0.1 * obs(1)) **2)
                             else
                                 ekf%e_observation = 0.01
                             endif
@@ -573,93 +687,98 @@ contains
                             ekf%e_observation(2, 2) = 0.01
                         endif
                     endif
+                endif
 
-                    ! Generate forecast ensemble states
-                    do j = 1, nens
-                        k1 = nstate2 / ndelay
-                        ! Perturbation of previous state
-                        ! Perturb only if observation available
-                        if (cond) then
-                            call perturb_states(nstate, cov, dx)
-                            estates(j, 1:k1) = estates(j, 1:k1) + dx
-                            ! Check limit states after perturbations
-                            call self%check_limit_states(ibas, estates(j, 1:k1))
-                        endif
-
-                        ! Set states to model
-                        call self%open_local_state(ibas, estates(j, 1:k1), 2) 
-
-                        ! Smooth forecast estimate
-                        do k = 1, ndelay
-                            istep_k = istep + (k - 1)
-                            if (istep_k <= iend) then
-                                k1 = 1 + (k - 1) * nstate2 / ndelay
-                                k2 = k * nstate2 / ndelay
-                                call self%production_function(istep + (k - 1), ibas)
-                                call self%transfer_function(istep + (k - 1), ibas)
-                                call self%local_riverflow_sum(istep + (k - 1), ibas) ! mm
-                                ! Forecast states
-                                call self%open_local_state(ibas, estates(j, k1:k2), 1)
-                            endif
-                        enddo
-                        call self%convert_to_model_obs2(i, istep, ibas)
-                        if (cond) then
-                            ! Get observation model equivalent
-                            call self%open_obs_model(i, istep, ibas, eobs(j, :), 1)
-                        endif
-                    enddo
-
+                ! Loop over ensemble members
+                do j = 1, nens
+                    ! Perturbation of previous state
+                    ! Perturb only if observation available
                     if (cond) then
-                        ! Forecast error
-                        call ekf%error_forecast(estates, eobs)
-
-                        ! Compute K
-                        call ekf%compute_k()
-
-                        ! Analysis
-                        do j = 1, nens
-                            call perturb_states(nobs_dim, ekf%e_observation, du)
-                            obs2 = obs + du
-                            call ekf%analysis(obs2, eobs(j, :), estates(j, :))
-                            ! Check limit states after analysis
-                            call self%check_limit_states(ibas, estates(j, :))
-                        enddo
+                        call perturb_states(nstate, estates_var(:, :, j), dx)
+                        estates(:nstate, j) = estates(:nstate, j) + dx
+                        ! Check limit states after perturbations
+                        call self%check_limit_states(ibas, estates(:nstate, j))
                     endif
 
-                    ! Ensemble mean
-                    init_h = sum(estates(:, 1:nstate2/ndelay), dim=1) / (nens - 1)
-                    call self%open_local_state(ibas, init_h, 2) ! Set
+                    call self%open_local_state(ibas, estates(:nstate, j), 2)
+                    call self%apply_meteo(ibas, petp_ens(istep:istep + ndelay - 1, :, j))
+                    call self%foreward_model(ndelay, i, istep, ibas, estates(:, j))
+                    if (cond) then
+                        ! Get observation model equivalent
+                        call self%open_obs_model(i, istep, ibas, eobs(:, j), 1)
+                    endif
+                enddo
 
-                    ! Forward model converts states to model observations
-                    call self%foreward_model(ndelay, i, istep, ibas)
-                    
-                    ! Finall reopen analysis states
-                    call self%open_local_state(ibas, init_h, 2) ! Set
-                else
-                    call self%foreward_model(ndelay, i, istep, ibas)
+                ! Data Assimilation
+                if (cond) then
+                    ! Observation error covariance matrix
+                    dpert = 0.0
+                    do j = 1, nobs_dim
+                        if (ekf%e_observation(j, j) /= 0.0) then
+                            dpert(j, :) = rvs_normal(0.0, sqrt(ekf%e_observation(j, j)), nens) 
+                        endif
+                    enddo
+                    do j = 1, nens
+                        obspert(:, j) = obs + dpert(:, j)
+                    enddo
+
+                    ! Negative values not allowed
+                    if (nobs_dim == 1) then
+                        if (cond_ekf(1)) then
+                            obspert = max(obspert, 0.0)
+                        endif
+                    else
+                        obspert(1, :) = max(obspert(1, :), 0.0)
+                    endif
+                    ! Forecast error
+                    call ekf%error_forecast(estates, eobs)
+
+                    ! Compute K
+                    call ekf%compute_k()
+
+                    ! Analysis
+                    do j = 1, nens
+                        call ekf%analysis(obspert(:, j), eobs(:, j), estates(:, j))
+                        ! Check limit states after analysis
+                        call self%check_limit_states(ibas, estates(:, j))
+                    enddo
                 endif
+
+                ! Forward model converts states to model observations
+                estates_forward(:nstate) = sum(estates(:nstate, :), dim=2) / nens
+                call self%open_local_state(ibas, estates_forward(:nstate), 2) ! Set
+                call self%apply_meteo(ibas, petp_save(istep:istep + ndelay - 1, :))
+                call self%foreward_model(ndelay, i, istep, ibas, estates_forward)
             enddo
+        
         end select
 
         end associate
     end subroutine
 
-    subroutine foreward_model(self, ndelay, iq, istep, ibas)
+    subroutine foreward_model(self, ndelay, iq, istep, ibas, estates)
         class(forecast_simulation), intent(inout) :: self
         integer, intent(in) :: ndelay
         integer, intent(in) :: iq
         integer, intent(in) :: istep
         integer, intent(in) :: ibas
+        real, intent(out) :: estates(:)
 
-        integer :: k
+        integer :: k, k1, k2
         integer :: istep_k
+        integer :: nstate
+
+        nstate = size(estates) / ndelay
 
         do k = 1, ndelay
             istep_k = istep + (k-1)
             if (istep_k <= self%iend) then
-                call self%production_function(istep + (k - 1), ibas)
-                call self%transfer_function(istep + (k - 1), ibas)
-                call self%local_riverflow_sum(istep + (k - 1), ibas) ! mm
+                k1 = 1 + (k - 1) * nstate
+                k2 = k * nstate
+                call self%production_function(istep_k, ibas)
+                call self%transfer_function(istep_k, ibas)
+                call self%local_riverflow_sum(istep_k, ibas) ! mm
+                call self%open_local_state(ibas, estates(k1:k2), 1)
             endif
         enddo
         call self%convert_to_model_obs2(iq, istep, ibas)
