@@ -340,15 +340,19 @@ contains
 
         call sim%outputc%init_to_zeros()
 
-        sim%local_run => local_run_standard
-        call sim%apply_spinup(init_states, init_spinup_states)
-
         ! Run until emission date
         if (self%fcast%correction == 'enkf') then
             sim%local_run => local_run_kalman
+            ! Set initial states
+            call sim%watershed_tree%set_states(init_states)
+            ! Run DA
+            call sim%run(init_states, sim%sim_opts%istarting_date, self%iemission)
+            sim%local_run => local_run_standard
+        else
+            sim%local_run => local_run_standard
+            call sim%apply_spinup(init_states, init_spinup_states)
+            call sim%run(init_spinup_states, sim%sim_opts%istarting_date, self%iemission)
         endif
-        call sim%run(init_spinup_states, sim%sim_opts%istarting_date, self%iemission)
-        sim%local_run => local_run_standard
 
         call sim%set_final_states()
         ! Get emission states
