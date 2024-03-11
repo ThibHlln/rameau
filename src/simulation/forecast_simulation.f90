@@ -16,7 +16,6 @@ module mod_forecast_simulation
     implicit none
 
     integer(kind=i8), private :: ii
-    !real, private, allocatable :: petp_save(:, :)
 
     type, extends(opti_simulation) :: forecast_simulation
         type(forecast_output_collection) :: fcast_outputc
@@ -375,7 +374,7 @@ contains
             enddo
         enddo
 
-        cov = 0.1 * cov
+        cov = 0.01 * cov
 
         end associate
     end subroutine
@@ -392,7 +391,8 @@ contains
 
         if (iq <= self%iend) then
             oc%riverflow_local%data(iq, ibas) = &
-                watersheds(ibas)%river%concentration%delayed_flow(oc%riverflow_local%datat , iq)
+                watersheds(ibas)%river%concentration%delayed_flow( &
+                    self%flow_local(:, ibas), iq)
             call self%riverflow_sum(iq, ibas) ! Intantaneous m3/s
             oc%riverflow%data(iq, ibas) = oc%riverflow%data(iq, ibas) + &
                 sum(self%delayed_data(iq, ibas))
@@ -427,7 +427,7 @@ contains
         allocate(petp(self%inputc%rainfall%ntimestep, 2, nens))
 
         w = 0.
-        epsilonp = 0.20
+        epsilonp = 0.65
         tau = (/86400., 2 * 86400./)
         rho(:, 1) = 1 - self%deltat / tau(1)
         rho(:, 2) = 1 - self%deltat / tau(2)
@@ -536,7 +536,7 @@ contains
         logical :: cond
 
         real, allocatable :: estates(:, :)
-        real, allocatable :: estates_var(:, :, :)
+        real, allocatable :: estates_var(:, :)
         real, allocatable :: eobs(:, :)
         real, allocatable :: dx(:)
         real, allocatable :: dpert(:, :)
@@ -549,6 +549,7 @@ contains
 
         real :: q10
         real :: mea
+        integer :: n
 
         associate( &
             watershed => self%watershed_tree%watersheds(ibas), &
@@ -561,13 +562,24 @@ contains
         ! Initialize variable
         q10 = 0.0
         mea = 0.0
-        self%flow_local(istart:iend) = 0.0
+        self%flow_local(istart:iend, ibas) = 0.0
         self%iend = iend
         cond = .false.
         ! Number of time step for smoother
         ndelay = conc%iceiling - conc%ifloor + 1
         ! Ensemble size
         nens = 100
+
+        n = 0
+        if (self%watershed_tree%watersheds(ibas)%thornthwaite%capacity%value /= 0.) then
+            n = n + 1
+        endif
+        if (self%watershed_tree%watersheds(ibas)%edijatno%capacity%value /= 0.) then
+            n = n + 1
+        endif
+        if (self%watershed_tree%watersheds(ibas)%transfer%runoffseepage%value > 0) then
+            n = n + 1
+        endif
 
         select type(self)
         class is (forecast_simulation)
@@ -591,7 +603,7 @@ contains
             ! Allocation
             allocate(estates(nstate2, nens))
             allocate(estates_forward(nstate2))
-            allocate(estates_var(nstate, nstate, nens))
+            allocate(estates_var(nstate, nstate))
             allocate(dx(nstate))
             estates = 0.0
             estates_var = 0.0
@@ -627,8 +639,8 @@ contains
                         enddo
                     enddo
                 endif
-                call self%compute_covariance(istart, &
-                    self%inputc%rainfall%ntimestep, ibas, nstate, estates_var(:, :, i))
+                !call self%compute_covariance(istart, &
+                !    self%inputc%rainfall%ntimestep, ibas, nstate, estates_var(:, :, i))
             enddo
 
             ! Loop over obs time step
@@ -693,12 +705,12 @@ contains
                 do j = 1, nens
                     ! Perturbation of previous state
                     ! Perturb only if observation available
-                    if (cond) then
-                        call perturb_states(nstate, estates_var(:, :, j), dx)
-                        estates(:nstate, j) = estates(:nstate, j) + dx
-                        ! Check limit states after perturbations
-                        call self%check_limit_states(ibas, estates(:nstate, j))
-                    endif
+                    !if (cond) then
+                    !    call perturb_states(nstate, estates_var(:, :, j), dx)
+                    !    estates(:nstate, j) = estates(:nstate, j) + dx
+                    !    ! Check limit states after perturbations
+                    !    call self%check_limit_states(ibas, estates(:nstate, j))
+                    !endif
 
                     call self%open_local_state(ibas, estates(:nstate, j), 2)
                     call self%apply_meteo(ibas, petp_ens(istep:istep + ndelay - 1, :, j))
@@ -741,6 +753,23 @@ contains
                         call ekf%analysis(obspert(:, j), eobs(:, j), estates(:, j))
                         ! Check limit states after analysis
                         call self%check_limit_states(ibas, estates(:, j))
+                    enddo
+                    
+                    ! Variance of states
+                    do j = 1, nstate
+                        mea = sum(estates(j, :)) / nens
+                        estates_var(j, j) = sum((estates(j, :) - mea)**2) / (nens - 1)
+                    enddo
+                    estates_var = sqrt(estates_var)
+                    estates_var(1:n, 1:n) =  max(3., min(1.2, estates_var(1:n, 1:n)))
+
+                    ! Perturb ensemble states
+                    do j = 1, nens
+                        do k = 1, nstate
+                            dx(k) = rvs_normal(0.0, estates_var(k, k))
+                        enddo
+                        estates(:nstate, j) = estates(:nstate, j) + dx
+                        call self%check_limit_states(ibas, estates(:nstate, j))
                     enddo
                 endif
 

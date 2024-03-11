@@ -21,7 +21,7 @@ module mod_simulation
         integer :: ntimestep
         integer, allocatable :: deltat(:)
         real, allocatable :: area(:)
-        real, allocatable :: flow_local(:)
+        real, allocatable :: flow_local(:, :)
         real :: t_min
         integer :: iend
         procedure(abstract_local_run), pointer :: local_run
@@ -90,7 +90,7 @@ contains
         self%deltat = self%inputc%deltat
 
         if (allocated(self%flow_local)) deallocate(self%flow_local)
-        allocate(self%flow_local(self%ntimestep))
+        allocate(self%flow_local(self%ntimestep, self%watershed_tree%nwatershed))
         self%flow_local = 0.0
 
         if (allocated(self%inputc%riverpumping%data)) then
@@ -210,17 +210,17 @@ contains
             bas => self%watershed_tree%watersheds(j) &
         )
 
-        self%flow_local(i) = oc%runoff%data(i, j)
+        self%flow_local(i, j) = oc%runoff%data(i, j)
 
         if ((trim(bas%transfer%overflow%loss) /= "loss") .and. &
             (trim(bas%transfer%overflow%loss) /= "groundwater")) then
-            self%flow_local(i) = self%flow_local(i) + oc%runoff_overflow%data(i, j)
+            self%flow_local(i, j) = self%flow_local(i, j) + oc%runoff_overflow%data(i, j)
         endif
 
         do k = 1, size(oc%baseflow)
-            self%flow_local(i) = self%flow_local(i) + oc%baseflow(k)%data(i,j)
-            self%flow_local(i) = self%flow_local(i) + oc%gw_overflow(k)%data(i,j)
-            self%flow_local(i) = self%flow_local(i) + oc%exchanges_flow(k)%data(i,j)
+            self%flow_local(i, j) = self%flow_local(i, j) + oc%baseflow(k)%data(i,j)
+            self%flow_local(i, j) = self%flow_local(i, j) + oc%gw_overflow(k)%data(i,j)
+            self%flow_local(i, j) = self%flow_local(i, j) + oc%exchanges_flow(k)%data(i,j)
         enddo
 
         end associate
@@ -234,7 +234,7 @@ contains
         
         integer :: i
 
-        self%flow_local(istart:iend) = 0.0
+        self%flow_local(istart:iend, ibas) = 0.0
 
         associate( &
             watersheds => self%watershed_tree%watersheds, &
@@ -262,7 +262,8 @@ contains
 
         call self%local_riverflow_sum(istep, ibas) ! mm
         oc%riverflow_local%data(istep, ibas) = &
-            watersheds(ibas)%river%concentration%delayed_flow(self%flow_local, istep)
+            watersheds(ibas)%river%concentration%delayed_flow( &
+                self%flow_local(:, ibas), istep)
         call self%riverflow_sum(istep, ibas) ! Intantaneous m3/s
         oc%riverflow%data(istep, ibas) = oc%riverflow%data(istep, ibas) + &
             sum(self%delayed_data(istep, ibas))

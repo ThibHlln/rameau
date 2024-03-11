@@ -222,7 +222,7 @@ contains
 
         integer :: i
 
-        self%flow_local(istart:iend) = 0.0
+        self%flow_local(istart:iend, ibas) = 0.0
 
         allocate(delayed_riverflow(self%ntimestep))
         delayed_riverflow = 0.0
@@ -237,7 +237,8 @@ contains
             call self%transfer_function(i, ibas)
             call self%local_riverflow_sum(i, ibas) ! mm
             oc%riverflow_local%data(i, ibas) = &
-                watershed%river%concentration%delayed_flow(self%flow_local, i)
+                watershed%river%concentration%delayed_flow( &
+                    self%flow_local(:, ibas), i)
             delayed_riverflow(i) = sum(self%delayed_data(i, ibas))
         enddo
 
