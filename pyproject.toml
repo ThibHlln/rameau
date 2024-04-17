@@ -56,6 +56,9 @@ install = ['--tags=runtime, python-runtime, test']
 test-requires = ["pytest", "pytest-subtests"]
 test-command = "pytest {package}/tests"
 
+# Disable building PyPy wheels on all platforms
+skip = "pp*"
+
 [tool.cibuildwheel.linux]
 archs = ["x86_64"]
 
