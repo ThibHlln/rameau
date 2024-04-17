@@ -120,6 +120,10 @@ contains
         statesc%states%h_thornthwaite = self%watersheds%thornthwaite%sw
         statesc%states%h_edijatno = self%watersheds%edijatno%sw
         statesc%states%h_transfer = self%watersheds%transfer%h
+        statesc%states%h_pump_riv = self%watersheds%pumping%river%h
+        statesc%states%h_pump_gw = self%watersheds%pumping%gw%h
+        statesc%states%gm_pump_riv = self%watersheds%pumping%river%gm
+        statesc%states%gm_pump_gw = self%watersheds%pumping%gw%gm
         do i=1, self%nwatershed
             do j=1, size(self%watersheds(i)%gw%res)
                 statesc%states(i)%h_groundwater(j) = self%watersheds(i)%gw%res(j)%h
@@ -138,6 +142,10 @@ contains
         self%watersheds%thornthwaite%sw = statesc%states%h_thornthwaite
         self%watersheds%edijatno%sw = statesc%states%h_edijatno
         self%watersheds%transfer%h = statesc%states%h_transfer
+        self%watersheds%pumping%river%h = statesc%states%h_pump_riv
+        self%watersheds%pumping%gw%h = statesc%states%h_pump_gw
+        self%watersheds%pumping%river%gm = statesc%states%gm_pump_riv
+        self%watersheds%pumping%gw%gm = statesc%states%gm_pump_gw
         do i=1, self%nwatershed
             do j=1, size(self%watersheds(i)%gw%res)
                 self%watersheds(i)%gw%res(j)%h = statesc%states(i)%h_groundwater(j)

@@ -19,7 +19,7 @@ module mod_pumping_reservoir
             value=1, opti=.false. &
         )
         real :: h = 0
-        real :: gm1 = 0
+        real :: gm = 0
     contains
         procedure :: pumping_budget
     end type
@@ -39,9 +39,9 @@ contains
         self%h = self%h - alimg
         if (abs(self%h) < 1.e-20) self%h = 0.
 
-        qg  = (self%gm1 + alimg) / self%halflife_fall%value(istep)
-        self%gm1 = (self%gm1 + alimg) * (1. - 1. / self%halflife_fall%value(istep))
-        if (abs(self%gm1) < 1.e-20) self%gm1 = 0.
+        qg  = (self%gm + alimg) / self%halflife_fall%value(istep)
+        self%gm = (self%gm + alimg) * (1. - 1. / self%halflife_fall%value(istep))
+        if (abs(self%gm) < 1.e-20) self%gm = 0.
     end subroutine pumping_budget
 
 end module mod_pumping_reservoir

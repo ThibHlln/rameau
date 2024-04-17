@@ -1,5 +1,5 @@
 module mod_input_collection
-    use kind_parameter, only: i4, i8
+    use stdlib_kinds, only: i4 => int32, i8 => int64
     use serde_error
     use mod_tree
     use mod_input
@@ -33,8 +33,9 @@ module mod_input_collection
         procedure :: read_input_from_file
         procedure :: check_required_field
         procedure, private :: check_size
+        procedure, private :: adjust_size
         procedure :: check_meteo_size
-        procedure :: check_observation_size
+        procedure :: adjust_observation_size
         procedure :: apply_meteo_weights
     end type
 
@@ -46,6 +47,8 @@ contains
 
     type(input_collection) function add(t1, t2) result(pos)
         type(input_collection), intent(in) :: t1, t2
+
+        type(input) :: res
 
         pos%nwatershed = t1%nwatershed
         allocate(input::pos%rainfall)
@@ -63,23 +66,75 @@ contains
         endif
         if (allocated(t1%riverobs%data) .and. &
             allocated(t2%riverobs%data)) then
-            pos%riverobs = t1%riverobs + t2%riverobs
+            call add_obs(t1%riverobs, t2%riverobs, t1%rainfall, &
+                res)
+            pos%riverobs = res
         endif
         if (allocated(t1%groundwaterobs%data) .and. &
             allocated(t2%groundwaterobs%data)) then
-            pos%groundwaterobs = t1%groundwaterobs + t2%groundwaterobs
+            call add_obs(t1%groundwaterobs, t2%groundwaterobs, &
+                t1%rainfall, res)
+            pos%groundwaterobs = res
         endif
         if (allocated(t1%riverpumping%data) .and. &
             allocated(t2%riverpumping%data)) then
-            pos%riverpumping = t1%riverpumping + t2%riverpumping
+            call add_obs(t1%riverpumping, t2%riverpumping, &
+                t1%rainfall, res)
+            pos%riverpumping = res
         endif
         if (allocated(t1%groundwaterpumping%data) .and. &
             allocated(t2%groundwaterpumping%data)) then
-            pos%groundwaterpumping = t1%groundwaterpumping + &
-                t2%groundwaterpumping
+            call add_obs(t1%groundwaterpumping, t2%groundwaterpumping, &
+                t1%rainfall, res)
+            pos%groundwaterpumping = res
         endif
         call pos%set_deltat()
     end function
+
+    subroutine add_obs(t1field, t2field, t1rainfall, res)
+        type(input), intent(in) :: t1field
+        type(input), intent(in) :: t2field
+        type(input), intent(in) :: t1rainfall
+        type(input), intent(inout) :: res
+
+        integer :: n
+        integer :: nt2
+        integer :: nr
+        type(input) :: tmp
+
+        nt2 = size(t2field%dates)
+        nr = size(t1rainfall%dates)
+        n = size(t1field%dates) - nr
+        if (n == 0) then
+            res = t1field + t2field
+        else if (n < nt2) then
+            allocate(tmp%data(nr + nt2, size(t1field%data, dim=2)))
+            allocate(tmp%dates(nr + nt2))
+            tmp%nodata = t1field%nodata
+            tmp%data = tmp%nodata
+
+            tmp%data(1:nr + n, :) = t1field%data(1:nr + n, :)
+            tmp%data(nr + n + 1:, :) = t2field%data(n + 1:, :)
+
+            tmp%dates(1:nr + n) = t1field%dates(1:nr + n)
+            tmp%dates(nr + n + 1:) = t2field%dates(n + 1:)
+
+            tmp%ntimestep = size(tmp%dates)
+            tmp%nwatershed = t1field%nwatershed
+            res = tmp
+        else if (n > nt2) then
+            allocate(tmp%data(nr + nt2, size(t1field%data, dim=2)))
+            allocate(tmp%dates(nr + nt2))
+            tmp%nodata = t1field%nodata
+            tmp%data = t1field%data(:nr + nt2, :)
+            tmp%dates = t1field%dates(:nr + nt2)
+            tmp%ntimestep = size(tmp%dates)
+            tmp%nwatershed = t1field%nwatershed
+            res = tmp
+        else
+            res = t1field
+        endif
+    end subroutine
 
     subroutine init_input_collection(self, input_fmt)
         class(input_collection), intent(inout) :: self
@@ -187,28 +242,31 @@ contains
         endif
     end subroutine
 
-    subroutine check_observation_size(self, error)
+    subroutine adjust_observation_size(self)
         class(input_collection), intent(inout) :: self
-        type(error_type), allocatable, intent(out) :: error
+
+        type(input) :: field
 
         if (allocated(self%riverobs%data)) then
-            call self%check_size(self%riverobs, error)
-            if (allocated(error)) return
+            call self%adjust_size(self%riverobs, field)
+            self%riverobs = field
         endif
 
         if (allocated(self%riverpumping%data)) then
-            call self%check_size(self%riverpumping, error)
-            if (allocated(error)) return
+            call self%adjust_size(self%riverpumping, field)
+            where(field%data == field%nodata) field%data = 0.0
+            self%riverpumping = field
         endif
 
         if (allocated(self%groundwaterobs%data)) then
-            call self%check_size(self%groundwaterobs, error)
-            if (allocated(error)) return
+            call self%adjust_size(self%groundwaterobs, field)
+            self%groundwaterobs = field
         endif
 
         if (allocated(self%groundwaterpumping%data)) then
-            call self%check_size(self%groundwaterpumping, error)
-            if (allocated(error)) return
+            call self%adjust_size(self%groundwaterpumping, field)
+            where(field%data == field%nodata) field%data = 0.0
+            self%groundwaterpumping = field
         endif
     end subroutine
 
@@ -279,6 +337,52 @@ contains
         self%deltat(ntimestep) = self%deltat(ntimestep - 1)
     end subroutine
 
+    subroutine adjust_size(self, field, adjust_field)
+        class(input_collection), intent(inout) :: self
+        class(input), intent(in) :: field
+        type(input), intent(out) :: adjust_field
+
+        integer :: ntimestep
+        integer :: delta
+        integer :: i, j
+        integer :: sfd
+        integer(kind=i8) :: itmp
+
+        associate( &
+            rd => self%rainfall%dates%date_sec, &
+            fd => field%dates%date_sec &
+        )
+
+        ntimestep = self%rainfall%ntimestep
+        delta = self%deltat(self%rainfall%ntimestep)
+        sfd = size(fd, dim=1)
+
+        if (fd(sfd) > rd(self%rainfall%ntimestep)) then
+            ntimestep = ntimestep + ceiling(real(fd(sfd) - rd(self%rainfall%ntimestep)) / delta)
+        endif
+
+
+        call adjust_field%allocate_from_integer(ntimestep, field%nwatershed)
+        adjust_field%nodata = field%nodata
+        adjust_field%dates(1:self%rainfall%ntimestep) = self%rainfall%dates
+        if (ntimestep > self%rainfall%ntimestep) then
+            do i = self%rainfall%ntimestep + 1, ntimestep
+                itmp = adjust_field%dates(i - 1)%date_sec + int(delta, kind=i8)
+                call adjust_field%dates(i)%init_from_sec(itmp)
+            enddo
+        endif
+        adjust_field%ntimestep = ntimestep
+        adjust_field%data = adjust_field%nodata
+
+        do i = 1, adjust_field%ntimestep
+            j = findloc(fd, adjust_field%dates(i)%date_sec, dim=1)
+            if (j > 0) then
+                adjust_field%data(i, :) = field%data(j, :)
+            endif
+        enddo
+        end associate
+    end subroutine
+
     subroutine check_size(self, field, error)
         class(input_collection), intent(inout) :: self
         class(input), intent(in) :: field
@@ -302,7 +406,7 @@ contains
             call fatal_error(error, trim(label))
             return
         endif
-    end subroutine check_size
+    end subroutine
 
     subroutine apply_meteo_weights(self, watershed_tree, error)
         class(input_collection), intent(inout) :: self

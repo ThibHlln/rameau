@@ -61,7 +61,6 @@ sources = files([
     'utils/c_setlocale.f90',
     'utils/datetime_compat.f90',
     'utils/io.f90',
-    'utils/kind_parameter.f90',
     'utils/matinv.f90',
     'utils/metrics.f90',
     'utils/my_date.f90',

@@ -27,12 +27,7 @@ class TestInput(unittest.TestCase):
                 self.assertIsInstance(getattr(foo, key), instances[key])
     
     def test_properties_values(self):
-        foo = Input(
-            **{
-                key:self.refs[key]
-                for key in Input._computed_attributes
-            }
-        )
+        foo = Input(**self.refs)
         np.testing.assert_array_almost_equal(
             self.refs["data"], foo["data"]
         )

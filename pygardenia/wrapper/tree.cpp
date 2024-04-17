@@ -65,7 +65,7 @@ GetIntNDArray CTree::getConnection() {
 }
 
 void init_tree(nb::module_ &m) {
-    nb::class_<CTree>(m, "CTree", nb::dynamic_attr())
+    nb::class_<CTree>(m, "CTree")
         .def(nb::init<bool>(), "alloc"_a = true)
         .def("getWatersheds", &CTree::getWatersheds)
         .def("setWatersheds", &CTree::setWatersheds)

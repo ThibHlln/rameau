@@ -1,7 +1,6 @@
-
 [wrap-git]
 directory = stdlib
 url = https://github.com/fortran-lang/stdlib
 revision = v0.3.0
 patch_filename = stdlib_patch.zip
-patch_hash = 6363b087c9075e45b43e0ff3184f226718c460622b3897e136e3605b365056f3
+patch_hash = 075f444a27ffa7389023644b8fc60284bd9da7059eb534620698d917cf775839

@@ -8,6 +8,10 @@ module mod_states
         real :: h_snow
         real :: r_snow
         real, allocatable :: h_groundwater(:)
+        real :: h_pump_riv
+        real :: h_pump_gw
+        real :: gm_pump_riv
+        real :: gm_pump_gw
     contains
         procedure :: allocate_gw
     end type

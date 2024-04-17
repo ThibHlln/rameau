@@ -10,14 +10,11 @@ module mod_ensemble_kalman_filter
         real, allocatable :: correlation_obs(:, :)
         real, allocatable :: e_observation(:, :)
         real, allocatable :: k(:, :)
-        real, allocatable :: k_tilde(:, :)
     contains
         procedure :: allocate_model
         procedure :: analysis
-        procedure :: analysis_transform
         procedure :: error_forecast
         procedure :: compute_k
-        procedure :: compute_k_tilde
     end type
 
 contains
@@ -37,10 +34,6 @@ contains
         if (allocated(self%k)) deallocate(self%k)
         allocate(self%k(nstate, nobs))
         self%k = 0.0
-
-        if (allocated(self%k_tilde)) deallocate(self%k_tilde)
-        allocate(self%k_tilde(nstate, nobs))
-        self%k_tilde = 0.0
 
         if (allocated(self%e_observation)) deallocate(self%e_observation)
         allocate(self%e_observation(nobs, nobs))
@@ -88,53 +81,28 @@ contains
         real, allocatable :: eobs2(:, :)
         real, allocatable :: tmp2(:, :, :)
 
-        nens = size(estates, dim=1)
-        nstate = size(estates, dim=2)
-        nobs = size(eobs, dim=2)
+        nens = size(estates, dim=2)
+        nstate = size(estates, dim=1)
+        nobs = size(eobs, dim=1)
         allocate(smean(nstate))
         allocate(omean(nobs))
-        allocate(estates2(nens, nstate))
-        allocate(eobs2(nens, nobs))
-        allocate(tmp(nens, nstate, nobs))
-        allocate(tmp2(nens, nobs, nobs))
+        allocate(estates2(nstate, nens))
+        allocate(eobs2(nobs, nens))
+        allocate(tmp(nstate, nobs, nens))
+        allocate(tmp2(nobs, nobs, nens))
 
-        smean = sum(estates, dim=1) / nens
-        omean = sum(eobs, dim=1) / nens
+        smean = sum(estates, dim=2) / nens
+        omean = sum(eobs, dim=2) / nens
 
         do i = 1, nens
-            estates2(i, :) = estates(i, :) - smean
-            eobs2(i, :) = eobs(i, :) - omean
-            tmp(i, :, :) = matmul(transpose(estates2(i:i, :)), eobs2(i:i, :))
-            tmp2(i, :, :) = matmul(transpose(eobs2(i:i, :)), eobs2(i:i, :))
+            estates2(:, i) = estates(:, i) - smean
+            eobs2(:, i) = eobs(:, i) - omean
+            tmp(:, :, i) = matmul(estates2(:, i:i), transpose(eobs2(:, i:i)))
+            tmp2(:, :, i) = matmul(eobs2(:, i:i), transpose(eobs2(:, i:i)))
         enddo
 
-        self%cross_correlation = sum(tmp, dim=1) / (nens - 1)
-        self%correlation_obs = sum(tmp2, dim=1) / (nens - 1)
-    end subroutine
-
-    subroutine compute_k_tilde(self)
-        class(ensemble_kalman_filter), intent(inout) :: self
-        real, allocatable :: tmp(:, :)
-        real, allocatable :: tmp2(:, :)
-
-        allocate(tmp, source=self%correlation_obs)
-        allocate(tmp2, source=self%correlation_obs)
-
-        tmp = sqrt(max(self%correlation_obs + self%e_observation, 0.0))
-        tmp2 = tmp + sqrt(max(self%e_observation, 0.0))
-
-        ! Inverse of matrice
-        if (size(tmp, dim=1) == 1) then
-            tmp = matinv1(tmp)
-            tmp2 = matinv1(tmp2)
-        elseif (size(tmp, dim=1) == 2) then
-            tmp = matinv2(tmp)
-            tmp2 = matinv2(tmp2)
-        endif
-
-        tmp = transpose(tmp)
-        tmp = matmul(tmp, tmp2)
-        self%k_tilde = matmul(self%cross_correlation, tmp)
+        self%cross_correlation = sum(tmp, dim=3) / (nens - 1)
+        self%correlation_obs = sum(tmp2, dim=3) / (nens - 1)
     end subroutine
 
     subroutine compute_k(self)
@@ -165,14 +133,5 @@ contains
 
         ! Analysis estimate
         x = x + matmul(self%k, obs - obs_model)
-    end subroutine
-
-    subroutine analysis_transform(self, obs_model, x)
-        class(ensemble_kalman_filter), intent(inout) :: self
-        real, intent(in) :: obs_model(:)
-        real, intent(inout) :: x(:)
-
-        ! Obsprime = 0.0
-        x = x + matmul(self%k_tilde, 0.0 - obs_model)
     end subroutine
 end module
