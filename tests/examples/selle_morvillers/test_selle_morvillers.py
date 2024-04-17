@@ -33,12 +33,13 @@ class TestOptimizationSelleMorvillers(unittest.TestCase):
         os.chdir(os.path.dirname(__file__))
 
 class TestSimulationSelleMorvillers(unittest.TestCase):
-    def setUp(self):
+    @classmethod
+    def setUpClass(cls):
         rep = os.path.join(os.path.dirname(__file__),
             'data')
         os.chdir(rep)
-        self.model = pg.Model.from_toml("selle_morvillers.toml")
-        self.sim = self.model.run_simulation()
+        cls.model = pg.Model.from_toml("selle_morvillers.toml")
+        cls.sim = cls.model.run_simulation()
 
     def test_scores_riverflow(self):
         scores = self.sim.get_metrics(header_type="id")
@@ -56,7 +57,8 @@ class TestSimulationSelleMorvillers(unittest.TestCase):
         data = self.sim.get_output('watertable')
         self.assertIsInstance(data, pd.DataFrame)
     
-    def tearDown(self):
+    @classmethod
+    def tearDown(cls):
         os.chdir(os.path.dirname(__file__))
 
 class TestForecastSelleMorvillers(unittest.TestCase):

@@ -21,16 +21,15 @@ module mod_simulation
         integer :: ntimestep
         integer, allocatable :: deltat(:)
         real, allocatable :: area(:)
-        real, allocatable :: flow_local(:)
+        real, allocatable :: flow_local(:, :)
         real :: t_min
         integer :: iend
         procedure(abstract_local_run), pointer :: local_run
     contains
         procedure :: init => init_simulation
-        procedure :: input_correction
+        procedure :: init_parameters
         procedure :: convert_to_model_obs
         procedure :: apply_spinup
-        procedure :: update_inputc
         procedure :: local_riverflow_sum
         procedure :: super_run
         procedure :: run
@@ -83,13 +82,6 @@ contains
             enddo
         enddo
 
-        call self%update_inputc(inputc)
-    end subroutine 
-
-    subroutine update_inputc(self, inputc)
-        class(simulation), intent(inout) :: self
-        type(input_collection), target, intent(in) :: inputc
-
         self%inputc => inputc
         self%ntimestep = self%inputc%rainfall%ntimestep
 
@@ -98,7 +90,7 @@ contains
         self%deltat = self%inputc%deltat
 
         if (allocated(self%flow_local)) deallocate(self%flow_local)
-        allocate(self%flow_local(self%ntimestep))
+        allocate(self%flow_local(self%ntimestep, self%watershed_tree%nwatershed))
         self%flow_local = 0.0
 
         if (allocated(self%inputc%riverpumping%data)) then
@@ -159,8 +151,9 @@ contains
         endif
     end subroutine
 
-    subroutine input_correction(self)
+    subroutine init_parameters(self, istart, iend)
         class(simulation), intent(inout) :: self
+        integer, intent(in) :: istart, iend
 
         integer :: i, j
 
@@ -182,7 +175,7 @@ contains
             enddo
         enddo
 
-        do i = 1, self%ntimestep
+        do i = istart, iend
             do j = 1, self%watershed_tree%nwatershed
                 if (allocated(self%riverpumping%data)) then
                     call watersheds(j)%pumping%river%pumping_budget( &
@@ -217,17 +210,17 @@ contains
             bas => self%watershed_tree%watersheds(j) &
         )
 
-        self%flow_local(i) = oc%runoff%data(i, j)
+        self%flow_local(i, j) = oc%runoff%data(i, j)
 
         if ((trim(bas%transfer%overflow%loss) /= "loss") .and. &
             (trim(bas%transfer%overflow%loss) /= "groundwater")) then
-            self%flow_local(i) = self%flow_local(i) + oc%runoff_overflow%data(i, j)
+            self%flow_local(i, j) = self%flow_local(i, j) + oc%runoff_overflow%data(i, j)
         endif
 
         do k = 1, size(oc%baseflow)
-            self%flow_local(i) = self%flow_local(i) + oc%baseflow(k)%data(i,j)
-            self%flow_local(i) = self%flow_local(i) + oc%gw_overflow(k)%data(i,j)
-            self%flow_local(i) = self%flow_local(i) + oc%exchanges_flow(k)%data(i,j)
+            self%flow_local(i, j) = self%flow_local(i, j) + oc%baseflow(k)%data(i,j)
+            self%flow_local(i, j) = self%flow_local(i, j) + oc%gw_overflow(k)%data(i,j)
+            self%flow_local(i, j) = self%flow_local(i, j) + oc%exchanges_flow(k)%data(i,j)
         enddo
 
         end associate
@@ -241,18 +234,16 @@ contains
         
         integer :: i
 
-        self%flow_local = 0.0
+        self%flow_local(istart:iend, ibas) = 0.0
 
         associate( &
             watersheds => self%watershed_tree%watersheds, &
             oc => self%outputc &
         )
 
-        do i = 1, iend
-            if (i >= istart) then
-                call self%production_function(i, ibas)
-                call self%transfer_function(i, ibas)
-            endif
+        do i = istart, iend
+            call self%production_function(i, ibas)
+            call self%transfer_function(i, ibas)
             call self%convert_to_model_obs(i, ibas)
         enddo
 
@@ -271,7 +262,8 @@ contains
 
         call self%local_riverflow_sum(istep, ibas) ! mm
         oc%riverflow_local%data(istep, ibas) = &
-            watersheds(ibas)%river%concentration%delayed_flow(self%flow_local, istep)
+            watersheds(ibas)%river%concentration%delayed_flow( &
+                self%flow_local(:, ibas), istep)
         call self%riverflow_sum(istep, ibas) ! Intantaneous m3/s
         oc%riverflow%data(istep, ibas) = oc%riverflow%data(istep, ibas) + &
             sum(self%delayed_data(istep, ibas))
@@ -302,7 +294,7 @@ contains
         call self%watershed_tree%set_states(init_states)
 
         ! Initialization and corrections of inputs
-        call self%input_correction()
+        call self%init_parameters(istart, iend)
 
         ! Strahler loop
         do i = 1, maxval(watersheds%strahler_order)
@@ -357,11 +349,17 @@ contains
 
         aet_thorn = 0.
         aet_edij = 0.
-        aet_snow = 0.
+
         rain_soil = 0.
         pet_soil = 0.
         runoff_soil = 0.
         upet_soil = 0.
+
+        aet_snow = 0.
+        soil_melt_snow = 0.
+        melt_snow = 0.
+        upet_snow = 0.
+        runoff_snow = 0.
 
         associate( &
             watersheds => self%watershed_tree%watersheds, &
@@ -371,9 +369,11 @@ contains
         )
 
         rainfall = self%inputc%rainfall%data(istep, ibas) * &
-            (1 + watersheds(ibas)%correction%rainfall%value / 100.)
+            (1 + watersheds(ibas)%correction%rainfall%value * 0.01)
         pet = self%inputc%pet%data(istep, ibas) * &
-            (1 + watersheds(ibas)%correction%pet%value / 100.)
+            (1 + watersheds(ibas)%correction%pet%value * 0.01)
+        temp = 0.
+        snow = 0.
 
         if (allocated(self%inputc%temperature%data)) then
             temp = self%inputc%temperature%data(istep, ibas) + &
@@ -401,26 +401,25 @@ contains
                 aet_snow, upet_snow &
             )
             pet_soil = upet_snow
-            rain_soil = rainfall
-            if (watersheds(ibas)%snow%h > 0) then
+            if (watersheds(ibas)%snow%h > 0.0) then
                 rain_soil = soil_melt_snow
             else
                 rain_soil = soil_melt_snow + rainfall
             endif
         else
-            runoff_snow = 0
-            melt_snow = 0
+            runoff_snow = 0.0
+            melt_snow = 0.0
             pet_soil = pet
             rain_soil = rainfall
         endif
 
-        if (thmax > 0) then
+        if (thmax > 0.0) then
             call watersheds(ibas)%thornthwaite%production( &
                 rain_soil, pet_soil, runoff_soil, aet_thorn, upet_soil &
             )
         endif
-        if (edmax > 0) then
-            if (thmax > 0) then
+        if (edmax > 0.0) then
+            if (thmax > 0.0) then
                 rain_soil = runoff_soil
                 pet_soil = upet_soil
             endif
@@ -428,7 +427,7 @@ contains
                 rain_soil, pet_soil, runoff_soil, aet_edij, upet_soil &
             )
         endif
-        if ((thmax == 0) .and. (edmax == 0)) then
+        if ((thmax == 0.0) .and. (edmax == 0.0)) then
             call watersheds(ibas)%thornthwaite%production( &
                 rain_soil, pet_soil, runoff_soil, aet_thorn, upet_soil &
             )
@@ -525,6 +524,7 @@ contains
             flow = watershed%river%minimum_riverflow%value
         endif
 
+        flow = max(flow, 0.0)
         end associate
     end subroutine
 

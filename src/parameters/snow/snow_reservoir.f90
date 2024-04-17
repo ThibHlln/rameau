@@ -67,6 +67,9 @@ contains
         h0 = self%h
         self%h = h0 + snow
 
+        tempmelt = 0.
+        rainmelt = 0.
+
         call self%soil_melt(istep, soilmelt)
         call self%degree_day_melt(istep, temp, tempmelt)
 

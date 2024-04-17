@@ -1,6 +1,8 @@
-import pygardenia.core as pg
+import datetime
 import unittest
+import pandas as pd
 import os
+import pygardenia.core as pg
 
 class TestOptimizationPerpignan(unittest.TestCase):
     def setUp(self):
@@ -15,4 +17,46 @@ class TestOptimizationPerpignan(unittest.TestCase):
         self.assertGreater(scores.loc["nse", 1], 0.92)
     
     def tearDown(self):
+        os.chdir(os.path.dirname(__file__))
+
+class TestForecastPerpignan(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        rep = os.path.join(os.path.dirname(__file__),
+            'data')
+        os.chdir(rep)
+        cls.model = pg.Model.from_toml("perpignan.toml")
+        sim = cls.model.run_optimization()
+        cls.model.tree = sim.tree
+        gw1 = cls.model.get_input("groundwaterpumping")
+        gw1 = gw1.squeeze()
+        gw2 = pd.Series(
+            [1, 2],
+            index = pd.date_range("2006-8-1", "2006-8-2")
+        )
+        gw1 = pd.concat([gw1, gw2], axis=0)
+        gw1 = pd.DataFrame(gw1)
+        cls.model.inputs.groundwaterpumping = pg.inputs.Input(
+            data=gw1.values, dates=gw1.index, nodata=0.0
+        )
+
+    def test_forecast(self):
+        sim = self.model.run_forecast(
+            scope=datetime.timedelta(days=1),
+            year_members=[1970],
+            emission_date=datetime.datetime(1970, 8, 3),
+        )
+        self.assertAlmostEqual(sim.get_forecast_output("watertable").iloc[0, 0], 51.205, places=2)
+
+    def test_forecast_pumping(self):
+        sim = self.model.run_forecast(
+            scope=datetime.timedelta(days=3),
+            year_members=[1970],
+            pumping_date=datetime.datetime(2002, 1, 1),
+            emission_date=datetime.datetime(1970, 8, 3),
+        )
+        self.assertAlmostEqual(sim.get_forecast_output("watertable").iloc[0, 0], 51.231, places=2)
+    
+    @classmethod
+    def tearDown(cls):
         os.chdir(os.path.dirname(__file__))

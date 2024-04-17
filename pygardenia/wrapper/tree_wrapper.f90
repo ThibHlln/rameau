@@ -47,7 +47,6 @@ contains
 
         call var%set_nconfl()
         call var%set_ngw_reservoir()
-        call var%set_meteo()
         call var%set_obslim()
     end subroutine
 
@@ -102,6 +101,7 @@ contains
         enddo
 
         call var%set_strahler_order()
+        call var%set_meteo()
     end subroutine
 
     subroutine tree_get_connection(ptr, d, val) bind(c)

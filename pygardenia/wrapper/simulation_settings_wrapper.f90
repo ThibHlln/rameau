@@ -1,5 +1,5 @@
 module simulation_settings_wrapper
-    use kind_parameter, only: i8
+    use stdlib_kinds, only: i8 => int64
     use iso_c_binding
     use datetime_module
     use mod_simulation_settings

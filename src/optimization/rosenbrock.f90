@@ -1,6 +1,5 @@
 module mod_rosenbrock
     use iso_fortran_env, only: stdout => output_unit
-    use kind_parameter, only: i8
     use mod_optimization_settings
     use mod_opti_simulation
     use mod_parameter

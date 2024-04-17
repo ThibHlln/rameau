@@ -519,7 +519,7 @@ contains
 
         open(action='write', file=trim(name), iostat=ierr, newunit=iul)
 
-        n = 5
+        n = 9
         ngw_res = size(self%final_states%states(1)%h_groundwater)
         nwatershed = size(self%final_states%states)
 
@@ -532,6 +532,10 @@ contains
         header(4) = 'h_transfer'
         header(5) = 'h_snow'
         header(6) = 'r_snow'
+        header(7) = 'h_pump_riv'
+        header(8) = 'h_pump_gw'
+        header(9) = 'gm_pump_riv'
+        header(10) = 'gm_pump_gw'
 
         do i = 1, ngw_res
             write(header(n + 1 + i), '(A, I0)') 'h_groundwater.', i
@@ -550,6 +554,10 @@ contains
             record(3) = self%final_states%states(i)%h_transfer
             record(4) = self%final_states%states(i)%h_snow
             record(5) = self%final_states%states(i)%r_snow
+            record(6) = self%final_states%states(i)%h_pump_riv
+            record(7) = self%final_states%states(i)%h_pump_gw
+            record(8) = self%final_states%states(i)%gm_pump_riv
+            record(9) = self%final_states%states(i)%gm_pump_gw
             do j = 1, ngw_res
                 record(n + j) = self%final_states%states(i)%h_groundwater(j)
             enddo

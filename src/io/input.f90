@@ -1,5 +1,5 @@
 module mod_input
-    use kind_parameter, only: i8
+    use stdlib_kinds, only: i8 => int64
     use datetime_module
 
     use serde_error
@@ -43,13 +43,14 @@ contains
                 size(t1%dates) + size(t2%dates) &
             ) &
         )
-        pos%data(:size(t1%dates), :) = t1%data(:, :)
-        pos%data(size(t1%dates) + 1:, :) = t2%data(:, :)
+        pos%data(:size(t1%dates), :) = t1%data
+        pos%data(size(t1%dates) + 1:, :) = t2%data
 
-        pos%dates(:size(t1%dates)) = t1%dates(:)
-        pos%dates(size(t1%dates) + 1:) = t2%dates(:)
+        pos%dates(:size(t1%dates)) = t1%dates
+        pos%dates(size(t1%dates) + 1:) = t2%dates
         pos%ntimestep = t1%ntimestep + t2%ntimestep
         pos%nodata = t1%nodata
+        pos%nwatershed = t1%nwatershed
     end function
 
     subroutine init_input(self, start, delta)

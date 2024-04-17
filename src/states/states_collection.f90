@@ -4,6 +4,7 @@ module mod_states_collection
 
     use mod_states
     use mod_io
+    use mod_c_interface, only: c_setlocale
 
     implicit none
     
@@ -23,6 +24,8 @@ contains
         character(len=*), intent(in) :: file
 
         real, allocatable :: tmp(:, :)
+
+        call c_setlocale()
 
         call loadtxt(file, tmp, skiprows=1)
         call self%allocate_states(size(tmp, dim=1), size(tmp, dim=2) - 1) ! -1 to skip id
@@ -54,9 +57,13 @@ contains
         self%states%h_transfer = tmp(:, 4)
         self%states%h_snow = tmp(:, 5)
         self%states%r_snow = tmp(:, 6)
+        self%states%h_pump_riv = tmp(:, 7)
+        self%states%h_pump_gw = tmp(:, 8)
+        self%states%gm_pump_riv = tmp(:, 9)
+        self%states%gm_pump_gw = tmp(:, 10)
         do i = 1, size(self%states)
             do j = 1, size(self%states(i)%h_groundwater)
-                self%states(i)%h_groundwater(j) = tmp(i, 6 + j)
+                self%states(i)%h_groundwater(j) = tmp(i, 10 + j)
             enddo
         enddo
     end subroutine
@@ -75,6 +82,10 @@ contains
         self%states%h_transfer = 0.0
         self%states%h_snow = 0.0
         self%states%r_snow = 0.0
+        self%states%h_pump_gw = 0.0
+        self%states%h_pump_riv = 0.0
+        self%states%gm_pump_gw = 0.0
+        self%states%gm_pump_riv = 0.0
         do i = 1, nwatershed
             do j = 1, ngw_res
                 self%states(i)%h_groundwater(j) = 0.0

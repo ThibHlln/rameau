@@ -1,8 +1,9 @@
 module mod_model
-    use kind_parameter, only: i8
+    use stdlib_kinds, only: i8 => int64
     use tomlf
     use iso_c_binding, only: c_int16_t, c_null_char
     use mod_keywords
+    use mod_c_interface, only: c_setlocale
 
     use mod_simulation
     use mod_opti_simulation
@@ -208,6 +209,8 @@ contains
 
         type(toml_context) :: context
 
+        call c_setlocale()
+
         call init_keywords()
  
         call load_bas_and_com(file_toml, com, bas, context, error)
@@ -229,9 +232,6 @@ contains
 
         call self%inputc%check_meteo_size(error)
         if (allocated(error)) return
-        call self%inputc%check_observation_size(error)
-        if (allocated(error)) return
-
 
         ! Init statesc
         if (com%filenames%states /= '') then
@@ -271,6 +271,8 @@ contains
 
         type(common_record) :: com
         type(watershed_record) :: bas
+
+        call c_setlocale()
 
         com%name = sim_opts%name
         com%starting_date = sim_opts%starting_date
@@ -344,6 +346,8 @@ contains
         character(len=1000) :: dir
         character(len=1000) :: dir2
 
+        call c_setlocale()
+
         write(dir, '("outputs-", A)') trim(sim%sim_opts%name)
 
         call create_directory(dir, error)
@@ -403,6 +407,7 @@ contains
         call inputc%apply_meteo_weights(self%watershed_tree, error)
         if (allocated(error)) return
         call inputc%set_deltat()
+        call inputc%adjust_observation_size()
 
         ! Init ouputc 
         call outputc%init( &
@@ -440,6 +445,7 @@ contains
         call inputc%apply_meteo_weights(self%watershed_tree, error)
         if (allocated(error)) return
         call inputc%set_deltat()
+        call inputc%adjust_observation_size()
 
         call outputc%init( &
             self%inputc%rainfall%ntimestep, &
@@ -469,7 +475,6 @@ contains
         type(forecast_settings), intent(in), optional :: fcast
 
         type(input_collection) :: inputc
-        type(input_collection) :: inputc_ntimestep
         type(output_collection) :: outputc
         type(forecast_settings) :: fcast_save
         type(states_collection) :: statesc
@@ -492,6 +497,7 @@ contains
             call inputc%apply_meteo_weights(self%watershed_tree, error)
             if (allocated(error)) return
             call inputc%set_deltat()
+            call inputc%adjust_observation_size()
 
             call self%forecastc%config_forecast( &
                 inputc, self%watershed_tree, error &
@@ -506,10 +512,12 @@ contains
                 return
             endif
 
-            call self%init_inputc_fcast(inputc_ntimestep, &
-                self%forecastc%ntimestep, self%forecastc%dates)
+            call self%init_inputc_fcast(inputc)
+
+            call self%forecastc%shift_pumping(inputc%groundwaterpumping, error)
             if (allocated(error)) return
-            inputc = inputc + inputc_ntimestep
+            call self%forecastc%shift_pumping(inputc%riverpumping, error)
+            if (allocated(error)) return
 
             ! On construit outputc de 1 à n + ntimestep
             call outputc%init(size(inputc%rainfall%dates), &
@@ -530,8 +538,7 @@ contains
             endif
 
             call self%forecastc%get_emission_states(sim, self%init_statesc, statesc)
-            call self%forecastc%emit_ensemble_forecast(sim, statesc, error)
-            if (allocated(error)) return
+            call self%forecastc%emit_ensemble_forecast(sim, statesc)
 
             if (self%forecastc%fcast%correction == 'halflife') then
                 if (allocated(self%inputc%riverobs%data)) then
@@ -564,11 +571,30 @@ contains
 
     end subroutine
 
-    subroutine init_inputc_fcast(self, inputc, ntimestep, dates)
+    subroutine init_inputc_fcast(self, in_inputc)
         class(model), intent(inout) :: self
-        type(input_collection), intent(out) :: inputc
-        integer, intent(in) :: ntimestep
-        type(my_date), intent(in) :: dates(:)
+        type(input_collection), intent(inout) :: in_inputc
+
+        integer :: i
+        integer(i8) :: deltat
+        integer(i8) :: date_sec
+        type(my_date), allocatable :: dates(:)
+        type(input_collection) :: inputc
+
+        associate( &
+            n => in_inputc%rainfall%ntimestep, &
+            ntimestep => self%forecastc%ntimestep &
+        )
+        deltat = int(in_inputc%deltat(n), kind=i8)
+
+        allocate(dates(ntimestep))
+
+        date_sec = in_inputc%rainfall%dates(n)%date_sec + deltat
+        call dates(1)%init_from_sec(date_sec)
+        do i = 2, ntimestep
+            date_sec = dates(i - 1)%date_sec + deltat
+            call dates(i)%init_from_sec(date_sec)
+        enddo
 
         call inputc%init(self%inputc%fmt)
         call inputc%rainfall%allocate_from_integer( &
@@ -622,7 +648,9 @@ contains
             )
             inputc%groundwaterpumping%dates = dates
         endif
-        call inputc%set_deltat()
+
+        in_inputc = in_inputc + inputc
+        end associate
     end subroutine
 end module
 
