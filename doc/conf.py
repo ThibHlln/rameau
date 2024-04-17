@@ -50,4 +50,50 @@ html_static_path = ['_static']
 
 rst_prolog = """
 .. |PET| replace:: :abbr:`PET (Potential EvapoTranspiration)`
+html_css_files = ['custom.css']
+
+html_sidebars = {}
+
+html_baseurl = f'https://hydrogr.github.io/{project.replace("-", "/")}'
+# html_logo = f'pygardenia_logo.svg'
+# html_favicon = 'pygardenia_favicon.ico'
+
+html_permalinks_icon = '<span class="fa fa-link">'
+
+html_theme_options = {
+    "logo": {
+        "text": 'pygardenia'
+    },
+    "icon_links": [
+        {
+            "name": "GitLab",
+            "url": f"https://gitlab.brgm.fr/brgm/codes-hydrogeologiques/gardenia9",
+            "icon": "fa-brands fa-gitlab",
+            "type": "fontawesome",
+        }
+    ],
+    "show_prev_next": False,
+    "show_toc_level": 1,
+    # "show_nav_level": 2,
+    "navbar_align": "content",
+    "navbar_start": ["navbar-logo", "version-switcher"],
+    "navbar_end": ["theme-switcher", "navbar-icon-links"],
+    "footer_start": ["copyright", "sphinx-version", "last-updated"],
+    "footer_end": ["corporate-logo"],
+    "header_links_before_dropdown": 6,
+    # "switcher": {
+    #     "json_url": f"{html_baseurl}/_static/switcher.json",
+    #     "version_match": version
+    # },
+}
+
+html_last_updated_fmt = '%b %d, %Y'
+
+html_use_smartypants = True
+
+html_domain_indices = True
+html_use_index = True
+html_split_index = False
+
+html_show_sourcelink = False
 """
