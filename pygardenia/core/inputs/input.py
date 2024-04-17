@@ -29,10 +29,10 @@ class Input(AbstractWrapper):
         :py:class:`pandas.DatetimeIndex` datetime index. If not provided, a
         default daily datetime index starting from 1900-01-01.
     nodata : float, optional.
-        Integer value corresponding to missing data in the two-dimensional array.
+        Value corresponding to missing data in the two-dimensional array.
     """
 
-    _computed_attributes = ("data", "dates", "nodata")
+    _computed_attributes = "data", "dates", "nodata"
     _c_class = CInput
 
     def __init__(

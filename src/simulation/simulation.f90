@@ -27,7 +27,7 @@ module mod_simulation
         procedure(abstract_local_run), pointer :: local_run
     contains
         procedure :: init => init_simulation
-        procedure :: input_correction
+        procedure :: init_parameters
         procedure :: convert_to_model_obs
         procedure :: apply_spinup
         procedure :: local_riverflow_sum
@@ -151,7 +151,7 @@ contains
         endif
     end subroutine
 
-    subroutine input_correction(self, istart, iend)
+    subroutine init_parameters(self, istart, iend)
         class(simulation), intent(inout) :: self
         integer, intent(in) :: istart, iend
 
@@ -294,7 +294,7 @@ contains
         call self%watershed_tree%set_states(init_states)
 
         ! Initialization and corrections of inputs
-        call self%input_correction(istart, iend)
+        call self%init_parameters(istart, iend)
 
         ! Strahler loop
         do i = 1, maxval(watersheds%strahler_order)
