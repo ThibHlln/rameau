@@ -57,7 +57,7 @@ test-requires = ["pytest", "pytest-subtests"]
 test-command = "pytest {package}/tests"
 
 # Disable building PyPy wheels on all platforms
-skip = "pp*"
+skip = ["pp*", "*musl*"]
 
 [tool.cibuildwheel.linux]
 archs = ["x86_64"]
