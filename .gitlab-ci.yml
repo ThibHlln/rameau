@@ -39,8 +39,7 @@ publish_snapshot:
     - echo $REGISTRY_NEXUS_USER
     - echo REGISTRY_NEXUS
     - twine upload -u ${REGISTRY_NEXUS_USER} -p ${REGISTRY_NEXUS_PASSWORD} --repository-url ${REGISTRY_NEXUS}/pypi-snapshots/ wheelhouse/*
-  rules:
-      when: manual
+  when: manual
   except:
     - tags
         
@@ -56,7 +55,6 @@ publish_release:
     - echo $REGISTRY_NEXUS_USER
     - echo REGISTRY_NEXUS
     - twine upload -u ${REGISTRY_NEXUS_USER} -p ${REGISTRY_NEXUS_PASSWORD} --repository-url ${REGISTRY_NEXUS}/pypi-releases/ wheelhouse/*
-  rules:
-      when: manual
+  when: manual
   only:
     - tags
