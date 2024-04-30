@@ -1,5 +1,7 @@
 import pandas as pd
 import datetime
+import tempfile
+import pygardenia
 
 
 def _parse_file(filepath, version):
@@ -74,16 +76,16 @@ def convert_rga_gar_to_toml(
 
     Parameters
     ----------
-    rga_file: str
+    rga_file: `str`
         Path to the Gardenia RGA file (with extension *.rga) to parse.
 
-    gar_file: str
+    gar_file: `str`
         Path to the Gardenia GAR file (with extension *.gar) to parse.
 
-    toml_file: str
+    toml_file: `str`
         Path to the Gardenia TOML file (with extension *.toml) to create.
 
-    gardenia_version: str
+    gardenia_version: `str`
         Number of the version of the Gardenia model for which RGA/GAR
         files are to be parsed.
 
@@ -163,3 +165,36 @@ def convert_rga_gar_to_toml(
                     )
                 else:
                     f.write(f'{key} = {value}\n')
+
+def create_model_from_gardenia(
+        rga_file: str, gar_file: str, gardenia_version: str
+) -> pygardenia.core.Model:
+    """Function to convert Gardenia RGA and GAR files to TOML file.
+
+    Parameters
+    ----------
+    rga_file: `str`
+        Path to the Gardenia RGA file (with extension *.rga) to parse.
+
+    gar_file: `str`
+        Path to the Gardenia GAR file (with extension *.gar) to parse.
+
+    gardenia_version: `str`
+        Number of the version of the Gardenia model for which RGA/GAR
+        files are to be parsed.
+
+    Returns
+    -------
+    `pygardenia.core.Model`
+    """
+    with tempfile.NamedTemporaryFile(mode='w', suffix='.toml', delete=False) as tmp:
+        convert_rga_gar_to_toml(
+            rga_file=rga_file,
+            gar_file=gar_file,
+            toml_file=tmp.name,
+            gardenia_version=gardenia_version
+        )
+
+        model = pygardenia.core.Model.from_toml(tmp.name)
+
+    return model
