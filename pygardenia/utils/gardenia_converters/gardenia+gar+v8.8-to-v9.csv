@@ -180,9 +180,9 @@ line	v8.8	v9	sep	index	eval	exec	Comment
 179	         =Min : Temps de 1/2 stabilisation du pompage => Nappe   (mois) Max =	watershed.all.pumping.groundwater.halflife_fall.lower,watershed.all.pumping.groundwater.halflife_fall.upper	=	0,-1	float(x)#float(x)
 180	 *** >>>>>>>>>>>>>> Fin des données du bassin ] >>>>>						
 -1		input_format.starting_date			datetime.datetime(fyear, month, day, hour, minute) if ((unit != 'Standard') and (fyear != 0) and (month != 0) and (day !=0)) else None		related to lines #62+#63
--1		input_format.time_step			datetime.timedelta(**{'seconds' if unit == 'sec' else 'minutes' if unit == 'min' else 'hours' if unit == 'heu' else 'days' if unit == 'jou' else 'days': step})		
+-1		input_format.time_step			datetime.timedelta(**{'seconds' if unit == 'sec' else 'minutes' if unit == 'min' else 'hours' if unit == 'heu' else 'days' if unit == 'jou' else 'days': step})	time_step = datetime.timedelta(**{'seconds' if unit == 'sec' else 'minutes' if unit == 'min' else 'hours' if unit == 'heu' else 'days' if unit == 'jou' else 'days': step})
 -1		optimization.starting_date			datetime.datetime(fyear + start, 8, 1) if hydro else datetime.datetime(fyear + start, 1, 1)
 -1		simulation_settings.starting_date			datetime.datetime(fyear + start, 8, 1) if hydro else datetime.datetime(fyear + start, 1, 1)
--1		spinup.ending_date			(datetime.datetime(fyear + start, 8, 1) if hydro else datetime.datetime(fyear + start, 1, 1)) - datetime.timedelta(days=1)
--1		optimization.ending_date			datetime.datetime(start + nyear - final, 12, 31) if (final >= 0 and nyear !=0) else datetime.datetime(-final + start, 7, 31) if (final < 0 and hydro) else datetime.datetime(-final + start, 12, 31) if (final < 0 and not hydro) else None		
--1		forecast.emission_date			datetime.datetime(frc_fyear + frc_nyear, frc_month, frc_day) if ((frc_fyear != 0) and (frc_month != 0) and (frc_day !=0)) else None		
+-1		spinup.ending_date			(datetime.datetime(fyear + start, 8, 1) if hydro else datetime.datetime(fyear + start, 1, 1)) - time_step
+-1		optimization.ending_date			datetime.datetime(fyear + nyear - final, 12, 31) if (final >= 0 and nyear !=0) else datetime.datetime(-final, 7, 31) if (final < 0 and hydro) else datetime.datetime(-final, 12, 31) if (final < 0 and not hydro) else None
+-1		forecast.emission_date			datetime.datetime(frc_fyear + frc_nyear - 1, frc_month, frc_day) if ((frc_fyear != 0) and (frc_month != 0) and (frc_day !=0)) else None
