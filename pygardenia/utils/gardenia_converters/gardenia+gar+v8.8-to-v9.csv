@@ -102,7 +102,7 @@ line	v8.8	v9	sep	index	eval	exec	Comment
 101	         =Nombre d'Années de données du fichier de pluies etc. pour la Prévision		=	0		frc_nyear = int(x)	to use to get forecast.emission_date
 102	         =Jour d'émission de la prévision (1-31) si pas de temps journalier (sinon : 0)		=	0		frc_issueday = int(x)	to use to get forecast.emission_date
 103	         =Numéro du Mois [si journalier ou mensuel] (ou n° du pas) d'émission de la prévision)		=	0		frc_issuemonth = int(x)	to use to get forecast.emission_date
-104	         =Portée de la Prévision (Nombre de pas de temps de la prévision)	forecast.scope	=	0	int(x)		
+104	         =Portée de la Prévision (Nombre de pas de temps de la prévision)		=	0		frc_scope = int(x) if x not in ['0', ''] else None	to use to get forecast.scope
 105	         =Date de la Première Année des fichiers météo de prévision [si journalier] (déf = 0)		=	0		frc_fyear = int(x)	to use to get forecast.emission_date
 106	 *** Position des Données du bassin  ***						
 107	         =N° de la 'colonne' des données : (-1 => N° d'ordre du bassin) Déf=0 <=> Col. n°1						NA? (assume same order as watersheds in data columns if in eros mode?)
@@ -186,3 +186,4 @@ line	v8.8	v9	sep	index	eval	exec	Comment
 -1		spinup.ending_date			(datetime.datetime(fyear + start, 8, 1) if hydro else datetime.datetime(fyear + start, 1, 1)) - time_step
 -1		optimization.ending_date			datetime.datetime(fyear + nyear - final, 12, 31) if (final >= 0 and nyear !=0) else datetime.datetime(-final, 7, 31) if (final < 0 and hydro) else datetime.datetime(-final, 12, 31) if (final < 0 and not hydro) else None
 -1		forecast.emission_date			datetime.datetime(frc_fyear + frc_nyear - 1, frc_month, frc_day) if ((frc_fyear != 0) and (frc_month != 0) and (frc_day !=0)) else None
+-1		forecast.scope			time_step * frc_scope if frc_scope else None
