@@ -23,7 +23,7 @@ def _parse_file(filepath, version):
 
     # read RGA/GAR conversion file
     df = pd.read_csv(
-        f"gardenia+{extension.upper()}+v{version}-to-v9.csv",
+        f"gardenia_converters/gardenia+{extension}+v{version}-to-v9.csv",
         delimiter='\t', encoding='cp1252', keep_default_na=False,
         header=0, skiprows=[1, 2]
     )
