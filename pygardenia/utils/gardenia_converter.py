@@ -32,7 +32,7 @@ def _parse_file(filepath, version):
     content = {}
 
     for i, row in df.iterrows():
-        # assign TOML endpoint(s) directly matching GAR value(s)
+        # assign TOML endpoint(s) directly matching RGA/GAR value(s)
         if row['v9'] and row['line'] > 0:
             key_paths = row['v9'].split(',')
             indices = row['index'].split(',')
@@ -53,12 +53,12 @@ def _parse_file(filepath, version):
 
                     content[key_path] = v
 
-        # preprocess GAR value(s) required indirectly for TOML endpoint(s)
+        # preprocess RGA/GAR value(s) required indirectly for TOML endpoint(s)
         if row['exec']:
             x = lines[i].split(row['sep'])[int(row['index'])].strip()
             exec(row['exec'])
 
-        # assign TOML endpoint(s) from preprocessed GAR value(s)
+        # assign TOML endpoint(s) from preprocessed RGA/GAR value(s)
         if row['v9'] and row['line'] == -1:
             key_paths = row['v9'].split(',')
             evaluations = row['eval'].split('#')
