@@ -1,6 +1,8 @@
 import pandas as pd
 import datetime
 import tempfile
+import os
+import pathlib
 import pygardenia
 
 
@@ -73,7 +75,9 @@ def _parse_file(filepath, version):
 
 
 def convert_rga_gar_to_toml(
-        rga_file: str, gar_file: str, toml_file: str, gardenia_version: str
+        rga_file: str, gar_file: str,
+        toml_file: str, csv_file: str,
+        gardenia_version: str
 ):
     """Function to convert Gardenia RGA and GAR files to TOML file.
 
@@ -86,7 +90,12 @@ def convert_rga_gar_to_toml(
         Path to the Gardenia GAR file (with extension *.gar) to parse.
 
     toml_file: `str`
-        Path to the Gardenia TOML file (with extension *.toml) to create.
+        Path to the Gardenia TOML file (with extension *.toml) to create
+        to store the Model settings.
+
+    csv_file: `str`
+        Path to the Gardenia CSV file (with extension *.csv) to create
+        to store the connections Tree.
 
     gardenia_version: `str`
         Number of the version of the Gardenia model for which RGA/GAR
@@ -152,6 +161,14 @@ def convert_rga_gar_to_toml(
         if not found:
             content_categorised['root'][key_path] = value
 
+    # add path to tree to content
+    content_categorised['files']['tree'] = f'"{csv_file}"'
+
+    # write connection to CSV file
+    pathlib.Path(os.path.dirname(csv_file)).mkdir(parents=True, exist_ok=True)
+    with open(csv_file, 'w') as f:
+        f.write("Watershed Downstream\n1 0\n")
+
     # write content to TOML file
     with open(toml_file, 'w') as f:
         for key, value in content_categorised['root'].items():
@@ -168,6 +185,7 @@ def convert_rga_gar_to_toml(
                     )
                 else:
                     f.write(f'{key} = {value}\n')
+
 
 def create_model_from_gardenia(
         rga_file: str, gar_file: str, gardenia_version: str
@@ -189,15 +207,22 @@ def create_model_from_gardenia(
     Returns
     -------
     `pygardenia.core.Model`
-    """
-    with tempfile.NamedTemporaryFile(mode='w', suffix='.toml', delete=False) as tmp:
-        convert_rga_gar_to_toml(
-            rga_file=rga_file,
-            gar_file=gar_file,
-            toml_file=tmp.name,
-            gardenia_version=gardenia_version
-        )
 
-        model = pygardenia.core.Model.from_toml(tmp.name)
+    """
+    with tempfile.NamedTemporaryFile(
+            mode='w', suffix='.toml', delete=False
+    ) as tmp_toml:
+        with tempfile.NamedTemporaryFile(
+                mode='w', suffix='.csv', delete=False
+        ) as tmp_csv:
+            convert_rga_gar_to_toml(
+                rga_file=rga_file,
+                gar_file=gar_file,
+                toml_file=tmp_toml.name,
+                csv_file=tmp_csv.name,
+                gardenia_version=gardenia_version
+            )
+
+            model = pygardenia.core.Model.from_toml(tmp_toml.name)
 
     return model
