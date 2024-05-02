@@ -3,7 +3,7 @@ name = 'pygardenia'
 version = '0.0.1.dev0'
 description = 'Hydrological and transport modelling software developed at the French Geological Survey (BRGM)'
 requires-python = '>=3.8'
-readme = 'README.md'
+readme = 'README.rst'
 license = {file = 'LICENSE'}
 authors = [
   {name = 'Vergnes Jean-Pierre', email = 'jp.vergnes@brgm.fr'},
