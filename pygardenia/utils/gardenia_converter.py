@@ -114,9 +114,7 @@ def convert_rga_gar_to_toml(
     for key_path, value in content.items():
         # reformat value based on type if necessary for TOML rendering
         if isinstance(value, datetime.timedelta):
-            value = f'{{ seconds = {value.total_seconds()} }}'
-        elif isinstance(value, datetime.datetime):
-            value = f'"{value}"'
+            value = f'{{ seconds = {int(value.total_seconds())} }}'
         elif isinstance(value, str):
             value = f'"{value}"'
         elif isinstance(value, bool):
