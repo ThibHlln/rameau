@@ -55,7 +55,10 @@ def _parse_file(filepath, version):
 
         # preprocess RGA/GAR value(s) required indirectly for TOML endpoint(s)
         if row['exec']:
-            x = lines[i].split(row['sep'])[int(row['index'])].strip()
+            # only collect RGA/GAR values if it corresponds to an actual line
+            if row['line'] > 0:
+                x = lines[i].split(row['sep'])[int(row['index'])].strip()
+
             exec(row['exec'])
 
         # assign TOML endpoint(s) from preprocessed RGA/GAR value(s)
