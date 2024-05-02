@@ -8,8 +8,8 @@ line	v8.8	v9	sep	index	eval	exec	Comment
 7	 *** Options Générales               ***						
 8	          =Nombre de Sites (Bassins) à modéliser successivement						NS?
 9	          =Type de donnée pour Prévision (0=Débits de Rivière , 1=Niveaux de Nappe)						?
-10	         1=Observations de Débits de Rivière : Importance (entier : 0 à 10 ;  0=Non)	watershed.all.river.weight	=	0	float(x)
-11	         1=Observations de Niveaux de Nappe  : Importance (entier : 0 à 10 ;  0=Non)	watershed.all.groundwater.weight	=	0	float(x)
+10	          =Observations de Débits de Rivière : Importance (entier : 0 à 10 ;  0=Non)	watershed.all.river.weight	=	0	float(x)
+11	          =Observations de Niveaux de Nappe  : Importance (entier : 0 à 10 ;  0=Non)	watershed.all.groundwater.weight	=	0	float(x)
 12	"          =Calcul des Débits de Rivière : (0=Non  ;  1=Oui)"						NA?
 13	"          =Calcul des Niveaux de Nappe  : (0=Non  ;  1=Oui)"						NA?
 14	"          =Sauvegarde de la Recharge et de la Pluie Efficace (0=Non  ;  1=Oui)"						?
