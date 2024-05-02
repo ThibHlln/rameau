@@ -89,6 +89,8 @@ def convert_rga_gar_to_toml(
         Number of the version of the Gardenia model for which RGA/GAR
         files are to be parsed.
 
+        .. warning:: Only version 8.8.* supported at the moment.
+
     """
     if not gardenia_version.startswith(('8.8',)):
         raise NotImplementedError(
