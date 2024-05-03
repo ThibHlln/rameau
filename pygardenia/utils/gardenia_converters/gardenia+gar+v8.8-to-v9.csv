@@ -108,8 +108,8 @@ line	v8.8	v9	sep	index	eval	exec	Comment
 107	         =N° de la 'colonne' des données : (-1 => N° d'ordre du bassin) Déf=0 <=> Col. n°1						NA? (assume same order as watersheds in data columns if in eros mode?)
 108	 *** Paramètres Hydroclimatiques            ***						
 109	         =Pluie Eff. annuelle pour initialis. (0=équil.) (mm/an)						NS?
-110	         =Débit extérieur éventuel                        (m3/s) Opti=	watershed.all.river.minimum_riverflow.value	=	0	float(x)		
-111	         =Superficie du bassin versant                     (km2) Opti=	watershed.all.river.area.value	=	0	float(x)		
+110	         =Débit extérieur éventuel                        (m3/s) Opti=	watershed.all.river.minimum_riverflow.value,watershed.all.river.minimum_riverflow.opti	=	0,-1	float(x)#bool(int(x))
+111	         =Superficie du bassin versant                     (km2) Opti=	watershed.all.river.area.value,watershed.all.river.area.opti	=	0,-1	float(x)#bool(int(x))
 112	         =Niveau de base local de la nappe               (m NGF) Opti=	watershed.all.groundwater.base_level.value,watershed.all.groundwater.base_level.opti	=	0,-1	float(x)#bool(int(x))
 113	         =Correction globale des Pluies                      (%) Opti=	watershed.all.correction.rainfall.value,watershed.all.correction.rainfall.opti	=	0,-1	float(x)#bool(int(x))
 114	         =Correction globale de l'ETP                        (%) Opti=	watershed.all.correction.pet.value,watershed.all.correction.pet.opti	=	0,-1	float(x)#bool(int(x))
