@@ -39,7 +39,7 @@ def _parse_file(filepath, version):
 
     for i, row in df.iterrows():
         # assign TOML endpoint(s) directly matching RGA/GAR value(s)
-        if row['v9'] and row['line'] > 0:
+        if row['eval']:
             key_paths = row['v9'].split(',')
             indices = row['index'].split(',')
             evaluations = row['eval'].split('#')
@@ -47,33 +47,26 @@ def _parse_file(filepath, version):
             for key_path, index, evaluation in zip(
                     key_paths, indices, evaluations
             ):
-                # assign value in the right place in the nested dictionaries
-                x = lines[i].split(row['sep'])[int(index)].strip()
-                if x:
+                # only process lines where there is something to evaluate
+                if evaluation:
+                    # only collect RGA/GAR values if it corresponds to an actual line
+                    x = None
+                    if row['line'] > 0:
+                        x = lines[i].split(row['sep'])[int(index)].strip()
+
+                    # evaluate Python code
                     v = eval(evaluation)
+
                     if issubclass(v.__class__, Exception):
+                        # there is an error to raise
                         raise v.__class__(
                             f"invalid value {str(v)} for parameter {key_path} "
                             f"in *.{extension} file line {i}"
                         )
-
-                    content[key_path] = v
-
-        # preprocess RGA/GAR value(s) required indirectly for TOML endpoint(s)
-        if row['exec']:
-            # only collect RGA/GAR values if it corresponds to an actual line
-            if row['line'] > 0:
-                x = lines[i].split(row['sep'])[int(row['index'])].strip()
-
-            exec(row['exec'])
-
-        # assign TOML endpoint(s) from preprocessed RGA/GAR value(s)
-        if row['v9'] and row['line'] == -1:
-            key_paths = row['v9'].split(',')
-            evaluations = row['eval'].split('#')
-
-            for key_path, evaluation in zip(key_paths, evaluations):
-                content[key_path] = eval(evaluation)
+                    elif v is not None:
+                        # evaluation actually produced a value
+                        # so assign value to TOML endpoint
+                        content[key_path] = v
 
     return content
 
@@ -130,6 +123,11 @@ def convert_rga_gar_to_toml(
     content_categorised = {category: {} for category in categories + ['root']}
 
     for key_path, value in content.items():
+        # deal with special case where keypath was set empty in converter
+        # file simply to evaluate some Python code
+        if not key_path:
+            continue
+
         # reformat value based on type if necessary for TOML rendering
         if isinstance(value, datetime.timedelta):
             value = f'{{ seconds = {int(value.total_seconds())} }}'
