@@ -113,7 +113,7 @@ line	v8.8	v9	sep	index	eval	exec	Comment
 112	         =Niveau de base local de la nappe               (m NGF) Opti=	watershed.all.groundwater.base_level.value,watershed.all.groundwater.base_level.opti	=	0,-1	float(x)#bool(int(x))
 113	         =Correction globale des Pluies                      (%) Opti=	watershed.all.correction.rainfall.value,watershed.all.correction.rainfall.opti	=	0,-1	float(x)#bool(int(x))
 114	         =Correction globale de l'ETP                        (%) Opti=	watershed.all.correction.pet.value,watershed.all.correction.pet.opti	=	0,-1	float(x)#bool(int(x))
-115	         =Capacité du réservoir sol 'réserve utile'         (mm) Opti=	watershed.all.correction.thornthwaite.capacity.value,watershed.all.correction.thornthwaite.capacity.opti	=	0,-1	float(x)#bool(int(x))
+115	         =Capacité du réservoir sol 'réserve utile'         (mm) Opti=	watershed.all.thornthwaite.capacity.value,watershed.all.thornthwaite.capacity.opti	=	0,-1	float(x)#bool(int(x))
 116	         =Capacité du réservoir sol progressif              (mm) Opti=	watershed.all.progressive.capacity.value,watershed.all.progressive.capacity.opti	=	0,-1	float(x)#bool(int(x))
 117	         =Hauteur de répartition Ruissellement-Percolation  (mm) Opti=	watershed.all.transfer.runsee.value,watershed.all.transfer.runsee.opti	=	0,-1	float(x)#bool(int(x))
 118	         =Temps de 1/2 percolation vers la nappe          (mois) Opti=	watershed.all.transfer.halflife.value,watershed.all.transfer.halflife.opti	=	0,-1	float(x)#bool(int(x))
@@ -133,7 +133,7 @@ line	v8.8	v9	sep	index	eval	exec	Comment
 132	 *** Bornes des paramètres Hydroclimatiques ***						
 133	         =Min : Correction globale des Pluies                      (%) Max =	watershed.all.correction.rainfall.lower,watershed.all.correction.rainfall.upper	=	0,-1	float(x)#float(x)
 134	         =Min : Correction globale de l'ETP                        (%) Max =	watershed.all.correction.pet.lower,watershed.all.correction.pet.upper	=	0,-1	float(x)#float(x)
-135	         =Min : Capacité du réservoir sol 'réserve utile'         (mm) Max =	watershed.all.correction.thornthwaite.capacity.lower,watershed.all.correction.thornthwaite.capacity.upper	=	0,-1	float(x)#float(x)
+135	         =Min : Capacité du réservoir sol 'réserve utile'         (mm) Max =	watershed.all.thornthwaite.capacity.lower,watershed.all.thornthwaite.capacity.upper	=	0,-1	float(x)#float(x)
 136	         =Min : Capacité du réservoir sol progressif              (mm) Max =	watershed.all.progressive.capacity.lower,watershed.all.progressive.capacity.upper	=	0,-1	float(x)#float(x)
 137	         =Min : Hauteur de répartition Ruissellement-Percolation  (mm) Max =	watershed.all.transfer.runsee.lower,watershed.all.transfer.runsee.upper	=	0,-1	float(x)#float(x)
 138	         =Min : Temps de 1/2 percolation vers la nappe          (mois) Max =	watershed.all.transfer.halflife.lower,watershed.all.transfer.halflife.upper	=	0,-1	float(x)#float(x)
