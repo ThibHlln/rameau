@@ -128,7 +128,7 @@ line	v8.8	v9	sep	index	eval	exec	Comment
 127	         =Seuil de ruissellement par débordement            (mm) Opti=	watershed.all.transfer.overflow.threshold.value,watershed.all.transfer.overflow.threshold.opti	=	0,-1	float(x)#bool(int(x))
 128	         =Temps de 1/2 ruissell. par débordement  (Pas de temps) Opti=	watershed.all.transfer.overflow.halflife.value,watershed.all.transfer.overflow.halflife.opti	=	0,-1	float(x)#bool(int(x))
 129	         =Temps de 1/2 décroiss. maximal du ruissellement (mois) Opti=						NS?
-130	         =Facteur de correction de la superficie du bassin   (-) Opti=	watershed.all.river.area.value,watershed.all.river.area.opti	=	0,-1	float(x)#bool(int(x))
+130	         =Facteur de correction de la superficie du bassin   (-) Opti=	watershed.all.correction.area.value,watershed.all.correction.area.opti	=	0,-1	float(x)#bool(int(x))
 131	         =Coefficient d'emmagasinement de la nappe           (%) Opti=	watershed.all.groundwater.storage.coefficient.value,watershed.all.groundwater.storage.coefficient.opti	=	0,-1	float(x)#bool(int(x))
 132	 *** Bornes des paramètres Hydroclimatiques ***						
 133	         =Min : Correction globale des Pluies                      (%) Max =	watershed.all.correction.rainfall.lower,watershed.all.correction.rainfall.upper	=	0,-1	float(x)#float(x)
@@ -148,7 +148,7 @@ line	v8.8	v9	sep	index	eval	exec	Comment
 147	         =Min : Seuil de ruissellement par débordement            (mm) Max =	watershed.all.transfer.overflow.threshold.lower,watershed.all.transfer.overflow.threshold.upper	=	0,-1	float(x)#float(x)
 148	         =Min : Temps de 1/2 ruissell. par débordement  (Pas de temps) Max =	watershed.all.transfer.overflow.halflife.lower,watershed.all.transfer.overflow.halflife.upper	=	0,-1	float(x)#float(x)
 149	         =Min : Temps de 1/2 décroiss. maximal du ruissellement (mois) Max =						NS?
-150	         =Min : Facteur de correction de la superficie du bassin   (-) Max =	watershed.all.river.area.lower,watershed.all.river.area.upper	=	0,-1	float(x)#float(x)
+150	         =Min : Facteur de correction de la superficie du bassin   (-) Max =	watershed.all.correction.area.lower,watershed.all.correction.area.upper	=	0,-1	float(x)#float(x)
 151	         =Min : Coefficient d'emmagasinement de la nappe           (%) Max =	watershed.all.groundwater.storage.coefficient.lower,watershed.all.groundwater.storage.coefficient.upper	=	0,-1	float(x)#float(x)
 152	 *** Paramètres de Fonte de Neige           ***						
 153	         =Correction globale de la température              (°C) Opti=	watershed.all.snow.correction.temperature.value,watershed.all.snow.correction.temperature.opti	=	0,-1	float(x)#bool(int(x))
