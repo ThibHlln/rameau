@@ -6,10 +6,7 @@ import pathlib
 import pygardenia
 
 
-def _parse_file(filepath, version):
-    # retrieve extension from file path
-    extension = filepath.split('.')[-1]
-
+def _parse_file(filepath, extension, version):
     # read RGA/GAR file to parse
     with open(filepath, 'r', encoding='cp1252') as f:
         lines = f.read().splitlines()
@@ -109,8 +106,8 @@ def convert_rga_gar_to_toml(
 
     # parse RGA/GAR content
     content = (
-        _parse_file(rga_file, gardenia_version)
-        | _parse_file(gar_file, gardenia_version)
+        _parse_file(rga_file, 'rga', gardenia_version)
+        | _parse_file(gar_file, 'gar', gardenia_version)
     )
 
     # reorganise content into categories
