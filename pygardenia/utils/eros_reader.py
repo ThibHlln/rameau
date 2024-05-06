@@ -195,27 +195,10 @@ class ErosReader():
             hydro = left_int_equal(f.readline())
             fyear = left_int_equal(f.readline())
             start = left_int_equal(f.readline())
-            if hydro == 1:
-                starting_date = datetime.datetime(fyear + start, 8, 1)
-            else:
-                starting_date = datetime.datetime(fyear + start, 1, 1)
-            optimization["starting_date"] = starting_date
-            simulation_settings["starting_date"] = starting_date
-            spinup_settings["ending_date"] = starting_date - datetime.timedelta(1)
             spinup_settings["cycles"] = left_int_equal(f.readline())
             if spinup_settings["cycles"] == 0:
                 spinup_settings["cycles"] = 1
             final = left_int_equal(f.readline())
-            if (final < 0): # Last year number if negative
-                if hydro == 1:
-                    ending_date = datetime.datetime(-final + start, 7, 31)
-                else:
-                    ending_date = datetime.datetime(-final + start, 12, 31)
-                optimization["ending_date"] = ending_date
-            else:
-                if nyear != 0: # No infos for starting date if nyear == 0
-                    ending_date = datetime.datetime(start + nyear - final, 12, 31)
-                    optimization["ending_date"] = ending_date
             f.readline() # Dessin
             weight_riv = left_int_equal(f.readline())
             weight_gw = left_int_equal(f.readline())
@@ -248,20 +231,53 @@ class ErosReader():
             month = left_int_equal(f.readline())
             hour = left_int_equal(f.readline())
             minute = left_int_equal(f.readline())
+
+
+            # ----------------------------------------------------------
+            # deduce dates from user provided time information
+            # ----------------------------------------------------------
             if unit != 'Standard' and fyear != 0 and month != 0 and day !=0:
-                input_format["starting_date"] = datetime.datetime(fyear, month, day, hour, minute)
-                if unit.startswith("sec"):
-                    label='seconds'
-                elif unit.startswith("minu"):
-                    label='minutes'
-                elif unit.startswith("heu"):
-                    label='hours'
-                elif unit.startswith("jou"):
-                    label='days'
-                else:
-                    label='days'
-                if step > 0:
-                    input_format["time_step"] = datetime.timedelta(**{label:step})
+                input_format["starting_date"] = datetime.datetime(
+                    fyear, month, day, hour, minute
+                )
+#
+            label = (
+                'seconds' if unit.startswith("sec")
+                else 'minutes' if unit.startswith("min")
+                else 'hours' if unit.startswith("heu")
+                else 'days'
+            )
+
+            time_step = datetime.timedelta(
+                **{label:step if step > 0 else 1}
+            )
+
+            input_format["time_step"] = time_step
+
+            starting_date = datetime.datetime(
+                fyear + start, 8 if hydro else 1, 1
+            )
+            optimization["starting_date"] = starting_date
+            simulation_settings["starting_date"] = starting_date
+
+            spinup_settings["ending_date"] = starting_date - time_step
+
+            if final < 0:
+                # last year number if negative
+                optimization["ending_date"] = (
+                    datetime.datetime(
+                        -final, 8 if hydro else 1, 1
+                    ) - time_step
+                )
+            else:
+                if nyear != 0:
+                    # no info for starting date if nyear == 0
+                    optimization["ending_date"] = (
+                        datetime.datetime(
+                            fyear + nyear - final, 8 if hydro else 1, 1
+                        ) - time_step
+                    )
+            # ----------------------------------------------------------
 
             f.readline() # *** Paramètres généraux de la simulation
             f.readline() # Sauvegarde de la pluie efficace
