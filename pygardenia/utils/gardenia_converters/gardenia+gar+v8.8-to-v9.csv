@@ -97,7 +97,7 @@ line	v8.8	v9	sep	index	eval	Comment
 96	         =Perte du débit de Ruissellement par Débordement au-dessus du Seuil [0=Non ; 1=Perte ; 2 => Rés Sout]	watershed.all.transfer.overflow.loss	=	0	'no' if x == '0' else 'loss' if x == '1' else 'groundwater' if x == '2' else ValueError(x)	
 97	         =Décroissance de l'évapotranspiration si saturation du réservoir sol < 50% (0=Non ; 1=Oui)	watershed.all.progressive.pet_decrease	=	0	bool(int(x))
 98	         =Schéma à taux de ruissellement constant (pour comparaison ; déconseillé) (0=Non ; 1=Oui)					NS?
-99	         =Méthode de calcul du coeff. d'Emmagasinement [0 = Corrélation ; 1 = Optimis entre bornes]	watershed.all.groundwater.storage.regression	=	0	bool(int(x))	
+99	         =Méthode de calcul du coeff. d'Emmagasinement [0 = Corrélation ; 1 = Optimis entre bornes]	watershed.all.groundwater.storage.regression	=	0	True if x == '0' else False
 100	 *** Paramètres de Prévision         ***
 101	         =Nombre d'Années de données du fichier de pluies etc. pour la Prévision		=	0	"exec(""frc_nyear = int(x)"")"	to use to get forecast.emission_date
 102	         =Jour d'émission de la prévision (1-31) si pas de temps journalier (sinon : 0)		=	0	"exec(""frc_issueday = int(x)"")"	to use to get forecast.emission_date
