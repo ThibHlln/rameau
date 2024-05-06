@@ -179,7 +179,7 @@ line	v8.8	v9	sep	index	eval	Comment
 178	         =Min : Temps de 1/2 montée du pompage infl. => Nappe    (mois) Max =	watershed.all.pumping.groundwater.halflife_rise.lower,watershed.all.pumping.groundwater.halflife_rise.upper	=	0,-1	float(x)#float(x)	
 179	         =Min : Temps de 1/2 stabilisation du pompage => Nappe   (mois) Max =	watershed.all.pumping.groundwater.halflife_fall.lower,watershed.all.pumping.groundwater.halflife_fall.upper	=	0,-1	float(x)#float(x)	
 180	 *** >>>>>>>>>>>>>> Fin des données du bassin ] >>>>>
--1					"exec(""time_step = datetime.timedelta(**{'seconds' if unit == 'sec' else 'minutes' if unit == 'min' else 'hours' if unit == 'heu' else 'days' if unit == 'jou' else 'days': step})"")"	
+-1					"exec(""time_step = datetime.timedelta(**{'seconds' if unit.startswith('sec') else 'minutes' if unit.startswith('min') else 'hours' if unit.startswith('heu') else 'days' if unit.startswith('jou') else 'days': step})"")"
 -1		input_format.starting_date			datetime.datetime(fyear, month, day, hour, minute) if ((unit != 'Standard') and (fyear != 0) and (month != 0) and (day !=0)) else None	related to lines #62+#63
 -1		input_format.time_step			time_step	
 -1		optimization.starting_date			datetime.datetime(fyear + start, 8 if hydro else 1, 1)	
