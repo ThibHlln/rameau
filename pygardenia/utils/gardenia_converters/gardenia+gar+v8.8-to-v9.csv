@@ -75,8 +75,8 @@ line	v8.8	v9	sep	index	eval	Comment
 74	         =Écart-type de l'alimentation du Réservoir Souterrain n°2 (pour la prévision)					NS?
 75	         =Débit Rivière réservé (valeur simulée minimale possible) (Déf=0)					NS?
 76	         =Écart-type des observations de niveau de nappe (pour la prévision)					NS?
-77	         =Temps de 1/2 vie de l'écart de prévision de Débit  de rivière (pas de temps)	forecast.river.halflife	=	0	float(x)
-78	         =Temps de 1/2 vie de l'écart de prévision de Niveau de Nappe   (pas de temps)	forecast.groundwater.halflife	=	0	float(x)
+77	         =Temps de 1/2 vie de l'écart de prévision de Débit  de rivière (pas de temps)	forecast.river.halflife	=	0	float(x) if frc else None
+78	         =Temps de 1/2 vie de l'écart de prévision de Niveau de Nappe   (pas de temps)	forecast.groundwater.halflife	=	0	float(x) if frc else None
 79	 *** Options du Bassin               ***
 80	         =Nombre d'Années des séries de données (Pluie, ETP, Observations) [0 => Toutes]		=	0	"exec(""nyear = int(x)"")"	to use with lines #81+#91 to get optimization.ending_date
 81	         =Nombre d'Années démarrage (-n pour générer n année moy fictives de démarrage)		=	0	"exec(""start = int(x)"")"	to use with line #83 to get optimization.starting_date, simulation_settings.starting_date, spinup_settings.ending_date
