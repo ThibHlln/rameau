@@ -409,17 +409,11 @@ class ErosReader():
                 val, opt, _ = float_opt_mem(f.readline())
                 gw1_baseflow.update(dict(value=val, opti=opt))
                 val, opt, _ = float_opt_mem(f.readline())
-                if (nres == 2):
-                    gw1_drainage.update(dict(value=val, opti=opt))
-                else:
-                    gw1_drainage.update(dict(value=0, opti=False))
+                gw1_drainage.update(dict(value=val, opti=opt))
                 val, opt, _ = float_opt_mem(f.readline())
                 gw1_overflow_threshold.update(dict(value=val, opti=opt))
                 val, opt, _ = float_opt_mem(f.readline())
-                if (nres == 2):
-                    gw2_baseflow.update(dict(value=val, opti=opt))
-                else:
-                    gw2_baseflow.update(dict(value=0, opti=False))
+                gw2_baseflow.update(dict(value=val, opti=opt))
                 val, opt, _ = float_opt_mem(f.readline())
                 concentration.update(dict(value=val, opti=opt))
                 val, opt, _ = float_opt_mem(f.readline())
@@ -493,16 +487,35 @@ class ErosReader():
                         loss=loss
                     )
                 )
+
                 gw1 = pg.groundwater.GroundwaterReservoir(
-                    halflife_baseflow=gw1_baseflow,
+                    halflife_baseflow=(
+                        gw1_baseflow if nres in [1, 2]
+                        else gw2_baseflow
+                    ),
                     halflife_drainage=gw1_drainage,
                     exchanges=gw1_exchanges,
                     overflow=pg.OverflowParameters(
-                        threshold=gw1_overflow_threshold
+                        threshold=gw1_overflow_threshold,
+                        halflife=(
+                            gw1_baseflow if nres == -1
+                            else dict(
+                                value=0, opti=False,
+                                lower=gw1_baseflow['lower'],
+                                upper=gw1_baseflow['upper']
+                            )
+                        )
                     )
                 )
                 gw2 = pg.groundwater.GroundwaterReservoir(
-                    halflife_baseflow=gw2_baseflow,
+                    halflife_baseflow=(
+                        gw2_baseflow if nres == 2
+                        else dict(
+                            value=0, opti=False,
+                            lower=gw2_baseflow['lower'],
+                            upper=gw2_baseflow['upper']
+                        )
+                    ),
                 )
                 gw = pg.groundwater.GroundwaterParameters(
                     weight=weight_gw,
