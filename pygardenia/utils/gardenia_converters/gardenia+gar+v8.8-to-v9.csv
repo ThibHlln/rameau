@@ -137,10 +137,10 @@ line	v8.8	v9	sep	index	eval	Comment
 136	         =Min : Capacité du réservoir sol progressif              (mm) Max =	watershed.all.progressive.capacity.lower,watershed.all.progressive.capacity.upper	=	0,-1	float(x)#float(x)	
 137	         =Min : Hauteur de répartition Ruissellement-Percolation  (mm) Max =	watershed.all.transfer.runsee.lower,watershed.all.transfer.runsee.upper	=	0,-1	float(x)#float(x)	
 138	         =Min : Temps de 1/2 percolation vers la nappe          (mois) Max =	watershed.all.transfer.halflife.lower,watershed.all.transfer.halflife.upper	=	0,-1	float(x)#float(x)	
-139	         =Min : Temps de 1/2 tarissement du débit souterr. n°1  (mois) Max =	watershed.all.groundwater.1.halflife_baseflow.lower,watershed.all.groundwater.1.halflife_baseflow.upper	=	0,-1	"exec(""baseflow_1_low = float(x)"")#exec(""baseflow_1_upp = float(x)"")"
+139	         =Min : Temps de 1/2 tarissement du débit souterr. n°1  (mois) Max =	,	=	0,-1	"exec(""baseflow_1_low = float(x)"")#exec(""baseflow_1_upp = float(x)"")"
 140	         =Min : Temps de 1/2 transfert vers la nappe profonde   (mois) Max =	watershed.all.groundwater.1.halflife_drainage.lower,watershed.all.groundwater.1.halflife_drainage.upper	=	0,-1	float(x)#float(x)	
 141	         =Min : Seuil d'écoulement souterrain n°1 (rés. double)   (mm) Max =	watershed.all.groundwater.1.overflow.threshold.lower,watershed.all.groundwater.1.overflow.threshold.upper	=	0,-1	float(x)#float(x)	
-142	         =Min : Temps de 1/2 tarissement du débit souterr. n°2  (mois) Max =	watershed.all.groundwater.2.halflife_baseflow.lower,watershed.all.groundwater.2.halflife_baseflow.upper	=	0,-1	"exec(""baseflow_2_low = float(x)"")#exec(""baseflow_2_upp = float(x)"")"
+142	         =Min : Temps de 1/2 tarissement du débit souterr. n°2  (mois) Max =	,	=	0,-1	"exec(""baseflow_2_low = float(x)"")#exec(""baseflow_2_upp = float(x)"")"
 143	         =Min : Temps de réaction ('retard') du débit   (pas de temps) Max =	watershed.all.river.concentration_life.lower,watershed.all.river.concentration_life.upper	=	0,-1	float(x)#float(x)	
 144	         =Min : Facteur d'échange souterrain externe               (%) Max =	watershed.all.groundwater.1.exchanges.lower,watershed.all.groundwater.1.exchanges.upper	=	0,-1	float(x)#float(x)	
 145	         =Min : Déficit initial du réservoir sol 'réserve utile'  (mm) Max =					NS?
