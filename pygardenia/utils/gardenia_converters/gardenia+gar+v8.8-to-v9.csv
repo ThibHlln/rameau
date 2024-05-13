@@ -186,7 +186,7 @@ line	v8.8	v9	sep	index	eval	Comment
 -1		simulation_settings.starting_date			datetime.datetime(fyear + start, 8 if hydro else 1, 1)	
 -1		spinup.ending_date			datetime.datetime(fyear + start, 8 if hydro else 1, 1) - time_step	
 -1		optimization.ending_date			datetime.datetime(fyear + nyear - final, 8 if hydro else 1, 1) - time_step if (final >= 0 and nyear !=0) else datetime.datetime(-final, 8 if hydro else 1, 1) - time_step if final < 0 else None	
--1		forecast.emission_date			datetime.datetime(frc_fyear + frc_nyear - 1, frc_month, frc_day) if ((frc_fyear != 0) and (frc_month != 0) and (frc_day !=0)) else None	
+-1		forecast.emission_date			datetime.datetime(frc_fyear, frc_issuemonth, frc_issueday) if ((frc_fyear != 0) and (frc_issuemonth != 0) and (frc_issueday !=0)) else None
 -1		forecast.scope			time_step * frc_scope if frc_scope else None	
 -1		watershed.all.groundwater.1.halflife_baseflow.value,watershed.all.groundwater.1.halflife_baseflow.opti,watershed.all.groundwater.1.halflife_baseflow.lower,watershed.all.groundwater.1.halflife_baseflow.upper		,,,	baseflow_2_val if nres == -1 else baseflow_1_val#baseflow_2_opt if nres == -1 else baseflow_1_opt#baseflow_2_low if nres == -1 else baseflow_1_low#baseflow_2_upp if nres == -1 else baseflow_1_upp
 -1		watershed.all.groundwater.2.halflife_baseflow.value,watershed.all.groundwater.2.halflife_baseflow.opti,watershed.all.groundwater.2.halflife_baseflow.lower,watershed.all.groundwater.2.halflife_baseflow.upper		,,,	baseflow_2_val if nres == 2 else 0#baseflow_2_opt if nres == 2 else False#baseflow_2_low#baseflow_2_upp
