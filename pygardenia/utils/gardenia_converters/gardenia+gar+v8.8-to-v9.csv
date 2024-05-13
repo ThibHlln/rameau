@@ -183,8 +183,8 @@ line	v8.8	v9	sep	index	eval	Comment
 -1		input_format.starting_date			datetime.datetime(fyear, month, day, hour, minute) if ((unit != 'Standard') and (fyear != 0) and (month != 0) and (day !=0)) else None	related to lines #62+#63
 -1		input_format.time_step			time_step	
 -1		optimization.starting_date			datetime.datetime(fyear + start, 8 if hydro else 1, 1)	
--1		simulation_settings.starting_date			datetime.datetime(fyear + start, 8 if hydro else 1, 1)	
--1		spinup.ending_date			datetime.datetime(fyear + start, 8 if hydro else 1, 1) - time_step	
+-1		starting_date			datetime.datetime(fyear + start, 8 if hydro else 1, 1)
+-1		spinup.starting_date,spinup.ending_date		,	datetime.datetime(fyear, 8 if hydro else 1, 1)#datetime.datetime(fyear + start, 8 if hydro else 1, 1) - time_step
 -1		optimization.ending_date			datetime.datetime(fyear + nyear - final, 8 if hydro else 1, 1) - time_step if (final >= 0 and nyear !=0) else datetime.datetime(-final, 8 if hydro else 1, 1) - time_step if final < 0 else None	
 -1		forecast.emission_date			datetime.datetime(frc_fyear, frc_issuemonth, frc_issueday) if ((frc_fyear != 0) and (frc_issuemonth != 0) and (frc_issueday !=0)) else None
 -1		forecast.scope			time_step * frc_scope if frc_scope else None	
