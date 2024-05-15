@@ -121,7 +121,7 @@ line	v8.8	v9	sep	index	eval	Comment
 120	         =Temps de 1/2 transfert vers la nappe profonde   (mois) Opti=	watershed.all.groundwater.1.halflife_drainage.value,watershed.all.groundwater.1.halflife_drainage.opti	=	0,-1	float(x) if nres == 2 else 0#bool(int(x)) if nres == 2 else False	
 121	         =Seuil d'écoulement souterrain n°1 (rés. double)   (mm) Opti=	watershed.all.groundwater.1.overflow.threshold.value,watershed.all.groundwater.1.overflow.threshold.opti	=	0,-1	float(x)#bool(int(x))	
 122	         =Temps de 1/2 tarissement du débit souterr. n°2  (mois) Opti=	,	=	0,-1	"exec(""baseflow_2_val = float(x)"")#exec(""baseflow_2_opt = bool(int(x))"")"
-123	         =Temps de réaction ('retard') du débit   (pas de temps) Opti=	watershed.all.river.concentration_life.value,watershed.all.river.concentration_life.opti	=	0,-1	float(x)#bool(int(x))	
+123	         =Temps de réaction ('retard') du débit   (pas de temps) Opti=	watershed.all.river.concentration_time.value,watershed.all.river.concentration_time.opti	=	0,-1	float(x)#bool(int(x))
 124	         =Facteur d'échange souterrain externe               (%) Opti=	watershed.all.groundwater.1.exchanges.value,watershed.all.groundwater.1.exchanges.opti	=	0,-1	float(x)#bool(int(x))	
 125	         =Déficit initial du réservoir sol 'réserve utile'  (mm) Opti=					?
 126	         =Déficit initial du réservoir sol progressif       (mm) Opti=					?
@@ -141,7 +141,7 @@ line	v8.8	v9	sep	index	eval	Comment
 140	         =Min : Temps de 1/2 transfert vers la nappe profonde   (mois) Max =	watershed.all.groundwater.1.halflife_drainage.lower,watershed.all.groundwater.1.halflife_drainage.upper	=	0,-1	float(x)#float(x)	
 141	         =Min : Seuil d'écoulement souterrain n°1 (rés. double)   (mm) Max =	watershed.all.groundwater.1.overflow.threshold.lower,watershed.all.groundwater.1.overflow.threshold.upper	=	0,-1	float(x)#float(x)	
 142	         =Min : Temps de 1/2 tarissement du débit souterr. n°2  (mois) Max =	,	=	0,-1	"exec(""baseflow_2_low = float(x)"")#exec(""baseflow_2_upp = float(x)"")"
-143	         =Min : Temps de réaction ('retard') du débit   (pas de temps) Max =	watershed.all.river.concentration_life.lower,watershed.all.river.concentration_life.upper	=	0,-1	float(x)#float(x)	
+143	         =Min : Temps de réaction ('retard') du débit   (pas de temps) Max =	watershed.all.river.concentration_time.lower,watershed.all.river.concentration_time.upper	=	0,-1	float(x)#float(x)
 144	         =Min : Facteur d'échange souterrain externe               (%) Max =	watershed.all.groundwater.1.exchanges.lower,watershed.all.groundwater.1.exchanges.upper	=	0,-1	float(x)#float(x)	
 145	         =Min : Déficit initial du réservoir sol 'réserve utile'  (mm) Max =					NS?
 146	         =Min : Déficit initial du réservoir sol progressif       (mm) Max =					NS?
