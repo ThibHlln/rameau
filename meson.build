@@ -19,6 +19,9 @@ elif fc.get_id() in ['intel-llvm', 'intel', 'intel-llvm-cl', 'intel-cl']
     add_global_arguments('-fpp', language: 'fortran')
 endif
 
+#add_project_link_arguments(['-static', '-lgfortran', '-static-libgfortran', '-static-libgcc', '-static-libstdc++'], language : ['fortran', 'c', 'cpp'])
+#add_project_link_arguments(['-static', '-static-libgfortran', '-static-libgcc', '-static-libstdc++'], language : ['fortran', 'c', 'cpp'])
+
 py = import('python').find_installation(pure: false)
 dep_py = py.dependency()
 
@@ -49,9 +52,15 @@ subdir('src')
 subdir('pygardenia')
 subdir('tests')
 
+largs = []
+if fc.get_id() == 'gcc' and host_machine.system() == 'windows'
+    largs = ['-static', '-lquadmath']
+endif
+
 # executable
 e = executable('gardenia', 'src/main.f90',
     link_with: libgardenia_static,
+    link_args : largs,
     dependencies : [tomlf_dep, datetimefortran_dep, stdlib_dep],
 )
 
