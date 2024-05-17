@@ -509,7 +509,14 @@ class ErosReader():
                         gw1_baseflow if nres in [1, 2]
                         else gw2_baseflow
                     ),
-                    halflife_drainage=gw1_drainage,
+                    halflife_drainage=(
+                        gw1_drainage if nres == 2
+                        else dict(
+                            value=0, opti=False,
+                            lower=gw1_drainage['lower'],
+                            upper=gw1_drainage['upper']
+                        )
+                    ),
                     exchanges=gw1_exchanges,
                     overflow=pg.OverflowParameters(
                         threshold=gw1_overflow_threshold,
