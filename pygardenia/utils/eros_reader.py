@@ -1,6 +1,7 @@
 import datetime
 import re
 import string
+from warnings import warn
 
 import pandas as pd
 
@@ -255,14 +256,15 @@ class ErosReader():
                     ('days', 1) if dt == 0
                     else ('hours', 1) if dt == 24
                     else ('days', 10) if dt == 2
-                    else ('months', 1) if dt == 3
+                    else ('days', 30.4) if dt == 3
                     else ('days', 5) if dt == 5
                     else ('days', 7) if dt == 7
                     else ('days', 1)
                 )
 
-            if label == 'months':
-                raise ValueError('monthly time step not supported')
+            if (label == 'days') and (step == 30.4):
+                warn('monthly time step converted to time delta of 30.4 days,'
+                     'output date and time may be slightly off as a result')
 
             time_step = datetime.timedelta(
                 **{label:step if step > 0 else 1}
