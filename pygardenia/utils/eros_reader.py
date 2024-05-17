@@ -204,7 +204,7 @@ class ErosReader():
             weight_gw = left_int_equal(f.readline())
             f.readline() # Calcul des débits
             f.readline() # Calcul des niveaux de nappe
-            f.readline() # Pas de temps des données
+            dt = left_int_equal(f.readline()) # Pas de temps des données
             f.readline() # Format des données
             f.readline() # Schéma de calcul
             pet_decrease = left_bool_equal(f.readline())
@@ -236,17 +236,33 @@ class ErosReader():
             # ----------------------------------------------------------
             # deduce dates from user provided time information
             # ----------------------------------------------------------
-            if unit != 'Standard' and fyear != 0 and month != 0 and day !=0:
+            if (
+                    (dt == 4) and (unit != 'Standard')
+                    and (fyear != 0) and (month != 0) and (day !=0)
+            ):
                 input_format["starting_date"] = datetime.datetime(
                     fyear, month, day, hour, minute
                 )
 #
-            label = (
-                'seconds' if unit.startswith("sec")
-                else 'minutes' if unit.startswith("min")
-                else 'hours' if unit.startswith("heu")
-                else 'days'
-            )
+                label = (
+                    'seconds' if unit.startswith("sec")
+                    else 'minutes' if unit.startswith("min")
+                    else 'hours' if unit.startswith("heu")
+                    else 'days'
+                )
+            else:
+                label, step = (
+                    ('days', 1) if dt == 0
+                    else ('hours', 1) if dt == 24
+                    else ('days', 10) if dt == 2
+                    else ('months', 1) if dt == 3
+                    else ('days', 5) if dt == 5
+                    else ('days', 7) if dt == 7
+                    else ('days', 1)
+                )
+
+            if label == 'months':
+                raise ValueError('monthly time step not supported')
 
             time_step = datetime.timedelta(
                 **{label:step if step > 0 else 1}
