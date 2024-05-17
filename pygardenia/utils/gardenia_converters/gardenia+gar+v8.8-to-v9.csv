@@ -51,7 +51,7 @@ line	v8.8	v9	sep	index	eval	Comment
 50	          = Pas de temps :  0=Journalier 1=Pentadaire 2=Décadaire 3=Mensuel 4=Autre 5=5_Jours 7=7_Jours					NS?
 51	          = Format : 0=Gardénia_Sequentiel  1=Gardénia_Annuaire  2=Libre  3=Excel					NS?
 52	 *** Pas de temps du Fichier Température              ***
-53	          = Pas de temps :  0=Journalier 1=Pentadaire 2=Décadaire 3=Mensuel 4=Autre 5=5_Jours 7=7_Jours					NS?
+53	          = Pas de temps :  0=Journalier 1=Pentadaire 2=Décadaire 3=Mensuel 4=Autre 5=5_Jours 7=7_Jours		=	0	"exec(""dt = int(x)"")"	NS?
 54	          = Format : 0=Gardénia_Sequentiel  1=Gardénia_Annuaire  2=Libre  3=Excel					NS?
 55	 *** Pas de temps du Fichier ETP                      ***
 56	          = Pas de temps :  0=Journalier 1=Pentadaire 2=Décadaire 3=Mensuel 4=Autre 5=5_Jours 7=7_Jours					NS?
@@ -179,7 +179,7 @@ line	v8.8	v9	sep	index	eval	Comment
 178	         =Min : Temps de 1/2 montée du pompage infl. => Nappe    (mois) Max =	watershed.all.pumping.groundwater.halflife_rise.lower,watershed.all.pumping.groundwater.halflife_rise.upper	=	0,-1	float(x)#float(x)	
 179	         =Min : Temps de 1/2 stabilisation du pompage => Nappe   (mois) Max =	watershed.all.pumping.groundwater.halflife_fall.lower,watershed.all.pumping.groundwater.halflife_fall.upper	=	0,-1	float(x)#float(x)	
 180	 *** >>>>>>>>>>>>>> Fin des données du bassin ] >>>>>
--1					"exec(""time_step = datetime.timedelta(**{'seconds' if unit.startswith('sec') else 'minutes' if unit.startswith('min') else 'hours' if unit.startswith('heu') else 'days' if unit.startswith('jou') else 'days': step})"")"
+-1					"exec(""time_step = datetime.timedelta(**{'seconds' if unit.startswith('sec') else 'minutes' if unit.startswith('min') else 'hours' if unit.startswith('heu') else 'days' if unit.startswith('jou') else 'days': step}) if unit != 'Standard' else (datetime.timedelta(days=1) if dt == 0 else datetime.timedelta(days=10) if dt == 2 else datetime.timedelta(days=5) if dt == 5 else datetime.timedelta(days=7) if dt == 7 else datetime.timedelta(days=30.4) if dt == 3 else ValueError(x))"")"
 -1		input_format.starting_date			datetime.datetime(fyear, month, day, hour, minute) if ((unit != 'Standard') and (fyear != 0) and (month != 0) and (day !=0)) else None	related to lines #62+#63
 -1		input_format.time_step			time_step	
 -1		optimization.starting_date			datetime.datetime(fyear + start, 8 if hydro else 1, 1)	
