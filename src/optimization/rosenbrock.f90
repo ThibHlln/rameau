@@ -162,7 +162,7 @@ contains
         integer :: start
         integer :: end
 
-        param_id_watershed(:, :) = 0
+        param_id_watershed = 0
         start = 1
         end = 0
         i = 1
@@ -489,6 +489,8 @@ contains
                 bas(i)%transfer%runoffseepage = param(itmp + 13) 
                 bas(i)%transfer%overflow%threshold = param(itmp + 14) 
                 bas(i)%transfer%overflow%halflife%time = param(itmp + 15) 
+                ! Divide by 10 for coming back to true value
+                param(itmp + 16) = param(itmp + 16) * (1 / 10.)
                 bas(i)%gw%storage%coefficient = param(itmp + 16)
                 bas(i)%snow%max_retention = param(itmp + 17)
                 bas(i)%snow%soil_melting = param(itmp + 18)
@@ -544,6 +546,9 @@ contains
                 param(itmp + 14) = bas(i)%transfer%overflow%threshold
                 param(itmp + 15) = bas(i)%transfer%overflow%halflife%time
                 param(itmp + 16) = bas(i)%gw%storage%coefficient
+                ! Multiply by 10 for increasing amplitude
+                ! during optimization
+                param(itmp + 16) = param(itmp + 16) * 10.
                 param(itmp + 17) = bas(i)%snow%max_retention
                 param(itmp + 18) = bas(i)%snow%soil_melting
                 param(itmp + 19) = bas(i)%snow%correction%temperature
