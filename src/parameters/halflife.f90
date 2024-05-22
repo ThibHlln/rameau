@@ -35,12 +35,12 @@ contains
 
         if (val > 0.) then
             if (punit == "month") then
-                self%value(:) = 1. / (1. - exp(-xlog2 * deltat(:) / val))
+                self%value = 1. / (1. - exp(-xlog2 * deltat / val))
             else
-                self%value(:) = 1. / (1. - exp(-xlog2 / val))
+                self%value = 1. / (1. - exp(-xlog2 / val))
             endif
         else
-            self%value(:) = 1.
+            self%value = 1.
         endif
 
     end subroutine init_halflife

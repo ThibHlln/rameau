@@ -428,7 +428,7 @@ contains
         character(len=1000) :: label
         character(len=100), allocatable :: header(:)
         character(len=21) :: gw_header(5)
-        character(len=32) :: fmt
+        character(len=64) :: fmt
         real, allocatable :: record(:)
 
         n = 13
@@ -497,7 +497,7 @@ contains
                     record(n + (k - 1) * ngw + 4) = self%gw_overflow(k)%data(j, i)
                     record(n + (k - 1) * ngw + 5) = self%gw_state(k)%data(j, i)
                 enddo
-                write(iul, fmt) self%dates(j)%strftime("%F %H:%M:%S"), record
+                write(iul, trim(fmt)) self%dates(j)%strftime("%F %H:%M:%S"), record
             enddo
             
             close(iul)
@@ -510,7 +510,7 @@ contains
         type(tree), intent(in) :: watershed_tree
 
         character(len=100), allocatable :: header(:)
-        character(len=32) :: fmt
+        character(len=64) :: fmt
         integer :: i, j
         integer :: nwatershed, ngw_res
         integer :: n
@@ -561,7 +561,7 @@ contains
             do j = 1, ngw_res
                 record(n + j) = self%final_states%states(i)%h_groundwater(j)
             enddo
-            write(iul, fmt) watershed_tree%watersheds(i)%id_watershed, record
+            write(iul, trim(fmt)) watershed_tree%watersheds(i)%id_watershed, record
         enddo
 
         close(iul)

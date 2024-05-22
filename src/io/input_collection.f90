@@ -418,9 +418,9 @@ contains
         call my_input%allocate_from_integer( &
             self%rainfall%ntimestep, watershed_tree%nwatershed &
         )
-        my_input%dates(:) = self%rainfall%dates
+        my_input%dates = self%rainfall%dates
         my_input%ntimestep = self%rainfall%ntimestep
-        my_input%nwatershed = self%rainfall%nwatershed
+        my_input%nwatershed = watershed_tree%nwatershed
         if (allocated(self%rainfall)) then
             if (allocated(self%rainfall%data)) then
                 call apply_weights(self%rainfall%data, watershed_tree, my_input, error)

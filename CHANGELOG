@@ -2,6 +2,10 @@
 
 ## [unreleased]
 
+# Fixed
+- Fix runtime error when writing files with executable
+- Fix static linking with gcc for windows executable
+
 ## [0.0.1] - 2024-04-17
 
 First tag.

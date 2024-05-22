@@ -310,10 +310,6 @@ contains
         if (watersheds(ibas)%river%minimum_riverflow%opti) then
             n = n + 1
             ipos_min_flow = n
-            if (n == 1) then
-                n = n + 1
-                ipos_area = n
-            endif
         endif
 
         if (n == 0) then
@@ -367,30 +363,33 @@ contains
 
         if (ipos_min_flow > 0) then
             ridge%x(ipos_min_flow)%value = [(1, i=1, m)]
+        else
+            ridge%y%value = ridge%y%value - watersheds(ibas)%river%minimum_riverflow%value
         endif
 
-        call ridge%standardize()
-
-        if (.not. all(ridge%x%std == 0)) then
-            ! Not possible if infinite slope
-            if (((ipos_min_flow> 0) .and. n > 2)) then
-                call ridge%k_fold_cross_validation(r)
-            else if (n > 1) then
-                call ridge%k_fold_cross_validation(r)
-            else
-                call ridge%quasi_newton_ridge(0., 0., 0, r)
+        if ((ipos_area == 0) .and. (ipos_pump_coef == 0) .and. (ipos_min_flow > 0)) then
+            ridge%s(ipos_min_flow) = sum(ridge%y%value) / size(ridge%y%value)
+        else
+            call ridge%standardize()
+            if (.not. all(ridge%x%std == 0)) then
+                ! Not possible if infinite slope
+                if ((ipos_area > 0) .and. (ipos_pump_coef > 0)) then
+                    call ridge%k_fold_cross_validation(r)
+                else if ((ipos_area > 0) .or. (ipos_pump_coef > 0)) then
+                    call ridge%quasi_newton_ridge(0., 0., 0, r)
+                endif
             endif
             call ridge%destandardize()
+        endif
 
-            if (watersheds(ibas)%river%area%opti) then
-                watersheds(ibas)%river%area%value = ridge%s(ipos_area)  * 1e-3 * real(dt(1)) ! m3/mm to km2
-            endif
-            if (watersheds(ibas)%river%minimum_riverflow%opti) then
-                watersheds(ibas)%river%minimum_riverflow%value = max(ridge%s(ipos_min_flow), 0.)
-            endif
-            if (watersheds(ibas)%pumping%river%coefficient%opti) then
-                watersheds(ibas)%pumping%river%coefficient%value = ridge%s(ipos_pump_coef)
-            endif
+        if (watersheds(ibas)%river%area%opti) then
+            watersheds(ibas)%river%area%value = ridge%s(ipos_area)  * 1e-3 * real(dt(1)) ! m3/mm to km2
+        endif
+        if (watersheds(ibas)%river%minimum_riverflow%opti) then
+            watersheds(ibas)%river%minimum_riverflow%value = max(ridge%s(ipos_min_flow), 0.)
+        endif
+        if (watersheds(ibas)%pumping%river%coefficient%opti) then
+            watersheds(ibas)%pumping%river%coefficient%value = ridge%s(ipos_pump_coef)
         endif
 
         end associate
@@ -432,12 +431,7 @@ contains
         if (watersheds(ibas)%gw%base_level%opti) then
             n = n + 1
             ipos_base_level = n
-            if (n == 1) then
-                n = n + 1
-                ipos_storage = n
-            endif
         endif
-        
 
         if (n == 0) return
         
@@ -452,9 +446,11 @@ contains
         allocate(ridge%s(n))
         allocate(tmp(m))
 
+        ! Observations
         ridge%y%value = pack(y(self%iopti_start:self%iopti_end), &
             y(self%iopti_start:self%iopti_end) /= nodata)
 
+        ! GW reservoir level
         tmp = pack( &
             oc%gw_state(nres)%data( &
                 self%iopti_start:self%iopti_end, ibas &
@@ -481,7 +477,7 @@ contains
                 ridge%x(ipos_pump_coef)%value = tmp
             else
                 ridge%y%value = ridge%y%value - &
-                    watersheds(ibas)%gw%base_level%value
+                    tmp * watersheds(ibas)%pumping%gw%coefficient%value
             endif
         endif
 
@@ -491,28 +487,32 @@ contains
             ridge%y%value = ridge%y%value - watersheds(ibas)%gw%base_level%value
         endif
 
-        call ridge%standardize()
+        if ((ipos_storage == 0) .and. (ipos_pump_coef == 0) .and. (ipos_base_level > 0)) then
+            ridge%s(ipos_base_level) = sum(ridge%y%value) / size(ridge%y%value)
+        else
+            call ridge%standardize()
 
-        if (.not. all(ridge%x%std == 0)) then
-            ! Not possible if infinite slope
-            if (((ipos_base_level > 0) .and. n > 2)) then
-                call ridge%k_fold_cross_validation(r)
-            else if (n > 1) then
-                call ridge%k_fold_cross_validation(r)
-            else
-                call ridge%quasi_newton_ridge(0., 0., 0, r)
+            if (.not. all(ridge%x%std == 0)) then
+                ! Not possible if infinite slope
+                if ( (ipos_storage > 0) .and. (ipos_pump_coef > 0)) then
+                    ! AX + BX + C or AX + BX
+                    call ridge%k_fold_cross_validation(r)
+                else if ((ipos_storage > 0) .or. (ipos_pump_coef > 0)) then
+                    ! AX + B or AX
+                    call ridge%quasi_newton_ridge(0., 0., 0, r)
+                endif
             endif
             call ridge%destandardize()
+        endif
 
-            if (watersheds(ibas)%gw%base_level%opti) then
-                watersheds(ibas)%gw%base_level%value = ridge%s(ipos_base_level)
-            endif
-            if (watersheds(ibas)%gw%storage%opti_regression) then
-                watersheds(ibas)%gw%storage%coefficient%value = 1. / (1000 * ridge%s(ipos_storage)) * 100
-            endif
-            if (watersheds(ibas)%pumping%gw%coefficient%opti) then
-                watersheds(ibas)%pumping%gw%coefficient%value = ridge%s(ipos_pump_coef)
-            endif
+        if (watersheds(ibas)%gw%base_level%opti) then
+            watersheds(ibas)%gw%base_level%value = ridge%s(ipos_base_level)
+        endif
+        if (watersheds(ibas)%gw%storage%opti_regression) then
+            watersheds(ibas)%gw%storage%coefficient%value = 1. / (1000 * ridge%s(ipos_storage)) * 100
+        endif
+        if (watersheds(ibas)%pumping%gw%coefficient%opti) then
+            watersheds(ibas)%pumping%gw%coefficient%value = ridge%s(ipos_pump_coef)
         endif
 
         end associate
