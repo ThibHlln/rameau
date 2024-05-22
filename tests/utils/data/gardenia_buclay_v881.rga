@@ -1,0 +1,16 @@
+example run
+ #<V8.2># --- Fin du texte libre --- ; Ne pas modifier/retirer cette ligne
+config/auto.gar                                                       = Paramètres et Options
+data/RR-69029001.prn                                                  = Pluies
+data/ETPMON-69029001.prn                                              = Évapo-Transpirations Potentielles (ETP)
+                                                                      = Débits de Rivière
+data/niveau-07231C0252_BUCLAY.prn                                     = Niveaux de Nappe
+                                                                      = Températures de l'air
+                                                                      = Précipitations Neigeuses
+                                                                      = Pluies pour Prévision
+                                                                      = ETP pour Prévision
+                                                                      = Températures pour Prévision
+                                                                      = Précipitations neigeuses pour Prévision
+                                                                      = Injections/Pompages
+                                                                      = Mailles météo et Pondérations
+
