@@ -1,6 +1,7 @@
 import datetime
 import re
 import string
+from warnings import warn
 
 import pandas as pd
 
@@ -195,33 +196,16 @@ class ErosReader():
             hydro = left_int_equal(f.readline())
             fyear = left_int_equal(f.readline())
             start = left_int_equal(f.readline())
-            if hydro == 1:
-                starting_date = datetime.datetime(fyear + start, 8, 1)
-            else:
-                starting_date = datetime.datetime(fyear + start, 1, 1)
-            optimization["starting_date"] = starting_date
-            simulation_settings["starting_date"] = starting_date
-            spinup_settings["ending_date"] = starting_date - datetime.timedelta(1)
             spinup_settings["cycles"] = left_int_equal(f.readline())
             if spinup_settings["cycles"] == 0:
                 spinup_settings["cycles"] = 1
             final = left_int_equal(f.readline())
-            if (final < 0): # Last year number if negative
-                if hydro == 1:
-                    ending_date = datetime.datetime(-final + start, 7, 31)
-                else:
-                    ending_date = datetime.datetime(-final + start, 12, 31)
-                optimization["ending_date"] = ending_date
-            else:
-                if nyear != 0: # No infos for starting date if nyear == 0
-                    ending_date = datetime.datetime(start + nyear - final, 12, 31)
-                    optimization["ending_date"] = ending_date
             f.readline() # Dessin
             weight_riv = left_int_equal(f.readline())
             weight_gw = left_int_equal(f.readline())
             f.readline() # Calcul des débits
             f.readline() # Calcul des niveaux de nappe
-            f.readline() # Pas de temps des données
+            dt = left_int_equal(f.readline()) # Pas de temps des données
             f.readline() # Format des données
             f.readline() # Schéma de calcul
             pet_decrease = left_bool_equal(f.readline())
@@ -248,20 +232,70 @@ class ErosReader():
             month = left_int_equal(f.readline())
             hour = left_int_equal(f.readline())
             minute = left_int_equal(f.readline())
-            if unit != 'Standard' and fyear != 0 and month != 0 and day !=0:
-                input_format["starting_date"] = datetime.datetime(fyear, month, day, hour, minute)
-                if unit.startswith("sec"):
-                    label='seconds'
-                elif unit.startswith("minu"):
-                    label='minutes'
-                elif unit.startswith("heu"):
-                    label='hours'
-                elif unit.startswith("jou"):
-                    label='days'
-                else:
-                    label='days'
-                if step > 0:
-                    input_format["time_step"] = datetime.timedelta(**{label:step})
+
+
+            # ----------------------------------------------------------
+            # deduce dates from user provided time information
+            # ----------------------------------------------------------
+            if (
+                    (dt == 4) and (unit != 'Standard')
+                    and (fyear != 0) and (month != 0) and (day !=0)
+            ):
+                input_format["starting_date"] = datetime.datetime(
+                    fyear, month, day, hour, minute
+                )
+#
+                label = (
+                    'seconds' if unit.startswith("sec")
+                    else 'minutes' if unit.startswith("min")
+                    else 'hours' if unit.startswith("heu")
+                    else 'days'
+                )
+            else:
+                label, step = (
+                    ('days', 1) if dt == 0
+                    else ('hours', 1) if dt == 24
+                    else ('days', 10) if dt == 2
+                    else ('days', 30.4) if dt == 3
+                    else ('days', 5) if dt == 5
+                    else ('days', 7) if dt == 7
+                    else ('days', 1)
+                )
+
+            if (label == 'days') and (step == 30.4):
+                warn('monthly time step converted to time delta of 30.4 days,'
+                     'output date and time may be slightly off as a result')
+
+            time_step = datetime.timedelta(
+                **{label:step if step > 0 else 1}
+            )
+
+            input_format["time_step"] = time_step
+
+            starting_date = datetime.datetime(
+                fyear + start, 8 if hydro else 1, 1
+            )
+            optimization["starting_date"] = starting_date
+            simulation_settings["starting_date"] = starting_date
+
+            spinup_settings["ending_date"] = starting_date - time_step
+
+            if final < 0:
+                # last year number if negative
+                optimization["ending_date"] = (
+                    datetime.datetime(
+                        -final, 8 if hydro else 1, 1
+                    ) - time_step
+                )
+            else:
+                if nyear != 0:
+                    # no info for starting date if nyear == 0
+                    optimization["ending_date"] = (
+                        datetime.datetime(
+                            fyear + nyear - final, 8 if hydro else 1, 1
+                        ) - time_step
+                    )
+            # ----------------------------------------------------------
 
             f.readline() # *** Paramètres généraux de la simulation
             f.readline() # Sauvegarde de la pluie efficace
@@ -409,17 +443,11 @@ class ErosReader():
                 val, opt, _ = float_opt_mem(f.readline())
                 gw1_baseflow.update(dict(value=val, opti=opt))
                 val, opt, _ = float_opt_mem(f.readline())
-                if (nres == 2):
-                    gw1_drainage.update(dict(value=val, opti=opt))
-                else:
-                    gw1_drainage.update(dict(value=0, opti=False))
+                gw1_drainage.update(dict(value=val, opti=opt))
                 val, opt, _ = float_opt_mem(f.readline())
                 gw1_overflow_threshold.update(dict(value=val, opti=opt))
                 val, opt, _ = float_opt_mem(f.readline())
-                if (nres == 2):
-                    gw2_baseflow.update(dict(value=val, opti=opt))
-                else:
-                    gw2_baseflow.update(dict(value=0, opti=False))
+                gw2_baseflow.update(dict(value=val, opti=opt))
                 val, opt, _ = float_opt_mem(f.readline())
                 concentration.update(dict(value=val, opti=opt))
                 val, opt, _ = float_opt_mem(f.readline())
@@ -493,16 +521,42 @@ class ErosReader():
                         loss=loss
                     )
                 )
+
                 gw1 = pg.groundwater.GroundwaterReservoir(
-                    halflife_baseflow=gw1_baseflow,
-                    halflife_drainage=gw1_drainage,
+                    halflife_baseflow=(
+                        gw1_baseflow if nres in [1, 2]
+                        else gw2_baseflow
+                    ),
+                    halflife_drainage=(
+                        gw1_drainage if nres == 2
+                        else dict(
+                            value=0, opti=False,
+                            lower=gw1_drainage['lower'],
+                            upper=gw1_drainage['upper']
+                        )
+                    ),
                     exchanges=gw1_exchanges,
                     overflow=pg.OverflowParameters(
-                        threshold=gw1_overflow_threshold
+                        threshold=gw1_overflow_threshold,
+                        halflife=(
+                            gw1_baseflow if nres == -1
+                            else dict(
+                                value=0, opti=False,
+                                lower=gw1_baseflow['lower'],
+                                upper=gw1_baseflow['upper']
+                            )
+                        )
                     )
                 )
                 gw2 = pg.groundwater.GroundwaterReservoir(
-                    halflife_baseflow=gw2_baseflow,
+                    halflife_baseflow=(
+                        gw2_baseflow if nres == 2
+                        else dict(
+                            value=0, opti=False,
+                            lower=gw2_baseflow['lower'],
+                            upper=gw2_baseflow['upper']
+                        )
+                    ),
                 )
                 gw = pg.groundwater.GroundwaterParameters(
                     weight=weight_gw,
