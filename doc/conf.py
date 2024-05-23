@@ -35,7 +35,8 @@ extensions = [
     'numpydoc',
     'sphinx.ext.mathjax',
     'sphinx.ext.doctest',
-    'sphinx.ext.viewcode'
+    'sphinx.ext.viewcode',
+    'nbsphinx'
 ]
 
 templates_path = ['_templates']
