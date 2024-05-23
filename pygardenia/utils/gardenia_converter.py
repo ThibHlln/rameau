@@ -186,7 +186,7 @@ def convert_rga_gar_to_toml(
                     f.write(f'{key} = {value}\n')
 
 
-def create_model_from_gardenia(
+def create_model_from_rga_gar(
         rga_file: str, gar_file: str, gardenia_version: str,
         toml_file: str = None, csv_file: str = None
 ) -> pygardenia.core.Model:

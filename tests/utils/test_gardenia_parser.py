@@ -85,7 +85,7 @@ class TestErosReader(unittest.TestCase):
 
                     os.chdir(os.path.join(root, 'data'))
 
-                    pgu.create_model_from_gardenia(
+                    pgu.create_model_from_rga_gar(
                         rga_file=f"gardenia_{pz}_v{tg}.rga",
                         gar_file=f"gardenia_{pz}_v{tg}.gar",
                         gardenia_version=vn
