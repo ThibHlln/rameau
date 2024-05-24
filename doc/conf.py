@@ -26,16 +26,16 @@ release = '0.0.1'
 # https://www.sphinx-doc.org/en/master/usage/configuration.html#general-configuration
 
 extensions = [
-    'sphinxcontrib.bibtex',
     'sphinx.ext.duration',
     'sphinx.ext.doctest',
     'sphinx.ext.autodoc',
     'sphinx.ext.autosummary',
-    # 'sphinx.ext.napoleon',
-    'numpydoc',
     'sphinx.ext.mathjax',
     'sphinx.ext.doctest',
     'sphinx.ext.viewcode',
+    # 'sphinx.ext.napoleon',
+    'sphinxcontrib.bibtex',
+    'numpydoc',
     'nbsphinx'
 ]
 

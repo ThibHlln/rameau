@@ -1,0 +1,7 @@
+channels:
+  - conda-forge
+dependencies:
+  - spin
+  - meson-python
+  - fypp
+  - ninja
