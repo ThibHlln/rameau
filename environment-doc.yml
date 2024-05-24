@@ -6,3 +6,4 @@ dependencies:
   - sphinxcontrib-bibtex
   - numpydoc
   - nbsphinx
+  - git

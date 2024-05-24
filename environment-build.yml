@@ -3,6 +3,7 @@ channels:
 dependencies:
   - fortran-compiler
   - cxx-compiler
+  - git
   - spin
   - meson-python
   - fypp
