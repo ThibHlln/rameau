@@ -6,5 +6,6 @@ dependencies:
   - pydata-sphinx-theme>=0.15,<0.16
   - sphinxcontrib-bibtex
   - numpydoc
+  - notebook
   - nbsphinx
   - git
