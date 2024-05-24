@@ -1,6 +1,6 @@
-workflow:
-  rules:
-    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+#workflow:
+#  rules:
+#    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
 
 stages:
   - build
@@ -8,6 +8,8 @@ stages:
   - document
 
 build_linux:
+  rules:
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
   stage: build
   image: docker:25.0.0-rc.1-cli-alpine3.19
   before_script:
@@ -22,6 +24,8 @@ build_linux:
       - wheelhouse/
 
 .before_publish:
+  rules:
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
   before_script:
     - apk update
     - apk add --update --no-cache python3 && ln -sf python3 /usr/bin/python
@@ -29,6 +33,8 @@ build_linux:
     - pip install --break-system-packages twine
 
 publish_snapshot:
+  rules:
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
   image: docker:25.0.0-rc.1-cli-alpine3.19
   tags:
     - brgm
@@ -45,6 +51,8 @@ publish_snapshot:
     - tags
         
 publish_release:
+  rules:
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
   image: docker:25.0.0-rc.1-cli-alpine3.19
   tags:
     - brgm
@@ -60,12 +68,13 @@ publish_release:
   only:
     - tags
 
-pages:
+generate-docs:
+  rules:
+    - if: $CI_COMMIT_BRANCH == "put-docs-together"
   stage: document
   image: mambaorg/micromamba
-  publish: doc/_build/html
   script:
-    # install dependencies
+        # install dependencies
     - micromamba install --yes --file environment.yml
     - micromamba install --yes --file environment-build.yml
     - micromamba install --yes --file environment-doc.yml
@@ -74,5 +83,45 @@ pages:
   artifacts:
     paths:
       - doc/_build/html
+
+git-clone-push-github:
   rules:
     - if: $CI_COMMIT_BRANCH == "put-docs-together"
+  stage: document
+  image: ubuntu
+  script:
+    # based on https://gitlab.com/gitlab-examples/ssh-private-key/-/blob/master/.gitlab-ci.yml
+
+    # install ssh-agent if not already installed
+    - 'which ssh-agent || ( apt-get update -y && apt-get install openssh-client git -y )'
+    # run ssh-agent (inside the build environment)
+    - eval $(ssh-agent -s)
+    # add the SSH private key stored in CI/CD variable to the agent store
+    - echo "$SSH_PRIVATE_KEY_PYGARDENIA_GITHUB" | tr -d '\r' | ssh-add -
+    # create the SSH directory and give it the right permissions
+    - mkdir -p ~/.ssh
+    - chmod 700 ~/.ssh
+    # use ssh-keyscan to scan the keys of GitHub's server
+    - ssh-keyscan github.com >> ~/.ssh/known_hosts
+    - chmod 644 ~/.ssh/known_hosts
+
+    # clone evalhyd git repository on GitHub
+    - git clone git@github.com:ThibHlln/pygardenia.git html
+
+    # configure user details
+    - git config --global user.email "$GITLAB_USER_EMAIL"
+    - git config --global user.name "$GITLAB_USER_NAME"
+
+    # copy locally build docs into git repository
+    - \cp -rf ./__build/html/. ./html/
+
+    # remove DNS CNAME (ignore if does not exist)
+    - rm -f ./html/CNAME
+
+    # commit changes and push to GitHub remote
+    - cd html
+    - git add --all
+    - git commit -m "update html"
+    - git push origin main
+  dependencies:
+    - generate-docs
