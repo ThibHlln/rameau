@@ -1,6 +1,7 @@
 channels:
   - conda-forge
 dependencies:
+  - make
   - sphinx>=7.2,<7.3
   - pydata-sphinx-theme>=0.15,<0.16
   - sphinxcontrib-bibtex
