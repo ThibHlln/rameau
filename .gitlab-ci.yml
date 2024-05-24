@@ -105,7 +105,7 @@ git-clone-push-github:
     - git config --global user.name "$GITLAB_USER_NAME"
 
     # copy locally build docs into git repository
-    - \cp -rf ./__build/html/. ./html/
+    - \cp -rf ./doc/_build/html/. ./html/
 
     # remove DNS CNAME (ignore if does not exist)
     - rm -f ./html/CNAME
