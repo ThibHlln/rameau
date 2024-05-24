@@ -5,7 +5,7 @@
 stages:
   - build
   - publish
-  - document
+  - deploy
 
 #build_linux:
 #  stage: build
@@ -63,7 +63,7 @@ stages:
 generate-docs:
   rules:
     - if: $CI_COMMIT_BRANCH == "put-docs-together"
-  stage: document
+  stage: build
   image: mambaorg/micromamba
   script:
     # install dependencies
@@ -79,7 +79,7 @@ generate-docs:
 git-clone-push-github:
   rules:
     - if: $CI_COMMIT_BRANCH == "put-docs-together"
-  stage: document
+  stage: deploy
   image: ubuntu
   script:
     # based on https://gitlab.com/gitlab-examples/ssh-private-key/-/blob/master/.gitlab-ci.yml
