@@ -2,6 +2,7 @@ channels:
   - conda-forge
 dependencies:
   - fortran-compiler
+  - cxx-compiler
   - spin
   - meson-python
   - fypp
