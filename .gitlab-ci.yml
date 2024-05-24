@@ -1,11 +1,13 @@
+#workflow:
+#  rules:
+#    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+
 stages:
   - build
   - publish
   - document
 
 #build_linux:
-#  rules:
-#    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
 #  stage: build
 #  image: docker:25.0.0-rc.1-cli-alpine3.19
 #  before_script:
@@ -20,8 +22,6 @@ stages:
 #      - wheelhouse/
 #
 #.before_publish:
-#  rules:
-#    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
 #  before_script:
 #    - apk update
 #    - apk add --update --no-cache python3 && ln -sf python3 /usr/bin/python
@@ -29,8 +29,6 @@ stages:
 #    - pip install --break-system-packages twine
 #
 #publish_snapshot:
-#  rules:
-#    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
 #  image: docker:25.0.0-rc.1-cli-alpine3.19
 #  tags:
 #    - brgm
@@ -47,8 +45,6 @@ stages:
 #    - tags
 #
 #publish_release:
-#  rules:
-#    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
 #  image: docker:25.0.0-rc.1-cli-alpine3.19
 #  tags:
 #    - brgm
@@ -70,7 +66,7 @@ generate-docs:
   stage: document
   image: mambaorg/micromamba
   script:
-    # install dependencies
+        # install dependencies
     - micromamba install --yes --file environment.yml
     - micromamba install --yes --file environment-build.yml
     - micromamba install --yes --file environment-doc.yml
