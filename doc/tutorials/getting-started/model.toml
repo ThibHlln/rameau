@@ -1,9 +1,9 @@
 [files]
-pet = "data/pet.prn"
-rainfall = "data/rainfall.prn"
-tree = "data/tree.csv"
-riverobs = "data/streamflow.prn"
-groundwaterobs = "data/groundwaterlevel.prn"
+pet = "getting-started/pet.prn"
+rainfall = "getting-started/rainfall.prn"
+tree = "getting-started/tree.csv"
+riverobs = "getting-started/streamflow.prn"
+groundwaterobs = "getting-started/groundwaterlevel.prn"
 [spinup]
 cycles = 1
 ending_date = 1988-12-31
