@@ -3,66 +3,66 @@ stages:
   - publish
   - document
 
-build_linux:
-  rules:
-    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
-  stage: build
-  image: docker:25.0.0-rc.1-cli-alpine3.19
-  before_script:
-    - apk update
-    - apk add --update --no-cache python3 && ln -sf python3 /usr/bin/python
-    - apk add py3-pip
-  script:
-    - pip install --break-system-packages cibuildwheel==2.17.0
-    - cibuildwheel --output-dir wheelhouse
-  artifacts:
-    paths:
-      - wheelhouse/
-
-.before_publish:
-  rules:
-    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
-  before_script:
-    - apk update
-    - apk add --update --no-cache python3 && ln -sf python3 /usr/bin/python
-    - apk add py3-pip
-    - pip install --break-system-packages twine
-
-publish_snapshot:
-  rules:
-    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
-  image: docker:25.0.0-rc.1-cli-alpine3.19
-  tags:
-    - brgm
-    - docker
-  stage: publish
-  extends:
-    - .before_publish
-  script:
-    - echo $REGISTRY_NEXUS_USER
-    - echo REGISTRY_NEXUS
-    - twine upload -u ${REGISTRY_NEXUS_USER} -p ${REGISTRY_NEXUS_PASSWORD} --repository-url ${REGISTRY_NEXUS}/pypi-snapshots/ wheelhouse/*
-  when: manual
-  except:
-    - tags
-        
-publish_release:
-  rules:
-    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
-  image: docker:25.0.0-rc.1-cli-alpine3.19
-  tags:
-    - brgm
-    - docker
-  stage: publish
-  extends:
-    - .before_publish
-  script:
-    - echo $REGISTRY_NEXUS_USER
-    - echo REGISTRY_NEXUS
-    - twine upload -u ${REGISTRY_NEXUS_USER} -p ${REGISTRY_NEXUS_PASSWORD} --repository-url ${REGISTRY_NEXUS}/pypi-releases/ wheelhouse/*
-  when: manual
-  only:
-    - tags
+#build_linux:
+#  rules:
+#    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+#  stage: build
+#  image: docker:25.0.0-rc.1-cli-alpine3.19
+#  before_script:
+#    - apk update
+#    - apk add --update --no-cache python3 && ln -sf python3 /usr/bin/python
+#    - apk add py3-pip
+#  script:
+#    - pip install --break-system-packages cibuildwheel==2.17.0
+#    - cibuildwheel --output-dir wheelhouse
+#  artifacts:
+#    paths:
+#      - wheelhouse/
+#
+#.before_publish:
+#  rules:
+#    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+#  before_script:
+#    - apk update
+#    - apk add --update --no-cache python3 && ln -sf python3 /usr/bin/python
+#    - apk add py3-pip
+#    - pip install --break-system-packages twine
+#
+#publish_snapshot:
+#  rules:
+#    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+#  image: docker:25.0.0-rc.1-cli-alpine3.19
+#  tags:
+#    - brgm
+#    - docker
+#  stage: publish
+#  extends:
+#    - .before_publish
+#  script:
+#    - echo $REGISTRY_NEXUS_USER
+#    - echo REGISTRY_NEXUS
+#    - twine upload -u ${REGISTRY_NEXUS_USER} -p ${REGISTRY_NEXUS_PASSWORD} --repository-url ${REGISTRY_NEXUS}/pypi-snapshots/ wheelhouse/*
+#  when: manual
+#  except:
+#    - tags
+#
+#publish_release:
+#  rules:
+#    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+#  image: docker:25.0.0-rc.1-cli-alpine3.19
+#  tags:
+#    - brgm
+#    - docker
+#  stage: publish
+#  extends:
+#    - .before_publish
+#  script:
+#    - echo $REGISTRY_NEXUS_USER
+#    - echo REGISTRY_NEXUS
+#    - twine upload -u ${REGISTRY_NEXUS_USER} -p ${REGISTRY_NEXUS_PASSWORD} --repository-url ${REGISTRY_NEXUS}/pypi-releases/ wheelhouse/*
+#  when: manual
+#  only:
+#    - tags
 
 generate-docs:
   rules:
