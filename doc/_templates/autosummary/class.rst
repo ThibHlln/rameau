@@ -1,4 +1,4 @@
-{{ fullname | escape | underline }}
+{{ fullname | escape | underline}}
 
 .. currentmodule:: {{ module }}
 
@@ -6,8 +6,10 @@
 
    {% block methods %}
 
-   {% set ns = namespace(custom_methods=false) %}
+   {% if methods %}
+   .. rubric:: {{ _('Methods') }}
 
+   .. autosummary::
    {% for item in methods %}
       {%- if not item in ['clear',
                            'get',
@@ -20,47 +22,19 @@
                            'values',
                            '__init__'
                            ] %}
-          {% set ns.custom_methods = true %}
+          ~{{ name }}.{{ item }}
       {% endif %}
    {%- endfor %}
+   {% endif %}
+   {% endblock %}
 
-{% if ns.custom_methods %}
-Methods
--------
+   {% block attributes %}
+   {% if attributes %}
+   .. rubric:: {{ _('Attributes') }}
 
-.. autosummary::
-  :nosignatures:
-  :toctree: ../methods
-  :template: autosummary/method.rst
-{% for item in methods %}
-  {%- if not item in ['clear',
-                       'get',
-                       'items',
-                       'keys',
-                       'pop',
-                       'popitem',
-                       'setdefault',
-                       'update',
-                       'values',
-                       '__init__'
-                       ] %}
+   .. autosummary::
+   {% for item in attributes %}
       ~{{ name }}.{{ item }}
-  {% endif %}
-{%- endfor %}
-{% endif %}
-{% endblock %}
-
-{% block attributes %}
-{% if attributes %}
-Attributes
-----------
-
-.. autosummary::
-  :nosignatures:
-  :toctree: ../attributes
-  :template: autosummary/attribute.rst
-{% for item in attributes %}
-  ~{{ name }}.{{ item }}
-{%- endfor %}
-{% endif %}
-{% endblock %}
+   {%- endfor %}
+   {% endif %}
+   {% endblock %}

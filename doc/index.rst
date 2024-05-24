@@ -1,12 +1,21 @@
-.. currentmodule:: pygardenia
-.. default-role:: obj
+.. pygardenia documentation master file, created by
+   sphinx-quickstart on Thu Jan 11 22:39:53 2024.
+   You can adapt this file completely to your liking, but it should at least
+   contain the root `toctree` directive.
 
-.. include:: ../README.rst
-   :end-before: .. end here for docs
+Welcome to pygardenia's documentation!
+======================================
 
 .. toctree::
-   :maxdepth: 1
-   :hidden:
+   :maxdepth: 2
+   :caption: Contents:
 
    api
-   bibliography
+   references
+
+Indices and tables
+==================
+
+* :ref:`genindex`
+* :ref:`modindex`
+* :ref:`search`

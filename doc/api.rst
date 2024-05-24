@@ -1,39 +1,15 @@
-.. currentmodule:: pygardenia
-.. default-role:: obj
-
-API Reference
-=============
-
-Construction
-------------
+API
+===
 
 .. autosummary::
-   :nosignatures:
-   :toctree: ./api/classes
-   :template: autosummary/class.rst
+   :toctree: generated
 
-   pygardenia.core.ProgressiveReservoir
-   pygardenia.core.ThornthwaiteReservoir
-   pygardenia.core.Meteo
-
-Parametrisation
----------------
-
-.. autosummary::
-   :nosignatures:
-   :toctree: ./api/classes
-   :template: autosummary/class.rst
-
-   pygardenia.core.Parameter
    pygardenia.core.CorrectionParameters
+   pygardenia.core.Meteo
+   pygardenia.core.Parameter
+   pygardenia.core.ProgressiveReservoir
    pygardenia.core.RiverParameters
-
-Configuration
--------------
-
-.. autosummary::
-   :nosignatures:
-   :toctree: ./api/classes
-   :template: autosummary/class.rst
-
+   pygardenia.core.ThornthwaiteReservoir
    pygardenia.core.Tree
+   pygardenia.core.Tree.from_csv
+   pygardenia.core.Tree.to_csv
