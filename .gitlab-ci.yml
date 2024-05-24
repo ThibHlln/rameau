@@ -1,7 +1,3 @@
-#workflow:
-#  rules:
-#    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
-
 stages:
   - build
   - publish
@@ -74,7 +70,7 @@ generate-docs:
   stage: document
   image: mambaorg/micromamba
   script:
-        # install dependencies
+    # install dependencies
     - micromamba install --yes --file environment.yml
     - micromamba install --yes --file environment-build.yml
     - micromamba install --yes --file environment-doc.yml
