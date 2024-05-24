@@ -47,7 +47,7 @@ Build = [
 ]
 
 [tool.pytest.ini_options]
-addopts = "-s"
+addopts = "-s" 
 
 [tool.meson-python.args]
 install = ['--tags=runtime, python-runtime, test']
