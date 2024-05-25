@@ -29,12 +29,12 @@ class Model(AbstractWrapper):
     
     Parameters
     ----------
-    tree: dict or `pygardenia.core.Tree`.
-    inputs: dict or `pygardenia.core.inputs.InputCollection`.
-    init_states: dict or `pygardenia.core.inputs.StatesCollection`, optional.
-    simulation_settings: dict or `pygardenia.core.settings.SimulationSettings`, optional.
-    optimization_settings: dict or `pygardenia.core.settings.OptimizationSettings`, optional.
-    forecast_settings: dict or `pygardenia.core.settings.ForecastSettings`, optional.
+    tree: dict or `Tree`.
+    inputs: dict or `InputCollection`.
+    init_states: dict or `StatesCollection`, optional.
+    simulation_settings: dict or `SimulationSettings`, optional.
+    optimization_settings: dict or `OptimizationSettings`, optional.
+    forecast_settings: dict or `ForecastSettings`, optional.
     """
 
     _computed_attributes = (
