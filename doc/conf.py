@@ -33,6 +33,7 @@ extensions = [
     'sphinx.ext.mathjax',
     'sphinx.ext.doctest',
     'sphinx.ext.viewcode',
+    'sphinx.ext.intersphinx',
     # 'sphinx.ext.napoleon',
     'sphinxcontrib.bibtex',
     'numpydoc',
@@ -151,3 +152,15 @@ numpydoc_show_class_members = False
 
 bibtex_bibfiles = ['refs.bib']
 bibtex_reference_style = 'author_year'
+
+# ----------------------------------------------------------------------
+# Options for *intersphinx* extension
+# ----------------------------------------------------------------------
+intersphinx_mapping = {
+    'sphinx': ('https://www.sphinx-doc.org/en/master/',  None),
+    'python': ('https://docs.python.org/3', None),
+    'numpy': ('https://docs.scipy.org/doc/numpy', None),
+    'pandas': ("https://pandas.pydata.org/docs/", None),
+}
+
+intersphinx_cache_limit = 5
