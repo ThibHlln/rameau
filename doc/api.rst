@@ -72,6 +72,18 @@ Settings
 
 ..   pygardenia.core.ForecastSettings
 
+Simulation
+----------
+
+.. autosummary::
+   :nosignatures:
+   :toctree: ./api/classes
+   :template: autosummary/class.rst
+
+   pygardenia.core.Simulation
+   pygardenia.core.OptiSimulation
+   pygardenia.core.ForecastSimulation
+
 Construction
 ------------
 
@@ -133,15 +145,3 @@ Parameters
    pygardenia.core.SnowCorrectionParameters
 
 ..   pygardenia.core.DegreeDayParameters
-
-Simulation
-----------
-
-.. autosummary::
-   :nosignatures:
-   :toctree: ./api/classes
-   :template: autosummary/class.rst
-
-   pygardenia.core.Simulation
-   pygardenia.core.OptiSimulation
-   pygardenia.core.ForecastSimulation
