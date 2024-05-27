@@ -8,6 +8,6 @@
    :maxdepth: 1
    :hidden:
 
-   tutorials/index
+   tutorials
    api
    bibliography

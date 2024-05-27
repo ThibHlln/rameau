@@ -7,5 +7,5 @@ Tutorials
 .. toctree::
    :maxdepth: 1
 
-   getting-started
-   legacy-gardenia
+   tutorials/getting-started
+   tutorials/legacy-gardenia
