@@ -114,7 +114,121 @@ class Model(AbstractWrapper):
         verbose = None
     ) -> OptiSimulation:
         """
-        Run an optimization.
+        Start an optimisation run.
+
+        Parameters
+        ----------
+
+        maxit: `int`, optional
+            Number of iterations for the optimisation algorithm.
+
+        starting_date: `datetime.datetime`, optional
+            The date and time defining the start of the period to consider
+            in the input data for the optimisation run.
+
+        ending_date: `datetime.datetime`, optional
+            The date and time defining the end of the period to consider
+            in the input data for the optimisation run.
+
+        method: `str`, optional
+            The approach to use when several gauged watersheds need to
+            be considered in the optimisation run. This is typically the
+            case when several independent watersheds are considered at
+            once (i.e. batch of lumped watersheds), or when a watershed is
+            considered as a collection of interconnected sub-watersheds
+            (i.e. semi-distributed watershed).
+
+            =================  =========================================
+            method             description
+            =================  =========================================
+            ``'all'``          All the gauged watersheds are optimised
+                               at once. This method is only recommended
+                               for a single lumped watershed or for a
+                               semi-distributed watershed. This is the
+                               default method.
+
+            ``'independent'``  The gauged watersheds are optimised one
+                               after another, based on the order they
+                               are provided in the `Tree`. The optimised
+                               parameter values are sustained between
+                               the optimisation iterations. This method
+                               is only recommended for a batch of lumped
+                               watersheds.
+
+            ``'strahler'``     All the gauged locations with the same
+                               Strahler order are grouped and considered
+                               together. The optimisation is performed
+                               sequentially for each group based on
+                               incresing Strahler order. This method is
+                               onyl recommended for a semi-distributed
+                               watershed.
+            =================  =========================================
+
+        transformation: `str`, optional
+            The function to apply to transform the observed and predicted
+            river flow (Q) before computing the objective function.
+
+            =================  =========================================
+            transformation     description
+            =================  =========================================
+            ``'no'``           No transformation is performed. This is
+                               the default behaviour.
+
+            ``'square root'``  The square root function f(Q) = √Q is
+                               applied.
+
+            ``'inverse'``      The reciprocal function f(Q) = 1/Q is
+                               applied.
+
+            ``'fifth root'``   The fifth root function f(Q) = ⁵√Q is
+                               applied.
+
+            ``'log'``          The natural logarithm function
+                               f(Q) = ln(Q) is applied.
+            =================  =========================================
+
+        river_objective_function: `str`, optional
+            The objective function to use to compare the observed and
+            predicted river flow.
+
+            =========================  =================================
+            river_objective_function   description
+            =========================  =================================
+            ``'nse'``                  The Nash-Sutcliffe Efficiency
+                                       (NSE) metric is used
+                                       (`Nash and Sutcliffe, 1970
+                                       <https://doi.org/10.1016/
+                                       0022-1694(70)90255-6>`_).
+
+            ``'kge'``                  The original Kling-Gupta
+                                       efficiency (KGE) metric is used
+                                       (`Gupta et al., 2009
+                                       <https://doi.org/10.1016/
+                                       j.jhydrol.2009.08.003>`_).
+
+            ``'kge2012'``              The modified Kling-Gupta
+                                       efficiency (KGE\') metric is used
+                                       (`Kling et al., 2012
+                                       <https://doi.org/10.1016/
+                                       j.jhydrol.2012.01.011>`_).
+            =========================  =================================
+
+        selected_watersheds: `list` of `int`, optional
+            The indices of the watersheds to consider in the
+            optimisation run. The indices relate to those in the
+            sequence of watersheds specified in the `Tree`. If not
+            provided, all gauged watersheds are considered.
+
+        verbose: `bool`, optional
+            Whether to display information for each step of the
+            optimisation process. If not provided, no information is
+            displayed.
+
+        Returns
+        -------
+
+        `OptiSimulation`
+
         """
         attrs = {
             "maxit":maxit, "starting_date":starting_date,
