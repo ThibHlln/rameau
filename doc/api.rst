@@ -25,8 +25,8 @@ Tree
    :toctree: ./api/classes
    :template: autosummary/class.rst
 
-
    pygardenia.core.Tree
+
    pygardenia.core.Watershed
 
 Inputs
@@ -36,7 +36,6 @@ Inputs
    :nosignatures:
    :toctree: ./api/classes
    :template: autosummary/class.rst
-
 
 ..   pygardenia.core.InputCollection
 
@@ -81,7 +80,9 @@ Simulation
    :template: autosummary/class.rst
 
    pygardenia.core.Simulation
+
    pygardenia.core.OptiSimulation
+
    pygardenia.core.ForecastSimulation
 
 Construction
@@ -95,7 +96,7 @@ Forcings
    :toctree: ./api/classes
    :template: autosummary/class.rst
 
-   pygardenia.core.Meteo
+..   pygardenia.core.Meteo/
 
 Reservoirs
 ~~~~~~~~~~
@@ -108,7 +109,9 @@ Reservoirs
 ..   pygardenia.core.SnowReservoir
 
    pygardenia.core.ProgressiveReservoir
+
    pygardenia.core.ThornthwaiteReservoir
+
    pygardenia.core.TransferReservoir
 
 ..   pygardenia.core.GroundwaterReservoir
@@ -133,6 +136,7 @@ Parameters
    :template: autosummary/class.rst
 
    pygardenia.core.Parameter
+
    pygardenia.core.CorrectionParameters
 
 ..   pygardenia.core.StorageParameters
@@ -142,6 +146,7 @@ Parameters
 ..   pygardenia.core.GroundwaterParameters
 
    pygardenia.core.RiverParameters
+
    pygardenia.core.SnowCorrectionParameters
 
 ..   pygardenia.core.DegreeDayParameters
