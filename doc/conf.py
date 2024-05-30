@@ -154,8 +154,10 @@ bibtex_bibfiles = ['refs.bib']
 bibtex_reference_style = 'author_year'
 
 # ----------------------------------------------------------------------
-# Options for *intersphinx* extension
+# Options for *sphinx.ext.intersphinx* extension
 # ----------------------------------------------------------------------
+# https://www.sphinx-doc.org/en/master/usage/extensions/intersphinx.html
+
 intersphinx_mapping = {
     'sphinx': ('https://www.sphinx-doc.org/en/master/',  None),
     'python': ('https://docs.python.org/3', None),
