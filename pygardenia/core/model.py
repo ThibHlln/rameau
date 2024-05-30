@@ -258,7 +258,7 @@ class Model(AbstractWrapper):
     def run_forecast(
         self,
         emission_date: Optional[datetime.datetime] = None,
-        scope: Union[int, float] = None,
+        scope: Optional[datetime.timedelta] = None,
         year_members: Optional[list[int]] = None,
         correction: Optional[Literal["no", "halflife", "enkf"]] = None,
         pumping_date: Optional[datetime.datetime] = None,
@@ -267,7 +267,53 @@ class Model(AbstractWrapper):
         norain: bool = None
     ) -> ForecastSimulation:
         """
-        Run a forecast.
+        Start a forecast run.
+
+        Parameters
+        ----------
+
+        emission_date: `datetime.datetime`, optional
+            The date and time for which to issue a forecast.
+
+        scope: `datetime.timedelta`, optional
+            The duration for which to issue a forecast. If not provided,
+            set to one day.
+
+        year_members: `list` of `ìnt`, optional
+
+        correction: `str`, optional
+            The approach to use to correct the initial conditions
+            before issuing a forecast.
+
+            =================  =========================================
+            correction         description
+            =================  =========================================
+            ``'no'``           No correction is performed. This is
+                               the default behaviour.
+
+            ``'halflife'``     A correction using the observation
+                               of the forecast variable on the issue
+                               date is applied and then the correction
+                               is gradually softened overtime based on
+                               a half-life parameter.
+
+            ``'enkf'``         A correction using an ensemble Kalman
+                               filter is used.
+            =================  =========================================
+
+        pumping_date: `datetime.datetime`, optional
+
+        quantiles_output: `bool`, optional
+
+        quantiles: `list` of `int`, optional
+
+        norain: `bool`, optional
+
+        Returns
+        -------
+
+        `ForecastSimulation`
+
         """
         attrs = {
             "emission_date":emission_date, "scope":scope,
