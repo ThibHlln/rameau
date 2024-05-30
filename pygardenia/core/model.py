@@ -90,7 +90,11 @@ class Model(AbstractWrapper):
     @wrap_property(Simulation)
     def run_simulation(self) -> Simulation:
         """
-        Run a simulation.
+        Start a simulation run.
+
+        Returns
+        -------
+        `Simulation`
         """
         sim, err = self._m.run_simulation()
         if err.getStat() != 0:
