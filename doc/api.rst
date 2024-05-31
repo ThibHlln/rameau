@@ -17,6 +17,7 @@ Model
 
    pygardenia.core.Model
 
+
 Tree
 ~~~~
 
@@ -28,6 +29,7 @@ Tree
    pygardenia.core.Tree
 
    pygardenia.core.Watershed
+
 
 Inputs
 ~~~~~~
@@ -45,6 +47,7 @@ Inputs
 
    pygardenia.core.FilePaths
 
+
 States
 ~~~~~~
 
@@ -56,6 +59,7 @@ States
 ..   pygardenia.core.StatesCollection
 
 ..   pygardenia.core.States
+
 
 Settings
 ~~~~~~~~
@@ -85,6 +89,7 @@ Simulation
    pygardenia.core.OptiSimulation
 
    pygardenia.core.ForecastSimulation
+
 
 Construction
 ------------
@@ -117,6 +122,7 @@ Reservoirs
 
 ..   pygardenia.core.GroundwaterReservoir
 
+
 Influences
 ~~~~~~~~~~
 .. autosummary::
@@ -127,6 +133,7 @@ Influences
 ..   pygardenia.core.Pumping
 
    pygardenia.core.PumpingReservoir
+
 
 Parameters
 ~~~~~~~~~~
