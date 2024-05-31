@@ -46,6 +46,8 @@ exclude_patterns = ['_build', 'Thumbs.db', '.DS_Store']
 pygments_style = 'sphinx'
 highlight_language = 'python'
 
+default_role = 'py:obj'
+
 rst_prolog = """
 .. |PET| replace:: :abbr:`PET (Potential EvapoTranspiration)`
 """
