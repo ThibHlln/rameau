@@ -206,7 +206,7 @@ class Model(AbstractWrapper):
                                        <https://doi.org/10.1016/
                                        j.jhydrol.2009.08.003>`_).
 
-            ``'kge2012'``              The modified Kling-Gupta
+            ``'kge_2012'``             The modified Kling-Gupta
                                        efficiency (KGE\') metric is used
                                        (`Kling et al., 2012
                                        <https://doi.org/10.1016/
