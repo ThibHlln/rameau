@@ -65,11 +65,12 @@ Settings
    :toctree: ./api/classes
    :template: autosummary/class.rst
 
-..   pygardenia.core.SimulationSettings
+   pygardenia.core.SimulationSettings
 
-..   pygardenia.core.OptimizationSettings
+   pygardenia.core.OptimizationSettings
 
-..   pygardenia.core.ForecastSettings
+   pygardenia.core.ForecastSettings
+
 
 Simulation
 ----------

@@ -13,6 +13,9 @@ from pygardenia.core.tree import Tree
 from pygardenia.core.simulation import (
     Simulation, OptiSimulation, ForecastSimulation
 )
+from pygardenia.core.settings import (
+    SimulationSettings, OptimizationSettings, ForecastSettings
+)
 from pygardenia.core.model import Model
 
 from pygardenia.core import (
