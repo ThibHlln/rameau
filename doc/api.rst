@@ -102,7 +102,8 @@ Forcings
    :toctree: ./api/classes
    :template: autosummary/class.rst
 
-..   pygardenia.core.Meteo/
+   pygardenia.core.Meteo
+
 
 Reservoirs
 ~~~~~~~~~~
