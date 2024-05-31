@@ -159,8 +159,8 @@ class Model(AbstractWrapper):
                                Strahler order are grouped and considered
                                together. The optimisation is performed
                                sequentially for each group based on
-                               incresing Strahler order. This method is
-                               onyl recommended for a semi-distributed
+                               increasing Strahler order. This method is
+                               only recommended for a semi-distributed
                                watershed.
             =================  =========================================
 
@@ -298,7 +298,7 @@ class Model(AbstractWrapper):
                                a half-life parameter.
 
             ``'enkf'``         A correction using an ensemble Kalman
-                               filter is used.
+                               filter approach is used.
             =================  =========================================
 
         pumping_date: `datetime.datetime`, optional
@@ -374,7 +374,7 @@ class Model(AbstractWrapper):
         tree: Optional[Tree] = None,
     ) -> None:
         """
-        Dump the model to a toml file.
+        Dump the model to a TOML file.
         """
         if tree is None:
             tree = self.tree
@@ -440,6 +440,14 @@ class Model(AbstractWrapper):
     @property
     @wrap_property(SimulationSettings)
     def simulation_settings(self) -> SimulationSettings:
+        """
+        Settings related to a simulation run.
+
+        Returns
+        -------
+
+        `SimulationSettings`
+        """
         return self._m.getSimulationSettings()
     
     @simulation_settings.setter
@@ -451,6 +459,14 @@ class Model(AbstractWrapper):
     @property
     @wrap_property(OptimizationSettings)
     def optimization_settings(self) -> OptimizationSettings:
+        """
+        Settings related to an optimisation run.
+
+        Returns
+        -------
+
+        `OptimizationSettings`
+        """
         return self._m.getOptimizationSettings()
     
     @optimization_settings.setter
@@ -460,15 +476,16 @@ class Model(AbstractWrapper):
     @property
     @wrap_property(ForecastSettings)
     def forecast_settings(self) -> ForecastSettings:
+        """
+        Settings related to a forecast run.
+
+        Returns
+        -------
+
+        `ForecastSettings`
+        """
         return self._m.getForecastSettings()
     
     @forecast_settings.setter
     def forecast_settings(self, v: ForecastSettings) -> None:
         self._m.setForecastSettings(v._m)
-#import pygardenia.core as pg
-#
-#def write_model(model, name):
-#    model.tree.to_csv(f"{name}.csv")
-#    model.input_collection.files.tree = f"{name}.csv"
-#    model.to_toml(f"{name}.toml")
-
