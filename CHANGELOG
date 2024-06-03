@@ -2,9 +2,18 @@
 
 ## [unreleased]
 
+# Added
+- Add a Gardenia parser for version 8.8.*
+
+# Changed
+- Improve base level determination during optimization using linear regression
+- Multiply storage coefficient by 10 during optimization by Rosenbrock
+- Improve the conversion from eros v7.3
+
 # Fixed
 - Fix runtime error when writing files with executable
 - Fix static linking with gcc for windows executable
+- Fix minor bugs related to optimization
 
 ## [0.0.1] - 2024-04-17
 
