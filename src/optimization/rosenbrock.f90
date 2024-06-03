@@ -80,8 +80,8 @@ contains
         self%opt = opt
         self%init_statesc = init_statesc
 
-        ! Transformation of riverobs
         if (allocated(sim%inputc%riverobs%data)) then
+            ! Transformation of riverobs
             self%riverobs = sim%inputc%riverobs
             call self%riverobs%transform(opt%transformation)
         endif
@@ -744,9 +744,6 @@ contains
             endif
             end associate
 
-            call apply_threshold( &
-                bas(i)%edijatno%capacity, bas(i)%edijatno%sw_max &
-            )
             call apply_threshold( &
                 bas(i)%thornthwaite%capacity, bas(i)%thornthwaite%sw_max &
             )
