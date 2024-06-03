@@ -2,10 +2,11 @@ import toml
 import unittest
 import filecmp
 import os
+import shutil
 import pygardenia.utils as pgu
 
 
-class TestErosReader(unittest.TestCase):
+class TestGardeniaParser(unittest.TestCase):
 
     _versions = ('8.8.1',)
     _piezometers = (
@@ -92,3 +93,8 @@ class TestErosReader(unittest.TestCase):
                     )
 
                     os.chdir(root)
+    
+    def tearDown(self):
+        path = os.path.join(os.path.dirname(__file__), "tmp")
+        if os.path.exists(path):
+            shutil.rmtree(path)

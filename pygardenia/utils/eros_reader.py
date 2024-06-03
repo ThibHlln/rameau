@@ -233,10 +233,7 @@ class ErosReader():
             hour = left_int_equal(f.readline())
             minute = left_int_equal(f.readline())
 
-
-            # ----------------------------------------------------------
             # deduce dates from user provided time information
-            # ----------------------------------------------------------
             if (
                     (dt == 4) and (unit != 'Standard')
                     and (fyear != 0) and (month != 0) and (day !=0)
@@ -244,7 +241,6 @@ class ErosReader():
                 input_format["starting_date"] = datetime.datetime(
                     fyear, month, day, hour, minute
                 )
-#
                 label = (
                     'seconds' if unit.startswith("sec")
                     else 'minutes' if unit.startswith("min")
@@ -295,7 +291,6 @@ class ErosReader():
                             fyear + nyear - final, 8 if hydro else 1, 1
                         ) - time_step
                     )
-            # ----------------------------------------------------------
 
             f.readline() # *** Paramètres généraux de la simulation
             f.readline() # Sauvegarde de la pluie efficace
