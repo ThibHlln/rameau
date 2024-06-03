@@ -16,6 +16,7 @@ build_linux:
   script:
     - pip install --break-system-packages cibuildwheel==2.17.0
     - cibuildwheel --output-dir wheelhouse
+  when: manual
   artifacts:
     paths:
       - wheelhouse/

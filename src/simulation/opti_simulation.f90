@@ -297,6 +297,9 @@ contains
             oc => self%outputc &
         )
 
+        ipos_area = 0
+        ipos_pump_coef = 0
+        ipos_min_flow = 0
         n = 0
 
         if (watersheds(ibas)%river%area%opti) then
@@ -332,10 +335,8 @@ contains
 
         tmp = pack( &
                 oc%riverflow_local%data( &
-                    self%iopti_start:self%iopti_end,  &
-                    ibas &
-                ), &
-                y(self%iopti_start:self%iopti_end) /= nodata &
+                    self%iopti_start:self%iopti_end, ibas &
+                ), y(self%iopti_start:self%iopti_end) /= nodata &
             )
         if (ipos_area > 0) then
             ridge%x(ipos_area)%value = tmp
@@ -348,10 +349,8 @@ contains
         if (allocated(self%riverpumping%data)) then
             tmp = pack( &
                     self%riverpumping%data( &
-                        self%iopti_start:self%iopti_end, &
-                        ibas &
-                    ), &
-                    y(self%iopti_start:self%iopti_end) /= nodata &
+                        self%iopti_start:self%iopti_end, ibas &
+                    ), y(self%iopti_start:self%iopti_end) /= nodata &
                 )
             if (ipos_pump_coef > 0) then
                 ridge%x(ipos_pump_coef)%value = tmp
@@ -410,14 +409,15 @@ contains
         integer :: ipos_pump_coef
         real :: r
 
+        associate( &
+            watersheds => self%watershed_tree%watersheds, &
+            nres => self%watershed_tree%watersheds(ibas)%gw%observed_reservoir, &
+            oc => self%outputc &
+        )
+
         ipos_storage = 0
         ipos_base_level = 0
         ipos_pump_coef = 0
-
-        associate(watersheds => self%watershed_tree%watersheds, &
-            nres => self%watershed_tree%watersheds(ibas)%gw%observed_reservoir, &
-            oc => self%outputc)
-
         n = 0
 
         if (watersheds(ibas)%gw%storage%opti_regression) then
@@ -452,9 +452,7 @@ contains
 
         ! GW reservoir level
         tmp = pack( &
-            oc%gw_state(nres)%data( &
-                self%iopti_start:self%iopti_end, ibas &
-            ), &
+            oc%gw_state(nres)%data(self%iopti_start:self%iopti_end, ibas), &
             y(self%iopti_start:self%iopti_end) /= nodata &
         )
 
@@ -465,12 +463,12 @@ contains
                 / watersheds(ibas)%gw%storage%coefficient%value
         endif
 
+        ! Pumping
         if (allocated(self%groundwaterpumping%data)) then
             tmp = pack( &
                 self%groundwaterpumping%data( &
                     self%iopti_start:self%iopti_end, ibas &
-                ), &
-                y(self%iopti_start:self%iopti_end) /= nodata &
+                ), y(self%iopti_start:self%iopti_end) /= nodata &
             )
 
             if (ipos_pump_coef > 0) then
