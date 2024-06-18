@@ -280,6 +280,8 @@ class Model(AbstractWrapper):
             set to one day.
 
         year_members: `list` of `ìnt`, optional
+            The years to consider to form the forecast ensemble members.
+            If not provided, all years in record are considered.
 
         correction: `str`, optional
             The approach to use to correct the initial conditions
@@ -304,10 +306,20 @@ class Model(AbstractWrapper):
         pumping_date: `datetime.datetime`, optional
 
         quantiles_output: `bool`, optional
+            Whether to reduce the forecast ensemble members to specific
+            climatology quantiles. If not provided, all years in record
+            or years specified via the ``year_members`` parameter are
+            considered. The quantiles can be chosen via the ``quantiles``
+            parameter.
 
         quantiles: `list` of `int`, optional
+            The climatology quantiles to include in the forecast ensemble
+            members. Only considered if ``quantiles_output`` is set to
+            `True`.
 
         norain: `bool`, optional
+            Whether to include an extra ensemble member corresponding to
+            a completely rain-free year. Bu default,
 
         Returns
         -------
