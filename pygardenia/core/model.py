@@ -313,13 +313,15 @@ class Model(AbstractWrapper):
             parameter.
 
         quantiles: `list` of `int`, optional
-            The climatology quantiles to include in the forecast ensemble
+            The climatology percentiles to include in the forecast ensemble
             members. Only considered if ``quantiles_output`` is set to
-            `True`.
+            `True`. By default, the percentiles computed are 10, 20, 50,
+            80, and 90.
 
         norain: `bool`, optional
             Whether to include an extra ensemble member corresponding to
-            a completely rain-free year. Bu default,
+            a completely rain-free year. By default, this member is not
+            included in the forecast output.
 
         Returns
         -------
