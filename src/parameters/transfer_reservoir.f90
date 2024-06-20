@@ -23,9 +23,8 @@ module mod_transfer_reservoir
 
 contains
 
-    subroutine transf(self, istep, total_runoff, runoff, seepage, overfl)
+    subroutine transf(self, total_runoff, runoff, seepage, overfl)
         class(transfer_reservoir), intent(inout) :: self
-        integer, intent(in) :: istep
         real, intent(in) :: total_runoff
         real, intent(out) :: runoff
         real, intent(out) :: seepage
@@ -37,10 +36,10 @@ contains
         overfl = 0.
 
         associate ( &
-            t => self%halflife%value(istep), &
+            t => self%halflife%value, &
             r => self%runoffseepage%value, &
             ot => self%overflow%threshold%value, &
-            rt => self%overflow%halflife%value(istep) &
+            rt => self%overflow%halflife%value &
         )
 
         if (ot > 0.) then

@@ -411,7 +411,7 @@ contains
         real :: w
         real :: epsilonp
         real :: tau(2)
-        real, allocatable :: rho(:, :)
+        real :: rho(2)
         real, allocatable :: s(:, :)
         real, allocatable :: up(:, :)
         real, allocatable :: phip(:, :)
@@ -419,8 +419,6 @@ contains
         integer :: i, j, k
         integer :: seed_put, seed_get
 
-
-        allocate(rho(self%inputc%rainfall%ntimestep, 2))
         allocate(s(2, nens))
         allocate(up(2, nens))
         allocate(phip(2, nens))
@@ -429,8 +427,8 @@ contains
         w = 0.
         epsilonp = 0.65
         tau = (/86400., 2 * 86400./)
-        rho(:, 1) = 1 - self%deltat / tau(1)
-        rho(:, 2) = 1 - self%deltat / tau(2)
+        rho(1) = 1 - self%deltat / tau(1)
+        rho(2) = 1 - self%deltat / tau(2)
         s = 0.0
         up = 0.0
         phip = 0.0
@@ -454,7 +452,7 @@ contains
                     ! White noise
                     w = rvs_normal()
                     ! Error time evolution
-                    s(j, k) = rho(i, j) * s(j, k) + sqrt(1 - rho(i, j)**2) * w
+                    s(j, k) = rho(j) * s(j, k) + sqrt(1 - rho(j)**2) * w
                 enddo
             enddo
 

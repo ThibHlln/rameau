@@ -14,7 +14,7 @@ module mod_snow_reservoir
         type(parameter) :: soil_melting = parameter( &
             value=0, lower=0, upper=0, opti=.false., sameas=0 &
         )
-        real, allocatable :: svalue(:)
+        real :: svalue
         real :: mvalue 
         real :: h = 0.
         real :: h_max = 0.
@@ -33,10 +33,8 @@ contains
 
     subroutine init_snow(self, deltat)
         class(snow_reservoir), intent(inout) :: self
-        integer, intent(in) :: deltat(:)
+        integer, intent(in) :: deltat
 
-        if (allocated(self%svalue)) deallocate(self%svalue)
-        allocate(self%svalue(size(deltat)))
 
         self%svalue = self%soil_melting%value * deltat / 86400. / 10.
         self%mvalue = self%max_retention%value * 0.01
@@ -45,10 +43,9 @@ contains
         call self%correction%init()
     end subroutine init_snow
 
-    subroutine production(self, istep, rain, pet, snow, temp, &
+    subroutine production(self, rain, pet, snow, temp, &
             soilmelt, snowmelt, tot_runoff, aet, upet)
         class(snow_reservoir), intent(inout) :: self
-        integer, intent(in) :: istep
         real, intent(in) :: rain
         real, intent(in) :: pet
         real, intent(in) :: snow
@@ -70,8 +67,8 @@ contains
         tempmelt = 0.
         rainmelt = 0.
 
-        call self%soil_melt(istep, soilmelt)
-        call self%degree_day_melt(istep, temp, tempmelt)
+        call self%soil_melt(soilmelt)
+        call self%degree_day_melt(temp, tempmelt)
 
         aet = 0
         upet = 0
@@ -91,9 +88,8 @@ contains
         endif
     end subroutine
     
-    subroutine degree_day_melt(self, istep, temp, melt)
+    subroutine degree_day_melt(self, temp, melt)
         class(snow_reservoir), intent(inout) :: self
-        integer, intent(in) :: istep
         real, intent(in) :: temp
         real, intent(out) :: melt
 
@@ -101,7 +97,7 @@ contains
 
         melt = 0.
         if (temp > self%degree_day%temperature%value) then
-            melt = self%degree_day%cvalue(istep) * &
+            melt = self%degree_day%cvalue * &
                 (temp - self%degree_day%temperature%value)
             h0 = self%h
             self%h = max(h0 - melt, 0.)
@@ -109,17 +105,16 @@ contains
         endif
     end subroutine
 
-    subroutine soil_melt(self, istep, melt)
+    subroutine soil_melt(self, melt)
         class(snow_reservoir), intent(inout) :: self
-        integer, intent(in) :: istep
         real, intent(out) :: melt
 
         real :: h0
 
         melt = 0.
-        if (self%svalue(istep) > 0) then
+        if (self%svalue > 0) then
             h0 = self%h
-            self%h = max(h0 - self%svalue(istep), 0.)
+            self%h = max(h0 - self%svalue, 0.)
             melt = h0 - self%h
         endif
     end subroutine

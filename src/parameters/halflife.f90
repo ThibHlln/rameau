@@ -5,7 +5,7 @@ module mod_halflife
 
     type, public :: halflife
         type(parameter) :: time
-        real, allocatable :: value(:)
+        real :: value = 0.0
     contains
         procedure :: init => init_halflife
         procedure :: init_halflife
@@ -15,7 +15,7 @@ contains
 
     subroutine init_halflife(self, deltat, unit)
         class(halflife), intent(inout) :: self
-        integer, intent(in) :: deltat(:)
+        integer, intent(in) :: deltat
         character(len=*), optional, intent(in) :: unit
 
         character(len=:), allocatable :: punit
@@ -23,9 +23,6 @@ contains
 
         punit = "month"
         if (present(unit)) punit = unit
-
-        if (allocated(self%value)) deallocate(self%value)
-        allocate(self%value(size(deltat)))
 
         if (punit == "month") then
             val = self%time%value * 30.41 * 86400.  ! Months to seconds
@@ -44,5 +41,4 @@ contains
         endif
 
     end subroutine init_halflife
-
 end module mod_halflife

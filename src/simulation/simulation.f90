@@ -19,7 +19,7 @@ module mod_simulation
         type(input) :: groundwaterpumping
         type(tree) :: watershed_tree
         integer :: ntimestep
-        integer, allocatable :: deltat(:)
+        integer :: deltat
         real, allocatable :: area(:)
         real, allocatable :: flow_local(:, :)
         real :: t_min
@@ -85,8 +85,6 @@ contains
         self%inputc => inputc
         self%ntimestep = self%inputc%rainfall%ntimestep
 
-        if (allocated(self%deltat)) deallocate(self%deltat)
-        allocate(self%deltat(self%ntimestep))
         self%deltat = self%inputc%deltat
 
         if (allocated(self%flow_local)) deallocate(self%flow_local)
@@ -179,13 +177,13 @@ contains
             do j = 1, self%watershed_tree%nwatershed
                 if (allocated(self%riverpumping%data)) then
                     call watersheds(j)%pumping%river%pumping_budget( &
-                        i, self%inputc%riverpumping%data(i, j), &
+                        self%inputc%riverpumping%data(i, j), &
                         self%riverpumping%data(i, j) &
                     )
                 endif
                 if (allocated(self%groundwaterpumping%data)) then
                     call watersheds(j)%pumping%gw%pumping_budget( &
-                        i, self%inputc%groundwaterpumping%data(i, j), &
+                        self%inputc%groundwaterpumping%data(i, j), &
                         self%groundwaterpumping%data(i, j) &
                     )
                 endif
@@ -394,7 +392,7 @@ contains
                 endif
             endif
 
-            call watersheds(ibas)%snow%production(istep, &
+            call watersheds(ibas)%snow%production( &
                 rainfall, pet, &
                 snow, temp, &
                 soil_melt_snow, melt_snow, runoff_snow, &
@@ -462,7 +460,7 @@ contains
 
         if (bas%transfer%runoffseepage%value > 0) then
             call bas%transfer%transf( &
-                istep, oc%total_runoff%data(istep, ibas), &
+                oc%total_runoff%data(istep, ibas), &
                 oc%runoff%data(istep, ibas), oc%seepage%data(istep, ibas), &
                 oc%runoff_overflow%data(istep, ibas) &
             )
@@ -472,7 +470,7 @@ contains
             endif
             do i = 1, size(bas%gw%res)
                 call bas%gw%res(i)%drain( &
-                    istep, seepage_gw, flow, &
+                    seepage_gw, flow, &
                     oc%gw_overflow(i)%data(istep, ibas), &
                     oc%gw_state(i)%data(istep, ibas) &
                 )
@@ -511,7 +509,7 @@ contains
         associate( &
             watershed => self%watershed_tree%watersheds(ibas), &
             flow => self%outputc%riverflow%data(istep, ibas), &
-            dt => self%deltat(istep), &
+            dt => self%deltat, &
             oc => self%outputc &
         )
 

@@ -18,7 +18,7 @@ contains
 
     subroutine init_gw_halflife(self, deltat, unit)
         class(gw_halflife), intent(inout) :: self
-        integer, intent(in) :: deltat(:)
+        integer, intent(in) :: deltat
         character(len=*), optional, intent(in) :: unit
 
         if ((self%tdrain%value > 0) .and. (self%tbaseflow%value) > 0.) then

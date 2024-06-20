@@ -30,7 +30,6 @@ contains
         type(my_date), intent(in) :: opti_end
         type(error_type), allocatable, intent(out) :: error
 
-        real :: dt
         integer :: i, j
 
         associate(watersheds => self%watershed_tree%watersheds)
@@ -103,15 +102,6 @@ contains
             (.not. allocated(self%inputc%groundwaterobs%data))) then
             call fatal_error(error, "Groundwater observations needed for optimization.")
             return
-        endif
-
-        if (any(watersheds%river%area%opti)) then
-            dt = real(self%deltat(1))
-            if (.not. all(self%deltat == dt)) then
-                call fatal_error(error, ("Area optimization through regression &
-                                   & not allowed with variable timesteps"))
-                return
-            endif
         endif
 
         ! Adjust opti values
@@ -343,7 +333,7 @@ contains
         else
             ! If no area optimization, remove the contribution
             ridge%y%value = ridge%y%value - &
-                watersheds(ibas)%river%area%value * 1e+3 * tmp / real(dt(1)) ! mm/dt => m3/s and km2 => m2
+                watersheds(ibas)%river%area%value * 1e+3 * tmp / real(dt) ! mm/dt => m3/s and km2 => m2
         endif
 
         if (allocated(self%riverpumping%data)) then
@@ -382,7 +372,7 @@ contains
         endif
 
         if (watersheds(ibas)%river%area%opti) then
-            watersheds(ibas)%river%area%value = ridge%s(ipos_area)  * 1e-3 * real(dt(1)) ! m3/mm to km2
+            watersheds(ibas)%river%area%value = ridge%s(ipos_area)  * 1e-3 * real(dt) ! m3/mm to km2
         endif
         if (watersheds(ibas)%river%minimum_riverflow%opti) then
             watersheds(ibas)%river%minimum_riverflow%value = max(ridge%s(ipos_min_flow), 0.)

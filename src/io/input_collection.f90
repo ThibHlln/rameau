@@ -21,7 +21,7 @@ module mod_input_collection
         type(input) :: riverpumping
         type(input) :: groundwaterobs
         type(input) :: groundwaterpumping
-        integer, allocatable :: deltat(:)
+        integer :: deltat
         type(error_type), allocatable :: error
     contains
         procedure :: init => init_input_collection
@@ -88,7 +88,7 @@ contains
                 t1%rainfall, res)
             pos%groundwaterpumping = res
         endif
-        call pos%set_deltat()
+        pos%deltat = t1%deltat
     end function
 
     subroutine add_obs(t1field, t2field, t1rainfall, res)
@@ -322,19 +322,23 @@ contains
         if (allocated(error)) return
     end subroutine read_input_from_file
 
-    subroutine set_deltat(self)
+    subroutine set_deltat(self, error)
         class(input_collection), intent(inout) :: self
+        type(error_type), allocatable, intent(out) :: error
 
         integer :: ntimestep
         integer(kind=i8), allocatable :: d(:)
 
         ntimestep = self%rainfall%ntimestep
-        if (allocated(self%deltat)) deallocate(self%deltat)
-        allocate(self%deltat(ntimestep))
+
         allocate(d(ntimestep - 1))
         d = self%rainfall%dates(2:)%date_sec - self%rainfall%dates(:ntimestep-1)%date_sec
-        self%deltat(:ntimestep - 1) = int(d, i4)
-        self%deltat(ntimestep) = self%deltat(ntimestep - 1)
+        self%deltat = int(d(ntimestep - 1), kind=i4)
+
+        if (.not. all(self%deltat == d)) then
+            call fatal_error(error, ("Variable timesteps not allowed."))
+            return
+        endif
     end subroutine
 
     subroutine adjust_size(self, field, adjust_field)
@@ -343,7 +347,6 @@ contains
         type(input), intent(out) :: adjust_field
 
         integer :: ntimestep
-        integer :: delta
         integer :: i, j
         integer :: sfd
         integer(kind=i8) :: itmp
@@ -354,11 +357,10 @@ contains
         )
 
         ntimestep = self%rainfall%ntimestep
-        delta = self%deltat(self%rainfall%ntimestep)
         sfd = size(fd, dim=1)
 
         if (fd(sfd) > rd(self%rainfall%ntimestep)) then
-            ntimestep = ntimestep + ceiling(real(fd(sfd) - rd(self%rainfall%ntimestep)) / delta)
+            ntimestep = ntimestep + ceiling(real(fd(sfd) - rd(self%rainfall%ntimestep)) / self%deltat)
         endif
 
 
@@ -367,7 +369,7 @@ contains
         adjust_field%dates(1:self%rainfall%ntimestep) = self%rainfall%dates
         if (ntimestep > self%rainfall%ntimestep) then
             do i = self%rainfall%ntimestep + 1, ntimestep
-                itmp = adjust_field%dates(i - 1)%date_sec + int(delta, kind=i8)
+                itmp = adjust_field%dates(i - 1)%date_sec + int(self%deltat, kind=i8)
                 call adjust_field%dates(i)%init_from_sec(itmp)
             enddo
         endif

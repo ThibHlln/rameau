@@ -153,19 +153,13 @@ contains
         endif
     end subroutine
 
-    subroutine set_forecast_dates(self, deltat, error)
+    subroutine set_forecast_dates(self, deltat)
         class(forecast_control), intent(inout) :: self
-        integer, intent(in) :: deltat(:)
-        type(error_type), allocatable, intent(out) :: error
+        integer, intent(in) :: deltat
 
         integer :: i
 
-        self%deltat = deltat(self%iemission)
-        if (.not. all(deltat == self%deltat)) then
-            call fatal_error(error, "Forecast not allowed with variable timesteps")
-            return
-        endif
-
+        self%deltat = deltat
         self%ntimestep = floor(real(self%fcast%scope%delta_sec) / real(self%deltat))
 
         if (allocated(self%dates)) deallocate(self%dates)
@@ -243,8 +237,7 @@ contains
         call self%set_iemission(inputc%rainfall%dates%date_sec, error)
         if (allocated(error)) return
 
-        call self%set_forecast_dates(inputc%deltat, error)
-        if (allocated(error)) return
+        call self%set_forecast_dates(inputc%deltat)
 
         self%nwatershed = watershed_tree%nwatershed
 

@@ -27,9 +27,8 @@ module mod_groundwater_reservoir
 
 contains
 
-    subroutine drain(self, istep, seepage, flow, overfl, gw_state)
+    subroutine drain(self, seepage, flow, overfl, gw_state)
         class(groundwater_reservoir), intent(inout) :: self
-        integer, intent(in) :: istep
         real, intent(in) :: seepage
         real, intent(out) :: flow
         real, intent(out) :: overfl
@@ -38,12 +37,12 @@ contains
         real :: h0
 
         associate (ot => self%overflow%threshold%value, &
-            rt => self%overflow%halflife%value(istep))
+            rt => self%overflow%halflife%value)
 
         h0 = self%h + seepage
         overfl = 0.
 
-        flow = min(h0 / self%halflife%value(istep), h0)
+        flow = min(h0 / self%halflife%value, h0)
         self%h = h0 - flow
 
         if (ot > 0.) then

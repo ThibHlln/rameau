@@ -26,21 +26,20 @@ module mod_pumping_reservoir
 
 contains
 
-    subroutine pumping_budget(self, istep, qpumping, qg)
+    subroutine pumping_budget(self, qpumping, qg)
         class(pumping_reservoir), intent(inout) :: self
-        integer, intent(in) :: istep
         real, intent(in) :: qpumping
         real, intent(out) :: qg
 
         real :: alimg
 
         self%h = self%h + qpumping
-        alimg = self%h / self%halflife_rise%value(istep)
+        alimg = self%h / self%halflife_rise%value
         self%h = self%h - alimg
         if (abs(self%h) < 1.e-20) self%h = 0.
 
-        qg  = (self%gm + alimg) / self%halflife_fall%value(istep)
-        self%gm = (self%gm + alimg) * (1. - 1. / self%halflife_fall%value(istep))
+        qg  = (self%gm + alimg) / self%halflife_fall%value
+        self%gm = (self%gm + alimg) * (1. - 1. / self%halflife_fall%value)
         if (abs(self%gm) < 1.e-20) self%gm = 0.
     end subroutine pumping_budget
 

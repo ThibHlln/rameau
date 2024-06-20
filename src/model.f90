@@ -406,7 +406,8 @@ contains
 
         call inputc%apply_meteo_weights(self%watershed_tree, error)
         if (allocated(error)) return
-        call inputc%set_deltat()
+        call inputc%set_deltat(error)
+        if (allocated(error)) return
         call inputc%adjust_observation_size()
 
         ! Init ouputc 
@@ -444,7 +445,8 @@ contains
 
         call inputc%apply_meteo_weights(self%watershed_tree, error)
         if (allocated(error)) return
-        call inputc%set_deltat()
+        call inputc%set_deltat(error)
+        if (allocated(error)) return
         call inputc%adjust_observation_size()
 
         call outputc%init( &
@@ -496,7 +498,8 @@ contains
             ! Mandatory since it builds the ntimestep x nwatershed data
             call inputc%apply_meteo_weights(self%watershed_tree, error)
             if (allocated(error)) return
-            call inputc%set_deltat()
+            call inputc%set_deltat(error)
+            if (allocated(error)) return
             call inputc%adjust_observation_size()
 
             call self%forecastc%config_forecast( &
@@ -585,7 +588,7 @@ contains
             n => in_inputc%rainfall%ntimestep, &
             ntimestep => self%forecastc%ntimestep &
         )
-        deltat = int(in_inputc%deltat(n), kind=i8)
+        deltat = int(in_inputc%deltat, kind=i8)
 
         allocate(dates(ntimestep))
 

@@ -8,7 +8,7 @@ module mod_degree_day
         type(parameter) :: temperature = parameter( &
             value=0, lower=-2, upper=2, opti=.false., sameas=0 &
         )
-        real, allocatable :: cvalue(:)
+        real :: cvalue
     contains
         procedure :: init => init_degree_day
     end type degree_day
@@ -17,10 +17,7 @@ contains
 
     subroutine init_degree_day(self, deltat)
         class(degree_day), intent(inout) :: self
-        integer, intent(in) :: deltat(:)
-
-        if (allocated(self%cvalue)) deallocate(self%cvalue)
-        allocate(self%cvalue(size(deltat)))
+        integer, intent(in) :: deltat
 
         self%cvalue = self%coefficient%value * deltat / 86400.
     end subroutine init_degree_day
