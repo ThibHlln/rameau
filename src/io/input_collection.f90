@@ -172,28 +172,28 @@ contains
         type(files), intent(in) :: filenames
         type(error_type), allocatable, intent(out) :: error
         
-        if (filenames%rainfall /= "") then
+        if (trim(filenames%rainfall) /= "") then
             call self%read_input_from_file( &
                 self%rainfall, filenames%rainfall, error &
             )
             if (allocated(error)) return
         endif
 
-        if (filenames%pet /= "") then
+        if (trim(filenames%pet) /= "") then
             call self%read_input_from_file( &
                 self%pet, filenames%pet, error &
             )
             if (allocated(error)) return
         endif
 
-        if (filenames%snow /= "") then
+        if (trim(filenames%snow) /= "") then
             call self%read_input_from_file( &
                 self%snow, filenames%snow, error &
             )
             if (allocated(error)) return
         endif
 
-        if (filenames%temperature /= "") then
+        if (trim(filenames%temperature) /= "") then
             call self%read_input_from_file( &
                 self%temperature, filenames%temperature, error &
             )
@@ -275,7 +275,7 @@ contains
         type(files), intent(in) :: filenames
         type(error_type), allocatable, intent(out) :: error
 
-        if (filenames%riverobs /= "") then
+        if (trim(filenames%riverobs) /= "") then
             call self%read_input_from_file( &
                 self%riverobs, filenames%riverobs, error &
             )
@@ -283,14 +283,14 @@ contains
             self%riverobs%nodata = -2.
         endif
 
-        if (filenames%riverpumping /= "") then
+        if (trim(filenames%riverpumping) /= "") then
             call self%read_input_from_file( &
                 self%riverpumping, filenames%riverpumping, error &
             )
             if (allocated(error)) return
         endif
 
-        if (filenames%groundwaterobs /= "") then
+        if (trim(filenames%groundwaterobs) /= "") then
             call self%read_input_from_file( &
                 self%groundwaterobs, filenames%groundwaterobs, error &
             )
@@ -298,7 +298,7 @@ contains
             self%groundwaterobs%nodata = 9999.
         endif
 
-        if (filenames%groundwaterpumping /= "") then
+        if (trim(filenames%groundwaterpumping) /= "") then
             call self%read_input_from_file( &
                 self%groundwaterpumping, filenames%groundwaterpumping, error &
             )

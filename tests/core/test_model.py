@@ -27,6 +27,7 @@ txt_test_from_toml = """[files]
 pet = "pet"
 rainfall = "rainfall"
 tree = "tree"
+temperature = " "
 [optimization]
 maxit = 250
 starting_date = 1989-01-01

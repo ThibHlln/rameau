@@ -234,7 +234,7 @@ contains
         if (allocated(error)) return
 
         ! Init statesc
-        if (com%filenames%states /= '') then
+        if (trim(com%filenames%states) /= "") then
             call self%init_statesc%config_states_from_file( &
                 com%filenames%states &
             )

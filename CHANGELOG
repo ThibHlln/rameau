@@ -6,6 +6,7 @@
 - Add a Gardenia parser for version 8.8.*
 
 # Changed
+- Blank space interpreted as empty string in toml file paths
 - Now only constant time step allowed.
 - Improve base level determination during optimization using linear regression
 - Multiply storage coefficient by 10 during optimization by Rosenbrock
