@@ -12,6 +12,7 @@
 - Improve the conversion from eros v7.3
 
 # Fixed
+- Confluence basin are now take into account in the simulation
 - Fix runtime error when writing files with executable
 - Fix static linking with gcc for windows executable
 - Fix minor bugs related to optimization

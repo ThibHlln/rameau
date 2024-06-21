@@ -240,8 +240,10 @@ contains
         )
 
         do i = istart, iend
-            call self%production_function(i, ibas)
-            call self%transfer_function(i, ibas)
+            if (.not. watersheds(ibas)%is_confluence) then
+                call self%production_function(i, ibas)
+                call self%transfer_function(i, ibas)
+            endif
             call self%convert_to_model_obs(i, ibas)
         enddo
 
@@ -263,8 +265,12 @@ contains
             watersheds(ibas)%river%concentration%delayed_flow( &
                 self%flow_local(:, ibas), istep)
         call self%riverflow_sum(istep, ibas) ! Intantaneous m3/s
-        oc%riverflow%data(istep, ibas) = oc%riverflow%data(istep, ibas) + &
-            sum(self%delayed_data(istep, ibas))
+        if (watersheds(ibas)%is_confluence) then
+            oc%riverflow%data(istep, ibas) = sum(oc%riverflow%data(istep, watersheds(ibas)%iupstream))
+        else
+            oc%riverflow%data(istep, ibas) = oc%riverflow%data(istep, ibas) + &
+                sum(self%delayed_data(istep, ibas))
+        endif
         call self%watertable_simulation(istep, ibas)
 
         end associate

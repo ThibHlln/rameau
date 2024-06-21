@@ -1,4 +1,5 @@
 import pygardenia.core as pg
+import numpy as np
 import unittest
 import os
 
@@ -8,6 +9,22 @@ class TestOptimizationTouques(unittest.TestCase):
             'data')
         os.chdir(rep)
         self.model = pg.Model.from_toml("touques.toml")
+
+    def test_is_confluence(self):
+        self.model.tree.watersheds[2].is_confluence = True
+        sim = self.model.run_simulation()
+        riverflow = sim.get_output()
+        data = riverflow.iloc[:, [0, 1]].sum(axis=1)
+        np.testing.assert_array_equal(data.values, riverflow.iloc[:, 2].values)
+    
+    def test_is_confluence_no_pumping(self):
+        self.model.tree.watersheds[2].is_confluence = True
+        for wat in self.model.tree.watersheds:
+            wat.pumping.river.coefficient.value = 0.0
+        sim = self.model.run_simulation()
+        riverflow = sim.get_output()
+        data = riverflow.iloc[:, [0, 1]].sum(axis=1)
+        np.testing.assert_array_equal(data.values, riverflow.iloc[:, 2].values)
 
     def test_opti_strahler(self):
         sim = self.model.run_optimization(
@@ -26,7 +43,18 @@ class TestOptimizationTouques(unittest.TestCase):
         )
         scores = sim.get_opti_metrics()
         self.assertGreater(scores.loc['nse', :].mean(), 0.62)
-    
+
+    def test_opti_all_is_confluence(self):
+        self.model.tree.watersheds[2].is_confluence = True
+        sim = self.model.run_optimization(
+            method="all",
+            maxit=25,
+            river_objective_function='nse'
+        )
+        val1 = self.model.tree.watersheds[2].transfer_reservoir.runsee.value
+        val2 = sim.tree.watersheds[2].transfer_reservoir.runsee.value
+        self.assertEqual(val1, val2)
+
     def test_opti_selected_watersheds(self):
         for l in [[1, 2], [3]]:
             sim = self.model.run_optimization(
