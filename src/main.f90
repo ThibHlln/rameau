@@ -1,4 +1,5 @@
 program main
+    use iso_fortran_env, only: stdout => output_unit
     use mod_main
     use serde_error
 
@@ -15,13 +16,24 @@ program main
     character(len=1024) :: file_toml
 
     call get_command_argument(1, file_toml, ilength, ierr)
-    if (ierr /= 0) then
-        error stop "Error in command-line"
+    if (ierr == 0) then
+        select case (file_toml)
+            case ('-h', '--help')
+                call print_help()
+                stop
+            case ('-v', '--version')
+                write(stdout, '(A)') release
+                stop
+        end select
+    else
+        call print_help()
+        stop
     end if
+
 
     call my_model%load_from_toml(trim(file_toml), error)
     if (allocated(error)) then
-        error stop error%message
+        stop error%message
     endif
 
     if (my_model%forecastc%fcast%forecast) then
@@ -37,14 +49,14 @@ program main
         if (my_model%optic%opt%maxit > 0) then
             call my_model%run_optimization(my_sim, error)
             if (allocated(error)) then
-                error stop error%message
+                stop error%message
             endif
             my_model%watershed_tree = my_sim%watershed_tree
         endif
     type is (simulation)
         call my_model%run_simulation(my_sim, error)
         if (allocated(error)) then
-            error stop error%message
+            stop error%message
         endif
     end select
 
@@ -52,13 +64,13 @@ program main
     type is (forecast_simulation)
         call my_model%run_forecast(my_sim, error)
         if (allocated(error)) then
-            error stop error%message
+            stop error%message
         endif
     end select
 
     call my_model%write_outputs_from_toml(my_sim, error)
     if (allocated(error)) then
-        error stop error%message
+        stop error%message
     endif
 
 end program
