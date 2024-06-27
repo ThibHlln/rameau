@@ -50,6 +50,8 @@ groundwater.1.exchanges = {value=0, opti=false, sameas=0, lower=-50, upper=50}
 groundwater.1.halflife_baseflow = {value=20, opti=true, sameas=0, lower=0.1, upper=70}
 """
 
+txt_test_no_tree_file = txt_test_from_toml.replace('"tree"', '""')
+
 txt_test_to_toml = """name = "foo"
 starting_date = 2000-01-01 00:00:00.000
 [files]
@@ -428,8 +430,6 @@ class TestSimulation(unittest.TestCase):
 class TestModelFromToml(unittest.TestCase):
     def setUp(self):
         self.tmpdirname = tempfile.mkdtemp()
-
-    def test_from_toml(self):
         river = RiverParameters(
             area=dict(value=524, opti=False),
             weight=5
@@ -471,14 +471,14 @@ class TestModelFromToml(unittest.TestCase):
             maxit=250,
             starting_date=datetime.datetime(1989, 1, 1),
         )
-        data = np.random.random((5000, 1))
+        self.data = np.random.random((5000, 1))
         inputs = InputCollection(
-            rainfall=data, pet=data
+            rainfall=self.data, pet=self.data
         )
         inputs.file_paths = FilePaths(
             rainfall='rainfall', pet='pet', tree='tree'
         )
-        model_ref = Model(
+        self.model_ref = Model(
             tree=Tree(
                 watersheds=[watershed]
             ),
@@ -491,27 +491,42 @@ class TestModelFromToml(unittest.TestCase):
         fname = self.tmpdirname + '/rainfall'
         with open(fname , 'w') as f:
             f.write("Header\n")
-            np.savetxt(f, data)
+            np.savetxt(f, self.data)
         fname = self.tmpdirname + '/pet'
         with open(fname , 'w') as f:
             f.write("Header\n")
-            np.savetxt(f, data)
+            np.savetxt(f, self.data)
         fname = self.tmpdirname + '/tree'
-        model_ref.tree.to_csv(fname)
-        fname = self.tmpdirname + '/toml_ref.toml'
+        self.model_ref.tree.to_csv(fname)
+        os.chdir(self.tmpdirname)
+
+    def test_from_toml(self):
+        fname = 'toml_ref.toml'
         with open(fname , 'w') as f:
             f.write(txt_test_from_toml)
-        os.chdir(self.tmpdirname)
         model = Model.from_toml('toml_ref.toml')
-        self.assertEqual(model.optimization_settings,  model_ref.optimization_settings)
-        self.assertEqual(model.forecast_settings,  model_ref.forecast_settings)
-        self.assertEqual(model.simulation_settings,  model_ref.simulation_settings)
-        self.assertEqual(model.init_states,  model_ref.init_states)
-        self.assertEqual(model.inputs.file_paths,  model_ref.inputs.file_paths)
-        np.testing.assert_almost_equal(model.inputs.rainfall.data,  model_ref.inputs.rainfall.data, decimal=6)
+
+        self.assertEqual(model.optimization_settings,  self.model_ref.optimization_settings)
+        self.assertEqual(model.forecast_settings,  self.model_ref.forecast_settings)
+        self.assertEqual(model.simulation_settings,  self.model_ref.simulation_settings)
+        self.assertEqual(model.init_states,  self.model_ref.init_states)
+        self.assertEqual(model.inputs.file_paths,  self.model_ref.inputs.file_paths)
+        np.testing.assert_almost_equal(model.inputs.rainfall.data,  self.model_ref.inputs.rainfall.data, decimal=6)
         for key in Watershed._computed_attributes:
             with self.subTest(key):
-                self.assertEqual(model.tree.watersheds[0][key], model_ref.tree.watersheds[0][key])
+                self.assertEqual(model.tree.watersheds[0][key], self.model_ref.tree.watersheds[0][key])
+
+    def test_no_tree_file(self):
+        self.model_ref.inputs.file_paths.tree = ""
+        fname = 'toml_ref.toml'
+        with open(fname , 'w') as f:
+            f.write(txt_test_no_tree_file)
+        model = Model.from_toml('toml_ref.toml')
+
+        self.assertEqual(model.inputs.file_paths,  self.model_ref.inputs.file_paths)
+        for key in Watershed._computed_attributes:
+            with self.subTest(key):
+                self.assertEqual(model.tree.watersheds[0][key], self.model_ref.tree.watersheds[0][key])
     
     def tearDown(self):
         shutil.rmtree(self.tmpdirname, ignore_errors=True)

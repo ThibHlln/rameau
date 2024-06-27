@@ -102,8 +102,12 @@ contains
             com%forecast%quantiles = [10, 20, 50, 80, 90]
         endif
 
-        call bas%watershed_tree%config_tree_from_file(com%filenames%tree, error)
-        if (allocated(error)) return
+        if (trim(com%filenames%tree) /= "") then
+            call bas%watershed_tree%config_tree_from_file(com%filenames%tree, error)
+            if (allocated(error)) return
+        else
+            call bas%watershed_tree%config_default_tree()
+        endif
         call bas%watershed_tree%set_nconfl()
         call bas%watershed_tree%set_strahler_order()
 

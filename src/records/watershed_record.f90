@@ -109,7 +109,7 @@ contains
                     call read_watershed(context, error, input%watersheds(ipos:ipos), child)
                     if (allocated(error)) return
                 else
-                    write(stdout, *) "Warning: watershed ", list(i)%key, " not found"
+                    write(stdout, *) "Warning: watershed ", list(i)%key, " not defined in watersheds tree."
                 endif
             endif
         enddo

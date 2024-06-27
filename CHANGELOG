@@ -7,6 +7,7 @@
 - Add a Gardenia parser for version 8.8.*
 
 # Changed
+- Optional csv file for tree in toml file when only one watershed is required"
 - Blank space interpreted as empty string in toml file paths
 - Now only constant time step allowed.
 - Improve base level determination during optimization using linear regression

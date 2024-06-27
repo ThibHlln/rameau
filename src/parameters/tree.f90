@@ -16,6 +16,7 @@ module mod_tree
     contains
         procedure :: set_nconfl
         procedure :: read_tree_from_file
+        procedure :: config_default_tree
         procedure :: config_tree_from_file
         procedure :: set_strahler_order
         procedure :: set_ngw_reservoir
@@ -26,6 +27,19 @@ module mod_tree
     end type
 
 contains
+
+    subroutine config_default_tree(self)
+        class(tree), intent(inout) :: self
+
+        self%nwatershed = 1
+
+        if (allocated(self%watersheds)) deallocate(self%watersheds)
+        allocate(self%watersheds(self%nwatershed))
+
+        self%watersheds(1)%id_watershed = 1
+        self%watersheds(1)%iwatershed = 1
+        self%watersheds(1)%id_downstream = 0
+    end subroutine
 
     subroutine config_tree_from_file(self, file, error)
         class(tree), intent(inout) :: self
