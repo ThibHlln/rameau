@@ -8,7 +8,7 @@ module mod_groundwater
         real :: weight = 0.
         real, allocatable :: obslim(:)
         type(parameter) :: base_level = parameter( &
-            value=0, opti=.false., sameas=0, lower=0, upper=0 &
+            value=0, opti=.false., sameas=0, lower=0, upper=0, bounds=.false. &
         )
         type(storage) :: storage
         type(groundwater_reservoir), allocatable :: res(:)

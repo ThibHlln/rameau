@@ -7,15 +7,16 @@
 - Add a Gardenia parser for version 8.8.*
 
 # Changed
-- Optional csv file for tree in toml file when only one watershed is required"
+- Remove unused keys in regression parameters when writing to toml
+- Optional csv file for tree in toml file when only one watershed is required
 - Blank space interpreted as empty string in toml file paths
 - Now only constant time step allowed.
 - Improve base level determination during optimization using linear regression
-- Multiply storage coefficient by 10 during optimization by Rosenbrock
+- Multiply storage coefficient by 10 during optimization by Rosenbrock (from gardenia 8.8)
 - Improve the conversion from eros v7.3
 
 # Fixed
-- Confluence basin are now take into account in the simulation
+- Confluence basin taken into account in the simulation
 - Fix runtime error when writing files with executable
 - Fix static linking with gcc for windows executable
 - Fix minor bugs related to optimization

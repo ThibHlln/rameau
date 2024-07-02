@@ -1165,22 +1165,6 @@ contains
                 input(:)%value = val
             endif
 
-            if (list(i)%key == ymin) then
-                call get_value(table, ymin, val, stat=stat, origin=origin)
-                call error_message(ymin, 'real value', stat, &
-                    origin, context, error)
-                if (allocated(error)) return
-                input(:)%lower  = val
-            endif
-
-            if (list(i)%key == ymax) then
-                call get_value(table, ymax, val, stat=stat, origin=origin)
-                call error_message(ymax, 'real value', stat, &
-                    origin, context, error)
-                if (allocated(error)) return
-                input(:)%upper  = val
-            endif
-
             if (list(i)%key == yopti) then
                 call get_value(table, yopti, val2, stat=stat, origin=origin)
                 call error_message(yopti, 'boolean value', stat, &
@@ -1188,13 +1172,31 @@ contains
                 if (allocated(error)) return
                 input(:)%opti = val2
             endif
+            
+            if (input(1)%bounds) then
+                if (list(i)%key == ymin) then
+                    call get_value(table, ymin, val, stat=stat, origin=origin)
+                    call error_message(ymin, 'real value', stat, &
+                        origin, context, error)
+                    if (allocated(error)) return
+                    input(:)%lower  = val
+                endif
 
-            if (list(i)%key == ysameas) then
-                call get_value(table, ysameas, val_int, stat=stat, origin=origin)
-                call error_message(ysameas, 'integer value', stat, &
-                    origin, context, error)
-                if (allocated(error)) return
-                input(:)%sameas = val_int
+                if (list(i)%key == ymax) then
+                    call get_value(table, ymax, val, stat=stat, origin=origin)
+                    call error_message(ymax, 'real value', stat, &
+                        origin, context, error)
+                    if (allocated(error)) return
+                    input(:)%upper  = val
+                endif
+
+                if (list(i)%key == ysameas) then
+                    call get_value(table, ysameas, val_int, stat=stat, origin=origin)
+                    call error_message(ysameas, 'integer value', stat, &
+                        origin, context, error)
+                    if (allocated(error)) return
+                    input(:)%sameas = val_int
+                endif
             endif
         enddo
 

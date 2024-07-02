@@ -75,17 +75,21 @@ contains
             if (all(b%value == value%value)) then
                 call set_value(childs(size(key) + 1)%p, yval, anint(value%value * 1e5)/1e5)
             endif
-            if (all(b%lower == value%lower)) then
-                call set_value(childs(size(key) + 1)%p, ymin, anint(value%lower * 1e5)/1e5)
-            endif
-            if (all(b%upper == value%upper)) then
-                call set_value(childs(size(key) + 1)%p, ymax, anint(value%upper * 1e5)/1e5)
+            if (value%bounds) then
+                if (all(b%lower == value%lower)) then
+                    call set_value(childs(size(key) + 1)%p, ymin, anint(value%lower * 1e5)/1e5)
+                endif
+                if (all(b%upper == value%upper)) then
+                    call set_value(childs(size(key) + 1)%p, ymax, anint(value%upper * 1e5)/1e5)
+                endif
             endif
             if (all(b%opti .eqv. value%opti)) then
                 call set_value(childs(size(key) + 1)%p, yopti, value%opti)
             endif
-            if (all(b%sameas == value%sameas)) then
-                call set_value(childs(size(key) + 1)%p, ysameas, int(value%sameas))
+            if (value%bounds) then
+                if (all(b%sameas == value%sameas)) then
+                    call set_value(childs(size(key) + 1)%p, ysameas, int(value%sameas))
+                endif
             endif
         else
             if ( &
@@ -101,17 +105,21 @@ contains
             if (.not. all(b%value == value%value)) then
                 call set_value(childs(size(key) + 1)%p, yval, anint(value%value * 1e5)/1e5)
             endif
-            if (.not. all(b%lower == value%lower)) then
-                call set_value(childs(size(key) + 1)%p, ymin, anint(value%lower* 1e5)/1e5)
-            endif
-            if (.not. all(b%upper == value%upper)) then
-                call set_value(childs(size(key) + 1)%p, ymax, anint(value%upper * 1e5)/1e5)
+            if (value%bounds) then
+                if (.not. all(b%lower == value%lower)) then
+                    call set_value(childs(size(key) + 1)%p, ymin, anint(value%lower* 1e5)/1e5)
+                endif
+                if (.not. all(b%upper == value%upper)) then
+                    call set_value(childs(size(key) + 1)%p, ymax, anint(value%upper * 1e5)/1e5)
+                endif
             endif
             if (.not. all(b%opti .eqv. value%opti)) then
                 call set_value(childs(size(key) + 1)%p, yopti, value%opti)
             endif
-            if (.not. all(b%sameas == value%sameas)) then
-                call set_value(childs(size(key) + 1)%p, ysameas, int(value%sameas))
+            if (value%bounds) then
+                if (.not. all(b%sameas == value%sameas)) then
+                    call set_value(childs(size(key) + 1)%p, ysameas, int(value%sameas))
+                endif
             endif
         endif
     end subroutine 

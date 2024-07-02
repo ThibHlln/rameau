@@ -104,8 +104,8 @@ correction.rainfall = { value = 0.00000, lower = -10.00000, upper = 10.00000, op
 correction.pet = { value = 0.00000, lower = -15.00000, upper = 15.00000, opti = false, sameas = 0 }
 river.weight = 1.00000
 river.obslim = [ 0.00000, 0.00000 ]
-river.area = { value = 0.20000, lower = 0.10000, upper = 0.30000, opti = true, sameas = 0 }
-river.minimum_riverflow = { value = 0.00000, lower = 0.00000, upper = 0.00000, opti = false, sameas = 0 }
+river.area = { opti = true }
+river.minimum_riverflow = { value = 0.00000, opti = false }
 river.concentration_time = { value = 0.00000, lower = 0.00000, upper = 10.00000, opti = false, sameas = 0 }
 river.propagation_time = { value = 0.00000, lower = 0.00000, upper = 45.00000, opti = false, sameas = 0 }
 thornthwaite.capacity = { value = 0.30000, lower = 0.10000, upper = 0.30000, opti = false, sameas = 0 }
@@ -119,7 +119,7 @@ transfer.overflow.halflife = { value = 0.00000, lower = 0.00100, upper = 20.0000
 groundwater.weight = 0.00000
 groundwater.obslim = [ 0.00000, 0.00000 ]
 groundwater.observed_reservoir = 1
-groundwater.base_level = { value = 0.00000, lower = 0.00000, upper = 0.00000, opti = false, sameas = 0 }
+groundwater.base_level = { value = 0.00000, opti = false }
 groundwater.storage.regression = false
 groundwater.storage.coefficient = { value = 0.20000, lower = 0.10000, upper = 0.30000, opti = true, sameas = 0 }
 groundwater.1.halflife_baseflow = { value = 0.30000, lower = 0.10000, upper = 0.30000, opti = false, sameas = 0 }
@@ -134,16 +134,18 @@ snow.degree_day.coefficient = { value = 0.00000, lower = 0.00100, upper = 7.0000
 snow.degree_day.temperature = { value = 0.00000, lower = -2.00000, upper = 2.00000, opti = false, sameas = 0 }
 snow.retention = { value = 0.00000, lower = 0.00000, upper = 0.00000, opti = false, sameas = 0 }
 snow.melting = { value = 0.00000, lower = 0.00000, upper = 0.00000, opti = false, sameas = 0 }
-pumping.river.coefficient = { value = 1.00000, lower = 0.00000, upper = 0.00000, opti = false, sameas = 0 }
+pumping.river.coefficient = { value = 1.00000, opti = false }
 pumping.river.halflife_rise = { value = 0.00000, lower = 0.05000, upper = 10.00000, opti = false, sameas = 0 }
 pumping.river.halflife_fall = { value = 0.00000, lower = 0.05000, upper = 15.00000, opti = false, sameas = 0 }
-pumping.groundwater.coefficient = { value = 1.00000, lower = 0.00000, upper = 0.00000, opti = false, sameas = 0 }
+pumping.groundwater.coefficient = { value = 1.00000, opti = false }
 pumping.groundwater.halflife_rise = { value = 0.00000, lower = 0.05000, upper = 10.00000, opti = false, sameas = 0 }
 pumping.groundwater.halflife_fall = { value = 0.00000, lower = 0.05000, upper = 15.00000, opti = false, sameas = 0 }
 [watershed.1]
 meteo.columns = [ 1 ]
+river.area = { value = 0.10000 }
 [watershed.2]
 meteo.columns = [ 2 ]
+river.area = { value = 0.20000 }
 """
 
 class TestModel(unittest.TestCase):
@@ -277,6 +279,7 @@ class TestSimulation(unittest.TestCase):
             ),
         }
         watershed1 = Watershed(**watershed_keys)
+        watershed1.river.area.value = 0.1
         watershed2 = Watershed(**watershed_keys)
         tree = Tree(watersheds=[watershed1, watershed2], connection={1:2, 2:0})
         sim_set = SimulationSettings(

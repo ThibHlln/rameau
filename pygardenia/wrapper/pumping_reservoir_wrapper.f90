@@ -74,6 +74,7 @@ contains
         call c_f_pointer(ptr, var)
         call c_f_pointer(ptr2, var2)
         var%coefficient = var2
+        var%coefficient%bounds = .false.
     end subroutine
 
     subroutine pumping_reservoir_get_coefficient(ptr, ptr2) bind(c)

@@ -34,6 +34,7 @@ contains
         call c_f_pointer(ptr, var)
         call c_f_pointer(ptr2, var2)
         var%area = var2
+        var%area%bounds = .false.
     end subroutine
 
     subroutine river_get_area(ptr, ptr2) bind(c)
@@ -54,6 +55,7 @@ contains
         call c_f_pointer(ptr, var)
         call c_f_pointer(ptr2, var2)
         var%minimum_riverflow = var2
+        var%minimum_riverflow%bounds = .false.
     end subroutine
 
     subroutine river_get_minimum_riverflow(ptr, ptr2) bind(c)

@@ -54,6 +54,7 @@ contains
         call c_f_pointer(ptr, var)
         call c_f_pointer(ptr2, var2)
         var%base_level = var2
+        var%base_level%bounds = .false.
     end subroutine
 
     subroutine groundwater_get_baselevel(ptr, ptr2) bind(c)

@@ -8,6 +8,7 @@ module mod_parameter
         real :: upper = 0.
         logical :: opti = .false.
         integer :: sameas = 0
+        logical :: bounds = .true. ! Used only for writing to toml
     end type parameter
 
     interface operator(==)
@@ -29,6 +30,7 @@ contains
         res%upper = t1%upper * const
         res%opti = t1%opti
         res%sameas = t1%sameas
+        res%bounds = t1%bounds
     end function
 
     type(parameter) function parameter_mul_parameter(t1, t2) result(res)
@@ -40,6 +42,7 @@ contains
         res%upper = t1%upper * t2%upper
         res%opti = t1%opti
         res%sameas = t1%sameas
+        res%bounds = t1%bounds
     end function
 
     logical function equal(t1, t2) result(pos)

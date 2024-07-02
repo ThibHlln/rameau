@@ -16,7 +16,7 @@ module mod_pumping_reservoir
             ) &
         )
         type(parameter) :: coefficient = parameter( &
-            value=1, opti=.false. &
+            value=1, opti=.false., bounds=.false. &
         )
         real :: h = 0
         real :: gm = 0
