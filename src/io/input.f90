@@ -12,10 +12,12 @@ module mod_input
 
     private
 
-    integer(i8) :: ii
-    integer :: iul
-
-    public :: check_present_date
+    type :: separator
+        character(len=1) :: sep
+        character(len=17) :: fmt
+        integer :: pos(2)
+        integer :: end
+    end type
 
     type, extends(abstract_input_output), public :: input
     contains
@@ -26,6 +28,20 @@ module mod_input
         procedure :: add
         generic, public :: operator(+) => add
     end type
+
+    type(separator) :: seps(2) = [ &
+        separator( &
+            sep="/", fmt="%d/%m/%Y %H:%M:%S", pos=[3, 3], end=5 &
+        ), &
+        separator( &
+            sep="-", fmt="%Y-%m-%d %H:%M:%S", pos=[5, 3], end=3 &
+        ) &
+    ]
+
+    integer(i8) :: ii
+    integer :: iul
+
+    public :: check_present_date
 
 contains
 
@@ -97,20 +113,28 @@ contains
         logical, intent(out) :: present
         type(error_type), allocatable, intent(out) :: error
 
-        character(len=30) :: buffer
-        integer :: islash
+        character(len=1024) :: buffer
+        character(len=19) :: buffer_date
+        integer :: islash(2)
+        integer :: i
+
 
         call open_file(file, iul, 1, error)
         if (allocated(error)) return
 
         present = .false.
 
-        read (iul, "(A)") buffer
-        islash = index(buffer, "/")
-        
-        if (islash /= 0) then
-            present = .true.
-        endif
+        read (iul, "(A)") buffer ! read the first line of data
+        buffer_date = trim(buffer)
+
+        do i = 1, 2
+            islash(1) = index(buffer_date, seps(i)%sep)
+            islash(2) = index(buffer_date(sum(islash(:1))+1:), seps(i)%sep)
+            if (all(islash == seps(i)%pos)) then
+                present = .true.
+                exit
+            endif
+        enddo
 
         close(iul)
     end subroutine
@@ -137,6 +161,7 @@ contains
 
         do i = 1, self%ntimestep
             read (iul, '(A)', iostat=ierr) buffer
+            buffer = trim(buffer)
             if (present) then
                 call self%parse_dates(buffer, i, ival, error)
             else
@@ -167,28 +192,38 @@ contains
         character(len=:), allocatable :: time_fmt
         character(len=1024) :: message
         character(len=:), allocatable :: tmp
+        integer :: i
+        character(len=19) :: buffer_date
 
-        islash(1) = index(buffer, "/")
-        islash(2) = index(buffer(sum(islash(:1))+1:), "/")
-        islash(3) = index(buffer(sum(islash(:2))+1:), ":")
-        islash(4) = index(buffer(sum(islash(:3))+1:), ":")
-        if ((islash(1) /= 0.) .and. (islash(2) /= 0.)) then
-            time_fmt = "%d/%m/%Y %H:%M:%S"
-            if (islash(3) == 0) then
-                ival = sum(islash(:2)) + 5
-                tmp = buffer(:ival)//' 00:00:00'
-            else if (islash(4) == 0) then
-                ival = sum(islash(:3)) + 3
-                tmp = buffer(:ival)//':00:00'
-            else
-                ival = sum(islash(4:)) + 3
-                tmp = buffer(:ival)//':00'
+        buffer_date = buffer(1:19)
+
+        do i = 1, 2
+            islash(1) = index(buffer_date, seps(i)%sep)
+            islash(2) = index(buffer_date(sum(islash(:1))+1:), seps(i)%sep)
+            if (all(islash(1:2) == seps(i)%pos)) then
+                time_fmt = seps(i)%fmt
+                exit
             endif
-            call self%dates(iline)%init(strptime(tmp, time_fmt))
-        else if ((islash(1) /= 0.)) then
-            write(message, *) 'Error: error in parsing dates in file'
+        enddo
+        
+        if (.not. allocated(time_fmt)) then
+            write(message, *) 'Error in parsing dates in input file.'
             call fatal_error(error, trim(message))
             return
         endif
+
+        islash(3) = index(buffer_date(sum(islash(:2))+1:), ":")
+        islash(4) = index(buffer_date(sum(islash(:3))+1:), ":")
+        if (islash(3) == 0) then
+            ival = sum(islash(:2)) + seps(i)%end
+            tmp = buffer_date(:ival)//'00:00:00'
+        else if (islash(4) == 0) then
+            ival = sum(islash(:3)) + 2
+            tmp = buffer_date(:ival)//':00'
+        else
+            ival = 19
+            tmp = buffer_date
+        endif
+        call self%dates(iline)%init(strptime(tmp, time_fmt))
     end subroutine
 end module mod_input
