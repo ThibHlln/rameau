@@ -5,7 +5,7 @@ module mod_main
 
     implicit none
 
-    character(len=5) :: release = "9.0.1"
+    character(len=5) :: release = "9.0.2"
 
     type(error_type), allocatable, target :: error
     type(model) :: my_model

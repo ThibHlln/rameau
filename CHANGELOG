@@ -1,8 +1,9 @@
 # Changelog
 
-## [unreleased]
+## [0.0.2] - 2024-07-03
 
 # Added
+- Add support for internation format date in input files
 - Add an help to the executable version
 - Add a Gardenia parser for version 8.8.*
 

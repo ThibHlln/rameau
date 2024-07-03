@@ -1,12 +1,14 @@
 [project]
 name = 'pygardenia'
-version = '0.0.1.dev0'
+version = '0.0.2'
 description = 'Hydrological and transport modelling software developed at the French Geological Survey (BRGM)'
 requires-python = '>=3.8'
 readme = 'README.md'
 license = {file = 'LICENSE'}
 authors = [
   {name = 'Vergnes Jean-Pierre', email = 'jp.vergnes@brgm.fr'},
+  {name = 'Hallouin Thibault', email = 't.hallouin@brgm.fr'},
+  {name = 'Jallais Gaëtane', email = 'g.jallais@brgm.fr'},
 ]
 dependencies = [
   "pandas>=2.0.0",
