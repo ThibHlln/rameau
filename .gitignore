@@ -410,3 +410,5 @@ wheelhouse
 # doctest
 _build
 generated
+
+doc/api

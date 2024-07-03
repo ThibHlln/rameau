@@ -11,9 +11,7 @@ Model
 ~~~~~
 
 .. autosummary::
-   :nosignatures:
    :toctree: ./api/classes
-   :template: autosummary/class.rst
 
    pygardenia.core.Model
 
@@ -22,9 +20,7 @@ Tree
 ~~~~
 
 .. autosummary::
-   :nosignatures:
    :toctree: ./api/classes
-   :template: autosummary/class.rst
 
    pygardenia.core.Tree
 
@@ -35,9 +31,7 @@ Inputs
 ~~~~~~
 
 .. autosummary::
-   :nosignatures:
    :toctree: ./api/classes
-   :template: autosummary/class.rst
 
 ..   pygardenia.core.InputCollection
 
@@ -52,9 +46,7 @@ States
 ~~~~~~
 
 .. autosummary::
-   :nosignatures:
    :toctree: ./api/classes
-   :template: autosummary/class.rst
 
 ..   pygardenia.core.StatesCollection
 
@@ -65,9 +57,7 @@ Settings
 ~~~~~~~~
 
 .. autosummary::
-   :nosignatures:
    :toctree: ./api/classes
-   :template: autosummary/class.rst
 
    pygardenia.core.SimulationSettings
 
@@ -80,9 +70,7 @@ Simulation
 ----------
 
 .. autosummary::
-   :nosignatures:
    :toctree: ./api/classes
-   :template: autosummary/class.rst
 
    pygardenia.core.Simulation
 
@@ -98,9 +86,7 @@ Forcings
 ~~~~~~~~
 
 .. autosummary::
-   :nosignatures:
    :toctree: ./api/classes
-   :template: autosummary/class.rst
 
    pygardenia.core.Meteo
 
@@ -109,9 +95,7 @@ Reservoirs
 ~~~~~~~~~~
 
 .. autosummary::
-   :nosignatures:
    :toctree: ./api/classes
-   :template: autosummary/class.rst
 
 ..   pygardenia.core.SnowReservoir
 
@@ -127,9 +111,7 @@ Reservoirs
 Influences
 ~~~~~~~~~~
 .. autosummary::
-   :nosignatures:
    :toctree: ./api/classes
-   :template: autosummary/class.rst
 
 ..   pygardenia.core.Pumping
 
@@ -140,9 +122,7 @@ Parameters
 ~~~~~~~~~~
 
 .. autosummary::
-   :nosignatures:
    :toctree: ./api/classes
-   :template: autosummary/class.rst
 
    pygardenia.core.Parameter
 

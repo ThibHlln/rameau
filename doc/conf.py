@@ -11,25 +11,23 @@
 
 project = 'pygardenia'
 copyright = '2024, BRGM'
-author = 'Jean-Pierre Vergnes'
-release = '0.0.1'
+author = 'Jean-Pierre Vergnes, Thibault Hallouin'
+release = '0.0.3'
 
 # -- General configuration ---------------------------------------------------
 # https://www.sphinx-doc.org/en/master/usage/configuration.html#general-configuration
 
 extensions = [
     'sphinx.ext.duration',
-    'sphinx.ext.doctest',
     'sphinx.ext.autodoc',
     'sphinx.ext.autosummary',
     'sphinx.ext.mathjax',
     'sphinx.ext.doctest',
     'sphinx.ext.viewcode',
     'sphinx.ext.intersphinx',
-    # 'sphinx.ext.napoleon',
+    'sphinx.ext.napoleon',
     'sphinxcontrib.bibtex',
-    'numpydoc',
-    'nbsphinx'
+    'myst_nb',
 ]
 
 templates_path = ['_templates']
@@ -52,9 +50,9 @@ html_static_path = ['_static']
 
 html_css_files = ['custom.css']
 
-html_sidebars = {}
+# html_sidebars = {}
 
-html_baseurl = f'https://hydrogr.github.io/{project.replace("-", "/")}'
+# html_baseurl = f'https://hydrogr.github.io/{project.replace("-", "/")}'
 # html_logo = f'pygardenia_logo.svg'
 # html_favicon = 'pygardenia_favicon.ico'
 
@@ -74,7 +72,7 @@ html_theme_options = {
     ],
     "show_prev_next": False,
     "show_toc_level": 1,
-    # "show_nav_level": 2,
+    "show_nav_level": 2,
     "navbar_align": "content",
     "navbar_start": ["navbar-logo", "version-switcher"],
     "navbar_end": ["theme-switcher", "navbar-icon-links"],
@@ -88,14 +86,7 @@ html_theme_options = {
 }
 
 html_last_updated_fmt = '%b %d, %Y'
-
-html_use_smartypants = True
-
-html_domain_indices = True
 html_use_index = True
-html_split_index = False
-
-html_show_sourcelink = False
 
 # ----------------------------------------------------------------------
 # Options for *sphinx.ext.autosummary* extension
@@ -104,20 +95,15 @@ html_show_sourcelink = False
 
 autosummary_generate = True
 
-autosummary_member_order = 'bysource'
-
 # ----------------------------------------------------------------------
 # Options for *sphinx.ext.autodoc* extension
 # ----------------------------------------------------------------------
 # https://www.sphinx-doc.org/en/master/usage/extensions/autodoc.html
 
 autodoc_member_order = 'bysource'
-
-autodoc_default_flags = ['members', 'inherited-members', 'show-inheritance']
-
-autodoc_typehints = 'none'
-
-autoclass_content = 'both'
+autodoc_default_options = {"members":True}#, "show-inheritance":True}
+autodoc_typehints = 'none' # signature, description, none, both
+autoclass_content = 'class'
 
 # ----------------------------------------------------------------------
 # Options for *sphinx.ext.doctest* extension
@@ -129,13 +115,6 @@ import pandas as pd
 import numpy as np
 import pygardenia.core as pg
 """
-
-# ----------------------------------------------------------------------
-# Options for *numpydoc* extension
-# ----------------------------------------------------------------------
-# https://numpydoc.readthedocs.io/en/latest/index.html
-
-numpydoc_show_class_members = False
 
 # ----------------------------------------------------------------------
 # Options for *sphinxcontrib.bibtex* extension

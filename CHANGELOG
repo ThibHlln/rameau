@@ -2,6 +2,9 @@
 
 ## [unreleased]
 
+# Added
+- Sphinx documentation
+
 # Changed
 - Remove useless csv_file in gardenia parser
 
