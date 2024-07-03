@@ -27,6 +27,7 @@ build_linux:
     - apk add --update --no-cache python3 && ln -sf python3 /usr/bin/python
     - apk add py3-pip
     - pip install --break-system-packages twine
+  when: manual
 
 publish_snapshot:
   image: docker:25.0.0-rc.1-cli-alpine3.19
@@ -40,9 +41,6 @@ publish_snapshot:
     - echo $REGISTRY_NEXUS_USER
     - echo REGISTRY_NEXUS
     - twine upload -u ${REGISTRY_NEXUS_USER} -p ${REGISTRY_NEXUS_PASSWORD} --repository-url ${REGISTRY_NEXUS}/pypi-snapshots/ wheelhouse/*
-  when: manual
-  except:
-    - tags
         
 publish_release:
   image: docker:25.0.0-rc.1-cli-alpine3.19
@@ -56,6 +54,3 @@ publish_release:
     - echo $REGISTRY_NEXUS_USER
     - echo REGISTRY_NEXUS
     - twine upload -u ${REGISTRY_NEXUS_USER} -p ${REGISTRY_NEXUS_PASSWORD} --repository-url ${REGISTRY_NEXUS}/pypi-releases/ wheelhouse/*
-  when: manual
-  only:
-    - tags
