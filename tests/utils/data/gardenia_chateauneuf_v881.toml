@@ -1,19 +1,14 @@
 starting_date = 2010-01-01 00:00:00
 
 [files]
-rainfall = "data/RR_28386001.prn"
-pet = "data/ETPMON_28070001.prn"
-riverobs = "data/debit-H418041101.prn"
-groundwaterobs = "data/niveau-02542X0035_P.prn"
+rainfall = "data/fake_rainfall.prn"
+pet = "data/fake_pet.prn"
+riverobs = "data/fake_riverflow.prn"
+groundwaterobs = "data/fake_groundwaterobs.prn"
 temperature = ""
 snow = ""
-forecast_rainfall = ""
-forecast_pet = ""
-forecast_temperature = ""
-forecast_snow = ""
 riverpumping = ""
 groundwaterpumping = ""
-tree = "/mnt/c/Users/hallouin/PycharmProjects/gardenia9/gardenia9/tests/utils/tmp/gardenia_chateauneuf_v881.csv"
 
 [input_format]
 meteo_files = false

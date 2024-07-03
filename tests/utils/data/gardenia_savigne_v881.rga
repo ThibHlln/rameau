@@ -1,16 +1,16 @@
 savigne-l'eveque
  #<V8.2># --- Fin du texte libre --- ; Ne pas modifier/retirer cette ligne
-config/auto.gar                                                       = Paramètres et Options
-data/RR-72351002.prn                                                  = Pluies
-data/ETPMON-72181001.prn                                              = Évapo-Transpirations Potentielles (ETP)
-data/debit-M043401010.prn                                             = Débits de Rivière
-data/niveau-03228X0048_F.prn                                          = Niveaux de Nappe
-                                                                      = Températures de l'air
-                                                                      = Précipitations Neigeuses
-                                                                      = Pluies pour Prévision
-                                                                      = ETP pour Prévision
-                                                                      = Températures pour Prévision
-                                                                      = Précipitations neigeuses pour Prévision
+config/auto.gar                                                       = Paramï¿½tres et Options
+data/fake_rainfall.prn                                                = Pluies
+data/fake_pet.prn                                                     = ï¿½vapo-Transpirations Potentielles (ETP)
+data/fake_riverflow.prn                                               = Dï¿½bits de Riviï¿½re
+data/fake_groundwaterobs.prn                                          = Niveaux de Nappe
+                                                                      = Tempï¿½ratures de l'air
+                                                                      = Prï¿½cipitations Neigeuses
+                                                                      = Pluies pour Prï¿½vision
+                                                                      = ETP pour Prï¿½vision
+                                                                      = Tempï¿½ratures pour Prï¿½vision
+                                                                      = Prï¿½cipitations neigeuses pour Prï¿½vision
                                                                       = Injections/Pompages
-                                                                      = Mailles météo et Pondérations
+                                                                      = Mailles mï¿½tï¿½o et Pondï¿½rations
 

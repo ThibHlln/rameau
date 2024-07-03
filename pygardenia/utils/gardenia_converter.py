@@ -70,8 +70,7 @@ def _parse_file(filepath, extension, version):
 
 def convert_rga_gar_to_toml(
         rga_file: str, gar_file: str,
-        toml_file: str, csv_file: str,
-        gardenia_version: str
+        toml_file: str, gardenia_version: str
 ):
     """Function to convert legacy Gardenia RGA and GAR files into TOML
     configuration file.
@@ -87,10 +86,6 @@ def convert_rga_gar_to_toml(
     toml_file: `str`
         Path to the Gardenia TOML file (with extension *.toml) to create
         to store the `Model` settings.
-
-    csv_file: `str`
-        Path to the Gardenia CSV file (with extension *.csv) to create
-        to store the connections `Tree`.
 
     gardenia_version: `str`
         Number of the version of the Gardenia model for which RGA/GAR
@@ -159,15 +154,8 @@ def convert_rga_gar_to_toml(
         if not found:
             content_categorised['root'][key_path] = value
 
-    # add path to tree to content
-    content_categorised['files']['tree'] = f'"{csv_file}"'
-
-    # write connection to CSV file
-    pathlib.Path(os.path.dirname(csv_file)).mkdir(parents=True, exist_ok=True)
-    with open(csv_file, 'w') as f:
-        f.write("Watershed Downstream\n1 0\n")
-
     # write content to TOML file
+    pathlib.Path(os.path.dirname(toml_file)).mkdir(parents=True, exist_ok=True)
     with open(toml_file, 'w') as f:
         for key, value in content_categorised['root'].items():
             f.write(f'{key} = {value}\n')
@@ -187,7 +175,7 @@ def convert_rga_gar_to_toml(
 
 def create_model_from_rga_gar(
         rga_file: str, gar_file: str, gardenia_version: str,
-        toml_file: str = None, csv_file: str = None
+        toml_file: str = None
 ) -> pygardenia.core.Model:
     """Function to create a `Model` from legacy Gardenia RGA and GAR files.
 
@@ -208,11 +196,6 @@ def create_model_from_rga_gar(
         to store the `Model` settings. If not provided, a temporary file
         is created.
 
-    csv_file: `str`, optional
-        Path to the Gardenia CSV file (with extension *.csv) to create
-        to store the connections `Tree`. If not provided, a temporary file
-        is created.
-
     Returns
     -------
     `pygardenia.core.Model`
@@ -221,20 +204,15 @@ def create_model_from_rga_gar(
     with tempfile.NamedTemporaryFile(
             mode='w', suffix='.toml', delete=False
     ) as tmp_toml:
-        with tempfile.NamedTemporaryFile(
-                mode='w', suffix='.csv', delete=False
-        ) as tmp_csv:
-            toml_file = toml_file if toml_file else tmp_toml.name
-            csv_file = csv_file if csv_file else tmp_csv.name
+        toml_file = toml_file if toml_file else tmp_toml.name
 
-            convert_rga_gar_to_toml(
-                rga_file=rga_file,
-                gar_file=gar_file,
-                toml_file=toml_file,
-                csv_file=csv_file,
-                gardenia_version=gardenia_version
-            )
+        convert_rga_gar_to_toml(
+            rga_file=rga_file,
+            gar_file=gar_file,
+            toml_file=toml_file,
+            gardenia_version=gardenia_version
+        )
 
-            model = pygardenia.core.Model.from_toml(toml_file)
+        model = pygardenia.core.Model.from_toml(toml_file)
 
     return model

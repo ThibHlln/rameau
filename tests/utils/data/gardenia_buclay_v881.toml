@@ -1,19 +1,14 @@
 starting_date = 1994-01-01 00:00:00
 
 [files]
-rainfall = "data/RR-69029001.prn"
-pet = "data/ETPMON-69029001.prn"
+rainfall = "data/fake_rainfall.prn"
+pet = "data/fake_pet.prn"
 riverobs = ""
-groundwaterobs = "data/niveau-07231C0252_BUCLAY.prn"
+groundwaterobs = "data/fake_groundwaterobs.prn"
 temperature = ""
 snow = ""
-forecast_rainfall = ""
-forecast_pet = ""
-forecast_temperature = ""
-forecast_snow = ""
 riverpumping = ""
 groundwaterpumping = ""
-tree = "/mnt/c/Users/hallouin/PycharmProjects/gardenia9/gardenia9/tests/utils/tmp/gardenia_buclay_v881.csv"
 
 [input_format]
 meteo_files = false

@@ -1,9 +1,9 @@
 import tomlkit
 import unittest
-import filecmp
 import os
 import shutil
 import pygardenia.utils as pgu
+from pygardenia.core import Model
 
 
 class TestGardeniaParser(unittest.TestCase):
@@ -35,10 +35,6 @@ class TestGardeniaParser(unittest.TestCase):
                             os.path.dirname(__file__),
                             f"tmp/gardenia_{pz}_v{tg}.toml"
                         ),
-                        csv_file=os.path.join(
-                            os.path.dirname(__file__),
-                            f"tmp/gardenia_{pz}_v{tg}.csv"
-                        ),
                         gardenia_version=vn
                     )
 
@@ -57,24 +53,7 @@ class TestGardeniaParser(unittest.TestCase):
                         ))
                     )
 
-                    tml1['files']['tree'] = ''
-                    tml2['files']['tree'] = ''
-
                     self.assertEqual(tml1, tml2)
-
-                    # check content of CSV file
-                    self.assertTrue(
-                        filecmp.cmp(
-                            os.path.join(
-                                os.path.dirname(__file__),
-                                f"tmp/gardenia_{pz}_v{tg}.csv"
-                            ),
-                            os.path.join(
-                                os.path.dirname(__file__),
-                                f"data/gardenia_{pz}_v{tg}.csv"
-                            )
-                        )
-                    )
 
     def test_creating_model_from_legacy_gardenia_files(self):
         for vn in self._versions:
@@ -86,11 +65,12 @@ class TestGardeniaParser(unittest.TestCase):
 
                     os.chdir(os.path.join(root, 'data'))
 
-                    pgu.create_model_from_rga_gar(
+                    model = pgu.create_model_from_rga_gar(
                         rga_file=f"gardenia_{pz}_v{tg}.rga",
                         gar_file=f"gardenia_{pz}_v{tg}.gar",
                         gardenia_version=vn
                     )
+                    self.assertIsInstance(model, Model)
 
                     os.chdir(root)
     
