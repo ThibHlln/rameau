@@ -106,10 +106,8 @@ def convert_rga_gar_to_toml(
     gardenia_version = '.'.join(gardenia_version.split('.')[0:2])
 
     # parse RGA/GAR content
-    content = (
-        _parse_file(rga_file, 'rga', gardenia_version)
-        | _parse_file(gar_file, 'gar', gardenia_version)
-    )
+    content = _parse_file(rga_file, 'rga', gardenia_version)
+    content.update(_parse_file(gar_file, 'gar', gardenia_version))
 
     # reorganise content into categories
     categories = [
