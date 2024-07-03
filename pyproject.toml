@@ -17,7 +17,8 @@ dependencies = [
 [project.optional-dependencies]
 test = [
   'pytest',
-  'pytest-subtests'
+  'pytest-subtests',
+  'toml'
 ]
 build = [
   'spin',
