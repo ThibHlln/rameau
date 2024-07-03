@@ -56,7 +56,7 @@ addopts = "-s"
 install = ['--tags=runtime, python-runtime, test']
 
 [tool.cibuildwheel]
-test-requires = ["pytest", "pytest-subtests"]
+test-requires = ["pytest", "pytest-subtests", "tomlkit"]
 test-command = "pytest {package}/tests"
 
 # Disable building PyPy wheels on all platforms
