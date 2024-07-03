@@ -10,6 +10,7 @@ Welcome to pygardenia's documentation!
    :maxdepth: 2
    :caption: Contents:
 
+   tutorials
    api
    references
 

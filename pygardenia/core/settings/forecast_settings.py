@@ -36,7 +36,7 @@ class ForecastSettings(AbstractWrapper):
     def __init__(
             self,
             emission_date: Optional[datetime.datetime] = None,
-            scope: Union[int, float] = datetime.timedelta(1),
+            scope: Optional[datetime.timedelta] = datetime.timedelta(1),
             year_members: Optional[list[int]] = None,
             correction: Optional[Literal["no", "halflife", "enkf"]] = None,
             pumping_date: Optional[datetime.datetime] = None,

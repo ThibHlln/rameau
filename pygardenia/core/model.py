@@ -29,12 +29,12 @@ class Model(AbstractWrapper):
     
     Parameters
     ----------
-    tree: dict or :py:class:`pygardenia.core.Tree`.
-    inputs: dict or :py:class:`pygardenia.core.inputs.InputCollection`.
-    init_states: dict or :py:class:`pygardenia.core.inputs.StatesCollection`, optionnal.
-    simulation_settings: dict or :py:class:`pygardenia.core.settings.SimulationSettings`, optionnal.
-    optimization_settings: dict or :py:class:`pygardenia.core.settings.OptimizationSettings`, optionnal.
-    forecast_settings: dict or :py:class:`pygardenia.core.settings.ForecastSettings`, optionnal.
+    tree: dict or `Tree`.
+    inputs: dict or `InputCollection`.
+    init_states: dict or `StatesCollection`, optional.
+    simulation_settings: dict or `SimulationSettings`, optional.
+    optimization_settings: dict or `OptimizationSettings`, optional.
+    forecast_settings: dict or `ForecastSettings`, optional.
     """
 
     _computed_attributes = (
@@ -90,7 +90,11 @@ class Model(AbstractWrapper):
     @wrap_property(Simulation)
     def run_simulation(self) -> Simulation:
         """
-        Run a simulation.
+        Start a simulation run.
+
+        Returns
+        -------
+        `Simulation`
         """
         sim, err = self._m.run_simulation()
         if err.getStat() != 0:
@@ -110,7 +114,121 @@ class Model(AbstractWrapper):
         verbose = None
     ) -> OptiSimulation:
         """
-        Run an optimization.
+        Start an optimisation run.
+
+        Parameters
+        ----------
+
+        maxit: `int`, optional
+            Number of iterations for the optimisation algorithm.
+
+        starting_date: `datetime.datetime`, optional
+            The date and time defining the start of the period to consider
+            in the input data for the optimisation run.
+
+        ending_date: `datetime.datetime`, optional
+            The date and time defining the end of the period to consider
+            in the input data for the optimisation run.
+
+        method: `str`, optional
+            The approach to use when several gauged watersheds need to
+            be considered in the optimisation run. This is typically the
+            case when several independent watersheds are considered at
+            once (i.e. batch of lumped watersheds), or when a watershed is
+            considered as a collection of interconnected sub-watersheds
+            (i.e. semi-distributed watershed).
+
+            =================  =========================================
+            method             description
+            =================  =========================================
+            ``'all'``          All the gauged watersheds are optimised
+                               at once. This method is only recommended
+                               for a single lumped watershed or for a
+                               semi-distributed watershed. This is the
+                               default method.
+
+            ``'independent'``  The gauged watersheds are optimised one
+                               after another, based on the order they
+                               are provided in the `Tree`. The optimised
+                               parameter values are sustained between
+                               the optimisation iterations. This method
+                               is only recommended for a batch of lumped
+                               watersheds.
+
+            ``'strahler'``     All the gauged locations with the same
+                               Strahler order are grouped and considered
+                               together. The optimisation is performed
+                               sequentially for each group based on
+                               increasing Strahler order. This method is
+                               only recommended for a semi-distributed
+                               watershed.
+            =================  =========================================
+
+        transformation: `str`, optional
+            The function to apply to transform the observed and predicted
+            river flow (Q) before computing the objective function.
+
+            =================  =========================================
+            transformation     description
+            =================  =========================================
+            ``'no'``           No transformation is performed. This is
+                               the default behaviour.
+
+            ``'square root'``  The square root function f(Q) = √Q is
+                               applied.
+
+            ``'inverse'``      The reciprocal function f(Q) = 1/Q is
+                               applied.
+
+            ``'fifth root'``   The fifth root function f(Q) = ⁵√Q is
+                               applied.
+
+            ``'log'``          The natural logarithm function
+                               f(Q) = ln(Q) is applied.
+            =================  =========================================
+
+        river_objective_function: `str`, optional
+            The objective function to use to compare the observed and
+            predicted river flow.
+
+            =========================  =================================
+            river_objective_function   description
+            =========================  =================================
+            ``'nse'``                  The Nash-Sutcliffe Efficiency
+                                       (NSE) metric is used
+                                       (`Nash and Sutcliffe, 1970
+                                       <https://doi.org/10.1016/
+                                       0022-1694(70)90255-6>`_).
+
+            ``'kge'``                  The original Kling-Gupta
+                                       efficiency (KGE) metric is used
+                                       (`Gupta et al., 2009
+                                       <https://doi.org/10.1016/
+                                       j.jhydrol.2009.08.003>`_).
+
+            ``'kge_2012'``             The modified Kling-Gupta
+                                       efficiency (KGE\') metric is used
+                                       (`Kling et al., 2012
+                                       <https://doi.org/10.1016/
+                                       j.jhydrol.2012.01.011>`_).
+            =========================  =================================
+
+        selected_watersheds: `list` of `int`, optional
+            The indices of the watersheds to consider in the
+            optimisation run. The indices relate to those in the
+            sequence of watersheds specified in the `Tree`. If not
+            provided, all gauged watersheds are considered.
+
+        verbose: `bool`, optional
+            Whether to display information for each step of the
+            optimisation process. If not provided, no information is
+            displayed.
+
+        Returns
+        -------
+
+        `OptiSimulation`
+
         """
         attrs = {
             "maxit":maxit, "starting_date":starting_date,
@@ -140,7 +258,7 @@ class Model(AbstractWrapper):
     def run_forecast(
         self,
         emission_date: Optional[datetime.datetime] = None,
-        scope: Union[int, float] = None,
+        scope: Optional[datetime.timedelta] = None,
         year_members: Optional[list[int]] = None,
         correction: Optional[Literal["no", "halflife", "enkf"]] = None,
         pumping_date: Optional[datetime.datetime] = None,
@@ -149,7 +267,67 @@ class Model(AbstractWrapper):
         norain: bool = None
     ) -> ForecastSimulation:
         """
-        Run a forecast.
+        Start a forecast run.
+
+        Parameters
+        ----------
+
+        emission_date: `datetime.datetime`, optional
+            The date and time for which to issue a forecast.
+
+        scope: `datetime.timedelta`, optional
+            The duration for which to issue a forecast. If not provided,
+            set to one day.
+
+        year_members: `list` of `ìnt`, optional
+            The years to consider to form the forecast ensemble members.
+            If not provided, all years in record are considered.
+
+        correction: `str`, optional
+            The approach to use to correct the initial conditions
+            before issuing a forecast.
+
+            =================  =========================================
+            correction         description
+            =================  =========================================
+            ``'no'``           No correction is performed. This is
+                               the default behaviour.
+
+            ``'halflife'``     A correction using the observation
+                               of the forecast variable on the issue
+                               date is applied and then the correction
+                               is gradually softened overtime based on
+                               a half-life parameter.
+
+            ``'enkf'``         A correction using an ensemble Kalman
+                               filter approach is used.
+            =================  =========================================
+
+        pumping_date: `datetime.datetime`, optional
+
+        quantiles_output: `bool`, optional
+            Whether to reduce the forecast ensemble members to specific
+            climatology quantiles. If not provided, all years in record
+            or years specified via the ``year_members`` parameter are
+            considered. The quantiles can be chosen via the ``quantiles``
+            parameter.
+
+        quantiles: `list` of `int`, optional
+            The climatology percentiles to include in the forecast ensemble
+            members. Only considered if ``quantiles_output`` is set to
+            `True`. By default, the percentiles computed are 10, 20, 50,
+            80, and 90.
+
+        norain: `bool`, optional
+            Whether to include an extra ensemble member corresponding to
+            a completely rain-free year. By default, this member is not
+            included in the forecast output.
+
+        Returns
+        -------
+
+        `ForecastSimulation`
+
         """
         attrs = {
             "emission_date":emission_date, "scope":scope,
@@ -210,7 +388,7 @@ class Model(AbstractWrapper):
         tree: Optional[Tree] = None,
     ) -> None:
         """
-        Dump the model to a toml file.
+        Dump the model to a TOML file.
         """
         if tree is None:
             tree = self.tree
@@ -276,6 +454,14 @@ class Model(AbstractWrapper):
     @property
     @wrap_property(SimulationSettings)
     def simulation_settings(self) -> SimulationSettings:
+        """
+        Settings related to a simulation run.
+
+        Returns
+        -------
+
+        `SimulationSettings`
+        """
         return self._m.getSimulationSettings()
     
     @simulation_settings.setter
@@ -287,6 +473,14 @@ class Model(AbstractWrapper):
     @property
     @wrap_property(OptimizationSettings)
     def optimization_settings(self) -> OptimizationSettings:
+        """
+        Settings related to an optimisation run.
+
+        Returns
+        -------
+
+        `OptimizationSettings`
+        """
         return self._m.getOptimizationSettings()
     
     @optimization_settings.setter
@@ -296,15 +490,16 @@ class Model(AbstractWrapper):
     @property
     @wrap_property(ForecastSettings)
     def forecast_settings(self) -> ForecastSettings:
+        """
+        Settings related to a forecast run.
+
+        Returns
+        -------
+
+        `ForecastSettings`
+        """
         return self._m.getForecastSettings()
     
     @forecast_settings.setter
     def forecast_settings(self, v: ForecastSettings) -> None:
         self._m.setForecastSettings(v._m)
-#import pygardenia.core as pg
-#
-#def write_model(model, name):
-#    model.tree.to_csv(f"{name}.csv")
-#    model.input_collection.files.tree = f"{name}.csv"
-#    model.to_toml(f"{name}.toml")
-
