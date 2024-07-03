@@ -1,4 +1,4 @@
-import toml
+import tomlkit
 import unittest
 import filecmp
 import os
@@ -44,21 +44,21 @@ class TestGardeniaParser(unittest.TestCase):
 
                     # check content of TOML file
                     # (skipping comparison of paths to tree files)
-                    tml1 = toml.load(
-                        os.path.join(
+                    tml1 = tomlkit.load(
+                        open(os.path.join(
                             os.path.dirname(__file__),
                             f"tmp/gardenia_{pz}_v{tg}.toml"
-                        )
+                        ))
                     )
-                    tml2 = toml.load(
-                        os.path.join(
+                    tml2 = tomlkit.load(
+                        open(os.path.join(
                             os.path.dirname(__file__),
                             f"data/gardenia_{pz}_v{tg}.toml"
-                        )
+                        ))
                     )
 
-                    tml1['files']['tree'] = None
-                    tml2['files']['tree'] = None
+                    tml1['files']['tree'] = ''
+                    tml2['files']['tree'] = ''
 
                     self.assertEqual(tml1, tml2)
 
