@@ -106,6 +106,12 @@ autodoc_typehints = 'none' # signature, description, none, both
 autoclass_content = 'class'
 
 # ----------------------------------------------------------------------
+# Options for *sphinx.ext.napoleon* extension
+# ----------------------------------------------------------------------
+# https://www.sphinx-doc.org/en/master/usage/extensions/napoleon.html
+
+
+# ----------------------------------------------------------------------
 # Options for *sphinx.ext.doctest* extension
 # ----------------------------------------------------------------------
 # https://www.sphinx-doc.org/en/master/usage/extensions/doctest.html

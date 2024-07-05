@@ -25,16 +25,56 @@ from pygardenia._typing import MethodType, TransformationType, ObjFunctionType
 
 class Model(AbstractWrapper):
     """
-    Pygardenia model.
+    Define a pygardenia model.
     
     Parameters
     ----------
-    tree: dict or `Tree`.
-    inputs: dict or `InputCollection`.
-    init_states: dict or `StatesCollection`, optional.
-    simulation_settings: dict or `SimulationSettings`, optional.
-    optimization_settings: dict or `OptimizationSettings`, optional.
-    forecast_settings: dict or `ForecastSettings`, optional.
+    tree: dict or `Tree`
+        Watershed connection tree.
+
+    inputs: dict or `InputCollection`
+        Model input data.
+
+    init_states: dict or `StatesCollection`, optional
+        Model initial states.
+
+    simulation_settings: dict or `SimulationSettings`, optional
+        Settings related to an simulation run.
+
+    optimization_settings: dict or `OptimizationSettings`, optional
+        Settings related to an optimization run.
+
+    forecast_settings: dict or `ForecastSettings`, optional
+        Settings related to a forecast run.
+    
+    Returns
+    -------
+    `Model`
+
+    Examples
+    --------
+    Constructing model from `Tree` and `InputCollection`.
+
+    >>> data = np.array([0.1, 0.2, 0.3])
+    >>> model = pg.Model(
+    ...     tree=pg.Tree(watersheds=[{}]),
+    ...     inputs=pg.inputs.InputCollection(rainfall=data, pet=data)
+    ... )
+    >>> model.inputs.rainfall.data
+    array([[0.1 ],
+       [0.2 ],
+       [0.3]], dtype=float32)
+
+    Constructing model from `dict`.
+
+    >>> model = pg.Model(
+    ...     tree=dict(watersheds=[{}]),
+    ...     inputs=dict(rainfall=data, pet=data)
+    ... )
+    >>> model.inputs.rainfall.data
+    array([[0.1 ],
+       [0.2 ],
+       [0.3]], dtype=float32)
     """
 
     _computed_attributes = (
@@ -191,29 +231,23 @@ class Model(AbstractWrapper):
             The objective function to use to compare the observed and
             predicted river flow.
 
-            =========================  =================================
+            =========================  ===================================
             river_objective_function   description
-            =========================  =================================
+            =========================  ===================================
             ``'nse'``                  The Nash-Sutcliffe Efficiency
                                        (NSE) metric is used
-                                       (`Nash and Sutcliffe, 1970
-                                       <https://doi.org/10.1016/
-                                       0022-1694(70)90255-6>`_).
+                                       :cite:p:`1970:nash_river`.
 
             ``'kge'``                  The original Kling-Gupta
                                        efficiency (KGE) metric is used
-                                       (`Gupta et al., 2009
-                                       <https://doi.org/10.1016/
-                                       j.jhydrol.2009.08.003>`_).
+                                       :cite:p:`2009:gupta_decomposition`.
 
             ``'kge_2012'``             The modified Kling-Gupta
                                        efficiency (KGE\') metric is used
-                                       (`Kling et al., 2012
-                                       <https://doi.org/10.1016/
-                                       j.jhydrol.2012.01.011>`_).
-            =========================  =================================
+                                       :cite:p:`2012:kling_runoff`.
+            =========================  ===================================
 
-        selected_watersheds: `list` of `int`, optional
+        selected_watersheds: `list` or `int`, optional
             The indices of the watersheds to consider in the
             optimisation run. The indices relate to those in the
             sequence of watersheds specified in the `Tree`. If not
@@ -279,7 +313,7 @@ class Model(AbstractWrapper):
             The duration for which to issue a forecast. If not provided,
             set to one day.
 
-        year_members: `list` of `ìnt`, optional
+        year_members: `list` or `ìnt`, optional
             The years to consider to form the forecast ensemble members.
             If not provided, all years in record are considered.
 
@@ -300,7 +334,7 @@ class Model(AbstractWrapper):
                                a half-life parameter.
 
             ``'enkf'``         A correction using an ensemble Kalman
-                               filter approach is used.
+                               filter approach is used (experimental).
             =================  =========================================
 
         pumping_date: `datetime.datetime`, optional
@@ -312,7 +346,7 @@ class Model(AbstractWrapper):
             considered. The quantiles can be chosen via the ``quantiles``
             parameter.
 
-        quantiles: `list` of `int`, optional
+        quantiles: `list` or `int`, optional
             The climatology percentiles to include in the forecast ensemble
             members. Only considered if ``quantiles_output`` is set to
             `True`. By default, the percentiles computed are 10, 20, 50,
@@ -358,7 +392,51 @@ class Model(AbstractWrapper):
         header_type: Literal["id", "name"] = "name"
     ) -> pd.DataFrame:
         """
-        Get input.
+        Get model input data.
+
+        Parameters
+        ----------
+
+        variable: `str`, optional
+            The model input variable to retrieve.
+
+            ======================== =======================================
+            variable                 description
+            ======================== =======================================
+            ``'rainfall'``           The model input rainfall data.
+
+            ``'pet'``                The model input |PET| data.
+
+            ``'snow'``               The model input snow data.
+
+            ``'temperature'``        The model input temperature data.
+
+            ``'riverobs'``           The river flow observation data.
+
+            ``'groundwaterobs'``     The groundwater level observation data.
+
+            ``'riverpumping'``       The river pumping data.
+
+            ``'groundwaterpumping'`` The Groundwater pumping data.
+            ======================== =======================================
+
+        header_type: `str`, optional
+            The header type of the returned `DataFrame`.
+
+            ============ ==========================================
+            header_type  description
+            ============ ==========================================
+            ``'id'``     The header corresponds to the watershed
+                         identifiers as they were provided to build
+                         the `Tree`.
+
+            ``'name'``   The header corresponds to the watershed 
+                         names.
+            ============ ==========================================
+
+        Returns
+        -------
+        `DataFrame`
         """
         _check_literal(
             variable,
@@ -375,6 +453,15 @@ class Model(AbstractWrapper):
 
     @staticmethod
     def from_toml(path: str) -> Model:
+        """
+        Load a model from a TOML file.
+
+        Parameters
+        ----------
+
+        path: str
+            TOML file path.
+        """
         model = Model.__new__(Model)
         model._m = CModel()
         err = model._m.from_toml(path)
@@ -389,6 +476,15 @@ class Model(AbstractWrapper):
     ) -> None:
         """
         Dump the model to a TOML file.
+
+        Parameters
+        ----------
+        path: str
+            TOML file path.
+
+        tree: `Tree`, optional
+            The `Tree` object to write in the toml file. If None, write the
+            `Tree` object associated to the `tree` model attribute.
         """
         if tree is None:
             tree = self.tree
@@ -422,6 +518,13 @@ class Model(AbstractWrapper):
     @property
     @wrap_property(Tree)
     def tree(self) -> Tree:
+        """
+        Watershed connection tree of the model.
+
+        Returns
+        -------
+        `Tree`
+        """
         return self._m.getTree()
     
     @tree.setter
@@ -431,6 +534,13 @@ class Model(AbstractWrapper):
     @property
     @wrap_property(InputCollection)
     def inputs(self) -> InputCollection:
+        """
+        Model input data.
+
+        Returns
+        -------
+        `InputCollection`
+        """
         return self._m.getInputs()
     
     @inputs.setter
@@ -442,6 +552,13 @@ class Model(AbstractWrapper):
     @property
     @wrap_property(StatesCollection)
     def init_states(self) -> StatesCollection:
+        """
+        Model initial states.
+
+        Returns
+        -------
+        `StatesCollection`
+        """
         return self._m.getInitStates()
     
     @init_states.setter
@@ -459,7 +576,6 @@ class Model(AbstractWrapper):
 
         Returns
         -------
-
         `SimulationSettings`
         """
         return self._m.getSimulationSettings()

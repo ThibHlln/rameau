@@ -5,6 +5,7 @@ import functools
 # Convert C++ subclass in Python class
 def wrap_property(cls):
     def decorator(func):
+        @functools.wraps(func) # Needed for correct docstring in sphinx
         def factory(self, *args, **kwargs):
             b = cls.__new__(cls)
             b._m = func(self, *args, **kwargs)

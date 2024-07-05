@@ -24,7 +24,7 @@ class Tree(AbstractWrapper):
     ----------
     watersheds : list or dict
         If provided as list, identifiers of each
-        :class:`pygardenia.core.Watershed`are deduced from their positions in
+        `Watershed`are deduced from their positions in
         the list, starting from 1. If provided as dictionary, keys correspond to
         user-defined identifiers. Identifiers needs to be consistent with the
         ones provided for the ``connection`` keyword.
@@ -38,7 +38,7 @@ class Tree(AbstractWrapper):
     
     Returns
     -------
-    :class:`pygardenia.core.Tree`
+    `Tree`
         
     Examples
     --------
@@ -104,16 +104,15 @@ class Tree(AbstractWrapper):
         path : str
             File path to csv file.
         watersheds : list or dict
-            list of :class:`pygardenia.core.Watershed` for this watershed
-            connection tree. Ids of each watershed are deduced from their
-            positions in the list, starting from 1. If provided as dictionary, keys
-            correspond to the ids of the watersheds and values either to
-            :class:`pygardenia.core.Watershed` object or dict. Keys needs to be
-            consistent with the ``connection`` keyword.
+            list of `Watershed` for this watershed connection tree. Ids of each
+            watershed are deduced from their positions in the list, starting
+            from 1. If provided as dictionary, keys correspond to the ids of the
+            watersheds and values either to `Watershed` object or dict. Keys
+            needs to be consistent with the ``connection`` keyword.
         
         Returns
         -------
-        :class:`pygardenia.core.Tree`
+        `Tree`
 
         Examples
         --------
