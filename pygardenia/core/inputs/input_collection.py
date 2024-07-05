@@ -75,8 +75,8 @@ class InputCollection(AbstractWrapper):
 
     def __init__(
             self,
-            rainfall: InputType = None,
-            pet: InputType = None,
+            rainfall: InputType,
+            pet: InputType,
             snow: InputType = None,
             temperature: InputType = None,
             riverobs: InputType = None,
@@ -87,11 +87,8 @@ class InputCollection(AbstractWrapper):
         ) -> None: 
         self._init_c()
 
-        if rainfall is not None:
-            self.rainfall = self._build_input(rainfall, dates)
-
-        if pet is not None:
-            self.pet = self._build_input(pet, dates)
+        self.rainfall = self._build_input(rainfall, dates)
+        self.pet = self._build_input(pet, dates)
 
         if snow is not None:
             self.snow = self._build_input(snow, dates)
@@ -134,8 +131,8 @@ class InputCollection(AbstractWrapper):
 
     @staticmethod
     def from_files(
-            rainfall: str = '',
-            pet: str = '',
+            rainfall: str,
+            pet: str,
             snow: str = '',
             temperature: str = '',
             riverobs: str = '',
@@ -145,7 +142,9 @@ class InputCollection(AbstractWrapper):
             input_format: Optional[Union[dict, InputFormat]] = None
         ) -> InputCollection:
 
-        ic = InputCollection()
+        fake_data = np.ones((1,1))
+
+        ic = InputCollection(fake_data, fake_data)
 
         ic.file_paths = FilePaths(
             rainfall=rainfall, pet=pet,

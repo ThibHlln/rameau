@@ -148,6 +148,15 @@ meteo.columns = [ 2 ]
 river.area = { value = 0.20000 }
 """
 
+class TestMiscellaneousModel(unittest.TestCase):
+    def test_input_one_dimension(self):
+        data = np.random.rand(3)
+        w = Watershed()
+        t = Tree(watersheds=[w])
+        inputs = InputCollection(rainfall=data, pet=data)
+        model = Model(tree=t, inputs=inputs)
+        self.assertIsInstance(model, Model)
+
 class TestModel(unittest.TestCase):
     def setUp(self):
         self.data = np.array([[1.2, 4], [2.2, 5], [3, 6.3]])

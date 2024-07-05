@@ -4,7 +4,7 @@ Input
 """
 
 from __future__ import annotations
-from typing import Optional
+from typing import Optional, Union
 
 import numpy as np
 import pandas as pd
@@ -37,7 +37,7 @@ class Input(AbstractWrapper):
 
     def __init__(
             self,
-            data: np.ndarray[float, float],
+            data: Union[np.ndarray[float], np.ndarray[float, float]],
             dates: Optional[pd.DatetimeIndex] = None,
             nodata: float = 1e+20
         ) -> None: 
@@ -100,5 +100,7 @@ class Input(AbstractWrapper):
 
     @data.setter
     def data(self, v: np.ndarray) -> None:
+        if v.ndim == 1:
+            v = v.reshape(-1, 1)
         v = np.where(np.isnan(v), self.nodata, v)
         self._m.setData(np.asfortranarray(v))
