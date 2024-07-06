@@ -16,7 +16,7 @@ class CorrectionParameters(AbstractWrapper):
     
     Parameters
     ----------
-    area: dict or :class:`pygardenia.core.Parameter`, optional
+    area: dict or `Parameter`, optional
         Multiplicative coefficient (-) correcting the drainage area of the
         watershed. Should be optimized only when drainage area is poorly known
         (e.g. loss in karstic watershed, multiple watershed outlets, water

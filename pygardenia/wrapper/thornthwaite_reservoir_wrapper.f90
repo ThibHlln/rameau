@@ -44,4 +44,40 @@ contains
         call c_f_pointer(ptr, var)
         ptr2 = c_loc(var%capacity)
     end subroutine
+
+    subroutine thornthwaite_reservoir_set_sw(ptr, v) bind(c)
+        type(c_ptr), intent(in) :: ptr
+        real(c_float), intent(in) :: v
+
+        type(thornthwaite_reservoir), pointer :: var
+        call c_f_pointer(ptr, var)
+        var%sw = v
+    end subroutine
+
+    subroutine thornthwaite_reservoir_get_sw(ptr, v) bind(c)
+        type(c_ptr), intent(in) :: ptr
+        real(c_float), intent(out) :: v
+
+        type(thornthwaite_reservoir), pointer :: var
+        call c_f_pointer(ptr, var)
+        v = var%sw
+    end subroutine
+
+    subroutine thornthwaite_reservoir_production(ptr, rain, pet, runoff, aet, upet) bind(c)
+        type(c_ptr), intent(in) :: ptr
+        real(c_float), intent(in) :: rain
+            !! Rainfall (P) (mm)
+        real(c_float), intent(in) :: pet
+            !! Potential evapotranspiration (mm)
+        real(c_float), intent(out) :: runoff
+            !! Total runoff (R) (mm)
+        real(c_float), intent(out) :: aet
+            !! Actual evapotranspiration (mm)
+        real(c_float), intent(out) :: upet
+            !! Water deficienty / Unsatisfied potential evapotranspiration (D) (mm)
+
+        type(thornthwaite_reservoir), pointer :: var
+        call c_f_pointer(ptr, var)
+        call var%production(rain, pet, runoff, aet, upet)
+    end subroutine
 end module

@@ -100,7 +100,7 @@ class Input(AbstractWrapper):
 
     @data.setter
     def data(self, v: np.ndarray) -> None:
+        v = np.where(np.isnan(v), self.nodata, v)
         if v.ndim == 1:
             v = v.reshape(-1, 1)
-        v = np.where(np.isnan(v), self.nodata, v)
         self._m.setData(np.asfortranarray(v))

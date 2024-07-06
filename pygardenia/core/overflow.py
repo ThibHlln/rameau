@@ -18,8 +18,8 @@ class OverflowParameters(AbstractWrapper):
     
     Parameters
     ----------
-    halflife: dict or :py:class:`pygardenia.core.Parameter`, optional
-    threshold: dict or :py:class:`pygardenia.core.Parameter`, optional
+    halflife: dict or `Parameter`, optional
+    threshold: dict or `Parameter`, optional
     loss: str, optional
     """
 

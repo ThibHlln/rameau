@@ -9,9 +9,7 @@ module mod_thornthwaite_reservoir
     type :: thornthwaite_reservoir
         type(parameter) :: capacity = parameter(&
             value=0, lower=0, upper=500., opti=.false., sameas=0)
-            !! Soil water holding capacity (mm)
         real :: sw = 0
-            !! Water content of the soil (mm)
         real :: sw_max = 0.0
     contains
         procedure :: production => production_thornthwaite
@@ -22,15 +20,10 @@ module mod_thornthwaite_reservoir
     subroutine production_thornthwaite(self, rain, pet, runoff, aet, upet)
         class(thornthwaite_reservoir), intent(inout) :: self
         real, intent(in) :: rain
-            !! Rainfall (P) (mm)
         real, intent(in) :: pet
-            !! Potential evapotranspiration (mm)
         real, intent(out) :: runoff
-            !! Total runoff (R) (mm)
         real, intent(out) :: aet
-            !! Actual evapotranspiration (mm)
         real, intent(out) :: upet
-            !! Water deficienty / Unsatisfied potential evapotranspiration (D) (mm)
 
         upet = 0.
 

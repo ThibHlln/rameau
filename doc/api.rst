@@ -97,13 +97,13 @@ Reservoirs
 .. autosummary::
    :toctree: ./api/classes
 
-..   pygardenia.core.SnowReservoir
-
    pygardenia.core.ProgressiveReservoir
 
    pygardenia.core.ThornthwaiteReservoir
 
    pygardenia.core.TransferReservoir
+
+..   pygardenia.core.SnowReservoir
 
 ..   pygardenia.core.GroundwaterReservoir
 

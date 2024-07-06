@@ -1,4 +1,8 @@
 #include "parameter.h"
+#include <nanobind/nanobind.h>
+
+namespace nb = nanobind;
+using namespace nb::literals;
 
 class CThornthwaiteReservoir {
     private:
@@ -10,4 +14,7 @@ class CThornthwaiteReservoir {
         ~CThornthwaiteReservoir();
         void setCapacity(CParameter &v);
         CParameter getCapacity();
+        void setSoilMoistureStorage(float v);
+        float getSoilMoistureStorage();
+        nb::dict production(float rain, float pet);
 };

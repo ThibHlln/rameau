@@ -40,6 +40,7 @@ default_role = 'py:obj'
 
 rst_prolog = """
 .. |PET| replace:: :abbr:`PET (Potential EvapoTranspiration)`
+.. |AET| replace:: :abbr:`AET (Actual EvapoTranspiration)`
 """
 
 # -- Options for HTML output -------------------------------------------------
@@ -109,6 +110,8 @@ autoclass_content = 'class'
 # Options for *sphinx.ext.napoleon* extension
 # ----------------------------------------------------------------------
 # https://www.sphinx-doc.org/en/master/usage/extensions/napoleon.html
+
+napoleon_use_rtype = False
 
 
 # ----------------------------------------------------------------------
