@@ -39,8 +39,10 @@ highlight_language = 'python'
 default_role = 'py:obj'
 
 rst_prolog = """
+.. |UPET| replace:: :abbr:`UPET (Unsatisfied Potential EvapoTranspiration)`
 .. |PET| replace:: :abbr:`PET (Potential EvapoTranspiration)`
 .. |AET| replace:: :abbr:`AET (Actual EvapoTranspiration)`
+.. |pygardenia| replace:: :program:`pygardenia`
 """
 
 # -- Options for HTML output -------------------------------------------------
@@ -73,7 +75,7 @@ html_theme_options = {
     ],
     "show_prev_next": False,
     "show_toc_level": 1,
-    "show_nav_level": 2,
+    #"show_nav_level": 2,
     "navbar_align": "content",
     "navbar_start": ["navbar-logo", "version-switcher"],
     "navbar_end": ["theme-switcher", "navbar-icon-links"],
@@ -102,7 +104,7 @@ autosummary_generate = True
 # https://www.sphinx-doc.org/en/master/usage/extensions/autodoc.html
 
 autodoc_member_order = 'bysource'
-autodoc_default_options = {"members":True}#, "show-inheritance":True}
+#autodoc_default_options = {"members":True}#, "show-inheritance":True}
 autodoc_typehints = 'none' # signature, description, none, both
 autoclass_content = 'class'
 

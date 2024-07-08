@@ -66,15 +66,10 @@ contains
     subroutine thornthwaite_reservoir_production(ptr, rain, pet, runoff, aet, upet) bind(c)
         type(c_ptr), intent(in) :: ptr
         real(c_float), intent(in) :: rain
-            !! Rainfall (P) (mm)
         real(c_float), intent(in) :: pet
-            !! Potential evapotranspiration (mm)
         real(c_float), intent(out) :: runoff
-            !! Total runoff (R) (mm)
         real(c_float), intent(out) :: aet
-            !! Actual evapotranspiration (mm)
         real(c_float), intent(out) :: upet
-            !! Water deficienty / Unsatisfied potential evapotranspiration (D) (mm)
 
         type(thornthwaite_reservoir), pointer :: var
         call c_f_pointer(ptr, var)

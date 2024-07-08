@@ -1,5 +1,4 @@
 module mod_edijatno_reservoir
-    !! Production function using the GR3J equation
     use mod_parameter
     implicit none
     private
@@ -9,11 +8,8 @@ module mod_edijatno_reservoir
     type :: edijatno_reservoir
         type(parameter) :: capacity = parameter(&
             value=150., lower=0, upper=650, opti=.false., sameas=0)
-            !! Soil water holding capacity (mm)
         logical :: pet_decrease = .false.
-            !! Toggle PET decreasing when the soil water content is lower than 50 %
         real :: sw = 0.0
-            !! Water content of the soil (mm)
         real :: sw_max = 0.0
     contains
         procedure :: production => production_edijatno

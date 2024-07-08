@@ -24,24 +24,24 @@
 
    .. autosummary::
       :toctree: ../methods
-      :template: autosumarry/method.rst
 
-   {% for item in methods %}
-      {%- if not item in skips %}
-          ~{{ name }}.{{ item }}
+      {% for item in methods %}
+         {%- if not item in skips %}
+             ~{{ name }}.{{ item }}
+         {% endif %}
+      {%- endfor %}
       {% endif %}
-   {%- endfor %}
-   {% endif %}
-   {% endblock %}
+      {% endblock %}
 
-   {% block attributes %}
-   {% if attributes %}
+      {% block attributes %}
+      {% if attributes %}
    .. rubric:: {{ _('Attributes') }}
 
    .. autosummary::
       :toctree: ../attributes
-   {% for item in attributes %}
-      ~{{ name }}.{{ item }}
-   {%- endfor %}
-   {% endif %}
-   {% endblock %}
+
+      {% for item in attributes %}
+         ~{{ name }}.{{ item }}
+      {%- endfor %}
+      {% endif %}
+      {% endblock %}

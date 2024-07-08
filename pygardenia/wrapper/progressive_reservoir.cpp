@@ -10,6 +10,9 @@ extern "C" void edijatno_reservoir_get_capacity(void *ptr, void *ptr1);
 extern "C" void edijatno_reservoir_set_capacity(void *ptr, void *ptr1);
 extern "C" void edijatno_reservoir_get_pet_decrease(void *ptr, bool *v);
 extern "C" void edijatno_reservoir_set_pet_decrease(void *ptr, bool *v);
+extern "C" void edijatno_reservoir_get_sw(void *ptr, float *v);
+extern "C" void edijatno_reservoir_set_sw(void *ptr, float *v);
+extern "C" void edijatno_reservoir_production(void *ptr, float *rain, float *pet, float *runoff, float *aet, float *upet);
 
 CProgressiveReservoir::CProgressiveReservoir(bool alloc) : _alloc { alloc} {
     if (_alloc) {
@@ -21,6 +24,16 @@ CProgressiveReservoir::~CProgressiveReservoir() {
     if (_alloc) {
         edijatno_reservoir_dealloc(&_ptr);
     }
+}
+
+void CProgressiveReservoir::setSoilMoistureStorage(float v) {
+    edijatno_reservoir_set_sw(&_ptr, &v);
+}
+
+float CProgressiveReservoir::getSoilMoistureStorage() {
+    float v;
+    edijatno_reservoir_get_sw(&_ptr, &v);
+    return v;
 }
 
 void CProgressiveReservoir::setCapacity(CParameter &v) {
@@ -43,6 +56,17 @@ bool CProgressiveReservoir::getPetDecrease() {
     return v;
 }
 
+nb::dict CProgressiveReservoir::production(float rain, float pet) {
+    float runoff;
+    float aet;
+    float upet;
+    nb::dict res;
+    edijatno_reservoir_production(&_ptr, &rain, &pet, &runoff, &aet, &upet);
+    res["er"] = runoff;
+    res["aet"] = aet;
+    res["upet"] = upet;
+    return res;
+}
 
 void init_progressive_reservoir(nb::module_ &m) {
     nb::class_<CProgressiveReservoir>(m, "CProgressiveReservoir")
@@ -50,5 +74,8 @@ void init_progressive_reservoir(nb::module_ &m) {
         .def("getCapacity", &CProgressiveReservoir::getCapacity)
         .def("setCapacity", &CProgressiveReservoir::setCapacity)
         .def("getPetDecrease", &CProgressiveReservoir::getPetDecrease)
-        .def("setPetDecrease", &CProgressiveReservoir::setPetDecrease);
+        .def("setPetDecrease", &CProgressiveReservoir::setPetDecrease)
+        .def("production", &CProgressiveReservoir::production)
+        .def("getSoilMoistureStorage", &CProgressiveReservoir::getSoilMoistureStorage)
+        .def("setSoilMoistureStorage", &CProgressiveReservoir::setSoilMoistureStorage);
 }
