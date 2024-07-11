@@ -61,9 +61,9 @@ class Model(AbstractWrapper):
     ...     inputs=pg.inputs.InputCollection(rainfall=data, pet=data)
     ... )
     >>> model.inputs.rainfall.data
-    array([[0.1 ],
-       [0.2 ],
-       [0.3]], dtype=float32)
+    array([[0.1],
+           [0.2],
+           [0.3]], dtype=float32)
 
     Constructing model from `dict`.
 
@@ -72,9 +72,9 @@ class Model(AbstractWrapper):
     ...     inputs=dict(rainfall=data, pet=data)
     ... )
     >>> model.inputs.rainfall.data
-    array([[0.1 ],
-       [0.2 ],
-       [0.3]], dtype=float32)
+    array([[0.1],
+           [0.2],
+           [0.3]], dtype=float32)
     """
 
     _computed_attributes = (

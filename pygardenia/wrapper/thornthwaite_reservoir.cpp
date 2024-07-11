@@ -51,9 +51,9 @@ nb::dict CThornthwaiteReservoir::production(float rain, float pet) {
     float upet;
     nb::dict res;
     thornthwaite_reservoir_production(&_ptr, &rain, &pet, &runoff, &aet, &upet);
-    res["er"] = runoff;
+    res["effective_rainfall"] = runoff;
     res["aet"] = aet;
-    res["upet"] = upet;
+    res["unsatisfied_pet"] = upet;
     return res;
 }
 

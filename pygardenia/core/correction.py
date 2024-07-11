@@ -1,5 +1,5 @@
 """
-Collection of correction parameters.
+Correction parameters.
 """
 
 from pygardenia.wrapper import CCorrection
@@ -11,22 +11,23 @@ from pygardenia._typing import ParameterType
 from pygardenia.core._utils import _build_type, wrap_property
 
 class CorrectionParameters(AbstractWrapper):
-    """
-    Collection of correction parameters used when running a simulation.
+    """Correction parameters used when runing a simulation.
     
     Parameters
     ----------
-    area: dict or `Parameter`, optional
+    area : `dict` or `Parameter`, optional
         Multiplicative coefficient (-) correcting the drainage area of the
         watershed. Should be optimized only when drainage area is poorly known
         (e.g. loss in karstic watershed, multiple watershed outlets, water
         source supply). Recommended initial value: 0.
-    pet: dict or :class:`pygardenia.core.Parameter`, optional
+
+    pet : `dict` or :class:`pygardenia.core.Parameter`, optional
         |PET| water level correction coefficient (%) designed to compensate for
         any poor representativeness of observed |PET| data obtained from
         scattered meteorological stations. This correction is applied to all
         time steps.  Recommended inital value: 0%.
-    rainfall: dict or :class:`pygardenia.core.Parameter`, optional
+
+    rainfall : dict or :class:`pygardenia.core.Parameter`, optional
         Rainfall water level correction coefficient (%) designed to compensate
         for any poor representativeness of observed rainfall data obtained from
         scattered meteorological stations. This correction is applied both to
@@ -34,9 +35,12 @@ class CorrectionParameters(AbstractWrapper):
         when rainfall is poorly known (e.g. mountainous areas). Recommended
         inital value: 0%.
     
+    Returns
+    -------
+    `CorrectionParameters`
+    
     Notes
     -----
-
     The |PET| correction coefficient also takes into account cultural factors
     defining maximum evaporation at a given vegetative stage.
     
@@ -62,7 +66,7 @@ class CorrectionParameters(AbstractWrapper):
     True
     """
 
-    _computed_attributes = ("area", "pet", "rainfall")
+    _computed_attributes = "area", "pet", "rainfall"
     _c_class = CCorrection
 
     def __init__(
@@ -83,6 +87,12 @@ class CorrectionParameters(AbstractWrapper):
     @property
     @wrap_property(Parameter)
     def area(self) -> Parameter:
+        """
+
+        Returns
+        -------
+        `Parameter`
+        """
         return self._m.getArea()
 
     @area.setter
@@ -92,6 +102,12 @@ class CorrectionParameters(AbstractWrapper):
     @property
     @wrap_property(Parameter)
     def pet(self):
+        """
+
+        Returns
+        -------
+        `Parameter`
+        """
         return self._m.getPet()
 
     @pet.setter
@@ -101,6 +117,12 @@ class CorrectionParameters(AbstractWrapper):
     @property
     @wrap_property(Parameter)
     def rainfall(self):
+        """
+
+        Returns
+        -------
+        `Parameter`
+        """
         return self._m.getRainfall()
 
     @rainfall.setter

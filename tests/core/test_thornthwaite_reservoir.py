@@ -55,6 +55,10 @@ class TestThornthwaiteReservoir(unittest.TestCase):
         toto = res.production(5, 2)
         self.assertEqual(
             toto,
-            {'er':0.0, 'aet':2.0, 'upet':0.0}
+            {
+                'effective_rainfall':0.0,
+                'aet':2.0,
+                'unsatisfied_pet':0.0
+            }
         )
         self.assertEqual(res.h, 15)

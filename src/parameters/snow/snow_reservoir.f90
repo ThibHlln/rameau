@@ -17,7 +17,8 @@ module mod_snow_reservoir
         real :: svalue
         real :: mvalue 
         real :: h = 0.
-        real :: h_max = 0.
+        real :: t_min
+        real :: h_max
         real :: r = 0.
     contains
         procedure :: init => init_snow
@@ -35,7 +36,8 @@ contains
         class(snow_reservoir), intent(inout) :: self
         integer, intent(in) :: deltat
 
-
+        self%t_min = 1e+20 ! Only used for optimization
+        self%h_max = 0.0 ! Onlye used for optimization
         self%svalue = self%soil_melting%value * deltat / 86400. / 10.
         self%mvalue = self%max_retention%value * 0.01
 
@@ -59,27 +61,46 @@ contains
         real :: h0
         real :: tempmelt
         real :: rainmelt
+        real :: ctemp, csnow, crain
+
+        ctemp = temp + self%correction%temperature%value
+        csnow = snow
+        crain = rain
+
+        if (csnow == 1e+20) then
+            if (ctemp < 0.0) then
+                csnow = rain
+                crain = 0.0
+            else
+                csnow = 0.0
+            endif
+        endif
+        
+        if (ctemp < self%t_min) then
+            self%t_min = ctemp
+        endif
 
         if (self%h == 0) self%r = 0.
         h0 = self%h
-        self%h = h0 + snow
+        self%h = h0 + csnow
 
         tempmelt = 0.
         rainmelt = 0.
 
         call self%soil_melt(soilmelt)
-        call self%degree_day_melt(temp, tempmelt)
+        call self%degree_day_melt(ctemp, tempmelt)
 
         aet = 0
         upet = 0
-        if (rain - pet < 0) then
-            call self%evaporation(pet - rain, aet, upet)
+        if (crain < pet) then
+            call self%evaporation(pet - crain, aet, upet)
         else
-            call self%rainfall_melt(temp, rain - pet, rainmelt)
+            call self%rainfall_melt(ctemp, crain - pet, rainmelt)
+            upet = pet
         endif
 
         snowmelt = rainmelt + tempmelt
-        call self%retention(h0, rain, pet, snowmelt, tot_runoff)
+        call self%retention(h0, crain, pet, snowmelt, tot_runoff)
 
         if (self%h == 0) self%r = 0.
 
@@ -145,26 +166,21 @@ contains
 
         real :: eff = 0.
         real :: water
-        real :: r0
         real :: retained
 
         runoff = 0
         if (self%h > 0) then
-            water = snowmelt
-            if (rain - pet > 0) water = water + (rain - pet)
-            r0 = self%r
-            self%r = (r0 * h0 + water) / self%h ! Percentage of all liquid water
+            water = snowmelt + max(rain - pet, 0.)
+            self%r = (self%r * h0 + water) / self%h ! Percentage of all liquid water
             self%r = min(self%r, self%mvalue) ! Maximum retention
             retained = min((self%mvalue - self%r) * self%h, water) 
             if (water > 0) then
                 eff = 1 - retained / water
                 snowmelt = eff * snowmelt
-                if (rain - pet > 0) then
-                    runoff = eff * (rain - pet)
-                endif
+                runoff = max(eff * (rain - pet), 0.)
                 self%h = self%h + retained
             else
-                if (rain - pet > 0) runoff = rain - pet
+                runoff = max(rain - pet, 0.)
             endif
         endif
     end subroutine
@@ -180,6 +196,6 @@ contains
         h0 = self%h
         self%h = max(h0 - pet * self%correction%evalue, 0.)
         aet = h0 - self%h
-        upet = max(pet - aet, 0.)
+        upet = max(pet * self%correction%evalue - aet, 0.)
     end subroutine
 end module 

@@ -16,10 +16,10 @@ class ThornthwaiteReservoir(AbstractWrapper):
 
     Parameters
     ----------
-    capacity : dict or `Parameter`, optional
+    capacity : `dict` or `Parameter`, optional
         Soil water holding capacity (mm). 
 
-    h : float
+    h : `float`
         Soil moisture storage of the reservoir (mm). It is
         the reservoir level. Default to 0 mm.
 
@@ -89,11 +89,11 @@ class ThornthwaiteReservoir(AbstractWrapper):
         `dict`
             Output fluxes with keys:
 
-            ``'er'``
+            ``'effective_rainfall'``
                 Effective rainfall (mm)
             ``'aet'``
                 |AET| (mm)
-            ``'upet'``
+            ``'unsatisfied_pet'``
                 |UPET| (mm)
 
         Notes

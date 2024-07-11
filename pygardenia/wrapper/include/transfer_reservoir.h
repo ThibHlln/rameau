@@ -1,4 +1,8 @@
 #include "overflow.h"
+#include <nanobind/nanobind.h>
+
+namespace nb = nanobind;
+using namespace nb::literals;
 
 class CTransferReservoir {
     private:
@@ -14,4 +18,7 @@ class CTransferReservoir {
         CParameter getHalflife();
         void setOverflow(COverflow &v);
         COverflow getOverflow();
+        void setH(float v);
+        float getH();
+        nb::dict transfer(float effective_rainfall, int deltat);
 };

@@ -86,4 +86,36 @@ contains
         ptr2 = c_loc(var%overflow)
     end subroutine
 
+    subroutine transfer_reservoir_set_h(ptr, v) bind(c)
+        type(c_ptr), intent(in) :: ptr
+        real(c_float), intent(in) :: v
+
+        type(transfer_reservoir), pointer :: var
+        call c_f_pointer(ptr, var)
+        var%h = v
+    end subroutine
+
+    subroutine transfer_reservoir_get_h(ptr, v) bind(c)
+        type(c_ptr), intent(in) :: ptr
+        real(c_float), intent(out) :: v
+
+        type(transfer_reservoir), pointer :: var
+        call c_f_pointer(ptr, var)
+        v = var%h
+    end subroutine
+
+    subroutine transfer_reservoir_transfer(ptr, total_runoff, deltat, runoff, seepage, overfl) bind(c)
+        type(c_ptr), intent(in) :: ptr
+        real(c_float), intent(in) :: total_runoff
+        integer(c_int), intent(in) :: deltat
+        real(c_float), intent(out) :: runoff
+        real(c_float), intent(out) :: seepage
+        real(c_float), intent(out) :: overfl
+
+        type(transfer_reservoir), pointer :: var
+        call c_f_pointer(ptr, var)
+        call var%halflife%init(deltat)
+        call var%transf(total_runoff, runoff, seepage, overfl)
+    end subroutine
+
 end module

@@ -1,5 +1,5 @@
 """
-Snow correction parameters.
+Correction parameters applied to snow melting physical processes.
 """
 
 from pygardenia.wrapper import CSnowCorrection
@@ -11,17 +11,26 @@ from pygardenia._typing import ParameterType
 from pygardenia.core._utils import _build_type, wrap_property
 
 class SnowCorrectionParameters(AbstractWrapper):
-    """
-    Snow correction parameters.
+    """Correction parameters applied to snow melting physical processes.
     
     Parameters
     ----------
-    pet: dict or :py:class:`pygardenia.core.Parameter`, optional
-    rainfall: dict or :py:class:`pygardenia.core.Parameter`, optional
-    temperature: dict or :py:class:`pygardenia.core.Parameter`, optional
+    pet : `dict` or `Parameter`, optional
+        Correction factor of |PET| used for during snow sublimation (%).
+
+    rainfall : `dict` or `Parameter`, optional
+        Correction factor for snow melting by rain calories (%).
+
+    temperature : `dict` or `Parameter`, optional
+        Temperature correction term (°C). Corrects any discrepancy affecting the
+        the model input temperature.
+    
+    Returns
+    -------
+    `SnowCorrectionParameters`
     """
 
-    _computed_attributes = ("pet", "temperature", "rainfall")
+    _computed_attributes = "pet", "temperature", "rainfall"
     _c_class = CSnowCorrection
 
     def __init__(
@@ -42,6 +51,12 @@ class SnowCorrectionParameters(AbstractWrapper):
     @property
     @wrap_property(Parameter)
     def rainfall(self) -> Parameter:
+        """Correction factor for snow melting by rain calories (%).
+
+        Returns
+        ------- 
+        `Parameter`
+        """
         return self._m.getRainfall()
 
     @rainfall.setter
@@ -51,6 +66,13 @@ class SnowCorrectionParameters(AbstractWrapper):
     @property
     @wrap_property(Parameter)
     def temperature(self) -> Parameter:
+        """Temperature correction term (°C). Corrects any discrepancy affecting
+        the the model input temperature.
+
+        Returns
+        ------- 
+        `Parameter`
+        """
         return self._m.getTemperature()
 
     @temperature.setter
@@ -60,6 +82,12 @@ class SnowCorrectionParameters(AbstractWrapper):
     @property
     @wrap_property(Parameter)
     def pet(self) -> Parameter:
+        """Correction factor of |PET| used for during snow sublimation (%).
+
+        Returns
+        ------- 
+        `Parameter`
+        """
         return self._m.getPET()
 
     @pet.setter

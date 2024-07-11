@@ -14,17 +14,30 @@ from pygardenia._typing import ParameterType
 from pygardenia.core._utils import _build_type, wrap_property
 
 class TransferReservoir(AbstractWrapper):
-    """
-    Transfer reservoir.
+    """Transfer reservoir.
     
     Parameters
     ----------
-    halflife: dict or :py:class:`pygardenia.core.Parameter`, optional
-    runsee: dict or :py:class:`pygardenia.core.Parameter`, optional
-    overflow: dict or :py:class:`pygardenia.core.OverflowParameters`, optional
+    halflife : `dict` or `Parameter`, optional
+        Half-life characterizing the exponential decay of the transfer reservoir
+        water level (month)
+
+    runsee : `dict` or `Parameter`, optional
+        Runoff/seepage coefficient defining the partition between surface runoff
+        and seepage (-)
+
+    overflow : `dict` or `OverflowParameters`, optional
+        Overflow parameters.
+
+    h : float
+        Transfer reservoir water level (mm).
+
+    Returns
+    -------
+    `TransferReservoir`
     """
 
-    _computed_attributes = "halflife", "runsee", "overflow"
+    _computed_attributes = "halflife", "runsee", "overflow", "h"
     _c_class = CTransferReservoir
 
     def __init__(
@@ -32,6 +45,7 @@ class TransferReservoir(AbstractWrapper):
         halflife: ParameterType = None,
         runsee: ParameterType = None,
         overflow: Optional[Union[dict, OverflowParameters]] = None,
+        h: float = 0
     ) -> None: 
         self._init_c()
 
@@ -41,10 +55,17 @@ class TransferReservoir(AbstractWrapper):
             self.runsee = _build_type(runsee, Parameter)
         if overflow is not None:
             self.overflow = _build_type(overflow, OverflowParameters)
+        
+        self.h = h
     
     @property
     @wrap_property(Parameter)
     def halflife(self) -> Parameter:
+        """
+        Returns
+        -------
+        `Parameter`
+        """
         return self._m.getHalflife()
 
     @halflife.setter
@@ -54,17 +75,75 @@ class TransferReservoir(AbstractWrapper):
     @property
     @wrap_property(Parameter)
     def runsee(self) -> Parameter:
+        """
+        Returns
+        -------
+        `Parameter`
+        """
         return self._m.getRunsee()
 
     @runsee.setter
     def runsee(self, v: Parameter) -> None:
+        """
+        Returns
+        -------
+        `Parameter`
+        """
         self._m.setRunsee(v._m)
 
     @property
     @wrap_property(OverflowParameters)
     def overflow(self) -> OverflowParameters:
+        """
+        Returns
+        -------
+        `OverflowParameters`
+        """
         return self._m.getOverflow()
 
     @overflow.setter
     def overflow(self, v) -> None:
         self._m.setOverflow(v._m)
+
+    @property
+    def h(self) -> float:
+        """Transfer reservoir water level (mm)
+
+        Returns
+        -------
+        `float`
+        """
+        return self._m.getH()
+
+    @h.setter
+    def h(self, v: float) -> None:
+        self._m.setH(v)
+
+    def transfer(
+            self,
+            effective_rainfall: float,
+            deltat: float = 86400
+        ) -> dict[str:float]:
+        r"""Transfer function.
+
+        Parameters
+        ----------
+        effective_rainfall : `float`
+            Effective rainfall (mm).
+        
+        deltat : `float`, optional
+            Time step duration (s).
+
+        Returns
+        -------
+        `dict`
+            Output fluxes with keys:
+
+            ``'runoff'``
+                Runoff (mm)
+            ``'seepage'``
+                Seepage to groundwater (mm)
+            ``'overflow'``
+                Overflow (mm)
+        """
+        return self._m.transfer(effective_rainfall, deltat)

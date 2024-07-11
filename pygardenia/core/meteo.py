@@ -24,10 +24,13 @@ class Meteo(AbstractWrapper):
     weights : list or numpy.ndarray
         Weights to be applied to each meteorological time series corresponding
         to the column numbers of the ``columns`` keyword argument.
+    
+    Returns
+    -------
+    `Meteo`
 
     Notes
     -----
-
     The meteorological time series (rainfall, |PET|, snowfall or temperature)
     provided for a given watershed are derived from the weighted average of the
     meteorological time series assigned to the ``columns`` keyword values using

@@ -739,7 +739,7 @@ contains
             associate(p => bas(i)%snow)
             if (p%correction%temperature%opti .and. (p%h_max <= 0.0)) then
                 p%correction%temperature%value = max( &
-                    -self%sim%t_min + 0.05, p%correction%temperature%lower &
+                    -p%t_min + 0.05, p%correction%temperature%lower &
                 )
             endif
             end associate

@@ -98,6 +98,42 @@ contains
         var%correction = var2
     end subroutine
 
+    subroutine snow_reservoir_set_h(ptr, v) bind(c)
+        type(c_ptr), intent(in) :: ptr
+        real(c_float), intent(in) :: v
+
+        type(snow_reservoir), pointer :: var
+        call c_f_pointer(ptr, var)
+        var%h = v
+    end subroutine
+
+    subroutine snow_reservoir_get_h(ptr, v) bind(c)
+        type(c_ptr), intent(in) :: ptr
+        real(c_float), intent(out) :: v
+
+        type(snow_reservoir), pointer :: var
+        call c_f_pointer(ptr, var)
+        v = var%h
+    end subroutine
+
+    subroutine snow_reservoir_set_r(ptr, v) bind(c)
+        type(c_ptr), intent(in) :: ptr
+        real(c_float), intent(in) :: v
+
+        type(snow_reservoir), pointer :: var
+        call c_f_pointer(ptr, var)
+        var%r = v
+    end subroutine
+
+    subroutine snow_reservoir_get_r(ptr, v) bind(c)
+        type(c_ptr), intent(in) :: ptr
+        real(c_float), intent(out) :: v
+
+        type(snow_reservoir), pointer :: var
+        call c_f_pointer(ptr, var)
+        v = var%r
+    end subroutine
+
     subroutine snow_reservoir_get_correction(ptr, ptr2) bind(c)
         type(c_ptr), intent(in) :: ptr
         type(c_ptr), intent(out) :: ptr2
@@ -105,5 +141,29 @@ contains
         type(snow_reservoir), pointer :: var
         call c_f_pointer(ptr, var)
         ptr2 = c_loc(var%correction)
+    end subroutine
+
+    subroutine snow_reservoir_production(ptr, rain, pet, snow, temp, deltat, &
+        soilmelt, snowmelt, runoff, aet, upet) bind(c)
+        type(c_ptr), intent(in) :: ptr
+        real(c_float), intent(in) :: rain
+        real(c_float), intent(in) :: pet
+        real(c_float), intent(in) :: snow
+        real(c_float), intent(in) :: temp
+        integer(c_int), intent(in) :: deltat
+        real(c_float), intent(out) :: soilmelt
+        real(c_float), intent(out) :: snowmelt
+        real(c_float), intent(out) :: runoff
+        real(c_float), intent(out) :: aet
+        real(c_float), intent(out) :: upet
+
+        type(snow_reservoir), pointer :: var
+        call c_f_pointer(ptr, var)
+
+        ! Mandatory to initialize parameters either if
+        ! they were not already initialized or if they changed.
+        call var%init(deltat)
+        call var%production(rain, pet, snow, temp, soilmelt, snowmelt, &
+            runoff, aet, upet)
     end subroutine
 end module

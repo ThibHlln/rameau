@@ -14,6 +14,15 @@ extern "C" void snow_reservoir_get_degree_day(void *ptr, void *ptr1);
 extern "C" void snow_reservoir_set_degree_day(void *ptr, void *ptr1);
 extern "C" void snow_reservoir_get_correction(void *ptr, void *ptr1);
 extern "C" void snow_reservoir_set_correction(void *ptr, void *ptr1);
+extern "C" void snow_reservoir_get_h(void *ptr, float *v);
+extern "C" void snow_reservoir_set_h(void *ptr, float *v);
+extern "C" void snow_reservoir_get_r(void *ptr, float *v);
+extern "C" void snow_reservoir_set_r(void *ptr, float *v);
+extern "C" void snow_reservoir_production(
+    void *ptr, float *rain, float *pet,
+    float* snow, float* temp, int* deltat, float* soilmelt,
+    float* snowmelt, float* runoff, float *aet, float *upet
+);
 
 CSnowReservoir::CSnowReservoir(bool alloc) : _alloc { alloc}  {
     if (_alloc) {
@@ -67,6 +76,45 @@ CSnowCorrection CSnowReservoir::getSnowCorrection() {
     return v;
 }
 
+void CSnowReservoir::setSnowDepth(float v) {
+    snow_reservoir_set_h(&_ptr, &v);
+}
+
+float CSnowReservoir::getSnowDepth() {
+    float v;
+    snow_reservoir_get_h(&_ptr, &v);
+    return v;
+}
+
+void CSnowReservoir::setWaterRetention(float v) {
+    snow_reservoir_set_r(&_ptr, &v);
+}
+
+float CSnowReservoir::getWaterRetention() {
+    float v;
+    snow_reservoir_get_r(&_ptr, &v);
+    return v;
+}
+
+nb::dict CSnowReservoir::production(float rain, float pet, float snow,
+    float temp, int deltat) {
+    float soilmelt;
+    float snowmelt;
+    float runoff;
+    float aet;
+    float upet;
+    nb::dict res;
+    snow_reservoir_production(&_ptr, &rain, &pet, &snow, &temp, &deltat,
+        &soilmelt, &snowmelt, &runoff, &aet, &upet);
+    res["snow_melt_to_soil"] = soilmelt;
+    res["snow_melt"] = snowmelt;
+    res["runoff"] = runoff;
+    res["aet"] = aet;
+    res["upet"] = upet;
+    return res;
+}
+
+
 void init_snow_reservoir(nb::module_ &m) {
     nb::class_<CSnowReservoir>(m, "CSnowReservoir")
         .def(nb::init<bool>(), "alloc"_a = true)
@@ -77,5 +125,10 @@ void init_snow_reservoir(nb::module_ &m) {
         .def("getDegreeDay", &CSnowReservoir::getDegreeDay)
         .def("setDegreeDay", &CSnowReservoir::setDegreeDay)
         .def("getSnowCorrection", &CSnowReservoir::getSnowCorrection)
-        .def("setSnowCorrection", &CSnowReservoir::setSnowCorrection);
+        .def("setSnowCorrection", &CSnowReservoir::setSnowCorrection)
+        .def("production", &CSnowReservoir::production)
+        .def("getSnowDepth", &CSnowReservoir::getSnowDepth)
+        .def("setSnowDepth", &CSnowReservoir::setSnowDepth)
+        .def("getWaterRetention", &CSnowReservoir::getWaterRetention)
+        .def("setWaterRetention", &CSnowReservoir::setWaterRetention);
 }

@@ -17,6 +17,8 @@ class TestSnowReservoir(unittest.TestCase):
             rainfall=ref
         )
         self.refs = {
+            "swe": 0.1,
+            "r": 0.2,
             "melting":ref, 
             "retention": ref,
             "degree_day": degree_day,
@@ -29,6 +31,8 @@ class TestSnowReservoir(unittest.TestCase):
 
     def test_properties_instances(self):
         instances = {
+            "swe": float,
+            "r": float,
             "melting":Parameter, 
             "retention": Parameter,
             "degree_day": DegreeDayParameters,
@@ -42,7 +46,10 @@ class TestSnowReservoir(unittest.TestCase):
     def test_properties_values(self):
         foo = SnowReservoir(**self.refs)
         for key in SnowReservoir._computed_attributes:
-            self.assertEqual(foo[key], self.refs[key])
+            if type(foo[key]) is float:
+                self.assertAlmostEqual(foo[key], self.refs[key])
+            else:
+                self.assertEqual(foo[key], self.refs[key])
     
     def test_init_type_error(self):
         class DummyType:
@@ -58,3 +65,18 @@ class TestSnowReservoir(unittest.TestCase):
         foo_data = pickle.dumps(foo)
         foo_new = pickle.loads(foo_data)
         self.assertEqual(foo, foo_new)
+
+    def test_production(self):
+        res = SnowReservoir(
+            melting=Parameter(value=2),
+            retention=Parameter(value=50),
+            degree_day=DegreeDayParameters(
+                coefficient=Parameter(2),
+                temperature=Parameter(1)
+            ),
+            swe=3,
+            r=0.5
+        )
+        toto = res.production(0, 0, -1, 1)
+        self.assertAlmostEqual(toto["snow_melt_to_soil"], 0.2)
+        self.assertAlmostEqual(res.swe, 3.79999, places=3)

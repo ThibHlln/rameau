@@ -53,7 +53,11 @@ class TestProgressiveReservoir(unittest.TestCase):
         toto = res.production(5, 2)
         self.assertEqual(
             toto,
-            {'er':0.02435779571533203, 'aet':2.0, 'upet':0.0}
+            {
+                'effective_rainfall':0.02435779571533203,
+                'aet':2.0,
+                'unsatisfied_pet':0.0
+            }
         )
         self.assertAlmostEqual(res.h, 14.975642, places=3)
 

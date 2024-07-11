@@ -14,15 +14,23 @@ class Parameter(AbstractWrapper):
     ----------
     value : float, optional
         Parameter value.
+
     opti : bool, optional
         True for optimizing the parameter.
+
     lower : float, optional
         Lower bound value in case of bound-constrained optimization.
+
     upper : float, optional
         Upper bound value in case of bound-constrained optimization.
+
     sameas : int, optional
         Watershed identifier to which this parameter must be equal when running
         an optimization. 0 value means an independent parameter value.
+    
+    Returns
+    -------
+    `Parameter`
     
     Examples
     --------

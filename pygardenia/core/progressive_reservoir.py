@@ -15,13 +15,13 @@ class ProgressiveReservoir(AbstractWrapper):
     
     Parameters
     ----------
-    capacity : dict or `Parameter`, optional
+    capacity : `dict` or `Parameter`, optional
         Soil water holding capacity (mm).
 
-    pet_decrease : bool, optional
+    pet_decrease : `bool`, optional
         |PET| decrease when soil water content is lower than 50%.
 
-    h : float
+    h : `float`
         Soil moisture storage of the reservoir (mm). It is
         the reservoir level. Default to 0 mm.
 
@@ -107,11 +107,11 @@ class ProgressiveReservoir(AbstractWrapper):
         `dict`
             Output fluxes with keys:
 
-            ``'er'``
+            ``'effective_rainfall'``
                 Effective rainfall (mm)
             ``'aet'``
                 |AET| (mm)
-            ``'upet'``
+            ``'unsatisfied_pet'``
                 |UPET| (mm)
 
         Notes
@@ -187,7 +187,5 @@ class ProgressiveReservoir(AbstractWrapper):
         .. math::
 
             E_u = E_p - E_a.
-
         """
-
         return self._m.production(rainfall, pet)

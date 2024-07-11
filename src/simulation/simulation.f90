@@ -22,7 +22,6 @@ module mod_simulation
         integer :: deltat
         real, allocatable :: area(:)
         real, allocatable :: flow_local(:, :)
-        real :: t_min
         integer :: iend
         procedure(abstract_local_run), pointer :: local_run
     contains
@@ -72,7 +71,6 @@ contains
         allocate(self%area(self%watershed_tree%nwatershed))
         self%area = self%watershed_tree%watersheds%river%area%value 
 
-        self%t_min = 1e+10
         self%watershed_tree%watersheds%thornthwaite%sw_max = 0.0
         self%watershed_tree%watersheds%edijatno%sw_max = 0.0
         self%watershed_tree%watersheds%transfer%h_max = 0.0
@@ -377,25 +375,13 @@ contains
         pet = self%inputc%pet%data(istep, ibas) * &
             (1 + watersheds(ibas)%correction%pet%value * 0.01)
         temp = 0.
-        snow = 0.
+        snow = 1e+20
 
         if (allocated(self%inputc%temperature%data)) then
-            temp = self%inputc%temperature%data(istep, ibas) + &
-                        watersheds(ibas)%snow%correction%temperature%value
+            temp = self%inputc%temperature%data(istep, ibas)
             
-            if (temp < self%t_min) then
-                self%t_min = temp
-            endif
-
             if (allocated(self%inputc%snow%data)) then
                 snow =  self%inputc%snow%data(istep, ibas)
-            else
-                if (temp < 0.0) then
-                    snow = rainfall
-                    rainfall = 0.0
-                else
-                    snow = 0.0
-                endif
             endif
 
             call watersheds(ibas)%snow%production( &
