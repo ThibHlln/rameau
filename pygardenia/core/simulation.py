@@ -45,6 +45,27 @@ class Simulation():
             'riverflow': 0,
             'watertable': 1,
         },
+        'budget': {
+            'rainfall': 2,
+            'snowfall': 3,
+            'potential_evapotranspiration': 4,
+            'unmet_potential_evapotranspiration': 5,
+            'actual_evapotranspiration': 6,
+            'effective_rainfall': 7,
+            'height_snowpack': 8,
+            'retention_snowpack': 9,
+            'height_thornthwaite_reservoir': 10,
+            'height_progressive_reservoir': 11,
+            'runoff': 12,
+            'runoff_overflow': 13,
+            'seepage': 14,
+            'height_soil': 15,
+            'baseflow': 16,
+            'drainage': 17,
+            'exchanges_flow': 18,
+            'groundwater_overflow': 19,
+            'groundwater_state': 20,
+        }
     }
 
     def __init__(self) -> None: 
@@ -108,6 +129,57 @@ class Simulation():
         return self._output_to_dataframe(
             self._m.getOutputs().getVariable(id_, 1).getData(), header_type
         )
+
+    def get_budget(
+            self,
+            header_type: Literal["id", "name"] = "name"
+    ) -> pd.DataFrame:
+
+        _check_literal(header_type, ["id", "name"])
+
+        # determine maximum number of groundwater reservoirs
+        n_gw_res = 0
+        for watershed in self.tree.watersheds:
+            n = len(watershed.groundwater.reservoirs)
+            if n > n_gw_res:
+                n_gw_res = n
+
+        # gather budget variables into a single dataframe
+        df = None
+
+        for variable in self._variables_ids['budget'].keys():
+
+            id_ = self._variables_ids['budget'][variable]
+
+            def get_variable(var, res):
+                d = self._output_to_dataframe(
+                    self._m.getOutputs().getVariable(id_, res).getData(),
+                    header_type
+                )
+
+                # turn variable dataframe columns into multiindex
+                d = pd.concat(
+                    [d], keys=[var], names=['variables'], axis=1
+                )
+
+                return d
+
+            if variable in [
+                'baseflow', 'drainage', 'exchanges_flow',
+                'groundwater_overflow', 'groundwater_state'
+            ]:
+                for k in range(1, n_gw_res + 1):
+                    df = pd.concat(
+                        [df, get_variable(f'{variable}#{k}', k)],
+                        axis=1
+                    )
+            else:
+                df = pd.concat(
+                    [df, get_variable(variable, 1)],
+                    axis=1
+                )
+
+        return df.reorder_levels(['watersheds', 'variables'], axis=1)
 
     def get_metrics(
         self,
