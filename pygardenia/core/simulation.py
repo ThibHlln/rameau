@@ -147,9 +147,7 @@ class Simulation():
         # gather budget variables into a single dataframe
         df = None
 
-        for variable in self._variables_ids['budget'].keys():
-
-            id_ = self._variables_ids['budget'][variable]
+        for variable, id_ in self._variables_ids['budget'].items():
 
             def get_variable(var, res):
                 d = self._output_to_dataframe(
@@ -165,8 +163,8 @@ class Simulation():
                 return d
 
             if variable in [
-                'baseflow', 'drainage', 'exchanges_flow',
-                'groundwater_overflow', 'groundwater_state'
+                    'baseflow', 'drainage', 'exchanges_flow',
+                    'groundwater_overflow', 'groundwater_state'
             ]:
                 for k in range(1, n_gw_res + 1):
                     df = pd.concat(
