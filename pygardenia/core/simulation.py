@@ -120,6 +120,25 @@ class Simulation():
         variable: Literal["riverflow", "watertable"] = 'riverflow',
         header_type: Literal["id", "name"] = "name"
     ) -> pd.DataFrame:
+        """Get a given output variable.
+
+        Parameters
+        ----------
+
+        variable: `str`, optional
+            Which output variable to return as a dataframe. The options
+            are *riverflow* or *watertable*. By default, *riverflow* is
+            returned.
+
+        header_type: `str`, optional
+            Whether to use the watershed identifiers or names as
+            dataframe header.
+
+        Returns
+        -------
+
+        `pandas.DataFrame`
+        """
 
         _check_literal(variable, ["riverflow", "watertable"])
         _check_literal(header_type, ["id", "name"])
@@ -134,7 +153,20 @@ class Simulation():
             self,
             header_type: Literal["id", "name"] = "name"
     ) -> pd.DataFrame:
+        """Get the water balance.
 
+        Parameters
+        ----------
+
+        header_type: `str`, optional
+            Whether to use the watershed identifiers or names as
+            dataframe header.
+
+        Returns
+        -------
+
+        `pandas.DataFrame`
+        """
         _check_literal(header_type, ["id", "name"])
 
         # determine maximum number of groundwater reservoirs
