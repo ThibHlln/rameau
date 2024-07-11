@@ -15,8 +15,7 @@ class COutputCollection {
         void *_ptr;
         COutputCollection(bool alloc);
         ~COutputCollection();
-        COutput getRiverflow();
-        COutput getWatertable();
+        COutput getVariable(int &i, int &k);
         MetricsWatertableVector getMetricsWatertable();
         MetricsRiverflowVector getMetricsRiverflow();
         MetricsWatertableVector getMetricsOptiWatertable();

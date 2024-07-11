@@ -23,19 +23,28 @@ class Simulation():
     """
     _c_class = CSimulation
     _metrics_riv_keys_meths = {
-        "nse":"getNSE",
-        "kge":"getKGE",
-        "kge_2012":"getKGE_2012",
-        "nse_sqrt":"getNSESqrt",
-        "kge_sqrt":"getKGESqrt",
-        "kge_2012_sqrt":"getKGE_2012Sqrt",
-        "nse_log":"getNSELog",
-        "kge_log":"getKGELog",
-        "kge_2012_log":"getKGE_2012Log",
-        "ratio":"getRatio",
+        "nse": "getNSE",
+        "kge": "getKGE",
+        "kge_2012": "getKGE_2012",
+        "nse_sqrt": "getNSESqrt",
+        "kge_sqrt": "getKGESqrt",
+        "kge_2012_sqrt": "getKGE_2012Sqrt",
+        "nse_log": "getNSELog",
+        "kge_log": "getKGELog",
+        "kge_2012_log": "getKGE_2012Log",
+        "nse_inv_sqrt": "getNSEInvSqrt",
+        "kge_inv_sqrt": "getKGEInvSqrt",
+        "kge_2012_inv_sqrt": "getKGE_2012InvSqrt",
+        "ratio": "getRatio",
     }
     _metrics_gw_keys_meths = {
-        "nse":"getNSE",
+        "nse": "getNSE",
+    }
+    _variables_ids = {
+        'output': {
+            'riverflow': 0,
+            'watertable': 1,
+        },
     }
 
     def __init__(self) -> None: 
@@ -94,14 +103,11 @@ class Simulation():
         _check_literal(variable, ["riverflow", "watertable"])
         _check_literal(header_type, ["id", "name"])
 
-        if variable == 'riverflow':
-            return self._output_to_dataframe(
-                self._m.getOutputs().getRiverflow().getData(), header_type
-            )
-        elif variable == 'watertable':
-            return self._output_to_dataframe(
-                self._m.getOutputs().getWatertable().getData(), header_type
-            )
+        id_ = self._variables_ids['output'][variable]
+
+        return self._output_to_dataframe(
+            self._m.getOutputs().getVariable(id_, 1).getData(), header_type
+        )
 
     def get_metrics(
         self,
@@ -233,14 +239,12 @@ class ForecastSimulation(OptiSimulation):
         _check_literal(variable, ["riverflow", "watertable"])
         _check_literal(header_type, ["id", "name"])
         emission_date = self.forecast_settings.emission_date
-        if variable == 'riverflow':
-            data = self._output_to_dataframe(
-                self._m.getOutputs().getRiverflow().getData(), header_type
-            )
-            return data.loc[:emission_date]
-        elif variable == 'watertable':
-            data = self._output_to_dataframe(
-                self._m.getOutputs().getWatertable().getData(),
-                header_type
-            )
-            return data.loc[:emission_date]
+
+        data = self._output_to_dataframe(
+            self._m.getOutputs()
+                .getVariable(self._variables_ids['output'][variable], 1)
+                .getData(),
+            header_type
+        )
+
+        return data.loc[:emission_date]
