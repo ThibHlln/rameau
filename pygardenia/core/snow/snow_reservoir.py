@@ -315,16 +315,14 @@ class SnowReservoir(AbstractWrapper):
 
         The total available liquid water in the snowpack is equal to the
         addition of the bounded water :math:`r_{0}S_0` and the free water
-        :math:`W_a`. If :math:`r_0 < r_{max}`.
-        
-        A part of this total available liquid water, denoted :math:`W_d`, will
-        resplenish the snowpack in order to :math:`r` to reach the maximum snow
-        retention :math:`r_{max}` (%):
+        :math:`W_a`. If :math:`r_0 < r_{max}`, a part of this total available
+        liquid water, denoted :math:`W_d`, will resplenish the snowpack in order
+        to :math:`r` to reach the maximum snow retention :math:`r_{max}` (%):
 
         .. math::
 
             r & = min \left (\frac{r_{0}S_0 + W_a}{S}, 0.01r_{max} \right ) \\
-            W_d & = min((r_{max} - r)S, W_a) \\
+            W_d & = min((0.01r_{max} - r)S, W_a) \\
             S & = S + W_d.
 
         :math:`1 - \frac{W_d}{W_a}` is the fraction of the total liquid

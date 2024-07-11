@@ -30,7 +30,7 @@ contains
         real, intent(out) :: seepage
         real, intent(out) :: overfl
 
-        real :: h0
+        real :: h0, h1
 
         h0 = self%h + total_runoff
         overfl = 0.
@@ -45,7 +45,8 @@ contains
         if (ot > 0.) then
             if (h0 > ot) then
                 overfl = (h0 - ot) / rt
-                h0 = max(h0 - overfl, 0.)
+                h1 = max(h0 - overfl, 0.)
+                overfl = h0 - h1
             endif
         endif
 

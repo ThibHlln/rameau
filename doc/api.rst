@@ -103,9 +103,11 @@ Reservoirs
 
    pygardenia.core.TransferReservoir
 
-..   pygardenia.core.SnowReservoir
+   pygardenia.core.snow.SnowReservoir
 
-..   pygardenia.core.GroundwaterReservoir
+   pygardenia.core.snow.SnowCorrectionParameters
+
+   pygardenia.core.snow.DegreeDayParameters
 
 
 Influences
@@ -128,14 +130,9 @@ Parameters
 
    pygardenia.core.CorrectionParameters
 
-..   pygardenia.core.StorageParameters
-
    pygardenia.core.OverflowParameters
-
-..   pygardenia.core.GroundwaterParameters
 
    pygardenia.core.RiverParameters
 
-   pygardenia.core.SnowCorrectionParameters
-
-..   pygardenia.core.DegreeDayParameters
+..   pygardenia.core.GroundwaterParameters
+..   pygardenia.core.StorageParameters

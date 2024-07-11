@@ -42,6 +42,7 @@ rst_prolog = """
 .. |UPET| replace:: :abbr:`UPET (Unsatisfied Potential EvapoTranspiration)`
 .. |PET| replace:: :abbr:`PET (Potential EvapoTranspiration)`
 .. |AET| replace:: :abbr:`AET (Actual EvapoTranspiration)`
+.. |SWE| replace:: :abbr:`SWE (Snow Water Equivalent)`
 .. |pygardenia| replace:: :program:`pygardenia`
 """
 
