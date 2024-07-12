@@ -76,7 +76,7 @@ html_theme_options = {
     ],
     "show_prev_next": False,
     "show_toc_level": 1,
-    #"show_nav_level": 2,
+    "show_nav_level": 1,
     "navbar_align": "content",
     "navbar_start": ["navbar-logo", "version-switcher"],
     "navbar_end": ["theme-switcher", "navbar-icon-links"],
