@@ -1,5 +1,5 @@
 """
-River parameters.
+Parameters for calculating and/or optimizing river flow in :math:`m^3.s^{-1}`.
 """
 from __future__ import annotations
 from pygardenia.wrapper import CRiver
@@ -12,35 +12,32 @@ from pygardenia._typing import ParameterType
 
 class RiverParameters(AbstractWrapper):
     """
-    Parameters for calculating and/or optimizing river flow in m3/s.
+    Parameters for calculating and/or optimizing river flow in :math:`m^3.s^{-1}`.
     
     Parameters
     ----------
-    area : dict or :class:`pygardenia.core.Parameter`, optional
-        Watershed area (km²). This parameter can be optimized by regression by
-        specifying opti=True. In this case, the eventual multiplicative
-        correction factor defined in ... is not applied.
-    minimum_riverflow : dict or :class:`pygardenia.core.Parameter`, optional
-        Minimum flow rate imposed in the river (m3/s). This parameter can be
-        optimized by regression by specifying opti=True.
-    concentration_time : dict or :py:class:`pygardenia.core.Parameter`, optional
-        Watershed concentration time (time step).
-    propagation_time : dict or :py:class:`pygardenia.core.Parameter`, optional
-        Watershed propagation time (time step). This is the time required for the
-        sum of flows from upstream catchments to reach the outlet of the current
-        catchment.
-    weight : float, optional
-        Weight given to river flow of the current catchment in the objective
-        function when estimating model parameters. A zero value means no
-        optimization of river flow for the current catchment.
-    obslim : list, optional
-        A list of two float values corresponding to the minimum and maximum
-        limits of observed river flow values to take into account for 
-        model parameter estimation.
+    area : `dict` or `Parameter`, optional
+        Watershed area (:math:km^2).
+
+    minimum_riverflow : `dict` or `Parameter`, optional
+        Minimum river flow always imposed in the river (:math:`m^3.s^{-1}`).
+
+    concentration_time : `dict` or `Parameter`, optional
+        Watershed concentration time (unit in number of time steps).
+
+    propagation_time : `dict` or `Parameter`, optional
+        Watershed propagation time (unit in number of time steps).
+
+    weight : `float`, optional
+        Weight given to river flow during the model optimization. A zero value
+        means no river flow optimization.
+
+    obslim : `[float, float]`, optional
+        Bounds applied to the observed river flow during the model optimization.
 
     Returns
     -------
-    :class:`pygardenia.core.RiverParameters`
+    `RiverParameters`
     """
 
     _computed_attributes = (

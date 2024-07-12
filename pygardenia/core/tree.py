@@ -17,19 +17,17 @@ WatershedType = Union[
 ]
 
 class Tree(AbstractWrapper):
-    """
-    Watershed connection tree.
+    """Watershed connection tree.
 
     Parameters
     ----------
-    watersheds : list or dict
-        If provided as list, identifiers of each
-        `Watershed`are deduced from their positions in
-        the list, starting from 1. If provided as dictionary, keys correspond to
-        user-defined identifiers. Identifiers needs to be consistent with the
-        ones provided for the ``connection`` keyword.
+    watersheds : `list` or `dict`
+        If provided as list, identifiers of each `Watershed`are deduced from
+        their positions in the list, starting from 1. If provided as dictionary,
+        keys correspond to user-defined identifiers. Identifiers needs to be
+        consistent with the ones provided for the ``connection`` keyword.
 
-    connection : dict, optional
+    connection : `dict`, optional
         Dictionary of key/value integer pairs representing a watershed
         identifier starting from 1. Dictionary elements describe the connection
         between upstream watersheds and downstream watersheds. A 0 downstream
@@ -158,6 +156,14 @@ class Tree(AbstractWrapper):
     
     @property
     def connection(self) -> dict:
+        """
+        Dictionary of key/value integer pairs representing a watershed
+        identifier starting from 1.
+
+        Returns
+        -------
+        `dict`
+        """
         data = self._m.getConnection()
         return {row[1]:row[2] for row in data.T}
     
@@ -175,6 +181,13 @@ class Tree(AbstractWrapper):
 
     @property
     def watersheds(self) -> list[Watershed]:
+        """
+        List of `Watershed`.
+
+        Returns
+        -------
+        `list`
+        """
         return [self._ctopy_bas(bas) for bas in self._m.getWatersheds()]
 
     @wrap_property(Watershed)

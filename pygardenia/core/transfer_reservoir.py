@@ -234,4 +234,4 @@ class TransferReservoir(AbstractWrapper):
             Q_{r} & = (H_0 - H(\Delta t)) - Q_s \\
                   & = H_0 - H_0\frac{T_h - 1}{T_h + \frac{H_0}{H_{rs}}} - H_{rs}\ln \left (1 + \frac{H_0}{H_{rs}T_h} \right ).
         """
-        return self._m.transfer(effective_rainfall, deltat)
+        return self._m.transfer(effective_rainfall, int(deltat))

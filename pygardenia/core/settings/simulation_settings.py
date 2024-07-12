@@ -19,7 +19,7 @@ class SimulationSettings(AbstractWrapper):
     ----------
     name: int, optional
     starting_date: datetime.datetime, optional
-    spinup_settings: dict or :py:class:`pygardenia.core.settings.SpinupSettings`, optional
+    spinup_settings: dict or `SpinupSettings`, optional
     """
 
     _computed_attributes = "name", "starting_date", "spinup_settings"

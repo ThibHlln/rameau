@@ -1,6 +1,5 @@
 """
 Input collection
-----------------
 """
 from __future__ import annotations
 
@@ -20,49 +19,58 @@ InputType = Optional[Union[np.ndarray, Input, pd.DataFrame]]
 
 class InputCollection(AbstractWrapper):
     """
-    Collection of pygardenia.core.inputs.Input objects representing either
-    meteorological, observations, or pumping data time series for a given set of
-    watersheds.
+    Collection of `Input` representing either meteorological, observations, or
+    pumping data time series for a given set of watersheds.
 
-    Data are passed to the constructor by keyword arguments which names refer to
-    the type of data to store (e.g. rainfall, riverflow observations, etc.).
-    Keyword arguments accept pygardenia.core.inputs.Input, numpy.ndarray or
-    pandas.DataFrame. In the case of numpy.ndarray or pandas.DataFrame, data is
-    converted into pygardenia.core.inputs.Input in the constructor.
+    Data are passed to the constructor by keyword arguments which names refering
+    to the data types to store (e.g. rainfall, riverflow observations, etc.).
+    Keyword arguments accept `Input`, `ndarray` or `DataFrame`. In the case of
+    `ndarray` or `DataFrame`, data is converted into `Input` in the constructor.
 
-    If a pandas.DataFrame with a pandas.DatetimeIndex as index is passed,
-    this index is used to set the input dates.
+    If a `DataFrame` with a `DatetimeIndex` as index is passed, this index is
+    used to set the input dates.
 
     Parameters
     ----------
-    rainfall : numpy.ndarray, pygardenia.core.inputs.Input, pandas.DataFrame, optional
+    rainfall : `ndarray`, `Input` or `DataFrame`
         Time series of rainfall (mm).
-    pet : numpy.ndarray, pygardenia.core.inputs.Input, pandas.DataFrame, optional
+
+    pet : `ndarray`, `Input` or `DataFrame`
         Time series of potential evapotranspiration in mm.
-    temperature : numpy.ndarray, pygardenia.core.inputs.Input, pandas.DataFrame, optional
+
+    temperature : `ndarray`, `Input` or `DataFrame`, optional
         Time series of temperature (°C).
-    snow : numpy.ndarray, pygardenia.core.inputs.Input, pandas.DataFrame, optional
+
+    snow : `ndarray`, `Input` or `DataFrame`, optional
         Time series of snow (mm).
-    riverobs : numpy.ndarray, pygardenia.core.inputs.Input, pandas.DataFrame, optional
+
+    riverobs : `ndarray`, `Input` or `DataFrame`, optional
         Time series of riverflow observation (m3/s).
-    groundwaterobs : numpy.ndarray, pygardenia.core.inputs.Input, pandas.DataFrame, optional
+
+    groundwaterobs : `ndarray`, `Input` or `DataFrame`, optional
         Time series of groundwater level observation (m NGF).
-    riverpumping : numpy.ndarray, pygardenia.core.inputs.Input, pandas.DataFrame, optional
+
+    riverpumping : `ndarray`, `Input` or `DataFrame`, optional
         Time series of river pumping (m3/s).
-    groundwaterpumping : numpy.ndarray, pygardenia.core.inputs.Input, pandas.DataFrame, optional
+
+    groundwaterpumping : `ndarray`, `Input` or `DataFrame`, optional
         Time series of groundwater level pumping (m3/s)
-    dates : pandas.DatetimeIndex, optional
+
+    dates : `DatetimeIndex`, optional
         If present, overrides the dates of all the inputs in the collection.
+    
+    Returns
+    -------
+    `InputCollection`
     
     Notes
     -----
-
     The consistency between each inputs (i.e. shapes of dates and data) is done
-    when setting the collection of inputs to the pygardenia model either
-    through the constructor or by attribute assignment.
+    when setting the collection of inputs to the `Model` either through the
+    constructor or by attribute assignment.
 
-    Columns number in pygardenia.core.Meteo correspond to the column number of
-    the data stored in the rainfall, pet, snow and temperature inputs.
+    Columns number in `Meteo` correspond to the column number of the data stored
+    in the rainfall, pet, snow and temperature inputs.
     """
 
     _computed_attributes = (
@@ -133,14 +141,49 @@ class InputCollection(AbstractWrapper):
     def from_files(
             rainfall: str,
             pet: str,
-            snow: str = '',
             temperature: str = '',
+            snow: str = '',
             riverobs: str = '',
             riverpumping: str = '',
             groundwaterobs: str = '',
             groundwaterpumping: str = '',
             input_format: Optional[Union[dict, InputFormat]] = None
         ) -> InputCollection:
+        """Create InputCollection from csv files.
+
+        Parameters
+        ----------
+        rainfall : `str`, optional
+            File path to rainfall data file.
+
+        pet : `str`, optional
+            File path to |PET| data file.
+
+        temperature : `str`, optional
+            File path to temperature data file.
+
+        snow : `str`, optional
+            File path to snow data file.
+
+        riverobs : `str`, optional
+            File path to river flow observation data file.
+
+        groundwaterobs : `str`, optional
+            File path to groundwater level observation data file.
+
+        riverpumping : `str`, optional
+            File path to river pumping data file.
+
+        groundwaterpumping : `str`, optional
+            File path to groundwater pumping data file.
+        
+        input_format : `dict` or `InputFormat`, optional
+            Inputs format.
+
+        Returns
+        -------
+        `InputCollection`
+        """
 
         fake_data = np.ones((1,1))
 
