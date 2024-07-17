@@ -12,14 +12,22 @@ from pygardenia.core._utils import _build_type, wrap_property, _get_datetime, _s
 from pygardenia.core.settings import SpinupSettings
 
 class SimulationSettings(AbstractWrapper):
-    """
-    Simulation settings.
+    """Simulation settings.
     
     Parameters
     ----------
-    name: int, optional
-    starting_date: datetime.datetime, optional
-    spinup_settings: dict or `SpinupSettings`, optional
+    name: `str`, optional
+        Name of the simulation.
+
+    starting_date: `datetime.datetime`, optional
+        Starting date of the simulation.
+
+    spinup_settings: `dict` or `SpinupSettings`, optional
+        Spinup settings of the simulation. See `SpinupSettings` for details.
+
+    Returns
+    -------
+    `SimulationSettings`
     """
 
     _computed_attributes = "name", "starting_date", "spinup_settings"
@@ -48,6 +56,13 @@ class SimulationSettings(AbstractWrapper):
     @property
     @_get_datetime
     def starting_date(self) -> datetime.datetime:
+        """
+        Starting date of the simulation.
+
+        Returns
+        -------
+        `datetime.datetime`
+        """
         return self._m.getStartingDate()
 
     @starting_date.setter
@@ -57,6 +72,13 @@ class SimulationSettings(AbstractWrapper):
 
     @property
     def name(self) -> str:
+        """
+        Name of the simulation.
+
+        Returns
+        -------
+        `str`
+        """
         return self._m.getName()
 
     @name.setter
@@ -66,6 +88,13 @@ class SimulationSettings(AbstractWrapper):
     @property
     @wrap_property(SpinupSettings)
     def spinup_settings(self) -> SpinupSettings:
+        """
+        Spinup settings of the simulation. See `SpinupSettings` for details.
+
+        Returns
+        -------
+        `SpinupSettings`
+        """
         return self._m.getSpinupSettings()
 
     @spinup_settings.setter

@@ -39,13 +39,13 @@ class Model(AbstractWrapper):
         Model initial states.
 
     simulation_settings: dict or `SimulationSettings`, optional
-        Settings related to an simulation run.
+        Settings related to a simulation run. See `SimulationSettings` for details.
 
     optimization_settings: dict or `OptimizationSettings`, optional
-        Settings related to an optimization run.
+        Settings related to a optimization run. See `OptimizationSettings` for details.
 
     forecast_settings: dict or `ForecastSettings`, optional
-        Settings related to a forecast run.
+        Settings related to a forecast run. See `ForecastSettings` for details.
     
     Returns
     -------
@@ -158,7 +158,6 @@ class Model(AbstractWrapper):
 
         Parameters
         ----------
-
         maxit: `int`, optional
             Number of iterations for the optimisation algorithm.
 
@@ -172,80 +171,18 @@ class Model(AbstractWrapper):
 
         method: `str`, optional
             The approach to use when several gauged watersheds need to
-            be considered in the optimisation run. This is typically the
-            case when several independent watersheds are considered at
-            once (i.e. batch of lumped watersheds), or when a watershed is
-            considered as a collection of interconnected sub-watersheds
-            (i.e. semi-distributed watershed).
-
-            =================  =========================================
-            method             description
-            =================  =========================================
-            ``'all'``          All the gauged watersheds are optimised
-                               at once. This method is only recommended
-                               for a single lumped watershed or for a
-                               semi-distributed watershed. This is the
-                               default method.
-
-            ``'independent'``  The gauged watersheds are optimised one
-                               after another, based on the order they
-                               are provided in the `Tree`. The optimised
-                               parameter values are sustained between
-                               the optimisation iterations. This method
-                               is only recommended for a batch of lumped
-                               watersheds.
-
-            ``'strahler'``     All the gauged locations with the same
-                               Strahler order are grouped and considered
-                               together. The optimisation is performed
-                               sequentially for each group based on
-                               increasing Strahler order. This method is
-                               only recommended for a semi-distributed
-                               watershed.
-            =================  =========================================
+            be considered in the optimisation run.
+            See `OptimizationSettings.method` for details.
 
         transformation: `str`, optional
-            The function to apply to transform the observed and predicted
-            river flow (Q) before computing the objective function.
-
-            =================  =========================================
-            transformation     description
-            =================  =========================================
-            ``'no'``           No transformation is performed. This is
-                               the default behaviour.
-
-            ``'square root'``  The square root function f(Q) = √Q is
-                               applied.
-
-            ``'inverse'``      The reciprocal function f(Q) = 1/Q is
-                               applied.
-
-            ``'fifth root'``   The fifth root function f(Q) = ⁵√Q is
-                               applied.
-
-            ``'log'``          The natural logarithm function
-                               f(Q) = ln(Q) is applied.
-            =================  =========================================
+            The function to apply to transform the observed and predicted river
+            flow (Q) before computing the objective function. See
+            `OptimizationSettings.transformation` for details.
 
         river_objective_function: `str`, optional
             The objective function to use to compare the observed and
-            predicted river flow.
-
-            =========================  ===================================
-            river_objective_function   description
-            =========================  ===================================
-            ``'nse'``                  The Nash-Sutcliffe Efficiency
-                                       (NSE) metric is used
-                                       :cite:p:`1970:nash_river`.
-
-            ``'kge'``                  The original Kling-Gupta
-                                       efficiency (KGE) metric is used
-                                       :cite:p:`2009:gupta_decomposition`.
-
-            ``'kge_2012'``             The modified Kling-Gupta
-                                       efficiency (KGE\') metric is used
-                                       :cite:p:`2012:kling_runoff`.
-            =========================  ===================================
+            predicted river flow. See
+            `OptimizationSettings.objective_function` for details.
 
         selected_watersheds: `list` or `int`, optional
             The indices of the watersheds to consider in the
@@ -260,9 +197,7 @@ class Model(AbstractWrapper):
 
         Returns
         -------
-
         `OptiSimulation`
-
         """
         attrs = {
             "maxit":maxit, "starting_date":starting_date,
@@ -305,7 +240,6 @@ class Model(AbstractWrapper):
 
         Parameters
         ----------
-
         emission_date: `datetime.datetime`, optional
             The date and time for which to issue a forecast.
 
@@ -319,23 +253,7 @@ class Model(AbstractWrapper):
 
         correction: `str`, optional
             The approach to use to correct the initial conditions
-            before issuing a forecast.
-
-            =================  =========================================
-            correction         description
-            =================  =========================================
-            ``'no'``           No correction is performed. This is
-                               the default behaviour.
-
-            ``'halflife'``     A correction using the observation
-                               of the forecast variable on the issue
-                               date is applied and then the correction
-                               is gradually softened overtime based on
-                               a half-life parameter.
-
-            ``'enkf'``         A correction using an ensemble Kalman
-                               filter approach is used (experimental).
-            =================  =========================================
+            before issuing a forecast. See `ForecastSettings` for details.
 
         pumping_date: `datetime.datetime`, optional
 
@@ -359,9 +277,7 @@ class Model(AbstractWrapper):
 
         Returns
         -------
-
         `ForecastSimulation`
-
         """
         attrs = {
             "emission_date":emission_date, "scope":scope,
@@ -594,7 +510,6 @@ class Model(AbstractWrapper):
 
         Returns
         -------
-
         `OptimizationSettings`
         """
         return self._m.getOptimizationSettings()
@@ -611,7 +526,6 @@ class Model(AbstractWrapper):
 
         Returns
         -------
-
         `ForecastSettings`
         """
         return self._m.getForecastSettings()

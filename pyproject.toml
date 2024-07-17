@@ -27,7 +27,8 @@ doc = [
   'sphinx',
   'pydata-sphinx-theme',
   'sphinxcontrib-bibtex',
-  'myst_nb'
+  'myst_nb',
+  'sphinx_design'
 ]
 
 [build-system]

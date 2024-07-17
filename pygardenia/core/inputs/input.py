@@ -20,18 +20,21 @@ class Input(AbstractWrapper):
     
     Parameters
     ----------
-    data : numpy.ndarray.
+    data : `ndarray`.
         Two-dimensional array containing the time series to store. Rows
         corresponds to the dates and columns corresponds to the number of
         watersheds of the model.
-    dates : pandas.DatetimeIndex, optional.
+    dates : `DatetimeIndex`, optional.
         Dates of the time series represented as a
-        :py:class:`pandas.DatetimeIndex` datetime index. If not provided, a
+        `DatetimeIndex`. If not provided, a
         default daily datetime index starting from 1900-01-01.
-    nodata : float, optional.
+    nodata : `float`, optional.
         Value corresponding to missing data in the two-dimensional array.
+    
+    Returns
+    -------
+    `Input`
     """
-
     _computed_attributes = "data", "dates", "nodata"
     _c_class = CInput
 
