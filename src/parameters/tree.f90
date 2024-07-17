@@ -140,7 +140,8 @@ contains
         statesc%states%gm_pump_gw = self%watersheds%pumping%gw%gm
         do i=1, self%nwatershed
             do j=1, size(self%watersheds(i)%gw%res)
-                statesc%states(i)%h_groundwater(j) = self%watersheds(i)%gw%res(j)%h
+                statesc%states(i)%h_groundwater(j) = &
+                    self%watersheds(i)%gw%res(j)%h
             enddo
         enddo
     end subroutine
@@ -162,7 +163,8 @@ contains
         self%watersheds%pumping%gw%gm = statesc%states%gm_pump_gw
         do i=1, self%nwatershed
             do j=1, size(self%watersheds(i)%gw%res)
-                self%watersheds(i)%gw%res(j)%h = statesc%states(i)%h_groundwater(j)
+                self%watersheds(i)%gw%res(j)%h = &
+                    statesc%states(i)%h_groundwater(j)
             enddo
         enddo
     end subroutine
@@ -193,7 +195,8 @@ contains
         do i = 1, self%nwatershed
             read(iul, "(A)", iostat=ierr) buffer
             if (ierr > 0) then
-                write(message, *) 'Error in reading "', trim(file), " line ", i + 1
+                write(message, *) 'Error in reading "', &
+                    trim(file), " line ", i + 1
                 call fatal_error(error, trim(message))
                 return
             else if (ierr < 0) then
@@ -232,10 +235,16 @@ contains
         ! Definition of downstream/upstream watersheds for each watershed
         jsource = 0
         do i = 1, self%nwatershed
-            self%watersheds(i)%idownstream = findloc(id_watershed, id_downstream(i), dim=1)
+            self%watersheds(i)%idownstream = &
+                findloc(id_watershed, id_downstream(i), dim=1)
             mask = .false.
-            where(id_downstream == id_watershed(i)) mask = .true.
-            if (allocated(self%watersheds(i)%iupstream)) deallocate(self%watersheds(i)%iupstream)
+            do j = 1, self%nwatershed
+                if (id_downstream(j) == id_watershed(i)) then
+                    mask(j) = .true.
+                endif
+            enddo
+            if (allocated(self%watersheds(i)%iupstream)) &
+                deallocate(self%watersheds(i)%iupstream)
             allocate(self%watersheds(i)%iupstream(count(mask)))
             if (size(self%watersheds(i)%iupstream) == 0) then
                 jsource = jsource + 1
@@ -269,7 +278,8 @@ contains
                 num_us = size(self%watersheds(id)%iupstream)
                 if (num_us == 1) then
                     id_us = self%watersheds(id)%iupstream(1)
-                    self%watersheds(id)%strahler_order = self%watersheds(id_us)%strahler_order
+                    self%watersheds(id)%strahler_order = &
+                        self%watersheds(id_us)%strahler_order
                 else if (num_us > 1) then
                     allocate(order_us(num_us))
                     do j = 1, num_us
