@@ -9,6 +9,7 @@ class TestGroundwaterReservoir(unittest.TestCase):
         ref = Parameter(value=0.3, lower=0.1, upper=0.5, opti=True, sameas=1)
         overflow = OverflowParameters(threshold=ref, halflife=ref)
         self.refs = {
+            "h":0.2,
             "halflife_baseflow":ref, 
             "halflife_drainage": ref,
             "exchanges": ref,
@@ -21,6 +22,7 @@ class TestGroundwaterReservoir(unittest.TestCase):
 
     def test_properties_instances(self):
         instances = {
+            "h":float,
             "halflife_baseflow":Parameter, 
             "halflife_drainage": Parameter,
             "exchanges": Parameter,
@@ -34,7 +36,10 @@ class TestGroundwaterReservoir(unittest.TestCase):
     def test_properties_values(self):
         foo = GroundwaterReservoir(**self.refs)
         for key in GroundwaterReservoir._computed_attributes:
-            self.assertEqual(foo[key], self.refs[key])
+            if type(self.refs[key]) is float:
+                self.assertAlmostEqual(foo[key], self.refs[key])
+            else:
+                self.assertEqual(foo[key], self.refs[key])
     
     def test_init_type_error(self):
         class DummyType:
@@ -64,4 +69,19 @@ class TestGroundwaterReservoir(unittest.TestCase):
         )
         foo.overflow.threshold.value = 0.2
         self.assertAlmostEqual(foo.overflow.threshold.value, 0.2)
+    
+    def test_transfer(self):
+        foo = GroundwaterReservoir(
+            halflife_baseflow=Parameter(1),
+            halflife_drainage=Parameter(2),
+            exchanges = Parameter(5),
+            overflow=OverflowParameters(
+                halflife=Parameter(10),
+                threshold=Parameter(100)
+            ),
+            h=120
+        )
+        res = foo.transfer(10)
+        self.assertIsInstance(res, dict)
+        self.assertAlmostEqual(foo.h, 125.572, places=3)
         

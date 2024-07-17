@@ -14,18 +14,23 @@ from pygardenia._typing import ParameterType
 from pygardenia.core._utils import _build_type, wrap_property
 
 class GroundwaterReservoir(AbstractWrapper):
-    """
-    Groundwater reservoir.
+    """Groundwater reservoir.
     
     Parameters
     ----------
-    halflife_baseflow: dict or :py:class:`pygardenia.core.Parameter`, optional
-    halflife_drainage: dict or :py:class:`pygardenia.core.Parameter`, optional
-    exchanges: dict or :py:class:`pygardenia.core.Parameter`, optional
-    overflow: dict or :py:class:`pygardenia.core.OverflowParameters`, optional
+    halflife_baseflow : `dict` or `Parameter`, optional
 
-    Notes
-    -----
+    halflife_drainage : `dict` or `Parameter`, optional
+
+    exchanges : `dict` or `Parameter`, optional
+
+    overflow : `dict` or `OverflowParameters`, optional
+
+    h : float, optional
+
+    Returns
+    -------
+    `GroundwaterReservoir`
     """
 
     _computed_attributes = (
@@ -39,6 +44,7 @@ class GroundwaterReservoir(AbstractWrapper):
             halflife_drainage: ParameterType = None,
             exchanges: ParameterType = None,
             overflow: Optional[Union[dict, OverflowParameters]] = None,
+            h = 0
         ) -> None: 
         self._init_c()
 
@@ -50,6 +56,8 @@ class GroundwaterReservoir(AbstractWrapper):
             self.exchanges = _build_type(exchanges, Parameter)
         if overflow is not None:
             self.overflow = _build_type(overflow, OverflowParameters)
+        
+        self.h = h
     
     @property
     @wrap_property(Parameter)
@@ -86,3 +94,47 @@ class GroundwaterReservoir(AbstractWrapper):
     @overflow.setter
     def overflow(self, v: OverflowParameters) -> None:
         self._m.setOverflow(v._m)
+
+    @property
+    def h(self) -> float:
+        """Groundwater reservoir level (mm)
+
+        Returns
+        -------
+        `float`
+        """
+        return self._m.getH()
+
+    @h.setter
+    def h(self, v: float) -> None:
+        self._m.setH(v)
+    
+    def transfer(
+            self,
+            seepage: float,
+            deltat: float = 86400
+        ) -> dict[str:float]:
+        """Grounwater transfer function
+
+        Parameters
+        ----------
+
+        seepage : `float`
+            Seepage (mm)
+        
+        deltat : `float`, optional
+            Time step duration (s)
+
+        Returns
+        -------
+        `dict`
+            Output fluxes with keys:
+
+            ``'baseflow'``
+                River baseflow (mm)
+            ``'drainage'``
+                Drainage flowing through the eventual deeper groundwater reservoirs (mm)
+            ``'overflow'``
+                Overflow (mm)
+        """
+        return self._m.transfer(seepage, int(deltat))

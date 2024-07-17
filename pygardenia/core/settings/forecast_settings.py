@@ -17,14 +17,60 @@ class ForecastSettings(AbstractWrapper):
     
     Parameters
     ----------
-    emission_date: datetime.datetime, optional
-    scope: datetime.timedelta, optional
-    year_members: list, optional
-    correction: str, optional
-    pumping_date: datetime.datetime, optional
-    quantiles_output: bool, optional
-    quantiles: list, optional
-    norain: bool, optional
+    emission_date: `datetime.datetime`, optional
+        The date and time for which to issue a forecast.
+
+    scope: `datetime.timedelta`, optional
+        The duration for which to issue a forecast. If not provided,
+        set to one day.
+
+    year_members: `list` or `ìnt`, optional
+        The years to consider to form the forecast ensemble members.
+        If not provided, all years in record are considered.
+
+    correction: `str`, optional
+        The approach to use to correct the initial conditions
+        before issuing a forecast.
+
+        =================  =========================================
+        correction         description
+        =================  =========================================
+        ``'no'``           No correction is performed. This is
+                           the default behaviour.
+
+        ``'halflife'``     A correction using the observation
+                           of the forecast variable on the issue
+                           date is applied and then the correction
+                           is gradually softened overtime based on
+                           a half-life parameter.
+
+        ``'enkf'``         A correction using an ensemble Kalman
+                           filter approach is used (experimental).
+        =================  =========================================
+
+    pumping_date: `datetime.datetime`, optional
+
+    quantiles_output: `bool`, optional
+        Whether to reduce the forecast ensemble members to specific
+        climatology quantiles. If not provided, all years in record
+        or years specified via the ``year_members`` parameter are
+        considered. The quantiles can be chosen via the ``quantiles``
+        parameter.
+
+    quantiles: `list` or `int`, optional
+        The climatology percentiles to include in the forecast ensemble
+        members. Only considered if ``quantiles_output`` is set to
+        `True`. By default, the percentiles computed are 10, 20, 50,
+        80, and 90.
+
+    norain: `bool`, optional
+        Whether to include an extra ensemble member corresponding to
+        a completely rain-free year. By default, this member is not
+        included in the forecast output.
+    
+    Returns
+    -------
+    `ForecastSettings`
     """
 
     _computed_attributes = (
@@ -83,6 +129,12 @@ class ForecastSettings(AbstractWrapper):
     @property
     @_get_datetime
     def emission_date(self) -> datetime.datetime:
+        """The date and time for which to issue a forecast.
+
+        Returns
+        -------
+        `datetime.datetime`
+        """
         return self._m.getEmissionDate()
 
     @emission_date.setter
@@ -93,6 +145,12 @@ class ForecastSettings(AbstractWrapper):
     @property
     @_get_datetime
     def pumping_date(self) -> datetime.datetime:
+        """The date and time for which to start pumping.
+
+        Returns
+        -------
+        `datetime.datetime`
+        """
         return self._m.getPumpingDate()
 
     @pumping_date.setter
@@ -102,6 +160,12 @@ class ForecastSettings(AbstractWrapper):
 
     @property
     def scope(self) -> datetime.timedelta:
+        """The duration for which to issue a forecast.
+
+        Returns
+        -------
+        `datetime.timedelta`
+        """
         return self._m.getScope()
 
     @scope.setter
@@ -110,6 +174,13 @@ class ForecastSettings(AbstractWrapper):
 
     @property
     def year_members(self) -> list[int]:
+        """
+        The years to consider to form the forecast ensemble members.
+
+        Returns
+        -------
+        `list`
+        """
         return self._m.getYearMembers()
 
     @year_members.setter
@@ -119,6 +190,13 @@ class ForecastSettings(AbstractWrapper):
 
     @property
     def quantiles(self) -> list[float]:
+        """
+        The climatology percentiles to include in the forecast ensemble members.
+
+        Returns
+        -------
+        `list`
+        """
         return self._m.getQuantiles()
 
     @quantiles.setter
@@ -128,6 +206,13 @@ class ForecastSettings(AbstractWrapper):
 
     @property
     def quantiles_output(self) -> bool:
+        """Whether to reduce the forecast ensemble members to specific
+        climatology quantiles.
+
+        Returns
+        -------
+        `bool`
+        """
         return self._m.getQuantilesOutput()
 
     @quantiles_output.setter
@@ -136,6 +221,14 @@ class ForecastSettings(AbstractWrapper):
 
     @property
     def norain(self) -> bool:
+        """
+        Whether to include an extra ensemble member corresponding to
+        a completely rain-free year.
+        
+        Returns
+        -------
+        `bool`
+        """
         return self._m.getNoRain()
 
     @norain.setter
@@ -144,6 +237,13 @@ class ForecastSettings(AbstractWrapper):
 
     @property
     def correction(self) -> str:
+        """The approach to use to correct the initial conditions
+        before issuing a forecast.
+
+        Returns
+        -------
+        `str`
+        """
         return self._m.getCorrection()
 
     @correction.setter

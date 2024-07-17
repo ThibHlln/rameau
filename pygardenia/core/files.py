@@ -5,24 +5,45 @@ File paths.
 from pygardenia.wrapper import CFiles
 
 from pygardenia.core._abstract_wrapper import AbstractWrapper
-#from pygardenia.core._utils import _check_str
 
 class FilePaths(AbstractWrapper):
-    """
-    File paths.
+    """File paths.
     
     Parameters
     ----------
-    rainfall: str, optional
-    pet: str, optional
-    temperature: str, optional
-    snow: str, optional
-    riverobs: str, optional
-    groundwaterobs: str, optional
-    riverpumping: str, optional
-    groundwaterpumping: str, optional
-    tree: str, optional
-    states: str, optional
+    rainfall : `str`, optional
+        File path to rainfall data file.
+
+    pet : `str`, optional
+        File path to |PET| data file.
+
+    temperature : `str`, optional
+        File path to temperature data file.
+
+    snow : `str`, optional
+        File path to snow data file.
+
+    riverobs : `str`, optional
+        File path to river flow observation data file.
+
+    groundwaterobs : `str`, optional
+        File path to groundwater level observation data file.
+
+    riverpumping : `str`, optional
+        File path to river pumping data file.
+
+    groundwaterpumping : `str`, optional
+        File path to groundwater pumping data file.
+
+    tree : `str`, optional
+        File path to tree connection csv file.
+
+    states : str, optional
+        File path to model states file.
+
+    Returns
+    -------
+    `FilePaths`
     """
 
     _computed_attributes = (

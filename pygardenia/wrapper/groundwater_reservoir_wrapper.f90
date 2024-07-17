@@ -105,4 +105,45 @@ contains
         call c_f_pointer(ptr, var)
         ptr2 = c_loc(var%overflow)
     end subroutine
+
+    subroutine groundwater_reservoir_set_h(ptr, v) bind(c)
+        type(c_ptr), intent(in) :: ptr
+        real(c_float), intent(in) :: v
+
+        type(groundwater_reservoir), pointer :: var
+        call c_f_pointer(ptr, var)
+        var%h = v
+    end subroutine
+
+    subroutine groundwater_reservoir_get_h(ptr, v) bind(c)
+        type(c_ptr), intent(in) :: ptr
+        real(c_float), intent(out) :: v
+
+        type(groundwater_reservoir), pointer :: var
+        call c_f_pointer(ptr, var)
+        v = var%h
+    end subroutine
+
+    subroutine groundwater_reservoir_transfer(ptr, seepage, deltat, &
+            baseflow, drainage, gw_overflow, exchanges) bind(c)
+        type(c_ptr), intent(in) :: ptr
+        real(c_float), intent(in) :: seepage
+        integer(c_int), intent(in) :: deltat
+        real(c_float), intent(out) :: baseflow
+        real(c_float), intent(out) :: drainage
+        real(c_float), intent(out) :: gw_overflow
+        real(c_float), intent(out) :: exchanges
+
+        type(groundwater_reservoir), pointer :: var
+        real :: flow
+        real :: h
+
+        call c_f_pointer(ptr, var)
+        call var%halflife%init(deltat)
+        call var%overflow%halflife%init(deltat)
+        call var%drain(seepage, flow, gw_overflow, h)
+        call var%get_baseflow(flow, baseflow)
+        call var%get_drainage(flow, drainage)
+        call var%ext_drain(baseflow, exchanges)
+    end subroutine
 end module

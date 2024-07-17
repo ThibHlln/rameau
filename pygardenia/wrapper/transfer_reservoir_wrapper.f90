@@ -115,6 +115,7 @@ contains
         type(transfer_reservoir), pointer :: var
         call c_f_pointer(ptr, var)
         call var%halflife%init(deltat)
+        call var%overflow%halflife%init(deltat, "nomonth")
         call var%transf(total_runoff, runoff, seepage, overfl)
     end subroutine
 

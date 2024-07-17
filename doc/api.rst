@@ -1,4 +1,4 @@
-.. currentmodule:: pygardenia
+.. currentmodule:: pygardenia.core
 .. default-role:: obj
 
 API Reference
@@ -13,7 +13,7 @@ Model
 .. autosummary::
    :toctree: ./api/classes
 
-   pygardenia.core.Model
+   Model
 
 
 Tree
@@ -22,9 +22,9 @@ Tree
 .. autosummary::
    :toctree: ./api/classes
 
-   pygardenia.core.Tree
+   Tree
 
-   pygardenia.core.Watershed
+   Watershed
 
 
 Inputs
@@ -33,13 +33,13 @@ Inputs
 .. autosummary::
    :toctree: ./api/classes
 
-..   pygardenia.core.InputCollection
+..   InputCollection
 
-..   pygardenia.core.Input
+..   Input
 
-   pygardenia.core.InputFormat
+   InputFormat
 
-   pygardenia.core.FilePaths
+   FilePaths
 
 
 States
@@ -48,9 +48,9 @@ States
 .. autosummary::
    :toctree: ./api/classes
 
-..   pygardenia.core.StatesCollection
+..   StatesCollection
 
-..   pygardenia.core.States
+..   States
 
 
 Settings
@@ -59,11 +59,11 @@ Settings
 .. autosummary::
    :toctree: ./api/classes
 
-   pygardenia.core.SimulationSettings
+   SimulationSettings
 
-   pygardenia.core.OptimizationSettings
+   OptimizationSettings
 
-   pygardenia.core.ForecastSettings
+   ForecastSettings
 
 
 Simulation
@@ -72,11 +72,11 @@ Simulation
 .. autosummary::
    :toctree: ./api/classes
 
-   pygardenia.core.Simulation
+   Simulation
 
-   pygardenia.core.OptiSimulation
+   OptiSimulation
 
-   pygardenia.core.ForecastSimulation
+   ForecastSimulation
 
 
 Construction
@@ -88,7 +88,7 @@ Forcings
 .. autosummary::
    :toctree: ./api/classes
 
-   pygardenia.core.Meteo
+   Meteo
 
 
 Reservoirs
@@ -97,15 +97,17 @@ Reservoirs
 .. autosummary::
    :toctree: ./api/classes
 
-   pygardenia.core.ProgressiveReservoir
+   ProgressiveReservoir
 
-   pygardenia.core.ThornthwaiteReservoir
+   ThornthwaiteReservoir
 
-   pygardenia.core.TransferReservoir
+   TransferReservoir
 
-..   pygardenia.core.SnowReservoir
+   snow.SnowReservoir
 
-..   pygardenia.core.GroundwaterReservoir
+   snow.SnowCorrectionParameters
+
+   snow.DegreeDayParameters
 
 
 Influences
@@ -113,9 +115,9 @@ Influences
 .. autosummary::
    :toctree: ./api/classes
 
-..   pygardenia.core.Pumping
+..   Pumping
 
-   pygardenia.core.PumpingReservoir
+   PumpingReservoir
 
 
 Parameters
@@ -124,18 +126,13 @@ Parameters
 .. autosummary::
    :toctree: ./api/classes
 
-   pygardenia.core.Parameter
+   Parameter
 
-   pygardenia.core.CorrectionParameters
+   CorrectionParameters
 
-..   pygardenia.core.StorageParameters
+   OverflowParameters
 
-   pygardenia.core.OverflowParameters
+   RiverParameters
 
-..   pygardenia.core.GroundwaterParameters
-
-   pygardenia.core.RiverParameters
-
-   pygardenia.core.SnowCorrectionParameters
-
-..   pygardenia.core.DegreeDayParameters
+..   GroundwaterParameters
+..   StorageParameters
