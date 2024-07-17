@@ -9,10 +9,8 @@ extern "C" void forecast_output_collection_alloc(void *ptr);
 extern "C" void forecast_output_collection_dealloc(void *ptr);
 extern "C" void forecast_output_collection_get_dates_size(void *ptr, int *val);
 extern "C" void forecast_output_collection_get_dates(void *ptr, void *ptr1, int *val);
-extern "C" void forecast_output_collection_get_riverflow_size(void *ptr, int *val);
-extern "C" void forecast_output_collection_get_riverflow(void *ptr, void *ptr1, int *val);
-extern "C" void forecast_output_collection_get_watertable_size(void *ptr, int *val);
-extern "C" void forecast_output_collection_get_watertable(void *ptr, void *ptr1, int *val);
+extern "C" void forecast_output_collection_get_variable_size(void *ptr, int *i, int *val);
+extern "C" void forecast_output_collection_get_variable(void *ptr, void *ptr1, int *i, int *val);
 
 CForecastOutputCollection::CForecastOutputCollection(bool alloc) : _alloc { alloc} {
     if (_alloc) {
@@ -26,25 +24,11 @@ CForecastOutputCollection::~CForecastOutputCollection() {
     }
 }
 
-OutputVector CForecastOutputCollection::getRiverflow() {
+OutputVector CForecastOutputCollection::getVariable(int &i) {
     int d;
-    forecast_output_collection_get_riverflow_size(&_ptr, &d);
+    forecast_output_collection_get_variable_size(&_ptr, &i, &d);
     void **p = new void* [d];
-    forecast_output_collection_get_riverflow(&_ptr, p, &d);
-    OutputVector v;
-    for (int i = 0; i < d; i++) {
-        COutput* w = new COutput(false);
-        w->_ptr = p[i];
-        v.push_back(w);
-    }
-    return v;
-}
-
-OutputVector CForecastOutputCollection::getWatertable() {
-    int d;
-    forecast_output_collection_get_watertable_size(&_ptr, &d);
-    void **p = new void* [d];
-    forecast_output_collection_get_watertable(&_ptr, p, &d);
+    forecast_output_collection_get_variable(&_ptr, p, &i, &d);
     OutputVector v;
     for (int i = 0; i < d; i++) {
         COutput* w = new COutput(false);
@@ -71,7 +55,6 @@ DatesVector CForecastOutputCollection::getDates() {
 void init_forecast_output_collection(nb::module_ &m) {
     nb::class_<CForecastOutputCollection>(m, "CForecastOutputCollection")
         .def(nb::init<bool>(), "alloc"_a = true)
-        .def("getWatertable", &CForecastOutputCollection::getWatertable)
-        .def("getRiverflow", &CForecastOutputCollection::getRiverflow)
+        .def("getVariable", &CForecastOutputCollection::getVariable)
         .def("getDates", &CForecastOutputCollection::getDates);
 }

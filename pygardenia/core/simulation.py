@@ -286,6 +286,13 @@ class ForecastSimulation(OptiSimulation):
     """
     _c_class = CForecastSimulation
 
+    _forecast_variables_ids = {
+        'output': {
+            'riverflow': 0,
+            'watertable': 1,
+        }
+    }
+
     def __init__(self) -> None: 
         self._m = CForecastSimulation()
 
@@ -304,10 +311,11 @@ class ForecastSimulation(OptiSimulation):
         columns = self._set_columns(header_type)
         df2 = {}
         j = 0
-        if variable == "riverflow":
-            outputs = self._m.getForecastOutputs().getRiverflow()
-        elif variable == "watertable":
-            outputs = self._m.getForecastOutputs().getWatertable()
+
+        outputs = self._m.getForecastOutputs().getVariable(
+            self._forecast_variables_ids['output'][variable]
+        )
+
         for i, output in enumerate(outputs):
             df = pd.DataFrame(
                 output.getData(),

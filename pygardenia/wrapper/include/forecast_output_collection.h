@@ -13,7 +13,6 @@ class CForecastOutputCollection {
         void *_ptr;
         CForecastOutputCollection(bool alloc);
         ~CForecastOutputCollection();
-        OutputVector getRiverflow();
-        OutputVector getWatertable();
+        OutputVector getVariable(int &i);
         DatesVector getDates();
 };
