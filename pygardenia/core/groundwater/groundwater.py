@@ -1,5 +1,5 @@
 """
-Groundwater.
+Groundwater parameters.
 """
 
 from __future__ import annotations
@@ -16,19 +16,36 @@ from pygardenia._typing import ParameterType
 from pygardenia.core._utils import _build_type, wrap_property
 
 class GroundwaterParameters(AbstractWrapper):
-    """
-    Groundwater.
+    """ Groundwater parameters.
     
     Parameters
     ----------
-    reservoirs: list
-    storage: dict or :py:class:`pygardenia.core.groundwater.StorageParameters`, optional
-    base_level: dict or :py:class:`pygardenia.core.Parameter`, optional
-    weight: float, optional
-    obslim: list, optional
-    observed_reservoir: int, optional
-    """
+    reservoirs : `list`
+        List of `GroundwaterReservoir`, optional
+    
+    storage : `dict` or `StorageParameters`, optional
+        Parameters linked to the storage coefficient calculation
+    
+    base_level : `dict` or `Parameter`, optional
+        Groundwater base level (m NGF)
 
+    weight: float, optional
+        Weight given to groundwater level during the model optimization. A zero
+        value means no groundwater level optimization.
+
+    obslim : `[float, float]`, optional
+        Bounds applied to the observed groundwater level during the model
+        optimization.
+
+    observed_reservoir: int, optional
+        Reservoir index for which reservoir level in mm will be converted
+        to piezometre head in m NGF. Index starts from 1 from the upper
+        to the deeper groundwater reservoir.
+    
+    Returns
+    -------
+    `GroundwaterParameters`
+    """
     _computed_attributes = (
         "storage", "base_level", "weight", "obslim",
         "observed_reservoir", "reservoirs"

@@ -11,17 +11,25 @@ from pygardenia.core._abstract_wrapper import AbstractWrapper
 from pygardenia.core._utils import _get_datetime, _set_datetime
 
 class SpinupSettings(AbstractWrapper):
-    """
-    Spinup settings.
+    """Spinup settings.
     
     Parameters
     ----------
-    cycles: int, optional
-    starting_date: datetime.datetime, optional
-    ending_date: datetime.datetime, optional
+    cycles: `int`, optional
+        Number of spinup cycles.
+
+    starting_date: `datetime.datetime`, optional
+        Starting date of a spinup cycle.
+
+    ending_date: `datetime.datetime`, optional
+        Ending date of a spinup cycle.
+
+    Returns
+    -------
+    `SpinupSettings`
     """
 
-    _computed_attributes = ("cycles", "starting_date", "ending_date")
+    _computed_attributes = "cycles", "starting_date", "ending_date"
     _c_class = CSpinupSettings
 
     def __init__(
@@ -47,6 +55,13 @@ class SpinupSettings(AbstractWrapper):
     @property
     @_get_datetime
     def starting_date(self) -> datetime.datetime:
+        """
+        Starting date of a spinup cycle.
+
+        Returns
+        -------
+        `datetime.datetime`
+        """
         return self._m.getStartingDate()
 
     @starting_date.setter
@@ -57,6 +72,13 @@ class SpinupSettings(AbstractWrapper):
     @property
     @_get_datetime
     def ending_date(self) -> datetime.datetime:
+        """
+        Ending date of a spinup cycle.
+
+        Returns
+        -------
+        `datetime.datetime`
+        """
         return self._m.getEndingDate()
 
     @ending_date.setter
@@ -66,6 +88,13 @@ class SpinupSettings(AbstractWrapper):
 
     @property
     def cycles(self) -> int:
+        """
+        Number of spinup cycles.
+
+        Returns
+        -------
+        `int`
+        """
         return self._m.getCycles()
 
     @cycles.setter

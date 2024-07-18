@@ -26,6 +26,7 @@ extensions = [
     'sphinx.ext.viewcode',
     'sphinx.ext.intersphinx',
     'sphinx.ext.napoleon',
+    'sphinx_design',
     'sphinxcontrib.bibtex',
     'myst_nb',
 ]
@@ -42,6 +43,7 @@ rst_prolog = """
 .. |UPET| replace:: :abbr:`UPET (Unsatisfied Potential EvapoTranspiration)`
 .. |PET| replace:: :abbr:`PET (Potential EvapoTranspiration)`
 .. |AET| replace:: :abbr:`AET (Actual EvapoTranspiration)`
+.. |SWE| replace:: :abbr:`SWE (Snow Water Equivalent)`
 .. |pygardenia| replace:: :program:`pygardenia`
 """
 
@@ -75,7 +77,7 @@ html_theme_options = {
     ],
     "show_prev_next": False,
     "show_toc_level": 1,
-    #"show_nav_level": 2,
+    "show_nav_level": 1,
     "navbar_align": "content",
     "navbar_start": ["navbar-logo", "version-switcher"],
     "navbar_end": ["theme-switcher", "navbar-icon-links"],

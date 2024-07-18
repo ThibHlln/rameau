@@ -1,6 +1,5 @@
-"""This module contains the StorageParameters class in Pygardenia.
-
-
+"""
+Storage parameters.
 """
 
 from pygardenia.wrapper import CStorage
@@ -12,15 +11,22 @@ from pygardenia._typing import ParameterType
 from pygardenia.core._utils import _build_type, wrap_property
 
 class StorageParameters(AbstractWrapper):
-    """Class that initiates storage parameters in pygardenia.
+    """Storage parameters
     
     Parameters
     ----------
-    coefficient: dict or :py:class:`pygardenia.core.Parameter`, optional
-    regression: bool, optional
-    """
+    coefficient : `dict` or `Parameter`, optional
+        Storage coefficient (%)
 
-    _computed_attributes = ("coefficient", "regression")
+    regression: bool, optional
+        If True, storage coefficient will be optimized by regression. If False
+        it will be optimized by bounded optimization method.
+    
+    Returns
+    -------
+    `StorageParameters`
+    """
+    _computed_attributes = "coefficient", "regression"
     _c_class = CStorage
 
     def __init__(

@@ -16,24 +16,21 @@ class CorrectionParameters(AbstractWrapper):
     Parameters
     ----------
     area : `dict` or `Parameter`, optional
-        Multiplicative coefficient (-) correcting the drainage area of the
-        watershed. Should be optimized only when drainage area is poorly known
-        (e.g. loss in karstic watershed, multiple watershed outlets, water
-        source supply). Recommended initial value: 0.
+        Factor correcting the drainage area of the watershed (-). Should be
+        optimized only when drainage area is poorly known (e.g. loss in karstic
+        watershed, multiple watershed outlets, water source supply).
 
     pet : `dict` or :class:`pygardenia.core.Parameter`, optional
-        |PET| water level correction coefficient (%) designed to compensate for
-        any poor representativeness of observed |PET| data obtained from
-        scattered meteorological stations. This correction is applied to all
-        time steps.  Recommended inital value: 0%.
+        |PET| correction factor (%) designed to compensate for any poor
+        representativeness of observed |PET| data obtained from scattered
+        meteorological stations. This correction is applied to all time steps.
 
     rainfall : dict or :class:`pygardenia.core.Parameter`, optional
-        Rainfall water level correction coefficient (%) designed to compensate
-        for any poor representativeness of observed rainfall data obtained from
-        scattered meteorological stations. This correction is applied both to
-        liquid and snow rainfall at all time steps. Should be optimized only
-        when rainfall is poorly known (e.g. mountainous areas). Recommended
-        inital value: 0%.
+        Rainfall correction factor (%) designed to compensate for any poor
+        representativeness of observed rainfall data obtained from scattered
+        meteorological stations. This correction is applied both to liquid and
+        snow rainfall at all time steps. Should be optimized only when rainfall
+        is poorly known (e.g. mountainous areas).
     
     Returns
     -------
@@ -87,7 +84,7 @@ class CorrectionParameters(AbstractWrapper):
     @property
     @wrap_property(Parameter)
     def area(self) -> Parameter:
-        """
+        """Factor correcting the drainage area of the watershed (-).
 
         Returns
         -------
@@ -102,7 +99,7 @@ class CorrectionParameters(AbstractWrapper):
     @property
     @wrap_property(Parameter)
     def pet(self):
-        """
+        """|PET| correction factor (%).
 
         Returns
         -------
@@ -117,7 +114,7 @@ class CorrectionParameters(AbstractWrapper):
     @property
     @wrap_property(Parameter)
     def rainfall(self):
-        """
+        """Rainfall correction factor (%).
 
         Returns
         -------

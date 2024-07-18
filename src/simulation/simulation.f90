@@ -189,8 +189,12 @@ contains
         enddo
 
         self%area = watersheds%river%area%value
-        where(.not. watersheds%river%area%opti) self%area = &
-            watersheds%river%area%value  * watersheds%correction%area%value
+        do i = 1, self%watershed_tree%nwatershed
+            if (.not. watersheds(i)%river%area%opti) then
+                self%area(i) = watersheds(i)%river%area%value * &
+                 watersheds(i)%correction%area%value
+            endif
+        enddo
 
         end associate
     end subroutine

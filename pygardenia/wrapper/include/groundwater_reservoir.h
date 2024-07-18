@@ -1,4 +1,8 @@
 #include "overflow.h"
+#include <nanobind/nanobind.h>
+
+namespace nb = nanobind;
+using namespace nb::literals;
 
 class CGroundwaterReservoir {
     private:
@@ -16,4 +20,7 @@ class CGroundwaterReservoir {
         CParameter getExchanges();
         void setOverflow(COverflow &v);
         COverflow getOverflow();
+        void setH(float v);
+        float getH();
+        nb::dict transfer(float seepage, int deltat);
 };

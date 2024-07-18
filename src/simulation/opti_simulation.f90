@@ -31,6 +31,7 @@ contains
         type(error_type), allocatable, intent(out) :: error
 
         integer :: i, j
+        real, allocatable :: tmp(:)
 
         associate(watersheds => self%watershed_tree%watersheds)
 
@@ -92,13 +93,17 @@ contains
             return
         endif
 
-        if (any(watersheds%river%weight /= 0.) .and. &
+        if (allocated(tmp)) deallocate(tmp)
+        allocate(tmp(self%watershed_tree%nwatershed))
+        tmp = watersheds%river%weight
+        if (any(tmp /= 0.) .and. &
             (.not. allocated(self%inputc%riverobs%data))) then
             call fatal_error(error, "River observations needed for optimization.")
             return
         endif
 
-        if (any(watersheds%gw%weight /= 0.) .and. &
+        tmp = watersheds%gw%weight
+        if (any(tmp /= 0.) .and. &
             (.not. allocated(self%inputc%groundwaterobs%data))) then
             call fatal_error(error, "Groundwater observations needed for optimization.")
             return
@@ -143,12 +148,14 @@ contains
         integer(i8), intent(in) :: date
         integer, intent(out) :: iopti
 
-        integer :: iopti_gw = 0
-        integer :: iopti_river = 0
+        integer :: iopti_gw
+        integer :: iopti_river
 
         integer(i8) :: ii
 
         iopti = -1
+        iopti_gw = 0
+        iopti_river = 0
 
         if (date /= huge(ii)) then
             if (allocated(self%inputc%riverobs%dates)) then
@@ -276,11 +283,11 @@ contains
         real, allocatable :: tmp(:)
         integer :: n, m
         integer :: i
-        integer :: ipos_area = 0
-        integer :: ipos_pump_coef = 0
-        integer :: ipos_min_flow = 0
+        integer :: ipos_area
+        integer :: ipos_pump_coef
+        integer :: ipos_min_flow
         real :: r
-        
+
         associate( &
             watersheds => self%watershed_tree%watersheds, &
             dt => self%deltat, &

@@ -23,17 +23,35 @@ class Watershed(AbstractWrapper):
     
     Parameters
     ----------
-    name: str, optional
-    correction: dict or :py:class:`pygardenia.core.CorrectionParameters`, optional
-    thornthwaite_reservoir: dict or :py:class:`pygardenia.core.ThornthwaiteReservoir`, optional
-    progressive_reservoir: dict or :py:class:`pygardenia.core.ProgressiveReservoir`, optional
-    transfer_reservoir: dict or :py:class:`pygardenia.core.TransferReservoir`, optional
-    snow_reservoir: dict or :py:class:`pygardenia.core.snow.SnowReservoir`, optional
-    river: dict or :py:class:`pygardenia.core.River`, optional
-    groundwater: dict or :py:class:`pygardenia.core.groundwater.GroundwaterParameters`, optional
-    pumping: dict or :py:class:`pygardenia.core.Pumping`, optional
+    name: `str`, optional
+        Watershed name.
+
+    correction: `dict` or `CorrectionParameters`, optional
+        Correction terms used when running a simulation.
+
+    thornthwaite_reservoir: `dict` or `ThornthwaiteReservoir`, optional
+        Soil reservoir using the Thornthwaite soil model.
+
+    progressive_reservoir: `dict` or `ProgressiveReservoir`, optional
+        Soil reservoir using the GR3 soil model.
+
+    transfer_reservoir: `dict` or `TransferReservoir`, optional
+        Transfer reservoir.
+
+    snow_reservoir: `dict` or `SnowReservoir`, optional
+        Snow reservoir.
+
+    river: `dict` or `River`, optional
+        River parameters
+
+    groundwater: `dict` or `GroundwaterParameters`, optional
+
+    pumping: `dict` or `Pumping`, optional
+
     meteo: dict or :py:class:`pygardenia.core.Meteo`, optional
+
     forecast_correction: dict or :py:class:`pygardenia.core.forecast.ForecastCorrection`, optional
+
     is_confluence: bool, optional
     """
 

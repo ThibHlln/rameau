@@ -16,8 +16,14 @@ class InputFormat(AbstractWrapper):
     Parameters
     ----------
     meteo_files: bool, optional
+
     starting_date: datetime.datetime, optional
+
     time_step: datetime.timedelta, optional
+
+    Returns
+    -------
+    `InputFormat`
     """
 
     _computed_attributes = ("meteo_files", "starting_date", "time_step")
