@@ -580,7 +580,7 @@ contains
 
         call self%compute_metrics( &
             self%outputc%metrics_river, self%outputc%metrics_gw, &
-            self%sim_opts%istarting_date, self%ntimestep &
+            istart=self%sim_opts%istarting_date, iend=self%ntimestep &
         )
     end subroutine 
     
@@ -614,7 +614,10 @@ contains
 
             call self%mask_localobs(mopti, localobs, "riv")
 
-            jend = size(ic%riverobs%data, dim=1)
+            jend = size( &
+                ic%riverobs%data(1:self%ntimestep, :), &
+                dim=1 &
+            )
             if (present(iend)) jend = iend
             metrics_river%nse = nse( &
                 localobs%data(jstart:jend, :), &
@@ -691,7 +694,10 @@ contains
 
             call self%mask_localobs(mopti, localobs, "gw ")
 
-            jend = size(self%inputc%groundwaterobs%data, dim=1)
+            jend = size( &
+                self%inputc%groundwaterobs%data(1:self%ntimestep, :), &
+                dim=1 &
+            )
             if (present(iend)) jend = iend
             metrics_gw%nse = nse( &
                 localobs%data(jstart:jend, :), &

@@ -363,7 +363,6 @@ contains
             ntimestep = ntimestep + ceiling(real(fd(sfd) - rd(self%rainfall%ntimestep)) / self%deltat)
         endif
 
-
         call adjust_field%allocate_from_integer(ntimestep, field%nwatershed)
         adjust_field%nodata = field%nodata
         adjust_field%dates(1:self%rainfall%ntimestep) = self%rainfall%dates

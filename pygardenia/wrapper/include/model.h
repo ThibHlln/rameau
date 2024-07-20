@@ -23,7 +23,7 @@ class CModel {
         CInputCollection getInputs();
         CErrorType setInitStates(CStatesCollection &v);
         CStatesCollection getInitStates();
-        CErrorType setSimulationSettings(CSimulationSettings &v);
+        void setSimulationSettings(CSimulationSettings &v);
         CSimulationSettings getSimulationSettings();
         void setOptimizationSettings(COptimizationSettings &v);
         COptimizationSettings getOptimizationSettings();

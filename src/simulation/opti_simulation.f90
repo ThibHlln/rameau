@@ -230,8 +230,10 @@ contains
         )
 
         do i = istart, iend
-            call self%production_function(i, ibas)
-            call self%transfer_function(i, ibas)
+            if (.not. watershed%is_confluence) then
+                call self%production_function(i, ibas)
+                call self%transfer_function(i, ibas)
+            endif
             call self%local_riverflow_sum(i, ibas) ! mm
             oc%riverflow_local%data(i, ibas) = &
                 watershed%river%concentration%delayed_flow( &
@@ -245,7 +247,7 @@ contains
                 if (watershed%river%weight > 0 ) then
                     call self%correlation_riverflow( &
                         ibas, &
-                        self%inputc%riverobs%data(:, ibas) - delayed_riverflow, &
+                        self%inputc%riverobs%data(1:self%ntimestep, ibas) - delayed_riverflow, &
                         self%inputc%riverobs%nodata &
                     )
                 endif
@@ -255,7 +257,7 @@ contains
                 if (watershed%gw%weight > 0 ) then
                     call self%correlation_watertable( &
                         ibas, &
-                        self%inputc%groundwaterobs%data(:, ibas), &
+                        self%inputc%groundwaterobs%data(1:self%ntimestep, ibas), &
                         self%inputc%groundwaterobs%nodata &
                     )
                 endif

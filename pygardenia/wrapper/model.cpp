@@ -84,11 +84,8 @@ COptimizationSettings CModel::getOptimizationSettings() {
     return v;
 }
 
-CErrorType CModel::setSimulationSettings(CSimulationSettings &v) {
+void CModel::setSimulationSettings(CSimulationSettings &v) {
     model_set_simulation_settings(&_ptr, &v._ptr);
-    CErrorType e(false);
-    model_get_error(&_ptr, &e._ptr);
-    return e;
 }
 
 CSimulationSettings CModel::getSimulationSettings() {
@@ -116,7 +113,7 @@ SimulationTuple CModel::run_simulation() {
     CSimulation* v = new CSimulation(true);
     model_run_simulation(&_ptr, &v->_ptr);
     model_get_error(&_ptr, &e->_ptr);
-    return std::make_tuple(v, e);
+    return SimulationTuple(v, e);
 }
 
 OptiSimulationTuple CModel::run_optimization(COptimizationSettings &o) {

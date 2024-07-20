@@ -498,9 +498,7 @@ class Model(AbstractWrapper):
     
     @simulation_settings.setter
     def simulation_settings(self, v: SimulationSettings) -> None:
-        e = self._m.setSimulationSettings(v._m)
-        if e.getStat() != 0:
-            raise RuntimeError(e.getMessage())
+        self._m.setSimulationSettings(v._m)
 
     @property
     @wrap_property(OptimizationSettings)

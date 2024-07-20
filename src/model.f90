@@ -452,7 +452,6 @@ contains
         call inputc%set_deltat(error)
         if (allocated(error)) return
         call inputc%adjust_observation_size()
-
         call outputc%init( &
             self%inputc%rainfall%ntimestep, &
             self%inputc%rainfall%dates%date, &
