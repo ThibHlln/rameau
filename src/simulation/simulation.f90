@@ -22,24 +22,31 @@ module mod_simulation
         integer :: deltat
         real, allocatable :: area(:)
         real, allocatable :: flow_local(:, :)
+        real, allocatable :: flow(:, :)
+        logical, allocatable :: mask(:)
+        logical, allocatable :: done(:)
         integer :: iend
         procedure(abstract_local_run), pointer :: local_run
     contains
         procedure :: init => init_simulation
         procedure :: init_parameters
+        procedure :: allocate_flows
         procedure :: convert_to_model_obs
         procedure :: apply_spinup
         procedure :: local_riverflow_sum
         procedure :: super_run
         procedure :: run
+        procedure :: run_strahler
         procedure :: production_function 
         procedure :: transfer_function
         procedure :: riverflow_sum
         procedure :: watertable_simulation
-        procedure :: delayed_data
+        procedure :: delayed_upstream
         procedure :: set_metrics
         procedure :: compute_metrics
         procedure, private :: mask_localobs
+        procedure :: get_states
+        procedure :: set_states
         procedure :: set_final_states
     end type
 
@@ -85,9 +92,15 @@ contains
 
         self%deltat = self%inputc%deltat
 
-        if (allocated(self%flow_local)) deallocate(self%flow_local)
-        allocate(self%flow_local(self%ntimestep, self%watershed_tree%nwatershed))
-        self%flow_local = 0.0
+        if (allocated(self%mask)) deallocate(self%mask)
+        allocate(self%mask(self%watershed_tree%nwatershed))
+        self%mask = .false.
+        
+        if (allocated(self%done)) deallocate(self%done)
+        allocate(self%done(self%watershed_tree%nwatershed))
+        self%done = .false.
+
+        call self%allocate_flows()
 
         if (allocated(self%inputc%riverpumping%data)) then
             self%riverpumping = self%inputc%riverpumping
@@ -104,6 +117,24 @@ contains
                 deallocate(self%groundwaterpumping%data)
             endif
         endif
+    end subroutine 
+    
+    subroutine allocate_flows(self)
+        class(simulation), intent(inout) :: self
+
+        if (allocated(self%flow_local)) deallocate(self%flow_local)
+        allocate(self%flow_local( &
+            -self%watershed_tree%nmax_conc:self%ntimestep, &
+            self%watershed_tree%nwatershed &
+        ))
+
+        if (allocated(self%flow)) deallocate(self%flow)
+        allocate(self%flow( &
+            -self%watershed_tree%nmax_prop:self%ntimestep, &
+            self%watershed_tree%nwatershed))
+
+        self%flow_local = 0.0
+        self%flow = 0.0
     end subroutine 
 
     subroutine super_run(self, init_states, istart, iend)
@@ -142,7 +173,10 @@ contains
                     self%sim_opts%spinup_opts%istarting_date, &
                     self%sim_opts%spinup_opts%iending_date &
                 )
-                call self%watershed_tree%get_states(init_spinup_states)
+                call self%get_states( &
+                    init_spinup_states, &
+                    self%sim_opts%spinup_opts%iending_date &
+                )
             enddo
         endif
     end subroutine
@@ -153,23 +187,9 @@ contains
 
         integer :: i, j
 
+        call self%watershed_tree%init_tree_parameters(self%deltat)
+
         associate(watersheds => self%watershed_tree%watersheds)
-        
-        do i = 1, self%watershed_tree%nwatershed
-            call watersheds(i)%river%concentration%init()
-            call watersheds(i)%river%propagation%init()
-            call watersheds(i)%pumping%river%halflife_fall%init(self%deltat)
-            call watersheds(i)%pumping%river%halflife_rise%init(self%deltat)
-            call watersheds(i)%pumping%gw%halflife_fall%init(self%deltat)
-            call watersheds(i)%pumping%gw%halflife_rise%init(self%deltat)
-            call watersheds(i)%transfer%halflife%init(self%deltat)
-            call watersheds(i)%transfer%overflow%halflife%init(self%deltat, "nomonth")
-            call watersheds(i)%snow%init(self%deltat)
-            do j = 1, size(watersheds(i)%gw%res)
-                call watersheds(i)%gw%res(j)%halflife%init(self%deltat)
-                call watersheds(i)%gw%res(j)%overflow%halflife%init(self%deltat)
-            enddo
-        enddo
 
         do i = istart, iend
             do j = 1, self%watershed_tree%nwatershed
@@ -199,9 +219,10 @@ contains
         end associate
     end subroutine
 
-    subroutine local_riverflow_sum(self, i, j)
+    subroutine local_riverflow_sum(self, i, j, flow)
         class(simulation), intent(inout) :: self
         integer, intent(in) :: i, j
+        real, intent(out) :: flow
 
         integer :: k
 
@@ -210,17 +231,17 @@ contains
             bas => self%watershed_tree%watersheds(j) &
         )
 
-        self%flow_local(i, j) = oc%runoff%data(i, j)
+        flow = oc%runoff%data(i, j)
 
         if ((trim(bas%transfer%overflow%loss) /= "loss") .and. &
             (trim(bas%transfer%overflow%loss) /= "groundwater")) then
-            self%flow_local(i, j) = self%flow_local(i, j) + oc%runoff_overflow%data(i, j)
+            flow = flow + oc%runoff_overflow%data(i, j)
         endif
 
         do k = 1, size(oc%baseflow)
-            self%flow_local(i, j) = self%flow_local(i, j) + oc%baseflow(k)%data(i,j)
-            self%flow_local(i, j) = self%flow_local(i, j) + oc%gw_overflow(k)%data(i,j)
-            self%flow_local(i, j) = self%flow_local(i, j) + oc%exchanges_flow(k)%data(i,j)
+            flow = flow + oc%baseflow(k)%data(i,j)
+            flow = flow + oc%gw_overflow(k)%data(i,j)
+            flow = flow + oc%exchanges_flow(k)%data(i,j)
         enddo
 
         end associate
@@ -233,8 +254,6 @@ contains
         integer, intent(in) :: ibas
         
         integer :: i
-
-        self%flow_local(istart:iend, ibas) = 0.0
 
         associate( &
             watersheds => self%watershed_tree%watersheds, &
@@ -256,23 +275,38 @@ contains
         class(simulation), intent(inout) :: self
         integer, intent(in) :: istep
         integer, intent(in) :: ibas
+        
+        real :: flow_loc
+        real :: flow_out
 
         associate( &
             watersheds => self%watershed_tree%watersheds, &
-            oc => self%outputc &
+            oc => self%outputc, &
+            nconc => self%watershed_tree%nmax_conc &
         )
 
-        call self%local_riverflow_sum(istep, ibas) ! mm
-        oc%riverflow_local%data(istep, ibas) = &
-            watersheds(ibas)%river%concentration%delayed_flow( &
-                self%flow_local(:, ibas), istep)
-        call self%riverflow_sum(istep, ibas) ! Intantaneous m3/s
+        ! Update current time step
+        call self%local_riverflow_sum(istep, ibas, &
+            self%flow_local(istep, ibas)) ! No pumping
+
+        ! Delay
+        flow_loc = watersheds(ibas)%river%concentration%delayed_flow( &
+                self%flow_local(:, ibas), istep, nconc)
+        oc%riverflow_local%data(istep, ibas) = flow_loc
+
+        ! Update outlet riverflow
         if (watersheds(ibas)%is_confluence) then
-            oc%riverflow%data(istep, ibas) = sum(oc%riverflow%data(istep, watersheds(ibas)%iupstream))
+            ! No delay
+            flow_out = sum(self%flow(istep, watersheds(ibas)%iupstream))
         else
-            oc%riverflow%data(istep, ibas) = oc%riverflow%data(istep, ibas) + &
-                sum(self%delayed_data(istep, ibas))
+            flow_loc = self%area(ibas) * 1e+3 * flow_loc / self%deltat! mm/dt => m3/s and km2 => m2
+            flow_out = flow_loc + sum(self%delayed_upstream(istep, ibas))
         endif
+
+        call self%riverflow_sum(istep, ibas, flow_out) ! Pumping + minimum riverflow
+        self%flow(istep, ibas) = flow_out 
+        oc%riverflow%data(istep, ibas) = flow_out
+
         call self%watertable_simulation(istep, ibas)
 
         end associate
@@ -284,42 +318,49 @@ contains
         integer, intent(in) :: istart
         integer, intent(in) :: iend
 
-        integer :: i, j
-        logical, allocatable :: mask(:)
-        logical, allocatable :: done(:)
+        integer :: k
 
-        associate(watersheds => self%watershed_tree%watersheds)
+        self%mask = .false.
 
-        allocate(mask(self%watershed_tree%nwatershed))
-        mask = .false.
-
-        allocate(done(self%watershed_tree%nwatershed))
-        done = .false.
+        self%done = .false.
 
         ! Initialisation of states
-        call self%watershed_tree%set_states(init_states)
+        call self%set_states(init_states, istart)
 
         ! Initialization and corrections of inputs
         call self%init_parameters(istart, iend)
 
         ! Strahler loop
+        call self%run_strahler(istart, iend)
+    end subroutine
+
+    subroutine run_strahler(self, kstart, kend)
+        class(simulation), intent(inout) :: self
+        integer, intent(in) :: kstart, kend
+
+        integer :: i, j
+
+        associate(watersheds => self%watershed_tree%watersheds)
+
+        self%done = .false.
+
         do i = 1, maxval(watersheds%strahler_order)
-            mask = .false.
-            where(watersheds%strahler_order == i) mask = .true.
+            self%mask = .false.
+            where(watersheds%strahler_order == i) self%mask = .true.
             ! Watershed loop for a strahler order value
-            do while (any(mask))
+            do while (any(self%mask))
                 do j = 1, self%watershed_tree%nwatershed
                     ! Local run
-                    if (mask(j)) then
+                    if (self%mask(j)) then
                         ! Temporal loop
                         if (watersheds(j)%is_source) then
-                            call self%local_run(istart, iend, j)
-                            mask(j) = .false.
-                            done(j) = .true.
-                        else if (all(done(watersheds(j)%iupstream))) then
-                            call self%local_run(istart, iend, j)
-                            mask(j) = .false.
-                            done(j) = .true.
+                            call self%local_run(kstart, kend, j)
+                            self%mask(j) = .false.
+                            self%done(j) = .true.
+                        else if (all(self%done(watersheds(j)%iupstream))) then
+                            call self%local_run(kstart, kend, j)
+                            self%mask(j) = .false.
+                            self%done(j) = .true.
                         endif
                     endif
                 enddo
@@ -497,19 +538,14 @@ contains
         end associate
     end subroutine
 
-    subroutine riverflow_sum(self, istep, ibas)
+    subroutine riverflow_sum(self, istep, ibas, flow)
         class(simulation), intent(inout) :: self
         integer, intent(in) :: istep
         integer, intent(in) :: ibas
+        real, intent(inout) :: flow
 
-        associate( &
-            watershed => self%watershed_tree%watersheds(ibas), &
-            flow => self%outputc%riverflow%data(istep, ibas), &
-            dt => self%deltat, &
-            oc => self%outputc &
-        )
+        associate(watershed => self%watershed_tree%watersheds(ibas))
 
-        flow = self%area(ibas) * 1e+3 * oc%riverflow_local%data(istep, ibas) / dt! mm/dt => m3/s and km2 => m2
         if (allocated(self%riverpumping%data)) then
             flow = flow + &
                 watershed%pumping%river%coefficient%value * self%riverpumping%data(istep, ibas)
@@ -549,26 +585,26 @@ contains
         end associate
     end subroutine 
 
-    function delayed_data(self, istep, ibas)
+    function delayed_upstream(self, istep, ibas)
         class(simulation), intent(inout) :: self
         integer, intent(in) :: istep
         integer, intent(in) :: ibas
 
         integer :: i
         integer :: n
-        real, allocatable :: delayed_data(:)
+        real, allocatable :: delayed_upstream(:)
 
         associate( &
             watershed => self%watershed_tree%watersheds(ibas), &
-            oc => self%outputc &
+            nprop => self%watershed_tree%nmax_prop &
         )
 
         n = size(watershed%iupstream)
-        allocate(delayed_data(n))
+        allocate(delayed_upstream(n))
 
         do i = 1, n
-            delayed_data(i) = watershed%river%propagation%delayed_flow( &
-                oc%riverflow%data(:, watershed%iupstream(i)), istep &
+            delayed_upstream(i) = watershed%river%propagation%delayed_flow( &
+                self%flow(:, watershed%iupstream(i)), istep, nprop &
             )
         enddo
 
@@ -734,11 +770,81 @@ contains
         endif
     end subroutine
 
+    subroutine get_states(self, statesc, iend)
+        ! Return states collection
+        class(simulation), intent(inout) :: self
+        type(states_collection), intent(inout) :: statesc
+        integer, intent(in) :: iend
+
+        integer :: i, j
+        integer :: istart1, istart2
+
+        associate(w => self%watershed_tree%watersheds)
+        
+        istart1 = iend - self%watershed_tree%nmax_conc + 1
+        istart2 = iend - self%watershed_tree%nmax_prop + 1
+
+        statesc%states%h_snow = w%snow%h
+        statesc%states%r_snow = w%snow%r
+        statesc%states%h_thornthwaite = w%thornthwaite%sw
+        statesc%states%h_edijatno = w%edijatno%sw
+        statesc%states%h_transfer = w%transfer%h
+        statesc%states%h_pump_riv = w%pumping%river%h
+        statesc%states%h_pump_gw = w%pumping%gw%h
+        statesc%states%gm_pump_riv = w%pumping%river%gm
+        statesc%states%gm_pump_gw = w%pumping%gw%gm
+        do i=1, self%watershed_tree%nwatershed
+            do j=1, size(w(i)%gw%res)
+                statesc%states(i)%h_groundwater(j) = &
+                    w(i)%gw%res(j)%h
+            enddo
+            statesc%states(i)%q_local = self%flow_local(istart1:iend, i)
+            statesc%states(i)%q_outlet = self%flow(istart2:iend, i)
+        enddo
+
+        end associate
+    end subroutine
+
+    subroutine set_states(self, statesc, iend)
+        ! Set states collection to simulation
+        class(simulation), intent(inout) :: self
+        type(states_collection), intent(in) :: statesc
+        integer, intent(in) :: iend
+
+        integer :: i, j
+        integer :: istart1, istart2
+
+        associate(w => self%watershed_tree%watersheds)
+
+        istart1 = iend - self%watershed_tree%nmax_conc
+        istart2 = iend - self%watershed_tree%nmax_prop
+
+        w%snow%h = statesc%states%h_snow
+        w%snow%r = statesc%states%r_snow
+        w%thornthwaite%sw = statesc%states%h_thornthwaite
+        w%edijatno%sw = statesc%states%h_edijatno
+        w%transfer%h = statesc%states%h_transfer
+        w%pumping%river%h = statesc%states%h_pump_riv
+        w%pumping%gw%h = statesc%states%h_pump_gw
+        w%pumping%river%gm = statesc%states%gm_pump_riv
+        w%pumping%gw%gm = statesc%states%gm_pump_gw
+        do i=1, self%watershed_tree%nwatershed
+            do j=1, size(w(i)%gw%res)
+                w(i)%gw%res(j)%h = &
+                    statesc%states(i)%h_groundwater(j)
+            enddo
+            self%flow_local(istart1:iend-1, i) = statesc%states(i)%q_local
+            self%flow(istart2:iend-1, i) = statesc%states(i)%q_outlet
+        enddo
+
+        end associate
+    end subroutine
+
     subroutine set_final_states(self)
         class(simulation), intent(inout) :: self
 
-        call self%watershed_tree%get_states( &
-            self%outputc%final_states &
+        call self%get_states( &
+            self%outputc%final_states, self%ntimestep &
         )
     end subroutine
 end module mod_simulation

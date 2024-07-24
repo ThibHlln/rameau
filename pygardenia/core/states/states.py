@@ -23,7 +23,8 @@ class States(AbstractWrapper):
 
     _computed_attributes = (
         "h_thornthwaite", "h_progressive", "h_transfer",
-        "h_snow", "r_snow", "h_groundwater"
+        "h_snow", "r_snow", "h_groundwater", "q_local",
+        "q_outlet"
     )
     _c_class = CStates
 
@@ -34,7 +35,9 @@ class States(AbstractWrapper):
             h_transfer: float = 0.0,
             h_snow: float = 0.0,
             r_snow: float = 0.0,
-            h_groundwater: list[float] = [0.0]
+            h_groundwater: list[float] = [0.0],
+            q_local: list[float] = [0.0, 0.0],
+            q_outlet: list[float] = [0.0, 0.0]
         ) -> None: 
         self._init_c()
 
@@ -44,6 +47,8 @@ class States(AbstractWrapper):
         self.h_snow = h_snow
         self.r_snow = r_snow
         self.h_groundwater = h_groundwater
+        self.q_local = q_local
+        self.q_outlet = q_outlet
     
     @property
     def h_thornthwaite(self) -> float:
@@ -84,12 +89,34 @@ class States(AbstractWrapper):
     @r_snow.setter
     def r_snow(self, v: float) -> None:
         self._m.setRSnow(v)
-
+    
     @property
     def h_groundwater(self) -> list[float]:
-        return self._m.getHGroundwater()
+        return self._m.getArray(0)
 
     @h_groundwater.setter
     def h_groundwater(self, v: list[float]) -> None:
         if v:
-            self._m.setHGroundwater(v)
+            self._m.setArray(v, 0)
+
+    @property
+    def q_local(self) -> list[float]:
+        return self._m.getArray(1)
+
+    @q_local.setter
+    def q_local(self, v: list[float]) -> None:
+        if v:
+            if len(v) < 2:
+                v = [0 for i in range(2 - len(v))] + v
+            self._m.setArray(v, 1)
+
+    @property
+    def q_outlet(self) -> list[float]:
+        return self._m.getArray(2)
+
+    @q_outlet.setter
+    def q_outlet(self, v: list[float]) -> None:
+        if v:
+            if len(v) < 2:
+                v = [0 for i in range(2 - len(v))] + v
+            self._m.setArray(v, 2)

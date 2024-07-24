@@ -9,21 +9,23 @@ module mod_tree
     implicit none
 
     type, public :: tree
-        integer :: nwatershed = 0
-        integer :: nconfl = 0
+        integer :: nwatershed
+        integer :: nconfl
         type(watershed), allocatable :: watersheds(:)
-        integer :: ngw_reservoir = 0
+        integer :: ngw_reservoir
+        integer :: nmax_conc
+        integer :: nmax_prop
     contains
-        procedure :: set_nconfl
         procedure :: read_tree_from_file
         procedure :: config_default_tree
         procedure :: config_tree_from_file
         procedure :: set_strahler_order
-        procedure :: set_ngw_reservoir
+        procedure :: set_max_array_sizes
+        procedure :: set_nconfl
         procedure :: set_meteo
         procedure :: set_obslim
-        procedure :: get_states
-        procedure :: set_states
+        procedure :: init_tree_parameters
+        procedure :: init_river_delay_time
     end type
 
 contains
@@ -76,17 +78,19 @@ contains
         deallocate(mask)
     end subroutine
 
-    subroutine set_ngw_reservoir(self)
-        ! Set the maximum number of gw reservoirs among all the watersheds
+    subroutine set_max_array_sizes(self)
         class(tree), intent(inout) :: self
 
         integer :: i
 
-        do i = 1, size(self%watersheds)
+        do i = 1, self%nwatershed
             if (self%ngw_reservoir < size(self%watersheds(i)%gw%res)) then
                 self%ngw_reservoir = size(self%watersheds(i)%gw%res)
             endif
         enddo
+
+        self%nmax_conc = max(maxval(self%watersheds%river%concentration%iceiling), 2)
+        self%nmax_prop = max(maxval(self%watersheds%river%propagation%iceiling), 2)
     end subroutine
 
     subroutine set_obslim(self)
@@ -120,52 +124,6 @@ contains
                 allocate(self%watersheds(i)%meteo%weights(1))
                 self%watersheds(i)%meteo%weights(1) = 1
             endif
-        enddo
-    end subroutine
-
-    subroutine get_states(self, statesc)
-        class(tree), intent(inout) :: self
-        type(states_collection), intent(inout) :: statesc
-
-        integer :: i, j
-
-        statesc%states%h_snow = self%watersheds%snow%h
-        statesc%states%r_snow = self%watersheds%snow%r
-        statesc%states%h_thornthwaite = self%watersheds%thornthwaite%sw
-        statesc%states%h_edijatno = self%watersheds%edijatno%sw
-        statesc%states%h_transfer = self%watersheds%transfer%h
-        statesc%states%h_pump_riv = self%watersheds%pumping%river%h
-        statesc%states%h_pump_gw = self%watersheds%pumping%gw%h
-        statesc%states%gm_pump_riv = self%watersheds%pumping%river%gm
-        statesc%states%gm_pump_gw = self%watersheds%pumping%gw%gm
-        do i=1, self%nwatershed
-            do j=1, size(self%watersheds(i)%gw%res)
-                statesc%states(i)%h_groundwater(j) = &
-                    self%watersheds(i)%gw%res(j)%h
-            enddo
-        enddo
-    end subroutine
-
-    subroutine set_states(self, statesc)
-        class(tree), intent(inout) :: self
-        type(states_collection), intent(in) :: statesc
-
-        integer :: i, j
-
-        self%watersheds%snow%h = statesc%states%h_snow
-        self%watersheds%snow%r = statesc%states%r_snow
-        self%watersheds%thornthwaite%sw = statesc%states%h_thornthwaite
-        self%watersheds%edijatno%sw = statesc%states%h_edijatno
-        self%watersheds%transfer%h = statesc%states%h_transfer
-        self%watersheds%pumping%river%h = statesc%states%h_pump_riv
-        self%watersheds%pumping%gw%h = statesc%states%h_pump_gw
-        self%watersheds%pumping%river%gm = statesc%states%gm_pump_riv
-        self%watersheds%pumping%gw%gm = statesc%states%gm_pump_gw
-        do i=1, self%nwatershed
-            do j=1, size(self%watersheds(i)%gw%res)
-                self%watersheds(i)%gw%res(j)%h = &
-                    statesc%states(i)%h_groundwater(j)
-            enddo
         enddo
     end subroutine
 
@@ -303,5 +261,39 @@ contains
         deallocate(id_sources)
         
         end associate
+    end subroutine
+
+    subroutine init_tree_parameters(self, deltat)
+        class(tree), intent(inout) :: self
+        integer, intent(in) :: deltat
+
+        integer :: i, j
+
+        call self%init_river_delay_time()
+
+        do i = 1, self%nwatershed
+            call self%watersheds(i)%pumping%river%halflife_fall%init(deltat)
+            call self%watersheds(i)%pumping%river%halflife_rise%init(deltat)
+            call self%watersheds(i)%pumping%gw%halflife_fall%init(deltat)
+            call self%watersheds(i)%pumping%gw%halflife_rise%init(deltat)
+            call self%watersheds(i)%transfer%halflife%init(deltat)
+            call self%watersheds(i)%transfer%overflow%halflife%init(deltat, "nomonth")
+            call self%watersheds(i)%snow%init(deltat)
+            do j = 1, size(self%watersheds(i)%gw%res)
+                call self%watersheds(i)%gw%res(j)%halflife%init(deltat)
+                call self%watersheds(i)%gw%res(j)%overflow%halflife%init(deltat)
+            enddo
+        enddo
+    end subroutine 
+
+    subroutine init_river_delay_time(self)
+        class(tree), intent(inout) :: self
+
+        integer :: i
+
+        do i = 1, self%nwatershed
+            call self%watersheds(i)%river%concentration%init()
+            call self%watersheds(i)%river%propagation%init()
+        enddo
     end subroutine
 end module mod_tree

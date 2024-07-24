@@ -16,6 +16,7 @@ module mod_opti_simulation
     contains
         procedure :: init_opti
         procedure :: set_opti_metrics
+        procedure :: run_opti
         procedure, private :: check_groundwater_sameas
         procedure, private :: check_opti_date
         procedure, private :: correlation_riverflow
@@ -208,6 +209,28 @@ contains
             istart=self%iopti_start, iend=self%iopti_end, lopti=.true. &
         )
     end subroutine
+    
+    subroutine run_opti(self, init_states, istart, iend)
+        class(opti_simulation), intent(inout) :: self
+        type(states_collection), intent(in) :: init_states
+        integer, intent(in) :: istart
+        integer, intent(in) :: iend
+
+        integer :: k
+
+        self%mask = .false.
+
+        self%done = .false.
+
+        ! Initialisation of states
+        call self%set_states(init_states, istart)
+
+        ! Initialization and corrections of inputs
+        call self%init_parameters(istart, iend)
+
+        ! Strahler loop
+        call self%run_strahler(istart, iend)
+    end subroutine
 
     subroutine local_run_opti(self, istart, iend, ibas)
         class(simulation), intent(inout) :: self
@@ -217,16 +240,19 @@ contains
         
         real, allocatable :: delayed_riverflow(:)
 
-        integer :: i
+        real :: flow_loc
+        real :: flow_out
 
-        self%flow_local(istart:iend, ibas) = 0.0
+        integer :: i
 
         allocate(delayed_riverflow(self%ntimestep))
         delayed_riverflow = 0.0
 
         associate( &
             watershed => self%watershed_tree%watersheds(ibas), &
-            oc => self%outputc &
+            oc => self%outputc, &
+            nconc => self%watershed_tree%nmax_conc, &
+            nprop => self%watershed_tree%nmax_prop &
         )
 
         do i = istart, iend
@@ -234,17 +260,27 @@ contains
                 call self%production_function(i, ibas)
                 call self%transfer_function(i, ibas)
             endif
-            call self%local_riverflow_sum(i, ibas) ! mm
-            oc%riverflow_local%data(i, ibas) = &
-                watershed%river%concentration%delayed_flow( &
-                    self%flow_local(:, ibas), i)
-            delayed_riverflow(i) = sum(self%delayed_data(i, ibas))
+
+            ! Update current time step
+            call self%local_riverflow_sum(i, ibas, &
+                self%flow_local(i, ibas)) ! No pumping
+
+            ! Delay
+            flow_loc = watershed%river%concentration%delayed_flow( &
+                    self%flow_local(:, ibas), i, nconc)
+            oc%riverflow_local%data(i, ibas) = flow_loc
+
+            if (.not. watershed%is_confluence) then
+                delayed_riverflow(i) = sum(self%delayed_upstream(i, ibas))
+            endif
         enddo
+        
 
         select type(self)
         class is (opti_simulation)
             if (allocated(self%inputc%riverobs%data)) then
-                if (watershed%river%weight > 0 ) then
+                if ((watershed%river%weight > 0 ) .and. &
+                    (.not. watershed%is_confluence)) then
                     call self%correlation_riverflow( &
                         ibas, &
                         self%inputc%riverobs%data(1:self%ntimestep, ibas) - delayed_riverflow, &
@@ -254,7 +290,8 @@ contains
             endif
 
             if (allocated(self%inputc%groundwaterobs%data)) then
-                if (watershed%gw%weight > 0 ) then
+                if ((watershed%gw%weight > 0 ) .and. &
+                    (.not. watershed%is_confluence)) then
                     call self%correlation_watertable( &
                         ibas, &
                         self%inputc%groundwaterobs%data(1:self%ntimestep, ibas), &
@@ -265,9 +302,17 @@ contains
         end select
 
         do i = istart, iend
-            call self%riverflow_sum(i, ibas) ! Intantaneous m3/s
-            oc%riverflow%data(i, ibas) = oc%riverflow%data(i, ibas) + &
-                delayed_riverflow(i)
+            ! Update outlet riverflow
+            if (watershed%is_confluence) then
+                ! No delay
+                flow_out = sum(self%flow(i, watershed%iupstream))
+            else
+                flow_loc = self%area(ibas) * 1e+3 * oc%riverflow_local%data(i, ibas) / self%deltat! mm/dt => m3/s and km2 => m2
+                flow_out = flow_loc + delayed_riverflow(i)
+            endif
+            call self%riverflow_sum(i, ibas, flow_out) ! Intantaneous m3/s
+            oc%riverflow%data(i, ibas) = flow_out
+            self%flow(i, ibas) = flow_out 
             call self%watertable_simulation(i, ibas)
         enddo
 

@@ -5,7 +5,6 @@ python_sources = [
   './data/pet_durance_1971_2009.prn',
   './data/rainfall_durance_1971_2009.prn',
   './data/temp_durance_1971_2009.prn',
-  './data/durance.csv',
   './data/durance.toml'
 ]
 

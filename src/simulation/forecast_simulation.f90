@@ -28,12 +28,10 @@ module mod_forecast_simulation
         procedure, private :: get_local_state_dim
         procedure, private :: open_local_state
         procedure, private :: check_limit_states
-        procedure, private :: compute_covariance
         procedure, private :: convert_to_model_obs2
         procedure, private :: foreward_model
         procedure, private :: perturb_meteo
         procedure, private :: apply_meteo
-        procedure, private :: get_q10
     end type
 
 contains
@@ -293,110 +291,39 @@ contains
         endif
     end subroutine
 
-    subroutine compute_covariance(self, istart, iend, ibas, nstate, cov)
-        class(forecast_simulation), intent(inout) :: self
-        integer, intent(in) :: istart
-        integer, intent(in) :: iend
-        integer, intent(in) :: ibas
-        integer, intent(in) :: nstate
-        real, intent(out) :: cov(:, :)
-
-        real, allocatable :: cstates(:, :)
-
-        integer :: i, j
-        integer :: n
-        integer :: ndates
-
-        real, allocatable :: s(:)
-
-        allocate(s(nstate))
-
-        ! Run local run between istart and iend
-        call self%open_local_state(ibas, s, 1) ! Get
-
-        self%local_run => local_run_standard
-        call self%local_run(istart, iend, ibas)
-        self%local_run => local_run_kalman
-
-        call self%open_local_state(ibas, s, 2) ! Set
-
-        ! Init and allocate
-        n = 0
-        ndates = iend - istart + 1
-
-        allocate(cstates(ndates, nstate))
-        cstates = 0.0
-
-        associate(watershed => self%watershed_tree%watersheds(ibas))
-        
-        if (watershed%thornthwaite%capacity%value > 0) then
-            n = n + 1
-            cstates(:, n) = self%outputc%h_thorn%data(istart:iend, ibas)
-        endif
-
-        if (watershed%edijatno%capacity%value > 0) then
-            n = n + 1
-            cstates(:, n) = self%outputc%h_prog%data(istart:iend, ibas)
-        endif
-
-        if (watershed%transfer%runoffseepage%value > 0) then
-            n = n + 1
-            cstates(:, n) = self%outputc%h_soil%data(istart:iend, ibas)
-        endif
-
-        if (allocated(self%inputc%temperature%data)) then
-            n = n + 1
-            cstates(:, n) = self%outputc%h_snow%data(istart:iend, ibas)
-            n = n + 1
-            cstates(:, n) = self%outputc%r_snow%data(istart:iend, ibas)
-        endif
-
-        if (allocated(watershed%gw%res)) then
-            do i = 1, size(watershed%gw%res)
-                if (watershed%gw%res(i)%halflife%time%value > 0) then
-                    n = n + 1
-                    cstates(:, n) = self%outputc%gw_state(i)%data(istart:iend, ibas)
-                endif
-            enddo
-        endif
-
-        ! Mean
-        do i = 1, nstate
-            cstates(:, i) = cstates(:, i) - sum(cstates(:, i)) / ndates
-        enddo
-
-        ! Covariances
-        ! Diagonal termes
-        cov = 0.0
-        do i = 1, nstate
-            do j = 1, nstate
-                cov(i, j) = sum((cstates(:, i) * cstates(:, j))) / (ndates - 1)
-            enddo
-        enddo
-
-        cov = 0.01 * cov
-
-        end associate
-    end subroutine
-
     subroutine convert_to_model_obs2(self, iq, ih, ibas)
         class(forecast_simulation), intent(inout) :: self
         integer, intent(in) :: iq, ih
         integer, intent(in) :: ibas
 
+        real :: flow_loc, flow_out
+
         associate( &
             watersheds => self%watershed_tree%watersheds, &
-            oc => self%outputc &
+            oc => self%outputc, &
+            nconc => self%watershed_tree%nmax_conc &
         )
 
         if (iq <= self%iend) then
-            oc%riverflow_local%data(iq, ibas) = &
-                watersheds(ibas)%river%concentration%delayed_flow( &
-                    self%flow_local(:, ibas), iq)
-            call self%riverflow_sum(iq, ibas) ! Intantaneous m3/s
-            oc%riverflow%data(iq, ibas) = oc%riverflow%data(iq, ibas) + &
-                sum(self%delayed_data(iq, ibas))
+            flow_loc = watersheds(ibas)%river%concentration%delayed_flow( &
+                    self%flow_local(:, ibas), iq, nconc)
+            oc%riverflow_local%data(iq, ibas) = flow_loc
+            ! Update outlet riverflow
+            if (watersheds(ibas)%is_confluence) then
+                ! No delay
+                flow_out = sum( &
+                    self%flow(iq, watersheds(ibas)%iupstream) &
+                )
+            else
+                flow_loc = self%area(ibas) * 1e+3 * flow_loc / self%deltat! mm/dt => m3/s and km2 => m2
+                flow_out = flow_loc + sum(self%delayed_upstream(iq, ibas))
+            endif
+
+            call self%riverflow_sum(iq, ibas, flow_out) ! Pumping + minimum riverflow
+            self%flow(iq, ibas) = flow_out 
+            oc%riverflow%data(iq, ibas) = flow_out
         endif
+
         call self%watertable_simulation(ih, ibas)
 
         end associate
@@ -469,43 +396,6 @@ contains
         petp = max(petp, 0.0)
     end subroutine
 
-    subroutine get_q10(self, ibas, q10)
-        class(forecast_simulation), intent(inout) :: self
-        integer, intent(in) :: ibas
-        real, intent(out) :: q10
-
-        real :: real_num
-        integer :: nmembers
-
-        real, allocatable :: values(:)
-        integer :: num(2)
-        real :: remainder
-
-        q10 = 0.0
-
-        nmembers = count( &
-            self%inputc%riverobs%data(:, ibas) /= self%inputc%riverobs%nodata, &
-            dim=1 &
-        )
-
-        if (nmembers > 0) then
-            allocate(values(nmembers))
-            values = pack( &
-                self%inputc%riverobs%data(:, ibas), &
-                self%inputc%riverobs%data(:, ibas) /= self%inputc%riverobs%nodata &
-            )
-
-            real_num = 1 + 10. * (nmembers - 1) * 0.01
-            num(1) = max(floor(real_num), 1)
-            num(2) = min(1 + floor(real_num), nmembers)
-            remainder = real_num - num(1)
-
-            call ord_sort(values)
-
-            q10 = (1 - remainder) * values(num(1)) + remainder * values(num(2))
-        endif
-    end subroutine
-
     subroutine apply_meteo(self, ibas, petp)
         class(forecast_simulation), intent(inout) :: self
         integer, intent(in) :: ibas
@@ -545,7 +435,6 @@ contains
         real, allocatable :: petp_ens(:, :, :)
         real, allocatable :: petp_save(:, :)
 
-        real :: q10
         real :: mea
         integer :: n
 
@@ -558,9 +447,7 @@ contains
         allocate(cond_ekf(2))
 
         ! Initialize variable
-        q10 = 0.0
         mea = 0.0
-        self%flow_local(istart:iend, ibas) = 0.0
         self%iend = iend
         cond = .false.
         ! Number of time step for smoother
@@ -587,11 +474,6 @@ contains
             petp_save(:, 2) = self%inputc%pet%data(:, ibas)
             call self%perturb_meteo(ibas, nens, petp_ens)
             
-            ! Get Q10
-            !if (allocated(self%inputc%riverobs%data)) then
-            !    call self%get_q10(ibas, q10)
-            !endif
-
             ! Get dimension of states vector
             call self%get_local_state_dim(ibas, nstate)
 
@@ -637,8 +519,6 @@ contains
                         enddo
                     enddo
                 endif
-                !call self%compute_covariance(istart, &
-                !    self%inputc%rainfall%ntimestep, ibas, nstate, estates_var(:, :, i))
             enddo
 
             ! Loop over obs time step
@@ -802,9 +682,12 @@ contains
             if (istep_k <= self%iend) then
                 k1 = 1 + (k - 1) * nstate
                 k2 = k * nstate
-                call self%production_function(istep_k, ibas)
-                call self%transfer_function(istep_k, ibas)
-                call self%local_riverflow_sum(istep_k, ibas) ! mm
+                if (.not. self%watershed_tree%watersheds(ibas)%is_confluence) then
+                    call self%production_function(istep_k, ibas)
+                    call self%transfer_function(istep_k, ibas)
+                endif
+                call self%local_riverflow_sum(istep_k, ibas, &
+                    self%flow_local(istep_k, ibas)) ! mm
                 call self%open_local_state(ibas, estates(k1:k2), 1)
             endif
         enddo

@@ -120,42 +120,65 @@ contains
         val = var%r_snow
     end subroutine
 
-    subroutine states_get_h_groundwater_size(ptr, d) bind(c)
+    subroutine states_get_array_size(ptr, id, d) bind(c)
         type(c_ptr), intent(in) :: ptr
+        integer(c_int), intent(in) :: id
         integer(c_int), intent(out) :: d
 
         integer :: ds(1)
         type(states), pointer :: var
         call c_f_pointer(ptr, var)
-        if (allocated(var%h_groundwater)) then
+        if ((id == 0) .and. allocated(var%h_groundwater)) then
             ds = size(var%h_groundwater)
+            d = ds(1)
+        else if ((id == 1) .and. allocated(var%q_local)) then
+            ds = size(var%q_local)
+            d = ds(1)
+        else if ((id == 2) .and. allocated(var%q_outlet)) then
+            ds = size(var%q_outlet)
             d = ds(1)
         else
             d = 0
         endif
     end subroutine
 
-    subroutine states_get_h_groundwater(ptr, val, d) bind(c)
+    subroutine states_get_array(ptr, val, id, d) bind(c)
         type(c_ptr), intent(in) :: ptr
         integer(c_int), intent(in) :: d
+        integer(c_int), intent(in) :: id
         real(c_float), intent(out) :: val(d)
 
         type(states), pointer :: var
         call c_f_pointer(ptr, var)
-        if (allocated(var%h_groundwater)) then
+        if ((id == 0) .and. allocated(var%h_groundwater)) then
             val = var%h_groundwater
+        else if ((id == 1) .and. allocated(var%q_local)) then
+            val = var%q_local
+        else if ((id == 2) .and. allocated(var%q_outlet)) then
+            val = var%q_outlet
         endif
     end subroutine
   
-    subroutine states_set_h_groundwater(ptr, val, d) bind(c)
+    subroutine states_set_array(ptr, val, id, d) bind(c)
         type(c_ptr), intent(in) :: ptr
         integer(c_int), intent(in) :: d
+        integer(c_int), intent(in) :: id
         real(c_float), intent(in) :: val(d)
 
         type(states), pointer :: var
         call c_f_pointer(ptr, var)
+        if (id == 0) then
         if (allocated(var%h_groundwater)) deallocate(var%h_groundwater)
         allocate(var%h_groundwater(d))
         var%h_groundwater = val
+        else if (id == 1) then
+            if (allocated(var%q_local)) deallocate(var%q_local)
+            allocate(var%q_local(d))
+            var%q_local = val
+        else if (id == 2) then
+            if (allocated(var%q_outlet)) deallocate(var%q_outlet)
+            allocate(var%q_outlet(d))
+            var%q_outlet = val
+        endif
     end subroutine
 end module

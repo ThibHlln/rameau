@@ -9,7 +9,8 @@ extern "C" void states_collection_dealloc(void *ptr);
 extern "C" void states_collection_get_states_size(void *ptr, int *d);
 extern "C" void states_collection_get_states(void *ptr, void * ptr1, int *d);
 extern "C" void states_collection_set_states(void *ptr, void * ptr1, int *d);
-//extern "C" void states_collection_sub_config_states_from_file(void * ptr, char *var, int *len1);
+extern "C" void states_collection_get_error(void *ptr, void *ptr1);
+extern "C" void states_collection_config_states_from_file(void * ptr, char *var, int *len1);
 
 CStatesCollection::CStatesCollection(bool alloc) : _alloc { alloc} {
     if (_alloc) {
@@ -46,9 +47,18 @@ StatesVector CStatesCollection::getStates() {
     return v;
 }
 
+CErrorType CStatesCollection::from_file(std::string &v) {
+    int d = v.size();
+    CErrorType e(false);
+    states_collection_config_states_from_file(&_ptr, v.data(), &d);
+    states_collection_get_error(&_ptr, &e._ptr);
+    return e;
+}
+
 void init_states_collection(nb::module_ &m) {
     nb::class_<CStatesCollection>(m, "CStatesCollection")
         .def(nb::init<bool>(), "alloc"_a = true)
         .def("getStates", &CStatesCollection::getStates)
-        .def("setStates", &CStatesCollection::setStates);
+        .def("setStates", &CStatesCollection::setStates)
+        .def("from_file", &CStatesCollection::from_file);
 }

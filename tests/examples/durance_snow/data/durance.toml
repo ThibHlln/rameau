@@ -1,12 +1,11 @@
 [optimization]
-maxit = 100
+maxit = 20
 transformation = "square root"
 starting_date = 1974-01-01
 [files]
 pet = "pet_durance_1971_2009.prn"
 rainfall = "rainfall_durance_1971_2009.prn"
 temperature = "temp_durance_1971_2009.prn"
-tree = "durance.csv"
 riverobs = "riverflow_durance_1971_2009.prn"
 [watershed.all]
 name = "Durance"

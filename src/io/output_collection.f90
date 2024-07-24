@@ -131,7 +131,12 @@ contains
         if (allocated(self%metrics_opti_river)) deallocate(self%metrics_opti_river)
         allocate(self%metrics_opti_river(nwatershed))
 
-        call self%final_states%allocate_states(nwatershed, watershed_tree%ngw_reservoir)
+        call self%final_states%allocate_states( &
+            nwatershed, &
+            watershed_tree%ngw_reservoir, &
+            watershed_tree%nmax_conc, &
+            watershed_tree%nmax_prop &
+        )
     end subroutine 
 
     subroutine init_to_zeros(self)

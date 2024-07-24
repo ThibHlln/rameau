@@ -14,7 +14,8 @@ class TestOptimizationTouques(unittest.TestCase):
         self.model.tree.watersheds[2].is_confluence = True
         sim = self.model.run_simulation()
         riverflow = sim.get_output()
-        data = riverflow.iloc[:, [0, 1]].sum(axis=1)
+        pump = self.model.get_input("riverpumping")
+        data = riverflow.iloc[:, [0, 1]].sum(axis=1) + pump.iloc[:,2].values
         np.testing.assert_array_equal(data.values, riverflow.iloc[:, 2].values)
     
     def test_is_confluence_no_pumping(self):

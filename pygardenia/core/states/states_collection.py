@@ -18,7 +18,11 @@ class StatesCollection(AbstractWrapper):
     
     Parameters
     ----------
-    states: list
+    states : list
+
+    Return
+    ------
+    `StatesCollection`
     """
 
     _computed_attributes = "states",
@@ -36,7 +40,24 @@ class StatesCollection(AbstractWrapper):
             if isinstance(res, dict):
                 states[i] = States(**res)
         self.states = states
-    
+
+    @staticmethod
+    def from_file(path: str) -> StatesCollection:
+        """
+        Load `StatesCollection` from text file.
+
+        Parameters
+        ----------
+
+        path: str
+            Text file.
+        """
+        sc = StatesCollection.__new__(StatesCollection)
+        sc._m = CStatesCollection()
+        err = sc._m.from_file(path)
+        if err.getStat() != 0:
+            raise RuntimeError(err.getMessage())
+        return sc
     
     @property
     def states(self) -> list[States]:

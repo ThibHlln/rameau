@@ -1,5 +1,7 @@
 #include <nanobind/stl/vector.h>
 #include "states.h"
+#include "error_type.h"
+#include <nanobind/stl/string.h>
 
 using StatesVector = std::vector<CStates *>;
 
@@ -13,4 +15,5 @@ class CStatesCollection {
         ~CStatesCollection();
         void setStates(StatesVector &v);
         StatesVector getStates();
+        CErrorType from_file(std::string &v);
 };

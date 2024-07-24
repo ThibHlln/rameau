@@ -24,10 +24,11 @@ contains
         self%xrest = self%time%value - self%ifloor
     end subroutine 
     
-    real function delayed_flow(self, flow, current_step)
+    real function delayed_flow(self, flow, current_step, n)
         class(delay_flow), intent(inout) :: self
-        real :: flow(:)
-        integer :: current_step
+        integer, intent(in) :: n
+        real, intent(in) :: flow(-n:)
+        integer, intent(in) :: current_step
 
         if (self%time%value > 0) then
             if (current_step - self%ifloor > 0) then

@@ -16,9 +16,9 @@ extern "C" void states_get_h_snow(void *ptr, float *val);
 extern "C" void states_set_h_snow(void *ptr, float *val);
 extern "C" void states_get_r_snow(void *ptr, float *val);
 extern "C" void states_set_r_snow(void *ptr, float *val);
-extern "C" void states_get_h_groundwater_size(void *ptr, int *d);
-extern "C" void states_get_h_groundwater(void *ptr, float *val, int *d);
-extern "C" void states_set_h_groundwater(void *ptr, float *val, int *d);
+extern "C" void states_get_array_size(void *ptr, int *id, int *d);
+extern "C" void states_get_array(void *ptr, float *val, int *id, int *d);
+extern "C" void states_set_array(void *ptr, float *val, int *id, int *d);
 
 CStates::CStates(bool alloc) : _alloc { alloc} {
     if (_alloc) {
@@ -82,16 +82,16 @@ float CStates::getRSnow() {
     return v;
 }
 
-void CStates::setHGroundwater(FloatVector &v) {
+void CStates::setArray(FloatVector &v, int &id) {
     int d = v.size();
-    states_set_h_groundwater(&_ptr, v.data(), &d);
+    states_set_array(&_ptr, v.data(), &id, &d);
 }
 
-FloatVector CStates::getHGroundwater() {
+FloatVector CStates::getArray(int &id) {
     int d;
-    states_get_h_groundwater_size(&_ptr, &d);
+    states_get_array_size(&_ptr, &id, &d);
     FloatVector v(d);
-    states_get_h_groundwater(&_ptr, v.data(), &d);
+    states_get_array(&_ptr, v.data(), &id, &d);
     return v;
 }
 
@@ -108,6 +108,6 @@ void init_states(nb::module_ &m) {
         .def("setHSnow", &CStates::setHSnow)
         .def("getRSnow", &CStates::getRSnow)
         .def("setRSnow", &CStates::setRSnow)
-        .def("getHGroundwater", &CStates::getHGroundwater)
-        .def("setHGroundwater", &CStates::setHGroundwater);
+        .def("getArray", &CStates::getArray)
+        .def("setArray", &CStates::setArray);
 }

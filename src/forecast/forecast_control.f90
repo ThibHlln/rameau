@@ -326,7 +326,7 @@ contains
         !! emission date
         class(forecast_control), intent(inout) :: self
         type(forecast_simulation), intent(inout) :: sim
-        type(states_collection), intent(inout) :: init_states
+        type(states_collection), intent(in) :: init_states
         type(states_collection), intent(inout) :: final_states
 
         type(states_collection) :: init_spinup_states
@@ -337,7 +337,7 @@ contains
         if (self%fcast%correction == 'enkf') then
             sim%local_run => local_run_kalman
             ! Set initial states
-            call sim%watershed_tree%set_states(init_states)
+            call sim%set_states(init_states, sim%sim_opts%istarting_date)
             ! Run DA
             call sim%run(init_states, sim%sim_opts%istarting_date, self%iemission)
             sim%local_run => local_run_standard
@@ -349,7 +349,7 @@ contains
 
         call sim%set_final_states()
         ! Get emission states
-        call sim%watershed_tree%get_states(final_states)
+        call sim%get_states(final_states, self%iemission)
     end subroutine
 
     subroutine shift_pumping(self, field, error)

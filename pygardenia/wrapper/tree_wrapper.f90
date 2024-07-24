@@ -46,7 +46,7 @@ contains
         var%nwatershed = d
 
         call var%set_nconfl()
-        call var%set_ngw_reservoir()
+        call var%set_max_array_sizes()
         call var%set_obslim()
     end subroutine
 

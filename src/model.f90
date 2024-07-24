@@ -114,7 +114,7 @@ contains
         call bas%load(trim(file_toml), context, error)
         if (allocated(error)) return
 
-        call bas%watershed_tree%set_ngw_reservoir()
+        call bas%watershed_tree%set_max_array_sizes()
         call bas%watershed_tree%set_meteo()
         call bas%watershed_tree%set_obslim()
     end subroutine
@@ -238,14 +238,21 @@ contains
         if (allocated(error)) return
 
         ! Init statesc
+        associate(t => self%watershed_tree)
+
+        call t%init_river_delay_time()
+        call self%init_statesc%allocate_states( &
+            t%nwatershed, t%ngw_reservoir, t%nmax_conc, t%nmax_prop &
+        )
+        end associate
+
         if (trim(com%filenames%states) /= "") then
             call self%init_statesc%config_states_from_file( &
-                com%filenames%states &
+                com%filenames%states, error &
             )
+            if (allocated(error)) return
         else
-            call self%init_statesc%set_default_states( &
-                self%watershed_tree%nwatershed, self%watershed_tree%ngw_reservoir &
-            )
+            call self%init_statesc%set_default_states()
         endif
 
         call self%check_statesc_nwatershed(error)
@@ -531,14 +538,15 @@ contains
 
             call sim%init(self%sim_opts, inputc, outputc, self%watershed_tree)
 
+            associate(t => sim%watershed_tree)
+
             call statesc%allocate_states( &
-                self%watershed_tree%nwatershed, &
-                self%watershed_tree%ngw_reservoir &
+                t%nwatershed, t%ngw_reservoir, t%nmax_conc, t%nmax_prop &
             )
 
             if (self%forecastc%fcast%correction == 'enkf') then
                 call set_kalman_date( &
-                    sim%watershed_tree%watersheds%forecast, &
+                    t%watersheds%forecast, &
                     inputc, error)
                 if (allocated(error)) return
             endif
@@ -552,7 +560,7 @@ contains
                         sim%outputc%riverflow%data(self%forecastc%iemission, :), &
                         sim%fcast_outputc%riverflow, &
                         self%inputc%riverobs, &
-                        sim%watershed_tree%watersheds%forecast%river%halflife &
+                        t%watersheds%forecast%river%halflife &
                     )
                 endif
 
@@ -561,20 +569,20 @@ contains
                         sim%outputc%watertable%data(self%forecastc%iemission, :), &
                         sim%fcast_outputc%watertable, &
                         self%inputc%groundwaterobs, &
-                        sim%watershed_tree%watersheds%forecast%groundwater%halflife &
+                        t%watersheds%forecast%groundwater%halflife &
                     )
                 endif
             else if (self%forecastc%fcast%correction == 'enkf') then
-                sim%watershed_tree%watersheds%forecast%river%ikalman_start = huge(ii)
-                sim%watershed_tree%watersheds%forecast%groundwater%ikalman_start = huge(ii)
+                t%watersheds%forecast%river%ikalman_start = huge(ii)
+                t%watersheds%forecast%groundwater%ikalman_start = huge(ii)
             endif
 
             sim%fcast = self%forecastc%fcast
             if (present(fcast)) then
                 call self%forecastc%init(fcast_save)
             endif
+            end associate
         end select
-
     end subroutine
 
     subroutine init_inputc_fcast(self, in_inputc)

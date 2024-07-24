@@ -687,6 +687,7 @@ contains
         type(parameter), intent(inout) :: xprim(:)
 
         type(states_collection) :: init_spinup_states
+        type(states_collection) :: init_states
         type(tree) :: tree_save
 
         tree_save = self%sim%watershed_tree
@@ -702,12 +703,26 @@ contains
 
         call self%sim%outputc%init_to_zeros()
 
-        self%sim%local_run => local_run_standard
-        call self%sim%apply_spinup( &
-            self%init_statesc, init_spinup_states &
+        ! Since conc and prop can be updated, 
+        ! Update nmax_conc/nmax_prop and reallocate init_states
+        associate(t => self%sim%watershed_tree)
+
+        call t%init_river_delay_time()
+        call t%set_max_array_sizes()
+        call init_states%allocate_states( &
+            t%nwatershed, t%ngw_reservoir, t%nmax_conc, t%nmax_prop &
         )
+        call init_states%set_from_another_states(self%init_statesc)
+
+        end associate
+
+        ! Reallocate and init to zeros flow_local and flow
+        call self%sim%allocate_flows()
+
+        self%sim%local_run => local_run_standard
+        call self%sim%apply_spinup(init_states, init_spinup_states)
         self%sim%local_run => local_run_opti
-        call self%sim%run( &
+        call self%sim%run_opti( &
             init_spinup_states, &
             self%sim%sim_opts%istarting_date, &
             self%sim%ntimestep &

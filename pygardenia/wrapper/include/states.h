@@ -20,6 +20,6 @@ class CStates {
         float getHSnow();
         void setRSnow(float &v);
         float getRSnow();
-        void setHGroundwater(FloatVector &v);
-        FloatVector getHGroundwater();
+        void setArray(FloatVector &v, int &id);
+        FloatVector getArray(int &id);
 };

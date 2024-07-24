@@ -10,7 +10,9 @@ class TestStates(unittest.TestCase):
             "h_transfer":3.2,
             "h_snow":3.1,
             "r_snow":3.1,
-            "h_groundwater":[1, 2]
+            "h_groundwater":[1, 2],
+            "q_local":[1, 2],
+            "q_outlet":[1, 2],
         }
     
     def test_is_instance(self):
@@ -24,7 +26,9 @@ class TestStates(unittest.TestCase):
             "h_transfer":float,
             "h_snow":float,
             "r_snow":float,
-            "h_groundwater":list
+            "h_groundwater":list,
+            "q_local":list,
+            "q_outlet":list
         }
         foo = States(**self.refs)
         for key in States._computed_attributes:
@@ -33,14 +37,15 @@ class TestStates(unittest.TestCase):
     
     def test_properties_values(self):
         foo = States(**self.refs)
-        keys = list(self.refs.keys())
         flist = [
             "h_thornthwaite", "h_progressive",
             "h_transfer", "h_snow", "r_snow"
         ]
         for key in flist:
             self.assertAlmostEqual(foo[key], self.refs[key], places=6)
-        self.assertListEqual(foo["h_groundwater"], self.refs["h_groundwater"])
+        flist = [ "h_groundwater", "q_local", "q_outlet" ]
+        for key in flist:
+            self.assertListEqual(foo[key], self.refs[key])
     
     def test_init_type_error(self):
         class DummyType:

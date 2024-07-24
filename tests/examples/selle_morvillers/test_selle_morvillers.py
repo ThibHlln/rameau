@@ -102,7 +102,7 @@ class TestForecastKalmanSelleMorvillers(unittest.TestCase):
 
     def test_kalman_simulation(self):
         #import pylab as plt
-        kalman_date = datetime.datetime(1989, 1, 1)
+        kalman_date = datetime.datetime(1998, 1, 1)
         emit_date = datetime.datetime(1998, 8, 1)
         scope = datetime.timedelta(days=180)
         #end_date = emit_date + scope
@@ -154,3 +154,4 @@ class TestForecastKalmanSelleMorvillers(unittest.TestCase):
     
     def tearDown(self):
         os.chdir(os.path.dirname(__file__))
+#

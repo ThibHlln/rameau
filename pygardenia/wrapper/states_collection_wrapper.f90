@@ -4,6 +4,7 @@ module states_collection_wrapper
     use mod_parameter
     use mod_states_collection
     use mod_utils_strings
+    use serde_error
 
     implicit none
   
@@ -79,7 +80,7 @@ contains
         enddo
     end subroutine
 
-    subroutine states_collection_sub_config_states_from_file(ptr, path, len1) bind(c)
+    subroutine states_collection_config_states_from_file(ptr, path, len1) bind(c)
         type(c_ptr), intent(in) :: ptr
         integer(c_int), intent(in) :: len1
         character(kind=c_char), intent(in) :: path(len1 + 1)
@@ -89,7 +90,23 @@ contains
 
         call c_f_pointer(ptr, var)
         call copy_string_ctof(path, var1)
-        call var%config_states_from_file(var1)
+        call var%config_states_from_file(var1, var%error)
+    end subroutine
+
+    subroutine states_collection_get_error(ptr, ptr1) bind(c)
+        type(c_ptr), intent(in) :: ptr
+        type(c_ptr), intent(out) :: ptr1
+
+        type(states_collection), pointer :: var
+        type(error_type), pointer :: var1
+
+        call c_f_pointer(ptr, var)
+        if (allocated(var%error)) then
+            var1 => var%error
+            ptr1 = c_loc(var1)
+        else
+            ptr1 = c_null_ptr
+        endif
     end subroutine
 
 end module
