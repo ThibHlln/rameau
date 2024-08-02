@@ -3,7 +3,7 @@
 #include "storage.h"
 #include "groundwater_reservoir.h"
 
-using FloatArray = std::array<float, 2>;
+using FloatArray2 = std::array<float, 2>;
 using GwResVector = std::vector<CGroundwaterReservoir *>;
 
 class CGroundwater {
@@ -24,6 +24,6 @@ class CGroundwater {
         int getObservedReservoir();
         void setStorage(CStorage &v);
         CStorage getStorage();
-        void setObslim(FloatArray &v);
-        FloatArray getObslim();
+        void setObslim(FloatArray2 &v);
+        FloatArray2 getObslim();
 };

@@ -4,14 +4,23 @@
 
 # Added
 - Sphinx documentation
+- Add historical riverflow in states
+- Add a to_file method to dump states collection
+- Add a from_file method to load states collection
+- Add states_final attribute to Simulation
 
 # Changed
 - Remove useless csv_file in gardenia parser
+- Refactoring of some Fortran/C++ wrappers
+
+# Fixes
+- Fix possible incorrect observation in forecast halflife correction
+- Propagation time is no more applied to river pumping
 
 ## [0.0.2] - 2024-07-03
 
 # Added
-- Add support for internation format date in input files
+- Add support for international format date in input files
 - Add an help to the executable version
 - Add a Gardenia parser for version 8.8.*
 

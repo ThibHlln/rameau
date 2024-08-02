@@ -14,6 +14,7 @@ from pygardenia.core.settings import (
     SimulationSettings, ForecastSettings, OptimizationSettings
 )
 from pygardenia.core import Tree
+from pygardenia.core.states import StatesCollection
 
 from pygardenia.core._utils import wrap_property, _check_literal, _get_datetime
 
@@ -129,6 +130,11 @@ class Simulation():
     @wrap_property(Tree)
     def tree(self) -> Tree:
         return self._m.getTree()
+
+    @property
+    @wrap_property(StatesCollection)
+    def final_states(self) -> StatesCollection:
+        return self._m.getOutputs().getFinalStates()
 
     @property
     @wrap_property(SimulationSettings)

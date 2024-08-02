@@ -1,13 +1,6 @@
-#include <nanobind/nanobind.h>
-#include <nanobind/stl/vector.h>
-#include <nanobind/ndarray.h>
-#include "datetime_f.h"
-
-namespace nb = nanobind;
+#include "custom_type.h"
 
 using SetFloatNDArray = nb::ndarray<float, nb::ndim<2>>;
-using GetFloatNDArray = nb::ndarray<nb::numpy, float, nb::ndim<2>>;
-using DatesVector = std::vector<CDatetime_f *>;
 
 class CInput {
     private:
@@ -20,7 +13,7 @@ class CInput {
         void setNodata(float &v);
         float getNodata();
         void setData(SetFloatNDArray &v);
-        GetFloatNDArray getData();
+        GetFloatNDArray2 getData();
         void setDates(DatesVector &v);
         DatesVector getDates();
 };

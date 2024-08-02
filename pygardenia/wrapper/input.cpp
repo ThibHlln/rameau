@@ -46,7 +46,7 @@ void CInput::setData(SetFloatNDArray &v) {
     input_set_data(&_ptr, d, v.data());
 }
 
-GetFloatNDArray CInput::getData() {
+GetFloatNDArray2 CInput::getData() {
     int d[2];
     input_get_data_size(&_ptr, d);
     float *arr = new float [d[0] * d[1]] {};
@@ -54,7 +54,7 @@ GetFloatNDArray CInput::getData() {
     size_t shape[2] = {size_t(d[0]), size_t(d[1])};
     int64_t strides[2] = {1, d[0]};
     nb::handle owner;
-    GetFloatNDArray v(arr, 2, shape, owner, strides);
+    GetFloatNDArray2 v(arr, 2, shape, owner, strides);
     return v;
 }
 

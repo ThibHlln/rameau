@@ -5,6 +5,7 @@ module wrapper_outputs_control
 
     use mod_output
     use mod_output_collection
+    use mod_states_collection
     use mod_metrics
 
 contains
@@ -195,6 +196,16 @@ contains
         type(output), pointer :: t1
         call c_f_pointer(ptr, t)
         t1 => t%watertable
+        ptr1 = c_loc(t1)
+    end subroutine
+
+    subroutine output_collection_get_final_states(ptr, ptr1) bind(C)
+        type(c_ptr), intent(in) :: ptr
+        type(c_ptr), intent(out), target :: ptr1
+        type(output_collection), pointer :: t
+        type(states_collection), pointer :: t1
+        call c_f_pointer(ptr, t)
+        t1 => t%final_states
         ptr1 = c_loc(t1)
     end subroutine
 end module wrapper_outputs_control

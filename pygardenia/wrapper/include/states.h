@@ -1,6 +1,4 @@
-#include <nanobind/stl/vector.h>
-
-using FloatVector = std::vector<float>;
+#include "custom_type.h"
 
 class CStates {
     private:
@@ -10,16 +8,8 @@ class CStates {
         void *_ptr;
         CStates(bool alloc);
         ~CStates();
-        void setHThornthwaite(float &v);
-        float getHThornthwaite();
-        void setHProgressive(float &v);
-        float getHProgressive();
-        void setHTransfer(float &v);
-        float getHTransfer();
-        void setHSnow(float &v);
-        float getHSnow();
-        void setRSnow(float &v);
-        float getRSnow();
+        void setFloat(float &v, int &id);
+        float getFloat(int &id);
         void setArray(FloatVector &v, int &id);
         FloatVector getArray(int &id);
 };

@@ -1,12 +1,6 @@
 #ifndef COUTPUT
 #define COUTPUT
-#include <nanobind/nanobind.h>
-#include <nanobind/ndarray.h>
-
-namespace nb = nanobind;
-
-using OSetFloatNDArray = nb::ndarray<float, nb::ndim<2>, nb::f_contig>;
-using GetFloatNDArray = nb::ndarray<nb::numpy, float, nb::ndim<2>>;
+#include "custom_type.h"
 
 class COutput {
     private:
@@ -16,6 +10,6 @@ class COutput {
         void *_ptr;
         COutput(bool alloc);
         ~COutput();
-        GetFloatNDArray getData();
+        GetFloatNDArray2 getData();
 };
 #endif

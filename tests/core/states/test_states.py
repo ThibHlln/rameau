@@ -10,9 +10,13 @@ class TestStates(unittest.TestCase):
             "h_transfer":3.2,
             "h_snow":3.1,
             "r_snow":3.1,
+            "h_pump_riv":2.0,
+            "h_pump_gw":2.1,
+            "gm_pump_riv":2.2,
+            "gm_pump_gw":2.3,
             "h_groundwater":[1, 2],
-            "q_local":[1, 2],
-            "q_outlet":[1, 2],
+            "q_local":[3, 4],
+            "q_outlet":[5, 6],
         }
     
     def test_is_instance(self):
@@ -26,6 +30,10 @@ class TestStates(unittest.TestCase):
             "h_transfer":float,
             "h_snow":float,
             "r_snow":float,
+            "h_pump_riv":float,
+            "h_pump_gw":float,
+            "gm_pump_riv":float,
+            "gm_pump_gw":float,
             "h_groundwater":list,
             "q_local":list,
             "q_outlet":list
@@ -39,7 +47,9 @@ class TestStates(unittest.TestCase):
         foo = States(**self.refs)
         flist = [
             "h_thornthwaite", "h_progressive",
-            "h_transfer", "h_snow", "r_snow"
+            "h_transfer", "h_snow", "r_snow",
+            "h_pump_riv", "h_pump_gw",
+            "gm_pump_riv", "gm_pump_gw",
         ]
         for key in flist:
             self.assertAlmostEqual(foo[key], self.refs[key], places=6)

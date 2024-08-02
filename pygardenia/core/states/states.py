@@ -7,6 +7,20 @@ from pygardenia.wrapper import CStates
 
 from pygardenia.core._abstract_wrapper import AbstractWrapper
 
+class _FloatDescriptor():
+    """
+    Float descriptor
+    """
+    def __init__(self, id):
+        self._id = id
+
+    def __get__(self, instance, type=None) -> float:
+        return instance._m.getFloat(self._id)
+    
+    def __set__(self, instance, value) -> None:
+        instance._m.setFloat(value, self._id)
+
+
 class States(AbstractWrapper):
     """
     Model states.
@@ -14,19 +28,61 @@ class States(AbstractWrapper):
     Parameters
     ----------
     h_thornthwaite: float, optional
-    h_progressive: float, optional
-    h_transfer: float, optional
-    h_snow: float, optional
-    r_snow: float, optional
-    h_groundwater: list, optional
-    """
+        Water level (mm) in the soil reservoir using the Thornthwaite method. See
+        `ThornthwaiteReservoir` for details
 
+    h_progressive: float, optional
+        Water level (mm) in the soil reservoir using the GR3J method. See
+        `ProgressiveReservoir` for details
+
+    h_transfer: float, optional
+        Water level (mm) in the transfer reservoir. See `TransferReservoir` for
+        details.
+
+    h_snow: float, optional
+        Snow water equivalent (mm) of the snow pack. See `SnowReservoir` for details.
+
+    h_pump_riv: float, optional
+
+    h_pump_gw: float, optional
+
+    gm_pump_riv: float, optional
+
+    gm_pump_gw: float, optional
+
+    r_snow: float, optional
+        Water retention (-) in the snow pack. See `SnowReservoir` for details.
+
+    h_groundwater: list, optional
+        Water level (mm) in the groundwater reservoirs. See `Groundwater` for details.
+    
+    q_local: list, optional
+        Total water level (mm) produced locally. 
+
+    q_outlet: list, optional
+        Historical riverflow (:math:`m^{3}.s^{-1}`) produced at the watershed
+        outlet.
+    
+    Returns
+    -------
+    `States`
+    """
     _computed_attributes = (
         "h_thornthwaite", "h_progressive", "h_transfer",
-        "h_snow", "r_snow", "h_groundwater", "q_local",
-        "q_outlet"
+        "h_snow", "r_snow", "h_groundwater",
+        "h_pump_riv", "h_pump_gw", "gm_pump_riv", "gm_pump_gw",
+        "q_local", "q_outlet"
     )
     _c_class = CStates
+    h_thornthwaite: float = _FloatDescriptor(0)
+    h_progressive: float  = _FloatDescriptor(1)
+    h_transfer: float  = _FloatDescriptor(2)
+    h_snow: float  = _FloatDescriptor(3)
+    r_snow: float  = _FloatDescriptor(4)
+    h_pump_riv: float  = _FloatDescriptor(5)
+    h_pump_gw: float  = _FloatDescriptor(6)
+    gm_pump_riv: float  = _FloatDescriptor(7)
+    gm_pump_gw: float  = _FloatDescriptor(8)
 
     def __init__(
             self,
@@ -35,6 +91,10 @@ class States(AbstractWrapper):
             h_transfer: float = 0.0,
             h_snow: float = 0.0,
             r_snow: float = 0.0,
+            h_pump_riv: float = 0.0,
+            h_pump_gw: float = 0.0,
+            gm_pump_riv: float = 0.0,
+            gm_pump_gw: float = 0.0,
             h_groundwater: list[float] = [0.0],
             q_local: list[float] = [0.0, 0.0],
             q_outlet: list[float] = [0.0, 0.0]
@@ -46,49 +106,13 @@ class States(AbstractWrapper):
         self.h_transfer = h_transfer
         self.h_snow = h_snow
         self.r_snow = r_snow
+        self.h_pump_riv = h_pump_riv
+        self.h_pump_gw = h_pump_gw
+        self.gm_pump_riv = gm_pump_riv
+        self.gm_pump_gw = gm_pump_gw
         self.h_groundwater = h_groundwater
         self.q_local = q_local
         self.q_outlet = q_outlet
-    
-    @property
-    def h_thornthwaite(self) -> float:
-        return self._m.getHThornthwaite()
-
-    @h_thornthwaite.setter
-    def h_thornthwaite(self, v: float) -> None:
-        self._m.setHThornthwaite(v)
-
-    @property
-    def h_progressive(self) -> float:
-        return self._m.getHProgressive()
-
-    @h_progressive.setter
-    def h_progressive(self, v: float) -> None:
-        self._m.setHProgressive(v)
-
-    @property
-    def h_transfer(self) -> float:
-        return self._m.getHTransfer()
-
-    @h_transfer.setter
-    def h_transfer(self, v: float) -> None:
-        self._m.setHTransfer(v)
-
-    @property
-    def h_snow(self) -> float:
-        return self._m.getHSnow()
-
-    @h_snow.setter
-    def h_snow(self, v: float) -> None:
-        self._m.setHSnow(v)
-
-    @property
-    def r_snow(self) -> float:
-        return self._m.getRSnow()
-
-    @r_snow.setter
-    def r_snow(self, v: float) -> None:
-        self._m.setRSnow(v)
     
     @property
     def h_groundwater(self) -> list[float]:

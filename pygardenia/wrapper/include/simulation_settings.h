@@ -1,4 +1,3 @@
-
 #ifndef SIMULATIONSETTINGS
 #define SIMULATIONSETTINGS
 #include "spinup_settings.h"

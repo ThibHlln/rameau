@@ -81,12 +81,12 @@ float CRiver::getWeight() {
     return v;
 }
 
-void CRiver::setObslim(FloatArray &v) {
+void CRiver::setObslim(FloatArray2 &v) {
     river_set_obslim(&_ptr, v.data());
 }
 
-FloatArray CRiver::getObslim() {
-    FloatArray v;
+FloatArray2 CRiver::getObslim() {
+    FloatArray2 v;
     river_get_obslim(&_ptr, v.data());
     return v;
 }

@@ -1,8 +1,6 @@
 #ifndef SPINUPSETTINGS
 #define SPINUPSETTINGS
-#include <nanobind/stl/vector.h>
-#include <nanobind/stl/string.h>
-#include <datetime_f.h>
+#include "custom_type.h"
 
 class CSpinupSettings {
     private:

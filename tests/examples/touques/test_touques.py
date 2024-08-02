@@ -72,13 +72,51 @@ class TestOptimizationTouques(unittest.TestCase):
         os.chdir(os.path.dirname(__file__))
 
 
-#class TestForecastTouques(unittest.TestCase):
-#    def setUp(self):
-#        rep = os.path.join(os.path.dirname(__file__),
-#            'data')
-#        os.chdir(rep)
-#        self.model = pg.Model.from_toml("touques.toml")
-#
+class TestForecastTouques(unittest.TestCase):
+    def setUp(self):
+        rep = os.path.join(os.path.dirname(__file__),
+            'data')
+        os.chdir(rep)
+        self.model = pg.Model.from_toml("touques.toml")
+    
+    def test_halflife(self):
+        import datetime
+        import pylab as plt
+        sim = self.model.run_optimization(
+            method="all",
+            maxit=650,
+            river_objective_function='nse'
+        )
+        self.model.tree = sim.tree
+        edate = datetime.datetime(2021, 12, 31)
+        self.model.tree.watersheds[0].forecast_correction.river.halflife = 5
+        self.model.tree.watersheds[1].forecast_correction.river.halflife = 6
+        self.model.tree.watersheds[2].forecast_correction.river.halflife = 7
+        sim = self.model.run_forecast(
+            scope=datetime.timedelta(days=90),
+            emission_date=edate,
+            year_members=[2021],
+            correction='halflife'
+        )
+        riv_obs = self.model.get_input("riverobs")
+
+        # Get forecast groundwater flow
+        hist = sim.get_output("riverflow")
+        fore = sim.get_forecast_output("riverflow")
+
+        # Plot the spaghettis
+        s = datetime.datetime(2021, 11, 1)
+        e = hist.index[-1] + sim.forecast_settings.scope
+
+        fig, ax = plt.subplots(3, 1, figsize=(10, 8))
+        for i, obs in enumerate(hist.columns):
+            riv_obs.loc[s:e, obs].plot(ax=ax[i])
+            hist.loc[s:e, obs].plot(ax=ax[i])
+            fore.loc[s:e, (slice(None), slice(obs, obs, None))].plot(ax=ax[i], legend=False)
+            ax[i].grid()
+        fig.tight_layout()
+        plt.show()
+
 #    def test_kalman(self):
 #        import datetime
 #        import pylab as plt
@@ -127,5 +165,5 @@ class TestOptimizationTouques(unittest.TestCase):
 #        fig.tight_layout()
 #        plt.show()
 #
-#    def tearDown(self):
-#        os.chdir(os.path.dirname(__file__))
+    def tearDown(self):
+        os.chdir(os.path.dirname(__file__))

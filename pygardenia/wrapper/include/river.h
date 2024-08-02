@@ -1,7 +1,5 @@
-#include <nanobind/stl/array.h>
+#include "custom_type.h"
 #include "parameter.h"
-
-using FloatArray = std::array<float, 2>;
 
 class CRiver {
     private:
@@ -21,6 +19,6 @@ class CRiver {
         CParameter getPropagationTime();
         void setWeight(float &v);
         float getWeight();
-        void setObslim(FloatArray &v);
-        FloatArray getObslim();
+        void setObslim(FloatArray2 &v);
+        FloatArray2 getObslim();
 };

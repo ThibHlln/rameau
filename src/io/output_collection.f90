@@ -514,62 +514,8 @@ contains
         character(len=*), intent(in) :: name
         type(tree), intent(in) :: watershed_tree
 
-        character(len=100), allocatable :: header(:)
-        character(len=64) :: fmt
-        integer :: i, j
-        integer :: nwatershed, ngw_res
-        integer :: n
-        integer :: ierr, iul
-        real, allocatable :: record(:)
-
-        open(action='write', file=trim(name), iostat=ierr, newunit=iul)
-
-        n = 9
-        ngw_res = size(self%final_states%states(1)%h_groundwater)
-        nwatershed = size(self%final_states%states)
-
-        allocate(header(n + 1 + ngw_res))
-        allocate(record(n + ngw_res))
-
-        header(1) = "ID"
-        header(2) = "h_thornthwaite"
-        header(3) = 'h_progressive'
-        header(4) = 'h_transfer'
-        header(5) = 'h_snow'
-        header(6) = 'r_snow'
-        header(7) = 'h_pump_riv'
-        header(8) = 'h_pump_gw'
-        header(9) = 'gm_pump_riv'
-        header(10) = 'gm_pump_gw'
-
-        do i = 1, ngw_res
-            write(header(n + 1 + i), '(A, I0)') 'h_groundwater.', i
-        enddo
-        
-        write(fmt, '("(", I0, "(A19, ", A, "), A19)")') &
-            size(header) - 1, '" "'
-        write(iul, trim(fmt)) (trim(header(j)), j = 1, size(header))
-
-        write(fmt, '("(I19, ", A, ", " I0, "(F19.5, ", A, "), F19.5)")') &
-            '" "', size(record) - 1, '" "'
-
-        do i = 1, nwatershed
-            record(1) = self%final_states%states(i)%h_thornthwaite
-            record(2) = self%final_states%states(i)%h_edijatno
-            record(3) = self%final_states%states(i)%h_transfer
-            record(4) = self%final_states%states(i)%h_snow
-            record(5) = self%final_states%states(i)%r_snow
-            record(6) = self%final_states%states(i)%h_pump_riv
-            record(7) = self%final_states%states(i)%h_pump_gw
-            record(8) = self%final_states%states(i)%gm_pump_riv
-            record(9) = self%final_states%states(i)%gm_pump_gw
-            do j = 1, ngw_res
-                record(n + j) = self%final_states%states(i)%h_groundwater(j)
-            enddo
-            write(iul, trim(fmt)) watershed_tree%watersheds(i)%id_watershed, record
-        enddo
-
-        close(iul)
+        call self%final_states%to_file( &
+            name, watershed_tree%watersheds%id_watershed &
+        )
     end subroutine
-
 end module mod_output_collection

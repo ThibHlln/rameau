@@ -1,4 +1,5 @@
-#pragma once
+#ifndef CDATETIME_F
+#define CDATETIME_F
 #include <nanobind/stl/map.h>
 #include <nanobind/stl/string.h>
 
@@ -13,3 +14,5 @@ class CDatetime_f {
         datetime getDatetime();
         void setDatetime(datetime &tp);
 };
+
+#endif

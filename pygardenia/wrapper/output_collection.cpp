@@ -18,6 +18,7 @@ extern "C" void output_collection_get_metrics_opti_riv_size(void *ptr, int *val)
 extern "C" void output_collection_get_metrics_opti_riv(void *ptr, void *ptr1, int *val);
 extern "C" void output_collection_get_riverflow(void *ptr, void *ptr1);
 extern "C" void output_collection_get_watertable(void *ptr, void *ptr1);
+extern "C" void output_collection_get_final_states(void *ptr, void *ptr1);
 
 COutputCollection::COutputCollection(bool alloc) : _alloc { alloc} {
     if (_alloc) {
@@ -40,6 +41,12 @@ COutput COutputCollection::getRiverflow() {
 COutput COutputCollection::getWatertable() {
     COutput v(false);
     output_collection_get_watertable(&_ptr, &v._ptr);
+    return v;
+}
+
+CStatesCollection COutputCollection::getFinalStates() {
+    CStatesCollection v(false);
+    output_collection_get_final_states(&_ptr, &v._ptr);
     return v;
 }
 
@@ -120,6 +127,7 @@ void init_output_collection(nb::module_ &m) {
         .def(nb::init<bool>(), "alloc"_a = true)
         .def("getWatertable", &COutputCollection::getWatertable)
         .def("getRiverflow", &COutputCollection::getRiverflow)
+        .def("getFinalStates", &COutputCollection::getFinalStates)
         .def("getMetricsWatertable", &COutputCollection::getMetricsWatertable)
         .def("getMetricsRiverflow", &COutputCollection::getMetricsRiverflow)
         .def("getMetricsOptiWatertable", &COutputCollection::getMetricsOptiWatertable)

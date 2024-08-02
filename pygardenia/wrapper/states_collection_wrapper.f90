@@ -80,7 +80,7 @@ contains
         enddo
     end subroutine
 
-    subroutine states_collection_config_states_from_file(ptr, path, len1) bind(c)
+    subroutine states_collection_from_file(ptr, path, len1) bind(c)
         type(c_ptr), intent(in) :: ptr
         integer(c_int), intent(in) :: len1
         character(kind=c_char), intent(in) :: path(len1 + 1)
@@ -90,7 +90,22 @@ contains
 
         call c_f_pointer(ptr, var)
         call copy_string_ctof(path, var1)
-        call var%config_states_from_file(var1, var%error)
+        call var%from_file(var1, var%error)
+    end subroutine
+
+    subroutine states_collection_to_file(ptr, path, len1, ids, d) bind(c)
+        type(c_ptr), intent(in) :: ptr
+        integer(c_int), intent(in) :: len1
+        character(kind=c_char), intent(in) :: path(len1 + 1)
+        integer(c_int), intent(in) :: d
+        integer(c_int), intent(in) :: ids(d)
+
+        type(states_collection), pointer :: var
+        character(len=len1) :: var1
+
+        call c_f_pointer(ptr, var)
+        call copy_string_ctof(path, var1)
+        call var%to_file(var1, ids)
     end subroutine
 
     subroutine states_collection_get_error(ptr, ptr1) bind(c)

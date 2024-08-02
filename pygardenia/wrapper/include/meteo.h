@@ -1,7 +1,4 @@
-#include <nanobind/stl/vector.h>
-
-using FloatVector = std::vector<float>;
-using IntVector = std::vector<int>;
+#include "custom_type.h"
 
 class CMeteo {
     private:

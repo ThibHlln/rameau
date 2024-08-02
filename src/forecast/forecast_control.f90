@@ -575,6 +575,7 @@ contains
         coeff = 0.0
         where(hl /= 0.0) coeff = exp(-log(2.0) / hl)
         
+        ! Loop over forecast members
         do i = 1, size(data_sim)
             coeff2 = coeff
             where(data_obs%data(self%iemission, :) /= data_obs%nodata) &

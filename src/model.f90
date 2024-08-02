@@ -53,7 +53,7 @@ module mod_model
         type(forecast_control) :: forecastc
         type(error_type), allocatable :: error
     contains
-        procedure :: check_statesc_nwatershed
+        procedure :: check_size_states_collection
         procedure :: limit_observations
         procedure :: load_from_toml => model_load_from_toml
         procedure :: model_load_from_toml
@@ -135,7 +135,7 @@ contains
         close(iul)
     end subroutine
 
-    subroutine check_statesc_nwatershed(self, error)
+    subroutine check_size_states_collection(self, error)
         class(model), intent(inout) :: self
         type(error_type), allocatable, intent(out) :: error
 
@@ -156,7 +156,7 @@ contains
             ) then
                 call fatal_error( &
                     error, &
-                    "Inconsistent number of groundwater reservoirs in states" &
+                    "Groundwater reservoirs number mismatch in the model states" &
                 )
                 return 
             endif
@@ -237,26 +237,22 @@ contains
         call self%inputc%check_meteo_size(error)
         if (allocated(error)) return
 
-        ! Init statesc
-        associate(t => self%watershed_tree)
+        ! Init river time delay
+        call self%watershed_tree%init_river_delay_time()
 
-        call t%init_river_delay_time()
-        call self%init_statesc%allocate_states( &
-            t%nwatershed, t%ngw_reservoir, t%nmax_conc, t%nmax_prop &
-        )
-        end associate
-
+        ! Configure inital states
         if (trim(com%filenames%states) /= "") then
-            call self%init_statesc%config_states_from_file( &
+            call self%init_statesc%from_file( &
                 com%filenames%states, error &
             )
             if (allocated(error)) return
         else
+            call self%init_statesc%allocate_states( &
+                self%watershed_tree%nwatershed, self%watershed_tree%ngw_reservoir, &
+                self%watershed_tree%nmax_conc, self%watershed_tree%nmax_prop &
+            )
             call self%init_statesc%set_default_states()
         endif
-
-        call self%check_statesc_nwatershed(error)
-        if (allocated(error)) return
 
         ! If any, frame the observation values
         call self%limit_observations()
@@ -407,30 +403,44 @@ contains
 
         type(output_collection) :: outputc
         type(input_collection) :: inputc
+        type(states_collection) :: init_statesc
 
+        ! Init inputc
         inputc = self%inputc
-
-        call self%sim_opts%config_simulation_settings( &
-            inputc%rainfall%dates%date_sec, error &
-        )
-        if (allocated(error)) return
-
         call inputc%apply_meteo_weights(self%watershed_tree, error)
         if (allocated(error)) return
         call inputc%set_deltat(error)
         if (allocated(error)) return
         call inputc%adjust_observation_size()
 
-        ! Init ouputc 
+        ! Init simulation settings
+        call self%sim_opts%config_simulation_settings( &
+            inputc%rainfall%dates%date_sec, error &
+        )
+        if (allocated(error)) return
+
+        ! Init outputc 
         call outputc%init( &
             inputc%rainfall%ntimestep, &
             inputc%rainfall%dates%date, &
             self%watershed_tree &
         )
 
+        ! Init init_statesc
+        call init_statesc%allocate_states( &
+            self%watershed_tree%nwatershed, self%watershed_tree%ngw_reservoir, &
+            self%watershed_tree%nmax_conc, self%watershed_tree%nmax_prop &
+        )
+        call self%check_size_states_collection(error)
+        if (allocated(error)) return
+        call init_statesc%set_from_another_states(self%init_statesc)
+
+        ! Init simulation
         call sim%init(self%sim_opts, inputc, outputc, self%watershed_tree)
         sim%local_run => local_run_standard
-        call sim%super_run(self%init_statesc)
+
+        ! Run simulation
+        call sim%super_run(init_statesc)
         call sim%set_metrics()
         call sim%set_final_states()
     end subroutine
@@ -445,33 +455,51 @@ contains
 
         type(output_collection) :: outputc
         type(input_collection) :: inputc
+        type(states_collection) :: init_statesc
         type(optimization_settings) :: opt_save
 
+        ! Init inputc
         inputc = self%inputc
-
-        call self%sim_opts%config_simulation_settings( &
-            inputc%rainfall%dates%date_sec, error &
-        )
-        if (allocated(error)) return
-
         call inputc%apply_meteo_weights(self%watershed_tree, error)
         if (allocated(error)) return
         call inputc%set_deltat(error)
         if (allocated(error)) return
         call inputc%adjust_observation_size()
+
+        ! Init simulation settings
+        call self%sim_opts%config_simulation_settings( &
+            inputc%rainfall%dates%date_sec, error &
+        )
+        if (allocated(error)) return
+
+        ! Init outputc
         call outputc%init( &
             self%inputc%rainfall%ntimestep, &
             self%inputc%rainfall%dates%date, &
             self%watershed_tree &
         )
+
+        ! Init init_statesc
+        call init_statesc%allocate_states( &
+            self%watershed_tree%nwatershed, self%watershed_tree%ngw_reservoir, &
+            self%watershed_tree%nmax_conc, self%watershed_tree%nmax_prop &
+        )
+        call self%check_size_states_collection(error)
+        if (allocated(error)) return
+        call init_statesc%set_from_another_states(self%init_statesc)
+
         select type (sim)
         class is(opti_simulation)
+            ! Init simulation
             call sim%init(self%sim_opts, inputc, outputc, self%watershed_tree)
+
             if (present(opt)) then
                 opt_save = self%optic%opt
                 call self%optic%init(opt)
             endif
-            call self%optic%optimize(sim, self%init_statesc, error)
+
+            call self%optic%optimize(sim, init_statesc, error)
+
             sim%opt = self%optic%opt
             if (present(opt)) then
                 call self%optic%init(opt_save)
@@ -488,6 +516,7 @@ contains
 
         type(input_collection) :: inputc
         type(output_collection) :: outputc
+        type(states_collection) :: init_statesc
         type(forecast_settings) :: fcast_save
         type(states_collection) :: statesc
 
@@ -496,8 +525,25 @@ contains
             call self%forecastc%init(fcast)
         endif
 
+        ! Init inputc
+        ! Mandatory since it builds the ntimestep x nwatershed data
         inputc = self%inputc
+        call inputc%apply_meteo_weights(self%watershed_tree, error)
+        if (allocated(error)) return
+        call inputc%set_deltat(error)
+        if (allocated(error)) return
+        call inputc%adjust_observation_size()
 
+        ! Init init_statesc
+        call init_statesc%allocate_states( &
+            self%watershed_tree%nwatershed, self%watershed_tree%ngw_reservoir, &
+            self%watershed_tree%nmax_conc, self%watershed_tree%nmax_prop &
+        )
+        call self%check_size_states_collection(error)
+        if (allocated(error)) return
+        call init_statesc%set_from_another_states(self%init_statesc)
+
+        ! Init simulation settings
         call self%sim_opts%config_simulation_settings( &
             inputc%rainfall%dates%date_sec, error &
         )
@@ -505,17 +551,12 @@ contains
 
         select type(sim)
         class is (forecast_simulation)
-            ! Mandatory since it builds the ntimestep x nwatershed data
-            call inputc%apply_meteo_weights(self%watershed_tree, error)
-            if (allocated(error)) return
-            call inputc%set_deltat(error)
-            if (allocated(error)) return
-            call inputc%adjust_observation_size()
-
+            ! Config forecast
             call self%forecastc%config_forecast( &
                 inputc, self%watershed_tree, error &
             )
             if (allocated(error)) return
+
             if (self%forecastc%fcast%emission_date%date_sec < &
                 self%sim_opts%starting_date%date_sec) then
                 call fatal_error( &
@@ -525,6 +566,7 @@ contains
                 return
             endif
 
+            ! Adapt inputc for forecast
             call self%init_inputc_fcast(inputc)
 
             call self%forecastc%shift_pumping(inputc%groundwaterpumping, error)
@@ -532,26 +574,24 @@ contains
             call self%forecastc%shift_pumping(inputc%riverpumping, error)
             if (allocated(error)) return
 
-            ! On construit outputc de 1 à n + ntimestep
+            ! Build outputc from 1 to n + ntimestep
             call outputc%init(size(inputc%rainfall%dates), &
                 inputc%rainfall%dates%date, self%watershed_tree)
 
+            ! Init simulation
             call sim%init(self%sim_opts, inputc, outputc, self%watershed_tree)
 
             associate(t => sim%watershed_tree)
 
-            call statesc%allocate_states( &
-                t%nwatershed, t%ngw_reservoir, t%nmax_conc, t%nmax_prop &
-            )
-
             if (self%forecastc%fcast%correction == 'enkf') then
-                call set_kalman_date( &
-                    t%watersheds%forecast, &
-                    inputc, error)
+                call set_kalman_date(t%watersheds%forecast, inputc, error)
                 if (allocated(error)) return
             endif
 
-            call self%forecastc%get_emission_states(sim, self%init_statesc, statesc)
+            call statesc%allocate_states( &
+                t%nwatershed, t%ngw_reservoir, t%nmax_conc, t%nmax_prop &
+            )
+            call self%forecastc%get_emission_states(sim, init_statesc, statesc)
             call self%forecastc%emit_ensemble_forecast(sim, statesc)
 
             if (self%forecastc%fcast%correction == 'halflife') then
@@ -559,7 +599,7 @@ contains
                     call self%forecastc%output_correction_halflife( &
                         sim%outputc%riverflow%data(self%forecastc%iemission, :), &
                         sim%fcast_outputc%riverflow, &
-                        self%inputc%riverobs, &
+                        inputc%riverobs, &
                         t%watersheds%forecast%river%halflife &
                     )
                 endif
@@ -568,7 +608,7 @@ contains
                     call self%forecastc%output_correction_halflife( &
                         sim%outputc%watertable%data(self%forecastc%iemission, :), &
                         sim%fcast_outputc%watertable, &
-                        self%inputc%groundwaterobs, &
+                        inputc%groundwaterobs, &
                         t%watersheds%forecast%groundwater%halflife &
                     )
                 endif

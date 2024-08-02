@@ -1,8 +1,7 @@
 #include <nanobind/stl/vector.h>
-#include "datetime_f.h"
+#include "custom_type.h"
 #include "output.h"
 
-using DatesVector = std::vector<CDatetime_f *>;
 using OutputVector = std::vector<COutput *>;
 
 class CForecastOutputCollection {

@@ -6,16 +6,8 @@ using namespace nb::literals;
 
 extern "C" void states_alloc(void *ptr);
 extern "C" void states_dealloc(void *ptr);
-extern "C" void states_get_h_thornthwaite(void *ptr, float *val);
-extern "C" void states_set_h_thornthwaite(void *ptr, float *val);
-extern "C" void states_get_h_progressive(void *ptr, float *val);
-extern "C" void states_set_h_progressive(void *ptr, float *val);
-extern "C" void states_get_h_transfer(void *ptr, float *val);
-extern "C" void states_set_h_transfer(void *ptr, float *val);
-extern "C" void states_get_h_snow(void *ptr, float *val);
-extern "C" void states_set_h_snow(void *ptr, float *val);
-extern "C" void states_get_r_snow(void *ptr, float *val);
-extern "C" void states_set_r_snow(void *ptr, float *val);
+extern "C" void states_get_float(void *ptr, float *val, int *id);
+extern "C" void states_set_float(void *ptr, float *val, int *id);
 extern "C" void states_get_array_size(void *ptr, int *id, int *d);
 extern "C" void states_get_array(void *ptr, float *val, int *id, int *d);
 extern "C" void states_set_array(void *ptr, float *val, int *id, int *d);
@@ -32,53 +24,13 @@ CStates::~CStates() {
     }
 }
 
-void CStates::setHThornthwaite(float &v) {
-    states_set_h_thornthwaite(&_ptr, &v);
+void CStates::setFloat(float &v, int &id) {
+    states_set_float(&_ptr, &v, &id);
 }
 
-float CStates::getHThornthwaite() {
+float CStates::getFloat(int &id) {
     float v;
-    states_get_h_thornthwaite(&_ptr, &v);
-    return v;
-}
-
-void CStates::setHProgressive(float &v) {
-    states_set_h_progressive(&_ptr, &v);
-}
-
-float CStates::getHProgressive() {
-    float v;
-    states_get_h_progressive(&_ptr, &v);
-    return v;
-}
-
-void CStates::setHTransfer(float &v) {
-    states_set_h_transfer(&_ptr, &v);
-}
-
-float CStates::getHTransfer() {
-    float v;
-    states_get_h_transfer(&_ptr, &v);
-    return v;
-}
-
-void CStates::setHSnow(float &v) {
-    states_set_h_snow(&_ptr, &v);
-}
-
-float CStates::getHSnow() {
-    float v;
-    states_get_h_snow(&_ptr, &v);
-    return v;
-}
-
-void CStates::setRSnow(float &v) {
-    states_set_r_snow(&_ptr, &v);
-}
-
-float CStates::getRSnow() {
-    float v;
-    states_get_r_snow(&_ptr, &v);
+    states_get_float(&_ptr, &v, &id);
     return v;
 }
 
@@ -98,16 +50,8 @@ FloatVector CStates::getArray(int &id) {
 void init_states(nb::module_ &m) {
     nb::class_<CStates>(m, "CStates")
         .def(nb::init<bool>(), "alloc"_a = true)
-        .def("getHThornthwaite", &CStates::getHThornthwaite)
-        .def("setHThornthwaite", &CStates::setHThornthwaite)
-        .def("getHProgressive", &CStates::getHProgressive)
-        .def("setHProgressive", &CStates::setHProgressive)
-        .def("getHTransfer", &CStates::getHTransfer)
-        .def("setHTransfer", &CStates::setHTransfer)
-        .def("getHSnow", &CStates::getHSnow)
-        .def("setHSnow", &CStates::setHSnow)
-        .def("getRSnow", &CStates::getRSnow)
-        .def("setRSnow", &CStates::setRSnow)
+        .def("getFloat", &CStates::getFloat)
+        .def("setFloat", &CStates::setFloat)
         .def("getArray", &CStates::getArray)
         .def("setArray", &CStates::setArray);
 }

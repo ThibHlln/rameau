@@ -50,10 +50,13 @@ contains
         type(model), pointer :: var
         type(states_collection), pointer :: var1
 
+        integer :: i
+        integer :: nwatershed, ngw_res, nloc, nout
+
         call c_f_pointer(ptr, var)
         call c_f_pointer(ptr1, var1)
+
         var%init_statesc = var1
-        call var%check_statesc_nwatershed(var%error)
     end subroutine
 
     subroutine model_get_init_states(ptr, ptr1) bind(c)

@@ -1,9 +1,8 @@
-#include <nanobind/stl/vector.h>
-#include "datetime_f.h"
+#include "custom_type.h"
 #include "output.h"
+#include "states_collection.h"
 #include "metrics.h"
 
-using DatesVector = std::vector<CDatetime_f *>;
 using MetricsWatertableVector = std::vector<CMetricsWatertable *>;
 using MetricsRiverflowVector = std::vector<CMetricsRiverflow *>;
 
@@ -17,6 +16,7 @@ class COutputCollection {
         ~COutputCollection();
         COutput getRiverflow();
         COutput getWatertable();
+        CStatesCollection getFinalStates();
         MetricsWatertableVector getMetricsWatertable();
         MetricsRiverflowVector getMetricsRiverflow();
         MetricsWatertableVector getMetricsOptiWatertable();

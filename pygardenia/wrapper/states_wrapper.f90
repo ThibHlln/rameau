@@ -1,6 +1,5 @@
 module states_wrapper
     use iso_c_binding
-    use mod_parameter
     use mod_states
 
     implicit none
@@ -25,99 +24,62 @@ contains
         deallocate(var)
     end subroutine
 
-    subroutine states_set_h_thornthwaite(ptr, val) bind(c)
+    subroutine states_set_float(ptr, val, id) bind(c)
         type(c_ptr), intent(in) :: ptr
         real(c_float), intent(in) :: val
+        integer(c_int), intent(in) :: id
 
         type(states), pointer :: var
         call c_f_pointer(ptr, var)
 
-        var%h_thornthwaite = val
+        if (id == 0) then
+            var%h_thornthwaite = val
+        else if (id == 1) then
+            var%h_edijatno = val
+        else if (id == 2) then
+            var%h_transfer = val
+        else if (id == 3) then
+            var%h_snow = val
+        else if (id == 4) then
+            var%r_snow = val
+        else if (id == 5) then
+            var%h_pump_riv = val
+        else if (id == 6) then
+            var%h_pump_gw = val
+        else if (id == 7) then
+            var%gm_pump_riv = val
+        else if (id == 8) then
+            var%gm_pump_gw = val
+        endif
     end subroutine
 
-    subroutine states_get_h_thornthwaite(ptr, val) bind(c)
+    subroutine states_get_float(ptr, val, id) bind(c)
         type(c_ptr), intent(in) :: ptr
         real(c_float), intent(out) :: val
-
-        type(states), pointer :: var
-        call c_f_pointer(ptr, var)
-        val = var%h_thornthwaite
-    end subroutine
-
-    subroutine states_set_h_progressive(ptr, val) bind(c)
-        type(c_ptr), intent(in) :: ptr
-        real(c_float), intent(in) :: val
+        integer(c_int), intent(in) :: id
 
         type(states), pointer :: var
         call c_f_pointer(ptr, var)
 
-        var%h_edijatno = val
-    end subroutine
-
-    subroutine states_get_h_progressive(ptr, val) bind(c)
-        type(c_ptr), intent(in) :: ptr
-        real(c_float), intent(out) :: val
-
-        type(states), pointer :: var
-        call c_f_pointer(ptr, var)
-        val = var%h_edijatno
-    end subroutine
-
-    subroutine states_set_h_transfer(ptr, val) bind(c)
-        type(c_ptr), intent(in) :: ptr
-        real(c_float), intent(in) :: val
-
-        type(states), pointer :: var
-        call c_f_pointer(ptr, var)
-
-        var%h_transfer = val
-    end subroutine
-
-    subroutine states_get_h_transfer(ptr, val) bind(c)
-        type(c_ptr), intent(in) :: ptr
-        real(c_float), intent(out) :: val
-
-        type(states), pointer :: var
-        call c_f_pointer(ptr, var)
-        val = var%h_transfer
-    end subroutine
-
-    subroutine states_set_h_snow(ptr, val) bind(c)
-        type(c_ptr), intent(in) :: ptr
-        real(c_float), intent(in) :: val
-
-        type(states), pointer :: var
-        call c_f_pointer(ptr, var)
-
-        var%h_snow = val
-    end subroutine
-
-    subroutine states_get_h_snow(ptr, val) bind(c)
-        type(c_ptr), intent(in) :: ptr
-        real(c_float), intent(out) :: val
-
-        type(states), pointer :: var
-        call c_f_pointer(ptr, var)
-        val = var%h_snow
-    end subroutine
-
-    subroutine states_set_r_snow(ptr, val) bind(c)
-        type(c_ptr), intent(in) :: ptr
-        real(c_float), intent(in) :: val
-
-        type(states), pointer :: var
-        call c_f_pointer(ptr, var)
-
-        var%r_snow = val
-    end subroutine
-
-    subroutine states_get_r_snow(ptr, val) bind(c)
-        type(c_ptr), intent(in) :: ptr
-        real(c_float), intent(out) :: val
-
-        type(states), pointer :: var
-        call c_f_pointer(ptr, var)
-        val = var%r_snow
+        if (id == 0) then
+            val = var%h_thornthwaite
+        else if (id == 1) then
+            val = var%h_edijatno
+        else if (id == 2) then
+            val = var%h_transfer
+        else if (id == 3) then
+            val = var%h_snow
+        else if (id == 4) then
+            val = var%r_snow
+        else if (id == 5) then
+            val = var%h_pump_riv
+        else if (id == 6) then
+            val = var%h_pump_gw
+        else if (id == 7) then
+            val = var%gm_pump_riv
+        else if (id == 8) then
+            val = var%gm_pump_gw
+        endif
     end subroutine
 
     subroutine states_get_array_size(ptr, id, d) bind(c)
@@ -168,9 +130,9 @@ contains
         type(states), pointer :: var
         call c_f_pointer(ptr, var)
         if (id == 0) then
-        if (allocated(var%h_groundwater)) deallocate(var%h_groundwater)
-        allocate(var%h_groundwater(d))
-        var%h_groundwater = val
+            if (allocated(var%h_groundwater)) deallocate(var%h_groundwater)
+            allocate(var%h_groundwater(d))
+            var%h_groundwater = val
         else if (id == 1) then
             if (allocated(var%q_local)) deallocate(var%q_local)
             allocate(var%q_local(d))

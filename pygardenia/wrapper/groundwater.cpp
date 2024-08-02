@@ -63,12 +63,12 @@ float CGroundwater::getWeight() {
     return v;
 }
 
-void CGroundwater::setObslim(FloatArray &v) {
+void CGroundwater::setObslim(FloatArray2 &v) {
     groundwater_set_obslim(&_ptr, v.data());
 }
 
-FloatArray CGroundwater::getObslim() {
-    FloatArray v;
+FloatArray2 CGroundwater::getObslim() {
+    FloatArray2 v;
     groundwater_get_obslim(&_ptr, v.data());
     return v;
 }

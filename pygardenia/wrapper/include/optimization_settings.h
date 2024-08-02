@@ -1,10 +1,6 @@
 #ifndef OPTIMIZATIONSETTINGS
 #define OPTIMIZATIONSETTINGS
-#include <nanobind/stl/vector.h>
-#include <nanobind/stl/string.h>
-#include <datetime_f.h>
-
-using IntVector = std::vector<int>;
+#include "custom_type.h"
 
 class COptimizationSettings {
     private:

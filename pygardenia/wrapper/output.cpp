@@ -22,7 +22,7 @@ COutput::~COutput() {
     }
 }
 
-GetFloatNDArray COutput::getData() {
+GetFloatNDArray2 COutput::getData() {
     int d[2];
     output_get_data_size(&_ptr, d);
     float *arr = new float [d[0] * d[1]] {};
@@ -30,7 +30,7 @@ GetFloatNDArray COutput::getData() {
     size_t shape[2] = {size_t(d[0]), size_t(d[1])};
     int64_t strides[2] = {1, d[0]};
     nb::handle owner;
-    GetFloatNDArray v(arr, 2, shape, owner, strides);
+    GetFloatNDArray2 v(arr, 2, shape, owner, strides);
     return v;
 }
 
