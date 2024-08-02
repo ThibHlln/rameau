@@ -16,9 +16,8 @@ extern "C" void output_collection_get_metrics_opti_gw_size(void *ptr, int *val);
 extern "C" void output_collection_get_metrics_opti_gw(void *ptr, void *ptr1, int *val);
 extern "C" void output_collection_get_metrics_opti_riv_size(void *ptr, int *val);
 extern "C" void output_collection_get_metrics_opti_riv(void *ptr, void *ptr1, int *val);
-extern "C" void output_collection_get_riverflow(void *ptr, void *ptr1);
-extern "C" void output_collection_get_watertable(void *ptr, void *ptr1);
 extern "C" void output_collection_get_final_states(void *ptr, void *ptr1);
+extern "C" void output_collection_get_variable(void *ptr, void *ptr1, int *i, int *k);
 
 COutputCollection::COutputCollection(bool alloc) : _alloc { alloc} {
     if (_alloc) {
@@ -32,15 +31,9 @@ COutputCollection::~COutputCollection() {
     }
 }
 
-COutput COutputCollection::getRiverflow() {
+COutput COutputCollection::getVariable(int &i, int &k) {
     COutput v(false);
-    output_collection_get_riverflow(&_ptr, &v._ptr);
-    return v;
-}
-
-COutput COutputCollection::getWatertable() {
-    COutput v(false);
-    output_collection_get_watertable(&_ptr, &v._ptr);
+    output_collection_get_variable(&_ptr, &v._ptr, &i, &k);
     return v;
 }
 
@@ -125,9 +118,13 @@ MetricsWatertableVector COutputCollection::getMetricsOptiWatertable() {
 void init_output_collection(nb::module_ &m) {
     nb::class_<COutputCollection>(m, "COutputCollection")
         .def(nb::init<bool>(), "alloc"_a = true)
+<<<<<<< HEAD
         .def("getWatertable", &COutputCollection::getWatertable)
         .def("getRiverflow", &COutputCollection::getRiverflow)
         .def("getFinalStates", &COutputCollection::getFinalStates)
+=======
+        .def("getVariable", &COutputCollection::getVariable)
+>>>>>>> 8a7051dd2cfd5bfc62389d14583c9474aeb33acf
         .def("getMetricsWatertable", &COutputCollection::getMetricsWatertable)
         .def("getMetricsRiverflow", &COutputCollection::getMetricsRiverflow)
         .def("getMetricsOptiWatertable", &COutputCollection::getMetricsOptiWatertable)

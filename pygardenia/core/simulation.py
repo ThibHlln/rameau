@@ -24,19 +24,46 @@ class Simulation():
     """
     _c_class = CSimulation
     _metrics_riv_keys_meths = {
-        "nse":"getNSE",
-        "kge":"getKGE",
-        "kge_2012":"getKGE_2012",
-        "nse_sqrt":"getNSESqrt",
-        "kge_sqrt":"getKGESqrt",
-        "kge_2012_sqrt":"getKGE_2012Sqrt",
-        "nse_log":"getNSELog",
-        "kge_log":"getKGELog",
-        "kge_2012_log":"getKGE_2012Log",
-        "ratio":"getRatio",
+        "nse": "getNSE",
+        "kge": "getKGE",
+        "kge_2012": "getKGE_2012",
+        "nse_sqrt": "getNSESqrt",
+        "kge_sqrt": "getKGESqrt",
+        "kge_2012_sqrt": "getKGE_2012Sqrt",
+        "nse_log": "getNSELog",
+        "kge_log": "getKGELog",
+        "kge_2012_log": "getKGE_2012Log",
+        "ratio": "getRatio",
     }
     _metrics_gw_keys_meths = {
-        "nse":"getNSE",
+        "nse": "getNSE",
+    }
+    _variables_ids = {
+        'output': {
+            'riverflow': 0,
+            'watertable': 1,
+        },
+        'budget': {
+            'rainfall': 2,
+            'snowfall': 3,
+            'potential_evapotranspiration': 4,
+            'unmet_potential_evapotranspiration': 5,
+            'actual_evapotranspiration': 6,
+            'effective_rainfall': 7,
+            'height_snowpack': 8,
+            'retention_snowpack': 9,
+            'height_thornthwaite_reservoir': 10,
+            'height_progressive_reservoir': 11,
+            'runoff': 12,
+            'runoff_overflow': 13,
+            'seepage': 14,
+            'height_soil': 15,
+            'baseflow': 16,
+            'drainage': 17,
+            'exchanges_flow': 18,
+            'groundwater_overflow': 19,
+            'groundwater_state': 20,
+        }
     }
 
     def __init__(self) -> None: 
@@ -91,18 +118,89 @@ class Simulation():
         variable: Literal["riverflow", "watertable"] = 'riverflow',
         header_type: Literal["id", "name"] = "name"
     ) -> pd.DataFrame:
+        """Get a given output variable.
+
+        Parameters
+        ----------
+        variable: `str`, optional
+            Which output variable to return as a dataframe. The options
+            are *riverflow* or *watertable*. By default, *riverflow* is
+            returned.
+
+        header_type: `str`, optional
+            Whether to use the watershed identifiers or names as
+            dataframe header.
+
+        Returns
+        -------
+        `pandas.DataFrame`
+        """
 
         _check_literal(variable, ["riverflow", "watertable"])
         _check_literal(header_type, ["id", "name"])
 
-        if variable == 'riverflow':
-            return self._output_to_dataframe(
-                self._m.getOutputs().getRiverflow().getData(), header_type
-            )
-        elif variable == 'watertable':
-            return self._output_to_dataframe(
-                self._m.getOutputs().getWatertable().getData(), header_type
-            )
+        id_ = self._variables_ids['output'][variable]
+
+        return self._output_to_dataframe(
+            self._m.getOutputs().getVariable(id_, 1).getData(), header_type
+        )
+
+    def get_budget(
+            self,
+            header_type: Literal["id", "name"] = "name"
+    ) -> pd.DataFrame:
+        """Get the water balance.
+
+        Parameters
+        ----------
+        header_type: `str`, optional
+            Whether to use the watershed identifiers or names as
+            dataframe header.
+
+        Returns
+        -------
+        `pandas.DataFrame`
+        """
+        _check_literal(header_type, ["id", "name"])
+
+        # determine maximum number of groundwater reservoirs
+        n_gw_res = 0
+        for watershed in self.tree.watersheds:
+            n = len(watershed.groundwater.reservoirs)
+            if n > n_gw_res:
+                n_gw_res = n
+
+        # gather budget variables into a single dataframe
+        df = None
+
+        for variable, id_ in self._variables_ids['budget'].items():
+            def get_variable(var, res):
+                d = self._output_to_dataframe(
+                    self._m.getOutputs().getVariable(id_, res).getData(),
+                    header_type
+                )
+                # turn variable dataframe columns into multiindex
+                d = pd.concat(
+                    [d], keys=[var], names=['variables'], axis=1
+                )
+                return d
+
+            if variable in [
+                    'baseflow', 'drainage', 'exchanges_flow',
+                    'groundwater_overflow', 'groundwater_state'
+            ]:
+                for k in range(1, n_gw_res + 1):
+                    df = pd.concat(
+                        [df, get_variable(f'{variable}#{k}', k)],
+                        axis=1
+                    )
+            else:
+                df = pd.concat(
+                    [df, get_variable(variable, 1)],
+                    axis=1
+                )
+
+        return df.reorder_levels(['watersheds', 'variables'], axis=1)
 
     def get_metrics(
         self,
@@ -184,6 +282,13 @@ class ForecastSimulation(OptiSimulation):
     """
     _c_class = CForecastSimulation
 
+    _forecast_variables_ids = {
+        'output': {
+            'riverflow': 0,
+            'watertable': 1,
+        }
+    }
+
     def __init__(self) -> None: 
         self._m = CForecastSimulation()
 
@@ -197,15 +302,18 @@ class ForecastSimulation(OptiSimulation):
         variable: Literal["riverflow", "watertable"] = 'riverflow',
         header_type: Literal["id", "name"] = "name"
     ) -> pd.DataFrame:
+
         _check_literal(variable, ["riverflow", "watertable"])
         _check_literal(header_type, ["id", "name"])
+
         columns = self._set_columns(header_type)
         df2 = {}
         j = 0
-        if variable == "riverflow":
-            outputs = self._m.getForecastOutputs().getRiverflow()
-        elif variable == "watertable":
-            outputs = self._m.getForecastOutputs().getWatertable()
+
+        outputs = self._m.getForecastOutputs().getVariable(
+            self._forecast_variables_ids['output'][variable]
+        )
+
         for i, output in enumerate(outputs):
             df = pd.DataFrame(
                 output.getData(),
@@ -236,17 +344,16 @@ class ForecastSimulation(OptiSimulation):
             variable: Literal["riverflow", "watertable"] = 'riverflow',
             header_type: Literal["id", "name"] = "name"
         ) -> pd.DataFrame:
+
         _check_literal(variable, ["riverflow", "watertable"])
         _check_literal(header_type, ["id", "name"])
+
         emission_date = self.forecast_settings.emission_date
-        if variable == 'riverflow':
-            data = self._output_to_dataframe(
-                self._m.getOutputs().getRiverflow().getData(), header_type
-            )
-            return data.loc[:emission_date]
-        elif variable == 'watertable':
-            data = self._output_to_dataframe(
-                self._m.getOutputs().getWatertable().getData(),
-                header_type
-            )
-            return data.loc[:emission_date]
+
+        data = self._output_to_dataframe(
+            self._m.getOutputs()
+                .getVariable(self._variables_ids['output'][variable], 1)
+                .getData(),
+            header_type
+        )
+        return data.loc[:emission_date]

@@ -179,23 +179,59 @@ contains
         endif
     end subroutine
 
-    subroutine output_collection_get_riverflow(ptr, ptr1) bind(C)
+    subroutine output_collection_get_variable(ptr, ptr1, i, k) bind(C)
         type(c_ptr), intent(in) :: ptr
+        integer(c_int), intent(in) :: i, k
         type(c_ptr), intent(out), target :: ptr1
         type(output_collection), pointer :: t
         type(output), pointer :: t1
         call c_f_pointer(ptr, t)
-        t1 => t%riverflow
-        ptr1 = c_loc(t1)
-    end subroutine
 
-    subroutine output_collection_get_watertable(ptr, ptr1) bind(C)
-        type(c_ptr), intent(in) :: ptr
-        type(c_ptr), intent(out), target :: ptr1
-        type(output_collection), pointer :: t
-        type(output), pointer :: t1
-        call c_f_pointer(ptr, t)
-        t1 => t%watertable
+        select case (i)
+            case(0)
+                t1 => t%riverflow
+            case(1)
+                t1 => t%watertable
+            case(2)
+                t1 => t%rainfall
+            case(3)    
+                t1 => t%snow
+            case(4)
+                t1 => t%pet
+            case(5)
+                t1 => t%upet
+            case(6)
+                t1 => t%aet
+            case(7)
+                t1 => t%total_runoff
+            case(8)
+                t1 => t%h_snow
+            case(9)
+                t1 => t%r_snow
+            case(10)
+                t1 => t%h_thorn
+            case(11)
+                t1 => t%h_prog
+            case(12)
+                t1 => t%runoff
+            case(13)
+                t1 => t%runoff_overflow
+            case(14)
+                t1 => t%seepage
+            case(15)
+                t1 => t%h_soil
+            case(16)
+                t1 => t%baseflow(k)
+            case(17)
+                t1 => t%drainage(k)
+            case(18)
+                t1 => t%exchanges_flow(k)
+            case(19)
+                t1 => t%gw_overflow(k)
+            case(20)
+                t1 => t%gw_state(k)
+        end select
+
         ptr1 = c_loc(t1)
     end subroutine
 

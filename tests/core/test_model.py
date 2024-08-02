@@ -270,7 +270,7 @@ class TestModel(unittest.TestCase):
 class TestSimulation(unittest.TestCase):
     def setUp(self):
         self.data = np.array([[1.2, 4], [2.2, 5], [3, 6.3]])
-        self.dates=pd.date_range("2000-1-1", "2000-1-3")
+        self.dates = pd.date_range("2000-1-1", "2000-1-3")
         self.ref = Parameter(value=0.2, lower=0.1, upper=0.3, opti=True)
         self.ref2 = Parameter(value=0.3, lower=0.1, upper=0.3)
         inputs = InputCollection(
@@ -279,10 +279,10 @@ class TestSimulation(unittest.TestCase):
         )
         inputs.file_paths.rainfall = 'foo/f o o/féo'
         watershed_keys = {
-            "river":RiverParameters(area=self.ref),
-            "thornthwaite_reservoir":ThornthwaiteReservoir(capacity=self.ref2),
-            "transfer_reservoir":TransferReservoir(halflife=self.ref),
-            "groundwater":GroundwaterParameters(
+            "river": RiverParameters(area=self.ref),
+            "thornthwaite_reservoir": ThornthwaiteReservoir(capacity=self.ref2),
+            "transfer_reservoir": TransferReservoir(halflife=self.ref),
+            "groundwater": GroundwaterParameters(
                 reservoirs=[GroundwaterReservoir(halflife_baseflow=self.ref2)],
                 storage=StorageParameters(coefficient=self.ref)
             ),
@@ -290,7 +290,10 @@ class TestSimulation(unittest.TestCase):
         watershed1 = Watershed(**watershed_keys)
         watershed1.river.area.value = 0.1
         watershed2 = Watershed(**watershed_keys)
-        tree = Tree(watersheds=[watershed1, watershed2], connection={1:2, 2:0})
+        tree = Tree(
+            watersheds=[watershed1, watershed2],
+            connection={1: 2, 2: 0}
+        )
         sim_set = SimulationSettings(
             name='foo',
             starting_date=datetime.datetime(2000, 1, 1),
@@ -307,11 +310,11 @@ class TestSimulation(unittest.TestCase):
             scope=datetime.timedelta(days=8)
         )
         refs = {
-            'tree':tree,
-            'inputs':inputs,
-            'simulation_settings':sim_set,
-            'optimization_settings':opt_set,
-            'forecast_settings':fcast_set
+            'tree': tree,
+            'inputs': inputs,
+            'simulation_settings': sim_set,
+            'optimization_settings': opt_set,
+            'forecast_settings': fcast_set
         }
         self.model = Model(**refs)
     
@@ -331,6 +334,12 @@ class TestSimulation(unittest.TestCase):
         data = sim.get_output("watertable")
         self.assertIsInstance(data, pd.DataFrame)
         self.assertEqual(data.shape, (3, 2))
+
+    def test_get_budget(self):
+        sim = self.model.run_simulation()
+        data = sim.get_budget()
+        self.assertIsInstance(data, pd.DataFrame)
+        self.assertEqual(data.shape, (3, 19 * 2))
 
     def test_get_metrics_riverflow(self):
         sim = self.model.run_simulation()

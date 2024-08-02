@@ -13,7 +13,7 @@ def task(date, model: pg.core.Model):
         scope=datetime.timedelta(days=4)
     )
     res = []
-    for data in sim._m.getForecastOutputs().getRiverflow():
+    for data in sim._m.getForecastOutputs().getVariable(0):
         res.append(data.getData())
     return np.array(res)
 
