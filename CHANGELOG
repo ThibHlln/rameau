@@ -4,6 +4,7 @@
 
 # Added
 - Sphinx documentation
+- Add a get_budget method to simulation
 - Add historical riverflow in states
 - Add a to_file method to dump states collection
 - Add a from_file method to load states collection

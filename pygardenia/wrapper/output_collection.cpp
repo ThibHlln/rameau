@@ -118,13 +118,8 @@ MetricsWatertableVector COutputCollection::getMetricsOptiWatertable() {
 void init_output_collection(nb::module_ &m) {
     nb::class_<COutputCollection>(m, "COutputCollection")
         .def(nb::init<bool>(), "alloc"_a = true)
-<<<<<<< HEAD
-        .def("getWatertable", &COutputCollection::getWatertable)
-        .def("getRiverflow", &COutputCollection::getRiverflow)
         .def("getFinalStates", &COutputCollection::getFinalStates)
-=======
         .def("getVariable", &COutputCollection::getVariable)
->>>>>>> 8a7051dd2cfd5bfc62389d14583c9474aeb33acf
         .def("getMetricsWatertable", &COutputCollection::getMetricsWatertable)
         .def("getMetricsRiverflow", &COutputCollection::getMetricsRiverflow)
         .def("getMetricsOptiWatertable", &COutputCollection::getMetricsOptiWatertable)
