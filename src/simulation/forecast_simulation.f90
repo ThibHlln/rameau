@@ -20,7 +20,21 @@ module mod_forecast_simulation
     type, extends(opti_simulation) :: forecast_simulation
         type(forecast_output_collection) :: fcast_outputc
         type(forecast_settings) :: fcast
+        integer, allocatable, private :: year_members(:)
     contains
+        procedure :: init_forecast
+        procedure, private :: set_norain
+        procedure, private :: set_kalman_date
+        procedure, private :: resize_input_collection
+        procedure, private :: shift_pumping
+        procedure :: get_emission_states
+        procedure :: emit_ensemble_forecast
+        procedure :: output_correction
+        procedure, private :: output_correction_halflife
+        procedure, private :: set_quantiles
+        procedure, private :: process_quantiles
+        procedure :: write_forecast_sim
+        procedure, private :: set_header
         procedure, private :: process_obs
         procedure, private :: get_obs_dim
         procedure, private :: open_obs
@@ -35,6 +49,622 @@ module mod_forecast_simulation
     end type
 
 contains
+
+    subroutine init_forecast(self, fcast, sim_opts, inputc_model, init_states, watershed_tree, error)
+        class(forecast_simulation), intent(inout) :: self
+        type(forecast_settings), intent(in) :: fcast
+        type(input_collection), intent(in) :: inputc_model
+        type(states_collection), intent(in) :: init_states
+        type(simulation_settings), intent(in) :: sim_opts
+        type(tree), intent(in) :: watershed_tree
+        type(error_type), allocatable, intent(out) :: error
+
+        type(input_collection) :: inputc
+
+        self%fcast = fcast
+        self%sim_opts = sim_opts
+
+        inputc = inputc_model
+
+        ! Init forecast settings
+        call inputc%set_deltat(error)
+        if (allocated(error)) return
+        call self%fcast%init(inputc%rainfall%dates, inputc%deltat, error)
+        if (allocated(error)) return
+
+        ! Init simulation settings
+        call self%sim_opts%config_simulation_settings( &
+            inputc%rainfall%dates%date_sec, error &
+        )
+        if (allocated(error)) return
+
+        ! Init emmission date
+        if (self%fcast%emission_date%date_sec < &
+            self%sim_opts%starting_date%date_sec) then
+            call fatal_error( &
+                error, &
+                "Emission date older than simulation starting date" &
+            )
+            return
+        endif
+
+        ! If necessary, add no rain
+        if (allocated(self%year_members)) deallocate(self%year_members)
+        allocate(self%year_members(size(self%fcast%year_members)))
+        self%year_members = self%fcast%year_members
+
+        call self%set_norain()
+
+        ! If necessary, defined kalman starting date
+        if (self%fcast%correction == 'enkf') then
+            call self%set_kalman_date(error)
+            if (allocated(error)) return
+        endif
+
+        ! Resize inputc
+        call self%resize_input_collection(inputc)
+
+        ! Init simulation
+        call self%init_simulation( &
+            sim_opts, inputc, init_states, watershed_tree, error &
+        )
+
+        ! Shift pumping if necessary
+        call self%shift_pumping( &
+            self%inputc%groundwaterpumping, error &
+        )
+        if (allocated(error)) return
+        call self%shift_pumping( &
+            self%inputc%riverpumping, error &
+        )
+        if (allocated(error)) return
+    end subroutine
+
+    subroutine set_norain(self)
+        class(forecast_simulation), intent(inout) :: self
+
+        integer :: nmembers
+        integer, allocatable :: tmp(:)
+
+        ! Add no rain if necessary
+        if (self%fcast%norain) then
+            nmembers = size(self%year_members)
+            allocate(tmp(nmembers))
+            tmp = self%year_members
+            deallocate(self%year_members)
+            allocate(self%year_members(nmembers + 1))
+            self%year_members(1) = tmp(1)
+            self%year_members(2:nmembers + 1) = tmp
+            deallocate(tmp)
+        endif
+    end subroutine
+
+    subroutine set_kalman_date(self, error)
+        class(forecast_simulation), intent(inout) :: self
+        type(error_type), allocatable, intent(out) :: error
+
+        integer :: i
+        integer(i8) :: iopti
+
+        associate(w => self%watershed_tree%watersheds)
+        
+        do i = 1, self%watershed_tree%nwatershed
+            if (w(i)%forecast%river%kalman_date%date_sec /= huge(ii)) then
+                if (.not. allocated(self%inputc%riverobs%data))  then
+                    call fatal_error(error, &
+                        "No river observations for kalman filter")
+                    return
+                endif
+                iopti = findloc( &
+                    self%inputc%rainfall%dates%date_sec, &
+                    w(i)%forecast%river%kalman_date%date_sec, dim=1 &
+                )
+                if (iopti /= 0) then
+                    w(i)%forecast%river%ikalman_start = iopti
+                else
+                    call fatal_error(error, &
+                        "River kalman date not found in simulation dates")
+                    return
+                endif
+            endif
+            if (w(i)%forecast%groundwater%kalman_date%date_sec /= huge(ii)) then
+                if (.not. allocated(self%inputc%groundwaterobs%data))  then
+                    call fatal_error(error, &
+                        "No groundwater observations for kalman filter")
+                    return
+                endif
+                iopti = findloc( &
+                    self%inputc%rainfall%dates%date_sec, &
+                    w(i)%forecast%groundwater%kalman_date%date_sec, dim=1 &
+                )
+                if (iopti /= 0) then
+                    w(i)%forecast%groundwater%ikalman_start = iopti
+                else
+                    call fatal_error(error, &
+                        "Groundwater kalman date not found in simulation dates")
+                    return
+                endif
+            endif
+            iopti = min( &
+                w(i)%forecast%river%ikalman_start, &
+                w(i)%forecast%groundwater%ikalman_start &
+            )
+            if (iopti == huge(ii)) then
+                call fatal_error(error, &
+                    "Kalman correction set but no kalman dates defined")
+                return
+            endif
+        enddo
+
+        end associate
+    end subroutine
+
+    subroutine resize_input_collection(self, inputc)
+        class(forecast_simulation), intent(inout) :: self
+        type(input_collection), intent(inout) :: inputc
+
+        type(input_collection) :: inputc2
+        type(my_date), allocatable :: dates(:)
+
+        integer :: i
+
+        associate( &
+            nwat => inputc%rainfall%nwatershed, &
+            rdates => inputc%rainfall%dates%date_sec, &
+            rntimestep => inputc%rainfall%ntimestep &
+        )
+
+
+        ! Observations can extend beyond meteo ending date.
+        call inputc%adjust_observation_size()
+
+        ! Inputc2 : data and dates only for forecast scope.
+        call inputc2%init(inputc%fmt)
+        call inputc2%rainfall%allocate_from_integer( &
+            self%fcast%ntimestep, nwat &
+        )
+
+        allocate(dates(self%fcast%ntimestep))
+        call dates(1)%init_from_sec( &
+            rdates(rntimestep) + int(inputc%deltat, i8) &
+            )
+        do i = 2, self%fcast%ntimestep
+            call dates(i)%init_from_sec( &
+                dates(i - 1)%date_sec + int(inputc%deltat, i8) &
+            )
+        end do
+
+        inputc2%rainfall%dates = dates
+
+        call inputc2%pet%allocate_from_integer( &
+            self%fcast%ntimestep, nwat &
+        )
+        inputc2%pet%dates = dates
+
+        if (allocated(inputc%snow%data)) then
+            call inputc2%snow%allocate_from_integer( &
+                self%fcast%ntimestep, nwat &
+            )
+            inputc2%snow%dates = dates
+        endif
+
+        if (allocated(inputc%temperature%data)) then
+            call inputc2%temperature%allocate_from_integer( &
+                self%fcast%ntimestep, nwat &
+            )
+            inputc2%temperature%dates = dates
+        endif
+
+        if (allocated(inputc%riverobs%data)) then
+            call inputc2%riverobs%allocate_from_integer( &
+                self%fcast%ntimestep, inputc%riverobs%nwatershed &
+            )
+            inputc2%riverobs%dates = dates
+        endif
+
+        if (allocated(inputc%groundwaterobs%data)) then
+            call inputc2%groundwaterobs%allocate_from_integer( &
+                self%fcast%ntimestep, inputc%groundwaterobs%nwatershed &
+            )
+            inputc2%groundwaterobs%dates = dates
+        endif
+
+        if (allocated(inputc%riverpumping%data)) then
+            call inputc2%riverpumping%allocate_from_integer( &
+                self%fcast%ntimestep, inputc%riverpumping%nwatershed &
+            )
+            inputc2%riverpumping%dates = dates
+        endif
+
+        if (allocated(inputc%groundwaterpumping%data)) then
+            call inputc2%groundwaterpumping%allocate_from_integer( &
+                self%fcast%ntimestep, inputc%groundwaterpumping%nwatershed &
+            )
+            inputc2%groundwaterpumping%dates = dates
+        endif
+
+        end associate
+        ! When adding, adjust size of observations to be the same
+        ! as rainfall.
+        inputc = inputc + inputc2
+    end subroutine
+
+    subroutine shift_pumping(self, field, error)
+        class(forecast_simulation), intent(inout) :: self
+        type(input), intent(inout) :: field
+        type(error_type), allocatable, intent(out) :: error
+
+        integer :: istart
+        integer :: iend
+        integer(i8) :: end_sec
+
+        if (allocated(field%data)) then
+            if (self%fcast%pumping_date%date_sec /= huge(ii)) then
+                istart = findloc(field%dates%date_sec, &
+                    self%fcast%pumping_date%date_sec, dim=1)
+                end_sec = self%fcast%pumping_date%date_sec + int(self%fcast%scope%delta_sec, i8)
+                iend = findloc(field%dates%date_sec, end_sec, dim=1) - 1
+                if ((istart == 0) .or. (iend == 0)) then
+                    call fatal_error( &
+                        error, "Pumping data not available for forecast." &
+                    )
+                    return
+                endif
+                call transfer_inputc_data( &
+                    field, &
+                    self%fcast%iemission + 1, self%fcast%iemission + self%fcast%ntimestep, & 
+                    istart, iend &
+                )
+            endif
+        endif
+    end subroutine
+
+    subroutine get_emission_states(self, final_states)
+        !! Run the model in local and retrieve the model states at the forecast
+        !! emission date
+        class(forecast_simulation), intent(inout) :: self
+        type(states_collection), intent(out) :: final_states
+
+        type(states_collection) :: init_spinup_states
+
+        ! Run until emission date
+        if (self%fcast%correction == 'enkf') then
+            self%local_run => local_run_kalman
+            call self%outputc%init_to_zeros()
+            ! Run DA
+            call self%run(self%init_states, self%sim_opts%istarting_date, self%fcast%iemission)
+            self%local_run => local_run_standard
+        else
+            self%local_run => local_run_standard
+            call self%super_run(iend=self%fcast%iemission)
+        endif
+
+        call self%set_final_states()
+        ! Get emission states
+        call final_states%allocate_states( &
+            self%watershed_tree%nwatershed, &
+            self%watershed_tree%ngw_reservoir, &
+            self%watershed_tree%nmax_conc, &
+            self%watershed_tree%nmax_prop &
+        )
+        call self%get_states(final_states, self%fcast%iemission)
+    end subroutine
+
+    subroutine emit_ensemble_forecast(self, emit_states)
+        !! Emit the ensemble forecast
+        class(forecast_simulation), intent(inout) :: self
+        type(states_collection), intent(in) :: emit_states
+
+        type(input_collection) :: inputc_save
+        type(my_date) :: start_date
+        type(datetime) :: date
+        integer(i8) :: end_sec
+        integer :: i
+        integer :: istart
+        integer :: iend
+        integer :: nmembers
+        integer :: day
+        type(forecast_output_collection) :: oc_local
+
+        nmembers = size(self%year_members)
+
+        call oc_local%init( &
+            self%fcast%ntimestep, &
+            self%watershed_tree%nwatershed, &
+            nmembers, &
+            self%fcast%dates%date &
+        )
+
+        associate(oc => self%outputc)
+
+        do i = 1, nmembers
+            ! For each member, update of the scope while keeeping the dates
+            inputc_save = self%inputc
+            if ( &
+                isLeapYear(self%fcast%emit_year) .and. &
+                (self%fcast%month == 2) .and.  &
+                (self%fcast%day == 29) &
+            ) then
+                day = 28
+            else
+                day = 29
+            endif
+            date = datetime( &
+                year=self%year_members(i), &
+                month=self%fcast%month, day=day, &
+                hour=self%fcast%hour, minute=self%fcast%minute, &
+                second=self%fcast%second, &
+                millisecond=self%fcast%millisecond &
+            )
+            call start_date%init(date)
+
+            istart = findloc(self%inputc%rainfall%dates%date_sec, &
+                start_date%date_sec, dim=1) + 1
+            end_sec = start_date%date_sec + int(self%fcast%scope%delta_sec, i8)
+            iend = findloc(self%inputc%rainfall%dates%date_sec, &
+                end_sec, dim=1)
+
+            if (self%fcast%norain .and. (i == 1)) then
+                self%inputc%rainfall%data(:, :) = 0.0
+                self%inputc%pet%data(:, :) = 0.0
+                if (allocated(self%inputc%snow%data)) deallocate(self%inputc%snow%data)
+                if (allocated(self%inputc%temperature%data)) deallocate(self%inputc%temperature%data)
+            endif
+
+            call transfer_inputc_data( &
+                self%inputc%rainfall, &
+                self%fcast%iemission + 1, self%fcast%iemission + self%fcast%ntimestep, & 
+                istart, iend &
+            )
+            call transfer_inputc_data( &
+                self%inputc%pet,&
+                self%fcast%iemission + 1, self%fcast%iemission  + self%fcast%ntimestep, & 
+                istart, iend &
+            )
+            if (allocated(self%inputc%snow%data)) then
+                call transfer_inputc_data( &
+                    self%inputc%snow, &
+                    self%fcast%iemission + 1, self%fcast%iemission + self%fcast%ntimestep, & 
+                    istart, iend &
+                )
+            endif
+            if (allocated(self%inputc%temperature%data)) then
+                call transfer_inputc_data( &
+                    self%inputc%temperature, &
+                    self%fcast%iemission + 1, self%fcast%iemission + self%fcast%ntimestep, & 
+                    istart, iend &
+                )
+            endif
+            call self%run( &
+                emit_states, &
+                self%fcast%iemission + 1, &
+                self%fcast%iemission + self%fcast%ntimestep &
+            )
+
+            oc_local%riverflow(i)%data = oc%riverflow%data( &
+                self%fcast%iemission + 1:self%fcast%iemission + self%fcast%ntimestep, : &
+            )
+            oc_local%watertable(i)%data = oc%watertable%data( &
+                self%fcast%iemission + 1:self%fcast%iemission + self%fcast%ntimestep, : &
+            )
+            self%inputc = inputc_save
+        enddo
+
+        if (self%fcast%quantiles_output) then
+            call self%set_quantiles(oc_local, self%fcast_outputc)
+        else
+            self%fcast_outputc = oc_local
+        endif
+
+        end associate
+    end subroutine
+
+    subroutine set_quantiles(self, oc_local, oc_quantile)
+        class(forecast_simulation), intent(inout) :: self
+        type(forecast_output_collection), intent(in) :: oc_local
+        type(forecast_output_collection), intent(out) :: oc_quantile
+
+        integer :: nquantiles
+        integer :: istart
+        integer :: iend
+
+        nquantiles = size(self%fcast%quantiles)
+
+        if (self%fcast%norain) then
+            nquantiles = nquantiles + 1
+        endif
+
+        call oc_quantile%init( &
+            self%fcast%ntimestep, &
+            self%watershed_tree%nwatershed, &
+            nquantiles, &
+            self%fcast%dates%date &
+        )
+
+        if (self%fcast%norain) then
+            oc_quantile%riverflow(1) = oc_local%riverflow(1)
+            oc_quantile%watertable(1) = oc_local%watertable(1)
+            istart = 2
+        else
+            istart = 1
+        endif
+
+        iend = nquantiles
+
+        call self%process_quantiles( &
+            oc_local%riverflow(istart:), &
+            oc_quantile%riverflow(istart:iend) &
+        )
+        call self%process_quantiles( &
+            oc_local%watertable(istart:), &
+            oc_quantile%watertable(istart:iend) &
+        )
+    end subroutine
+
+    subroutine process_quantiles(self, inmembers, outmembers)
+        class(forecast_simulation), intent(inout) :: self
+        type(member), intent(in) :: inmembers(:)
+        type(member), intent(inout) :: outmembers(:)
+
+        real, allocatable :: values(:, :, :)
+        integer :: i, j
+        integer :: nquantiles
+        integer :: nmembers
+
+        nmembers = size(inmembers)
+        nquantiles = size(outmembers)
+
+        allocate( &
+            values( &
+                nmembers, self%fcast%ntimestep, self%watershed_tree%nwatershed &
+            ) &
+        )
+
+        do i = 1, nmembers
+            values(i, :, :) = inmembers(i)%data
+        enddo
+
+        do j = 1, self%watershed_tree%nwatershed
+            do i = 1, self%fcast%ntimestep 
+                call ord_sort(values(:, i, j))
+            enddo
+        enddo
+
+        associate (q => self%fcast%fcast_quantiles)
+        do i = 1, nquantiles
+            do j = 1, self%fcast%ntimestep
+                outmembers(i)%data(j, :) = &
+                    (1 - q%remainder(i)) * values(q%num(i, 1), j, :) + &
+                    q%remainder(i) * values(q%num(i, 2), j, :)
+            enddo
+        enddo
+        end associate
+    end subroutine
+
+    subroutine transfer_inputc_data(iset, istart, iend, jstart, jend)
+        type(input), intent(inout) :: iset
+        integer, intent(in) :: istart
+        integer, intent(in) :: iend
+        integer, intent(in) :: jstart
+        integer, intent(in) :: jend
+
+        iset%data(istart:iend, :) = iset%data(jstart:jend, :)
+        iset%dates(istart:iend) = iset%dates(jstart:jend)
+    end subroutine
+
+    subroutine output_correction(self)
+        class(forecast_simulation), intent(inout) :: self
+
+        if (self%fcast%correction == 'halflife') then
+            if (allocated(self%inputc%riverobs%data)) then
+                call self%output_correction_halflife( &
+                    self%outputc%riverflow%data(self%fcast%iemission, :), &
+                    self%fcast_outputc%riverflow, &
+                    self%inputc%riverobs, &
+                    self%watershed_tree%watersheds%forecast%river%halflife &
+                )
+            endif
+
+            if (allocated(self%inputc%groundwaterobs%data)) then
+                call self%output_correction_halflife( &
+                    self%outputc%watertable%data(self%fcast%iemission, :), &
+                    self%fcast_outputc%watertable, &
+                    self%inputc%groundwaterobs, &
+                    self%watershed_tree%watersheds%forecast%groundwater%halflife &
+                )
+            endif
+        else if (self%fcast%correction == 'enkf') then
+            self%watershed_tree%watersheds%forecast%river%ikalman_start = huge(ii)
+            self%watershed_tree%watersheds%forecast%groundwater%ikalman_start = huge(ii)
+        endif
+
+    end subroutine
+
+    subroutine output_correction_halflife(self, data_emit, data_sim, data_obs, hl)
+        class(forecast_simulation), intent(inout) :: self
+        real, intent(in) :: data_emit(:)
+        type(member), intent(inout) :: data_sim(:)
+        type(input), intent(in) :: data_obs
+        real, intent(in) :: hl(:)
+
+        real, allocatable :: error(:), coeff(:), coeff2(:)
+        integer :: i, j
+
+        allocate(error(data_obs%nwatershed))
+        allocate(coeff(data_obs%nwatershed))
+        allocate(coeff2(data_obs%nwatershed))
+
+        error = 0.0
+        coeff = 0.0
+        where(hl /= 0.0) coeff = exp(-log(2.0) / hl)
+        
+        ! Loop over forecast members
+        do i = 1, size(data_sim)
+            coeff2 = coeff
+            where(data_obs%data(self%fcast%iemission, :) /= data_obs%nodata) &
+                error = data_emit - data_obs%data(self%fcast%iemission, :)
+            data_sim(i)%data(1, :) = data_sim(i)%data(1, :) - error
+            do j = 2, self%fcast%ntimestep
+                data_sim(i)%data(j, :) = data_sim(i)%data(j, :) - error * coeff2
+                coeff2 = coeff2 * coeff
+                if (all(coeff2 == 0.0)) then
+                    exit
+                endif
+            end do
+            data_sim(i)%data = max(data_sim(i)%data, 0.)
+        end do
+    end subroutine
+
+    subroutine write_forecast_sim(self, dir)
+        class(forecast_simulation), intent(inout) :: self
+        character(len=*), intent(in) :: dir
+
+        character(len=:), allocatable :: name
+        character(len=15), allocatable :: header(:)
+
+        name = trim(dir)//'/riverflow.csv'
+        call self%outputc%write_riverflow( &
+            name, self%watershed_tree, 1, self%fcast%iemission &
+        )
+        name = trim(dir)//'/watertable.csv'
+        call self%outputc%write_watertable( &
+            name, self%watershed_tree, 1, self%fcast%iemission &
+        )
+
+        if (self%fcast%quantiles_output) then
+            call self%set_header(self%fcast%quantiles, header)
+        else
+            call self%set_header(self%fcast%year_members, header)
+        endif
+
+        call self%fcast_outputc%write_riverflow_members( &
+            dir, self%watershed_tree, header &
+        )
+        call self%fcast_outputc%write_watertable_members( &
+            dir, self%watershed_tree, header &
+        )
+    end subroutine
+
+    subroutine set_header(self, values, header)
+        class(forecast_simulation), intent(inout) :: self
+        integer, intent(in) :: values(:)
+        character(len=15), allocatable, intent(out) :: header(:)
+
+        integer :: i
+
+        if (self%fcast%norain) then
+            allocate(header(size(values) + 1))
+            header(1) = "No_rain"
+            do i = 1, size(values)
+                write(header(i + 1), "(I15)") values(i)
+            enddo
+        else
+            allocate(header(size(values)))
+            do i = 1, size(values)
+                write(header(i), "(I15)") values(i)
+            enddo
+        endif
+    end subroutine
 
     subroutine process_obs(self, istep, ibas, obs, iekf_start, n, imode, o)
         class(forecast_simulation), intent(inout) :: self

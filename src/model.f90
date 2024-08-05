@@ -13,8 +13,6 @@ module mod_model
 
     use mod_input_collection
     use mod_output_collection
-    use mod_opti_control
-    use mod_forecast_control
     use mod_states_collection
 
     use mod_common_record
@@ -47,13 +45,12 @@ module mod_model
         type(input_collection) :: inputc
         type(states_collection) :: init_statesc
         type(simulation_settings) :: sim_opts
+        type(forecast_settings) :: fcast_opts
+        type(optimization_settings) :: opti_opts
 
         type(output_format) :: output_fmt
-        type(opti_control) :: optic
-        type(forecast_control) :: forecastc
         type(error_type), allocatable :: error
     contains
-        procedure :: check_size_states_collection
         procedure :: limit_observations
         procedure :: load_from_toml => model_load_from_toml
         procedure :: model_load_from_toml
@@ -64,7 +61,6 @@ module mod_model
         procedure :: run_simulation
         procedure :: run_optimization
         procedure :: run_forecast
-        procedure :: init_inputc_fcast
     end type
 
 contains
@@ -133,34 +129,6 @@ contains
         call com%dump(iul)
         call bas%dump_watershed(iul)
         close(iul)
-    end subroutine
-
-    subroutine check_size_states_collection(self, error)
-        class(model), intent(inout) :: self
-        type(error_type), allocatable, intent(out) :: error
-
-        integer :: i
-
-        if (size(self%init_statesc%states) /= self%watershed_tree%nwatershed) then
-            call fatal_error( &
-                error, &
-                "Inconsistent number of watersheds in states" &
-            )
-            return 
-        endif
-
-        do i = 1, self%watershed_tree%nwatershed
-            if ( &
-                size(self%init_statesc%states(i)%h_groundwater) /= &
-                self%watershed_tree%ngw_reservoir &
-            ) then
-                call fatal_error( &
-                    error, &
-                    "Groundwater reservoirs number mismatch in the model states" &
-                )
-                return 
-            endif
-        enddo
     end subroutine
 
     subroutine limit_observations(self)
@@ -257,11 +225,8 @@ contains
         ! If any, frame the observation values
         call self%limit_observations()
 
-        ! Init optic
-        call self%optic%init(com%opt)
-
-        ! Init forecastc
-        call self%forecastc%init(com%forecast)
+        self%opti_opts = com%opt
+        self%fcast_opts = com%forecast
 
         ! Init simulation options
         call self%sim_opts%init( &
@@ -270,10 +235,14 @@ contains
         if (allocated(error)) return
     end subroutine
 
-    subroutine model_dump_to_toml(self, file_toml, sim_opts, watershed_tree)
+    subroutine model_dump_to_toml( &
+        self, file_toml, sim_opts, opt_opts, fcast_opts, watershed_tree &
+    )
         class(model), intent(inout) :: self
         character(len=*), intent(in) :: file_toml
         type(simulation_settings), intent(in) :: sim_opts
+        type(optimization_settings), intent(in) :: opt_opts
+        type(forecast_settings), intent(in) :: fcast_opts
         type(tree), intent(in) :: watershed_tree
 
         type(common_record) :: com
@@ -287,8 +256,8 @@ contains
         com%input_fmt = self%inputc%fmt
         com%output_fmt = self%output_fmt
         com%filenames = self%inputc%filenames
-        com%opt = self%optic%opt
-        com%forecast = self%forecastc%fcast
+        com%opt = opt_opts
+        com%forecast = fcast_opts
 
         bas%watershed_tree = watershed_tree
 
@@ -325,11 +294,11 @@ contains
         if (self%output_fmt%metrics) then
             name = trim(dir)//'/metrics_watertable.csv'
             call write_metrics_watertable( &
-                name, sim%outputc%metrics_gw, self%watershed_tree &
+                name, sim%outputc%metrics_gw, sim%watershed_tree &
             )
             name = trim(dir)//'/metrics_riverflow.csv'
             call write_metrics_riverflow( &
-                name, sim%outputc%metrics_river, self%watershed_tree &
+                name, sim%outputc%metrics_river, sim%watershed_tree &
             )
         endif
 
@@ -340,7 +309,30 @@ contains
 
         if (self%output_fmt%toml) then
             name = trim(dir)//"/parameters.toml"
-            call self%dump_to_toml(name, sim%sim_opts, sim%watershed_tree)
+            select type (sim)
+            type is (simulation)
+                call self%dump_to_toml( &
+                    name, sim%sim_opts, self%opti_opts, &
+                    self%fcast_opts, sim%watershed_tree &
+                )
+            type is (opti_simulation)
+                call self%dump_to_toml( &
+                    name, sim%sim_opts, sim%opt, &
+                    self%fcast_opts, sim%watershed_tree &
+                )
+            type is (forecast_simulation)
+                if (self%opti_opts%maxit > 0) then
+                    call self%dump_to_toml( &
+                        name, sim%sim_opts, sim%opt, &
+                        sim%fcast, sim%watershed_tree &
+                    )
+                else
+                    call self%dump_to_toml( &
+                        name, sim%sim_opts, self%opti_opts, &
+                        sim%fcast, sim%watershed_tree &
+                    )
+                endif
+            end select
         endif
     end subroutine
 
@@ -370,7 +362,7 @@ contains
         ! Optimization or forecast. Optimization allows if forecast.
         select type(sim)
         class is (opti_simulation)
-            if (self%optic%opt%maxit > 0) then
+            if (sim%opt%maxit > 0) then
                 call self%write_simulation(dir, sim, error)
                 if (allocated(error)) return
 
@@ -392,7 +384,7 @@ contains
             call create_directory(dir2, error)
             if (allocated(error)) return
 
-            call self%forecastc%write_forecast(dir2, sim)
+            call sim%write_forecast_sim(dir2)
         end select
     end subroutine
 
@@ -401,46 +393,16 @@ contains
         class(simulation), intent(out) :: sim
         type(error_type), allocatable, intent(out) :: error
 
-        type(output_collection) :: outputc
-        type(input_collection) :: inputc
-        type(states_collection) :: init_statesc
-
-        ! Init inputc
-        inputc = self%inputc
-        call inputc%apply_meteo_weights(self%watershed_tree, error)
-        if (allocated(error)) return
-        call inputc%set_deltat(error)
-        if (allocated(error)) return
-        call inputc%adjust_observation_size()
-
-        ! Init simulation settings
-        call self%sim_opts%config_simulation_settings( &
-            inputc%rainfall%dates%date_sec, error &
-        )
-        if (allocated(error)) return
-
-        ! Init outputc 
-        call outputc%init( &
-            inputc%rainfall%ntimestep, &
-            inputc%rainfall%dates%date, &
-            self%watershed_tree &
-        )
-
-        ! Init init_statesc
-        call init_statesc%allocate_states( &
-            self%watershed_tree%nwatershed, self%watershed_tree%ngw_reservoir, &
-            self%watershed_tree%nmax_conc, self%watershed_tree%nmax_prop &
-        )
-        call self%check_size_states_collection(error)
-        if (allocated(error)) return
-        call init_statesc%set_from_another_states(self%init_statesc)
-
         ! Init simulation
-        call sim%init(self%sim_opts, inputc, outputc, self%watershed_tree)
-        sim%local_run => local_run_standard
+        call sim%init( &
+            self%sim_opts, self%inputc, self%init_statesc, &
+            self%watershed_tree, error &
+        )
+        if (allocated(error)) return
 
         ! Run simulation
-        call sim%super_run(init_statesc)
+        sim%local_run => local_run_standard
+        call sim%super_run()
         call sim%set_metrics()
         call sim%set_final_states()
     end subroutine
@@ -453,57 +415,25 @@ contains
         type(error_type), allocatable, intent(out) :: error
         type(optimization_settings), intent(in), optional :: opt
 
-        type(output_collection) :: outputc
-        type(input_collection) :: inputc
-        type(states_collection) :: init_statesc
-        type(optimization_settings) :: opt_save
+        type(optimization_settings) :: opt2
 
-        ! Init inputc
-        inputc = self%inputc
-        call inputc%apply_meteo_weights(self%watershed_tree, error)
-        if (allocated(error)) return
-        call inputc%set_deltat(error)
-        if (allocated(error)) return
-        call inputc%adjust_observation_size()
-
-        ! Init simulation settings
-        call self%sim_opts%config_simulation_settings( &
-            inputc%rainfall%dates%date_sec, error &
-        )
-        if (allocated(error)) return
-
-        ! Init outputc
-        call outputc%init( &
-            self%inputc%rainfall%ntimestep, &
-            self%inputc%rainfall%dates%date, &
-            self%watershed_tree &
-        )
-
-        ! Init init_statesc
-        call init_statesc%allocate_states( &
-            self%watershed_tree%nwatershed, self%watershed_tree%ngw_reservoir, &
-            self%watershed_tree%nmax_conc, self%watershed_tree%nmax_prop &
-        )
-        call self%check_size_states_collection(error)
-        if (allocated(error)) return
-        call init_statesc%set_from_another_states(self%init_statesc)
+        if (present(opt)) then
+            opt2 = opt
+        else
+            opt2 = self%opti_opts
+        endif
 
         select type (sim)
         class is(opti_simulation)
             ! Init simulation
-            call sim%init(self%sim_opts, inputc, outputc, self%watershed_tree)
-
-            if (present(opt)) then
-                opt_save = self%optic%opt
-                call self%optic%init(opt)
-            endif
-
-            call self%optic%optimize(sim, init_statesc, error)
-
-            sim%opt = self%optic%opt
-            if (present(opt)) then
-                call self%optic%init(opt_save)
-            endif
+            call sim%init_opti( &
+                opt2, self%sim_opts, self%inputc, self%init_statesc, &
+                self%watershed_tree, error &
+            )
+            if (allocated(error)) return
+            
+            ! Optimize
+            call sim%optimize(error)
             if (allocated(error)) return
         end select
     end subroutine 
@@ -514,197 +444,30 @@ contains
         type(error_type), allocatable, intent(out) :: error
         type(forecast_settings), intent(in), optional :: fcast
 
-        type(input_collection) :: inputc
-        type(output_collection) :: outputc
-        type(states_collection) :: init_statesc
-        type(forecast_settings) :: fcast_save
+        type(forecast_settings) :: fcast2
         type(states_collection) :: statesc
 
         if (present(fcast)) then
-            fcast_save = self%forecastc%fcast
-            call self%forecastc%init(fcast)
+            fcast2 = fcast ! provided
+        else
+            fcast2 = self%fcast_opts ! model
         endif
-
-        ! Init inputc
-        ! Mandatory since it builds the ntimestep x nwatershed data
-        inputc = self%inputc
-        call inputc%apply_meteo_weights(self%watershed_tree, error)
-        if (allocated(error)) return
-        call inputc%set_deltat(error)
-        if (allocated(error)) return
-        call inputc%adjust_observation_size()
-
-        ! Init init_statesc
-        call init_statesc%allocate_states( &
-            self%watershed_tree%nwatershed, self%watershed_tree%ngw_reservoir, &
-            self%watershed_tree%nmax_conc, self%watershed_tree%nmax_prop &
-        )
-        call self%check_size_states_collection(error)
-        if (allocated(error)) return
-        call init_statesc%set_from_another_states(self%init_statesc)
-
-        ! Init simulation settings
-        call self%sim_opts%config_simulation_settings( &
-            inputc%rainfall%dates%date_sec, error &
-        )
-        if (allocated(error)) return
 
         select type(sim)
         class is (forecast_simulation)
-            ! Config forecast
-            call self%forecastc%config_forecast( &
-                inputc, self%watershed_tree, error &
-            )
-            if (allocated(error)) return
-
-            if (self%forecastc%fcast%emission_date%date_sec < &
-                self%sim_opts%starting_date%date_sec) then
-                call fatal_error( &
-                    error, &
-                    "Emission date older than simulation starting date" &
-                )
-                return
-            endif
-
-            ! Adapt inputc for forecast
-            call self%init_inputc_fcast(inputc)
-
-            call self%forecastc%shift_pumping(inputc%groundwaterpumping, error)
-            if (allocated(error)) return
-            call self%forecastc%shift_pumping(inputc%riverpumping, error)
-            if (allocated(error)) return
-
-            ! Build outputc from 1 to n + ntimestep
-            call outputc%init(size(inputc%rainfall%dates), &
-                inputc%rainfall%dates%date, self%watershed_tree)
 
             ! Init simulation
-            call sim%init(self%sim_opts, inputc, outputc, self%watershed_tree)
-
-            associate(t => sim%watershed_tree)
-
-            if (self%forecastc%fcast%correction == 'enkf') then
-                call set_kalman_date(t%watersheds%forecast, inputc, error)
-                if (allocated(error)) return
-            endif
-
-            call statesc%allocate_states( &
-                t%nwatershed, t%ngw_reservoir, t%nmax_conc, t%nmax_prop &
+            call sim%init_forecast( &
+                fcast2, self%sim_opts, self%inputc, self%init_statesc, &
+                self%watershed_tree, error &
             )
-            call self%forecastc%get_emission_states(sim, init_statesc, statesc)
-            call self%forecastc%emit_ensemble_forecast(sim, statesc)
+            if (allocated(error)) return
 
-            if (self%forecastc%fcast%correction == 'halflife') then
-                if (allocated(self%inputc%riverobs%data)) then
-                    call self%forecastc%output_correction_halflife( &
-                        sim%outputc%riverflow%data(self%forecastc%iemission, :), &
-                        sim%fcast_outputc%riverflow, &
-                        inputc%riverobs, &
-                        t%watersheds%forecast%river%halflife &
-                    )
-                endif
-
-                if (allocated(self%inputc%groundwaterobs%data)) then
-                    call self%forecastc%output_correction_halflife( &
-                        sim%outputc%watertable%data(self%forecastc%iemission, :), &
-                        sim%fcast_outputc%watertable, &
-                        inputc%groundwaterobs, &
-                        t%watersheds%forecast%groundwater%halflife &
-                    )
-                endif
-            else if (self%forecastc%fcast%correction == 'enkf') then
-                t%watersheds%forecast%river%ikalman_start = huge(ii)
-                t%watersheds%forecast%groundwater%ikalman_start = huge(ii)
-            endif
-
-            sim%fcast = self%forecastc%fcast
-            if (present(fcast)) then
-                call self%forecastc%init(fcast_save)
-            endif
-            end associate
+            call sim%get_emission_states(statesc)
+            call sim%emit_ensemble_forecast(statesc)
+            call sim%output_correction()
         end select
     end subroutine
 
-    subroutine init_inputc_fcast(self, in_inputc)
-        class(model), intent(inout) :: self
-        type(input_collection), intent(inout) :: in_inputc
-
-        integer :: i
-        integer(i8) :: deltat
-        integer(i8) :: date_sec
-        type(my_date), allocatable :: dates(:)
-        type(input_collection) :: inputc
-
-        associate( &
-            n => in_inputc%rainfall%ntimestep, &
-            ntimestep => self%forecastc%ntimestep &
-        )
-        deltat = int(in_inputc%deltat, kind=i8)
-
-        allocate(dates(ntimestep))
-
-        date_sec = in_inputc%rainfall%dates(n)%date_sec + deltat
-        call dates(1)%init_from_sec(date_sec)
-        do i = 2, ntimestep
-            date_sec = dates(i - 1)%date_sec + deltat
-            call dates(i)%init_from_sec(date_sec)
-        enddo
-
-        call inputc%init(self%inputc%fmt)
-        call inputc%rainfall%allocate_from_integer( &
-            ntimestep, self%watershed_tree%nwatershed &
-        )
-        inputc%rainfall%dates = dates
-
-        call inputc%pet%allocate_from_integer( &
-            ntimestep, self%watershed_tree%nwatershed &
-        )
-        inputc%pet%dates = dates
-
-        if (allocated(self%inputc%snow%data)) then
-            call inputc%snow%allocate_from_integer( &
-                ntimestep, self%watershed_tree%nwatershed &
-            )
-            inputc%snow%dates = dates
-        endif
-
-        if (allocated(self%inputc%temperature%data)) then
-            call inputc%temperature%allocate_from_integer( &
-                ntimestep, self%watershed_tree%nwatershed &
-            )
-            inputc%temperature%dates = dates
-        endif
-
-        if (allocated(self%inputc%riverobs%data)) then
-            call inputc%riverobs%allocate_from_integer( &
-                ntimestep, self%watershed_tree%nwatershed &
-            )
-            inputc%riverobs%dates = dates
-        endif
-
-        if (allocated(self%inputc%groundwaterobs%data)) then
-            call inputc%groundwaterobs%allocate_from_integer( &
-                ntimestep, self%watershed_tree%nwatershed &
-            )
-            inputc%groundwaterobs%dates = dates
-        endif
-
-        if (allocated(self%inputc%riverpumping%data)) then
-            call inputc%riverpumping%allocate_from_integer( &
-                ntimestep, self%watershed_tree%nwatershed &
-            )
-            inputc%riverpumping%dates = dates
-        endif
-
-        if (allocated(self%inputc%groundwaterpumping%data)) then
-            call inputc%groundwaterpumping%allocate_from_integer( &
-                ntimestep, self%watershed_tree%nwatershed &
-            )
-            inputc%groundwaterpumping%dates = dates
-        endif
-
-        in_inputc = in_inputc + inputc
-        end associate
-    end subroutine
 end module
 

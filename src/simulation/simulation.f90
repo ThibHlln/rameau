@@ -13,8 +13,9 @@ module mod_simulation
 
     type :: simulation
         type(simulation_settings) :: sim_opts
-        class(input_collection), pointer :: inputc
+        type(input_collection) :: inputc
         type(output_collection) :: outputc
+        type(states_collection) :: init_states
         type(input) :: riverpumping
         type(input) :: groundwaterpumping
         type(tree) :: watershed_tree
@@ -29,6 +30,7 @@ module mod_simulation
         procedure(abstract_local_run), pointer :: local_run
     contains
         procedure :: init => init_simulation
+        procedure :: init_simulation
         procedure :: init_parameters
         procedure :: allocate_flows
         procedure :: convert_to_model_obs
@@ -48,6 +50,7 @@ module mod_simulation
         procedure :: get_states
         procedure :: set_states
         procedure :: set_final_states
+        procedure :: check_size_states_collection
     end type
 
     abstract interface
@@ -62,22 +65,55 @@ module mod_simulation
 
 contains
 
-    subroutine init_simulation(self, sim_opts, inputc, outputc, watershed_tree)
+    subroutine init_simulation(self, sim_opts, inputc, init_states, watershed_tree, error)
         class(simulation), intent(inout) :: self
+        type(input_collection), intent(in) :: inputc
+        type(states_collection), intent(in) :: init_states
         type(simulation_settings), intent(in) :: sim_opts
-        type(input_collection), target, intent(in) :: inputc
-        type(output_collection), intent(in) :: outputc
         type(tree), intent(in) :: watershed_tree
+        type(error_type), allocatable, intent(out) :: error
 
         integer :: i, j
- 
+
         self%sim_opts = sim_opts
-        self%outputc = outputc
+        self%inputc = inputc
         self%watershed_tree = watershed_tree
+
+        ! Init input collection
+        call self%inputc%apply_meteo_weights(self%watershed_tree, error)
+        if (allocated(error)) return
+        call self%inputc%set_deltat(error)
+        if (allocated(error)) return
+        call self%inputc%adjust_observation_size()
+
+        ! Init output collection
+        call self%outputc%init( &
+            self%inputc%rainfall%ntimestep, &
+            self%inputc%rainfall%dates%date, &
+            self%watershed_tree &
+        )
+
+        ! Init initial states
+        call self%init_states%allocate_states( &
+            self%watershed_tree%nwatershed, self%watershed_tree%ngw_reservoir, &
+            self%watershed_tree%nmax_conc, self%watershed_tree%nmax_prop &
+        )
+        call self%check_size_states_collection(error)
+        if (allocated(error)) return
+        call self%init_states%set_from_another_states(init_states)
+
+        ! Init simulation settings
+        call self%sim_opts%config_simulation_settings( &
+            self%inputc%rainfall%dates%date_sec, error &
+        )
+        if (allocated(error)) return
+
+        ! Define area
         if (allocated(self%area)) deallocate(self%area)
         allocate(self%area(self%watershed_tree%nwatershed))
         self%area = self%watershed_tree%watersheds%river%area%value 
 
+        ! Reset maximum values of reservoirs
         self%watershed_tree%watersheds%thornthwaite%sw_max = 0.0
         self%watershed_tree%watersheds%edijatno%sw_max = 0.0
         self%watershed_tree%watersheds%transfer%h_max = 0.0
@@ -87,11 +123,11 @@ contains
             enddo
         enddo
 
-        self%inputc => inputc
+        ! Define time step data according to input collection
         self%ntimestep = self%inputc%rainfall%ntimestep
-
         self%deltat = self%inputc%deltat
 
+        ! Define array used for strahler computation
         if (allocated(self%mask)) deallocate(self%mask)
         allocate(self%mask(self%watershed_tree%nwatershed))
         self%mask = .false.
@@ -100,8 +136,10 @@ contains
         allocate(self%done(self%watershed_tree%nwatershed))
         self%done = .false.
 
+        ! Allocate flow_local and flow
         call self%allocate_flows()
 
+        ! Allocate local pumpings
         if (allocated(self%inputc%riverpumping%data)) then
             self%riverpumping = self%inputc%riverpumping
         else
@@ -137,9 +175,8 @@ contains
         self%flow = 0.0
     end subroutine 
 
-    subroutine super_run(self, init_states, istart, iend)
+    subroutine super_run(self, istart, iend)
         class(simulation), intent(inout) :: self
-        type(states_collection), intent(in) :: init_states
         integer, optional, intent(in) :: istart
         integer, optional, intent(in) :: iend
 
@@ -154,7 +191,7 @@ contains
 
         call self%outputc%init_to_zeros()
 
-        call self%apply_spinup(init_states, init_spinup_states)
+        call self%apply_spinup(self%init_states, init_spinup_states)
         call self%run(init_spinup_states, kstart, kend)
     end subroutine 
 
@@ -846,5 +883,33 @@ contains
         call self%get_states( &
             self%outputc%final_states, self%ntimestep &
         )
+    end subroutine
+
+    subroutine check_size_states_collection(self, error)
+        class(simulation), intent(inout) :: self
+        type(error_type), allocatable, intent(out) :: error
+
+        integer :: i
+
+        if (size(self%init_states%states) /= self%watershed_tree%nwatershed) then
+            call fatal_error( &
+                error, &
+                "Inconsistent number of watersheds in states" &
+            )
+            return 
+        endif
+
+        do i = 1, self%watershed_tree%nwatershed
+            if ( &
+                size(self%init_states%states(i)%h_groundwater) /= &
+                self%watershed_tree%ngw_reservoir &
+            ) then
+                call fatal_error( &
+                    error, &
+                    "Groundwater reservoirs number mismatch in the model states" &
+                )
+                return 
+            endif
+        enddo
     end subroutine
 end module mod_simulation

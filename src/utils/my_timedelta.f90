@@ -11,7 +11,7 @@ module mod_my_timedelta
         integer :: delta_sec = huge(ii)
     contains
         procedure :: init => init_from_timedelta
-        procedure :: init_from_sec
+        procedure :: init_from_sec => init_from_sec_timedelta
     end type
 
 contains
@@ -24,7 +24,7 @@ contains
         self%delta_sec = int(delta%total_seconds())
     end subroutine
 
-    subroutine init_from_sec(self, delta_sec)
+    subroutine init_from_sec_timedelta(self, delta_sec)
         class(my_timedelta), intent(inout) :: self
         integer, intent(in) :: delta_sec
 

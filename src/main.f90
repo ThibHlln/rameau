@@ -36,9 +36,9 @@ program main
         stop error%message
     endif
 
-    if (my_model%forecastc%fcast%forecast) then
+    if (my_model%fcast_opts%forecast) then
         allocate(forecast_simulation::my_sim)
-    else if (my_model%optic%opt%maxit > 0) then
+    else if (my_model%opti_opts%maxit > 0) then
         allocate(opti_simulation::my_sim)
     else
         allocate(simulation::my_sim)
@@ -46,7 +46,7 @@ program main
 
     select type(my_sim)
     class is (opti_simulation)
-        if (my_model%optic%opt%maxit > 0) then
+        if (my_model%opti_opts%maxit > 0) then
             call my_model%run_optimization(my_sim, error)
             if (allocated(error)) then
                 stop error%message

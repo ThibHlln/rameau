@@ -26,7 +26,7 @@ module mod_my_date
         integer(i8) :: date_sec
     contains
         procedure :: init => init_from_date
-        procedure :: init_from_sec
+        procedure :: init_from_sec => init_from_sec_date
     end type
 
 contains
@@ -45,7 +45,7 @@ contains
         endif
     end subroutine
 
-    subroutine init_from_sec(self, date_sec)
+    subroutine init_from_sec_date(self, date_sec)
         class(my_date), intent(inout) :: self
         integer(i8), intent(in) :: date_sec
 

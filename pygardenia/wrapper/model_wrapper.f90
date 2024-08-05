@@ -143,7 +143,7 @@ contains
 
         call c_f_pointer(ptr, var)
         call c_f_pointer(ptr1, var1)
-        var%optic%opt = var1
+        var%opti_opts = var1
     end subroutine
 
     subroutine model_get_optimization_settings(ptr, ptr1) bind(c)
@@ -154,7 +154,7 @@ contains
         type(optimization_settings), pointer :: var1
 
         call c_f_pointer(ptr, var)
-        var1 => var%optic%opt
+        var1 => var%opti_opts
         ptr1 = c_loc(var1)
     end subroutine
 
@@ -167,7 +167,7 @@ contains
 
         call c_f_pointer(ptr, var)
         call c_f_pointer(ptr1, var1)
-        var%forecastc%fcast = var1
+        var%fcast_opts= var1
     end subroutine
 
     subroutine model_get_forecast_settings(ptr, ptr1) bind(c)
@@ -178,7 +178,7 @@ contains
         type(forecast_settings), pointer :: var1
 
         call c_f_pointer(ptr, var)
-        var1 => var%forecastc%fcast
+        var1 => var%fcast_opts
         ptr1 = c_loc(var1)
     end subroutine
 
@@ -284,7 +284,8 @@ contains
         call c_f_pointer(ptr, var)
         call c_f_pointer(ptr1, watershed_tree)
         call copy_string_ctof(file_toml, file_toml1)
-        call var%dump_to_toml(file_toml1, var%sim_opts, watershed_tree)
+        call var%dump_to_toml(file_toml1, var%sim_opts, &
+            var%opti_opts, var%fcast_opts, watershed_tree)
     end subroutine
 
     subroutine model_load_from_toml(ptr, file_toml, len1) bind(c)

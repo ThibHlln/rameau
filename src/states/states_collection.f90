@@ -217,7 +217,7 @@ contains
 
     subroutine set_from_another_states(self, in_states)
         class(states_collection), intent(inout) :: self
-        type(states_collection), intent(inout) :: in_states
+        type(states_collection), intent(in) :: in_states
 
         integer :: i
         integer :: n
@@ -233,9 +233,9 @@ contains
         self%states%gm_pump_gw = in_states%states%gm_pump_gw
         do i = 1, size(self%states)
             associate(this => self%states(i), in_s => in_states%states(i))
-            call array_transfer(this%h_groundwater, in_s%h_groundwater)
-            call array_transfer(this%q_local, in_s%q_local)
-            call array_transfer(this%q_outlet, in_s%q_outlet)
+            call array_transfer(in_s%h_groundwater, this%h_groundwater)
+            call array_transfer(in_s%q_local, this%q_local)
+            call array_transfer(in_s%q_outlet, this%q_outlet)
             end associate
         enddo
     end subroutine

@@ -1,7 +1,6 @@
 sources = files([
     'forecast/ensemble_kalman_filter.f90',
     'forecast/forecast_quantiles.f90',
-    'forecast/forecast_control.f90',
     'forecast/forecast_output_collection.f90',
     'forecast/member.f90',
     'forecast/random.f90',
@@ -13,8 +12,6 @@ sources = files([
     'io/output_collection.f90',
     'mod_main.f90',
     'model.f90',
-    'optimization/opti_control.f90',
-    'optimization/rosenbrock.f90',
     'parameters/watershed.f90',
     'parameters/correction.f90',
     'parameters/delay_flow.f90',

@@ -13,8 +13,10 @@
 # Changed
 - Remove useless csv_file in gardenia parser
 - Refactoring of some Fortran/C++ wrappers
+- Refactor internal fortran forecast and optimization settings
 
 # Fixes
+- Default time step to one day if single date in meteorological data
 - Fix possible incorrect observation in forecast halflife correction
 - Propagation time is no more applied to river pumping
 

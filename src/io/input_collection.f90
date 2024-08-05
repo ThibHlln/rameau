@@ -341,6 +341,7 @@ contains
         endif
 
         if (.not. all(self%deltat == d)) then
+            print*, self%rainfall%dates(ntimestep-1)%date%isoformat()
             call fatal_error(error, ("Variable timesteps not allowed."))
             return
         endif
