@@ -435,6 +435,10 @@ contains
                     istart, iend &
                 )
             endif
+            call self%define_pumping( &
+                self%sim_opts%istarting_date, &
+                self%fcast%iemission + self%fcast%ntimestep &
+            )
             call self%run( &
                 emit_states, &
                 self%fcast%iemission + 1, &

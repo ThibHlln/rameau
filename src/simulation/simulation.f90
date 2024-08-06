@@ -31,6 +31,7 @@ module mod_simulation
     contains
         procedure :: init => init_simulation
         procedure :: init_simulation
+        procedure :: define_pumping
         procedure :: init_parameters
         procedure :: allocate_flows
         procedure :: convert_to_model_obs
@@ -155,6 +156,10 @@ contains
                 deallocate(self%groundwaterpumping%data)
             endif
         endif
+
+        call self%init_parameters( &
+            self%sim_opts%istarting_date, self%ntimestep &
+        )
     end subroutine 
     
     subroutine allocate_flows(self)
@@ -218,13 +223,11 @@ contains
         endif
     end subroutine
 
-    subroutine init_parameters(self, istart, iend)
+    subroutine define_pumping(self, istart, iend)
         class(simulation), intent(inout) :: self
         integer, intent(in) :: istart, iend
 
         integer :: i, j
-
-        call self%watershed_tree%init_tree_parameters(self%deltat)
 
         associate(watersheds => self%watershed_tree%watersheds)
 
@@ -244,6 +247,21 @@ contains
                 endif
             enddo
         enddo
+        
+        end associate
+    end subroutine
+
+    subroutine init_parameters(self, istart, iend)
+        class(simulation), intent(inout) :: self
+        integer, intent(in) :: istart, iend
+
+        integer :: i, j
+
+        call self%watershed_tree%init_tree_parameters(self%deltat)
+
+        associate(watersheds => self%watershed_tree%watersheds)
+
+        call self%define_pumping(istart, iend)
 
         self%area = watersheds%river%area%value
         do i = 1, self%watershed_tree%nwatershed
@@ -363,9 +381,6 @@ contains
 
         ! Initialisation of states
         call self%set_states(init_states, istart)
-
-        ! Initialization and corrections of inputs
-        call self%init_parameters(istart, iend)
 
         ! Strahler loop
         call self%run_strahler(istart, iend)

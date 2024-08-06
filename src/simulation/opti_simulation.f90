@@ -740,6 +740,7 @@ contains
 
         ! Run
         self%local_run => local_run_standard
+        call self%init_parameters(self%sim_opts%istarting_date, self%ntimestep)
         call self%apply_spinup(init_states, init_spinup_states)
         self%local_run => local_run_opti
         call self%run( &
@@ -1354,6 +1355,7 @@ contains
 
         ! Last run with the latest computed parameters
         self%local_run => local_run_standard
+        call self%init_parameters(self%sim_opts%istarting_date, self%ntimestep)
         call self%super_run()
         call self%set_metrics()
         call self%set_opti_metrics()
