@@ -38,14 +38,14 @@ module mod_opti_simulation
 
     type, extends(simulation) :: opti_simulation
         type(optimization_settings) :: opt
-        integer :: iopti_start
-        integer :: iopti_end
+        integer, private :: iopti_start
+        integer, private :: iopti_end
         type(input) :: riverobs
-        type(opti_param), allocatable :: param(:)
-        logical, allocatable :: mask_watershed(:)
-        logical, allocatable :: reg_opti_save(:)
+        type(opti_param), private, allocatable :: param(:)
+        logical, private, allocatable :: mask_watershed(:)
+        logical, private, allocatable :: reg_opti_save(:)
         type(mask_index), private :: mask_index_watershed
-        integer :: n
+        integer, private :: n
     contains
         procedure :: init_opti
         procedure, private :: init_param
@@ -62,7 +62,7 @@ module mod_opti_simulation
         procedure, private :: threshold_effect
         procedure, private :: update_opti
         procedure :: set_opti_metrics
-        procedure :: run_opti
+        procedure, private :: run_opti
         procedure :: optimize
         procedure, private :: check_groundwater_sameas
         procedure, private :: check_opti_obs
