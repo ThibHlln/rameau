@@ -4,6 +4,68 @@ import unittest
 import os
 import datetime
 
+class TestMultipleSimulation(unittest.TestCase):
+    def setUp(self):
+        rep = os.path.join(os.path.dirname(__file__),
+            'data')
+        os.chdir(rep)
+
+    def test_multiple_singlestep_simulation(self):
+        model = pg.Model.from_toml("selle_morvillers.toml")
+        model.optimization_settings.maxit = 0
+        model.simulation_settings.spinup_settings.cycles = 0
+        sim_ref = model.run_simulation()
+        riv_ref = sim_ref.get_output()
+        rainfall = model.get_input("rainfall")
+        pet = model.get_input("pet")
+        riv = []
+        for date in rainfall.index[:365]:
+            inputs = pg.inputs.InputCollection(
+                rainfall=rainfall.loc[date, :].to_frame(),
+                pet=pet.loc[date, :].to_frame(),
+                dates=pd.date_range(date, date)
+            )
+            model.inputs = inputs
+            sim = model.run_simulation()
+            riv.append(sim.get_output())
+            model.init_states = sim.final_states
+        riv = pd.concat(riv, axis=0)
+        pd.testing.assert_frame_equal(riv_ref.iloc[:365], riv)
+
+    def test_multiple_simulation(self):
+        model = pg.Model.from_toml("selle_morvillers.toml")
+        model.optimization_settings.maxit = 0
+        model.simulation_settings.spinup_settings.cycles = 0
+        sim_ref = model.run_simulation()
+        riv_ref = sim_ref.get_output()
+        rainfall = model.get_input("rainfall")
+        pet = model.get_input("pet")
+        riv = []
+        limit = 365
+        for date in rainfall.index[:limit]:
+            index = pd.date_range(date - pd.Timedelta(1, 'D'), date)
+            r = pd.DataFrame(
+                data=[0, rainfall.loc[date, :].values[0]],
+                index=index
+            )
+            p = pd.DataFrame(
+                data=[0, pet.loc[date, :].values[0]],
+                index=index
+            )
+            inputs = pg.inputs.InputCollection(rainfall=r, pet=p)
+            model.inputs = inputs
+            model.simulation_settings.starting_date = date
+            sim = model.run_simulation()
+            riv.append(sim.get_output().loc[date, :].values[0])
+            model.init_states = sim.final_states
+        riv = pd.DataFrame(data=riv, index=rainfall.index[:limit])
+        riv.columns = rainfall.columns
+        pd.testing.assert_frame_equal(riv_ref.iloc[:limit], riv)
+
+    def tearDown(self):
+        os.chdir(os.path.dirname(__file__))
+
+
 class TestOptimizationSelleMorvillers(unittest.TestCase):
     def setUp(self):
         rep = os.path.join(os.path.dirname(__file__),
