@@ -207,21 +207,18 @@ contains
 
         integer :: i
 
+        associate(s => self%sim_opts%spinup_opts)
+
         init_spinup_states = init_states
-        if ((self%sim_opts%spinup_opts%cycles > 0)) then
-            do i = 1, self%sim_opts%spinup_opts%cycles
-                call self%set_states(init_spinup_states, &
-                    self%sim_opts%spinup_opts%istarting_date)
-                call self%run_strahler( &
-                    self%sim_opts%spinup_opts%istarting_date, &
-                    self%sim_opts%spinup_opts%iending_date &
-                )
-                call self%get_states( &
-                    init_spinup_states, &
-                    self%sim_opts%spinup_opts%iending_date &
-                )
+        if ((s%cycles > 0)) then
+            do i = 1, s%cycles
+                call self%set_states(init_spinup_states, s%istarting_date)
+                call self%run_strahler(s%istarting_date, s%iending_date)
+                call self%get_states(init_spinup_states, s%iending_date)
             enddo
         endif
+
+        end associate
     end subroutine
 
     subroutine define_pumping(self, istart, iend)
