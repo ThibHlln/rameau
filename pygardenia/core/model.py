@@ -126,6 +126,20 @@ class Model(AbstractWrapper):
             )
         else:
             self.forecast_settings = ForecastSettings()
+
+    @wrap_property(Simulation)
+    def create_simulation(self) -> Simulation:
+        """
+        Start a simulation run.
+
+        Returns
+        -------
+        `Simulation`
+        """
+        sim, err = self._m.create_simulation()
+        if err.getStat() != 0:
+            raise RuntimeError(err.getMessage())
+        return sim
     
     @wrap_property(Simulation)
     def run_simulation(self) -> Simulation:

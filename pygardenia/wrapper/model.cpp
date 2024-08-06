@@ -18,6 +18,7 @@ extern "C" void model_set_forecast_settings(void *ptr, void *ptr1);
 extern "C" void model_get_forecast_settings(void *ptr, void *ptr1);
 extern "C" void model_set_simulation_settings(void *ptr, void *ptr1);
 extern "C" void model_get_simulation_settings(void *ptr, void *ptr1);
+extern "C" void model_create_simulation(void *ptr, void *ptr1);
 extern "C" void model_run_simulation(void *ptr, void *ptr1);
 extern "C" void model_run_optimization(void *ptr, void *ptr1, void *ptr2);
 extern "C" void model_run_forecast(void *ptr, void *ptr1, void *ptr2);
@@ -108,6 +109,14 @@ void CModel::setDefaultInitStates() {
     model_set_default_init_states(&_ptr);
 }
 
+SimulationTuple CModel::create_simulation() {
+    CErrorType* e = new CErrorType(false);
+    CSimulation* v = new CSimulation(true);
+    model_create_simulation(&_ptr, &v->_ptr);
+    model_get_error(&_ptr, &e->_ptr);
+    return SimulationTuple(v, e);
+}
+
 SimulationTuple CModel::run_simulation() {
     CErrorType* e = new CErrorType(false);
     CSimulation* v = new CSimulation(true);
@@ -158,6 +167,7 @@ void init_model(nb::module_ &m) {
         .def("getSimulationSettings", &CModel::getSimulationSettings)
         .def("setSimulationSettings", &CModel::setSimulationSettings)
         .def("set_default_init_states", &CModel::setDefaultInitStates)
+        .def("create_simulation", &CModel::run_simulation)
         .def("run_simulation", &CModel::run_simulation)
         .def("run_optimization", &CModel::run_optimization)
         .def("run_forecast", &CModel::run_forecast)

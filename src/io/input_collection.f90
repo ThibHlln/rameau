@@ -337,7 +337,8 @@ contains
             self%deltat = int(d(ntimestep - 1), kind=i4)
         else
             self%deltat = 86400
-            print '(a)', 'Warning: single date in the data, time step set to one day (default value). Be sure your data are in mm/day.'
+            print '(a, a)', 'Warning: single date in the data, time step set', &
+                ' to one day (default value). Be sure your data are in mm/day.'
         endif
 
         if (.not. all(self%deltat == d)) then

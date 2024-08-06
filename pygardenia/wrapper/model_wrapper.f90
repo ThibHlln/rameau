@@ -206,6 +206,21 @@ contains
         ptr1 = c_loc(var1)
     end subroutine
 
+    subroutine model_create_simulation(ptr, ptr1) bind(c)
+        type(c_ptr), intent(in) :: ptr
+        type(c_ptr), intent(in) :: ptr1
+
+        type(model), pointer :: var
+        type(ptr_sim), pointer :: sim
+
+        call c_f_pointer(ptr, var)
+        call c_f_pointer(ptr1, sim)
+        select type(p => sim%ptr)
+        class is (simulation)
+            call var%create_simulation(p, var%error)
+        end select
+    end subroutine
+
     subroutine model_run_simulation(ptr, ptr1) bind(c)
         type(c_ptr), intent(in) :: ptr
         type(c_ptr), intent(in) :: ptr1
@@ -229,7 +244,6 @@ contains
         type(model), pointer :: var
         type(ptr_sim), pointer :: sim
         type(optimization_settings), pointer :: opt
-
 
         call c_f_pointer(ptr, var)
         call c_f_pointer(ptr1, sim)

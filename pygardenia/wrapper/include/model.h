@@ -30,6 +30,7 @@ class CModel {
         void setForecastSettings(CForecastSettings &v);
         CForecastSettings getForecastSettings();
         void setDefaultInitStates();
+        SimulationTuple create_simulation();
         SimulationTuple run_simulation();
         OptiSimulationTuple run_optimization(COptimizationSettings &v);
         ForecastSimulationTuple run_forecast(CForecastSettings &v);

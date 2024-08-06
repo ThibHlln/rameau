@@ -261,6 +261,17 @@ class TestModel(unittest.TestCase):
         sim = model.run_simulation()
         self.assertIsInstance(sim, Simulation)
 
+    def test_create_simulation(self):
+        model = Model(**self.refs)
+        sim = model.create_simulation()
+        self.assertIsInstance(sim, Simulation)
+
+    def test_create_two_simulation(self):
+        model = Model(**self.refs)
+        sim = model.create_simulation()
+        sim = model.create_simulation()
+        self.assertIsInstance(sim, Simulation)
+
     def test_two_run_simulation(self):
         model = Model(**self.refs)
         sim = model.run_simulation()
