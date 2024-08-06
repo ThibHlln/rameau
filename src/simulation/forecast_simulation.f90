@@ -332,7 +332,8 @@ contains
             self%local_run => local_run_kalman
             call self%outputc%init_to_zeros()
             ! Run DA
-            call self%run(self%init_states, self%sim_opts%istarting_date, self%fcast%iemission)
+            call self%set_states(self%init_states, self%sim_opts%istarting_date)
+            call self%run_strahler(self%sim_opts%istarting_date, self%fcast%iemission)
             self%local_run => local_run_standard
         else
             self%local_run => local_run_standard
@@ -439,8 +440,8 @@ contains
                 self%sim_opts%istarting_date, &
                 self%fcast%iemission + self%fcast%ntimestep &
             )
-            call self%run( &
-                emit_states, &
+            call self%set_states(emit_states, self%fcast%iemission + 1)
+            call self%run_strahler( &
                 self%fcast%iemission + 1, &
                 self%fcast%iemission + self%fcast%ntimestep &
             )

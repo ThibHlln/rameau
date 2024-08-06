@@ -38,7 +38,6 @@ module mod_simulation
         procedure :: apply_spinup
         procedure :: local_riverflow_sum
         procedure :: super_run
-        procedure :: run
         procedure :: run_strahler
         procedure :: production_function 
         procedure :: transfer_function
@@ -197,7 +196,8 @@ contains
         call self%outputc%init_to_zeros()
 
         call self%apply_spinup(self%init_states, init_spinup_states)
-        call self%run(init_spinup_states, kstart, kend)
+        call self%set_states(init_spinup_states, kstart)
+        call self%run_strahler(kstart, kend)
     end subroutine 
 
     subroutine apply_spinup(self, init_states, init_spinup_states)
@@ -210,8 +210,9 @@ contains
         init_spinup_states = init_states
         if ((self%sim_opts%spinup_opts%cycles > 0)) then
             do i = 1, self%sim_opts%spinup_opts%cycles
-                call self%run( &
-                    init_spinup_states, &
+                call self%set_states(init_spinup_states, &
+                    self%sim_opts%spinup_opts%istarting_date)
+                call self%run_strahler( &
                     self%sim_opts%spinup_opts%istarting_date, &
                     self%sim_opts%spinup_opts%iending_date &
                 )
@@ -365,25 +366,6 @@ contains
         call self%watertable_simulation(istep, ibas)
 
         end associate
-    end subroutine
-
-    subroutine run(self, init_states, istart, iend)
-        class(simulation), intent(inout) :: self
-        type(states_collection), intent(in) :: init_states
-        integer, intent(in) :: istart
-        integer, intent(in) :: iend
-
-        integer :: k
-
-        self%mask = .false.
-
-        self%done = .false.
-
-        ! Initialisation of states
-        call self%set_states(init_states, istart)
-
-        ! Strahler loop
-        call self%run_strahler(istart, iend)
     end subroutine
 
     subroutine run_strahler(self, kstart, kend)
