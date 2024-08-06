@@ -62,7 +62,6 @@ module mod_opti_simulation
         procedure, private :: threshold_effect
         procedure, private :: update_opti
         procedure :: set_opti_metrics
-        procedure, private :: run_opti
         procedure :: optimize
         procedure, private :: check_groundwater_sameas
         procedure, private :: check_opti_obs
@@ -743,7 +742,7 @@ contains
         self%local_run => local_run_standard
         call self%apply_spinup(init_states, init_spinup_states)
         self%local_run => local_run_opti
-        call self%run_opti( &
+        call self%run( &
             init_spinup_states, &
             self%sim_opts%istarting_date, &
             self%ntimestep &
@@ -987,28 +986,6 @@ contains
         )
     end subroutine
     
-    subroutine run_opti(self, init_states, istart, iend)
-        class(opti_simulation), intent(inout) :: self
-        type(states_collection), intent(in) :: init_states
-        integer, intent(in) :: istart
-        integer, intent(in) :: iend
-
-        integer :: k
-
-        self%mask = .false.
-
-        self%done = .false.
-
-        ! Initialisation of states
-        call self%set_states(init_states, istart)
-
-        ! Initialization and corrections of inputs
-        call self%init_parameters(istart, iend)
-
-        ! Strahler loop
-        call self%run_strahler(istart, iend)
-    end subroutine
-
     subroutine local_run_opti(self, istart, iend, ibas)
         class(simulation), intent(inout) :: self
         integer, intent(in) :: istart

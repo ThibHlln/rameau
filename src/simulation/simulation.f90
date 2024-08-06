@@ -808,7 +808,7 @@ contains
     end subroutine
 
     subroutine get_states(self, statesc, iend)
-        ! Return states collection
+        ! Return states collection from simulation
         class(simulation), intent(inout) :: self
         type(states_collection), intent(inout) :: statesc
         integer, intent(in) :: iend

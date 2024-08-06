@@ -58,6 +58,7 @@ module mod_model
         procedure :: model_dump_to_toml
         procedure :: write_simulation
         procedure :: write_outputs_from_toml
+        procedure :: create_simulation
         procedure :: run_simulation
         procedure :: run_optimization
         procedure :: run_forecast
@@ -388,7 +389,7 @@ contains
         end select
     end subroutine
 
-    subroutine run_simulation(self, sim, error)
+    subroutine create_simulation(self, sim, error)
         class(model), intent(inout) :: self
         class(simulation), intent(out) :: sim
         type(error_type), allocatable, intent(out) :: error
@@ -398,6 +399,16 @@ contains
             self%sim_opts, self%inputc, self%init_statesc, &
             self%watershed_tree, error &
         )
+        if (allocated(error)) return
+    end subroutine
+
+    subroutine run_simulation(self, sim, error)
+        class(model), intent(inout) :: self
+        class(simulation), intent(out) :: sim
+        type(error_type), allocatable, intent(out) :: error
+
+        ! Init simulation
+        call self%create_simulation(sim, error)
         if (allocated(error)) return
 
         ! Run simulation

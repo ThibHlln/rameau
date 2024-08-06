@@ -216,6 +216,7 @@ contains
     end subroutine
 
     subroutine set_from_another_states(self, in_states)
+        ! States => states
         class(states_collection), intent(inout) :: self
         type(states_collection), intent(in) :: in_states
 
