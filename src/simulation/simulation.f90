@@ -79,6 +79,13 @@ contains
         self%inputc = inputc
         self%watershed_tree = watershed_tree
 
+        ! Init Tree
+        call self%watershed_tree%set_strahler_order() ! Needed if watersheds changes in Tree
+        call self%watershed_tree%set_default_meteo() ! Needed if watersheds.iwatershed changes in Tree
+        call self%watershed_tree%set_nconfl() ! Needed if is_confluence changes in Tree
+        call self%watershed_tree%init_river_delay_time() ! Needed by set_max_array_sizes
+        call self%watershed_tree%set_max_array_sizes() ! Needed if concentration/propagation time change
+
         ! Init input collection
         call self%inputc%apply_meteo_weights(self%watershed_tree, error)
         if (allocated(error)) return
@@ -156,6 +163,7 @@ contains
             endif
         endif
 
+        ! Initialisation of parameters
         call self%init_parameters( &
             self%sim_opts%istarting_date, self%ntimestep &
         )
@@ -194,7 +202,8 @@ contains
         if (present(iend)) kend = iend
 
         call self%outputc%init_to_zeros()
-
+!
+        self%local_run => local_run_standard
         call self%apply_spinup(self%init_states, init_spinup_states)
         call self%set_states(init_spinup_states, kstart)
         call self%run_strahler(kstart, kend)

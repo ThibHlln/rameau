@@ -1,4 +1,5 @@
 #include "output_collection.h"
+#include "states_collection.h"
 #include "forecast_output_collection.h"
 #include "tree.h"
 #include "optimization_settings.h"
@@ -17,6 +18,9 @@ class CSimulation {
         CTree getTree();
         COutputCollection getOutputs();
         CSimulationSettings getSimulationSettings();
+        void run(int istart, int iend);
+        CStatesCollection* getStates(int istep);
+        void setStates(CStatesCollection &v, int istep);
 };
 
 class COptiSimulation : public CSimulation {

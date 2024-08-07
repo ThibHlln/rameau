@@ -112,8 +112,8 @@ contains
         if (allocated(error)) return
 
         call bas%watershed_tree%set_max_array_sizes()
-        call bas%watershed_tree%set_meteo()
-        call bas%watershed_tree%set_obslim()
+        call bas%watershed_tree%set_default_meteo()
+        call bas%watershed_tree%set_default_obslim()
     end subroutine
 
     subroutine dump_bas_and_com(file_toml, com, bas)
@@ -412,7 +412,6 @@ contains
         if (allocated(error)) return
 
         ! Run simulation
-        sim%local_run => local_run_standard
         call sim%super_run()
         call sim%set_metrics()
         call sim%set_final_states()

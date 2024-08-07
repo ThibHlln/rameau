@@ -4,16 +4,79 @@ import unittest
 import os
 import datetime
 
-class TestMultipleSimulation(unittest.TestCase):
+class TestMultipleSimulationSelleMorvillers(unittest.TestCase):
     def setUp(self):
         rep = os.path.join(os.path.dirname(__file__),
             'data')
         os.chdir(rep)
+    
+    def test_run(self):
+        model = pg.Model.from_toml("selle_morvillers.toml")
+        model.optimization_settings.maxit = 0
+        model.simulation_settings.spinup_settings.cycles = 0
+        model.tree.watersheds[0].river.concentration_time.value = 2.5
+        rainfall = model.get_input("rainfall")
+        sim_ref = model.run_simulation()
+        sim = model.create_simulation()
+        sim.run(1, len(rainfall))
+        riv = sim.get_output()
+        riv_ref = sim_ref.get_output()
+        pd.testing.assert_frame_equal(riv_ref, riv)
+    
+    def test_run_with_states(self):
+        model = pg.Model.from_toml("selle_morvillers.toml")
+        model.optimization_settings.maxit = 0
+        model.simulation_settings.spinup_settings.cycles = 0
+        model.tree.watersheds[0].river.concentration_time.value = 3.5
+        rainfall = model.get_input("rainfall")
+        sim_ref = model.run_simulation()
+        sim = model.create_simulation()
+        for i in range(1, len(rainfall) + 1):
+            if i > 1:
+                sim.set_states(states, i)
+            sim.run(i, i)
+            states = sim.get_states(i)
+        riv = sim.get_output()
+        riv_ref = sim_ref.get_output()
+        pd.testing.assert_frame_equal(riv_ref, riv)
+
+    def test_get_states(self):
+        model = pg.Model.from_toml("selle_morvillers.toml")
+        model.tree.watersheds[0].river.concentration_time.value = 2.5
+        rainfall = model.get_input("rainfall")
+        sim = model.run_simulation()
+        self.assertEqual(
+            sim.final_states.states[0].h_progressive,
+            sim.get_states(len(rainfall)).states[0].h_progressive
+        )
+
+    def test_set_states(self):
+        model = pg.Model.from_toml("selle_morvillers.toml")
+        model.tree.watersheds[0].river.concentration_time.value = 2.5
+        sim = model.create_simulation()
+        states_ref = pg.states.StatesCollection(
+                states=[
+                    pg.states.States(
+                        h_progressive=0.5,
+                        q_local=[1, 2, 3]
+                    )
+                ],
+            )
+        sim.set_states(states_ref, 1)
+        states = sim.get_states(1)
+        self.assertEqual(
+            states_ref.states[0].h_progressive,
+            states.states[0].h_progressive,
+        )
+        self.assertListEqual(
+            [2.0, 3.0, 0.0], states.states[0].q_local
+        )
 
     def test_multiple_singlestep_simulation(self):
         model = pg.Model.from_toml("selle_morvillers.toml")
         model.optimization_settings.maxit = 0
         model.simulation_settings.spinup_settings.cycles = 0
+        model.tree.watersheds[0].river.concentration_time.value = 2.5
         sim_ref = model.run_simulation()
         riv_ref = sim_ref.get_output()
         rainfall = model.get_input("rainfall")
@@ -36,6 +99,7 @@ class TestMultipleSimulation(unittest.TestCase):
         model = pg.Model.from_toml("selle_morvillers.toml")
         model.optimization_settings.maxit = 0
         model.simulation_settings.spinup_settings.cycles = 0
+        model.tree.watersheds[0].river.concentration_time.value = 2.5
         sim_ref = model.run_simulation()
         riv_ref = sim_ref.get_output()
         rainfall = model.get_input("rainfall")

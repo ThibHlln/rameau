@@ -141,23 +141,25 @@ contains
 
         ! Check consitence of sameas option for groundwater reservoirs
         do i = 1, self%watershed_tree%nwatershed
-            do j = 1, size(watersheds(i)%gw%res)
-                call self%check_groundwater_sameas( &
-                    watersheds(i)%gw%res(j)%exchanges, j, error)
-                if (allocated(error)) return
-                call self%check_groundwater_sameas( &
-                    watersheds(i)%gw%res(j)%halflife%tdrain, j, error)
-                if (allocated(error)) return
-                call self%check_groundwater_sameas( &
-                    watersheds(i)%gw%res(j)%halflife%tbaseflow, j, error)
-                if (allocated(error)) return
-                call self%check_groundwater_sameas( &
-                    watersheds(i)%gw%res(j)%overflow%halflife%time, j, error)
-                if (allocated(error)) return
-                call self%check_groundwater_sameas( &
-                    watersheds(i)%gw%res(j)%overflow%threshold, j, error)
-                if (allocated(error)) return
-            enddo
+            if (.not. watersheds(i)%is_confluence) then
+                do j = 1, size(watersheds(i)%gw%res)
+                    call self%check_groundwater_sameas( &
+                        watersheds(i)%gw%res(j)%exchanges, j, error)
+                    if (allocated(error)) return
+                    call self%check_groundwater_sameas( &
+                        watersheds(i)%gw%res(j)%halflife%tdrain, j, error)
+                    if (allocated(error)) return
+                    call self%check_groundwater_sameas( &
+                        watersheds(i)%gw%res(j)%halflife%tbaseflow, j, error)
+                    if (allocated(error)) return
+                    call self%check_groundwater_sameas( &
+                        watersheds(i)%gw%res(j)%overflow%halflife%time, j, error)
+                    if (allocated(error)) return
+                    call self%check_groundwater_sameas( &
+                        watersheds(i)%gw%res(j)%overflow%threshold, j, error)
+                    if (allocated(error)) return
+                enddo
+            endif
         enddo
 
         ! Check data
@@ -224,6 +226,8 @@ contains
         if (allocated(self%mask_watershed)) deallocate(self%mask_watershed)
         allocate(self%mask_watershed(self%watershed_tree%nwatershed))
         self%mask_watershed = .true.
+
+        where(watersheds%is_confluence) self%mask_watershed = .false.
 
         call self%init_param()
 
@@ -957,6 +961,7 @@ contains
 
         ! simulation => param
         self%mask_watershed = .true.
+        where(self%watershed_tree%watersheds%is_confluence) self%mask_watershed = .false.
         call self%get_param()
 
         self%param%par%opti = self%param%opti_save
@@ -1354,7 +1359,6 @@ contains
         call self%finalize()
 
         ! Last run with the latest computed parameters
-        self%local_run => local_run_standard
         call self%init_parameters(self%sim_opts%istarting_date, self%ntimestep)
         call self%super_run()
         call self%set_metrics()

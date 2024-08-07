@@ -207,7 +207,18 @@ class Simulation():
         variable: Literal["riverflow", "watertable"] = 'riverflow',
         header_type: Literal["id", "name"] = "name"
     ) -> pd.DataFrame:
+        """Get the metrics.
 
+        Parameters
+        ----------
+        header_type: `str`, optional
+            Whether to use the watershed identifiers or names as
+            dataframe header.
+
+        Returns
+        -------
+        `pandas.DataFrame`
+        """
         _check_literal(variable, ["riverflow", "watertable"])
         _check_literal(header_type, ["id", "name"])
 
@@ -223,6 +234,52 @@ class Simulation():
                 self._metrics_gw_keys_meths,
                 header_type
             )
+        
+    def run(self, start: int, end: int) -> None:
+        """Run simulation from `start` to `end` timesteps.
+
+        Parameters
+        ----------
+        start: `int`
+            Starting timestep.
+        
+        end: `int`
+            Ending timestep.
+        """
+        self._m.run(start, end)
+    
+    @wrap_property(StatesCollection)
+    def get_states(self, timestep: int) -> StatesCollection:
+        """Get the simulation states for `timestep`.
+
+        Parameters
+        ----------
+        timestep: `int`
+            Timestep for which to get simulation states. 
+
+        Returns
+        -------
+        `pandas.DataFrame`
+        """
+        return self._m.getStates(timestep)
+
+    @wrap_property(StatesCollection)
+    def set_states(
+        self,
+        states: StatesCollection,
+        timestep: int
+    ) -> None:
+        """Set the simulation states for `timestep`.
+
+        Parameters
+        ----------
+        states: `StatesCollection`
+            Simulation states to apply.
+
+        timestep: `int`
+            Timestep for which to set the simulation states. 
+        """
+        self._m.setStates(states._m, timestep)
 
     @property
     @wrap_property(Tree)

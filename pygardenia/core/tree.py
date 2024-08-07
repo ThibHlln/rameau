@@ -69,7 +69,7 @@ class Tree(AbstractWrapper):
     Watershed 9: 1
     """
 
-    _computed_attributes = "watersheds", "connection"  # Order matters
+    _computed_attributes =  "watersheds", "connection"  # Order matters
     _c_class = CTree
 
     def __init__(
@@ -182,7 +182,10 @@ class Tree(AbstractWrapper):
     @property
     def watersheds(self) -> list[Watershed]:
         """
-        List of `Watershed`.
+        List of `Watershed`. If this attribute is set directly
+        without passing by the `Tree` constructor, connection 
+        is reseted and all watersheds considered as disconnected. You needs to
+        set again the `connection` attribute.
 
         Returns
         -------
@@ -195,7 +198,7 @@ class Tree(AbstractWrapper):
         return __watershed
     
     @watersheds.setter
-    def watersheds(self, watersheds) -> None:
+    def watersheds(self, watersheds: WatershedType) -> None:
         if isinstance(watersheds, list):
             if not bool(watersheds):
                 raise ValueError("Empty list not allowed")

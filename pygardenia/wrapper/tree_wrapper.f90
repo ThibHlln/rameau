@@ -42,13 +42,14 @@ contains
         do i=1, d
             call c_f_pointer(ptr1(i), var2)
             var%watersheds(i) = var2
+            var%watersheds(i)%iwatershed = i ! Default value
+            var%watersheds(i)%id_watershed = i ! Default value
+            var%watersheds(i)%id_downstream = 0 ! Default value
         enddo
         var%nwatershed = d
 
-        call var%set_nconfl()
         call var%init_river_delay_time() ! Needed by set_max_array_sizes
         call var%set_max_array_sizes()
-        call var%set_obslim()
     end subroutine
 
     subroutine tree_get_watersheds_size(ptr, d) bind(c)
@@ -102,7 +103,7 @@ contains
         enddo
 
         call var%set_strahler_order()
-        call var%set_meteo()
+        call var%set_default_meteo() ! Depends on iwatershed
     end subroutine
 
     subroutine tree_get_connection(ptr, d, val) bind(c)

@@ -222,13 +222,3 @@ class TestTree(unittest.TestCase):
             for i in range(3):
                 self.assertEqual(tree.watersheds[i].strahler_order, strahl[i])
                 self.assertEqual(len(tree.watersheds[i].groundwater.reservoirs), gw_res[i])
-    
-    #def test_get_parameter(self):
-    #    tree = Tree(**self.keys)
-    #    sr = tree.get_parameter("correction.rainfall.value", watershed_id='name')
-    #    self.assertAlmostEqual(sr["foo"], 1.2)
-
-    #def test_set_parameter(self):
-    #    tree = self.obj(**self.keys)
-    #    tree.set_parameter("correction.rainfall.value", 3.2)
-    #    self.assertAlmostEqual(tree.watersheds[0].correction.rainfall.value, 3.2)

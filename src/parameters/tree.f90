@@ -22,8 +22,8 @@ module mod_tree
         procedure :: set_strahler_order
         procedure :: set_max_array_sizes
         procedure :: set_nconfl
-        procedure :: set_meteo
-        procedure :: set_obslim
+        procedure :: set_default_meteo
+        procedure :: set_default_obslim
         procedure :: init_tree_parameters
         procedure :: init_river_delay_time
     end type
@@ -93,7 +93,7 @@ contains
         self%nmax_prop = max(maxval(self%watersheds%river%propagation%iceiling), 2)
     end subroutine
 
-    subroutine set_obslim(self)
+    subroutine set_default_obslim(self)
         class(tree), intent(inout) :: self
 
         integer :: i
@@ -110,7 +110,7 @@ contains
         enddo
     end subroutine
 
-    subroutine set_meteo(self)
+    subroutine set_default_meteo(self)
         class(tree), intent(inout) :: self
 
         integer :: i

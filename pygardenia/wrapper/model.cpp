@@ -167,7 +167,7 @@ void init_model(nb::module_ &m) {
         .def("getSimulationSettings", &CModel::getSimulationSettings)
         .def("setSimulationSettings", &CModel::setSimulationSettings)
         .def("set_default_init_states", &CModel::setDefaultInitStates)
-        .def("create_simulation", &CModel::run_simulation)
+        .def("create_simulation", &CModel::create_simulation)
         .def("run_simulation", &CModel::run_simulation)
         .def("run_optimization", &CModel::run_optimization)
         .def("run_forecast", &CModel::run_forecast)

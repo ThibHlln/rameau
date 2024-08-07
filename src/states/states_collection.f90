@@ -92,6 +92,7 @@ contains
         do i = 1, nwatershed
             call self%states(i)%allocate(ngw_res, nq_local, nq_outlet)
         enddo
+        call self%set_default_states()
     end subroutine
 
     subroutine set_states_from_file(self, tmp, error)

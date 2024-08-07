@@ -144,32 +144,32 @@ contains
 
         integer :: i
 
-        self%rainfall%data(:, :) = 0.0
-        self%snow%data(:, :) = 0.0
-        self%pet%data(:, :) = 0.0
-        self%upet%data(:, :) = 0.0
-        self%aet%data(:, :) = 0.0
-        self%total_runoff%data(:, :) = 0.0
-        self%h_snow%data(:, :) = 0.0
-        self%r_snow%data(:, :) = 0.0
-        self%h_thorn%data(:, :) = 0.0
-        self%h_prog%data(:, :) = 0.0
+        self%rainfall%data = 0.0
+        self%snow%data = 0.0
+        self%pet%data = 0.0
+        self%upet%data = 0.0
+        self%aet%data = 0.0
+        self%total_runoff%data = 0.0
+        self%h_snow%data = 0.0
+        self%r_snow%data = 0.0
+        self%h_thorn%data = 0.0
+        self%h_prog%data = 0.0
 
-        self%runoff%data(:, :) = 0.0
-        self%runoff_overflow%data(:, :) = 0.0
-        self%seepage%data(:, :) = 0.0
-        self%h_soil%data(:, :) = 0.0
+        self%runoff%data = 0.0
+        self%runoff_overflow%data = 0.0
+        self%seepage%data = 0.0
+        self%h_soil%data = 0.0
 
-        self%riverflow%data(:, :) = 0.0
-        self%riverflow_local%data(:, :) = 0.0
+        self%riverflow%data = 0.0
+        self%riverflow_local%data = 0.0
 
-        self%watertable%data(:, :) = 0.0
+        self%watertable%data = 0.0
         do i = 1, size(self%gw_state)
-            self%gw_state(i)%data(:,:) = 0.0
-            self%baseflow(i)%data(:,:) = 0.0
-            self%exchanges_flow(i)%data(:,:) = 0.0
-            self%drainage(i)%data(:,:) = 0.0
-            self%gw_overflow(i)%data(:,:) = 0.0
+            self%gw_state(i)%data = 0.0
+            self%baseflow(i)%data = 0.0
+            self%exchanges_flow(i)%data = 0.0
+            self%drainage(i)%data = 0.0
+            self%gw_overflow(i)%data = 0.0
         enddo
     end subroutine
 

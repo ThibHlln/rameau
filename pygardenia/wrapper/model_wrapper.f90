@@ -282,7 +282,6 @@ contains
             var%watershed_tree%nwatershed, var%watershed_tree%ngw_reservoir, &
             var%watershed_tree%nmax_conc, var%watershed_tree%nmax_prop &
         )
-        call var%init_statesc%set_default_states()
     end subroutine
 
     subroutine model_dump_to_toml(ptr, file_toml, ptr1, len1) bind(c)

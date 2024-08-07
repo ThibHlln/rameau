@@ -45,7 +45,7 @@ class TestOptimizationTouques(unittest.TestCase):
         scores = sim.get_opti_metrics()
         self.assertGreater(scores.loc['nse', :].mean(), 0.62)
 
-    def test_opti_all_is_confluence(self):
+    def test_opti_is_confluence_all(self):
         self.model.tree.watersheds[2].is_confluence = True
         sim = self.model.run_optimization(
             method="all",

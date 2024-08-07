@@ -1,5 +1,5 @@
 #include <nanobind/nanobind.h>
-#include <simulation.h>
+#include "simulation.h"
 #include <iostream>
 
 namespace nb = nanobind;
@@ -12,6 +12,9 @@ extern "C" void simulation_dealloc(void *ptr);
 extern "C" void simulation_get_watershed_tree(void *ptr, void *ptr1);
 extern "C" void simulation_get_output_collection(void *ptr, void *ptr1);
 extern "C" void simulation_get_simulation_settings(void *ptr, void *ptr1);
+extern "C" void simulation_run(void *ptr, int* istart, int *iend);
+extern "C" void simulation_get_states(void *ptr, void *ptr1, int *istep);
+extern "C" void simulation_set_states(void *ptr, void *ptr1, int *istep);
 extern "C" void opti_simulation_get_optimization_settings(void *ptr, void *ptr1);
 extern "C" void forecast_simulation_get_forecast_output_collection(void *ptr, void *ptr1);
 extern "C" void forecast_simulation_get_forecast_settings(void *ptr, void *ptr1);
@@ -46,6 +49,20 @@ COutputCollection CSimulation::getOutputs() {
     COutputCollection v(false);
     simulation_get_output_collection(&_ptr, &v._ptr);
     return v;
+}
+
+CStatesCollection* CSimulation::getStates(int istep) {
+    CStatesCollection* v = new CStatesCollection(true);
+    simulation_get_states(&_ptr, &v->_ptr, &istep);
+    return v;
+}
+
+void CSimulation::setStates(CStatesCollection &v, int istep) {
+    simulation_set_states(&_ptr, &v._ptr, &istep);
+}
+
+void CSimulation::run(int istart, int iend) {
+    simulation_run(&_ptr, &istart, &iend);
 }
 
 COptiSimulation::COptiSimulation() = default;
@@ -85,7 +102,10 @@ void init_simulation(nb::module_ &m) {
         .def(nb::init<bool>(), "alloc"_a = true)
         .def("getTree", &CSimulation::getTree)
         .def("getSimulationSettings", &CSimulation::getSimulationSettings)
-        .def("getOutputs", &CSimulation::getOutputs);
+        .def("getOutputs", &CSimulation::getOutputs)
+        .def("getStates", &CSimulation::getStates)
+        .def("setStates", &CSimulation::setStates)
+        .def("run", &CSimulation::run);
     nb::class_<COptiSimulation, CSimulation>(m, "COptiSimulation")
         .def("getOptimizationSettings", &COptiSimulation::getOptimizationSettings);
     nb::class_<CForecastSimulation, COptiSimulation>(m, "CForecastSimulation")

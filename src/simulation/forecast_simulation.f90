@@ -331,12 +331,10 @@ contains
         if (self%fcast%correction == 'enkf') then
             self%local_run => local_run_kalman
             call self%outputc%init_to_zeros()
-            ! Run DA
             call self%set_states(self%init_states, self%sim_opts%istarting_date)
             call self%run_strahler(self%sim_opts%istarting_date, self%fcast%iemission)
             self%local_run => local_run_standard
         else
-            self%local_run => local_run_standard
             call self%super_run(iend=self%fcast%iemission)
         endif
 
