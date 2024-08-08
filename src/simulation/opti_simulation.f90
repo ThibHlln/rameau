@@ -231,6 +231,16 @@ contains
 
         call self%init_param()
 
+        ! Reset maximum values of reservoirs
+        self%watershed_tree%watersheds%thornthwaite%sw_max = 0.0
+        self%watershed_tree%watersheds%edijatno%sw_max = 0.0
+        self%watershed_tree%watersheds%transfer%h_max = 0.0
+        do i = 1, self%watershed_tree%nwatershed
+            do j = 1, size(self%watershed_tree%watersheds(i)%gw%res)
+                self%watershed_tree%watersheds(i)%gw%res(j)%h_max = 0.0
+            enddo
+        enddo
+
         end associate
     end subroutine
 
@@ -719,32 +729,28 @@ contains
             call self%set_param_sameas_values()
             ! Transfer parameters from param(:) to simulation
             call self%set_param()
-
-            ! Since conc and prop can be updated, 
-            ! Update nmax_conc/nmax_prop and reallocate init_states
-            associate(t => self%watershed_tree)
-
-            call t%init_river_delay_time()
-            call t%set_max_array_sizes()
-            call init_states%allocate_states( &
-                t%nwatershed, t%ngw_reservoir, t%nmax_conc, t%nmax_prop &
-            )
-            call init_states%set_from_another_states(self%init_states)
-
-            end associate
-        else
-            init_states = self%init_states
         endif
 
         ! Init output to zeros
         call self%outputc%init_to_zeros()
 
-        ! Reallocate and init to zeros flow_local and flow
-        call self%allocate_flows()
-
         ! Run
         self%local_run => local_run_standard
         call self%init_parameters(self%sim_opts%istarting_date, self%ntimestep)
+        self%flow = 0.0
+        self%flow_local = 0.0
+        if (iter > 0) then
+            call init_states%allocate_states( &
+                self%watershed_tree%nwatershed, &
+                self%watershed_tree%ngw_reservoir, &
+                self%watershed_tree%nmax_conc, &
+                self%watershed_tree%nmax_prop &
+            )
+            call init_states%set_from_another_states(self%init_states)
+        else
+            init_states = self%init_states
+        endif
+
         call self%apply_spinup(init_states, init_spinup_states)
         self%local_run => local_run_opti
         call self%set_states(init_spinup_states, self%sim_opts%istarting_date)

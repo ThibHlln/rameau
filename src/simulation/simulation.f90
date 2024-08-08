@@ -83,8 +83,6 @@ contains
         call self%watershed_tree%set_strahler_order() ! Needed if watersheds changes in Tree
         call self%watershed_tree%set_default_meteo() ! Needed if watersheds.iwatershed changes in Tree
         call self%watershed_tree%set_nconfl() ! Needed if is_confluence changes in Tree
-        call self%watershed_tree%init_river_delay_time() ! Needed by set_max_array_sizes
-        call self%watershed_tree%set_max_array_sizes() ! Needed if concentration/propagation time change
 
         ! Init input collection
         call self%inputc%apply_meteo_weights(self%watershed_tree, error)
@@ -100,35 +98,11 @@ contains
             self%watershed_tree &
         )
 
-        ! Init initial states
-        call self%init_states%allocate_states( &
-            self%watershed_tree%nwatershed, self%watershed_tree%ngw_reservoir, &
-            self%watershed_tree%nmax_conc, self%watershed_tree%nmax_prop &
-        )
-        call self%check_size_states_collection(error)
-        if (allocated(error)) return
-        call self%init_states%set_from_another_states(init_states)
-
         ! Init simulation settings
         call self%sim_opts%config_simulation_settings( &
             self%inputc%rainfall%dates%date_sec, error &
         )
         if (allocated(error)) return
-
-        ! Define area
-        if (allocated(self%area)) deallocate(self%area)
-        allocate(self%area(self%watershed_tree%nwatershed))
-        self%area = self%watershed_tree%watersheds%river%area%value 
-
-        ! Reset maximum values of reservoirs
-        self%watershed_tree%watersheds%thornthwaite%sw_max = 0.0
-        self%watershed_tree%watersheds%edijatno%sw_max = 0.0
-        self%watershed_tree%watersheds%transfer%h_max = 0.0
-        do i = 1, self%watershed_tree%nwatershed
-            do j = 1, size(self%watershed_tree%watersheds(i)%gw%res)
-                self%watershed_tree%watersheds(i)%gw%res(j)%h_max = 0.0
-            enddo
-        enddo
 
         ! Define time step data according to input collection
         self%ntimestep = self%inputc%rainfall%ntimestep
@@ -142,9 +116,6 @@ contains
         if (allocated(self%done)) deallocate(self%done)
         allocate(self%done(self%watershed_tree%nwatershed))
         self%done = .false.
-
-        ! Allocate flow_local and flow
-        call self%allocate_flows()
 
         ! Allocate local pumpings
         if (allocated(self%inputc%riverpumping%data)) then
@@ -167,24 +138,48 @@ contains
         call self%init_parameters( &
             self%sim_opts%istarting_date, self%ntimestep &
         )
+
+        ! Init initial states
+        call self%init_states%allocate_states( &
+            self%watershed_tree%nwatershed, self%watershed_tree%ngw_reservoir, &
+            self%watershed_tree%nmax_conc, self%watershed_tree%nmax_prop &
+        )
+        call self%check_size_states_collection(error)
+        if (allocated(error)) return
+        call self%init_states%set_from_another_states(init_states)
+
+        ! Define area
+        if (allocated(self%area)) deallocate(self%area)
+        allocate(self%area(self%watershed_tree%nwatershed))
+        self%area = self%watershed_tree%watersheds%river%area%value 
     end subroutine 
     
-    subroutine allocate_flows(self)
+    subroutine allocate_flows(self, flow)
         class(simulation), intent(inout) :: self
+        real, allocatable, intent(inout) :: flow(:, :)
 
-        if (allocated(self%flow_local)) deallocate(self%flow_local)
-        allocate(self%flow_local( &
-            -self%watershed_tree%nmax_conc:self%ntimestep, &
-            self%watershed_tree%nwatershed &
-        ))
+        real, allocatable :: tmp(:, :)
+        integer :: istart
 
-        if (allocated(self%flow)) deallocate(self%flow)
-        allocate(self%flow( &
-            -self%watershed_tree%nmax_prop:self%ntimestep, &
-            self%watershed_tree%nwatershed))
-
-        self%flow_local = 0.0
-        self%flow = 0.0
+        if (allocated(flow)) then
+            allocate(tmp, source=flow)
+            tmp = flow
+            deallocate(flow)
+            allocate(flow( &
+                -self%watershed_tree%nmax_conc:self%ntimestep, &
+                self%watershed_tree%nwatershed &
+            ))
+            flow = 0.0
+            istart = max(lbound(tmp, 1), lbound(flow, 1))
+            flow(istart:, :) = tmp(istart:, :)
+            deallocate(tmp)
+        else
+            allocate(flow( &
+                -self%watershed_tree%nmax_conc:self%ntimestep, &
+                self%watershed_tree%nwatershed &
+            ))
+            flow = 0.0
+        endif
     end subroutine 
 
     subroutine super_run(self, istart, iend)
@@ -265,6 +260,11 @@ contains
         integer :: i, j
 
         call self%watershed_tree%init_tree_parameters(self%deltat)
+        call self%watershed_tree%set_max_array_sizes() ! Needed if concentration/propagation time change
+
+        ! Allocate flow_local and flow and init to zeros
+        call self%allocate_flows(self%flow_local)
+        call self%allocate_flows(self%flow)
 
         associate(watersheds => self%watershed_tree%watersheds)
 

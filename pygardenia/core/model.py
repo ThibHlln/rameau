@@ -493,13 +493,7 @@ class Model(AbstractWrapper):
     
     @init_states.setter
     def init_states(self, v: StatesCollection) -> None:
-        e = self._m.setInitStates(v._m)
-        # Error if shapes in init_state differ
-        # Related to the number of watersheds,
-        # number of gw reservoirs, maximum historical
-        # length of local and outlet riverflow.
-        if e.getStat() != 0:
-            raise RuntimeError(e.getMessage())
+        self._m.setInitStates(v._m)
 
     @property
     @wrap_property(SimulationSettings)

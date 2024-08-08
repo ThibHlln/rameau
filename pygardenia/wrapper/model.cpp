@@ -52,11 +52,8 @@ CInputCollection CModel::getInputs() {
     return v;
 }
 
-CErrorType CModel::setInitStates(CStatesCollection &v) {
+void CModel::setInitStates(CStatesCollection &v) {
     model_set_init_states(&_ptr, &v._ptr);
-    CErrorType e(false);
-    model_get_error(&_ptr, &e._ptr);
-    return e;
 }
 
 CStatesCollection CModel::getInitStates() {

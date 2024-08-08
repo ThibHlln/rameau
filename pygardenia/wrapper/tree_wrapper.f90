@@ -49,7 +49,7 @@ contains
         var%nwatershed = d
 
         call var%init_river_delay_time() ! Needed by set_max_array_sizes
-        call var%set_max_array_sizes()
+        call var%set_max_array_sizes() ! Initialize constants nmax_conc/nmax_prop
     end subroutine
 
     subroutine tree_get_watersheds_size(ptr, d) bind(c)

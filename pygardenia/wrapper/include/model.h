@@ -21,7 +21,7 @@ class CModel {
         CTree getTree();
         CErrorType setInputs(CInputCollection &v);
         CInputCollection getInputs();
-        CErrorType setInitStates(CStatesCollection &v);
+        void setInitStates(CStatesCollection &v);
         CStatesCollection getInitStates();
         void setSimulationSettings(CSimulationSettings &v);
         CSimulationSettings getSimulationSettings();

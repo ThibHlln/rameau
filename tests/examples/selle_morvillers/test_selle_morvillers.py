@@ -1,5 +1,6 @@
 import pygardenia.core as pg
 import pandas as pd
+import numpy as np
 import unittest
 import os
 import datetime
@@ -9,6 +10,26 @@ class TestMultipleSimulationSelleMorvillers(unittest.TestCase):
         rep = os.path.join(os.path.dirname(__file__),
             'data')
         os.chdir(rep)
+
+    def test_update_param(self):
+        model = pg.Model.from_toml("selle_morvillers.toml")
+        model.optimization_settings.maxit = 0
+        model.simulation_settings.spinup_settings.cycles = 0
+        model.tree.watersheds[0].river.concentration_time.value = 2
+        sim = model.create_simulation()
+        states = sim.get_states(1)
+        istart = 5000
+        iend = 5005
+        sim.run(istart, iend)
+        riv1 = sim.get_output()
+        sim.tree.watersheds[0].river.concentration_time.value = 3
+        sim.set_states(states, istart)
+        sim.run(istart, iend)
+        riv2 = sim.get_output()
+        np.testing.assert_array_equal(
+            riv1.iloc[istart:iend-1].values,
+            riv2.iloc[istart+1:iend].values
+        )
     
     def test_run(self):
         model = pg.Model.from_toml("selle_morvillers.toml")

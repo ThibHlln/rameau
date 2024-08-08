@@ -157,6 +157,9 @@ contains
 
         call c_f_pointer(ptr, var)
         var%ptr%local_run => local_run_standard
+        call var%ptr%init_parameters( &
+            1, var%ptr%ntimestep &
+        )
         call var%ptr%run_strahler(istart, iend)
     end subroutine
 
