@@ -318,8 +318,7 @@ class Model(AbstractWrapper):
             "rainfall", "pet", "snow", "temperature",
             "riverobs", "groundwaterobs",
             "riverpumping", "groundwaterpumping"
-        ] = 'rainfall',
-        header_type: Literal["id", "name"] = "name"
+        ] = 'rainfall'
     ) -> pd.DataFrame:
         """
         Get model input data.
@@ -350,20 +349,6 @@ class Model(AbstractWrapper):
             ``'groundwaterpumping'`` The Groundwater pumping data.
             ======================== =======================================
 
-        header_type: `str`, optional
-            The header type of the returned `DataFrame`.
-
-            ============ ==========================================
-            header_type  description
-            ============ ==========================================
-            ``'id'``     The header corresponds to the watershed
-                         identifiers as they were provided to build
-                         the `Tree`.
-
-            ``'name'``   The header corresponds to the watershed 
-                         names.
-            ============ ==========================================
-
         Returns
         -------
         `DataFrame`
@@ -376,9 +361,8 @@ class Model(AbstractWrapper):
                 "riverpumping", "groundwaterpumping"
             ]
         )
-        _check_literal(header_type, ["id", "name"])
         return self._input_to_dataframe(
-            getattr(self.inputs, variable), header_type, True
+            getattr(self.inputs, variable), True
         )
 
     @staticmethod
@@ -422,29 +406,20 @@ class Model(AbstractWrapper):
         if err.getStat() != 0:
             raise RuntimeError(err.getMessage())
 
-    def _input_to_dataframe(self, data, header_type, nan_nodata=False):
-        columns = self._set_columns(header_type)
-        if np.size(data.data) == 0:
+    def _input_to_dataframe(self, data, nan_nodata=False):
+        d = data.data
+        if np.size(d) == 0:
             return pd.DataFrame()
         df = pd.DataFrame(
-            data.data,
-            index=data.dates,
-            columns=columns
+            data=d, index=data.dates,
+            columns=range(1, d.shape[1] + 1)
         )
         df.index.name = "dates"
-        df.columns.name = "watersheds"
+        df.columns.name = "zones"
         if nan_nodata:
             df = df.where(df != data.nodata, np.nan)
         return df
 
-    def _set_columns(self, header_type):
-        c = self.tree.connection
-        if header_type == 'id':
-            columns = list(c.keys())
-        elif header_type == 'name':
-            columns = [self.tree.watersheds[i].name for i in range(len(c))]
-        return columns
-        
     @property
     @wrap_property(Tree)
     def tree(self) -> Tree:

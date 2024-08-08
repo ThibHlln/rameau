@@ -436,6 +436,12 @@ class TestSimulation(unittest.TestCase):
             norain=True,
         )
         self.assertIsInstance(sim, ForecastSimulation)
+    
+    def test_get_input(self):
+        sim = self.model.run_simulation()
+        df = sim.get_input("rainfall")
+        np.testing.assert_almost_equal(df.values, self.data.data, decimal=6)
+        np.testing.assert_equal(df.index.values, self.dates.values)
 
     def test_get_input_rainfall(self):
         df = self.model.get_input()

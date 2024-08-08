@@ -1,4 +1,7 @@
+#ifndef CSIMULATION
+#define CSIMULATION
 #include "output_collection.h"
+#include "input_collection.h"
 #include "states_collection.h"
 #include "forecast_output_collection.h"
 #include "tree.h"
@@ -16,6 +19,7 @@ class CSimulation {
         CSimulation(bool alloc);
         ~CSimulation();
         CTree getTree();
+        CInputCollection getInputs();
         COutputCollection getOutputs();
         CSimulationSettings getSimulationSettings();
         void run(int istart, int iend);
@@ -42,3 +46,4 @@ class CForecastSimulation : public COptiSimulation {
         CForecastSettings getForecastSettings();
         CForecastOutputCollection getForecastOutputs();
 };
+#endif

@@ -15,6 +15,7 @@ from pygardenia.core.settings import (
 )
 from pygardenia.core import Tree
 from pygardenia.core.states import StatesCollection
+from pygardenia.core.inputs import InputCollection
 
 from pygardenia.core._utils import wrap_property, _check_literal, _get_datetime
 
@@ -81,6 +82,22 @@ class Simulation():
     def _get_date(self, date):
         return date
 
+    def _input_to_dataframe(self, data, header_type, nan_nodata=False):
+        columns = self._set_columns(header_type)
+        if np.size(data.data) == 0:
+            return pd.DataFrame()
+        df = pd.DataFrame(
+            data.data,
+            index=data.dates,
+            columns=columns
+        )
+        df.index.name = "dates"
+        df.columns.name = "watersheds"
+        if nan_nodata:
+            df = df.where(df != data.nodata, np.nan)
+        return df
+
+
     def _output_to_dataframe(self, data, header_type):
         columns = self._set_columns(header_type)
         if np.size(data) == 0:
@@ -112,6 +129,80 @@ class Simulation():
             return df
         else:
             return pd.DataFrame()
+
+    def get_input(
+        self,
+        variable: Literal[
+            "rainfall", "pet", "snow", "temperature",
+            "riverobs", "groundwaterobs",
+            "riverpumping", "groundwaterpumping"
+        ] = 'rainfall',
+        header_type: Literal["id", "name"] = "name"
+    ) -> pd.DataFrame:
+        """
+        Get simulation input data.
+
+        Parameters
+        ----------
+
+        variable: `str`, optional
+            The simulation input variable to retrieve.
+
+            ======================== =======================================
+            variable                 description
+            ======================== =======================================
+            ``'rainfall'``           The simulation input rainfall data.
+
+            ``'pet'``                The simulation input |PET| data.
+
+            ``'snow'``               The simulation input snow data.
+
+            ``'temperature'``        The simulation input temperature data.
+
+            ``'riverobs'``           The river flow observation data.
+
+            ``'groundwaterobs'``     The groundwater level observation data.
+
+            ``'riverpumping'``       The river pumping data.
+
+            ``'groundwaterpumping'`` The groundwater pumping data.
+            ======================== =======================================
+
+        header_type: `str`, optional
+            The header type of the returned `DataFrame`.
+
+            ============ ==========================================
+            header_type  description
+            ============ ==========================================
+            ``'id'``     The header corresponds to the watershed
+                         identifiers as they were provided to build
+                         the `Tree`.
+
+            ``'name'``   The header corresponds to the watershed 
+                         names.
+            ============ ==========================================
+
+        Returns
+        -------
+        `DataFrame`
+        """
+        _check_literal(
+            variable,
+            [
+                "rainfall", "pet", "snow", "temperature",
+                "riverobs", "groundwaterobs",
+                "riverpumping", "groundwaterpumping"
+            ]
+        )
+        _check_literal(header_type, ["id", "name"])
+        return self._input_to_dataframe(
+            getattr(self._inputs, variable), header_type, True
+        )
+
+    @property
+    @wrap_property(InputCollection)
+    def _inputs(self):
+        return self._m.getInputs()
 
     def get_output(
         self,

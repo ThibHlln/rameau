@@ -1,3 +1,5 @@
+#ifndef CINPUTFORMAT
+#define CINPUTFORMAT
 #include "datetime_f.h"
 #include <nanobind/stl/chrono.h>
 
@@ -18,3 +20,4 @@ class CInputFormat {
         void setTstep(duration<int> &v);
         duration<int> getTstep();
 };
+#endif

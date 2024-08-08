@@ -1,3 +1,5 @@
+#ifndef CINPUT
+#define CINPUT
 #include "custom_type.h"
 
 using SetFloatNDArray = nb::ndarray<float, nb::ndim<2>>;
@@ -17,3 +19,4 @@ class CInput {
         void setDates(DatesVector &v);
         DatesVector getDates();
 };
+#endif

@@ -17,6 +17,21 @@ from pygardenia.core._utils import _build_type, wrap_property
 
 InputType = Optional[Union[np.ndarray, Input, pd.DataFrame]]
 
+class _InputDescriptor():
+    """
+    Input descriptor
+    """
+    def __init__(self, id):
+        self._id = id
+
+    @wrap_property(Input)
+    def __get__(self, instance, type=None) -> Input:
+        return instance._m.getInput(self._id)
+    
+    def __set__(self, instance, value) -> None:
+        if np.size(value.data) != 0:
+            instance._m.setInput(value._m, self._id)
+
 class InputCollection(AbstractWrapper):
     """
     Collection of `Input` representing either meteorological, observations, or
@@ -80,6 +95,14 @@ class InputCollection(AbstractWrapper):
         "file_paths", "input_format"
     )
     _c_class = CInputCollection
+    rainfall: Input = _InputDescriptor(0)
+    pet: Input = _InputDescriptor(1)
+    temperature: Input = _InputDescriptor(2)
+    snow: Input = _InputDescriptor(3)
+    riverobs: Input = _InputDescriptor(4)
+    groundwaterobs: Input = _InputDescriptor(5)
+    riverpumping: Input = _InputDescriptor(6)
+    groundwaterpumping: Input = _InputDescriptor(7)
 
     def __init__(
             self,
@@ -206,96 +229,6 @@ class InputCollection(AbstractWrapper):
             raise RuntimeError(e.getMessage())
         return ic
     
-    @property
-    @wrap_property(Input)
-    def rainfall(self) -> Input:
-        return self._m.getRainfall()
-
-    @rainfall.setter
-    def rainfall(self, v: Input) -> None:
-        if np.size(v.data) != 0:
-            self._m.setRainfall(v._m)
-
-    @property
-    @wrap_property(Input)
-    def pet(self) -> Input:
-        return self._m.getPET()
-
-    @pet.setter
-    def pet(self, v: Input) -> None:
-        if np.size(v.data) != 0:
-            self._m.setPET(v._m)
-
-    @property
-    @wrap_property(Input)
-    def snow(self) -> Input:
-        return self._m.getSnow()
-
-    @snow.setter
-    def snow(self, v: Input) -> None:
-        if np.size(v.data) != 0:
-            self._m.setSnow(v._m)
-
-    @property
-    @wrap_property(Input)
-    def temperature(self) -> Input:
-        return self._m.getTemperature()
-
-    @temperature.setter
-    def temperature(self, v: Input) -> None:
-        if np.size(v.data) != 0:
-            self._m.setTemperature(v._m)
-
-    @property
-    @wrap_property(Input)
-    def riverobs(self) -> Input:
-        return self._m.getRiverobs()
-
-    @riverobs.setter
-    def riverobs(self, v: Input) -> None:
-        if np.size(v.data) != 0:
-            self._m.setRiverobs(v._m)
-
-    @property
-    @wrap_property(Input)
-    def riverpumping(self) -> Input:
-        return self._m.getRiverpumping()
-
-    @riverpumping.setter
-    def riverpumping(self, v: Input) -> None:
-        if np.size(v.data) != 0:
-            self._m.setRiverpumping(v._m)
-
-    @property
-    @wrap_property(Input)
-    def groundwaterobs(self) -> Input:
-        return self._m.getGroundwaterobs()
-
-    @groundwaterobs.setter
-    def groundwaterobs(self, v: Input) -> None:
-        if np.size(v.data) != 0:
-            self._m.setGroundwaterobs(v._m)
-
-    @property
-    @wrap_property(Input)
-    def groundwaterpumping(self) -> Input:
-        return self._m.getGroundwaterpumping()
-
-    @groundwaterpumping.setter
-    def groundwaterpumping(self, v: Input) -> None:
-        if np.size(v.data) != 0:
-            self._m.setGroundwaterpumping(v._m)
-
-    @property
-    @wrap_property(Input)
-    def groundwaterpumping(self) -> Input:
-        return self._m.getGroundwaterpumping()
-
-    @groundwaterpumping.setter
-    def groundwaterpumping(self, v: Input) -> None:
-        if np.size(v.data) != 0:
-            self._m.setGroundwaterpumping(v._m)
-
     @property
     @wrap_property(InputFormat)
     def input_format(self) -> InputFormat:

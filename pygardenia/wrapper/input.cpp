@@ -10,8 +10,6 @@ extern "C" void input_get_nodata(void *ptr, float *val);
 extern "C" void input_set_nodata(void *ptr, float *val);
 extern "C" void input_get_nwatershed(void *ptr, int *val);
 extern "C" void input_set_nwatershed(void *ptr, int *val);
-//extern "C" void input_get_ntimestep(void *ptr, int *val);
-//extern "C" void input_set_ntimestep(void *ptr, int *val);
 extern "C" void input_get_data_size(void *ptr, int *d);
 extern "C" void input_get_data(void *ptr, int *d, float *val);
 extern "C" void input_set_data(void *ptr, int *d, float *val);

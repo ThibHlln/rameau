@@ -1,3 +1,5 @@
+#ifndef CFILES
+#define CFILES
 #include <nanobind/stl/string.h>
 
 class CFiles {
@@ -29,3 +31,4 @@ class CFiles {
         void setStates(std::string &s);
         std::string getStates();
 };
+#endif

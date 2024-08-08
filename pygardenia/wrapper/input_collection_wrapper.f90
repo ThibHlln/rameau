@@ -33,19 +33,38 @@ contains
         deallocate(var)
     end subroutine
 
-    subroutine input_collection_get_rainfall(ptr, ptr1) bind(c)
+    subroutine input_collection_get_input(ptr, ptr1, id) bind(c)
         type(c_ptr), intent(in) :: ptr
         type(c_ptr), intent(out) :: ptr1
+        integer(c_int), intent(in) :: id
 
         type(input_collection), pointer :: val
 
         call c_f_pointer(ptr, val)
-        call get_process(val%rainfall, ptr1)
+        select case(id)
+        case(0)
+            call get_process(val%rainfall, ptr1)
+        case(1)
+            call get_process(val%pet, ptr1)
+        case(2)
+            call get_process(val%temperature, ptr1)
+        case(3)
+            call get_process(val%snow, ptr1)
+        case(4)
+            ptr1 = c_loc(val%riverobs)
+        case(5)
+            ptr1 = c_loc(val%groundwaterobs)
+        case(6)
+            ptr1 = c_loc(val%riverpumping)
+        case(7)
+            ptr1 = c_loc(val%groundwaterpumping)
+        end select
     end subroutine
 
-    subroutine input_collection_set_rainfall(ptr, ptr1) bind(c)
+    subroutine input_collection_set_input(ptr, ptr1, id) bind(c)
         type(c_ptr), intent(in) :: ptr
         type(c_ptr), intent(in) :: ptr1
+        integer(c_int), intent(in) :: id
 
         type(input_collection), pointer :: val
         type(input), pointer :: val1
@@ -53,164 +72,25 @@ contains
         call c_f_pointer(ptr, val)
         call c_f_pointer(ptr1, val1)
 
-        call set_process(val%rainfall, val1)
-    end subroutine
-
-    subroutine input_collection_get_pet(ptr, ptr1) bind(c)
-        type(c_ptr), intent(in) :: ptr
-        type(c_ptr), intent(out) :: ptr1
-
-        type(input_collection), pointer :: val
-
         call c_f_pointer(ptr, val)
-        call get_process(val%pet, ptr1)
-    end subroutine
-
-    subroutine input_collection_set_pet(ptr, ptr1) bind(c)
-        type(c_ptr), intent(in) :: ptr
-        type(c_ptr), intent(in) :: ptr1
-
-        type(input_collection), pointer :: val
-        type(input), pointer :: val1
-
-        call c_f_pointer(ptr, val)
-        call c_f_pointer(ptr1, val1)
-
-        call set_process(val%pet, val1)
-    end subroutine
-
-    subroutine input_collection_get_temperature(ptr, ptr1) bind(c)
-        type(c_ptr), intent(in) :: ptr
-        type(c_ptr), intent(out) :: ptr1
-
-        type(input_collection), pointer :: val
-
-        call c_f_pointer(ptr, val)
-        call get_process(val%temperature, ptr1)
-    end subroutine
-
-    subroutine input_collection_set_temperature(ptr, ptr1) bind(c)
-        type(c_ptr), intent(in) :: ptr
-        type(c_ptr), intent(in) :: ptr1
-
-        type(input_collection), pointer :: val
-        type(input), pointer :: val1
-
-        call c_f_pointer(ptr, val)
-        call c_f_pointer(ptr1, val1)
-
-        call set_process(val%temperature, val1)
-    end subroutine
-
-    subroutine input_collection_get_snow(ptr, ptr1) bind(c)
-        type(c_ptr), intent(in) :: ptr
-        type(c_ptr), intent(out) :: ptr1
-
-        type(input_collection), pointer :: val
-
-        call c_f_pointer(ptr, val)
-        call get_process(val%snow, ptr1)
-    end subroutine
-
-    subroutine input_collection_set_snow(ptr, ptr1) bind(c)
-        type(c_ptr), intent(in) :: ptr
-        type(c_ptr), intent(in) :: ptr1
-
-        type(input_collection), pointer :: val
-        type(input), pointer :: val1
-
-        call c_f_pointer(ptr, val)
-        call c_f_pointer(ptr1, val1)
-
-        call set_process(val%snow, val1)
-    end subroutine
-
-    subroutine input_collection_get_riverobs(ptr, ptr1) bind(c)
-        type(c_ptr), intent(in) :: ptr
-        type(c_ptr), intent(out) :: ptr1
-
-        type(input_collection), pointer :: val
-
-        call c_f_pointer(ptr, val)
-        ptr1 = c_loc(val%riverobs)
-    end subroutine
-
-    subroutine input_collection_set_riverobs(ptr, ptr1) bind(c)
-        type(c_ptr), intent(in) :: ptr
-        type(c_ptr), intent(in) :: ptr1
-
-        type(input_collection), pointer :: val
-        type(input), pointer :: val1
-
-        call c_f_pointer(ptr, val)
-        call c_f_pointer(ptr1, val1)
-        val%riverobs = val1
-    end subroutine
-
-    subroutine input_collection_get_riverpumping(ptr, ptr1) bind(c)
-        type(c_ptr), intent(in) :: ptr
-        type(c_ptr), intent(out) :: ptr1
-
-        type(input_collection), pointer :: val
-
-        call c_f_pointer(ptr, val)
-        ptr1 = c_loc(val%riverpumping)
-    end subroutine
-
-    subroutine input_collection_set_riverpumping(ptr, ptr1) bind(c)
-        type(c_ptr), intent(in) :: ptr
-        type(c_ptr), intent(in) :: ptr1
-
-        type(input_collection), pointer :: val
-        type(input), pointer :: val1
-
-        call c_f_pointer(ptr, val)
-        call c_f_pointer(ptr1, val1)
-        val%riverpumping = val1
-    end subroutine
-
-    subroutine input_collection_get_groundwaterobs(ptr, ptr1) bind(c)
-        type(c_ptr), intent(in) :: ptr
-        type(c_ptr), intent(out) :: ptr1
-
-        type(input_collection), pointer :: val
-
-        call c_f_pointer(ptr, val)
-        ptr1 = c_loc(val%groundwaterobs)
-    end subroutine
-
-    subroutine input_collection_set_groundwaterobs(ptr, ptr1) bind(c)
-        type(c_ptr), intent(in) :: ptr
-        type(c_ptr), intent(in) :: ptr1
-
-        type(input_collection), pointer :: val
-        type(input), pointer :: val1
-
-        call c_f_pointer(ptr, val)
-        call c_f_pointer(ptr1, val1)
-        val%groundwaterobs = val1
-    end subroutine
-
-    subroutine input_collection_get_groundwaterpumping(ptr, ptr1) bind(c)
-        type(c_ptr), intent(in) :: ptr
-        type(c_ptr), intent(out) :: ptr1
-
-        type(input_collection), pointer :: val
-
-        call c_f_pointer(ptr, val)
-        ptr1 = c_loc(val%groundwaterpumping)
-    end subroutine
-
-    subroutine input_collection_set_groundwaterpumping(ptr, ptr1) bind(c)
-        type(c_ptr), intent(in) :: ptr
-        type(c_ptr), intent(in) :: ptr1
-
-        type(input_collection), pointer :: val
-        type(input), pointer :: val1
-
-        call c_f_pointer(ptr, val)
-        call c_f_pointer(ptr1, val1)
-        val%groundwaterpumping = val1
+        select case(id)
+        case(0)
+            call set_process(val%rainfall, val1)
+        case(1)
+            call set_process(val%pet, val1)
+        case(2)
+            call set_process(val%temperature, val1)
+        case(3)
+            call set_process(val%snow, val1)
+        case(4)
+            val%riverobs = val1
+        case(5)
+            val%groundwaterobs = val1
+        case(6)
+            val%riverpumping = val1
+        case(7)
+            val%groundwaterpumping = val1
+        end select
     end subroutine
 
     subroutine input_collection_get_input_format(ptr, ptr1) bind(c)
@@ -234,15 +114,6 @@ contains
         call c_f_pointer(ptr1, val1)
         val%fmt = val1
     end subroutine
-
-    !subroutine input_collection_allocate_all_meteo_inputs(ptr) bind(c)
-    !    type(c_ptr), intent(in) :: ptr
-
-    !    type(input_collection), pointer :: val
-
-    !    call c_f_pointer(ptr, val)
-    !    call val%allocate_all_meteo_inputs()
-    !end subroutine
 
     subroutine get_process(val, ptr1)
         class(input), allocatable, target, intent(inout) :: val

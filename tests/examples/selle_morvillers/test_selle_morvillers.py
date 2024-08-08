@@ -123,7 +123,7 @@ class TestMultipleSimulationSelleMorvillers(unittest.TestCase):
         model.tree.watersheds[0].river.concentration_time.value = 2.5
         sim_ref = model.run_simulation()
         riv_ref = sim_ref.get_output()
-        rainfall = model.get_input("rainfall")
+        rainfall = sim_ref.get_input("rainfall")
         pet = model.get_input("pet")
         riv = []
         limit = 365

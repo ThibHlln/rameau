@@ -9,6 +9,7 @@ extern "C" void forecast_simulation_alloc(void *ptr);
 extern "C" void opti_simulation_alloc(void *ptr);
 extern "C" void simulation_alloc(void *ptr);
 extern "C" void simulation_dealloc(void *ptr);
+extern "C" void simulation_get_inputs(void *ptr, void *ptr1);
 extern "C" void simulation_get_watershed_tree(void *ptr, void *ptr1);
 extern "C" void simulation_get_output_collection(void *ptr, void *ptr1);
 extern "C" void simulation_get_simulation_settings(void *ptr, void *ptr1);
@@ -44,6 +45,13 @@ CTree CSimulation::getTree() {
     simulation_get_watershed_tree(&_ptr, &v._ptr);
     return v;
 }
+
+CInputCollection CSimulation::getInputs() {
+    CInputCollection v(false);
+    simulation_get_inputs(&_ptr, &v._ptr);
+    return v;
+}
+
 
 COutputCollection CSimulation::getOutputs() {
     COutputCollection v(false);
@@ -103,6 +111,7 @@ void init_simulation(nb::module_ &m) {
         .def("getTree", &CSimulation::getTree)
         .def("getSimulationSettings", &CSimulation::getSimulationSettings)
         .def("getOutputs", &CSimulation::getOutputs)
+        .def("getInputs", &CSimulation::getInputs)
         .def("getStates", &CSimulation::getStates)
         .def("setStates", &CSimulation::setStates)
         .def("run", &CSimulation::run);

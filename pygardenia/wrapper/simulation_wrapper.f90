@@ -79,6 +79,18 @@ contains
         ptr1 = c_loc(var1)
     end subroutine
 
+    subroutine simulation_get_inputs(ptr, ptr1) bind(c)
+        type(c_ptr), intent(in) :: ptr
+        type(c_ptr), intent(out) :: ptr1
+
+        type(ptr_sim), pointer :: var
+        type(input_collection), pointer :: var1
+
+        call c_f_pointer(ptr, var)
+        var1 => var%ptr%inputc
+        ptr1 = c_loc(var1)
+    end subroutine
+
     subroutine simulation_get_output_collection(ptr, ptr1) bind(c)
         type(c_ptr), intent(in) :: ptr
         type(c_ptr), intent(out) :: ptr1

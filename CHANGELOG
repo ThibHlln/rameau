@@ -9,8 +9,14 @@
 - Add a to_file method to dump states collection
 - Add a from_file method to load states collection
 - Add states_final attribute to Simulation
+- Add run method to Simulation
+- Add get_states method to Simulation
+- Add set_states method to Simulation
+- Add get_input method to Simulation that return weighted average of input
+collection related to meteo zones and weights
 
 # Changed
+- get_input method in model return non-modified input collection
 - Remove useless csv_file in gardenia parser
 - Refactoring of some Fortran/C++ wrappers
 - Refactor internal fortran forecast and optimization settings

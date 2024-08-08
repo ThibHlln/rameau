@@ -55,24 +55,6 @@ contains
         var%nwatershed = val
     end subroutine
 
-    !subroutine input_get_ntimestep(ptr, val) bind(c)
-    !    type(c_ptr), intent(in) :: ptr
-    !    integer(c_int), intent(out) :: val
-
-    !    type(input), pointer :: var
-    !    call c_f_pointer(ptr, var)
-    !    val = var%ntimestep
-    !end subroutine
-
-    !subroutine input_set_ntimestep(ptr, val) bind(c)
-    !    type(c_ptr), intent(in) :: ptr
-    !    integer(c_int), intent(in) :: val
-
-    !    type(input), pointer :: var
-    !    call c_f_pointer(ptr, var)
-    !    var%ntimestep = val
-    !end subroutine
-
     subroutine input_get_data_size(ptr, d) bind(c)
         type(c_ptr), intent(in) :: ptr
         integer(c_int), intent(out) :: d(2)

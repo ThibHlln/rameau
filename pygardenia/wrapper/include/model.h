@@ -1,4 +1,5 @@
-#include "input_collection.h"
+#ifndef CMODEL
+#define CMODEL
 #include "states_collection.h"
 #include "simulation.h"
 #include "error_type.h"
@@ -37,3 +38,4 @@ class CModel {
         CErrorType to_toml(std::string &v, CTree &t);
         CErrorType from_toml(std::string &v);
 };
+#endif
