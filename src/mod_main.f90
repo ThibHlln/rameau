@@ -5,7 +5,7 @@ module mod_main
 
     implicit none
 
-    character(len=5) :: release = "9.0.3"
+    character(len=5) :: release = "0.0.3.dev0"
 
     type(error_type), allocatable, target :: error
     type(model) :: my_model
@@ -16,9 +16,9 @@ contains
     subroutine print_help()
 
         print '(a)', 'NAME'
-        print '(7X, a, /)', 'gardenia - hydrological modeling software'
+        print '(7X, a, /)', 'pygardenia - hydrological modeling software'
         print '(a)', 'SYNOPSYS'
-        print '(7X, a, /)', 'gardenia [OPTION] ... [FILE]'
+        print '(7X, a, /)', 'pygardenia [OPTION] ... [FILE]'
         print '(a)', 'DESCRIPTION'
         print '(7X, a, /)', 'Run the model corresponding to FILE. &
                       &Invoked without argument print this help.'

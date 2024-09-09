@@ -1,6 +1,4 @@
 [project]
-name = 'pygardenia'
-version = '0.0.3'
 description = 'Hydrological and transport modelling software developed at the French Geological Survey (BRGM)'
 requires-python = '>=3.8'
 readme = 'README.md'

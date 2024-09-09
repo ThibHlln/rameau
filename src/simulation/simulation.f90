@@ -154,9 +154,10 @@ contains
         self%area = self%watershed_tree%watersheds%river%area%value 
     end subroutine 
     
-    subroutine allocate_flows(self, flow)
+    subroutine allocate_flows(self, flow, nmax)
         class(simulation), intent(inout) :: self
         real, allocatable, intent(inout) :: flow(:, :)
+        integer, intent(in) :: nmax
 
         real, allocatable :: tmp(:, :)
         integer :: istart
@@ -166,7 +167,7 @@ contains
             tmp = flow
             deallocate(flow)
             allocate(flow( &
-                -self%watershed_tree%nmax_conc:self%ntimestep, &
+                -nmax:self%ntimestep, &
                 self%watershed_tree%nwatershed &
             ))
             flow = 0.0
@@ -175,7 +176,7 @@ contains
             deallocate(tmp)
         else
             allocate(flow( &
-                -self%watershed_tree%nmax_conc:self%ntimestep, &
+                -nmax:self%ntimestep, &
                 self%watershed_tree%nwatershed &
             ))
             flow = 0.0
@@ -263,8 +264,8 @@ contains
         call self%watershed_tree%set_max_array_sizes() ! Needed if concentration/propagation time change
 
         ! Allocate flow_local and flow and init to zeros
-        call self%allocate_flows(self%flow_local)
-        call self%allocate_flows(self%flow)
+        call self%allocate_flows(self%flow_local, self%watershed_tree%nmax_conc)
+        call self%allocate_flows(self%flow, self%watershed_tree%nmax_prop)
 
         associate(watersheds => self%watershed_tree%watersheds)
 

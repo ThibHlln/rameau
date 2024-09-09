@@ -25,6 +25,7 @@ collection related to meteo zones and weights
 - Default time step to one day if single date in meteorological data
 - Fix possible incorrect observation in forecast halflife correction
 - Propagation time is no more applied to river pumping
+- Fix bug related to fortran memory allocation in simulation
 
 ## [0.0.2] - 2024-07-03
 
