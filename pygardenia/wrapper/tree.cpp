@@ -31,6 +31,7 @@ void CTree::setWatersheds(WatershedVector &v) {
         p[i] = v[i]->_ptr;
     }
     tree_set_watersheds(&_ptr, p, &d);
+    delete [] p;
 }
 
 WatershedVector CTree::getWatersheds() {
@@ -45,6 +46,7 @@ WatershedVector CTree::getWatersheds() {
         v.push_back(w);
     }
     return v;
+    delete [] p;
 }
 
 void CTree::setConnection(SetIntNDArray &v) {
@@ -59,7 +61,9 @@ GetIntNDArray CTree::getConnection() {
     tree_get_connection(&_ptr, d2, arr);
     size_t shape[2] = {size_t(d2[0]), size_t(d2[1])};
     int64_t strides[2] = {1, d2[0]};
-    nb::handle owner;
+    nb::capsule owner(arr, [](void *p) noexcept {
+        delete[] (int *) p;
+    });
     GetIntNDArray v(arr, 2, shape, owner, strides);
     return v;
 }

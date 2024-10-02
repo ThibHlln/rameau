@@ -29,7 +29,9 @@ GetFloatNDArray2 COutput::getData() {
     output_get_data(&_ptr, d, arr);
     size_t shape[2] = {size_t(d[0]), size_t(d[1])};
     int64_t strides[2] = {1, d[0]};
-    nb::handle owner;
+    nb::capsule owner(arr, [](void *p) noexcept {
+        delete[] (float *) p;
+    });
     GetFloatNDArray2 v(arr, 2, shape, owner, strides);
     return v;
 }

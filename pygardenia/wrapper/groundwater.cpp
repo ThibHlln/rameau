@@ -90,6 +90,7 @@ void CGroundwater::setReservoirs(GwResVector &v) {
         p[i] = v[i]->_ptr;
     }
     groundwater_set_reservoirs(&_ptr, p, &d);
+    delete [] p;
 }
 
 GwResVector CGroundwater::getReservoirs() {
@@ -103,6 +104,7 @@ GwResVector CGroundwater::getReservoirs() {
         w->_ptr = p[i];
         v.push_back(w);
     }
+    delete [] p;
     return v;
 }
 

@@ -51,7 +51,9 @@ GetFloatNDArray2 CInput::getData() {
     input_get_data(&_ptr, d, arr);
     size_t shape[2] = {size_t(d[0]), size_t(d[1])};
     int64_t strides[2] = {1, d[0]};
-    nb::handle owner;
+    nb::capsule owner(arr, [](void *p) noexcept {
+        delete[] (float *) p;
+    });
     GetFloatNDArray2 v(arr, 2, shape, owner, strides);
     return v;
 }
@@ -63,6 +65,7 @@ void CInput::setDates(DatesVector &v) {
         p[i] = v[i]->_ptr;
     };
     input_set_dates(&_ptr, p, &d);
+    delete [] p;
 }
 
 DatesVector CInput::getDates() {
@@ -76,6 +79,7 @@ DatesVector CInput::getDates() {
         w->_ptr = p[i];
         v.push_back(w);
     }
+    delete [] p;
     return v;
 }
 

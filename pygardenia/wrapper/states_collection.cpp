@@ -32,6 +32,7 @@ void CStatesCollection::setStates(StatesVector &v) {
         p[i] = v[i]->_ptr;
     }
     states_collection_set_states(&_ptr, p, &d);
+    delete [] p;
 }
 
 StatesVector CStatesCollection::getStates() {
@@ -45,6 +46,7 @@ StatesVector CStatesCollection::getStates() {
         w->_ptr = p[i];
         v.push_back(w);
     }
+    delete [] p;
     return v;
 }
 
