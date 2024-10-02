@@ -73,8 +73,6 @@ contains
         type(tree), intent(in) :: watershed_tree
         type(error_type), allocatable, intent(out) :: error
 
-        integer :: i, j
-
         self%sim_opts = sim_opts
         self%inputc = inputc
         self%watershed_tree = watershed_tree
@@ -258,7 +256,7 @@ contains
         class(simulation), intent(inout) :: self
         integer, intent(in) :: istart, iend
 
-        integer :: i, j
+        integer :: i
 
         call self%watershed_tree%init_tree_parameters(self%deltat)
         call self%watershed_tree%set_max_array_sizes() ! Needed if concentration/propagation time change

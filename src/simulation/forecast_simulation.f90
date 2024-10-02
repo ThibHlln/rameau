@@ -325,8 +325,6 @@ contains
         class(forecast_simulation), intent(inout) :: self
         type(states_collection), intent(out) :: final_states
 
-        type(states_collection) :: init_spinup_states
-
         ! Run until emission date
         if (self%fcast%correction == 'enkf') then
             self%local_run => local_run_kalman

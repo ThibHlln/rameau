@@ -29,8 +29,6 @@ module mod_model
 
     implicit none
 
-    integer(i8), private :: ii
-
     interface
         function mkdir(path, mode) bind(c, name="mkdir")
             use iso_c_binding
