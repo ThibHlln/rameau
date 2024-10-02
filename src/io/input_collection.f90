@@ -37,61 +37,97 @@ module mod_input_collection
         procedure :: check_meteo_size
         procedure :: adjust_observation_size
         procedure :: apply_meteo_weights
+        procedure, private, pass(this) :: add
+        generic, public :: operator(+) => add
+        procedure, private, pass(this) :: copy
+        generic, public :: assignment(=) => copy
     end type
-
-    interface operator(+)
-        module procedure :: add
-    end interface operator(+)
-
 contains
 
-    type(input_collection) function add(t1, t2) result(pos)
-        type(input_collection), intent(in) :: t1, t2
+    pure subroutine copy(this, that)
+        class(input_collection), intent(inout) :: this
+        class(input_collection), intent(in) :: that
 
+        if (allocated(this%rainfall)) deallocate(this%rainfall)
+        if (allocated(this%pet)) deallocate(this%pet)
+        if (allocated(this%snow)) deallocate(this%snow)
+        if (allocated(this%temperature)) deallocate(this%temperature)
+
+        this%nwatershed = that%nwatershed
+        this%filenames = that%filenames
+        this%fmt = that%fmt
+        if (allocated(that%rainfall)) then
+            allocate(this%rainfall, source=that%rainfall)
+            this%rainfall = that%rainfall 
+        endif
+        if (allocated(that%pet)) then 
+            allocate(this%pet, source=that%pet)
+            this%pet = that%pet
+        endif
+        if (allocated(that%snow)) then
+            allocate(this%snow, source=that%snow)
+            this%snow = that%snow
+        endif
+        if (allocated(that%temperature)) then
+            allocate(this%temperature, source=that%temperature)
+            this%temperature = that%temperature
+        endif
+        this%riverobs = that%riverobs
+        this%riverpumping = that%riverpumping
+        this%groundwaterobs = that%groundwaterobs
+        this%groundwaterpumping = that%groundwaterpumping
+        this%deltat = that%deltat
+        if (allocated(that%error)) this%error = that%error
+    end subroutine
+
+    pure function add(this, that) result(pos)
+        class(input_collection), intent(in) :: this, that
+
+        type(input_collection) :: pos
         type(input) :: res
 
-        pos%nwatershed = t1%nwatershed
+        pos%nwatershed = this%nwatershed
         allocate(input::pos%rainfall)
-        pos%rainfall = t1%rainfall + t2%rainfall
+        pos%rainfall = this%rainfall + that%rainfall
         allocate(input::pos%pet)
-        pos%pet = t1%pet + t2%pet
+        pos%pet = this%pet + that%pet
         allocate(input::pos%snow)
-        if (allocated(t1%snow%data) .and. allocated(t2%snow%data)) then
-            pos%snow = t1%snow + t2%snow
+        if (allocated(this%snow%data) .and. allocated(that%snow%data)) then
+            pos%snow = this%snow + that%snow
         endif
         allocate(input::pos%temperature)
-        if (allocated(t1%temperature%data) .and. &
-            allocated(t2%temperature%data)) then
-            pos%temperature = t1%temperature + t2%temperature
+        if (allocated(this%temperature%data) .and. &
+            allocated(that%temperature%data)) then
+            pos%temperature = this%temperature + that%temperature
         endif
-        if (allocated(t1%riverobs%data) .and. &
-            allocated(t2%riverobs%data)) then
-            call add_obs(t1%riverobs, t2%riverobs, t1%rainfall, &
+        if (allocated(this%riverobs%data) .and. &
+            allocated(that%riverobs%data)) then
+            call add_obs(this%riverobs, that%riverobs, this%rainfall, &
                 res)
             pos%riverobs = res
         endif
-        if (allocated(t1%groundwaterobs%data) .and. &
-            allocated(t2%groundwaterobs%data)) then
-            call add_obs(t1%groundwaterobs, t2%groundwaterobs, &
-                t1%rainfall, res)
+        if (allocated(this%groundwaterobs%data) .and. &
+            allocated(that%groundwaterobs%data)) then
+            call add_obs(this%groundwaterobs, that%groundwaterobs, &
+                this%rainfall, res)
             pos%groundwaterobs = res
         endif
-        if (allocated(t1%riverpumping%data) .and. &
-            allocated(t2%riverpumping%data)) then
-            call add_obs(t1%riverpumping, t2%riverpumping, &
-                t1%rainfall, res)
+        if (allocated(this%riverpumping%data) .and. &
+            allocated(that%riverpumping%data)) then
+            call add_obs(this%riverpumping, that%riverpumping, &
+                this%rainfall, res)
             pos%riverpumping = res
         endif
-        if (allocated(t1%groundwaterpumping%data) .and. &
-            allocated(t2%groundwaterpumping%data)) then
-            call add_obs(t1%groundwaterpumping, t2%groundwaterpumping, &
-                t1%rainfall, res)
+        if (allocated(this%groundwaterpumping%data) .and. &
+            allocated(that%groundwaterpumping%data)) then
+            call add_obs(this%groundwaterpumping, that%groundwaterpumping, &
+                this%rainfall, res)
             pos%groundwaterpumping = res
         endif
-        pos%deltat = t1%deltat
+        pos%deltat = this%deltat
     end function
 
-    subroutine add_obs(t1field, t2field, t1rainfall, res)
+    pure subroutine add_obs(t1field, t2field, t1rainfall, res)
         type(input), intent(in) :: t1field
         type(input), intent(in) :: t2field
         type(input), intent(in) :: t1rainfall

@@ -25,9 +25,9 @@ module mod_input
         procedure :: allocate_from_file
         procedure :: read_data => read_one_file
         procedure, private :: parse_dates
-        procedure :: add
+        procedure, private, pass(this) :: add
         generic, public :: operator(+) => add
-        procedure :: copy
+        procedure, private, pass(this) :: copy
         generic, public :: assignment(=) => copy
     end type
 
@@ -47,50 +47,50 @@ module mod_input
 
 contains
 
-    function add(t1, t2) result(pos)
-        class(input), intent(in) :: t1, t2
+    pure function add(this, that) result(pos)
+        class(input), intent(in) :: this, that
         type(input) :: pos
 
         allocate( &
             pos%data( &
-                size(t1%dates) + size(t2%dates), size(t1%data, dim=2) &
+                size(this%dates) + size(that%dates), size(this%data, dim=2) &
             ) &
         )
         allocate( &
             pos%dates( &
-                size(t1%dates) + size(t2%dates) &
+                size(this%dates) + size(that%dates) &
             ) &
         )
-        pos%data(:size(t1%dates), :) = t1%data
-        pos%data(size(t1%dates) + 1:, :) = t2%data
+        pos%data(:size(this%dates), :) = this%data
+        pos%data(size(this%dates) + 1:, :) = that%data
 
-        pos%dates(:size(t1%dates)) = t1%dates
-        pos%dates(size(t1%dates) + 1:) = t2%dates
-        pos%ntimestep = t1%ntimestep + t2%ntimestep
-        pos%nodata = t1%nodata
-        pos%nwatershed = t1%nwatershed
+        pos%dates(:size(this%dates)) = this%dates
+        pos%dates(size(this%dates) + 1:) = that%dates
+        pos%ntimestep = this%ntimestep + that%ntimestep
+        pos%nodata = this%nodata
+        pos%nwatershed = this%nwatershed
     end function
 
-    subroutine copy(out_io, in_io)
-        class(input), intent(in) :: in_io
-        class(input), intent(inout) :: out_io
+    pure subroutine copy(this, that)
+        class(input), intent(inout) :: this
+        class(input), intent(in) :: that
 
-        if (allocated(out_io%data)) deallocate(out_io%data)
-        if (allocated(in_io%data)) then
-            allocate(out_io%data, source=in_io%data)
-            out_io%data = in_io%data
+        if (allocated(this%data)) deallocate(this%data)
+        if (allocated(that%data)) then
+            allocate(this%data, source=that%data)
+            this%data = that%data
         endif
-        if (allocated(out_io%dates)) deallocate(out_io%dates)
-        if (allocated(in_io%dates)) then
-            allocate(out_io%dates, source=in_io%dates)
-            out_io%dates = in_io%dates
+        if (allocated(this%dates)) deallocate(this%dates)
+        if (allocated(that%dates)) then
+            allocate(this%dates, source=that%dates)
+            this%dates = that%dates
         endif
 
-        out_io%ntimestep = in_io%ntimestep
-        out_io%nwatershed = in_io%nwatershed
-        out_io%nodata = in_io%nodata
-        out_io%start = in_io%start
-        out_io%delta = in_io%delta
+        this%ntimestep = that%ntimestep
+        this%nwatershed = that%nwatershed
+        this%nodata = that%nodata
+        this%start = that%start
+        this%delta = that%delta
     end subroutine
 
     subroutine init_input(self, start, delta)
