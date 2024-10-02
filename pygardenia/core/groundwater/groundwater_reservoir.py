@@ -113,7 +113,7 @@ class GroundwaterReservoir(AbstractWrapper):
             self,
             seepage: float,
             deltat: float = 86400
-        ) -> dict[str:float]:
+        ) -> dict:
         """Grounwater transfer function
 
         Parameters

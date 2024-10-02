@@ -170,7 +170,7 @@ class SnowReservoir(AbstractWrapper):
             temperature:float,
             snow:Optional[float] = None,
             deltat:float = 86400,
-        ) -> dict[str:float]:
+        ) -> dict:
         r"""Production function of the snow reservoir.
 
         Parameters

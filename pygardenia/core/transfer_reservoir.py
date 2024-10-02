@@ -122,8 +122,8 @@ class TransferReservoir(AbstractWrapper):
     def transfer(
             self,
             effective_rainfall: float,
-            deltat: float = 86400
-        ) -> dict[str:float]:
+            deltat: float = 86400.
+        ) -> dict:
         r"""Transfer function.
 
         Parameters

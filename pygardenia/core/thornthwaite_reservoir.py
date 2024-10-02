@@ -72,7 +72,7 @@ class ThornthwaiteReservoir(AbstractWrapper):
     def h(self, v: float) -> None:
         self._m.setSoilMoistureStorage(v)
     
-    def production(self, rainfall:float, pet:float) -> dict[str:float]:
+    def production(self, rainfall:float, pet:float) -> dict:
         r"""Production function of the soil reservoir using
         the Thornthwaite model :cite:p:`1948:thornthwaite_approach`.
 

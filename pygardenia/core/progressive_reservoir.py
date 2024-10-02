@@ -2,6 +2,7 @@
 Soil reservoir using the GR3 model :cite:p:`1989:edijatno_model`.
 """
 
+from __future__ import annotations
 from pygardenia.wrapper import CProgressiveReservoir
 
 from pygardenia.core import Parameter
@@ -90,7 +91,7 @@ class ProgressiveReservoir(AbstractWrapper):
     def h(self, v: float) -> None:
         self._m.setSoilMoistureStorage(v)
     
-    def production(self, rainfall:float, pet:float) -> dict[str:float]:
+    def production(self, rainfall:float, pet:float) -> dict:
         r"""Production function of the soil reservoir using
         the GR3 model :cite:p:`1989:edijatno_model`.
 
