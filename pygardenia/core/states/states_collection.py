@@ -108,9 +108,10 @@ class StatesCollection(AbstractWrapper):
         """
         return [self._ctopy_sta(sta) for sta in self._m.getStates()]
 
-    @wrap_property(States)
     def _ctopy_sta(self, __states):
-        return __states
+        b = States.__new__(States)
+        b._m = __states
+        return b
     
     @states.setter
     def states(self, v: list) -> None:

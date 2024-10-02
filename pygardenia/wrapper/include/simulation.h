@@ -23,7 +23,7 @@ class CSimulation {
         COutputCollection getOutputs();
         CSimulationSettings getSimulationSettings();
         void run(int istart, int iend);
-        CStatesCollection* getStates(int istep);
+        CStatesCollection getStates(int istep);
         void setStates(CStatesCollection &v, int istep);
 };
 

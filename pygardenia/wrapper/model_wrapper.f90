@@ -50,9 +50,6 @@ contains
         type(model), pointer :: var
         type(states_collection), pointer :: var1
 
-        integer :: i
-        integer :: nwatershed, ngw_res, nloc, nout
-
         call c_f_pointer(ptr, var)
         call c_f_pointer(ptr1, var1)
 
