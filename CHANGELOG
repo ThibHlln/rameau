@@ -1,6 +1,6 @@
 # Changelog
 
-## [unreleased]
+## [0.0.3] - 2024-10-02
 
 # Added
 - Sphinx documentation
@@ -16,12 +16,13 @@
 collection related to meteo zones and weights
 
 # Changed
-- get_input method in model return non-modified input collection
+- get_input method in model return unmodified input collection
 - Remove useless csv_file in gardenia parser
 - Refactoring of some Fortran/C++ wrappers
 - Refactor internal fortran forecast and optimization settings
 
 # Fixes
+- Fix various leak memories
 - Default time step to one day if single date in meteorological data
 - Fix possible incorrect observation in forecast halflife correction
 - Propagation time is no more applied to river pumping
