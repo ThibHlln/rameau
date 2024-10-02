@@ -7,6 +7,7 @@ program main
     use mod_simulation
     use mod_opti_simulation
     use mod_forecast_simulation
+    use mod_model
 
     implicit none
 
@@ -15,14 +16,13 @@ program main
 
     character(len=1024) :: file_toml
 
+    allocate(model::my_model)
+
     call get_command_argument(1, file_toml, ilength, ierr)
     if (ierr == 0) then
         select case (file_toml)
             case ('-h', '--help')
                 call print_help()
-                stop
-            case ('-v', '--version')
-                write(stdout, '(A)') release
                 stop
         end select
     else
@@ -72,5 +72,8 @@ program main
     if (allocated(error)) then
         stop error%message
     endif
+
+    deallocate(my_sim)
+    deallocate(my_model)
 
 end program

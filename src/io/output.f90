@@ -12,9 +12,17 @@ module mod_output
     contains
         procedure :: init => initialize_output
         procedure :: write
+        final :: destroy_output
     end type
 
 contains
+
+    subroutine destroy_output(self)
+        type(output), intent(inout) :: self
+        
+        if (allocated(self%data)) deallocate(self%data)
+        if (allocated(self%dates)) deallocate(self%dates)
+    end subroutine
 
     subroutine initialize_output(self, ntimestep, nwatershed)
         class(output), intent(inout) :: self

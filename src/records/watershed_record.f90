@@ -30,7 +30,7 @@ module mod_watershed_record
     use mod_write_value
     use mod_arrays_all
 
-    use mod_keywords
+    use mod_keywords, only : error_message
 
     implicit none
 
@@ -46,6 +46,29 @@ module mod_watershed_record
         procedure :: dump_watershed
         procedure, private :: create_all_watershed
         procedure, private :: write_watershed
+        procedure, private :: read_watershed
+        procedure, private :: read_watersheds
+        procedure, private :: read_forecast
+        procedure, private :: read_forecast_parameter
+        procedure, private :: read_snow
+        procedure, private :: read_snow_correction
+        procedure, private :: read_degree_day
+        procedure, private :: read_river
+        procedure, private :: read_obslim
+        procedure, private :: read_storage
+        procedure, private :: read_meteo
+        procedure, private :: read_zones
+        procedure, private :: read_weights
+        procedure, private :: read_pumping
+        procedure, private :: read_pumping_river
+        procedure, private :: read_correction
+        procedure, private :: read_thornthwaite
+        procedure, private :: read_edijatno
+        procedure, private :: read_parameter
+        procedure, private :: read_overflow
+        procedure, private :: read_groundwater
+        procedure, private :: read_transfer
+        procedure, private :: read_groundwater_reservoir
     end type watershed_record
 
 contains
@@ -60,16 +83,17 @@ contains
 
         integer :: stat, origin
 
-        call get_value(table, ywatershed, child, stat=stat, origin=origin)
-        call error_message(ywatershed, 'table', stat, origin, context, error)
+        call get_value(table, self%kw%ywatershed, child, stat=stat, origin=origin)
+        call error_message(self%kw%ywatershed, 'table', stat, origin, context, error)
         if (allocated(error)) return
 
-        call read_watersheds(context, error, self%watershed_tree, child)
+        call self%read_watersheds(context, error, self%watershed_tree, child)
         if (allocated(error)) return
 
     end subroutine load_from_toml
 
-    subroutine read_watersheds(context, error, input, table)
+    subroutine read_watersheds(self, context, error, input, table)
+        class(watershed_record), intent(inout) :: self
         type(toml_context), intent(out) :: context
         type(error_type), allocatable, intent(out) :: error
         type(tree), intent(inout) :: input
@@ -92,7 +116,7 @@ contains
             call error_message(list(i)%key, 'table', stat, origin, context, error)
             if (allocated(error)) return
             if (list(i)%key == 'all') then
-                call read_watershed(context, error, input%watersheds, child)
+                call self%read_watershed(context, error, input%watersheds, child)
                 if (allocated(error)) return
             endif
         enddo
@@ -106,7 +130,7 @@ contains
             if (list(i)%key /= 'all') then
                 call watershed_exists(input, list(i)%key, is_watershed, ipos)
                 if (is_watershed) then
-                    call read_watershed(context, error, input%watersheds(ipos:ipos), child)
+                    call self%read_watershed(context, error, input%watersheds(ipos:ipos), child)
                     if (allocated(error)) return
                 else
                     write(stdout, *) "Warning: watershed ", list(i)%key, " not defined in watersheds tree."
@@ -142,7 +166,8 @@ contains
         deallocate(mask)
     end subroutine watershed_exists
 
-    subroutine read_watershed(context, error, input, table)
+    subroutine read_watershed(self, context, error, input, table)
+        class(watershed_record), intent(inout) :: self
         type(toml_context), intent(out) :: context
         type(error_type), allocatable, intent(out) :: error
         type(watershed), intent(inout) :: input(:)
@@ -157,8 +182,8 @@ contains
         integer :: i
         logical :: b
 
-        call get_value(table, yname, name, "", stat=stat, origin=origin)
-        call error_message(yname, 'string value', stat, origin, context, error)
+        call get_value(table, self%kw%yname, name, "", stat=stat, origin=origin)
+        call error_message(self%kw%yname, 'string value', stat, origin, context, error)
         if (allocated(error)) return
         do i = 1, size(input)
             if (name == "") then
@@ -169,106 +194,107 @@ contains
             endif
         enddo
 
-        call get_value(table, yis_confluence, b, .false., stat=stat, origin=origin)
-        call error_message(yis_confluence, 'boolean value', stat, origin, context, error)
+        call get_value(table, self%kw%yis_confluence, b, .false., stat=stat, origin=origin)
+        call error_message(self%kw%yis_confluence, 'boolean value', stat, origin, context, error)
         if (allocated(error)) return
         do i = 1, size(input)
             input(i)%is_confluence = b
         enddo
 
-        call get_value(table, yforecast, child, stat=stat, origin=origin)
-        call error_message(yforecast, 'table', stat, origin, context, error)
+        call get_value(table, self%kw%yforecast, child, stat=stat, origin=origin)
+        call error_message(self%kw%yforecast, 'table', stat, origin, context, error)
         if (allocated(error)) return
 
-        call read_forecast(context, error, input%forecast, child)
+        call self%read_forecast(context, error, input%forecast, child)
         if (allocated(error)) return
 
-        call get_value(table, yriver, child, requested=.false., stat=stat, origin=origin)
-        call error_message(yriver, 'table', stat, origin, context, error)
+        call get_value(table, self%kw%yriver, child, requested=.false., stat=stat, origin=origin)
+        call error_message(self%kw%yriver, 'table', stat, origin, context, error)
         if (allocated(error)) return
 
         if (associated(child)) then
-            call read_river(context, error, input, child)
+            call self%read_river(context, error, input, child)
             if (allocated(error)) return
         endif
 
         ! "meteo" requested since zones and weights need to be allocated.
-        call get_value(table, ymeteo, child, stat=stat, origin=origin)
-        call error_message(ymeteo, 'table', stat, origin, context, error)
+        call get_value(table, self%kw%ymeteo, child, stat=stat, origin=origin)
+        call error_message(self%kw%ymeteo, 'table', stat, origin, context, error)
         if (allocated(error)) return
 
-        call read_meteo(context, error, input, child)
+        call self%read_meteo(context, error, input, child)
         if (allocated(error)) return
 
-        call get_value(table, ythornthwaite, child, requested=.false., &
+        call get_value(table, self%kw%ythornthwaite, child, requested=.false., &
             stat=stat, origin=origin)
-        call error_message(ythornthwaite, 'table', stat, origin, context, error)
+        call error_message(self%kw%ythornthwaite, 'table', stat, origin, context, error)
         if (allocated(error)) return
 
         if (associated(child)) then
-            call read_thornthwaite(context, error, input%thornthwaite, child)
+            call self%read_thornthwaite(context, error, input%thornthwaite, child)
             if (allocated(error)) return
         end if
 
-        call get_value(table, yprogressive, child, requested=.false., &
+        call get_value(table, self%kw%yprogressive, child, requested=.false., &
             stat=stat, origin=origin)
-        call error_message(yprogressive, 'table', stat, origin, context, error)
+        call error_message(self%kw%yprogressive, 'table', stat, origin, context, error)
         if (allocated(error)) return
 
         if (associated(child)) then
-            call read_edijatno(context, error, input%edijatno, child)
+            call self%read_edijatno(context, error, input%edijatno, child)
             if (allocated(error)) return
         end if
 
-        call get_value(table, ytransfer, child, requested=.false., &
+        call get_value(table, self%kw%ytransfer, child, requested=.false., &
             stat=stat, origin=origin)
-        call error_message(ytransfer, 'table', stat, origin, context, error)
+        call error_message(self%kw%ytransfer, 'table', stat, origin, context, error)
         if (allocated(error)) return
 
         if (associated(child)) then
-            call read_transfer(context, error, input%transfer, child)
+            call self%read_transfer(context, error, input%transfer, child)
             if (allocated(error)) return
         end if
 
-        call get_value(table, ycorrection, child, requested=.false., &
+        call get_value(table, self%kw%ycorrection, child, requested=.false., &
             stat=stat, origin=origin)
-        call error_message(ycorrection, 'table', stat, origin, context, error)
+        call error_message(self%kw%ycorrection, 'table', stat, origin, context, error)
         if (allocated(error)) return
 
         if (associated(child)) then
-            call read_correction(context, error, input%correction, child)
+            call self%read_correction(context, error, input%correction, child)
             if (allocated(error)) return
         end if
 
-        call get_value(table, ypumping, child, requested=.false., &
+        call get_value(table, self%kw%ypumping, child, requested=.false., &
             stat=stat, origin=origin)
-        call error_message(ypumping, 'table', stat, origin, context, error)
+        call error_message(self%kw%ypumping, 'table', stat, origin, context, error)
         if (allocated(error)) return
 
         if (associated(child)) then
-            call read_pumping(context, error, input%pumping, child)
+            call self%read_pumping(context, error, input%pumping, child)
             if (allocated(error)) return
         end if
 
-        call get_value(table, ygroundwater, child, stat=stat, origin=origin)
-        call error_message(ygroundwater, 'table', stat, origin, context, error)
+        call get_value(table, self%kw%ygroundwater, child, stat=stat, origin=origin)
+        call error_message(self%kw%ygroundwater, 'table', stat, origin, context, error)
         if (allocated(error)) return
 
-        call read_groundwater(context, error, input, child)
+        call self%read_groundwater(context, error, input, child)
         if (allocated(error)) return
 
-        call get_value(table, ysnow, child, requested=.false., &
+        call get_value(table, self%kw%ysnow, child, requested=.false., &
             stat=stat, origin=origin)
-        call error_message(ysnow, 'table', stat, origin, context, error)
+        call error_message(self%kw%ysnow, 'table', stat, origin, context, error)
         if (allocated(error)) return
 
         if (associated(child)) then
-            call read_snow(context, error, input%snow, child)
+            call self%read_snow(context, error, input%snow, child)
             if (allocated(error)) return
         end if
     end subroutine read_watershed
 
-    subroutine read_forecast(context, error, input, table)
+    subroutine read_forecast(self, context, error, input, table)
+        class(watershed_record), intent(inout) :: self
         type(toml_context), intent(out) :: context
         type(error_type), allocatable, intent(out) :: error
         type(forecast_correction), intent(inout) :: input(:)
@@ -280,29 +306,30 @@ contains
         integer :: stat, origin
         character(len=:), allocatable :: name
 
-        call get_value(table, yvariable, name, "riverflow", stat=stat, origin=origin)
-        call error_message(yvariable, 'string value', stat, origin, context, error)
+        call get_value(table, self%kw%yvariable, name, "riverflow", stat=stat, origin=origin)
+        call error_message(self%kw%yvariable, 'string value', stat, origin, context, error)
         if (allocated(error)) return
         do i = 1, size(input)
             input(i)%variable = trim(name)
         enddo
 
-        call get_value(table, yriver, child, stat=stat, origin=origin)
-        call error_message(yriver, 'table', stat, origin, context, error)
+        call get_value(table, self%kw%yriver, child, stat=stat, origin=origin)
+        call error_message(self%kw%yriver, 'table', stat, origin, context, error)
         if (allocated(error)) return
 
-        call read_forecast_parameter(context, error, input%river, child)
+        call self%read_forecast_parameter(context, error, input%river, child)
         if (allocated(error)) return
 
-        call get_value(table, ygroundwater, child, stat=stat, origin=origin)
-        call error_message(ygroundwater, 'table', stat, origin, context, error)
+        call get_value(table, self%kw%ygroundwater, child, stat=stat, origin=origin)
+        call error_message(self%kw%ygroundwater, 'table', stat, origin, context, error)
         if (allocated(error)) return
 
-        call read_forecast_parameter(context, error, input%groundwater, child)
+        call self%read_forecast_parameter(context, error, input%groundwater, child)
         if (allocated(error)) return
     end subroutine
 
-    subroutine read_forecast_parameter(context, error, input, table)
+    subroutine read_forecast_parameter(self, context, error, input, table)
+        class(watershed_record), intent(inout) :: self
         type(toml_context), intent(out) :: context
         type(error_type), allocatable, intent(out) :: error
         type(forecast_parameter), intent(inout) :: input(:)
@@ -314,14 +341,14 @@ contains
 
         real :: val
 
-        call get_value(table, yhalflife, val, 0.0, stat=stat, origin=origin)
-        call error_message(yhalflife, 'real value', stat, origin, context, error)
+        call get_value(table, self%kw%yhalflife, val, 0.0, stat=stat, origin=origin)
+        call error_message(self%kw%yhalflife, 'real value', stat, origin, context, error)
         if (allocated(error)) return
         input(:)%halflife = val
 
-        call get_value(table, ykalman_date, date, &
+        call get_value(table, self%kw%ykalman_date, date, &
             datetime(9999, 12, 31), stat=stat, origin=origin)
-        call error_message(ykalman_date, 'datetime value', stat, origin, context, error)
+        call error_message(self%kw%ykalman_date, 'datetime value', stat, origin, context, error)
         if (allocated(error)) return
         do i = 1, size(input)
             call input(i)%kalman_date%init(date)
@@ -329,7 +356,8 @@ contains
 
     end subroutine
 
-    subroutine read_snow(context, error, input, table)
+    subroutine read_snow(self, context, error, input, table)
+        class(watershed_record), intent(inout) :: self
         type(toml_context), intent(out) :: context
         type(error_type), allocatable, intent(out) :: error
         type(snow_reservoir), intent(inout) :: input(:)
@@ -339,44 +367,45 @@ contains
 
         integer :: stat, origin
 
-        call get_value(table, ymelting, child, requested=.false., stat=stat, origin=origin)
-        call error_message(ymelting, 'table', stat, origin, context, error)
+        call get_value(table, self%kw%ymelting, child, requested=.false., stat=stat, origin=origin)
+        call error_message(self%kw%ymelting, 'table', stat, origin, context, error)
         if (allocated(error)) return
 
         if (associated(child)) then
-            call read_parameter(context, error, input%soil_melting, child)
+            call self%read_parameter(context, error, input%soil_melting, child)
             if (allocated(error)) return
         end if
 
-        call get_value(table, yretention, child, requested=.false., stat=stat, origin=origin)
-        call error_message(yretention, 'table', stat, origin, context, error)
+        call get_value(table, self%kw%yretention, child, requested=.false., stat=stat, origin=origin)
+        call error_message(self%kw%yretention, 'table', stat, origin, context, error)
         if (allocated(error)) return
 
         if (associated(child)) then
-            call read_parameter(context, error, input%max_retention, child)
+            call self%read_parameter(context, error, input%max_retention, child)
             if (allocated(error)) return
         end if
 
-        call get_value(table, ydegreeday, child, requested=.false., stat=stat, origin=origin)
-        call error_message(ydegreeday, 'table', stat, origin, context, error)
+        call get_value(table, self%kw%ydegreeday, child, requested=.false., stat=stat, origin=origin)
+        call error_message(self%kw%ydegreeday, 'table', stat, origin, context, error)
         if (allocated(error)) return
 
         if (associated(child)) then
-            call read_degree_day(context, error, input%degree_day, child)
+            call self%read_degree_day(context, error, input%degree_day, child)
             if (allocated(error)) return
         end if
 
-        call get_value(table, ycorrection, child, requested=.false., stat=stat, origin=origin)
-        call error_message(ycorrection, 'table', stat, origin, context, error)
+        call get_value(table, self%kw%ycorrection, child, requested=.false., stat=stat, origin=origin)
+        call error_message(self%kw%ycorrection, 'table', stat, origin, context, error)
         if (allocated(error)) return
 
         if (associated(child)) then
-            call read_snow_correction(context, error, input%correction, child)
+            call self%read_snow_correction(context, error, input%correction, child)
             if (allocated(error)) return
         end if
     end subroutine read_snow
 
-    subroutine read_snow_correction(context, error, input, table)
+    subroutine read_snow_correction(self, context, error, input, table)
+        class(watershed_record), intent(inout) :: self
         type(toml_context), intent(out) :: context
         type(error_type), allocatable, intent(out) :: error
         type(snow_correction), intent(inout) :: input(:)
@@ -386,38 +415,39 @@ contains
 
         integer :: stat, origin
 
-        call get_value(table, ytemperature, child, requested=.false., &
+        call get_value(table, self%kw%ytemperature, child, requested=.false., &
             stat=stat, origin=origin)
-        call error_message(ytemperature, 'table', stat, origin, context, error)
+        call error_message(self%kw%ytemperature, 'table', stat, origin, context, error)
         if (allocated(error)) return
 
         if (associated(child)) then
-            call read_parameter(context, error, input%temperature, child)
+            call self%read_parameter(context, error, input%temperature, child)
             if (allocated(error)) return
         end if
 
-        call get_value(table, ypet, child, requested=.false., &
+        call get_value(table, self%kw%ypet, child, requested=.false., &
             stat=stat, origin=origin)
-        call error_message(ypet, 'table', stat, origin, context, error)
+        call error_message(self%kw%ypet, 'table', stat, origin, context, error)
         if (allocated(error)) return
 
         if (associated(child)) then
-            call read_parameter(context, error, input%evaporation, child)
+            call self%read_parameter(context, error, input%evaporation, child)
             if (allocated(error)) return
         end if
 
-        call get_value(table, yrainfall, child, requested=.false., &
+        call get_value(table, self%kw%yrainfall, child, requested=.false., &
             stat=stat, origin=origin)
-        call error_message(yrainfall, 'table', stat, origin, context, error)
+        call error_message(self%kw%yrainfall, 'table', stat, origin, context, error)
         if (allocated(error)) return
 
         if (associated(child)) then
-            call read_parameter(context, error, input%rainfall_melting, child)
+            call self%read_parameter(context, error, input%rainfall_melting, child)
             if (allocated(error)) return
         end if
     end subroutine
 
-    subroutine read_degree_day(context, error, input, table)
+    subroutine read_degree_day(self, context, error, input, table)
+        class(watershed_record), intent(inout) :: self
         type(toml_context), intent(out) :: context
         type(error_type), allocatable, intent(out) :: error
         type(degree_day), intent(inout) :: input(:)
@@ -427,27 +457,28 @@ contains
 
         integer :: stat, origin
 
-        call get_value(table, ycoefficient, child, requested=.false., &
+        call get_value(table, self%kw%ycoefficient, child, requested=.false., &
             stat=stat, origin=origin)
-        call error_message(ycoefficient, 'table', stat, origin, context, error)
+        call error_message(self%kw%ycoefficient, 'table', stat, origin, context, error)
         if (allocated(error)) return
 
         if (associated(child)) then
-            call read_parameter(context, error, input%coefficient, child)
+            call self%read_parameter(context, error, input%coefficient, child)
             if (allocated(error)) return
         end if
 
-        call get_value(table, ytemperature, child, requested=.false., &
+        call get_value(table, self%kw%ytemperature, child, requested=.false., &
             stat=stat, origin=origin)
-        call error_message(ytemperature, 'table', stat, origin, context, error)
+        call error_message(self%kw%ytemperature, 'table', stat, origin, context, error)
 
         if (associated(child)) then
-            call read_parameter(context, error, input%temperature, child)
+            call self%read_parameter(context, error, input%temperature, child)
             if (allocated(error)) return
         end if
     end subroutine read_degree_day
 
-    subroutine read_river(context, error, input, table)
+    subroutine read_river(self, context, error, input, table)
+        class(watershed_record), intent(inout) :: self
         type(toml_context), intent(out) :: context
         type(error_type), allocatable, intent(out) :: error
         type(watershed), intent(inout) :: input(:)
@@ -463,9 +494,9 @@ contains
         call table%get_keys(list)
 
         do i = 1, size(list)
-            if (list(i)%key == yweight) then
-                call get_value(table, yweight, val, stat=stat, origin=origin)
-                call error_message(yweight, 'real value', stat, &
+            if (list(i)%key == self%kw%yweight) then
+                call get_value(table, self%kw%yweight, val, stat=stat, origin=origin)
+                call error_message(self%kw%yweight, 'real value', stat, &
                     origin, context, error)
                 if (allocated(error)) return
                 input(:)%river%weight = val
@@ -473,61 +504,62 @@ contains
         enddo
 
         ! Requested = .false. since array can be unassociated
-        call get_value(table, yobslim, array, &
+        call get_value(table, self%kw%yobslim, array, &
             requested=.false., stat=stat, origin=origin)
-        call error_message(yobslim, 'array', stat, &
+        call error_message(self%kw%yobslim, 'array', stat, &
             origin, context, error)
         if (allocated(error)) return
 
         if (associated(array)) then
             do i = 1, size(input)
-                call read_obslim(context, error, input(i)%river%obslim, array)
+                call self%read_obslim(context, error, input(i)%river%obslim, array)
                 if (allocated(error)) return
             enddo
         endif
 
-        call get_value(table, yarea, child, requested=.false., &
+        call get_value(table, self%kw%yarea, child, requested=.false., &
             stat=stat, origin=origin)
-        call error_message(yarea, 'table', stat, origin, context, error)
+        call error_message(self%kw%yarea, 'table', stat, origin, context, error)
         if (allocated(error)) return
 
         if (associated(child)) then
-            call read_parameter(context, error, input%river%area, child)
+            call self%read_parameter(context, error, input%river%area, child)
             if (allocated(error)) return
         end if
 
-        call get_value(table, yminimum, child, requested=.false., &
+        call get_value(table, self%kw%yminimum, child, requested=.false., &
             stat=stat, origin=origin)
-        call error_message(yminimum, 'table', stat, origin, context, error)
+        call error_message(self%kw%yminimum, 'table', stat, origin, context, error)
         if (allocated(error)) return
 
         if (associated(child)) then
-            call read_parameter(context, error, input%river%minimum_riverflow, child)
+            call self%read_parameter(context, error, input%river%minimum_riverflow, child)
             if (allocated(error)) return
         end if
 
-        call get_value(table, yconc, child, requested=.false., &
+        call get_value(table, self%kw%yconc, child, requested=.false., &
             stat=stat, origin=origin)
-        call error_message(yconc, 'table', stat, origin, context, error)
+        call error_message(self%kw%yconc, 'table', stat, origin, context, error)
         if (allocated(error)) return
 
         if (associated(child)) then
-            call read_parameter(context, error, input%river%concentration%time, child)
+            call self%read_parameter(context, error, input%river%concentration%time, child)
             if (allocated(error)) return
         end if
 
-        call get_value(table, yprop, child, requested=.false., &
+        call get_value(table, self%kw%yprop, child, requested=.false., &
             stat=stat, origin=origin)
-        call error_message(yprop, 'table', stat, origin, context, error)
+        call error_message(self%kw%yprop, 'table', stat, origin, context, error)
         if (allocated(error)) return
 
         if (associated(child)) then
-            call read_parameter(context, error, input%river%propagation%time, child)
+            call self%read_parameter(context, error, input%river%propagation%time, child)
             if (allocated(error)) return
         end if
     end subroutine read_river
 
-    subroutine read_obslim(context, error, input, array)
+    subroutine read_obslim(self, context, error, input, array)
+        class(watershed_record), intent(inout) :: self
         type(toml_context), intent(out) :: context
         type(error_type), allocatable, intent(out) :: error
         real, allocatable, intent(inout) :: input(:)
@@ -536,7 +568,7 @@ contains
         integer :: stat, origin
 
         call get_value(array, input, stat=stat, origin=origin)
-        call error_message(yobslim, 'real value', stat, origin, context, error)
+        call error_message(self%kw%yobslim, 'real value', stat, origin, context, error)
         if (allocated(error)) return
         if (size(input) /= 2) then
             call fatal_error(error, context%report( &
@@ -545,7 +577,8 @@ contains
         endif
     end subroutine
 
-    subroutine read_groundwater(context, error, input, table)
+    subroutine read_groundwater(self, context, error, input, table)
+        class(watershed_record), intent(inout) :: self
         type(toml_context), intent(out) :: context
         type(error_type), allocatable, intent(out) :: error
         type(watershed), intent(inout) :: input(:)
@@ -573,56 +606,56 @@ contains
         call table%get_keys(list)
 
         do i = 1, size(list)
-            if (list(i)%key == yweight) then
-                call get_value(table, yweight, val, &
+            if (list(i)%key == self%kw%yweight) then
+                call get_value(table, self%kw%yweight, val, &
                     stat=stat, origin=origin)
-                call error_message(yweight, 'real value', stat, &
+                call error_message(self%kw%yweight, 'real value', stat, &
                     origin, context, error)
                 if (allocated(error)) return
                 input(:)%gw%weight = val
             endif
-            if (list(i)%key == ywatertable) then
-                call get_value(table, ywatertable, val_int, &
+            if (list(i)%key == self%kw%ywatertable) then
+                call get_value(table, self%kw%ywatertable, val_int, &
                     stat=stat, origin=origin)
-                call error_message(ywatertable, 'integer value', stat, &
+                call error_message(self%kw%ywatertable, 'integer value', stat, &
                     origin, context, error)
                 if (allocated(error)) return
                 input(:)%gw%observed_reservoir = val_int
             endif
         enddo
 
-        call get_value(table, yobslim, array,&
+        call get_value(table, self%kw%yobslim, array,&
             requested=.false., stat=stat, origin=origin)
-        call error_message(yobslim, 'array', stat, &
+        call error_message(self%kw%yobslim, 'array', stat, &
             origin, context, error)
         if (allocated(error)) return
 
         if (associated(array)) then
             do i = 1, size(input)
-                call read_obslim(context, error, input(i)%gw%obslim, array)
+                call self%read_obslim(context, error, input(i)%gw%obslim, array)
                 if (allocated(error)) return
             enddo
         endif
 
-        call get_value(table, ystorage, child, requested=.false., &
+        call get_value(table, self%kw%ystorage, child, requested=.false., &
             stat=stat, origin=origin)
-        call error_message(ystorage, 'table', stat, &
+        call error_message(self%kw%ystorage, 'table', stat, &
             origin, context, error)
         if (allocated(error)) return
 
         if (associated(child)) then
-            call read_storage(context, error, input%gw%storage, child)
+            call self%read_storage(context, error, input%gw%storage, child)
             if (allocated(error)) return
         end if
 
-        call get_value(table, ybaselevel, child, requested=.false., &
+        call get_value(table, self%kw%ybaselevel, child, requested=.false., &
             stat=stat, origin=origin)
-        call error_message(ybaselevel, 'table', stat, &
+        call error_message(self%kw%ybaselevel, 'table', stat, &
             origin, context, error)
         if (allocated(error)) return
 
         if (associated(child)) then
-            call read_parameter(context, error, input%gw%base_level, child)
+            call self%read_parameter(context, error, input%gw%base_level, child)
             if (allocated(error)) return
         end if
 
@@ -660,7 +693,7 @@ contains
             do i = 1, size(input)
                 if (.not. any(input(i)%gw%observed_reservoir == nums(:))) then
                     write(message, "(A, A, I0, A)") &
-                        ywatertable," number", &
+                        self%kw%ywatertable," number", &
                         input(i)%gw%observed_reservoir, &
                         "not defined"
                     call fatal_error(error, trim(message))
@@ -690,7 +723,7 @@ contains
                 
                 if (associated(child)) then
                     do j = 1, size(input)
-                        call read_groundwater_reservoir(context, error, input(j)%gw%res(i:i), child)
+                        call self%read_groundwater_reservoir(context, error, input(j)%gw%res(i:i), child)
                         if (allocated(error)) return
                     enddo
                 end if
@@ -706,7 +739,8 @@ contains
 
     end subroutine read_groundwater
 
-    subroutine read_groundwater_reservoir(context, error, input, table)
+    subroutine read_groundwater_reservoir(self, context, error, input, table)
+        class(watershed_record), intent(inout) :: self
         type(toml_context), intent(out) :: context
         type(error_type), allocatable, intent(out) :: error
         type(groundwater_reservoir), intent(inout) :: input(:)
@@ -715,52 +749,53 @@ contains
 
         type(toml_table), pointer :: child
 
-        call get_value(table, ybaseflow, child, requested=.false., &
+        call get_value(table, self%kw%ybaseflow, child, requested=.false., &
             stat=stat, origin=origin)
-        call error_message(ybaseflow, 'table', stat, &
+        call error_message(self%kw%ybaseflow, 'table', stat, &
             origin, context, error)
         if (allocated(error)) return
 
         if (associated(child)) then
-            call read_parameter(context, error, input%halflife%tbaseflow, child)
+            call self%read_parameter(context, error, input%halflife%tbaseflow, child)
             if (allocated(error)) return
         end if
 
-        call get_value(table, ydrainage, child, requested=.false., &
+        call get_value(table, self%kw%ydrainage, child, requested=.false., &
             stat=stat, origin=origin)
-        call error_message(ydrainage, 'table', stat, &
+        call error_message(self%kw%ydrainage, 'table', stat, &
             origin, context, error)
         if (allocated(error)) return
 
         if (associated(child)) then
-            call read_parameter(context, error, input%halflife%tdrain, child)
+            call self%read_parameter(context, error, input%halflife%tdrain, child)
             if (allocated(error)) return
         end if
 
-        call get_value(table, yexchanges, child, requested=.false., &
+        call get_value(table, self%kw%yexchanges, child, requested=.false., &
             stat=stat, origin=origin)
-        call error_message(yexchanges, 'table', stat, &
+        call error_message(self%kw%yexchanges, 'table', stat, &
             origin, context, error)
         if (allocated(error)) return
 
         if (associated(child)) then
-            call read_parameter(context, error, input%exchanges, child)
+            call self%read_parameter(context, error, input%exchanges, child)
             if (allocated(error)) return
         end if
 
-        call get_value(table, yoverflow, child, requested=.false., &
+        call get_value(table, self%kw%yoverflow, child, requested=.false., &
             stat=stat, origin=origin)
-        call error_message(yoverflow, 'table', stat, &
+        call error_message(self%kw%yoverflow, 'table', stat, &
             origin, context, error)
         if (allocated(error)) return
 
         if (associated(child)) then
-            call read_overflow(context, error, input%overflow, child)
+            call self%read_overflow(context, error, input%overflow, child)
             if (allocated(error)) return
         end if
     end subroutine read_groundwater_reservoir
 
-    subroutine read_storage(context, error, input, table)
+    subroutine read_storage(self, context, error, input, table)
+        class(watershed_record), intent(inout) :: self
         type(toml_context), intent(out) :: context
         type(error_type), allocatable, intent(out) :: error
         type(storage), intent(inout) :: input(:)
@@ -776,29 +811,30 @@ contains
         call table%get_keys(list)
 
         do i = 1, size(list)
-            if (list(i)%key == yregression) then
-                call get_value(table, yregression, toggle, &
+            if (list(i)%key == self%kw%yregression) then
+                call get_value(table, self%kw%yregression, toggle, &
                     stat=stat, origin=origin)
-                call error_message(yregression, 'boolean value', stat, &
+                call error_message(self%kw%yregression, 'boolean value', stat, &
                     origin, context, error)
                 if (allocated(error)) return
                 input(:)%regression = toggle
             endif
         enddo
 
-        call get_value(table, ycoefficient, child, requested=.false., &
+        call get_value(table, self%kw%ycoefficient, child, requested=.false., &
             stat=stat, origin=origin)
-        call error_message(ycoefficient, 'table', stat, &
+        call error_message(self%kw%ycoefficient, 'table', stat, &
             origin, context, error)
         if (allocated(error)) return
 
         if (associated(child)) then
-            call read_parameter(context, error, input%coefficient, child)
+            call self%read_parameter(context, error, input%coefficient, child)
             if (allocated(error)) return
         end if
     end subroutine read_storage
 
-    subroutine read_meteo(context, error, input, table)
+    subroutine read_meteo(self, context, error, input, table)
+        class(watershed_record), intent(inout) :: self
         type(toml_context), intent(out) :: context
         type(error_type), allocatable, intent(out) :: error
         type(watershed), intent(inout) :: input(:)
@@ -810,36 +846,37 @@ contains
         integer :: i
 
         ! Requested = .false. since array can be unassociated
-        call get_value(table, yzones, array,&
+        call get_value(table, self%kw%yzones, array,&
             requested=.false., stat=stat, origin=origin)
-        call error_message(yzones, 'array', stat, &
+        call error_message(self%kw%yzones, 'array', stat, &
             origin, context, error)
         if (allocated(error)) return
         
         if (associated(array)) then
             do i = 1, size(input)
-                call read_zones(context, error, input(i)%meteo%zones, array)
+                call self%read_zones(context, error, input(i)%meteo%zones, array)
                 if (allocated(error)) return
             enddo
         endif
 
         ! Requested = .false. since array can be unassociated
-        call get_value(table, yweights, array, &
+        call get_value(table, self%kw%yweights, array, &
             requested=.false., stat=stat, origin=origin)
-        call error_message(yweights, 'array', stat, &
+        call error_message(self%kw%yweights, 'array', stat, &
             origin, context, error)
         if (allocated(error)) return
 
         if (associated(array)) then
             do i = 1, size(input)
-                call read_weights(context, error, input(i)%meteo%weights, array)
+                call self%read_weights(context, error, input(i)%meteo%weights, array)
                 if (allocated(error)) return
             enddo
         endif
 
     end subroutine read_meteo
 
-    subroutine read_zones(context, error, input, array)
+    subroutine read_zones(self, context, error, input, array)
+        class(watershed_record), intent(inout) :: self
         type(toml_context), intent(out) :: context
         type(error_type), allocatable, intent(out) :: error
         integer, allocatable, intent(inout) :: input(:)
@@ -848,12 +885,13 @@ contains
         integer :: stat, origin
 
         call get_value(array, input, stat=stat, origin=origin)
-        call error_message(yzones, 'integer values', stat, &
+        call error_message(self%kw%yzones, 'integer values', stat, &
             origin, context, error)
         if (allocated(error)) return
     end subroutine
 
-    subroutine read_weights(context, error, input, array)
+    subroutine read_weights(self, context, error, input, array)
+        class(watershed_record), intent(inout) :: self
         type(toml_context), intent(out) :: context
         type(error_type), allocatable, intent(out) :: error
         real, allocatable, intent(inout) :: input(:)
@@ -862,12 +900,13 @@ contains
         integer :: stat, origin
 
         call get_value(array, input, stat=stat, origin=origin)
-        call error_message(yweights, 'real values', stat, &
+        call error_message(self%kw%yweights, 'real values', stat, &
             origin, context, error)
         if (allocated(error)) return
     end subroutine read_weights
 
-    subroutine read_pumping(context, error, input, table)
+    subroutine read_pumping(self, context, error, input, table)
+        class(watershed_record), intent(inout) :: self
         type(toml_context), intent(out) :: context
         type(error_type), allocatable, intent(out) :: error
         type(pumping), intent(inout) :: input(:)
@@ -877,30 +916,31 @@ contains
 
         integer :: stat, origin
 
-        call get_value(table, yriver, child, requested=.false., &
+        call get_value(table, self%kw%yriver, child, requested=.false., &
             stat=stat, origin=origin)
-        call error_message(yriver, 'table', stat, &
+        call error_message(self%kw%yriver, 'table', stat, &
             origin, context, error)
         if (allocated(error)) return
 
         if (associated(child)) then
-            call read_pumping_river(context, error, input%river, child)
+            call self%read_pumping_river(context, error, input%river, child)
             if (allocated(error)) return
         end if
 
-        call get_value(table, ygroundwater, child, requested=.false., &
+        call get_value(table, self%kw%ygroundwater, child, requested=.false., &
             stat=stat, origin=origin)
-        call error_message(ygroundwater, 'table', stat, &
+        call error_message(self%kw%ygroundwater, 'table', stat, &
             origin, context, error)
         if (allocated(error)) return
 
         if (associated(child)) then
-            call read_pumping_river(context, error, input%gw, child)
+            call self%read_pumping_river(context, error, input%gw, child)
             if (allocated(error)) return
         end if
     end subroutine read_pumping
 
-    subroutine read_pumping_river(context, error, input, table)
+    subroutine read_pumping_river(self, context, error, input, table)
+        class(watershed_record), intent(inout) :: self
         type(toml_context), intent(out) :: context
         type(error_type), allocatable, intent(out) :: error
         type(pumping_reservoir), intent(inout) :: input(:)
@@ -910,42 +950,43 @@ contains
 
         integer :: stat, origin
 
-        call get_value(table, ycoefficient, child, requested=.false., &
+        call get_value(table, self%kw%ycoefficient, child, requested=.false., &
             stat=stat, origin=origin)
-        call error_message(ycoefficient, 'table', stat, &
+        call error_message(self%kw%ycoefficient, 'table', stat, &
             origin, context, error)
         if (allocated(error)) return
 
         if (associated(child)) then
-            call read_parameter(context, error, input%coefficient, child)
+            call self%read_parameter(context, error, input%coefficient, child)
             if (allocated(error)) return
         end if
 
-        call get_value(table, yrise, child, requested=.false., &
+        call get_value(table, self%kw%yrise, child, requested=.false., &
             stat=stat, origin=origin)
-        call error_message(yrise, 'table', stat, &
+        call error_message(self%kw%yrise, 'table', stat, &
             origin, context, error)
         if (allocated(error)) return
 
         if (associated(child)) then
-            call read_parameter(context, error, input%halflife_rise%time, child)
+            call self%read_parameter(context, error, input%halflife_rise%time, child)
             if (allocated(error)) return
         end if
 
-        call get_value(table, yfall, child, requested=.false., &
+        call get_value(table, self%kw%yfall, child, requested=.false., &
             stat=stat, origin=origin)
-        call error_message(yfall, 'table', stat, &
+        call error_message(self%kw%yfall, 'table', stat, &
             origin, context, error)
         if (allocated(error)) return
 
         if (associated(child)) then
-            call read_parameter(context, error, input%halflife_fall%time, child)
+            call self%read_parameter(context, error, input%halflife_fall%time, child)
             if (allocated(error)) return
         end if
 
     end subroutine read_pumping_river
 
-    subroutine read_correction(context, error, input, table)
+    subroutine read_correction(self, context, error, input, table)
+        class(watershed_record), intent(inout) :: self
         type(toml_context), intent(out) :: context
         type(error_type), allocatable, intent(out) :: error
         type(correction), intent(inout) :: input(:)
@@ -955,41 +996,42 @@ contains
 
         integer :: stat, origin
 
-        call get_value(table, yarea, child, requested=.false., &
+        call get_value(table, self%kw%yarea, child, requested=.false., &
             stat=stat, origin=origin)
-        call error_message(yarea, 'table', stat, &
+        call error_message(self%kw%yarea, 'table', stat, &
             origin, context, error)
         if (allocated(error)) return
 
         if (associated(child)) then
-            call read_parameter(context, error, input%area, child)
+            call self%read_parameter(context, error, input%area, child)
             if (allocated(error)) return
         end if
 
-        call get_value(table, yrainfall, child, requested=.false., &
+        call get_value(table, self%kw%yrainfall, child, requested=.false., &
             stat=stat, origin=origin)
-        call error_message(yrainfall, 'table', stat, &
+        call error_message(self%kw%yrainfall, 'table', stat, &
             origin, context, error)
         if (allocated(error)) return
 
         if (associated(child)) then
-            call read_parameter(context, error, input%rainfall, child)
+            call self%read_parameter(context, error, input%rainfall, child)
             if (allocated(error)) return
         end if
 
-        call get_value(table, ypet, child, requested=.false., &
+        call get_value(table, self%kw%ypet, child, requested=.false., &
             stat=stat, origin=origin)
-        call error_message(ypet, 'table', stat, &
+        call error_message(self%kw%ypet, 'table', stat, &
             origin, context, error)
         if (allocated(error)) return
 
         if (associated(child)) then
-            call read_parameter(context, error, input%pet, child)
+            call self%read_parameter(context, error, input%pet, child)
             if (allocated(error)) return
         end if
     end subroutine read_correction
 
-    subroutine read_thornthwaite(context, error, input, table)
+    subroutine read_thornthwaite(self, context, error, input, table)
+        class(watershed_record), intent(inout) :: self
         type(toml_context), intent(out) :: context
         type(error_type), allocatable, intent(out) :: error
         type(thornthwaite_reservoir), intent(inout) :: input(:)
@@ -999,19 +1041,20 @@ contains
 
         integer :: stat, origin
 
-        call get_value(table, ycap, child, requested=.false., &
+        call get_value(table, self%kw%ycap, child, requested=.false., &
             stat=stat, origin=origin)
-        call error_message(ycap, 'table', stat, &
+        call error_message(self%kw%ycap, 'table', stat, &
             origin, context, error)
         if (allocated(error)) return
 
         if (associated(child)) then
-            call read_parameter(context, error, input%capacity, child)
+            call self%read_parameter(context, error, input%capacity, child)
             if (allocated(error)) return
         end if
     end subroutine read_thornthwaite
 
-    subroutine read_edijatno(context, error, input, table)
+    subroutine read_edijatno(self, context, error, input, table)
+        class(watershed_record), intent(inout) :: self
         type(toml_context), intent(out) :: context
         type(error_type), allocatable, intent(out) :: error
         type(edijatno_reservoir), intent(inout) :: input(:)
@@ -1027,29 +1070,30 @@ contains
         call table%get_keys(list)
 
         do i = 1, size(list)
-            if (list(i)%key == ypet_decrease) then
-                call get_value(table, ypet_decrease, toggle, &
+            if (list(i)%key == self%kw%ypet_decrease) then
+                call get_value(table, self%kw%ypet_decrease, toggle, &
                     stat=stat, origin=origin)
-                call error_message(ycap, 'boolean value', stat, &
+                call error_message(self%kw%ypet_decrease, 'boolean value', stat, &
                     origin, context, error)
                 if (allocated(error)) return
                 input(:)%pet_decrease = toggle
             endif
         enddo
 
-        call get_value(table, ycap, child, requested=.false., &
+        call get_value(table, self%kw%ycap, child, requested=.false., &
             stat=stat, origin=origin)
-        call error_message(ycap, 'table', stat, &
+        call error_message(self%kw%ycap, 'table', stat, &
             origin, context, error)
         if (allocated(error)) return
 
         if (associated(child)) then
-            call read_parameter(context, error, input%capacity, child)
+            call self%read_parameter(context, error, input%capacity, child)
             if (allocated(error)) return
         end if
     end subroutine read_edijatno
 
-    subroutine read_transfer(context, error, input, table)
+    subroutine read_transfer(self, context, error, input, table)
+        class(watershed_record), intent(inout) :: self
         type(toml_context), intent(out) :: context
         type(error_type), allocatable, intent(out) :: error
         type(transfer_reservoir), intent(inout) :: input(:)
@@ -1059,41 +1103,42 @@ contains
 
         integer :: stat, origin
 
-        call get_value(table, yrunsee, child, requested=.false., &
+        call get_value(table, self%kw%yrunsee, child, requested=.false., &
             stat=stat, origin=origin)
-        call error_message(yrunsee, 'table', stat, &
+        call error_message(self%kw%yrunsee, 'table', stat, &
             origin, context, error)
         if (allocated(error)) return
 
         if (associated(child)) then
-            call read_parameter(context, error, input%runoffseepage, child)
+            call self%read_parameter(context, error, input%runoffseepage, child)
             if (allocated(error)) return
         end if
 
-        call get_value(table, yhalflife, child, requested=.false., &
+        call get_value(table, self%kw%yhalflife, child, requested=.false., &
             stat=stat, origin=origin)
-        call error_message(yhalflife, 'table', stat, &
+        call error_message(self%kw%yhalflife, 'table', stat, &
             origin, context, error)
         if (allocated(error)) return
 
         if (associated(child)) then
-            call read_parameter(context, error, input%halflife%time, child)
+            call self%read_parameter(context, error, input%halflife%time, child)
             if (allocated(error)) return
         end if
 
-        call get_value(table, yoverflow, child, requested=.false., &
+        call get_value(table, self%kw%yoverflow, child, requested=.false., &
             stat=stat, origin=origin)
-        call error_message(yoverflow, 'table', stat, &
+        call error_message(self%kw%yoverflow, 'table', stat, &
             origin, context, error)
         if (allocated(error)) return
 
         if (associated(child)) then
-            call read_overflow(context, error, input%overflow, child)
+            call self%read_overflow(context, error, input%overflow, child)
             if (allocated(error)) return
         end if
     end subroutine read_transfer
 
-    subroutine read_overflow(context, error, input, table)
+    subroutine read_overflow(self, context, error, input, table)
+        class(watershed_record), intent(inout) :: self
         type(toml_context), intent(out) :: context
         type(error_type), allocatable, intent(out) :: error
         type(overflow), intent(inout) :: input(:)
@@ -1106,33 +1151,33 @@ contains
         integer :: stat, origin
         character(len=:), allocatable :: loss
 
-        call get_value(table, yhalflife, child, requested=.false., &
+        call get_value(table, self%kw%yhalflife, child, requested=.false., &
             stat=stat, origin=origin)
-        call error_message(yhalflife, 'table', stat, &
+        call error_message(self%kw%yhalflife, 'table', stat, &
             origin, context, error)
         if (allocated(error)) return
 
         if (associated(child)) then
-            call read_parameter(context, error, input%halflife%time, child)
+            call self%read_parameter(context, error, input%halflife%time, child)
             if (allocated(error)) return
         end if
 
-        call get_value(table, ythreshold, child, requested=.false., &
+        call get_value(table, self%kw%ythreshold, child, requested=.false., &
             stat=stat, origin=origin)
-        call error_message(ythreshold, 'table', stat, &
+        call error_message(self%kw%ythreshold, 'table', stat, &
             origin, context, error)
         if (allocated(error)) return
 
         if (associated(child)) then
-            call read_parameter(context, error, input%threshold, child)
+            call self%read_parameter(context, error, input%threshold, child)
             if (allocated(error)) return
         end if
 
         call table%get_keys(list)
         do i = 1, size(list)
-            if (list(i)%key == yloss) then
-                call get_value(table, yloss, loss, stat=stat, origin=origin)
-                call error_message(yloss, 'string value', stat, &
+            if (list(i)%key == self%kw%yloss) then
+                call get_value(table, self%kw%yloss, loss, stat=stat, origin=origin)
+                call error_message(self%kw%yloss, 'string value', stat, &
                     origin, context, error)
                 if (allocated(error)) return
                 input%loss = loss
@@ -1140,7 +1185,8 @@ contains
         enddo
     end subroutine read_overflow
 
-    subroutine read_parameter(context, error, input, table)
+    subroutine read_parameter(self, context, error, input, table)
+        class(watershed_record), intent(inout) :: self
         type(toml_context), intent(out) :: context
         type(error_type), allocatable, intent(out) :: error
         type(parameter), intent(inout) :: input(:)
@@ -1157,42 +1203,42 @@ contains
         call table%get_keys(list)
 
         do i = 1, size(list)
-            if (list(i)%key == yval) then
-                call get_value(table, yval, val, stat=stat, origin=origin)
-                call error_message(yval, 'real value', stat, &
+            if (list(i)%key == self%kw%yval) then
+                call get_value(table, self%kw%yval, val, stat=stat, origin=origin)
+                call error_message(self%kw%yval, 'real value', stat, &
                     origin, context, error)
                 if (allocated(error)) return
                 input(:)%value = val
             endif
 
-            if (list(i)%key == yopti) then
-                call get_value(table, yopti, val2, stat=stat, origin=origin)
-                call error_message(yopti, 'boolean value', stat, &
+            if (list(i)%key == self%kw%yopti) then
+                call get_value(table, self%kw%yopti, val2, stat=stat, origin=origin)
+                call error_message(self%kw%yopti, 'boolean value', stat, &
                     origin, context, error)
                 if (allocated(error)) return
                 input(:)%opti = val2
             endif
             
             if (input(1)%bounds) then
-                if (list(i)%key == ymin) then
-                    call get_value(table, ymin, val, stat=stat, origin=origin)
-                    call error_message(ymin, 'real value', stat, &
+                if (list(i)%key == self%kw%ymin) then
+                    call get_value(table, self%kw%ymin, val, stat=stat, origin=origin)
+                    call error_message(self%kw%ymin, 'real value', stat, &
                         origin, context, error)
                     if (allocated(error)) return
                     input(:)%lower  = val
                 endif
 
-                if (list(i)%key == ymax) then
-                    call get_value(table, ymax, val, stat=stat, origin=origin)
-                    call error_message(ymax, 'real value', stat, &
+                if (list(i)%key == self%kw%ymax) then
+                    call get_value(table, self%kw%ymax, val, stat=stat, origin=origin)
+                    call error_message(self%kw%ymax, 'real value', stat, &
                         origin, context, error)
                     if (allocated(error)) return
                     input(:)%upper  = val
                 endif
 
-                if (list(i)%key == ysameas) then
-                    call get_value(table, ysameas, val_int, stat=stat, origin=origin)
-                    call error_message(ysameas, 'integer value', stat, &
+                if (list(i)%key == self%kw%ysameas) then
+                    call get_value(table, self%kw%ysameas, val_int, stat=stat, origin=origin)
+                    call error_message(self%kw%ysameas, 'integer value', stat, &
                         origin, context, error)
                     if (allocated(error)) return
                     input(:)%sameas = val_int
@@ -1219,7 +1265,7 @@ contains
         character(len=1000) :: label
         type(watershed) :: abas
 
-        call get_value(table, ywatershed, child)
+        call get_value(table, self%kw%ywatershed, child)
         child%implicit = .true.
 
         call self%create_all_watershed(abas)
@@ -1257,22 +1303,22 @@ contains
 
         allocate(names(self%watershed_tree%nwatershed))
 
-        keys1(1) = yname
+        keys1(1) = self%kw%yname
         names = [(b(j)%name, j = 1, self%watershed_tree%nwatershed)]
         call write_value( &
             child, trim(label), keys1,&
             rbas%name, names, switch &
         )
 
-        keys1(1) = yis_confluence
+        keys1(1) = self%kw%yis_confluence
         call write_value( &
             child,  trim(label), keys1, &
             rbas%is_confluence, &
             b%is_confluence, switch &
         )
 
-        keys2(1) = ymeteo
-        keys2(2) = yzones
+        keys2(1) = self%kw%ymeteo
+        keys2(2) = self%kw%yzones
         if (allocated(rbas%meteo%zones)) then
             call write_value( &
                 child, trim(label), keys2, &
@@ -1281,7 +1327,7 @@ contains
             )
         endif
 
-        keys2(2) = yweights
+        keys2(2) = self%kw%yweights
         if (allocated(rbas%meteo%weights)) then
             call write_value( &
                 child, trim(label), keys2, &
@@ -1290,77 +1336,77 @@ contains
             )
         endif
 
-        keys2(1) = yforecast
-        keys2(2) = yvariable
+        keys2(1) = self%kw%yforecast
+        keys2(2) = self%kw%yvariable
         call write_value( &
             child, trim(label), keys2, &
             rbas%forecast%variable, &
             b%forecast%variable, switch &
         )
 
-        keys3(1) = yforecast
-        keys3(2) = yriver
-        keys3(3) = yhalflife
+        keys3(1) = self%kw%yforecast
+        keys3(2) = self%kw%yriver
+        keys3(3) = self%kw%yhalflife
         call write_value( &
             child, trim(label), keys3, &
             rbas%forecast%river%halflife, &
             b%forecast%river%halflife, switch &
         )
 
-        keys3(3) = ykalman_date
+        keys3(3) = self%kw%ykalman_date
         call write_value( &
             child, trim(label), keys3, &
             rbas%forecast%river%kalman_date, &
             b%forecast%river%kalman_date, switch &
         )
 
-        keys3(2) = ygroundwater
-        keys3(3) = yhalflife
+        keys3(2) = self%kw%ygroundwater
+        keys3(3) = self%kw%yhalflife
         call write_value( &
             child, trim(label), keys3, &
             rbas%forecast%groundwater%halflife, &
             b%forecast%groundwater%halflife, switch &
         )
 
-        keys3(3) = ykalman_date
+        keys3(3) = self%kw%ykalman_date
         call write_value( &
             child, trim(label), keys3, &
             rbas%forecast%groundwater%kalman_date, &
             b%forecast%groundwater%kalman_date, switch &
         )
 
-        keys2(1)= ycorrection
-        keys2(2)= yarea
+        keys2(1)= self%kw%ycorrection
+        keys2(2)= self%kw%yarea
         call write_value( &
             child, trim(label), keys2, &
             rbas%correction%area, &
             b%correction%area, switch &
         )
 
-        keys2(2)= yrainfall
+        keys2(2)= self%kw%yrainfall
         call write_value( &
             child, trim(label), keys2, &
             rbas%correction%rainfall, &
             b%correction%rainfall, switch &
         )
 
-        keys2(2)= ypet
+        keys2(2)= self%kw%ypet
         call write_value( &
             child, trim(label), keys2, &
             rbas%correction%pet, &
             b%correction%pet, switch &
         )
 
-        keys2(1)= yriver
-        keys2(2)= yweight
+        keys2(1)= self%kw%yriver
+        keys2(2)= self%kw%yweight
         call write_value( &
             child,  trim(label), keys2, &
             rbas%river%weight, &
             b%river%weight, switch &
         )
 
-        keys2(1) = yriver
-        keys2(2) = yobslim
+        keys2(1) = self%kw%yriver
+        keys2(2) = self%kw%yobslim
         if (allocated(rbas%river%obslim)) then
             call write_value( &
                 child, trim(label), keys2, &
@@ -1369,105 +1415,105 @@ contains
             )
         endif
 
-        keys2(2)= yarea
+        keys2(2)= self%kw%yarea
         call write_value( &
             child,  trim(label), keys2, &
             rbas%river%area, &
             b%river%area, switch &
         )
 
-        keys2(2)= yminimum
+        keys2(2)= self%kw%yminimum
         call write_value( &
             child,  trim(label), keys2, &
             rbas%river%minimum_riverflow, &
             b%river%minimum_riverflow, switch &
         )
 
-        keys2(2)= yconc
+        keys2(2)= self%kw%yconc
         call write_value( &
             child,  trim(label), keys2, &
             rbas%river%concentration%time, &
             b%river%concentration%time, switch &
         )
 
-        keys2(2)= yprop
+        keys2(2)= self%kw%yprop
         call write_value( &
             child,  trim(label), keys2, &
             rbas%river%propagation%time, &
             b%river%propagation%time, switch &
         )
 
-        keys2(1) = ythornthwaite
-        keys2(2) = ycap
+        keys2(1) = self%kw%ythornthwaite
+        keys2(2) = self%kw%ycap
         call write_value( &
             child,  trim(label), keys2, &
             rbas%thornthwaite%capacity, &
             b%thornthwaite%capacity, switch &
         )
 
-        keys2(1) = yprogressive
-        keys2(2) = ypet_decrease
+        keys2(1) = self%kw%yprogressive
+        keys2(2) = self%kw%ypet_decrease
         call write_value( &
             child,  trim(label), keys2, &
             rbas%edijatno%pet_decrease, &
             b%edijatno%pet_decrease, switch &
         )
 
-        keys2(2) = ycap
+        keys2(2) = self%kw%ycap
         call write_value( &
             child,  trim(label), keys2, &
             rbas%edijatno%capacity, &
             b%edijatno%capacity, switch &
         )
 
-        keys2(1) = ytransfer
-        keys2(2) = yrunsee
+        keys2(1) = self%kw%ytransfer
+        keys2(2) = self%kw%yrunsee
         call write_value( &
             child,  trim(label), keys2, &
             rbas%transfer%runoffseepage, &
             b%transfer%runoffseepage, switch &
         )
 
-        keys2(2) = yhalflife
+        keys2(2) = self%kw%yhalflife
         call write_value( &
             child,  trim(label), keys2, &
             rbas%transfer%halflife%time, &
             b%transfer%halflife%time, switch &
         )
 
-        keys3(1) = ytransfer
-        keys3(2) = yoverflow
-        keys3(3) = yloss
+        keys3(1) = self%kw%ytransfer
+        keys3(2) = self%kw%yoverflow
+        keys3(3) = self%kw%yloss
         call write_value( &
             child,  trim(label), keys3, &
             rbas%transfer%overflow%loss, &
             b%transfer%overflow%loss, switch &
         )
 
-        keys3(3) = ythreshold
+        keys3(3) = self%kw%ythreshold
         call write_value( &
             child,  trim(label), keys3, &
             rbas%transfer%overflow%threshold, &
             b%transfer%overflow%threshold, switch &
         )
 
-        keys3(3) = yhalflife
+        keys3(3) = self%kw%yhalflife
         call write_value( &
             child,  trim(label), keys3, &
             rbas%transfer%overflow%halflife%time, &
             b%transfer%overflow%halflife%time, switch &
         )
 
-        keys2(1) = ygroundwater
-        keys2(2) = yweight
+        keys2(1) = self%kw%ygroundwater
+        keys2(2) = self%kw%yweight
         call write_value( &
             child,  trim(label), keys2, &
             rbas%gw%weight, &
             b%gw%weight, switch &
         )
 
-        keys2(1) = ygroundwater
-        keys2(2) = yobslim
+        keys2(1) = self%kw%ygroundwater
+        keys2(2) = self%kw%yobslim
         if (allocated(rbas%gw%obslim)) then
             call write_value( &
                 child, trim(label), keys2, &
@@ -1476,30 +1522,30 @@ contains
             )
         endif
 
-        keys2(2) = ybaselevel
+        keys2(2) = self%kw%ybaselevel
         call write_value( &
             child,  trim(label), keys2, &
             rbas%gw%base_level, &
             b%gw%base_level, switch &
         )
 
-        keys2(2) = ywatertable
+        keys2(2) = self%kw%ywatertable
         call write_value( &
             child,  trim(label), keys2, &
             rbas%gw%observed_reservoir, &
             b%gw%observed_reservoir, switch &
         )
 
-        keys3(1) = ygroundwater
-        keys3(2) = ystorage
-        keys3(3) = yregression
+        keys3(1) = self%kw%ygroundwater
+        keys3(2) = self%kw%ystorage
+        keys3(3) = self%kw%yregression
         call write_value( &
             child,  trim(label), keys3, &
             rbas%gw%storage%regression, &
             b%gw%storage%regression, switch &
         )
 
-        keys3(3) = ycoefficient
+        keys3(3) = self%kw%ycoefficient
         call write_value( &
             child,  trim(label), keys3, &
             rbas%gw%storage%coefficient, &
@@ -1512,134 +1558,134 @@ contains
             write(tmp, "(I0)") i
             ttime = [(b(j)%gw%res(i)%halflife%tbaseflow, j = 1, self%watershed_tree%nwatershed)]
             keys3(2) = trim(tmp)
-            keys3(3) = ybaseflow
+            keys3(3) = self%kw%ybaseflow
             call write_value( &
                 child,  trim(label), keys3,&
                 rbas%gw%res(i)%halflife%tbaseflow, ttime, switch &
             )
             ttime = [(b(j)%gw%res(i)%halflife%tdrain, j = 1, self%watershed_tree%nwatershed)]
-            keys3(3) = ydrainage
+            keys3(3) = self%kw%ydrainage
             call write_value( &
                 child,  trim(label), keys3, &
                 rbas%gw%res(i)%halflife%tdrain, ttime, switch &
             )
             ttime = [(b(j)%gw%res(i)%exchanges, j = 1, self%watershed_tree%nwatershed)]
-            keys3(3) = yexchanges
+            keys3(3) = self%kw%yexchanges
             call write_value( &
                 child,  trim(label), keys3, &
                 rbas%gw%res(i)%exchanges, ttime, switch &
             )
             ttime = [(b(j)%gw%res(i)%overflow%threshold, j = 1, self%watershed_tree%nwatershed)]
-            keys4(1) = ygroundwater
+            keys4(1) = self%kw%ygroundwater
             keys4(2) = trim(tmp)
-            keys4(3) = yoverflow
-            keys4(4) = ythreshold
+            keys4(3) = self%kw%yoverflow
+            keys4(4) = self%kw%ythreshold
             call write_value( &
                 child,  trim(label), keys4, &
                 rbas%gw%res(i)%overflow%threshold, ttime, switch &
             )
             ttime = [(b(j)%gw%res(i)%overflow%halflife%time, j = 1, self%watershed_tree%nwatershed)]
-            keys4(4) = yhalflife
+            keys4(4) = self%kw%yhalflife
             call write_value( &
                 child,  trim(label), keys4, &
                 rbas%gw%res(i)%overflow%halflife%time, ttime, switch &
             )
         enddo
 
-        keys3(1) = ysnow
-        keys3(2) = ycorrection
-        keys3(3) = ytemperature
+        keys3(1) = self%kw%ysnow
+        keys3(2) = self%kw%ycorrection
+        keys3(3) = self%kw%ytemperature
         call write_value( &
             child,  trim(label), keys3, &
             rbas%snow%correction%temperature, &
             b%snow%correction%temperature, switch &
         )
 
-        keys3(3) = ypet
+        keys3(3) = self%kw%ypet
         call write_value( &
             child,  trim(label), keys3, &
             rbas%snow%correction%evaporation, &
             b%snow%correction%evaporation, switch &
         )
 
-        keys3(3) = yrainfall
+        keys3(3) = self%kw%yrainfall
         call write_value( &
             child,  trim(label), keys3, &
             rbas%snow%correction%rainfall_melting, &
             b%snow%correction%rainfall_melting, switch &
         )
 
-        keys3(2) = ydegreeday
-        keys3(3) = ycoefficient
+        keys3(2) = self%kw%ydegreeday
+        keys3(3) = self%kw%ycoefficient
         call write_value( &
             child,  trim(label), keys3, &
             rbas%snow%degree_day%coefficient, &
             b%snow%degree_day%coefficient, switch &
         )
 
-        keys3(2) = ydegreeday
-        keys3(3) = ytemperature
+        keys3(2) = self%kw%ydegreeday
+        keys3(3) = self%kw%ytemperature
         call write_value( &
             child,  trim(label), keys3, &
             rbas%snow%degree_day%temperature, &
             b%snow%degree_day%temperature, switch &
         )
 
-        keys2(1) = ysnow
-        keys2(2) = yretention
+        keys2(1) = self%kw%ysnow
+        keys2(2) = self%kw%yretention
         call write_value( &
             child,  trim(label), keys2, &
             rbas%snow%max_retention, &
             b%snow%max_retention, switch &
         )
 
-        keys2(1) = ysnow
-        keys2(2) = ymelting
+        keys2(1) = self%kw%ysnow
+        keys2(2) = self%kw%ymelting
         call write_value( &
             child,  trim(label), keys2, &
             rbas%snow%soil_melting, &
             b%snow%soil_melting, switch &
         )
 
-        keys3(1) = ypumping
-        keys3(2) = yriver
-        keys3(3) = ycoefficient
+        keys3(1) = self%kw%ypumping
+        keys3(2) = self%kw%yriver
+        keys3(3) = self%kw%ycoefficient
         call write_value( &
             child,  trim(label), keys3, &
             rbas%pumping%river%coefficient, &
             b%pumping%river%coefficient, switch &
         )
 
-        keys3(3) = yrise
+        keys3(3) = self%kw%yrise
         call write_value( &
             child,  trim(label), keys3, &
             rbas%pumping%river%halflife_rise%time, &
             b%pumping%river%halflife_rise%time, switch &
         )
 
-        keys3(3) = yfall
+        keys3(3) = self%kw%yfall
         call write_value( &
             child,  trim(label), keys3, &
             rbas%pumping%river%halflife_fall%time, &
             b%pumping%river%halflife_fall%time, switch &
         )
 
-        keys3(2) = ygroundwater
-        keys3(3) = ycoefficient
+        keys3(2) = self%kw%ygroundwater
+        keys3(3) = self%kw%ycoefficient
         call write_value( &
             child,  trim(label), keys3, &
             rbas%pumping%gw%coefficient, &
             b%pumping%gw%coefficient, switch &
         )
 
-        keys3(3) = yrise
+        keys3(3) = self%kw%yrise
         call write_value( &
             child,  trim(label), keys3, &
             rbas%pumping%gw%halflife_rise%time, &
             b%pumping%gw%halflife_rise%time, switch &
         )
 
-        keys3(3) = yfall
+        keys3(3) = self%kw%yfall
         call write_value( &
             child,  trim(label), keys3, &
             rbas%pumping%gw%halflife_fall%time, &

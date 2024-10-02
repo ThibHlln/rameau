@@ -83,6 +83,8 @@ contains
 
         integer :: i
 
+        self%ngw_reservoir = 0
+
         do i = 1, self%nwatershed
             if (self%ngw_reservoir < size(self%watersheds(i)%gw%res)) then
                 self%ngw_reservoir = size(self%watersheds(i)%gw%res)

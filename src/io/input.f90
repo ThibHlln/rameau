@@ -27,6 +27,8 @@ module mod_input
         procedure, private :: parse_dates
         procedure :: add
         generic, public :: operator(+) => add
+        procedure :: copy
+        generic, public :: assignment(=) => copy
     end type
 
     type(separator) :: seps(2) = [ &
@@ -68,6 +70,28 @@ contains
         pos%nodata = t1%nodata
         pos%nwatershed = t1%nwatershed
     end function
+
+    subroutine copy(out_io, in_io)
+        class(input), intent(in) :: in_io
+        class(input), intent(inout) :: out_io
+
+        if (allocated(out_io%data)) deallocate(out_io%data)
+        if (allocated(in_io%data)) then
+            allocate(out_io%data, source=in_io%data)
+            out_io%data = in_io%data
+        endif
+        if (allocated(out_io%dates)) deallocate(out_io%dates)
+        if (allocated(in_io%dates)) then
+            allocate(out_io%dates, source=in_io%dates)
+            out_io%dates = in_io%dates
+        endif
+
+        out_io%ntimestep = in_io%ntimestep
+        out_io%nwatershed = in_io%nwatershed
+        out_io%nodata = in_io%nodata
+        out_io%start = in_io%start
+        out_io%delta = in_io%delta
+    end subroutine
 
     subroutine init_input(self, start, delta)
         class(input), intent(inout) :: self

@@ -124,8 +124,6 @@ contains
 
         integer :: iul
 
-        call init_keywords()
-
         open(file=trim(file_toml), action='write', newunit=iul)
         call com%dump(iul)
         call bas%dump_watershed(iul)
@@ -182,10 +180,15 @@ contains
 
         type(toml_context) :: context
 
+        type(keywords) :: kw
+
         call c_setlocale()
 
-        call init_keywords()
- 
+        call kw%init_keywords()
+
+        com%kw = kw
+        bas%kw = kw
+
         call load_bas_and_com(file_toml, com, bas, context, error)
         if (allocated(error)) return
 
@@ -249,7 +252,11 @@ contains
         type(common_record) :: com
         type(watershed_record) :: bas
 
-        call c_setlocale()
+        type(keywords) :: kw
+
+        call kw%init_keywords()
+
+        com%kw = kw
 
         com%name = sim_opts%name
         com%starting_date = sim_opts%starting_date
@@ -261,6 +268,7 @@ contains
         com%forecast = fcast_opts
 
         bas%watershed_tree = watershed_tree
+        bas%kw = kw
 
         call dump_bas_and_com(file_toml, com, bas)
     end subroutine

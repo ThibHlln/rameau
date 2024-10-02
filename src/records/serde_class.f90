@@ -4,6 +4,7 @@ module serde_class
     use tomlf, only : toml_table, toml_error, toml_load, toml_serializer, &
         toml_context
     use serde_error
+    use mod_keywords
 
     implicit none
     private
@@ -11,9 +12,8 @@ module serde_class
     public :: serde_record
 
     type, abstract :: serde_record
-
+        type(keywords) :: kw
     contains
-
         generic :: load => load_from_file, load_from_unit, load_from_toml
         procedure :: load_from_file
         procedure, private :: load_from_unit

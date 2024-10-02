@@ -2,7 +2,6 @@ module mod_write_value
     use stdlib_kinds, only : i8 => int64
     use mod_parameter
     use tomlf
-    use mod_keywords
     use mod_my_date
     use datetime_compat
 
@@ -60,6 +59,17 @@ contains
 
         type(childsptr), allocatable :: childs(:)
 
+        character(len=:), allocatable :: yval
+        character(len=:), allocatable :: ymin
+        character(len=:), allocatable :: ymax
+        character(len=:), allocatable :: yopti
+        character(len=:), allocatable :: ysameas
+
+        yval = "value"
+        ymin = "lower"
+        ymax = "upper"
+        yopti = "opti"
+        ysameas = "sameas"
 
         if (write_all) then
             if ( &

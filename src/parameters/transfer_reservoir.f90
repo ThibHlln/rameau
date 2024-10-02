@@ -15,8 +15,8 @@ module mod_transfer_reservoir
             ) &
         )
         type(overflow) :: overflow
-        real :: h = 0
-        real :: h_max
+        real :: h = 0.
+        real :: h_max = 0.
     contains
         procedure :: transf
     end type

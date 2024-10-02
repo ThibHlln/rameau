@@ -365,7 +365,6 @@ contains
         integer :: i
         integer :: id_bas, itmp
         integer :: ngw, nriv
-        real :: rtmp
 
         associate(watersheds => self%watershed_tree%watersheds)
 
@@ -499,7 +498,6 @@ contains
 
         integer :: i
         integer :: nriv
-        integer :: ngw
         character(len=:), allocatable :: message
         character(len=1000) :: yywatershed
         logical :: skip
