@@ -29,7 +29,7 @@ contains
         if (allocated(self%data)) deallocate(self%data)
         allocate(self%dates(self%ntimestep))
         allocate(self%data(self%ntimestep, self%nwatershed))
-        self%data(:, :) = 0.0
+        self%data = 0.0
     end subroutine allocate_from_integer
 
     subroutine transform(self, label)
@@ -37,15 +37,15 @@ contains
         character(len=*), intent(in) :: label
 
         if (label == "square root") then
-            where(self%data(:, :) /= self%nodata) self%data(:, :) = sqrt(self%data(:, :))
+            where(self%data /= self%nodata) self%data = sqrt(self%data)
         else if (label == "inverse") then
-            where(self%data(:, :) == 0) self%data(:, :) = self%nodata
-            where(self%data(:, :) /= self%nodata)  self%data(:, :) = 1 / self%data(:, :)
+            where(self%data == 0) self%data = self%nodata
+            where(self%data /= self%nodata)  self%data = 1 / self%data
         else if (label == "fifth root") then
-            where(self%data(:, :) /= self%nodata) self%data(:, :) = self%data(:, :) ** (1./5.)
+            where(self%data /= self%nodata) self%data = self%data ** (1./5.)
         else if (label == "log") then
-            where(self%data(:, :) == 0) self%data(:, :) = self%nodata
-            where(self%data(:, :) /= self%nodata) self%data(:, :) = log(self%data(:, :))
+            where(self%data == 0) self%data = self%nodata
+            where(self%data /= self%nodata) self%data = log(self%data)
         endif
     end subroutine transform
 
