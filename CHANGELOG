@@ -1,6 +1,9 @@
 # Changelog
 
-## [unreleased]
+## [0.0.4]
+
+# Fixed
+- Fix big bug with leapyear when issuing a forecast...
 
 ## [0.0.3] - 2024-10-02
 
@@ -23,7 +26,7 @@ collection related to meteo zones and weights
 - Refactoring of some Fortran/C++ wrappers
 - Refactor internal fortran forecast and optimization settings
 
-# Fixes
+# Fixed
 - Fix various leak memories
 - Default time step to one day if single date in meteorological data
 - Fix possible incorrect observation in forecast halflife correction
