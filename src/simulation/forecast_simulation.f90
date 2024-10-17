@@ -375,16 +375,13 @@ contains
         associate(oc => self%outputc)
 
         do i = 1, nmembers
-            ! For each member, update of the scope while keeeping the dates
+            ! For each member, update of the scope while keeping the dates
             inputc_save = self%inputc
-            if ( &
-                isLeapYear(self%fcast%emit_year) .and. &
-                (self%fcast%month == 2) .and.  &
-                (self%fcast%day == 29) &
-            ) then
-                day = 28
-            else
-                day = 29
+            day = self%fcast%day
+            if (isLeapYear(self%fcast%emit_year) .and. (self%fcast%month == 2) .and. (self%fcast%day == 29)) then 
+                if (.not. isLeapYear(self%year_members(i))) then
+                    day = 28
+                endif
             endif
             date = datetime( &
                 year=self%year_members(i), &
@@ -403,7 +400,6 @@ contains
 
             if (self%fcast%norain .and. (i == 1)) then
                 self%inputc%rainfall%data(:, :) = 0.0
-                self%inputc%pet%data(:, :) = 0.0
                 if (allocated(self%inputc%snow%data)) deallocate(self%inputc%snow%data)
                 if (allocated(self%inputc%temperature%data)) deallocate(self%inputc%temperature%data)
             endif

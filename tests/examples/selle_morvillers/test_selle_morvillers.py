@@ -237,6 +237,17 @@ class TestForecastSelleMorvillers(unittest.TestCase):
         self.assertEqual(len(data.columns), 6)
         self.assertGreater(data.iloc[0, 0], 0.4)
     
+    def test_same_forecast(self):
+        sim1 = self.model.run_forecast(
+            emission_date=datetime.datetime(2000, 1, 1),
+            scope=datetime.timedelta(days=90),
+            year_members=[2000]
+        )
+        data1 = sim1.get_forecast_output().xs(key=2000, level='member', axis=1)
+        sim = self.model.run_simulation()
+        data2 = sim.get_output().loc[data1.index, :]
+        pd.testing.assert_frame_equal(data1, data2)
+    
     def tearDown(self):
         os.chdir(os.path.dirname(__file__))
 
