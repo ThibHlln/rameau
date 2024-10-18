@@ -20,16 +20,17 @@ class Input(AbstractWrapper):
     
     Parameters
     ----------
-    data : `ndarray`.
+    data: `ndarray`.
         Two-dimensional array containing the time series to store. Rows
         corresponds to the dates and columns corresponds to the number of
-        watersheds of the model.
-    dates : `DatetimeIndex`, optional.
-        Dates of the time series represented as a
-        `DatetimeIndex`. If not provided, a
-        default daily datetime index starting from 1900-01-01.
-    nodata : `float`, optional.
-        Value corresponding to missing data in the two-dimensional array.
+        available input time series.
+
+    dates: `DatetimeIndex`, optional.
+        Dates of the time series. Default value corresponds to a daily
+        `DatetimeIndex` starting from 1900-01-01.
+
+    nodata: `float`, optional.
+        Missing data value.
     
     Returns
     -------
@@ -65,6 +66,13 @@ class Input(AbstractWrapper):
     
     @property
     def nodata(self) -> float:
+        """
+        Missing data value.
+
+        Returns
+        -------
+        `float`
+        """
         return self._m.getNodata()
 
     @nodata.setter
@@ -73,6 +81,13 @@ class Input(AbstractWrapper):
 
     @property
     def dates(self) -> pd.DatetimeIndex:
+        """
+        Dates of the time series.
+
+        Returns
+        -------
+        `float`
+        """
         dates = []
         for date_f in self._m.getDates():
             dates.append(self._get_date(date_f.getDatetime()))
@@ -99,6 +114,13 @@ class Input(AbstractWrapper):
 
     @property
     def data(self) -> np.ndarray:
+        """
+        Two-dimensional array containing the time series to store.
+
+        Returns
+        -------
+        `ndarray`
+        """
         return self._m.getData()
 
     @data.setter

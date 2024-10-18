@@ -41,7 +41,7 @@ class TestInputFormat(unittest.TestCase):
     
     def test_default_starting_date(self):
         foo = InputFormat()
-        self.assertEqual(foo.starting_date, datetime.datetime(9999, 12, 31))
+        self.assertEqual(foo.starting_date, datetime.datetime(1900, 1, 1))
     
     def test_pickle(self):
         import pickle

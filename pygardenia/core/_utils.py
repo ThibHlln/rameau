@@ -1,5 +1,6 @@
 import datetime
 import functools
+from pygardenia.core import Parameter
 
 # Decorator of getter property
 # Convert C++ subclass in Python class
@@ -20,14 +21,20 @@ def wrap_property(cls):
 def _get_datetime(func):
     def factory(self, *args):
         v = func(self, *args)
-        return datetime.datetime(
+        toto = datetime.datetime(
             v["year"], v["month"], v["day"],
             v["hour"], v["minute"], v["second"]
         )
+
+        if toto == datetime.datetime(9999, 12 ,31):
+            return
+        return toto
     return factory
 
 def _set_datetime(func):
     def factory(self, v):
+        if v == None:
+            v = datetime.datetime(9999, 12 ,31)
         _check_datetime(v)
         v2 = {
             "year":v.year, "month":v.month, "day":v.day,
@@ -49,6 +56,12 @@ def rgetattr(obj, attr, *args):
 
 def _raise_type_error(var):
     raise TypeError(f"Type {type(var)} not allowed.")
+
+def _build_parameter(var):
+    if isinstance(var, float) or isinstance(var, int):
+        return Parameter(value=var)
+    else:
+        return _build_type(var, Parameter)
 
 def _build_type(var, Partype):
     if isinstance(var, dict):

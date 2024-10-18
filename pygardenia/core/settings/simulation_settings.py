@@ -17,10 +17,13 @@ class SimulationSettings(AbstractWrapper):
     Parameters
     ----------
     name: `str`, optional
-        Name of the simulation.
+        Name of the simulation. This name is included to the outputs directory's
+        name. If omitted, default to "simulation".
 
     starting_date: `datetime.datetime`, optional
-        Starting date of the simulation.
+        Starting date of the simulation. This date needs to be contained in the
+        rainfall model input dates. If None, default to the starting date of 
+        the rainfall input data.
 
     spinup_settings: `dict` or `SpinupSettings`, optional
         Spinup settings of the simulation. See `SpinupSettings` for details.

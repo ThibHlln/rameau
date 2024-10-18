@@ -21,8 +21,14 @@ class _InputDescriptor():
     """
     Input descriptor
     """
-    def __init__(self, id):
+    def __init__(self, id, doc):
         self._id = id
+        self.__doc__ = f"""{doc}
+
+            Returns
+            -------
+            `Input`
+            """
 
     @wrap_property(Input)
     def __get__(self, instance, type=None) -> Input:
@@ -47,32 +53,32 @@ class InputCollection(AbstractWrapper):
 
     Parameters
     ----------
-    rainfall : `ndarray`, `Input` or `DataFrame`
-        Time series of rainfall (mm).
+    rainfall: `ndarray`, `Input` or `DataFrame`
+        Rainfall time series (mm).
 
-    pet : `ndarray`, `Input` or `DataFrame`
-        Time series of potential evapotranspiration in mm.
+    pet: `ndarray`, `Input` or `DataFrame`
+        |PET| time series (mm).
 
-    temperature : `ndarray`, `Input` or `DataFrame`, optional
-        Time series of temperature (°C).
+    temperature: `ndarray`, `Input` or `DataFrame`, optional
+        Temperature time series (°C).
 
-    snow : `ndarray`, `Input` or `DataFrame`, optional
-        Time series of snow (mm).
+    snow: `ndarray`, `Input` or `DataFrame`, optional
+        Snow time series (mm).
 
-    riverobs : `ndarray`, `Input` or `DataFrame`, optional
-        Time series of riverflow observation (m3/s).
+    riverobs: `ndarray`, `Input` or `DataFrame`, optional
+        Observed river flow time series (m3/s).
 
-    groundwaterobs : `ndarray`, `Input` or `DataFrame`, optional
-        Time series of groundwater level observation (m NGF).
+    groundwaterobs: `ndarray`, `Input` or `DataFrame`, optional
+        Observed groundwater level time series (m).
 
-    riverpumping : `ndarray`, `Input` or `DataFrame`, optional
-        Time series of river pumping (m3/s).
+    riverpumping: `ndarray`, `Input` or `DataFrame`, optional
+        River pumping time series (m3/s).
 
-    groundwaterpumping : `ndarray`, `Input` or `DataFrame`, optional
-        Time series of groundwater level pumping (m3/s)
+    groundwaterpumping:  `ndarray`, `Input` or `DataFrame`, optional
+        Groundwater pumping time series (m3/s)
 
-    dates : `DatetimeIndex`, optional
-        If present, overrides the dates of all the inputs in the collection.
+    dates: `DatetimeIndex`, optional
+        If provided, overrides the dates of all the inputs in the collection.
     
     Returns
     -------
@@ -80,12 +86,9 @@ class InputCollection(AbstractWrapper):
     
     Notes
     -----
-    The consistency between each inputs (i.e. shapes of dates and data) is done
-    when setting the collection of inputs to the `Model` either through the
-    constructor or by attribute assignment.
-
-    Columns number in `Meteo` correspond to the column number of the data stored
-    in the rainfall, pet, snow and temperature inputs.
+    The consistency between each inputs (i.e. shapes of dates and data) is
+    checked when setting the collection of inputs to the `Model` either through
+    the constructor or by attribute assignment.
     """
 
     _computed_attributes = (
@@ -95,14 +98,30 @@ class InputCollection(AbstractWrapper):
         "file_paths", "input_format"
     )
     _c_class = CInputCollection
-    rainfall: Input = _InputDescriptor(0)
-    pet: Input = _InputDescriptor(1)
-    temperature: Input = _InputDescriptor(2)
-    snow: Input = _InputDescriptor(3)
-    riverobs: Input = _InputDescriptor(4)
-    groundwaterobs: Input = _InputDescriptor(5)
-    riverpumping: Input = _InputDescriptor(6)
-    groundwaterpumping: Input = _InputDescriptor(7)
+    rainfall: Input = _InputDescriptor(
+        0, "Rainfall time series (mm)."
+    )
+    pet: Input = _InputDescriptor(
+        1, "|PET| time series (mm)."
+    )
+    temperature: Input = _InputDescriptor(
+        2, "Temperature time series (°C)"
+    )
+    snow: Input = _InputDescriptor(
+        3, "Snow time series (mm)"
+    )
+    riverobs: Input = _InputDescriptor(
+        4, "Observed river flow time series (m3/s)"
+    )
+    groundwaterobs: Input = _InputDescriptor(
+        5, "Observed groundwater level time series (m)"
+    )
+    riverpumping: Input = _InputDescriptor(
+        6, "River pumping time series (m3/s)"
+    )
+    groundwaterpumping: Input = _InputDescriptor(
+        7, "Groundwater pumping time series (m3/s)"
+    )
 
     def __init__(
             self,
@@ -176,32 +195,33 @@ class InputCollection(AbstractWrapper):
 
         Parameters
         ----------
-        rainfall : `str`, optional
-            File path to rainfall data file.
+        rainfall: `str`
+            Rainfall data file path.
 
-        pet : `str`, optional
-            File path to |PET| data file.
+        pet: `str`
+            |PET data file path.
 
-        temperature : `str`, optional
-            File path to temperature data file.
+        temperature: `str`, optional
+            Temperature data file path. Default to empty string.
 
-        snow : `str`, optional
-            File path to snow data file.
+        snow: `str`, optional
+            Snow data file path. Default to empty string.
 
-        riverobs : `str`, optional
-            File path to river flow observation data file.
+        riverobs: `str`, optional
+            Observed river flow data file path. Default to empty string.
 
-        groundwaterobs : `str`, optional
-            File path to groundwater level observation data file.
+        groundwaterobs: `str`, optional
+            Observed groundwater level data file path. Default to empty string.
 
-        riverpumping : `str`, optional
-            File path to river pumping data file.
+        riverpumping: `str`, optional
+            River pumping data file path. Default to empty string.
 
-        groundwaterpumping : `str`, optional
-            File path to groundwater pumping data file.
+        groundwaterpumping: `str`, optional
+            Groundwater pumping data file path. Default to empty string.
         
-        input_format : `dict` or `InputFormat`, optional
-            Inputs format.
+        input_format: `dict` or `InputFormat`, optional
+            Input data file format. Default to None. See `InputFormat`
+            for details.
 
         Returns
         -------
@@ -232,6 +252,12 @@ class InputCollection(AbstractWrapper):
     @property
     @wrap_property(InputFormat)
     def input_format(self) -> InputFormat:
+        """Input data file format.
+
+        Returns
+        -------
+        `InputFormat`
+        """
         return self._m.getInputFormat()
 
     @input_format.setter
@@ -241,6 +267,12 @@ class InputCollection(AbstractWrapper):
     @property
     @wrap_property(FilePaths)
     def file_paths(self) -> FilePaths:
+        """Input data file paths.
+
+        Returns
+        -------
+         `FilePaths`
+        """
         return self._m.getFiles()
 
     @file_paths.setter

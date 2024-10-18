@@ -10,7 +10,7 @@ from pygardenia.core import Parameter
 from pygardenia.core._abstract_wrapper import AbstractWrapper
 
 from pygardenia._typing import ParameterType
-from pygardenia.core._utils import _build_type, wrap_property, _check_literal
+from pygardenia.core._utils import _build_parameter, wrap_property, _check_literal
 
 class OverflowParameters(AbstractWrapper):
     """Overflow parameters.
@@ -54,9 +54,9 @@ class OverflowParameters(AbstractWrapper):
         self._init_c()
 
         if halflife is not None:
-            self.halflife = _build_type(halflife, Parameter)
+            self.halflife = _build_parameter(halflife)
         if threshold is not None:
-            self.threshold = _build_type(threshold, Parameter)
+            self.threshold = _build_parameter(threshold)
         
         _check_literal(loss, ["no", "groundwater", "loss"])
         self.loss = loss

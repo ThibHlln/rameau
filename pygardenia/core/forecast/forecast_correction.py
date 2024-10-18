@@ -1,5 +1,5 @@
 """
-Halflife correction.
+Parameters for assimilation schemes or output correction methods
 """
 
 from typing import Union, Optional, Literal
@@ -12,12 +12,24 @@ from pygardenia.core._utils import _build_type, wrap_property
 
 class ForecastCorrection(AbstractWrapper):
     """
-    Halflife correction.
-    
+    Parameters for assimilation schemes or output correction methods
+    if simulated river flow and/or groundwater level are corrected
+    with respect to observations when a forecast is issued.
+
     Parameters
     ----------
-    river: dict or :py:class:`pygardenia.core.forecast.ForecastParameter`, optional
-    groundwater: dict or :py:class:`pygardenia.core.forecast.ForecastParameter`, optional
+    river : dict or `ForecastParameter`, optional
+        Forecast correction parameters for river flows.
+
+    groundwater : dict or `ForecastParameter`, optional
+        Forecast correction parameters for groundwater levels.
+    
+    da_priority : str
+        Priority variable when using ensemble kalman filter (experimental)
+
+    Returns
+    -------
+    `ForecastCorrection`
     """
 
     _computed_attributes = 'river', 'groundwater', 'da_priority'
@@ -25,9 +37,9 @@ class ForecastCorrection(AbstractWrapper):
 
     def __init__(
             self,
-            da_priority: Literal["riverflow", "watertable"] = 'riverflow',
             river: Optional[Union[dict, ForecastParameter]] = None,
             groundwater: Optional[Union[dict, ForecastParameter]] = None,
+            da_priority: Literal["riverflow", "watertable"] = 'riverflow',
         ) -> None: 
         self._init_c()
 
@@ -44,6 +56,13 @@ class ForecastCorrection(AbstractWrapper):
         
     @property
     def da_priority(self) -> str:
+        """
+        Priority variable when using ensemble kalman filter (experimental).
+
+        Returns
+        -------
+        `str`
+        """
         return self._m.getDAPriority()
 
     @da_priority.setter
@@ -53,6 +72,13 @@ class ForecastCorrection(AbstractWrapper):
     @property
     @wrap_property(ForecastParameter)
     def river(self) -> ForecastParameter:
+        """
+        Forecast correction parameters for river flows.
+
+        Returns
+        -------
+        `ForecastParameter`
+        """
         return self._m.getRiver()
 
     @river.setter
@@ -62,6 +88,13 @@ class ForecastCorrection(AbstractWrapper):
     @property
     @wrap_property(ForecastParameter)
     def groundwater(self) -> ForecastParameter:
+        """
+        Forecast correction parameters for groundwater levels.
+
+        Returns
+        -------
+        `ForecastParameter`
+        """
         return self._m.getGroundwater()
 
     @groundwater.setter

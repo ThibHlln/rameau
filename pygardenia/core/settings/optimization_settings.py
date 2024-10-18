@@ -19,7 +19,7 @@ class OptimizationSettings(AbstractWrapper):
     Parameters
     ----------
     maxit: `int`, optional
-        Number of iterations for the optimisation algorithm.
+        Number of iterations for the Rosenbrock algorithm.
 
     starting_date: `datetime.datetime`, optional
         The date and time defining the start of the period to consider
@@ -112,6 +112,11 @@ class OptimizationSettings(AbstractWrapper):
         sequence of watersheds specified in the `Tree`. If not
         provided, all gauged watersheds are considered.
     
+    verbose : `bool`, optional
+        True if the verbose mode is activated. The verbose mode
+        print the iteration number and the associated objective 
+        function value.
+    
     Returns
     -------
     `OptimizationSettings`
@@ -176,6 +181,14 @@ class OptimizationSettings(AbstractWrapper):
     @property
     @_get_datetime
     def starting_date(self) -> datetime.datetime:
+        """
+        The date and time defining the start of the period to consider
+        in the input data for the optimisation run.
+
+        Returns
+        -------
+        `datetime.datetime`
+        """
         return self._m.getStartingDate()
 
     @starting_date.setter
@@ -186,6 +199,14 @@ class OptimizationSettings(AbstractWrapper):
     @property
     @_get_datetime
     def ending_date(self) -> datetime.datetime:
+        """
+        The date and time defining the end of the period to consider
+        in the input data for the optimisation run.
+
+        Returns
+        -------
+        `datetime.datetime`
+        """
         return self._m.getEndingDate()
 
     @ending_date.setter
@@ -195,6 +216,14 @@ class OptimizationSettings(AbstractWrapper):
 
     @property
     def method(self) -> str:
+        """
+        The approach to use when several gauged watersheds need to
+        be considered in the optimisation run.
+
+        Returns
+        -------
+        `str`
+        """
         return self._m.getMethod()
 
     @method.setter
@@ -203,6 +232,14 @@ class OptimizationSettings(AbstractWrapper):
 
     @property
     def transformation(self) -> str:
+        """
+        The function to apply to transform the observed and predicted
+        river flow before computing the objective function.
+
+        Returns
+        -------
+        `str`
+        """
         return self._m.getTransformation()
 
     @transformation.setter
@@ -211,6 +248,14 @@ class OptimizationSettings(AbstractWrapper):
 
     @property
     def river_objective_function(self) -> str:
+        """
+        The objective function to use to compare the observed and
+        predicted river flow.
+        
+        Returns
+        -------
+        `str`
+        """
         return self._m.getObjectiveFunction()
 
     @river_objective_function.setter
@@ -219,6 +264,14 @@ class OptimizationSettings(AbstractWrapper):
 
     @property
     def selected_watersheds(self) -> list[int]:
+        """
+        The indices of the watersheds to consider in the
+        optimisation run
+
+        Returns
+        -------
+        `list`
+        """
         return self._m.getSelectedWatersheds()
 
     @selected_watersheds.setter
@@ -228,6 +281,13 @@ class OptimizationSettings(AbstractWrapper):
 
     @property
     def maxit(self) -> int:
+        """
+        Number of iterations for the Rosenbrock algorithm.
+
+        Returns
+        -------
+        `int`
+        """
         return self._m.getMaxit()
 
     @maxit.setter
@@ -236,6 +296,13 @@ class OptimizationSettings(AbstractWrapper):
 
     @property
     def verbose(self) -> bool:
+        """
+        True if the verbose mode is activated.
+
+        Returns
+        -------
+        `bool`
+        """
         return self._m.getVerbose()
 
     @verbose.setter

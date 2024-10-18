@@ -29,7 +29,7 @@ class TestForecastParameter(unittest.TestCase):
     def test_default_keywords(self):
         foo = ForecastParameter()
         self.assertEqual(foo.halflife, 0.0)
-        self.assertEqual(foo.kalman_date, datetime.datetime(9999, 12, 31))
+        self.assertEqual(foo.kalman_date, None)
     
     def test_type_error(self):
         class DummyType:

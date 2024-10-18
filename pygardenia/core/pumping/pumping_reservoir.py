@@ -8,7 +8,7 @@ from pygardenia.core.parameter import Parameter
 from pygardenia.core._abstract_wrapper import AbstractWrapper
 
 from pygardenia._typing import ParameterType
-from pygardenia.core._utils import _build_type, wrap_property
+from pygardenia.core._utils import _build_parameter, wrap_property
 
 class PumpingReservoir(AbstractWrapper):
     """
@@ -16,12 +16,14 @@ class PumpingReservoir(AbstractWrapper):
     
     Parameters
     ----------
-    coefficient: dict or :py:class:`pygardenia.core.Parameter`, optional
-    halflife_fall: dict or :py:class:`pygardenia.core.Parameter`, optional
-    halflife_rise: dict or :py:class:`pygardenia.core.Parameter`, optional
+    coefficient: dict or `Parameter`, optional
+
+    halflife_fall: dict or `Parameter`, optional
+    
+    halflife_rise: dict or `Parameter`, optional
     """
 
-    _computed_attributes = ("coefficient", "halflife_fall", "halflife_rise")
+    _computed_attributes = "coefficient", "halflife_fall", "halflife_rise"
     _c_class = CPumpingReservoir
 
     def __init__(
@@ -33,11 +35,11 @@ class PumpingReservoir(AbstractWrapper):
         self._init_c()
 
         if coefficient is not None:
-            self.coefficient = _build_type(coefficient, Parameter)
+            self.coefficient = _build_parameter(coefficient)
         if halflife_fall is not None:
-            self.halflife_fall = _build_type(halflife_fall, Parameter)
+            self.halflife_fall = _build_parameter(halflife_fall)
         if halflife_rise is not None:
-            self.halflife_rise = _build_type(halflife_rise, Parameter)
+            self.halflife_rise = _build_parameter(halflife_rise)
     
     @property
     @wrap_property(Parameter)

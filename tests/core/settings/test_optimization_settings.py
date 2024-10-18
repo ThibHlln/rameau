@@ -55,7 +55,7 @@ class TestOptimizationSettings(unittest.TestCase):
     
     def test_default_starting_date(self):
         opt = OptimizationSettings()
-        self.assertEqual(opt.starting_date, datetime.datetime(9999, 12, 31))
+        self.assertEqual(opt.starting_date, None)
     
     def test_pickle(self):
         import pickle

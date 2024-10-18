@@ -8,7 +8,7 @@ from pygardenia.core.parameter import Parameter
 from pygardenia.core._abstract_wrapper import AbstractWrapper
 
 from pygardenia._typing import ParameterType
-from pygardenia.core._utils import _build_type, wrap_property
+from pygardenia.core._utils import _build_parameter, wrap_property
 
 class StorageParameters(AbstractWrapper):
     """Storage parameters
@@ -16,7 +16,7 @@ class StorageParameters(AbstractWrapper):
     Parameters
     ----------
     coefficient : `dict` or `Parameter`, optional
-        Storage coefficient (%)
+        Storage coefficient (%).
 
     regression: bool, optional
         If True, storage coefficient will be optimized by regression. If False
@@ -37,13 +37,19 @@ class StorageParameters(AbstractWrapper):
         self._init_c()
 
         if coefficient is not None:
-            self.coefficient = _build_type(coefficient, Parameter)
+            self.coefficient = _build_parameter(coefficient)
         
         self.regression = regression
     
     @property
     @wrap_property(Parameter)
     def coefficient(self) -> Parameter:
+        """_summary_
+
+        Returns
+        -------
+            _description_
+        """
         return self._m.getCoefficient()
 
     @coefficient.setter
@@ -52,6 +58,12 @@ class StorageParameters(AbstractWrapper):
 
     @property
     def regression(self) -> bool:
+        """_summary_
+
+        Returns
+        -------
+            _description_
+        """
         return self._m.getRegression()
 
     @regression.setter

@@ -13,7 +13,7 @@ from pygardenia.core.groundwater import StorageParameters, GroundwaterReservoir
 from pygardenia.core._abstract_wrapper import AbstractWrapper
 
 from pygardenia._typing import ParameterType
-from pygardenia.core._utils import _build_type, wrap_property
+from pygardenia.core._utils import _build_type, wrap_property, _build_parameter
 
 class GroundwaterParameters(AbstractWrapper):
     """ Groundwater parameters.
@@ -66,7 +66,7 @@ class GroundwaterParameters(AbstractWrapper):
         if storage is not None:
             self.storage = _build_type(storage, StorageParameters)
         if base_level is not None:
-            self.base_level = _build_type(base_level, Parameter)
+            self.base_level = _build_parameter(base_level)
         
         self.weight = weight
         self.obslim = obslim

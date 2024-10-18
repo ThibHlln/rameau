@@ -8,7 +8,7 @@ from pygardenia.core import Parameter
 from pygardenia.core._abstract_wrapper import AbstractWrapper
 
 from pygardenia._typing import ParameterType
-from pygardenia.core._utils import _build_type, wrap_property
+from pygardenia.core._utils import _build_parameter, wrap_property
 
 class CorrectionParameters(AbstractWrapper):
     """Correction parameters used when runing a simulation.
@@ -75,11 +75,11 @@ class CorrectionParameters(AbstractWrapper):
         self._init_c()
 
         if area is not None:
-            self.area = _build_type(area, Parameter)
+            self.area = _build_parameter(area)
         if pet is not None:
-            self.pet = _build_type(pet, Parameter)
+            self.pet = _build_parameter(pet)
         if rainfall is not None:
-            self.rainfall = _build_type(rainfall, Parameter)
+            self.rainfall = _build_parameter(rainfall)
     
     @property
     @wrap_property(Parameter)

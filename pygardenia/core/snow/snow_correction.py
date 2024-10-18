@@ -8,7 +8,7 @@ from pygardenia.core import Parameter
 from pygardenia.core._abstract_wrapper import AbstractWrapper
 
 from pygardenia._typing import ParameterType
-from pygardenia.core._utils import _build_type, wrap_property
+from pygardenia.core._utils import _build_parameter, wrap_property
 
 class SnowCorrectionParameters(AbstractWrapper):
     """Correction parameters applied to snow melting physical processes.
@@ -42,11 +42,11 @@ class SnowCorrectionParameters(AbstractWrapper):
         self._init_c()
 
         if pet is not None:
-            self.pet = _build_type(pet, Parameter)
+            self.pet = _build_parameter(pet)
         if temperature is not None:
-            self.temperature = _build_type(temperature, Parameter)
+            self.temperature = _build_parameter(temperature)
         if rainfall is not None:
-            self.rainfall = _build_type(rainfall, Parameter)
+            self.rainfall = _build_parameter(rainfall)
     
     @property
     @wrap_property(Parameter)

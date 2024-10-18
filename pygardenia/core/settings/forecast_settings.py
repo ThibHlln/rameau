@@ -49,6 +49,7 @@ class ForecastSettings(AbstractWrapper):
         =================  =========================================
 
     pumping_date: `datetime.datetime`, optional
+        The date and time for which to start pumping.
 
     quantiles_output: `bool`, optional
         Whether to reduce the forecast ensemble members to specific

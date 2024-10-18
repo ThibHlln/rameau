@@ -6,7 +6,7 @@ from pygardenia.wrapper import CRiver
 
 from pygardenia.core.parameter import Parameter
 from pygardenia.core._abstract_wrapper import AbstractWrapper
-from pygardenia.core._utils import _build_type, wrap_property
+from pygardenia.core._utils import _build_type, wrap_property, _build_parameter
 
 from pygardenia._typing import ParameterType
 
@@ -58,13 +58,13 @@ class RiverParameters(AbstractWrapper):
         self._init_c()
 
         if area is not None:
-            self.area = _build_type(area, Parameter)
+            self.area = _build_parameter(area)
         if minimum_riverflow is not None:
-            self.minimum_riverflow = _build_type(minimum_riverflow, Parameter)
+            self.minimum_riverflow = _build_parameter(minimum_riverflow)
         if concentration_time is not None:
-            self.concentration_time = _build_type(concentration_time, Parameter)
+            self.concentration_time = _build_parameter(concentration_time)
         if propagation_time is not None:
-            self.propagation_time = _build_type(propagation_time, Parameter)
+            self.propagation_time = _build_parameter(propagation_time)
         
         self.obslim = obslim
         self.weight = float(weight)

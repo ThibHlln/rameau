@@ -17,8 +17,10 @@ class Pumping(AbstractWrapper):
     
     Parameters
     ----------
-    river: dict or :py:class:`pygardenia.core.pumping.PumpingReservoir`, optional
-    groundwater: dict or :py:class:`pygardenia.core.pumping.PumpingReservoir`, optional
+    river: dict or `PumpingReservoir`, optional
+
+    groundwater: dict or `PumpingReservoir`, optional
+
     """
 
     _computed_attributes = ("river", "groundwater")

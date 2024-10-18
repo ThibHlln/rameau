@@ -8,7 +8,7 @@ from pygardenia.core import Parameter
 from pygardenia.core._abstract_wrapper import AbstractWrapper
 
 from pygardenia._typing import ParameterType
-from pygardenia.core._utils import _build_type, wrap_property
+from pygardenia.core._utils import _build_parameter, wrap_property
 
 class DegreeDayParameters(AbstractWrapper):
     """Degree day model parameters.
@@ -49,9 +49,9 @@ class DegreeDayParameters(AbstractWrapper):
         self._init_c()
 
         if coefficient is not None:
-            self.coefficient = _build_type(coefficient, Parameter)
+            self.coefficient = _build_parameter(coefficient)
         if temperature is not None:
-            self.temperature = _build_type(temperature, Parameter)
+            self.temperature = _build_parameter(temperature)
     
     @property
     @wrap_property(Parameter)

@@ -14,9 +14,15 @@ class ForecastParameter(AbstractWrapper):
     
     Parameters
     ----------
-    halflife : float, optional
-        Float corresponding to the halflife value.
-    kalman_date : datetime.datetime, optional
+    halflife : `float`, optional
+        Halflife value (time step).
+
+    kalman_date : `datetime`, optional
+        Starting date for the ensemble kalman filter (experimental).
+
+    Returns
+    -------
+    `ForecastParameter`
     """
 
     _computed_attributes = 'halflife', 'kalman_date'
@@ -38,6 +44,13 @@ class ForecastParameter(AbstractWrapper):
     
     @property
     def halflife(self) -> float:
+        """
+        Halflife value (time step).
+
+        Returns
+        -------
+        `float`
+        """
         return self._m.getHalflife()
     
     @halflife.setter
@@ -47,6 +60,13 @@ class ForecastParameter(AbstractWrapper):
     @property
     @_get_datetime
     def kalman_date(self) -> datetime.datetime:
+        """
+        Starting date for the ensemble kalman filter (experimental).
+
+        Returns
+        -------
+        `datetime`
+        """
         return self._m.getKalmanDate()
 
     @kalman_date.setter

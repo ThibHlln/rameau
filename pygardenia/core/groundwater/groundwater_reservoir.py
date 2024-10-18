@@ -11,7 +11,7 @@ from pygardenia.core import OverflowParameters
 from pygardenia.core._abstract_wrapper import AbstractWrapper
 
 from pygardenia._typing import ParameterType
-from pygardenia.core._utils import _build_type, wrap_property
+from pygardenia.core._utils import _build_type, wrap_property, _build_parameter
 
 class GroundwaterReservoir(AbstractWrapper):
     """Groundwater reservoir.
@@ -49,11 +49,11 @@ class GroundwaterReservoir(AbstractWrapper):
         self._init_c()
 
         if halflife_baseflow is not None:
-            self.halflife_baseflow = _build_type(halflife_baseflow, Parameter)
+            self.halflife_baseflow = _build_parameter(halflife_baseflow)
         if halflife_drainage is not None:
-            self.halflife_drainage = _build_type(halflife_drainage, Parameter)
+            self.halflife_drainage = _build_parameter(halflife_drainage)
         if exchanges is not None:
-            self.exchanges = _build_type(exchanges, Parameter)
+            self.exchanges = _build_parameter(exchanges)
         if overflow is not None:
             self.overflow = _build_type(overflow, OverflowParameters)
         
@@ -62,6 +62,12 @@ class GroundwaterReservoir(AbstractWrapper):
     @property
     @wrap_property(Parameter)
     def halflife_baseflow(self) -> Parameter:
+        """_summary_
+
+        Returns
+        -------
+            _description_
+        """
         return self._m.getHalflifeBaseflow()
 
     @halflife_baseflow.setter
@@ -71,6 +77,12 @@ class GroundwaterReservoir(AbstractWrapper):
     @property
     @wrap_property(Parameter)
     def halflife_drainage(self) -> Parameter:
+        """_summary_
+
+        Returns
+        -------
+            _description_
+        """
         return self._m.getHalflifeDrainage()
 
     @halflife_drainage.setter
@@ -80,6 +92,12 @@ class GroundwaterReservoir(AbstractWrapper):
     @property
     @wrap_property(Parameter)
     def exchanges(self) -> Parameter:
+        """_summary_
+
+        Returns
+        -------
+            _description_
+        """
         return self._m.getExchanges()
 
     @exchanges.setter
@@ -89,6 +107,12 @@ class GroundwaterReservoir(AbstractWrapper):
     @property
     @wrap_property(OverflowParameters)
     def overflow(self) -> OverflowParameters:
+        """_summary_
+
+        Returns
+        -------
+            _description_
+        """
         return self._m.getOverflow()
 
     @overflow.setter
@@ -118,7 +142,6 @@ class GroundwaterReservoir(AbstractWrapper):
 
         Parameters
         ----------
-
         seepage : `float`
             Seepage (mm)
         
