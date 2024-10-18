@@ -2,6 +2,11 @@
 
 ## [0.0.4]
 
+# Changes
+- API datetime return None by default
+- Change starting_date input format to 1900-01-01 by default
+- Float values allowed as parameter when building objects
+
 # Fixed
 - Fix big bug with leapyear when issuing a forecast...
 
