@@ -1,0 +1,21 @@
+Symbol,Definition,Unit
+:math:`R`,Precipitation,mm
+:math:`E_p`,|PET|,mm
+:math:`T_a`,Air temperature,mm
+:math:`R_{snow}`,Snow,mm
+:math:`E_a^{snow}`,Snow |AET|,mm
+:math:`E_u^{snow}`,Snow |UPET|,mm
+:math:`S_r^{snow}`,Snow runoff,mm
+:math:`M_{snow}`,Snow melting,mm
+:math:`M_{soil}^{snow}`,Snow melting towards the soil,mm
+:math:`M_{p}^{soil}`,|PET| acting on the soil,mm
+:math:`R_{soil}`,Precipitation reaching the soil,mm
+:math:`E_a^{soil}`,|AET| from the soil,mm
+:math:`E_u`,|UPET|,mm
+:math:`R_e`,Effective rainfall,mm
+:math:`Q_r`,Surface runoff,mm
+:math:`I`,Infiltration,mm
+:math:`Q_{ot}`,Transfer reservoir overflow,mm
+:math:`Q_{base}^{i}`,Base flow from the ith groundwater reservoir,mm
+:math:`Q_{drain}^{i]`,Bottom drainage from the ith groundwater reservoir,mm
+:math:`Q_{ogw}^{i}`,Transfer reservoir overflow,mm

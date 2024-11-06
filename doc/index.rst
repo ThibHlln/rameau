@@ -28,7 +28,7 @@ Pygardenia documentation
       :link-type: doc
 
       The user guide provides in-depth information on the
-      key concept of |pygardenia| with useful backround
+      key concept of |pygardenia| with useful background
       information and explanation.
 
    .. grid-item-card:: API reference

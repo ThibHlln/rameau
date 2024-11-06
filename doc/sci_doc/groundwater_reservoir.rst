@@ -2,24 +2,47 @@
 Groundwater reservoir
 =====================
 
-Single output
--------------
+Notations
+---------
 
-The groundwater reservoir water level :math:`H` (mm) varies
+* :math:`H_t` (mm): water level
+* :math:`H_g^i` (mm): groundwater reservoir water level
+
+* :math:`t_{1/2}^{g1}` (month): base flow half-life
+* :math:`t_{1/2}^{g2}` (month): drainage half-life
+* :math:`t_{1/2}^{go}` (unit of time step): overflow half-life
+* :math:`H_o^g` (mm): overflow threshold of the groundwater reservoir
+
+* :math:`Q_i` (mm.s:sup:`-1`): recharge rate
+* :math:`Q_b` (mm.s:sup:`-1`): base flow rate
+* :math:`Q_d` (mm.s:sup:`-1`): drainage rate
+
+Equations
+---------
+
+The groundwater reservoir water level :math:`H_g` (mm) varies
 according to an exponentially draining:
 
 .. math::
     :label: eq:H_g
 
-    \frac{dH}{dt} = -\frac{H}{\tau^{1}}
+    \frac{dH}{dt} & = -q_1 -q_2 \\
+    q_1 & = \frac{H}{\tau^{1}} \\
+    q_2 & = \frac{H}{\tau^{2}}
 
-:math:`\tau_{1}` (s) is a time constante defining the exponential decay of the
-groundwater reservoir water level. :math:`\tau` is related to the
-half-life parameter :math:`t_{1/2}^{1}` (month) through the relation:
+with :math:`q_1`  (mm.s:sup:`-1`) the instanteneous baseflow flowing in the river and
+:math:`q_2` (mm.s:sup:`-1`) the instantaneaous drainage eventually flowing in 
+the underlying groundwater reservoir.
+
+:math:`\tau_{1}` (s) and :math:`\tau_{2}` (s) are two time constant defining the
+exponential decay of the groundwater reservoir water level. They are
+related to the half-life parameter :math:`t_{1/2}^{1}` (month) and
+:math:`t_{1/2}^{2}` (month) through the relation:
 
 .. math::
 
     \tau_{1} = (30.41 \cdot 86400)\frac{t_{1/2}^{1}}{\ln(2)}.
+    \tau_{2} = (30.41 \cdot 86400)\frac{t_{1/2}^{2}}{\ln(2)}.
 
 In |pygardenia|, the groundwater reservoir is fed at the beginning of each time
 step of duration :math:`\Delta t` by a sudden inflow of seepage :math:`Q_s`
@@ -27,11 +50,23 @@ coming from the soil reservoir in the form of a Dirac. At the beginning of each
 time step (:math:`t = 0`), :math:`H(t=0) = H_0 = H_p + Q_s`, with :math:`H_p`
 the value of :math:`H` at the end of the previous time step.
 
-The analytical solution of the equation :eq:`eq:H_g` is:
+Equation :eq:`eq:H_g` can be rewritten as follows:
+
+.. math::
+    :label: eq:H_g2
+
+    \frac{dH}{dt} & = -\frac{H}{\tau^{g}} \\
+    \tau_g & = \frac{\tau_1\tau_2}\frac{\tau_1 + \tau_2}
+
+The analytical solution of equation :eq:`eq:H_g2` is:
 
 .. math::
 
-    H(t) = H_0 \exp \left( -\frac{\Delta t}{\tau_{1}} \right)
+    H(t) = H_0 \exp \left( -\frac{\Delta t}{\tau_{g}} \right)
+
+
+
+
 
 The instanteneous baseflow :math:`q_b (mm)` flowing in the river is:
 
