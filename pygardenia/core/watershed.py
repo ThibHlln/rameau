@@ -17,6 +17,16 @@ from pygardenia.core.forecast import ForecastCorrection
 from pygardenia.core._abstract_wrapper import AbstractWrapper
 from pygardenia.core._utils import _build_type, wrap_property
 
+class _IntDescriptor():
+    """
+    Integer descriptor
+    """
+    def __init__(self, id):
+        self._id = id
+
+    def __get__(self, instance, type=None) -> float:
+        return instance._m.getInt(self._id)
+
 class Watershed(AbstractWrapper):
     """
     Watershed.
@@ -63,6 +73,9 @@ class Watershed(AbstractWrapper):
         "meteo", "forecast_correction", 
     )
     _c_class = CWatershed
+    id: int = _IntDescriptor(0)
+    strahler_order: int = _IntDescriptor(1)
+    offset: int = _IntDescriptor(2)
 
     def __init__(
             self,
@@ -230,11 +243,3 @@ class Watershed(AbstractWrapper):
     @is_confluence.setter
     def is_confluence(self, v: bool) -> None:
         self._m.setIsConfluence(v)
-
-    @property
-    def strahler_order(self) -> int:
-        return self._m.getStrahlerOrder()
-
-    @property
-    def id(self) -> int:
-        return self._m.getId()
