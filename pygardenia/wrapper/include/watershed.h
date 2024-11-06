@@ -42,7 +42,5 @@ class CWatershed {
         std::string getName();
         void setIsConfluence(bool &v);
         bool getIsConfluence();
-        void setStrahlerOrder(int &v);
-        int getStrahlerOrder();
-        int getId();
+        int getInt(int &id);
 };

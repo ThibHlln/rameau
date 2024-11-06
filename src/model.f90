@@ -109,7 +109,6 @@ contains
         call bas%load(trim(file_toml), context, error)
         if (allocated(error)) return
 
-        call bas%watershed_tree%set_max_array_sizes()
         call bas%watershed_tree%set_default_meteo()
         call bas%watershed_tree%set_default_obslim()
     end subroutine
@@ -209,6 +208,8 @@ contains
 
         ! Init river time delay
         call self%watershed_tree%init_river_delay_time()
+        call self%watershed_tree%set_max_array_sizes()
+        call self%watershed_tree%set_offset()
 
         ! Configure inital states
         if (trim(com%filenames%states) /= "") then

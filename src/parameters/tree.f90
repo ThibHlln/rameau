@@ -21,6 +21,7 @@ module mod_tree
         procedure :: config_tree_from_file
         procedure :: set_strahler_order
         procedure :: set_max_array_sizes
+        procedure :: set_offset
         procedure :: set_nconfl
         procedure :: set_default_meteo
         procedure :: set_default_obslim
@@ -76,6 +77,51 @@ contains
         where(self%watersheds%is_confluence) mask = .true.
         self%nconfl = count(mask)
         deallocate(mask)
+    end subroutine
+
+    subroutine set_offset(self)
+        class(tree), intent(inout) :: self
+
+        integer :: i, j
+        logical, allocatable :: mask(:)
+        logical, allocatable :: done(:)
+
+        ! Define array used for strahler computation
+        allocate(mask(self%nwatershed))
+        mask = .false.
+        
+        allocate(done(self%nwatershed))
+        done = .false.
+
+        do i = 1, maxval(self%watersheds%strahler_order)
+            mask = .false.
+            where(self%watersheds%strahler_order == i) mask = .true.
+            ! Watershed loop for a strahler order value
+            do while (any(mask))
+                do j = 1, self%nwatershed
+                    ! Local run
+                    if (mask(j)) then
+                        ! Temporal loop
+                        if (self%watersheds(j)%is_source) then
+                            self%watersheds(j)%offset = max( &
+                                self%watersheds(j)%river%concentration%iceiling, &
+                                self%watersheds(j)%river%propagation%iceiling &
+                            )
+                            mask(j) = .false.
+                            done(j) = .true.
+                        else if (all(done(self%watersheds(j)%iupstream))) then
+                            self%watersheds(j)%offset = max( &
+                                self%watersheds(j)%river%concentration%iceiling, &
+                                self%watersheds(j)%river%propagation%iceiling + &
+                                maxval(self%watersheds(self%watersheds(j)%iupstream)%offset) &
+                            )
+                            mask(j) = .false.
+                            done(j) = .true.
+                        endif
+                    endif
+                enddo
+            enddo
+        enddo
     end subroutine
 
     subroutine set_max_array_sizes(self)

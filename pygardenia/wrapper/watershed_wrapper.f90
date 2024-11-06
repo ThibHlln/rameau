@@ -36,134 +36,20 @@ contains
         deallocate(var)
     end subroutine
 
-    subroutine watershed_get_iwatershed(ptr, val) bind(c)
+    subroutine watershed_get_int(ptr, val, id) bind(c)
         type(c_ptr), intent(in) :: ptr
         integer(c_int), intent(out) :: val
+        integer(c_int), intent(in) :: id
 
         type(watershed), pointer :: var
         call c_f_pointer(ptr, var)
-        val = var%iwatershed
-    end subroutine
-    
-    subroutine watershed_set_iwatershed(ptr, val) bind(c)
-        type(c_ptr), intent(in) :: ptr
-        integer(c_int), intent(in) :: val
-
-        type(watershed), pointer :: var
-        call c_f_pointer(ptr, var)
-        var%iwatershed = val
-    end subroutine
-
-    subroutine watershed_get_id_watershed(ptr, val) bind(c)
-        type(c_ptr), intent(in) :: ptr
-        integer(c_int), intent(out) :: val
-
-        type(watershed), pointer :: var
-        call c_f_pointer(ptr, var)
-        val = var%id_watershed
-    end subroutine
-    
-    subroutine watershed_set_id_watershed(ptr, val) bind(c)
-        type(c_ptr), intent(in) :: ptr
-        integer(c_int), intent(in) :: val
-
-        type(watershed), pointer :: var
-        call c_f_pointer(ptr, var)
-        var%id_watershed = val
-    end subroutine
-
-
-    subroutine watershed_get_id_downstream(ptr, val) bind(c)
-        type(c_ptr), intent(in) :: ptr
-        integer(c_int), intent(out) :: val
-
-        type(watershed), pointer :: var
-        call c_f_pointer(ptr, var)
-        val = var%id_downstream
-    end subroutine
-    
-    subroutine watershed_set_id_downstream(ptr, val) bind(c)
-        type(c_ptr), intent(in) :: ptr
-        integer(c_int), intent(in) :: val
-
-        type(watershed), pointer :: var
-        call c_f_pointer(ptr, var)
-        var%id_downstream = val
-    end subroutine
-
-    subroutine watershed_get_iupstream_size(ptr, d) bind(c)
-        type(c_ptr), intent(in) :: ptr
-        integer(c_int), intent(out) :: d
-
-        integer :: ds(1)
-        type(watershed), pointer :: var
-        call c_f_pointer(ptr, var)
-        if (allocated(var%iupstream)) then
-            ds = size(var%iupstream)
-            d = ds(1)
-        else
-            d = 0
+        if (id == 0) then
+            val = var%id_watershed
+        else if (id == 1) then
+            val = var%strahler_order
+        else if (id == 2) then
+            val = var%offset
         endif
-    end subroutine
-
-    subroutine watershed_get_iupstream(ptr, val, d) bind(c)
-        type(c_ptr), intent(in) :: ptr
-        integer(c_int), intent(in) :: d
-        integer(c_int), intent(out) :: val(d)
-
-        type(watershed), pointer :: var
-        call c_f_pointer(ptr, var)
-        if (allocated(var%iupstream)) then
-            val = var%iupstream
-        endif
-    end subroutine
-  
-    subroutine watershed_set_iupstream(ptr, val, d) bind(c)
-        type(c_ptr), intent(in) :: ptr
-        integer(c_int), intent(in) :: d
-        integer(c_int), intent(in) :: val(d)
-
-        type(watershed), pointer :: var
-        call c_f_pointer(ptr, var)
-        if (allocated(var%iupstream)) deallocate(var%iupstream)
-        allocate(var%iupstream(d))
-        var%iupstream = val
-    end subroutine
-
-    subroutine watershed_get_strahler_order(ptr, val) bind(c)
-        type(c_ptr), intent(in) :: ptr
-        integer(c_int), intent(out) :: val
-
-        type(watershed), pointer :: var
-        call c_f_pointer(ptr, var)
-        val = var%strahler_order
-    end subroutine
-    
-    subroutine watershed_set_strahler_order(ptr, val) bind(c)
-        type(c_ptr), intent(in) :: ptr
-        integer(c_int), intent(in) :: val
-
-        type(watershed), pointer :: var
-        call c_f_pointer(ptr, var)
-        var%strahler_order = val
-    end subroutine
-
-    subroutine watershed_get_is_source(ptr, val) bind(c)
-        type(c_ptr), intent(in) :: ptr
-        logical(c_bool), intent(out) :: val
-
-        type(watershed), pointer :: var
-        call c_f_pointer(ptr, var)
-        val = var%is_source
-    end subroutine
-    
-    subroutine watershed_set_is_source(ptr, val) bind(c)
-        type(c_ptr), intent(in) :: ptr
-        logical(c_bool), intent(in) :: val
-
-        type(watershed), pointer :: var
-        call c_f_pointer(ptr, var)
-        var%is_source= val
     end subroutine
 
     subroutine watershed_get_is_confluence(ptr, val) bind(c)

@@ -31,19 +31,7 @@ extern "C" void watershed_get_name(void *ptr, char *var, int *d);
 extern "C" void watershed_set_name(void *ptr, char *var, int *d);
 extern "C" void watershed_get_is_confluence(void *ptr, bool *val);
 extern "C" void watershed_set_is_confluence(void *ptr, bool *val);
-//extern "C" void watershed_get_is_source(void *ptr, bint *val);
-//extern "C" void watershed_set_is_source(void *ptr, bint *val);
-extern "C" void watershed_get_strahler_order(void *ptr, int *val);
-extern "C" void watershed_set_strahler_order(void *ptr, int *val);
-//extern "C" void watershed_get_iwatershed(void *ptr, int *val);
-//extern "C" void watershed_set_iwatershed(void *ptr, int *val);
-extern "C" void watershed_get_id_watershed(void *ptr, int *val);
-//extern "C" void watershed_set_id_watershed(void *ptr, int *val);
-//extern "C" void watershed_get_id_downstream(void *ptr, int *val);
-//extern "C" void watershed_set_id_downstream(void *ptr, int *val);
-//extern "C" void watershed_get_iupstream_size(void *ptr, int *d, bint *alloc);
-//extern "C" void watershed_get_iupstream(void *ptr, int *val, int *d);
-//extern "C" void watershed_set_iupstream(void *ptr, int *val, int *d);
+extern "C" void watershed_get_int(void *ptr, int *val, int *id);
 
 
 CWatershed::CWatershed(bool alloc) : _alloc {alloc} {
@@ -168,13 +156,9 @@ bool CWatershed::getIsConfluence() {
     return v;
 }
 
-void CWatershed::setStrahlerOrder(int &v) {
-    watershed_set_strahler_order(&_ptr, &v);
-}
-
-int CWatershed::getStrahlerOrder() {
+int CWatershed::getInt(int &id) {
     int v;
-    watershed_get_strahler_order(&_ptr, &v);
+    watershed_get_int(&_ptr, &v, &id);
     return v;
 }
 
@@ -192,12 +176,6 @@ std::string CWatershed::getName() {
     watershed_get_name(&_ptr, v, &d);
     s = v;
     return s;
-}
-
-int CWatershed::getId() {
-    int v;
-    watershed_get_id_watershed(&_ptr, &v);
-    return v;
 }
 
 void init_watershed(nb::module_ &m) {
@@ -227,6 +205,5 @@ void init_watershed(nb::module_ &m) {
         .def("setName", &CWatershed::setName)
         .def("getIsConfluence", &CWatershed::getIsConfluence)
         .def("setIsConfluence", &CWatershed::setIsConfluence)
-        .def("getStrahlerOrder", &CWatershed::getStrahlerOrder)
-        .def("getId", &CWatershed::getId);
+        .def("getInt", &CWatershed::getInt);
 }

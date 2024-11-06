@@ -25,6 +25,7 @@ module mod_watershed
         integer, allocatable :: iupstream(:)
 
         integer :: strahler_order = 1
+        integer :: offset
 
         logical :: is_source = .false.
         logical :: is_confluence = .false.

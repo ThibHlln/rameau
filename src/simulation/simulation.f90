@@ -260,6 +260,7 @@ contains
 
         call self%watershed_tree%init_tree_parameters(self%deltat)
         call self%watershed_tree%set_max_array_sizes() ! Needed if concentration/propagation time change
+        call self%watershed_tree%set_offset() ! Needed if concentration/propagation time change
 
         ! Allocate flow_local and flow and init to zeros
         call self%allocate_flows(self%flow_local, self%watershed_tree%nmax_conc)
