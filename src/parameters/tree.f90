@@ -27,6 +27,8 @@ module mod_tree
         procedure :: set_default_obslim
         procedure :: init_tree_parameters
         procedure :: init_river_delay_time
+        procedure :: get_step_to_update
+        procedure :: get_step_to_update_size
     end type
 
 contains
@@ -77,6 +79,151 @@ contains
         where(self%watersheds%is_confluence) mask = .true.
         self%nconfl = count(mask)
         deallocate(mask)
+    end subroutine
+
+    subroutine get_step_to_update_size(self, ibas, n)
+        class(tree), intent(inout) :: self
+        integer, intent(in) :: ibas
+        integer, intent(out) :: n
+
+        integer :: i, j, k, nk
+        integer :: jbas, nupstream, nind, iup
+        integer, allocatable :: ind(:), ind2(:)
+
+        allocate(ind(1))
+        ind = ibas
+        n = 0
+
+        nind = size(ind)
+        do while (nind > 0)
+            nind = 0
+            do i = 1, size(ind)
+                jbas = ind(i)
+                n = n + 1
+                if (self%watersheds(jbas)%river%concentration%xrest /= 0.0) then
+                    n = n + 1
+                endif
+                nupstream = size(self%watersheds(jbas)%iupstream)
+                if (nupstream > 0) then
+                    do j = 1, nupstream
+                        iup = self%watersheds(jbas)%iupstream(j)
+                        nk = 1
+                        if (self%watersheds(iup)%river%propagation%xrest /= 0.0) then
+                            nk = 2
+                        endif
+                        do k = 1, nk
+                            n = n + 1
+                            if (self%watersheds(iup)%river%concentration%xrest /= 0.0) then
+                                n = n + 1
+                            endif
+                        enddo
+                    enddo
+                    nind = nind + nupstream
+                endif
+            enddo
+
+            if (nind > 0) then
+                allocate(ind2(nind))
+                iup = 0
+
+                do i = 1, size(ind)
+                    jbas = ind(i)
+                    nupstream = size(self%watersheds(jbas)%iupstream)
+                    do j = 1, nupstream
+                        iup = iup + 1
+                        ind2(iup) = self%watersheds(jbas)%iupstream(j)
+                    enddo
+                enddo
+
+                if (allocated(ind)) deallocate(ind)
+                allocate(ind, source=ind2)
+                ind = ind2
+                deallocate(ind2)
+            endif
+        enddo
+
+        deallocate(ind)
+    end subroutine
+    
+    subroutine get_step_to_update(self, ibas, n, res)
+        ! Used for getting temporel sates to update
+        ! for data assimilation 
+        class(tree), intent(inout) :: self
+        integer, intent(in) :: ibas
+        integer, intent(in) :: n
+        integer, intent(out) :: res(n, 2)
+
+        integer :: i, j, k, nk
+        integer :: ires, jbas, iup
+        integer :: nupstream
+        integer :: nind
+        integer :: iprop(2)
+        integer, allocatable :: ind(:), ind2(:)
+
+        allocate(ind(1))
+        ind = ibas
+        ires = 0
+
+        ! Concentration time of the current watershed
+        ires = ires + 1
+        res(ires, :) = [ibas, self%watersheds(ibas)%river%concentration%ifloor]
+        if (self%watersheds(jbas)%river%concentration%xrest /= 0.0) then
+            ires = ires + 1
+            res(ires, :) = [ibas, self%watersheds(ibas)%river%concentration%iceiling]
+        endif
+
+        ! Loop over upstream watersheds
+        nind = size(ind)
+        do while (nind > 0)
+            nind = 0
+            do i = 1, size(ind)
+                jbas = ind(i)
+                nupstream = size(self%watersheds(jbas)%iupstream)
+                if (nupstream > 0) then
+                    iprop(1) = self%watersheds(jbas)%river%propagation%ifloor
+                    iprop(2) = self%watersheds(jbas)%river%propagation%iceiling
+                    nk = 1
+                    if (self%watersheds(iup)%river%propagation%xrest /= 0.0) then
+                        nk = 2
+                    endif
+                    do j = 1, nupstream
+                        iup = self%watersheds(jbas)%iupstream(j)
+                        do k = 1, nk
+                            ires = ires + 1
+                            res(ires, :) = [iup, iprop(k) + &
+                                self%watersheds(iup)%river%concentration%ifloor]
+                            if (self%watersheds(iup)%river%concentration%xrest /= 0.0) then
+                                ires = ires + 1
+                                res(ires, :) = [iup, iprop(k) +  &
+                                    self%watersheds(iup)%river%concentration%iceiling]
+                            endif
+                        enddo
+                    enddo
+                    nind = nind + nupstream
+                endif
+            enddo
+
+            if (nind > 0) then
+                allocate(ind2(nind))
+                iup = 0
+
+                do i = 1, size(ind)
+                    jbas = ind(i)
+                    nupstream = size(self%watersheds(jbas)%iupstream)
+                    do j = 1, nupstream
+                        iup = iup + 1
+                        ind2(iup) = self%watersheds(jbas)%iupstream(j)
+                    enddo
+                enddo
+
+                if (allocated(ind)) deallocate(ind)
+                allocate(ind, source=ind2)
+                ind = ind2
+                deallocate(ind2)
+            endif
+        enddo
+
+        deallocate(ind)
     end subroutine
 
     subroutine set_offset(self)

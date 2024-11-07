@@ -136,4 +136,34 @@ contains
         call var%read_tree_from_file(var1, error)
         if (allocated(error)) return
     end subroutine
+
+    subroutine tree_get_steps_to_update_size(ptr, ibas, d) bind(c)
+        type(c_ptr), intent(in) :: ptr
+        integer(c_int), intent(in) :: ibas
+        integer(c_int), intent(out) :: d(2)
+
+        integer :: n
+        type(tree), pointer :: var
+
+        call c_f_pointer(ptr, var)
+
+        call var%get_step_to_update_size(ibas, n)
+        d(1) = n
+        d(2) = 2
+    end subroutine
+
+    subroutine tree_get_steps_to_update(ptr, ibas, d, val) bind(c)
+        type(c_ptr), intent(in) :: ptr
+        integer(c_int), intent(in) :: ibas
+        integer(c_int), intent(in) :: d(2)
+        integer(c_int), intent(out) :: val(d(1), d(2))
+
+        type(tree), pointer :: var
+        integer :: val2(d(1), d(2))
+
+        call c_f_pointer(ptr, var)
+
+        call var%get_step_to_update(ibas, d(1), val2)
+        val = val2
+    end subroutine
 end module

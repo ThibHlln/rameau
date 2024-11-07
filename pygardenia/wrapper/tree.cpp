@@ -11,6 +11,8 @@ extern "C" void tree_get_watersheds(void *ptr, void *ptr1, int* d);
 extern "C" void tree_set_watersheds(void *ptr, void *ptr1, int *d);
 extern "C" void tree_get_connection(void *ptr, void *ptr1, int* d);
 extern "C" void tree_set_connection(void *ptr, void *ptr1, int *d);
+extern "C" void tree_get_steps_to_update(void *ptr, int *ibas, int *d, int *val);
+extern "C" void tree_get_steps_to_update_size(void *ptr, int *ibas, int *d);
 
 CTree::CTree(bool alloc) : _alloc { alloc} {
     if (_alloc) {
@@ -68,11 +70,26 @@ GetIntNDArray CTree::getConnection() {
     return v;
 }
 
+GetIntNDArray2 CTree::getStepsToUpdate(int ibas) {
+    int d[2];
+    tree_get_steps_to_update_size(&_ptr, &ibas, d);
+    int *arr = new int [d[0] * d[1]] {};
+    tree_get_steps_to_update(&_ptr, &ibas, d, arr);
+    size_t shape[2] = {size_t(d[0]), size_t(d[1])};
+    int64_t strides[2] = {1, d[0]};
+    nb::capsule owner(arr, [](void *p) noexcept {
+        delete[] (int *) p;
+    });
+    GetIntNDArray2 v(arr, 2, shape, owner, strides);
+    return v;
+}
+
 void init_tree(nb::module_ &m) {
     nb::class_<CTree>(m, "CTree")
         .def(nb::init<bool>(), "alloc"_a = true)
         .def("getWatersheds", &CTree::getWatersheds)
         .def("setWatersheds", &CTree::setWatersheds)
         .def("getConnection", &CTree::getConnection)
-        .def("setConnection", &CTree::setConnection);
+        .def("setConnection", &CTree::setConnection)
+        .def("getStepsToUpdate", &CTree::getStepsToUpdate);
 }
