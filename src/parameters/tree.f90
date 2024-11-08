@@ -15,6 +15,7 @@ module mod_tree
         integer :: ngw_reservoir
         integer :: nmax_conc
         integer :: nmax_prop
+        integer :: ntab
     contains
         procedure :: read_tree_from_file
         procedure :: config_default_tree
@@ -81,15 +82,18 @@ contains
         deallocate(mask)
     end subroutine
 
-    subroutine get_step_to_update_size(self, id, n)
+    subroutine get_step_to_update_size(self, id, ires)
         class(tree), intent(inout) :: self
         integer, intent(in) :: id
-        integer, intent(out) :: n
+        integer, intent(out) :: ires
 
-        integer :: i, j, np, ibas
+        integer :: i, j, ibas, n
         integer :: tmp(1)
         integer :: jbas, nupstream, nind, iup, idown
         integer, allocatable :: ind(:), ind2(:)
+        integer, allocatable :: n_save(:)
+
+        allocate(n_save(self%nwatershed))
 
         tmp = findloc(self%watersheds%id_watershed, id)
         ibas = tmp(1)
@@ -99,6 +103,8 @@ contains
         n = 0
         nupstream = 0
         nind = size(ind)
+        ires = 0
+        n_save = 0
 
         ! Loop over upstream watersheds
         do while (nind > 0)
@@ -106,33 +112,36 @@ contains
             do i = 1, size(ind)
                 jbas = ind(i)
 
-                idown = self%watersheds(jbas)%idownstream
-                if ((jbas == ibas) .or. (idown == 0)) then
-                    np = 1
-                else
-                    np = 1
-                    if (self%watersheds(idown)%river%propagation%xrest /= 0.0) then
-                        np = 2
-                    endif
-                endif
-
-                do j = 1, np
-                    n = n + 1
-                    if (self%watersheds(jbas)%river%concentration%xrest /= 0.0) then
-                        if (((np == 2) .and.(j == 2)) .or. (np == 1)) then
-                            n = n + 1
-                        endif
-                    endif
-                enddo
                 nupstream = size(self%watersheds(jbas)%iupstream)
                 nind = nind + nupstream
-            enddo
 
+                idown = self%watersheds(jbas)%idownstream
+
+                if ((jbas == ibas) .or. (idown == 0)) then
+                    n = 1
+                else
+                    n = n_save(idown) * 2
+                endif
+
+                do j = 1, n
+                    if (self%watersheds(jbas)%river%concentration%xrest /= 0.0) then
+                        ires = ires + 1
+                    endif
+
+                    if (self%watersheds(jbas)%river%concentration%xrest /= 1.0) then
+                        ires = ires + 1
+                    endif
+                enddo
+
+                n_save(jbas) = n
+            end do
+
+            ! Update ind with upstream indices
             if (nind > 0) then
                 allocate(ind2(nind))
+                iup = 0
 
                 do i = 1, size(ind)
-                    iup = 0
                     jbas = ind(i)
                     nupstream = size(self%watersheds(jbas)%iupstream)
                     do j = 1, nupstream
@@ -147,29 +156,36 @@ contains
                 deallocate(ind2)
             endif
         enddo
+        self%ntab = maxval(n_save)
+        deallocate(ind)
 
     end subroutine
     
-    subroutine get_step_to_update(self, id, n, res)
+    subroutine get_step_to_update(self, id, n2, res)
         ! Used for getting temporel sates to update
         ! for data assimilation 
         class(tree), intent(inout) :: self
         integer, intent(in) :: id
-        integer, intent(in) :: n
-        integer, intent(out) :: res(n, 2)
+        integer, intent(in) :: n2
+        integer, intent(out) :: res(n2, 2)
 
-        integer :: i, j, np
+        integer :: i, j, u, v, n
         integer :: ires, jbas, iup, idown, ibas
         integer :: tmp(1)
         integer :: nupstream
         integer :: nind
         integer :: iprop
-        integer :: jprop(2)
         integer, allocatable :: ind(:), ind2(:)
-        integer, allocatable :: prop_save(:, :)
+        integer, allocatable :: prop_save(:)
+        integer, allocatable :: n_save(:)
+        integer, allocatable :: itab(:, :, :)
 
-        allocate(prop_save(2, self%nwatershed))
+        allocate(n_save(self%nwatershed))
+        allocate(prop_save(self%ntab))
+        allocate(itab(self%ntab, 2, self%nwatershed))
         prop_save = 0
+        n_save = 0
+        itab = 0
 
         tmp = findloc(self%watersheds%id_watershed, id)
         ibas = tmp(1)
@@ -177,62 +193,63 @@ contains
         allocate(ind(1))
         ind = ibas
         ires = 0
+        n = 0
         nupstream = 0
         nind = size(ind)
 
-        ! Loop over upstream watersheds
         do while (nind > 0)
             nind = 0
             do i = 1, size(ind)
                 jbas = ind(i)
 
-                idown = self%watersheds(jbas)%idownstream
-                if ((jbas == ibas) .or. (idown == 0)) then
-                    jprop = 0
-                    np = 1
-                else 
-                    jprop(1) = self%watersheds(idown)%river%propagation%ifloor
-                    jprop(2) = self%watersheds(idown)%river%propagation%iceiling
-                    np = 1
-                    if (self%watersheds(idown)%river%propagation%xrest /= 0.0) then
-                        np = 2
-                    endif
-                endif
-
-                do j = 1, np
-                    ! Define iprop to apply
-                    if ((jbas == ibas) .or. (idown == 0)) then
-                        iprop = 0
-                    else
-                        iprop = jprop(j) + prop_save(j, idown)
-                    endif
-
-                    ! Concentration time of the current watershed
-                    ires = ires + 1
-                    res(ires, :) = [self%watersheds(jbas)%id_watershed, &
-                        iprop + self%watersheds(jbas)%river%concentration%ifloor]
-                    if ((self%watersheds(jbas)%river%concentration%xrest /= 0.0)) then
-                        if (((np == 2) .and.(j == 2)) .or. (np == 1)) then
-                            ires = ires + 1
-                            res(ires, :) = [self%watersheds(jbas)%id_watershed, &
-                                iprop + self%watersheds(jbas)%river%concentration%iceiling]
-                        endif
-                    endif
-
-                    ! Save propagation time
-                    prop_save(j, jbas) = iprop
-                enddo
-                ! Upstream
                 nupstream = size(self%watersheds(jbas)%iupstream)
                 nind = nind + nupstream
-            enddo
+
+                if (allocated(prop_save)) deallocate(prop_save)
+
+                idown = self%watersheds(jbas)%idownstream
+
+                if ((jbas == ibas) .or. (idown == 0)) then
+                    n = 1
+                    allocate(prop_save(n))
+                    prop_save = 0
+                else
+                    n = n_save(idown) * 2
+                    allocate(prop_save(n))
+                    do j = 1, n
+                        u = ceiling(j / 2.)
+                        v = 2 - modulo(j, 2)
+                        prop_save(j) = itab(u, v, idown)
+                    enddo
+                endif
+
+                n_save(jbas) = n
+
+                do j = 1, n
+                    if (self%watersheds(jbas)%river%concentration%xrest /= 0.0) then
+                        ires = ires + 1
+                        iprop = prop_save(j) + self%watersheds(jbas)%river%concentration%ifloor
+                        res(ires, :) = [self%watersheds(jbas)%id_watershed, iprop]
+                    endif
+
+                    if (self%watersheds(jbas)%river%concentration%xrest /= 1.0) then
+                        ires = ires + 1
+                        iprop = prop_save(j) + self%watersheds(jbas)%river%concentration%iceiling
+                        res(ires, :) = [self%watersheds(jbas)%id_watershed, iprop]
+                    endif
+
+                    itab(j, 1, jbas) = prop_save(j) + self%watersheds(jbas)%river%propagation%ifloor
+                    itab(j, 2, jbas) = prop_save(j) + self%watersheds(jbas)%river%propagation%iceiling
+                enddo
+                deallocate(prop_save)
+            end do
 
             ! Update ind with upstream indices
             if (nind > 0) then
                 allocate(ind2(nind))
+                iup = 0
 
                 do i = 1, size(ind)
-                    iup = 0
                     jbas = ind(i)
                     nupstream = size(self%watersheds(jbas)%iupstream)
                     do j = 1, nupstream
