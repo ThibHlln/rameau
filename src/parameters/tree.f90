@@ -81,52 +81,58 @@ contains
         deallocate(mask)
     end subroutine
 
-    subroutine get_step_to_update_size(self, ibas, n)
+    subroutine get_step_to_update_size(self, id, n)
         class(tree), intent(inout) :: self
-        integer, intent(in) :: ibas
+        integer, intent(in) :: id
         integer, intent(out) :: n
 
-        integer :: i, j, k, nk
-        integer :: jbas, nupstream, nind, iup
+        integer :: i, j, np, ibas
+        integer :: tmp(1)
+        integer :: jbas, nupstream, nind, iup, idown
         integer, allocatable :: ind(:), ind2(:)
+
+        tmp = findloc(self%watersheds%id_watershed, id)
+        ibas = tmp(1)
 
         allocate(ind(1))
         ind = ibas
         n = 0
-
+        nupstream = 0
         nind = size(ind)
+
+        ! Loop over upstream watersheds
         do while (nind > 0)
             nind = 0
             do i = 1, size(ind)
                 jbas = ind(i)
-                n = n + 1
-                if (self%watersheds(jbas)%river%concentration%xrest /= 0.0) then
+
+                idown = self%watersheds(jbas)%idownstream
+                if ((jbas == ibas) .or. (idown == 0)) then
+                    np = 1
+                else
+                    np = 1
+                    if (self%watersheds(idown)%river%propagation%xrest /= 0.0) then
+                        np = 2
+                    endif
+                endif
+
+                do j = 1, np
                     n = n + 1
-                endif
-                nupstream = size(self%watersheds(jbas)%iupstream)
-                if (nupstream > 0) then
-                    do j = 1, nupstream
-                        iup = self%watersheds(jbas)%iupstream(j)
-                        nk = 1
-                        if (self%watersheds(iup)%river%propagation%xrest /= 0.0) then
-                            nk = 2
-                        endif
-                        do k = 1, nk
+                    if (self%watersheds(jbas)%river%concentration%xrest /= 0.0) then
+                        if (((np == 2) .and.(j == 2)) .or. (np == 1)) then
                             n = n + 1
-                            if (self%watersheds(iup)%river%concentration%xrest /= 0.0) then
-                                n = n + 1
-                            endif
-                        enddo
-                    enddo
-                    nind = nind + nupstream
-                endif
+                        endif
+                    endif
+                enddo
+                nupstream = size(self%watersheds(jbas)%iupstream)
+                nind = nind + nupstream
             enddo
 
             if (nind > 0) then
                 allocate(ind2(nind))
-                iup = 0
 
                 do i = 1, size(ind)
+                    iup = 0
                     jbas = ind(i)
                     nupstream = size(self%watersheds(jbas)%iupstream)
                     do j = 1, nupstream
@@ -142,72 +148,91 @@ contains
             endif
         enddo
 
-        deallocate(ind)
     end subroutine
     
-    subroutine get_step_to_update(self, ibas, n, res)
+    subroutine get_step_to_update(self, id, n, res)
         ! Used for getting temporel sates to update
         ! for data assimilation 
         class(tree), intent(inout) :: self
-        integer, intent(in) :: ibas
+        integer, intent(in) :: id
         integer, intent(in) :: n
         integer, intent(out) :: res(n, 2)
 
-        integer :: i, j, k, nk
-        integer :: ires, jbas, iup
+        integer :: i, j, np
+        integer :: ires, jbas, iup, idown, ibas
+        integer :: tmp(1)
         integer :: nupstream
         integer :: nind
-        integer :: iprop(2)
+        integer :: iprop
+        integer :: jprop(2)
         integer, allocatable :: ind(:), ind2(:)
+        integer, allocatable :: prop_save(:, :)
+
+        allocate(prop_save(2, self%nwatershed))
+        prop_save = 0
+
+        tmp = findloc(self%watersheds%id_watershed, id)
+        ibas = tmp(1)
 
         allocate(ind(1))
         ind = ibas
         ires = 0
-
-        ! Concentration time of the current watershed
-        ires = ires + 1
-        res(ires, :) = [ibas, self%watersheds(ibas)%river%concentration%ifloor]
-        if (self%watersheds(jbas)%river%concentration%xrest /= 0.0) then
-            ires = ires + 1
-            res(ires, :) = [ibas, self%watersheds(ibas)%river%concentration%iceiling]
-        endif
+        nupstream = 0
+        nind = size(ind)
 
         ! Loop over upstream watersheds
-        nind = size(ind)
         do while (nind > 0)
             nind = 0
             do i = 1, size(ind)
                 jbas = ind(i)
-                nupstream = size(self%watersheds(jbas)%iupstream)
-                if (nupstream > 0) then
-                    iprop(1) = self%watersheds(jbas)%river%propagation%ifloor
-                    iprop(2) = self%watersheds(jbas)%river%propagation%iceiling
-                    nk = 1
-                    if (self%watersheds(iup)%river%propagation%xrest /= 0.0) then
-                        nk = 2
+
+                idown = self%watersheds(jbas)%idownstream
+                if ((jbas == ibas) .or. (idown == 0)) then
+                    jprop = 0
+                    np = 1
+                else 
+                    jprop(1) = self%watersheds(idown)%river%propagation%ifloor
+                    jprop(2) = self%watersheds(idown)%river%propagation%iceiling
+                    np = 1
+                    if (self%watersheds(idown)%river%propagation%xrest /= 0.0) then
+                        np = 2
                     endif
-                    do j = 1, nupstream
-                        iup = self%watersheds(jbas)%iupstream(j)
-                        do k = 1, nk
-                            ires = ires + 1
-                            res(ires, :) = [iup, iprop(k) + &
-                                self%watersheds(iup)%river%concentration%ifloor]
-                            if (self%watersheds(iup)%river%concentration%xrest /= 0.0) then
-                                ires = ires + 1
-                                res(ires, :) = [iup, iprop(k) +  &
-                                    self%watersheds(iup)%river%concentration%iceiling]
-                            endif
-                        enddo
-                    enddo
-                    nind = nind + nupstream
                 endif
+
+                do j = 1, np
+                    ! Define iprop to apply
+                    if ((jbas == ibas) .or. (idown == 0)) then
+                        iprop = 0
+                    else
+                        iprop = jprop(j) + prop_save(j, idown)
+                    endif
+
+                    ! Concentration time of the current watershed
+                    ires = ires + 1
+                    res(ires, :) = [self%watersheds(jbas)%id_watershed, &
+                        iprop + self%watersheds(jbas)%river%concentration%ifloor]
+                    if ((self%watersheds(jbas)%river%concentration%xrest /= 0.0)) then
+                        if (((np == 2) .and.(j == 2)) .or. (np == 1)) then
+                            ires = ires + 1
+                            res(ires, :) = [self%watersheds(jbas)%id_watershed, &
+                                iprop + self%watersheds(jbas)%river%concentration%iceiling]
+                        endif
+                    endif
+
+                    ! Save propagation time
+                    prop_save(j, jbas) = iprop
+                enddo
+                ! Upstream
+                nupstream = size(self%watersheds(jbas)%iupstream)
+                nind = nind + nupstream
             enddo
 
+            ! Update ind with upstream indices
             if (nind > 0) then
                 allocate(ind2(nind))
-                iup = 0
 
                 do i = 1, size(ind)
+                    iup = 0
                     jbas = ind(i)
                     nupstream = size(self%watersheds(jbas)%iupstream)
                     do j = 1, nupstream
@@ -222,7 +247,6 @@ contains
                 deallocate(ind2)
             endif
         enddo
-
         deallocate(ind)
     end subroutine
 
