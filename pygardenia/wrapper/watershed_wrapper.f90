@@ -47,8 +47,6 @@ contains
             val = var%id_watershed
         else if (id == 1) then
             val = var%strahler_order
-        else if (id == 2) then
-            val = var%offset
         endif
     end subroutine
 

@@ -199,7 +199,7 @@ contains
 !
         self%local_run => local_run_standard
         call self%apply_spinup(self%init_states, init_spinup_states)
-        call self%set_states(init_spinup_states, kstart)
+        call self%set_states(init_spinup_states, kstart - 1)
         call self%run_strahler(kstart, kend)
     end subroutine 
 
@@ -215,7 +215,7 @@ contains
         init_spinup_states = init_states
         if ((s%cycles > 0)) then
             do i = 1, s%cycles
-                call self%set_states(init_spinup_states, s%istarting_date)
+                call self%set_states(init_spinup_states, s%istarting_date - 1)
                 call self%run_strahler(s%istarting_date, s%iending_date)
                 call self%get_states(init_spinup_states, s%iending_date)
             enddo
@@ -260,7 +260,6 @@ contains
 
         call self%watershed_tree%init_tree_parameters(self%deltat)
         call self%watershed_tree%set_max_array_sizes() ! Needed if concentration/propagation time change
-        call self%watershed_tree%set_offset() ! Needed if concentration/propagation time change
 
         ! Allocate flow_local and flow and init to zeros
         call self%allocate_flows(self%flow_local, self%watershed_tree%nmax_conc)
@@ -845,19 +844,24 @@ contains
         end associate
     end subroutine
 
-    subroutine set_states(self, statesc, iend)
+    subroutine set_states(self, statesc, iend, only_levels)
         ! Set states collection to simulation
         class(simulation), intent(inout) :: self
         type(states_collection), intent(in) :: statesc
         integer, intent(in) :: iend
+        logical, optional :: only_levels
 
         integer :: i, j
         integer :: istart1, istart2
+        logical :: update_flow
+
+        update_flow = .true.
+        if (present(only_levels)) update_flow = .not. only_levels
 
         associate(w => self%watershed_tree%watersheds)
 
-        istart1 = iend - self%watershed_tree%nmax_conc
-        istart2 = iend - self%watershed_tree%nmax_prop
+        istart1 = iend - self%watershed_tree%nmax_conc + 1
+        istart2 = iend - self%watershed_tree%nmax_prop + 1
 
         w%snow%h = statesc%states%h_snow
         w%snow%r = statesc%states%r_snow
@@ -873,8 +877,10 @@ contains
                 w(i)%gw%res(j)%h = &
                     statesc%states(i)%h_groundwater(j)
             enddo
-            self%flow_local(istart1:iend-1, i) = statesc%states(i)%q_local
-            self%flow(istart2:iend-1, i) = statesc%states(i)%q_outlet
+            if (update_flow) then
+                self%flow_local(istart1:iend, i) = statesc%states(i)%q_local
+                self%flow(istart2:iend, i) = statesc%states(i)%q_outlet
+            endif
         enddo
 
         end associate

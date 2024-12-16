@@ -329,7 +329,7 @@ contains
         if (self%fcast%correction == 'enkf') then
             self%local_run => local_run_kalman
             call self%outputc%init_to_zeros()
-            call self%set_states(self%init_states, self%sim_opts%istarting_date)
+            call self%set_states(self%init_states, self%sim_opts%istarting_date - 1)
             call self%run_strahler(self%sim_opts%istarting_date, self%fcast%iemission)
             self%local_run => local_run_standard
         else
@@ -432,7 +432,7 @@ contains
                 self%sim_opts%istarting_date, &
                 self%fcast%iemission + self%fcast%ntimestep &
             )
-            call self%set_states(emit_states, self%fcast%iemission + 1)
+            call self%set_states(emit_states, self%fcast%iemission)
             call self%run_strahler( &
                 self%fcast%iemission + 1, &
                 self%fcast%iemission + self%fcast%ntimestep &

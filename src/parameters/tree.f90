@@ -22,7 +22,6 @@ module mod_tree
         procedure :: config_tree_from_file
         procedure :: set_strahler_order
         procedure :: set_max_array_sizes
-        procedure :: set_offset
         procedure :: set_nconfl
         procedure :: set_default_meteo
         procedure :: set_default_obslim
@@ -105,6 +104,7 @@ contains
         nind = size(ind)
         ires = 0
         n_save = 0
+        n = 1
 
         ! Loop over upstream watersheds
         do while (nind > 0)
@@ -115,12 +115,9 @@ contains
                 nupstream = size(self%watersheds(jbas)%iupstream)
                 nind = nind + nupstream
 
-                idown = self%watersheds(jbas)%idownstream
-
-                if ((jbas == ibas) .or. (idown == 0)) then
-                    n = 1
-                else
-                    n = n_save(idown) * 2
+                if ((jbas /= ibas)) then
+                    idown = self%watersheds(jbas)%idownstream
+                    n = n_save(idown)
                 endif
 
                 do j = 1, n
@@ -133,7 +130,15 @@ contains
                     endif
                 enddo
 
-                n_save(jbas) = n
+                if ( &
+                    (self%watersheds(jbas)%river%propagation%xrest /= 0.0) .and. &
+                    (self%watersheds(jbas)%river%propagation%xrest /= 1.0) &
+                )  then
+                    n_save(jbas) = n * 2
+                else
+                    n_save(jbas) = n
+                endif
+
             end do
 
             ! Update ind with upstream indices
@@ -169,21 +174,19 @@ contains
         integer, intent(in) :: n2
         integer, intent(out) :: res(n2, 2)
 
-        integer :: i, j, u, v, n
+        integer :: i, j, n
         integer :: ires, jbas, iup, idown, ibas
         integer :: tmp(1)
         integer :: nupstream
         integer :: nind
         integer :: iprop
         integer, allocatable :: ind(:), ind2(:)
-        integer, allocatable :: prop_save(:)
         integer, allocatable :: n_save(:)
-        integer, allocatable :: itab(:, :, :)
+        integer, allocatable :: itab(:, :)
 
         allocate(n_save(self%nwatershed))
-        allocate(prop_save(self%ntab))
-        allocate(itab(self%ntab, 2, self%nwatershed))
-        prop_save = 0
+        allocate(itab(self%ntab, self%nwatershed))
+
         n_save = 0
         itab = 0
 
@@ -193,9 +196,11 @@ contains
         allocate(ind(1))
         ind = ibas
         ires = 0
-        n = 0
+        n = 1
+        idown = 1
         nupstream = 0
         nind = size(ind)
+        res = 0
 
         do while (nind > 0)
             nind = 0
@@ -205,43 +210,46 @@ contains
                 nupstream = size(self%watersheds(jbas)%iupstream)
                 nind = nind + nupstream
 
-                if (allocated(prop_save)) deallocate(prop_save)
-
-                idown = self%watersheds(jbas)%idownstream
-
-                if ((jbas == ibas) .or. (idown == 0)) then
-                    n = 1
-                    allocate(prop_save(n))
-                    prop_save = 0
-                else
-                    n = n_save(idown) * 2
-                    allocate(prop_save(n))
-                    do j = 1, n
-                        u = ceiling(j / 2.)
-                        v = 2 - modulo(j, 2)
-                        prop_save(j) = itab(u, v, idown)
-                    enddo
+                if (jbas /= ibas) then
+                    idown = self%watersheds(jbas)%idownstream
+                    n = n_save(idown)
                 endif
-
-                n_save(jbas) = n
 
                 do j = 1, n
                     if (self%watersheds(jbas)%river%concentration%xrest /= 0.0) then
                         ires = ires + 1
-                        iprop = prop_save(j) + self%watersheds(jbas)%river%concentration%ifloor
+                        iprop = itab(j, idown) + self%watersheds(jbas)%river%concentration%ifloor
                         res(ires, :) = [self%watersheds(jbas)%id_watershed, iprop]
                     endif
 
                     if (self%watersheds(jbas)%river%concentration%xrest /= 1.0) then
                         ires = ires + 1
-                        iprop = prop_save(j) + self%watersheds(jbas)%river%concentration%iceiling
+                        iprop = itab(j, idown) + self%watersheds(jbas)%river%concentration%iceiling
                         res(ires, :) = [self%watersheds(jbas)%id_watershed, iprop]
                     endif
-
-                    itab(j, 1, jbas) = prop_save(j) + self%watersheds(jbas)%river%propagation%ifloor
-                    itab(j, 2, jbas) = prop_save(j) + self%watersheds(jbas)%river%propagation%iceiling
                 enddo
-                deallocate(prop_save)
+
+                if ( &
+                    (self%watersheds(jbas)%river%propagation%xrest /= 0.0) .and. &
+                    (self%watersheds(jbas)%river%propagation%xrest /= 1.0) &
+                )  then
+                    do j = 1, n
+                        itab(j, jbas) = itab(j, idown) + self%watersheds(jbas)%river%propagation%ifloor
+                        itab(n + j, jbas) = itab(j, idown) + self%watersheds(jbas)%river%propagation%iceiling
+                    enddo
+                    n_save(jbas) = n * 2
+                else
+                    if (self%watersheds(jbas)%river%propagation%xrest == 0.0) then
+                        do j = 1, n
+                            itab(j, jbas) = itab(j, idown) + self%watersheds(jbas)%river%propagation%ifloor
+                        enddo
+                    else if (self%watersheds(jbas)%river%propagation%xrest == 1.0) then
+                        do j = 1, n
+                            itab(j, jbas) = itab(j, idown) + self%watersheds(jbas)%river%propagation%iceiling
+                        enddo
+                    endif
+                    n_save(jbas) = n
+                endif
             end do
 
             ! Update ind with upstream indices
@@ -265,51 +273,6 @@ contains
             endif
         enddo
         deallocate(ind)
-    end subroutine
-
-    subroutine set_offset(self)
-        class(tree), intent(inout) :: self
-
-        integer :: i, j
-        logical, allocatable :: mask(:)
-        logical, allocatable :: done(:)
-
-        ! Define array used for strahler computation
-        allocate(mask(self%nwatershed))
-        mask = .false.
-        
-        allocate(done(self%nwatershed))
-        done = .false.
-
-        do i = 1, maxval(self%watersheds%strahler_order)
-            mask = .false.
-            where(self%watersheds%strahler_order == i) mask = .true.
-            ! Watershed loop for a strahler order value
-            do while (any(mask))
-                do j = 1, self%nwatershed
-                    ! Local run
-                    if (mask(j)) then
-                        ! Temporal loop
-                        if (self%watersheds(j)%is_source) then
-                            self%watersheds(j)%offset = max( &
-                                self%watersheds(j)%river%concentration%iceiling, &
-                                self%watersheds(j)%river%propagation%iceiling &
-                            )
-                            mask(j) = .false.
-                            done(j) = .true.
-                        else if (all(done(self%watersheds(j)%iupstream))) then
-                            self%watersheds(j)%offset = max( &
-                                self%watersheds(j)%river%concentration%iceiling, &
-                                self%watersheds(j)%river%propagation%iceiling + &
-                                maxval(self%watersheds(self%watersheds(j)%iupstream)%offset) &
-                            )
-                            mask(j) = .false.
-                            done(j) = .true.
-                        endif
-                    endif
-                enddo
-            enddo
-        enddo
     end subroutine
 
     subroutine set_max_array_sizes(self)
@@ -423,7 +386,7 @@ contains
         integer, allocatable :: order_us(:)
 
         integer :: order_max
-
+        
         associate(id_watershed => self%watersheds%id_watershed, &
             id_downstream => self%watersheds%id_downstream)
         ! Definition of downstream/upstream watersheds for each watershed

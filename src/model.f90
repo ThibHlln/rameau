@@ -209,7 +209,6 @@ contains
         ! Init river time delay
         call self%watershed_tree%init_river_delay_time()
         call self%watershed_tree%set_max_array_sizes()
-        call self%watershed_tree%set_offset()
 
         ! Configure inital states
         if (trim(com%filenames%states) /= "") then

@@ -23,7 +23,7 @@ class TestMultipleSimulationSelleMorvillers(unittest.TestCase):
         sim.run(istart, iend)
         riv1 = sim.get_output()
         sim.tree.watersheds[0].river.concentration_time.value = 3
-        sim.set_states(states, istart)
+        sim.set_states(states, istart - 1)
         sim.run(istart, iend)
         riv2 = sim.get_output()
         np.testing.assert_array_equal(
@@ -54,7 +54,7 @@ class TestMultipleSimulationSelleMorvillers(unittest.TestCase):
         sim = model.create_simulation()
         for i in range(1, len(rainfall) + 1):
             if i > 1:
-                sim.set_states(states, i)
+                sim.set_states(states, i - 1)
             sim.run(i, i)
             states = sim.get_states(i)
         riv = sim.get_output()
@@ -83,7 +83,7 @@ class TestMultipleSimulationSelleMorvillers(unittest.TestCase):
                     )
                 ],
             )
-        sim.set_states(states_ref, 1)
+        sim.set_states(states_ref, 0)
         states = sim.get_states(1)
         self.assertEqual(
             states_ref.states[0].h_progressive,

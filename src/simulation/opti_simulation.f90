@@ -751,7 +751,7 @@ contains
 
         call self%apply_spinup(init_states, init_spinup_states)
         self%local_run => local_run_opti
-        call self%set_states(init_spinup_states, self%sim_opts%istarting_date)
+        call self%set_states(init_spinup_states, self%sim_opts%istarting_date - 1)
         call self%run_strahler( &
             self%sim_opts%istarting_date, &
             self%ntimestep &

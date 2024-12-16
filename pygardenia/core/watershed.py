@@ -75,7 +75,6 @@ class Watershed(AbstractWrapper):
     _c_class = CWatershed
     id: int = _IntDescriptor(0)
     strahler_order: int = _IntDescriptor(1)
-    offset: int = _IntDescriptor(2)
 
     def __init__(
             self,
