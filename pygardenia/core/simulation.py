@@ -2,7 +2,7 @@
 """
 Pygardenia simulations
 """
-from typing import Literal
+from typing import Literal, List
 from collections import defaultdict
 import pandas as pd
 import numpy as np
@@ -239,7 +239,7 @@ class Simulation():
     def get_budget(
             self,
             header_type: Literal["id", "name"] = "name",
-            variables: list[str] = None,
+            variables: List[str] = None,
     ) -> pd.DataFrame:
         """Get the water balance.
 
