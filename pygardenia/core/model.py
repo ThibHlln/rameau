@@ -365,8 +365,8 @@ class Model(AbstractWrapper):
             getattr(self.inputs, variable), True
         )
 
-    @staticmethod
-    def from_toml(path: str) -> Model:
+    @classmethod
+    def from_toml(cls, path: str) -> Model:
         """
         Load a model from a TOML file.
 
@@ -376,7 +376,7 @@ class Model(AbstractWrapper):
         path: str
             TOML file path.
         """
-        model = Model.__new__(Model)
+        model = cls.__new__(cls)
         model._m = CModel()
         err = model._m.from_toml(path)
         if err.getStat() != 0:
