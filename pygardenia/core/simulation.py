@@ -238,7 +238,8 @@ class Simulation():
 
     def get_budget(
             self,
-            header_type: Literal["id", "name"] = "name"
+            header_type: Literal["id", "name"] = "name",
+            variables: list[str] = None,
     ) -> pd.DataFrame:
         """Get the water balance.
 
@@ -247,12 +248,20 @@ class Simulation():
         header_type: `str`, optional
             Whether to use the watershed identifiers or names as
             dataframe header.
+        variables: `str`, optional
 
         Returns
         -------
         `pandas.DataFrame`
         """
         _check_literal(header_type, ["id", "name"])
+        if variables is not None:
+            variables = {
+                key:value for key, value in self._variables_ids["budget"].items() 
+                if key in variables
+            }
+        else:
+            variables = self._variables_ids['budget']
 
         # determine maximum number of groundwater reservoirs
         n_gw_res = 0
@@ -264,7 +273,7 @@ class Simulation():
         # gather budget variables into a single dataframe
         df = None
 
-        for variable, id_ in self._variables_ids['budget'].items():
+        for variable, id_ in variables.items():
             def get_variable(var, res):
                 d = self._output_to_dataframe(
                     self._m.getOutputs().getVariable(id_, res).getData(),
@@ -358,7 +367,8 @@ class Simulation():
     def set_states(
         self,
         states: StatesCollection,
-        timestep: int
+        timestep: int,
+        only_levels: bool = False
     ) -> None:
         """Set the simulation states for `timestep`.
 
@@ -369,8 +379,11 @@ class Simulation():
 
         timestep: `int`
             Timestep for which to set the simulation states. 
+        
+        only_levels: `bool`
+            Update only reservoir levels.
         """
-        self._m.setStates(states._m, timestep)
+        self._m.setStates(states._m, timestep, only_levels)
 
     @property
     @wrap_property(Tree)

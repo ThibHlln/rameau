@@ -195,11 +195,12 @@ contains
         call var%ptr%get_states(var1, istep)
     end subroutine
 
-    subroutine simulation_set_states(ptr, ptr1, istep) bind(c)
+    subroutine simulation_set_states(ptr, ptr1, istep, only_levels) bind(c)
         ! states => simulation
         type(c_ptr), intent(in) :: ptr
         type(c_ptr), intent(in) :: ptr1
         integer(c_int), intent(in) :: istep
+        logical(c_bool), intent(in) :: only_levels
 
         type(ptr_sim), pointer :: var
         type(states_collection), pointer :: var1
@@ -215,6 +216,6 @@ contains
             var%ptr%watershed_tree%nmax_prop &
         )
         call var2%set_from_another_states(var1)
-        call var%ptr%set_states(var2, istep)
+        call var%ptr%set_states(var2, istep, logical(only_levels))
     end subroutine
 end module

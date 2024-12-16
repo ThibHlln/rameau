@@ -24,7 +24,7 @@ class CSimulation {
         CSimulationSettings getSimulationSettings();
         void run(int istart, int iend);
         CStatesCollection getStates(int istep);
-        void setStates(CStatesCollection &v, int istep);
+        void setStates(CStatesCollection &v, int istep, bool only_levels);
 };
 
 class COptiSimulation : public CSimulation {

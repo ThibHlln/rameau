@@ -2,6 +2,10 @@
 
 ## [0.0.4]
 
+# Added
+- New ``variables`` keywords in get_budget simulation method
+- New ``only_level`` keywords in set_states simulation method
+
 # Changes
 - API datetime return None by default
 - Change starting_date input format to 1900-01-01 by default
