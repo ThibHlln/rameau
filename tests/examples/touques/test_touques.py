@@ -1,6 +1,7 @@
 import pygardenia.core as pg
 import numpy as np
 import unittest
+import datetime
 import os
 
 class TestOptimizationTouques(unittest.TestCase):
@@ -72,12 +73,41 @@ class TestOptimizationTouques(unittest.TestCase):
         os.chdir(os.path.dirname(__file__))
 
 
-#class TestForecastTouques(unittest.TestCase):
-#    def setUp(self):
-#        rep = os.path.join(os.path.dirname(__file__),
-#            'data')
-#        os.chdir(rep)
-#        self.model = pg.Model.from_toml("touques.toml")
+class TestForecastTouques(unittest.TestCase):
+    def setUp(self):
+        rep = os.path.join(os.path.dirname(__file__),
+            'data')
+        os.chdir(rep)
+        self.model = pg.Model.from_toml("touques.toml")
+    
+    def test_halflife_same_init_value(self):
+        edate = datetime.datetime(2000, 1, 1)
+        sim_ref = self.model.run_simulation()
+        riv_ref = sim_ref.get_output(header_type="id")
+        sim = self.model.run_forecast(
+            emission_date=edate,
+            scope=datetime.timedelta(days=2),
+            correction='halflife'
+        )
+        data = sim.get_forecast_output(variable='riverflow', header_type="id")
+        obs = sim.get_input("riverobs", header_type="id")
+        self.assertAlmostEqual(data.iloc[0, 0], obs.loc[edate, 1], places=2)
+        self.assertEqual(data.iloc[0, 1], riv_ref.loc[edate, 2])
+
+    def test_halflife_same_init_value_no_rain(self):
+        edate = datetime.datetime(2000, 1, 1)
+        sim_ref = self.model.run_simulation()
+        riv_ref = sim_ref.get_output(header_type="id")
+        sim = self.model.run_forecast(
+            emission_date=edate,
+            scope=datetime.timedelta(days=2),
+            correction='halflife',
+            norain=True
+        )
+        data = sim.get_forecast_output(variable='riverflow', header_type="id")
+        obs = sim.get_input("riverobs", header_type="id")
+        self.assertAlmostEqual(data.iloc[0, 0], obs.loc[edate, 1], places=2)
+        self.assertEqual(data.iloc[0, 1], riv_ref.loc[edate, 2])
 
 #    def test_kalman(self):
 #        import datetime
@@ -127,5 +157,5 @@ class TestOptimizationTouques(unittest.TestCase):
 #        fig.tight_layout()
 #        plt.show()
 #
-#    def tearDown(self):
-#        os.chdir(os.path.dirname(__file__))
+    def tearDown(self):
+        os.chdir(os.path.dirname(__file__))

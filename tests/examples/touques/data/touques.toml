@@ -92,6 +92,7 @@ pumping.groundwater.halflife_fall = { value = 0.00000, lower = 0.00000, upper = 
 [watershed.1]
 name = "St_Martin_Lieue"
 correction.pet = { value = 20.00000 }
+forecast.river.halflife = 1.50000
 river.area = { value = 289.00000 }
 river.concentration_time = { value = 0.74839 }
 river.propagation_time = { value = 0.56244 }

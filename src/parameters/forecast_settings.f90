@@ -210,10 +210,10 @@ contains
         self%ntimestep = floor(real(self%scope%delta_sec) / real(deltat))
 
         if (allocated(self%dates)) deallocate(self%dates)
-        allocate(self%dates(self%ntimestep))
-        call self%dates(1)%init_from_sec(self%emission_date%date_sec + int(deltat, i8))
-        do i = 2, self%ntimestep
-            call self%dates(i)%init_from_sec(self%dates(i-1)%date_sec + int(deltat, i8))
+        allocate(self%dates(self%ntimestep + 1))
+        call self%dates(1)%init_from_sec(self%emission_date%date_sec)
+        do i = 1, self%ntimestep
+            call self%dates(i + 1)%init_from_sec(self%dates(i)%date_sec + int(deltat, i8))
         end do
     end subroutine
 end module

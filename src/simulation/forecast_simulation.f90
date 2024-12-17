@@ -326,25 +326,27 @@ contains
         type(states_collection), intent(out) :: final_states
 
         ! Run until emission date
-        if (self%fcast%correction == 'enkf') then
-            self%local_run => local_run_kalman
-            call self%outputc%init_to_zeros()
-            call self%set_states(self%init_states, self%sim_opts%istarting_date - 1)
-            call self%run_strahler(self%sim_opts%istarting_date, self%fcast%iemission)
-            self%local_run => local_run_standard
-        else
-            call self%super_run(iend=self%fcast%iemission)
-        endif
-
-        call self%set_final_states()
-        ! Get emission states
+        !if (self%fcast%correction == 'enkf') then
+        !    self%local_run => local_run_kalman
+        !    call self%outputc%init_to_zeros()
+        !    call self%set_states(self%init_states, self%sim_opts%istarting_date - 1)
+        !    call self%run_strahler(self%sim_opts%istarting_date, self%fcast%iemission)
+        !    self%local_run => local_run_standard
+        !else
+        self%local_run => local_run_standard
         call final_states%allocate_states( &
             self%watershed_tree%nwatershed, &
             self%watershed_tree%ngw_reservoir, &
             self%watershed_tree%nmax_conc, &
             self%watershed_tree%nmax_prop &
         )
-        call self%get_states(final_states, self%fcast%iemission)
+        if (self%fcast%iemission > 1) then
+            call self%super_run(iend=self%fcast%iemission - 1)
+            call self%set_final_states()
+            ! Get emission states
+            call self%get_states(final_states, self%fcast%iemission - 1)
+        endif
+
     end subroutine
 
     subroutine emit_ensemble_forecast(self, emit_states)
@@ -366,7 +368,7 @@ contains
         nmembers = size(self%year_members)
 
         call oc_local%init( &
-            self%fcast%ntimestep, &
+            self%fcast%ntimestep + 1, &
             self%watershed_tree%nwatershed, &
             nmembers, &
             self%fcast%dates%date &
@@ -399,16 +401,17 @@ contains
                 end_sec, dim=1)
 
             if (self%fcast%norain .and. (i == 1)) then
-                self%inputc%rainfall%data(:, :) = 0.0
+                self%inputc%rainfall%data(self%fcast%iemission + 1:, :) = 0.0
                 if (allocated(self%inputc%snow%data)) deallocate(self%inputc%snow%data)
                 if (allocated(self%inputc%temperature%data)) deallocate(self%inputc%temperature%data)
+            else
+                call transfer_inputc_data( &
+                    self%inputc%rainfall, &
+                    self%fcast%iemission + 1, self%fcast%iemission + self%fcast%ntimestep, & 
+                    istart, iend &
+                )
             endif
 
-            call transfer_inputc_data( &
-                self%inputc%rainfall, &
-                self%fcast%iemission + 1, self%fcast%iemission + self%fcast%ntimestep, & 
-                istart, iend &
-            )
             call transfer_inputc_data( &
                 self%inputc%pet,&
                 self%fcast%iemission + 1, self%fcast%iemission  + self%fcast%ntimestep, & 
@@ -432,17 +435,19 @@ contains
                 self%sim_opts%istarting_date, &
                 self%fcast%iemission + self%fcast%ntimestep &
             )
-            call self%set_states(emit_states, self%fcast%iemission)
+            if (self%fcast%iemission > 1) then
+                call self%set_states(emit_states, self%fcast%iemission - 1)
+            endif
             call self%run_strahler( &
-                self%fcast%iemission + 1, &
+                self%fcast%iemission, &
                 self%fcast%iemission + self%fcast%ntimestep &
             )
 
             oc_local%riverflow(i)%data = oc%riverflow%data( &
-                self%fcast%iemission + 1:self%fcast%iemission + self%fcast%ntimestep, : &
+                self%fcast%iemission:self%fcast%iemission + self%fcast%ntimestep, : &
             )
             oc_local%watertable(i)%data = oc%watertable%data( &
-                self%fcast%iemission + 1:self%fcast%iemission + self%fcast%ntimestep, : &
+                self%fcast%iemission:self%fcast%iemission + self%fcast%ntimestep, : &
             )
             self%inputc = inputc_save
         enddo
@@ -472,7 +477,7 @@ contains
         endif
 
         call oc_quantile%init( &
-            self%fcast%ntimestep, &
+            self%fcast%ntimestep + 1, &
             self%watershed_tree%nwatershed, &
             nquantiles, &
             self%fcast%dates%date &
@@ -513,7 +518,7 @@ contains
 
         allocate( &
             values( &
-                nmembers, self%fcast%ntimestep, self%watershed_tree%nwatershed &
+                nmembers, self%fcast%ntimestep + 1, self%watershed_tree%nwatershed &
             ) &
         )
 
@@ -522,14 +527,14 @@ contains
         enddo
 
         do j = 1, self%watershed_tree%nwatershed
-            do i = 1, self%fcast%ntimestep 
+            do i = 1, self%fcast%ntimestep + 1
                 call ord_sort(values(:, i, j))
             enddo
         enddo
 
         associate (q => self%fcast%fcast_quantiles)
         do i = 1, nquantiles
-            do j = 1, self%fcast%ntimestep
+            do j = 1, self%fcast%ntimestep + 1
                 outmembers(i)%data(j, :) = &
                     (1 - q%remainder(i)) * values(q%num(i, 1), j, :) + &
                     q%remainder(i) * values(q%num(i, 2), j, :)
@@ -555,7 +560,6 @@ contains
         if (self%fcast%correction == 'halflife') then
             if (allocated(self%inputc%riverobs%data)) then
                 call self%output_correction_halflife( &
-                    self%outputc%riverflow%data(self%fcast%iemission, :), &
                     self%fcast_outputc%riverflow, &
                     self%inputc%riverobs, &
                     self%watershed_tree%watersheds%forecast%river%halflife &
@@ -564,7 +568,6 @@ contains
 
             if (allocated(self%inputc%groundwaterobs%data)) then
                 call self%output_correction_halflife( &
-                    self%outputc%watertable%data(self%fcast%iemission, :), &
                     self%fcast_outputc%watertable, &
                     self%inputc%groundwaterobs, &
                     self%watershed_tree%watersheds%forecast%groundwater%halflife &
@@ -577,9 +580,8 @@ contains
 
     end subroutine
 
-    subroutine output_correction_halflife(self, data_emit, data_sim, data_obs, hl)
+    subroutine output_correction_halflife(self, data_sim, data_obs, hl)
         class(forecast_simulation), intent(inout) :: self
-        real, intent(in) :: data_emit(:)
         type(member), intent(inout) :: data_sim(:)
         type(input), intent(in) :: data_obs
         real, intent(in) :: hl(:)
@@ -597,10 +599,11 @@ contains
         
         ! Loop over forecast members
         do i = 1, size(data_sim)
+            error = 0.0
             coeff2 = coeff
             where(data_obs%data(self%fcast%iemission, :) /= data_obs%nodata) &
-                error = data_emit - data_obs%data(self%fcast%iemission, :)
-            data_sim(i)%data(1, :) = data_sim(i)%data(1, :) - error
+                error = data_sim(i)%data(1, :) - data_obs%data(self%fcast%iemission, :)
+            where(hl /= 0.0) data_sim(i)%data(1, :) = data_sim(i)%data(1, :) - error 
             do j = 2, self%fcast%ntimestep
                 data_sim(i)%data(j, :) = data_sim(i)%data(j, :) - error * coeff2
                 coeff2 = coeff2 * coeff

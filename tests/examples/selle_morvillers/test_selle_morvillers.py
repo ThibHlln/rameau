@@ -232,6 +232,19 @@ class TestForecastSelleMorvillers(unittest.TestCase):
         data = self.sim.get_output(variable='watertable')
         self.assertEqual(data.mean().values, 178.249313)
 
+    def test_halflife_same_init_value(self):
+        edate = datetime.datetime(2000, 1, 1)
+        sim = self.model.run_forecast(
+            emission_date=edate,
+            scope=datetime.timedelta(days=2),
+            norain=True,
+            quantiles_output=True,
+            correction='halflife'
+        )
+        data = sim.get_forecast_output(variable='riverflow')
+        obs = sim.get_input("riverobs", header_type="id")
+        self.assertEqual(data.iloc[0, 0], obs.loc[edate, 1])
+
     def test_get_forecast_output_riverflow(self):
         data = self.sim.get_forecast_output()
         self.assertEqual(len(data.columns), 6)
