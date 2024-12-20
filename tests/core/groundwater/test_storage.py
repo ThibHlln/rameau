@@ -1,7 +1,7 @@
 import unittest
 
-from pygardenia.core import Parameter
-from pygardenia.core.groundwater import StorageParameters
+from rameau.core import Parameter
+from rameau.core.groundwater import StorageParameters
 
 class TestStorageParameters(unittest.TestCase):
     def setUp(self):

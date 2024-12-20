@@ -3,7 +3,7 @@ Transfer reservoir
 ==================
 
 These notes take up and complete the elements already described in the previous user guide of
-the :program:`gardenia` software :cite:p:`1984:roche_simulation, 2014:thiery_gardenia`.
+the :program:`rameau` software :cite:p:`1984:roche_simulation, 2014:thiery_gardenia`.
 
 Instanteneous runoff :math:`q_r` (:math:`\mathrm{mm.s^{-1}}`) and seepage
 :math:`q_s` (:math:`\mathrm{mm.s^{-1}}`) take place simultaneously according to
@@ -34,7 +34,7 @@ flow :math:`q_r` is preponderant. If :math:`H < H_{rs}`, the slow flow
 
     \frac{dH}{dt} = -q_r -q_s.
 
-In |pygardenia|, the transfer reservoir is fed at the beginning of each
+In |rameau|, the transfer reservoir is fed at the beginning of each
 time step of duration :math:`\Delta t` by a sudden inflow of effective
 rainfall :math:`R_e` coming from the soil reservoir in the form of a
 Dirac. At the beginning of each time step (:math:`t = 0`), :math:`H(t=0)

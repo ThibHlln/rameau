@@ -1,8 +1,8 @@
 import unittest
 
 
-from pygardenia.core.groundwater import GroundwaterReservoir
-from pygardenia.core import Parameter, OverflowParameters
+from rameau.core.groundwater import GroundwaterReservoir
+from rameau.core import Parameter, OverflowParameters
 
 class TestGroundwaterReservoir(unittest.TestCase):
     def setUp(self):

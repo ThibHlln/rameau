@@ -1,7 +1,7 @@
-.. module:: pygardenia
+.. module:: rameau
 
 ************************
-Pygardenia documentation
+rameau documentation
 ************************
 
 **Date** : |today| **Version**: |version|
@@ -18,8 +18,8 @@ Pygardenia documentation
       :link: getting_started/index
       :link-type: doc
 
-      New to |pygardenia| ? Check out the getting started guides. 
-      They contain an introduction to |pygardenia|'s main concepts and
+      New to |rameau| ? Check out the getting started guides. 
+      They contain an introduction to |rameau|'s main concepts and
       links to additional tutorials.
 
    .. grid-item-card:: User guide
@@ -28,7 +28,7 @@ Pygardenia documentation
       :link-type: doc
 
       The user guide provides in-depth information on the
-      key concept of |pygardenia| with useful background
+      key concept of |rameau| with useful background
       information and explanation.
 
    .. grid-item-card:: API reference
@@ -37,7 +37,7 @@ Pygardenia documentation
       :link-type: doc
 
       The reference guide contains a detailed description of the
-      |pygardenia| API. The reference describes how the 
+      |rameau| API. The reference describes how the 
       methods work and which parameters can be used. It 
       assumes that you have an understanding of the key concepts.
 

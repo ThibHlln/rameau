@@ -2,8 +2,8 @@ import unittest
 import numpy as np
 import pandas as pd
 import tempfile
-from pygardenia.core import FilePaths
-from pygardenia.core.inputs import Input, InputFormat, InputCollection
+from rameau.core import FilePaths
+from rameau.core.inputs import Input, InputFormat, InputCollection
 import datetime
 
 class TestInputCollection(unittest.TestCase):

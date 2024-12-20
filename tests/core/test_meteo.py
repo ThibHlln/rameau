@@ -1,5 +1,5 @@
 import unittest
-from pygardenia.core import Meteo
+from rameau.core import Meteo
 
 class TestMeteo(unittest.TestCase):
     def setUp(self):

@@ -1,8 +1,8 @@
-# gardenia 9
+# rameau
 project(
-    'pygardenia',
+    'rameau',
     ['fortran', 'c', 'cpp'],
-    version : '0.0.4.dev2',
+    version : '0.0.4',
     default_options : [
         'buildtype=release',
         'b_vscrt=static_from_buildtype',
@@ -47,7 +47,7 @@ tomlf_dep = dependency(
 
 # subdir
 subdir('src')
-subdir('pygardenia')
+subdir('rameau')
 subdir('tests')
 
 largs = []
@@ -56,8 +56,8 @@ if fc.get_id() == 'gcc' and host_machine.system() == 'windows'
 endif
 
 # executable
-e = executable('pygardenia-cli' + meson.project_version(), 'src/main.f90',
-    link_with: libgardenia_static,
+e = executable('rameau-cli' + meson.project_version(), 'src/main.f90',
+    link_with: librameau_static,
     link_args : largs,
     dependencies : [tomlf_dep, datetimefortran_dep, stdlib_dep],
 )

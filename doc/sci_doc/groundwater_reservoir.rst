@@ -44,7 +44,7 @@ related to the half-life parameter :math:`t_{1/2}^{1}` (month) and
     \tau_{1} = (30.41 \cdot 86400)\frac{t_{1/2}^{1}}{\ln(2)}.
     \tau_{2} = (30.41 \cdot 86400)\frac{t_{1/2}^{2}}{\ln(2)}.
 
-In |pygardenia|, the groundwater reservoir is fed at the beginning of each time
+In |rameau|, the groundwater reservoir is fed at the beginning of each time
 step of duration :math:`\Delta t` by a sudden inflow of seepage :math:`Q_s`
 coming from the soil reservoir in the form of a Dirac. At the beginning of each
 time step (:math:`t = 0`), :math:`H(t=0) = H_0 = H_p + Q_s`, with :math:`H_p`

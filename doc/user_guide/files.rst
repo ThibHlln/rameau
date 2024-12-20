@@ -2,4 +2,4 @@
 Input and configuration files
 =============================
 
-|pygardenia| rely on 
+|rameau| rely on 

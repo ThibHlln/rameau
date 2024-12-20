@@ -1,6 +1,6 @@
 import datetime
 import unittest
-from pygardenia.core.settings import SpinupSettings, SimulationSettings
+from rameau.core.settings import SpinupSettings, SimulationSettings
 
 class TestSimulationSettings(unittest.TestCase):
     def setUp(self):

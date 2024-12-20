@@ -1,6 +1,6 @@
 import datetime
 import unittest
-from pygardenia.core.inputs import InputFormat
+from rameau.core.inputs import InputFormat
 
 class TestInputFormat(unittest.TestCase):
     def setUp(self):

@@ -1,9 +1,9 @@
 import unittest
 from unittest.mock import patch
-from pygardenia.utils import ErosReader, create_model_from_eros
+from rameau.utils import ErosReader, create_model_from_eros
 import os
 import datetime
-import pygardenia.core as pg
+import rameau.core as pg
 import numpy as np
 
 #def fake_read_arbros(*args, **kwargs):

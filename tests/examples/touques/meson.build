@@ -13,7 +13,7 @@ python_sources = [
 
 py.install_sources(
   python_sources,
-  subdir: 'pygardenia/tests/examples/touques',
+  subdir: 'rameau/tests/examples/touques',
   install_tag: 'test',
   preserve_path: true
 )

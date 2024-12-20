@@ -1,6 +1,6 @@
 import unittest
 
-from pygardenia.core import Parameter, OverflowParameters, TransferReservoir
+from rameau.core import Parameter, OverflowParameters, TransferReservoir
 
 class TestTransferReservoir(unittest.TestCase):
     def setUp(self):

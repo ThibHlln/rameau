@@ -5,7 +5,7 @@ from functools import partial
 import pandas as pd
 import numpy as np
 
-import pygardenia as pg
+import rameau as pg
 
 def task(date, model: pg.core.Model):
     sim = model.run_forecast(

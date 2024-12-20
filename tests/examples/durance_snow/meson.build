@@ -10,7 +10,7 @@ python_sources = [
 
 py.install_sources(
   python_sources,
-  subdir: 'pygardenia/tests/examples/durance_snow',
+  subdir: 'rameau/tests/examples/durance_snow',
   install_tag: 'test',
   preserve_path: true
 )

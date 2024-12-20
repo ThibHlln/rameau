@@ -1,10 +1,10 @@
-.. currentmodule:: pygardenia.core
+.. currentmodule:: rameau.core
 
 =================
 Input data format
 =================
 
-In |pygardenia|, input data are stored in text files formatting as follows:
+In |rameau|, input data are stored in text files formatting as follows:
 
 * A mandatory first header line in free format, which is not interpreted by
   the program.
@@ -61,7 +61,7 @@ step is 1 day. These informations can also be provided with the `input_format`
 keyword when instanciating a `InputCollection` object through the `from_csv`
 method.
 
-|pygardenia| distinguishes two kind of input data : meteorological data and
+|rameau| distinguishes two kind of input data : meteorological data and
 others. Meteorological data correspond to rainfall, |PET|, temperature and snow.
 
 Meteorological data

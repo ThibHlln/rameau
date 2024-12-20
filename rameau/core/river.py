@@ -1,0 +1,122 @@
+"""
+Parameters for calculating and/or optimizing river flow in :math:`m^3.s^{-1}`.
+"""
+from __future__ import annotations
+from rameau.wrapper import CRiver
+
+from rameau.core.parameter import Parameter
+from rameau.core._abstract_wrapper import AbstractWrapper
+from rameau.core._utils import _build_type, wrap_property, _build_parameter
+
+from rameau._typing import ParameterType
+
+class RiverParameters(AbstractWrapper):
+    """
+    Parameters for calculating and/or optimizing river flow in :math:`m^3.s^{-1}`.
+    
+    Parameters
+    ----------
+    area : `dict` or `Parameter`, optional
+        Watershed area (:math:km^2).
+
+    minimum_riverflow : `dict` or `Parameter`, optional
+        Minimum river flow always imposed in the river (:math:`m^3.s^{-1}`).
+
+    concentration_time : `dict` or `Parameter`, optional
+        Watershed concentration time (unit in number of time steps).
+
+    propagation_time : `dict` or `Parameter`, optional
+        Watershed propagation time (unit in number of time steps).
+
+    weight : `float`, optional
+        Weight given to river flow during the model optimization. A zero value
+        means no river flow optimization.
+
+    obslim : `[float, float]`, optional
+        Bounds applied to the observed river flow during the model optimization.
+
+    Returns
+    -------
+    `RiverParameters`
+    """
+
+    _computed_attributes = (
+        "area", "minimum_riverflow", "concentration_time",
+        "propagation_time", "weight", "obslim"
+    )
+    _c_class = CRiver
+
+    def __init__(
+        self,
+        area: ParameterType = None,
+        minimum_riverflow: ParameterType = None,
+        concentration_time: ParameterType = None,
+        propagation_time: ParameterType = None,
+        weight: float = 1.0,
+        obslim: list = [0.0, 0.0]
+    ) -> None: 
+        self._init_c()
+
+        if area is not None:
+            self.area = _build_parameter(area)
+        if minimum_riverflow is not None:
+            self.minimum_riverflow = _build_parameter(minimum_riverflow)
+        if concentration_time is not None:
+            self.concentration_time = _build_parameter(concentration_time)
+        if propagation_time is not None:
+            self.propagation_time = _build_parameter(propagation_time)
+        
+        self.obslim = obslim
+        self.weight = float(weight)
+    
+    @property
+    @wrap_property(Parameter)
+    def area(self) -> Parameter:
+        return self._m.getArea()
+
+    @area.setter
+    def area(self, v: Parameter) -> None:
+        self._m.setArea(v._m)
+
+    @property
+    @wrap_property(Parameter)
+    def concentration_time(self) -> Parameter:
+        return self._m.getConcentrationTime()
+
+    @concentration_time.setter
+    def concentration_time(self, v: Parameter) -> None:
+        self._m.setConcentrationTime(v._m)
+
+    @property
+    @wrap_property(Parameter)
+    def minimum_riverflow(self) -> Parameter:
+        return self._m.getMinimumRiverflow()
+
+    @minimum_riverflow.setter
+    def minimum_riverflow(self, v: Parameter) -> None:
+        self._m.setMinimumRiverflow(v._m)
+
+    @property
+    @wrap_property(Parameter)
+    def propagation_time(self) -> Parameter:
+        return self._m.getPropagationTime()
+
+    @propagation_time.setter
+    def propagation_time(self, v: Parameter) -> None:
+        self._m.setPropagationTime(v._m)
+
+    @property
+    def weight(self) -> float:
+        return self._m.getWeight()
+
+    @weight.setter
+    def weight(self, v: float) -> None:
+        self._m.setWeight(v)
+
+    @property
+    def obslim(self) -> list:
+        return self._m.getObslim()
+
+    @obslim.setter
+    def obslim(self, v: list) -> None:
+        self._m.setObslim(v)

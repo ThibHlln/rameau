@@ -1,7 +1,7 @@
 import unittest
 
-from pygardenia.core.groundwater import GroundwaterParameters, StorageParameters, GroundwaterReservoir
-from pygardenia.core import Parameter
+from rameau.core.groundwater import GroundwaterParameters, StorageParameters, GroundwaterReservoir
+from rameau.core import Parameter
 
 class TestGroundwaterParameters(unittest.TestCase):
     def setUp(self):

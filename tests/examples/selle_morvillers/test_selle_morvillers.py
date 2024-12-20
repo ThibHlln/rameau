@@ -1,4 +1,4 @@
-import pygardenia.core as pg
+import rameau.core as pg
 import pandas as pd
 import numpy as np
 import unittest

@@ -1,6 +1,6 @@
 import unittest
 
-from pygardenia.core import FilePaths
+from rameau.core import FilePaths
 
 class TestFilePaths(unittest.TestCase):
     def setUp(self):

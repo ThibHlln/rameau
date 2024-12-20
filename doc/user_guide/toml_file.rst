@@ -1,13 +1,13 @@
-.. currentmodule:: pygardenia.core
+.. currentmodule:: rameau.core
 
 ======================
 Writing your TOML file
 ======================
 
-Pygardenia uses the TOML configuration file format (https://toml.io/en/) to
+rameau uses the TOML configuration file format (https://toml.io/en/) to
 describe and save all the settings and physical parameters related to a model. 
 This configuration file can be used either through the `Model.from_toml` 
-method or by passing the file name to the cli pygardenia executable.
+method or by passing the file name to the cli rameau executable.
 
 All settings and physical parameters have default values that are set during a
 simulation run. Two fields are nevertheless mandatory when using a TOML file:
@@ -20,13 +20,13 @@ file is:
     rainfall = "rainfall.csv"
     pet = "pet.csv"
 
-The Pygardenia configuration file is basically divided into two parts related to
+The rameau configuration file is basically divided into two parts related to
 the general settings and to the physical parameters of each watershed. 
 
 General settings
 ================
 
-General settings starts with the following keys at the root of the Pygardenia
+General settings starts with the following keys at the root of the rameau
 configuration file. See `SimulationSettings` for a detailed description of the
 keys, including default values.
 
@@ -111,7 +111,7 @@ The ``[optimization]`` table contains a ``optimization`` key specifying the
 optimization settings to be used. Optimization is done using a modified version
 of the Rosenbrock method :cite:p:`1960:rosenbrock_automatic`. The Rosenbrock
 method is a bound-constrained iterative numerical method used to find the minium
-or maximum of an objective function in a multidimensional space. In Pygardenia,
+or maximum of an objective function in a multidimensional space. In rameau,
 the objective function corresponds to a metric measuring the match between the
 simulated and observed river flows and/or groundwater levels. See
 `OptimizationSettings` for a detailed description of the keys. 

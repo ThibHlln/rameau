@@ -68,11 +68,11 @@ sources = files([
     'set_locale.cpp'
 ])
 
-libgardenia_static = static_library(
-    'gardenia',
+librameau_static = static_library(
+    'rameau',
     sources,
     dependencies : [tomlf_dep, datetimefortran_dep, stdlib_dep],
 )
-libgardenia_dep = declare_dependency(
-    link_with : libgardenia_static,
+librameau_dep = declare_dependency(
+    link_with : librameau_static,
 )

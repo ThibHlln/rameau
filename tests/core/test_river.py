@@ -1,7 +1,7 @@
 import unittest
 
-from pygardenia.core import RiverParameters
-from pygardenia.core import Parameter
+from rameau.core import RiverParameters
+from rameau.core import Parameter
 
 class TestRiverParameters(unittest.TestCase):
     def setUp(self):

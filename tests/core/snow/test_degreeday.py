@@ -1,7 +1,7 @@
 import unittest
 
-from pygardenia.core.snow import DegreeDayParameters
-from pygardenia.core import Parameter
+from rameau.core.snow import DegreeDayParameters
+from rameau.core import Parameter
 
 class TestDegreedayParameters(unittest.TestCase):
     def setUp(self):

@@ -1,6 +1,6 @@
 import unittest
 
-from pygardenia.core.states import States
+from rameau.core.states import States
 
 class TestStates(unittest.TestCase):
     def setUp(self):

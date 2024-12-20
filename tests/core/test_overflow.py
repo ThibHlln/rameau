@@ -1,6 +1,6 @@
 import unittest
 
-from pygardenia.core import OverflowParameters, Parameter
+from rameau.core import OverflowParameters, Parameter
 
 class TestOverflowParameters(unittest.TestCase):
     def setUp(self):

@@ -1,4 +1,4 @@
-.. currentmodule:: pygardenia.core
+.. currentmodule:: rameau.core
 .. default-role:: obj
 
 ==============
@@ -151,7 +151,7 @@ and then, to be sure that the reservoir level is always positive:
     E_a = R - (S_2 - S_1)
     E_u = E_p - E_a.
 
-In |pygardenia|, it is possible to tigger the |AET| decrease depending on 
+In |rameau|, it is possible to tigger the |AET| decrease depending on 
 the reservoir saturation only when this latter is lower than 50% of 
 his capacity. In this case, we have:
 

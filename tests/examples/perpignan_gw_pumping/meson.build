@@ -11,7 +11,7 @@ python_sources = [
 
 py.install_sources(
   python_sources,
-  subdir: 'pygardenia/tests/examples/perpignan_gw_pumping',
+  subdir: 'rameau/tests/examples/perpignan_gw_pumping',
   install_tag: 'test',
   preserve_path: true
 )

@@ -1,7 +1,7 @@
 import unittest
 
-from pygardenia.core.pumping import Pumping, PumpingReservoir
-from pygardenia.core import Parameter
+from rameau.core.pumping import Pumping, PumpingReservoir
+from rameau.core import Parameter
 
 
 class TestPumping(unittest.TestCase):

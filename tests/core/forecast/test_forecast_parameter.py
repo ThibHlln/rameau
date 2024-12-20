@@ -1,7 +1,7 @@
 import unittest
 import datetime
 
-from pygardenia.core.forecast import ForecastParameter
+from rameau.core.forecast import ForecastParameter
 
 class TestForecastParameter(unittest.TestCase):
     def setUp(self):

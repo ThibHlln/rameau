@@ -14,9 +14,9 @@ contains
     subroutine print_help()
 
         print '(a)', 'NAME'
-        print '(7X, a, /)', 'pygardenia - hydrological modeling software'
+        print '(7X, a, /)', 'rameau - hydrological modeling software'
         print '(a)', 'SYNOPSYS'
-        print '(7X, a, /)', 'pygardenia [OPTION] ... [FILE]'
+        print '(7X, a, /)', 'rameau [OPTION] ... [FILE]'
         print '(a)', 'DESCRIPTION'
         print '(7X, a, /)', 'Run the model corresponding to FILE. &
                       &Invoked without argument print this help.'

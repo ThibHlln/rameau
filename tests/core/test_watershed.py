@@ -1,14 +1,14 @@
 import unittest
 
-from pygardenia.core import (
+from rameau.core import (
     RiverParameters, CorrectionParameters,
     ThornthwaiteReservoir, ProgressiveReservoir,
     TransferReservoir, Meteo, Parameter, Watershed
 )
-from pygardenia.core.snow import SnowReservoir, DegreeDayParameters
-from pygardenia.core.pumping import Pumping, PumpingReservoir
-from pygardenia.core.groundwater import GroundwaterParameters, GroundwaterReservoir
-from pygardenia.core.forecast import ForecastCorrection, ForecastParameter
+from rameau.core.snow import SnowReservoir, DegreeDayParameters
+from rameau.core.pumping import Pumping, PumpingReservoir
+from rameau.core.groundwater import GroundwaterParameters, GroundwaterReservoir
+from rameau.core.forecast import ForecastCorrection, ForecastParameter
 
 class TestWatershed(unittest.TestCase):
     def setUp(self):

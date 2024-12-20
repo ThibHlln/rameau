@@ -1,4 +1,4 @@
-.. currentmodule:: pygardenia.core
+.. currentmodule:: rameau.core
 
 ==============
 Stream network
@@ -9,7 +9,7 @@ Stream network uses the concept of Strahler stream order
 used in geomorphology and hydrology to indicate the level
 of branching in a river system.
 
-|pygardenia| needs informations about the branching system between watersheds to 
+|rameau| needs informations about the branching system between watersheds to 
 build the stream network. The user needs to create a simple text file
 with two columns to provide these informations. This text file is 
 called the branch tree file. 

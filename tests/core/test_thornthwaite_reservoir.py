@@ -1,6 +1,6 @@
 import unittest
 
-from pygardenia.core import ThornthwaiteReservoir, Parameter
+from rameau.core import ThornthwaiteReservoir, Parameter
 
 class TestThornthwaiteReservoir(unittest.TestCase):
     def setUp(self):

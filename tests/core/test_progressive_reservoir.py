@@ -1,6 +1,6 @@
 import unittest
 
-from pygardenia.core import ProgressiveReservoir, Parameter
+from rameau.core import ProgressiveReservoir, Parameter
 
 class TestProgressiveReservoir(unittest.TestCase):
     def setUp(self):

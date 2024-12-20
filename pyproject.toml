@@ -1,5 +1,5 @@
 [project]
-name = "pygardenia"
+name = "rameau"
 version = "0.0.4.dev2"
 description = 'Hydrological and transport modelling software developed at the French Geological Survey (BRGM)'
 requires-python = '>=3.8'
@@ -42,7 +42,7 @@ requires = [
 ]
 
 [tool.spin]
-package = 'pygardenia'
+package = 'rameau'
 
 [tool.spin.commands]
 Build = [

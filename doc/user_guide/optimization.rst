@@ -2,11 +2,11 @@
 Optimization
 ============
 
-|pygardenia| uses a modified version of the Rosenbrock method
+|rameau| uses a modified version of the Rosenbrock method
 :cite:p:`1960:rosenbrock_automatic` to optimize physical parameter values by
 confonting simulated hydrological variables against observations. The Rosenbrock
 method is a bound-constrained iterative numerical method used to find the minium
-of an objective function in a multidimensional space. In |pygardenia|, the
+of an objective function in a multidimensional space. In |rameau|, the
 global objective function :math:`F` that is minimized is written as a weighted 
 average:
 

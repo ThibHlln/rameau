@@ -1,11 +1,11 @@
-.. currentmodule:: pygardenia
+.. currentmodule:: rameau
 .. default-role:: obj
 
 ========================
 Scientific documentation
 ========================
 
-In |pygardenia| a watershed is subdivided into four kinds of reservoir:
+In |rameau| a watershed is subdivided into four kinds of reservoir:
 
 * Snow reservoir
 * Soil reservoir

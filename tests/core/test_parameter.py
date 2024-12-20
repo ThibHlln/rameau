@@ -1,5 +1,5 @@
 import unittest
-from pygardenia.core import Parameter
+from rameau.core import Parameter
 
 class TestParameter(unittest.TestCase):
     def test_instance(self):

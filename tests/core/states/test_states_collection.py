@@ -2,7 +2,7 @@ import unittest
 import tempfile
 import pandas as pd
 
-from pygardenia.core.states import States, StatesCollection
+from rameau.core.states import States, StatesCollection
 
 txt_ref_to_file = """                 ID      h_thornthwaite       h_progressive          h_transfer              h_snow              r_snow          h_pump_riv           h_pump_gw         gm_pump_riv          gm_pump_gw     h_groundwater.1     h_groundwater.2           q_local.1           q_local.2          q_outlet.1          q_outlet.2          q_outlet.3
                   1             0.10000             0.00000             0.20000             0.00000             0.00000             0.00000             0.00000             0.00000             0.00000             0.30000             0.40000             0.00000             0.45000             0.60000             0.70000             0.80000

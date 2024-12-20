@@ -1,6 +1,6 @@
 import unittest
 
-from pygardenia.core import CorrectionParameters, Parameter
+from rameau.core import CorrectionParameters, Parameter
 
 class TestCorrectionParameters(unittest.TestCase):
     def setUp(self):

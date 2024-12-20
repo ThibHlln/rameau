@@ -1,7 +1,7 @@
 import unittest
 import numpy as np
 import pandas as pd
-from pygardenia.core.inputs import Input
+from rameau.core.inputs import Input
 
 class TestInput(unittest.TestCase):
     def setUp(self):

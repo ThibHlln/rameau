@@ -1,6 +1,6 @@
 import datetime
 import unittest
-from pygardenia.core.settings import OptimizationSettings
+from rameau.core.settings import OptimizationSettings
 
 class TestOptimizationSettings(unittest.TestCase):
     def setUp(self):

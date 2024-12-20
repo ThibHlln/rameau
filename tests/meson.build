@@ -8,7 +8,7 @@ python_sources = [
 
 py.install_sources(
     python_sources,
-    subdir: 'pygardenia/tests',
+    subdir: 'rameau/tests',
     install_tag: 'test'
 )
 
@@ -22,6 +22,6 @@ py.install_sources(
 #    './data/marne_barrage/Eros_Marne.csv',
 #    './data/marne_barrage/Eros_Marne.toml',
 #  ],
-#  install_dir : py.get_install_dir() + 'pygardenia/tests/data/marne_barrage',
+#  install_dir : py.get_install_dir() + 'rameau/tests/data/marne_barrage',
 #  install_tag: 'test'
 #)

@@ -23,7 +23,7 @@ python_sources = [
 
 py.install_sources(
   python_sources,
-  subdir: 'pygardenia/tests',
+  subdir: 'rameau/tests',
   install_tag: 'test'
 )
 
@@ -31,6 +31,6 @@ py.install_sources(
 #  [
 #    './data/data_test_dump_to_toml.toml',
 #  ],
-#  install_dir : py.get_install_dir() + 'pygardenia/tests/wrappers/data/',
+#  install_dir : py.get_install_dir() + 'rameau/tests/wrappers/data/',
 #  install_tag: 'test'
 #)

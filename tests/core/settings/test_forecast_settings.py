@@ -1,6 +1,6 @@
 import datetime
 import unittest
-from pygardenia.core.settings import ForecastSettings
+from rameau.core.settings import ForecastSettings
 import numpy as np
 
 class TestForecastSettings(unittest.TestCase):

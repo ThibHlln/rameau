@@ -9,7 +9,7 @@
 # -- Project information -----------------------------------------------------
 # https://www.sphinx-doc.org/en/master/usage/configuration.html#project-information
 
-project = 'pygardenia'
+project = 'rameau'
 copyright = '2024, BRGM'
 author = 'Jean-Pierre Vergnes, Thibault Hallouin'
 release = '0.0.3'
@@ -44,7 +44,7 @@ rst_prolog = """
 .. |PET| replace:: :abbr:`PET (Potential EvapoTranspiration)`
 .. |AET| replace:: :abbr:`AET (Actual EvapoTranspiration)`
 .. |SWE| replace:: :abbr:`SWE (Snow Water Equivalent)`
-.. |pygardenia| replace:: :program:`pygardenia`
+.. |rameau| replace:: :program:`rameau`
 """
 
 # -- Options for HTML output -------------------------------------------------
@@ -58,19 +58,19 @@ html_css_files = ['custom.css']
 # html_sidebars = {}
 
 # html_baseurl = f'https://hydrogr.github.io/{project.replace("-", "/")}'
-# html_logo = f'pygardenia_logo.svg'
-# html_favicon = 'pygardenia_favicon.ico'
+# html_logo = f'rameau_logo.svg'
+# html_favicon = 'rameau_favicon.ico'
 
 html_permalinks_icon = '<span class="fa fa-link">'
 
 html_theme_options = {
     "logo": {
-        "text": 'pygardenia'
+        "text": 'rameau'
     },
     "icon_links": [
         {
             "name": "GitLab",
-            "url": f"https://gitlab.brgm.fr/brgm/codes-hydrogeologiques/gardenia9",
+            "url": f"https://gitlab.brgm.fr/brgm/codes-hydrogeologiques/9",
             "icon": "fa-brands fa-gitlab",
             "type": "fontawesome",
         }
@@ -126,7 +126,7 @@ napoleon_use_rtype = False
 doctest_global_setup = """
 import pandas as pd
 import numpy as np
-import pygardenia.core as pg
+import rameau.core as pg
 """
 
 # ----------------------------------------------------------------------

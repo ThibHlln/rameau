@@ -1,4 +1,4 @@
-.. currentmodule:: pygardenia
+.. currentmodule:: rameau
 .. default-role:: obj
 
 User guide

@@ -1,4 +1,4 @@
-import pygardenia.core as pg
+import rameau.core as pg
 import numpy as np
 import unittest
 import datetime

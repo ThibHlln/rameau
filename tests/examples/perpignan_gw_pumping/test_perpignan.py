@@ -2,7 +2,7 @@ import datetime
 import unittest
 import pandas as pd
 import os
-import pygardenia.core as pg
+import rameau.core as pg
 
 class TestOptimizationPerpignan(unittest.TestCase):
     def setUp(self):

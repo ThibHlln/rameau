@@ -1,0 +1,95 @@
+#include <nanobind/nanobind.h>
+#include "tree.h"
+
+namespace nb = nanobind;
+using namespace nb::literals;
+
+extern "C" void tree_alloc(void *ptr);
+extern "C" void tree_dealloc(void *ptr);
+extern "C" void tree_get_watersheds_size(void *ptr, int* d);
+extern "C" void tree_get_watersheds(void *ptr, void *ptr1, int* d);
+extern "C" void tree_set_watersheds(void *ptr, void *ptr1, int *d);
+extern "C" void tree_get_connection(void *ptr, void *ptr1, int* d);
+extern "C" void tree_set_connection(void *ptr, void *ptr1, int *d);
+extern "C" void tree_get_steps_to_update(void *ptr, int *ibas, int *d, int *val);
+extern "C" void tree_get_steps_to_update_size(void *ptr, int *ibas, int *d);
+
+CTree::CTree(bool alloc) : _alloc { alloc} {
+    if (_alloc) {
+        tree_alloc(&_ptr);
+    }
+}
+
+CTree::~CTree() {
+    if (_alloc) {
+        tree_dealloc(&_ptr);
+    }
+}
+
+void CTree::setWatersheds(WatershedVector &v) {
+    int d = v.size();
+    void **p = new void* [d];
+    for (int i = 0; i < d; i++) {
+        p[i] = v[i]->_ptr;
+    }
+    tree_set_watersheds(&_ptr, p, &d);
+    delete [] p;
+}
+
+WatershedVector CTree::getWatersheds() {
+    int d;
+    WatershedVector v;
+    tree_get_watersheds_size(&_ptr, &d);
+    void **p = new void* [d];
+    tree_get_watersheds(&_ptr, p, &d);
+    for (int i = 0; i < d; i++) {
+        CWatershed * w = new CWatershed(false);
+        w->_ptr = p[i];
+        v.push_back(w);
+    }
+    return v;
+    delete [] p;
+}
+
+void CTree::setConnection(SetIntNDArray &v) {
+    int d[2] = {int(v.shape(0)), int(v.shape(1))};
+    tree_set_connection(&_ptr, d, v.data());
+}
+GetIntNDArray CTree::getConnection() {
+    int d;
+    tree_get_watersheds_size(&_ptr, &d);
+    int *arr = new int [3 * d] {};
+    int d2[2] = {3, d};
+    tree_get_connection(&_ptr, d2, arr);
+    size_t shape[2] = {size_t(d2[0]), size_t(d2[1])};
+    int64_t strides[2] = {1, d2[0]};
+    nb::capsule owner(arr, [](void *p) noexcept {
+        delete[] (int *) p;
+    });
+    GetIntNDArray v(arr, 2, shape, owner, strides);
+    return v;
+}
+
+GetIntNDArray2 CTree::getStepsToUpdate(int ibas) {
+    int d[2];
+    tree_get_steps_to_update_size(&_ptr, &ibas, d);
+    int *arr = new int [d[0] * d[1]] {};
+    tree_get_steps_to_update(&_ptr, &ibas, d, arr);
+    size_t shape[2] = {size_t(d[0]), size_t(d[1])};
+    int64_t strides[2] = {1, d[0]};
+    nb::capsule owner(arr, [](void *p) noexcept {
+        delete[] (int *) p;
+    });
+    GetIntNDArray2 v(arr, 2, shape, owner, strides);
+    return v;
+}
+
+void init_tree(nb::module_ &m) {
+    nb::class_<CTree>(m, "CTree")
+        .def(nb::init<bool>(), "alloc"_a = true)
+        .def("getWatersheds", &CTree::getWatersheds)
+        .def("setWatersheds", &CTree::setWatersheds)
+        .def("getConnection", &CTree::getConnection)
+        .def("setConnection", &CTree::setConnection)
+        .def("getStepsToUpdate", &CTree::getStepsToUpdate);
+}

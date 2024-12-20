@@ -2,7 +2,7 @@
 Introduction
 ============
 
-Pygardenia is a semi-distributed lumped-parameter hydrological model dedicated
+rameau is a semi-distributed lumped-parameter hydrological model dedicated
 to the simulation of river flow and groundwater level over a watershed. This
 watershed may be defined as a set of nested heterogeneous sub-catchment. 
 

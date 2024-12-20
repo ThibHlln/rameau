@@ -2,7 +2,7 @@
 Forecast
 ========
 
-|pygardenia| is able to run an ensemble forecast. Forecast needs to be
+|rameau| is able to run an ensemble forecast. Forecast needs to be
 activated in the TOML configuration file.
 
 .. code-block:: toml
@@ -15,7 +15,7 @@ The date and time for which to issue a forecast is defined through the
 of the meteorological input data. The ``scope`` key is the time between the
 ``emission_date`` and the end of the probabilistic forecast.
 
-|pygardenia| uses the past climatology to produce the ensemble
+|rameau| uses the past climatology to produce the ensemble
 forecast members. Each year of the past climatology corresponds to a member.
 The years to consider to form the forecast ensemble members are provided through
 the ``year_members`` key. If not provided, all years in record are considered.
@@ -36,7 +36,7 @@ years, for example 2000 and 2001 to have a 2-members ensemble forecast.
 An additional member using a rain-free scenario can be added to the ensemble
 by turning the ``norain`` key to true.
 
-By default, |pygardenia| provides river flow and groundwater level ensemble
+By default, |rameau| provides river flow and groundwater level ensemble
 forecast outputs for each member. If the ``quantiles_output`` key is set to
 true, outputs corresponds to quantiles defined by the ``quantiles`` key.
 Default values for ``quantiles`` are 10%, 20%, 50%, 80% and 90%.

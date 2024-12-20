@@ -2,8 +2,8 @@ import tomlkit
 import unittest
 import os
 import shutil
-import pygardenia.utils as pgu
-from pygardenia.core import Model
+import rameau.utils as pgu
+from rameau.core import Model
 
 
 class TestGardeniaParser(unittest.TestCase):

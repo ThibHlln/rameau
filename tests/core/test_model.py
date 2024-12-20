@@ -8,20 +8,20 @@ import tempfile
 import numpy as np
 import pandas as pd
 
-from pygardenia.core.inputs import InputCollection
-from pygardenia.core import (
+from rameau.core.inputs import InputCollection
+from rameau.core import (
     RiverParameters, Parameter, ThornthwaiteReservoir,
     TransferReservoir, Watershed, Tree, Model, Simulation,
     OptiSimulation, ForecastSimulation, ProgressiveReservoir,
     FilePaths
 )
-from pygardenia.core.groundwater import (
+from rameau.core.groundwater import (
     GroundwaterParameters, GroundwaterReservoir, StorageParameters
 )
-from pygardenia.core.settings import (
+from rameau.core.settings import (
     SimulationSettings, OptimizationSettings, ForecastSettings
 )
-from pygardenia.core.states import StatesCollection
+from rameau.core.states import StatesCollection
 
 txt_test_from_toml = """[files]
 pet = "pet"

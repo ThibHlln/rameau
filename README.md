@@ -1,6 +1,6 @@
-# pygardenia
+# rameau
 
-`pygardenia` is a Python package to create, run, and post-process
+`rameau` is a Python package to create, run, and post-process
 a GARDENIA model {cite:p}`2014:thiery_gardenia`.
 
 The GARDENIA model (*Modèle Global À Réservoirs pour la simulation de

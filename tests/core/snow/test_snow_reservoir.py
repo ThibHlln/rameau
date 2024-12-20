@@ -1,9 +1,9 @@
 import unittest
 
-from pygardenia.core.snow import (
+from rameau.core.snow import (
     SnowReservoir, DegreeDayParameters, SnowCorrectionParameters
 )
-from pygardenia.core import Parameter
+from rameau.core import Parameter
 
 class TestSnowReservoir(unittest.TestCase):
     def setUp(self):

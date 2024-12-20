@@ -1,0 +1,125 @@
+#include <nanobind/nanobind.h>
+#include "simulation.h"
+#include <iostream>
+
+namespace nb = nanobind;
+using namespace nb::literals;
+
+extern "C" void forecast_simulation_alloc(void *ptr);
+extern "C" void opti_simulation_alloc(void *ptr);
+extern "C" void simulation_alloc(void *ptr);
+extern "C" void simulation_dealloc(void *ptr);
+extern "C" void simulation_get_inputs(void *ptr, void *ptr1);
+extern "C" void simulation_get_watershed_tree(void *ptr, void *ptr1);
+extern "C" void simulation_get_output_collection(void *ptr, void *ptr1);
+extern "C" void simulation_get_simulation_settings(void *ptr, void *ptr1);
+extern "C" void simulation_run(void *ptr, int* istart, int *iend);
+extern "C" void simulation_get_states(void *ptr, void *ptr1, int *istep);
+extern "C" void simulation_set_states(void *ptr, void *ptr1, int *istep, bool *only_levels);
+extern "C" void opti_simulation_get_optimization_settings(void *ptr, void *ptr1);
+extern "C" void forecast_simulation_get_forecast_output_collection(void *ptr, void *ptr1);
+extern "C" void forecast_simulation_get_forecast_settings(void *ptr, void *ptr1);
+
+CSimulation::CSimulation() = default;
+CSimulation::CSimulation(bool alloc) : _alloc {alloc} {
+    if (_alloc) {
+        simulation_alloc(&_ptr);
+    }
+}
+
+CSimulation::~CSimulation() {
+    if (_alloc) {
+        simulation_dealloc(&_ptr);
+    }
+}
+
+CSimulationSettings CSimulation::getSimulationSettings() {
+    CSimulationSettings v(false);
+    simulation_get_simulation_settings(&_ptr, &v._ptr);
+    return v;
+}
+
+
+CTree CSimulation::getTree() {
+    CTree v(false);
+    simulation_get_watershed_tree(&_ptr, &v._ptr);
+    return v;
+}
+
+CInputCollection CSimulation::getInputs() {
+    CInputCollection v(false);
+    simulation_get_inputs(&_ptr, &v._ptr);
+    return v;
+}
+
+
+COutputCollection CSimulation::getOutputs() {
+    COutputCollection v(false);
+    simulation_get_output_collection(&_ptr, &v._ptr);
+    return v;
+}
+
+CStatesCollection CSimulation::getStates(int istep) {
+    CStatesCollection* v = new CStatesCollection(true);
+    simulation_get_states(&_ptr, &v->_ptr, &istep);
+    CStatesCollection vv(false);
+    vv._ptr = v->_ptr;
+    return vv;
+}
+
+void CSimulation::setStates(CStatesCollection &v, int istep, bool only_levels) {
+    simulation_set_states(&_ptr, &v._ptr, &istep, &only_levels);
+}
+
+void CSimulation::run(int istart, int iend) {
+    simulation_run(&_ptr, &istart, &iend);
+}
+
+COptiSimulation::COptiSimulation() = default;
+COptiSimulation::COptiSimulation(bool alloc) : _alloc {alloc} {
+    if (_alloc) {
+        opti_simulation_alloc(&_ptr);
+    }
+}
+
+COptimizationSettings COptiSimulation::getOptimizationSettings() {
+    COptimizationSettings v(false);
+    opti_simulation_get_optimization_settings(&_ptr, &v._ptr);
+    return v;
+}
+
+CForecastSimulation::CForecastSimulation(bool alloc) : _alloc {alloc} {
+    if (_alloc) {
+        forecast_simulation_alloc(&_ptr);
+    }
+}
+
+CForecastSettings CForecastSimulation::getForecastSettings() {
+    CForecastSettings v(false);
+    forecast_simulation_get_forecast_settings(&_ptr, &v._ptr);
+    return v;
+}
+
+CForecastOutputCollection CForecastSimulation::getForecastOutputs() {
+    CForecastOutputCollection v(false);
+    forecast_simulation_get_forecast_output_collection(&_ptr, &v._ptr);
+    return v;
+}
+
+
+void init_simulation(nb::module_ &m) {
+    nb::class_<CSimulation>(m, "CSimulation")
+        .def(nb::init<bool>(), "alloc"_a = true)
+        .def("getTree", &CSimulation::getTree)
+        .def("getSimulationSettings", &CSimulation::getSimulationSettings)
+        .def("getOutputs", &CSimulation::getOutputs)
+        .def("getInputs", &CSimulation::getInputs)
+        .def("getStates", &CSimulation::getStates)
+        .def("setStates", &CSimulation::setStates)
+        .def("run", &CSimulation::run);
+    nb::class_<COptiSimulation, CSimulation>(m, "COptiSimulation")
+        .def("getOptimizationSettings", &COptiSimulation::getOptimizationSettings);
+    nb::class_<CForecastSimulation, COptiSimulation>(m, "CForecastSimulation")
+        .def("getForecastSettings", &CForecastSimulation::getForecastSettings)
+        .def("getForecastOutputs", &CForecastSimulation::getForecastOutputs);
+}

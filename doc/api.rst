@@ -1,4 +1,4 @@
-.. currentmodule:: pygardenia.core
+.. currentmodule:: rameau.core
 .. default-role:: obj
 
 API Reference

@@ -6,7 +6,7 @@ Snow reservoir
 Physical concepts
 -----------------
 
-In |pygardenia|, the snow reservoir produces snow melting :math:`M_s`
+In |rameau|, the snow reservoir produces snow melting :math:`M_s`
 (mm) and snow runoff :math:`R_r` (mm) according to the values of rainfall
 :math:`R` (mm), |PET| :math:`E_p` (mm), temperature :math:`T` (°C) and,
 if available, snow :math:`R_s` (mm). :math:`M_s` and :math:`R_r` are

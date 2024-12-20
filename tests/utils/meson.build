@@ -23,7 +23,7 @@ python_sources = [
 
 py.install_sources(
   python_sources,
-  subdir: 'pygardenia/tests/utils',
+  subdir: 'rameau/tests/utils',
   install_tag: 'test',
   preserve_path: true
 )
@@ -35,6 +35,6 @@ py.install_sources(
 #    './data/eros_marne_v73c.ros',
 #    './data/eros_marne_v73e.ros',
 #  ],
-#  install_dir : py.get_install_dir() + 'pygardenia/tests/utils/data',
+#  install_dir : py.get_install_dir() + 'rameau/tests/utils/data',
 #  install_tag: 'test'
 #)
