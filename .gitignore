@@ -86,7 +86,7 @@ StyleCopReport.xml
 *.pch
 *.pdb
 *.ipdb
-*.pgc
+*.rmc
 *.pgd
 *.rsp
 *.sbr

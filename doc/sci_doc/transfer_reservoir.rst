@@ -102,7 +102,7 @@ Using a TOML configuration file
 Using the API
 -------------
 
->>> s = pg.TransferReservoir(
+>>> s = rm.TransferReservoir(
 ...     halflife=15, runsee=200, overflow=dict(threshold=300, halflife=20)
 ...     h=100
 ... )

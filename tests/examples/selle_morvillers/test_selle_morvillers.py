@@ -1,4 +1,4 @@
-import rameau.core as pg
+import rameau.core as rm
 import pandas as pd
 import numpy as np
 import unittest
@@ -12,7 +12,7 @@ class TestMultipleSimulationSelleMorvillers(unittest.TestCase):
         os.chdir(rep)
 
     def test_update_param(self):
-        model = pg.Model.from_toml("selle_morvillers.toml")
+        model = rm.Model.from_toml("selle_morvillers.toml")
         model.optimization_settings.maxit = 0
         model.simulation_settings.spinup_settings.cycles = 0
         model.tree.watersheds[0].river.concentration_time.value = 2
@@ -32,7 +32,7 @@ class TestMultipleSimulationSelleMorvillers(unittest.TestCase):
         )
     
     def test_run(self):
-        model = pg.Model.from_toml("selle_morvillers.toml")
+        model = rm.Model.from_toml("selle_morvillers.toml")
         model.optimization_settings.maxit = 0
         model.simulation_settings.spinup_settings.cycles = 0
         model.tree.watersheds[0].river.concentration_time.value = 2.5
@@ -45,7 +45,7 @@ class TestMultipleSimulationSelleMorvillers(unittest.TestCase):
         pd.testing.assert_frame_equal(riv_ref, riv)
     
     def test_run_with_states(self):
-        model = pg.Model.from_toml("selle_morvillers.toml")
+        model = rm.Model.from_toml("selle_morvillers.toml")
         model.optimization_settings.maxit = 0
         model.simulation_settings.spinup_settings.cycles = 0
         model.tree.watersheds[0].river.concentration_time.value = 3.5
@@ -62,7 +62,7 @@ class TestMultipleSimulationSelleMorvillers(unittest.TestCase):
         pd.testing.assert_frame_equal(riv_ref, riv)
 
     def test_get_states(self):
-        model = pg.Model.from_toml("selle_morvillers.toml")
+        model = rm.Model.from_toml("selle_morvillers.toml")
         model.tree.watersheds[0].river.concentration_time.value = 2.5
         rainfall = model.get_input("rainfall")
         sim = model.run_simulation()
@@ -72,12 +72,12 @@ class TestMultipleSimulationSelleMorvillers(unittest.TestCase):
         )
 
     def test_set_states(self):
-        model = pg.Model.from_toml("selle_morvillers.toml")
+        model = rm.Model.from_toml("selle_morvillers.toml")
         model.tree.watersheds[0].river.concentration_time.value = 2.5
         sim = model.create_simulation()
-        states_ref = pg.states.StatesCollection(
+        states_ref = rm.states.StatesCollection(
                 states=[
-                    pg.states.States(
+                    rm.states.States(
                         h_progressive=0.5,
                         q_local=[1, 2, 3]
                     )
@@ -94,7 +94,7 @@ class TestMultipleSimulationSelleMorvillers(unittest.TestCase):
         )
 
     def test_multiple_singlestep_simulation(self):
-        model = pg.Model.from_toml("selle_morvillers.toml")
+        model = rm.Model.from_toml("selle_morvillers.toml")
         model.optimization_settings.maxit = 0
         model.simulation_settings.spinup_settings.cycles = 0
         model.tree.watersheds[0].river.concentration_time.value = 2.5
@@ -104,7 +104,7 @@ class TestMultipleSimulationSelleMorvillers(unittest.TestCase):
         pet = model.get_input("pet")
         riv = []
         for date in rainfall.index[:365]:
-            inputs = pg.inputs.InputCollection(
+            inputs = rm.inputs.InputCollection(
                 rainfall=rainfall.loc[date, :].to_frame(),
                 pet=pet.loc[date, :].to_frame(),
                 dates=pd.date_range(date, date)
@@ -117,7 +117,7 @@ class TestMultipleSimulationSelleMorvillers(unittest.TestCase):
         pd.testing.assert_frame_equal(riv_ref.iloc[:365], riv)
 
     def test_multiple_simulation(self):
-        model = pg.Model.from_toml("selle_morvillers.toml")
+        model = rm.Model.from_toml("selle_morvillers.toml")
         model.optimization_settings.maxit = 0
         model.simulation_settings.spinup_settings.cycles = 0
         model.tree.watersheds[0].river.concentration_time.value = 2.5
@@ -137,7 +137,7 @@ class TestMultipleSimulationSelleMorvillers(unittest.TestCase):
                 data=[0, pet.loc[date, :].values[0]],
                 index=index
             )
-            inputs = pg.inputs.InputCollection(rainfall=r, pet=p)
+            inputs = rm.inputs.InputCollection(rainfall=r, pet=p)
             model.inputs = inputs
             model.simulation_settings.starting_date = date
             sim = model.run_simulation()
@@ -158,19 +158,19 @@ class TestOptimizationSelleMorvillers(unittest.TestCase):
         os.chdir(rep)
 
     def test_opti_scores_watertable(self):
-        model = pg.Model.from_toml("selle_morvillers.toml")
+        model = rm.Model.from_toml("selle_morvillers.toml")
         sim = model.run_optimization()
         scores = sim.get_opti_metrics(variable='watertable')
         self.assertGreater(scores.loc['nse', "Selle à Plachy"], 0.9)
 
     def test_opti_scores_riverflow(self):
-        model = pg.Model.from_toml("selle_morvillers.toml")
+        model = rm.Model.from_toml("selle_morvillers.toml")
         sim = model.run_optimization()
         scores = sim.get_opti_metrics()
         self.assertGreater(scores.loc['nse', "Selle à Plachy"], 0.8)
 
     def test_storage_bounds(self):
-        model = pg.Model.from_toml("selle_morvillers.toml")
+        model = rm.Model.from_toml("selle_morvillers.toml")
         model.tree.watersheds[0].groundwater.storage.regression = False
         sim = model.run_optimization()
         scores = sim.get_opti_metrics("watertable")
@@ -185,7 +185,7 @@ class TestSimulationSelleMorvillers(unittest.TestCase):
         rep = os.path.join(os.path.dirname(__file__),
             'data')
         os.chdir(rep)
-        cls.model = pg.Model.from_toml("selle_morvillers.toml")
+        cls.model = rm.Model.from_toml("selle_morvillers.toml")
         cls.sim = cls.model.run_simulation()
 
     def test_scores_riverflow(self):
@@ -213,9 +213,9 @@ class TestForecastSelleMorvillers(unittest.TestCase):
         rep = os.path.join(os.path.dirname(__file__),
             'data')
         os.chdir(rep)
-        self.model = pg.Model.from_toml("selle_morvillers.toml")
+        self.model = rm.Model.from_toml("selle_morvillers.toml")
         bas = self.model.tree.watersheds[0]
-        bas.forecast_correction.river = pg.forecast.ForecastParameter(halflife=2)
+        bas.forecast_correction.river = rm.forecast.ForecastParameter(halflife=2)
         self.sim = self.model.run_forecast(
             scope=datetime.timedelta(days=90),
             norain=True,
@@ -269,7 +269,7 @@ class TestForecastKalmanSelleMorvillers(unittest.TestCase):
         rep = os.path.join(os.path.dirname(__file__),
             'data')
         os.chdir(rep)
-        self.model = pg.Model.from_toml("selle_morvillers.toml")
+        self.model = rm.Model.from_toml("selle_morvillers.toml")
 
     def test_kalman_simulation(self):
         #import pylab as plt
@@ -279,10 +279,10 @@ class TestForecastKalmanSelleMorvillers(unittest.TestCase):
         #end_date = emit_date + scope
         bas = self.model.tree.watersheds[0]
         bas.forecast_correction.da_priority = 'watertable'
-        #bas.forecast_correction.river = pg.forecast.ForecastParameter(
+        #bas.forecast_correction.river = rm.forecast.ForecastParameter(
         #    kalman_date=kalman_date
         #)
-        bas.forecast_correction.groundwater = pg.forecast.ForecastParameter(
+        bas.forecast_correction.groundwater = rm.forecast.ForecastParameter(
             kalman_date=kalman_date
         )
         #sim1 = self.model.run_optimization()
@@ -293,7 +293,7 @@ class TestForecastKalmanSelleMorvillers(unittest.TestCase):
             emission_date = emit_date,
             correction='enkf'
         )
-        self.assertIsInstance(sim2, pg.ForecastSimulation)
+        self.assertIsInstance(sim2, rm.ForecastSimulation)
         #fig, ax = plt.subplots()
         #obs = self.model.get_input("groundwaterobs").loc[kalman_date:end_date, :]
         #res1 = sim1.get_output("watertable").loc[kalman_date:end_date, :]

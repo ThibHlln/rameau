@@ -5,9 +5,9 @@ from functools import partial
 import pandas as pd
 import numpy as np
 
-import rameau as pg
+import rameau as rm
 
-def task(date, model: pg.core.Model):
+def task(date, model: rm.core.Model):
     sim = model.run_forecast(
         emission_date=date,
         scope=datetime.timedelta(days=4)
@@ -19,16 +19,16 @@ def task(date, model: pg.core.Model):
 
 class TestParallel(unittest.TestCase):
     def setUp(self):
-        inputs = pg.core.inputs.InputCollection(
+        inputs = rm.core.inputs.InputCollection(
             rainfall=np.random.random((900, 2)),
             pet=np.random.random((900, 2)),
             dates = pd.date_range(start="2000-1-1", periods=900)
         )
-        tree = pg.core.Tree(
-            watersheds=[pg.core.Watershed(), pg.core.Watershed()],
+        tree = rm.core.Tree(
+            watersheds=[rm.core.Watershed(), rm.core.Watershed()],
             connection={1:2, 2:0}
         )
-        self.model = pg.core.Model(tree, inputs)
+        self.model = rm.core.Model(tree, inputs)
 
     def test_multiprocessing_run_forecast(self):
         import multiprocessing

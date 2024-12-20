@@ -42,14 +42,14 @@ class Tree(AbstractWrapper):
     --------
     Creation of three watersheds with default dummy parameters:
 
-    >>> b1 = pg.Watershed()
-    >>> b2 = pg.Watershed()
-    >>> b3 = pg.Watershed()
+    >>> b1 = rm.Watershed()
+    >>> b2 = rm.Watershed()
+    >>> b3 = rm.Watershed()
 
     Creation of a watershed connection tree. Here b1 is connected to b3, b2 to
     b3, and b3 is the watershed outlet.
 
-    >>> t = pg.Tree(watersheds=[b1, b2, b3], connection={1:3, 2:3, 3:0})
+    >>> t = rm.Tree(watersheds=[b1, b2, b3], connection={1:3, 2:3, 3:0})
     >>> for w in t.watersheds:
     ...     print(f"Watershed {w.id}: {w.strahler_order}")
     Watershed 1: 1
@@ -59,7 +59,7 @@ class Tree(AbstractWrapper):
     The ``watersheds`` keyword argument can be a dictionary with user-defined
     identifiers.
 
-    >>> t = pg.Tree(
+    >>> t = rm.Tree(
     ...     watersheds={9: b1, 1: b2, 2: b3}, connection={9:2, 1:2, 2:0}
     ... )
     >>> for w in t.watersheds:
@@ -125,8 +125,8 @@ class Tree(AbstractWrapper):
         Assuming this content is written in the :file:`data/connection.csv` file,
         building a tree is done with:
 
-        >>> wds = [pg.Watershed() for i in range(3)]
-        >>> t = pg.Tree.from_csv(path="data/connection.csv", watersheds=wds)
+        >>> wds = [rm.Watershed() for i in range(3)]
+        >>> t = rm.Tree.from_csv(path="data/connection.csv", watersheds=wds)
         >>> for w in t.watersheds:
         ...     print(f"Watershed {w.id}: {w.strahler_order}")
         Watershed 1: 1

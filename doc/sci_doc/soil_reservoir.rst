@@ -58,7 +58,7 @@ Using the API
 
 In the API, soil reservoir using thornthwaite mode are created as follows:
 
->>> sw = pg.ThornthwaiteReservoir(capacity=150.0, h=100)
+>>> sw = rm.ThornthwaiteReservoir(capacity=150.0, h=100)
 >>> sw.h
 100.0
 
@@ -187,7 +187,7 @@ Using the API
 
 In the API, soil reservoir using GR3 model are created as follows:
 
->>> sw = pg.ProgressiveReservoir(capacity=150.0, h=100)
+>>> sw = rm.ProgressiveReservoir(capacity=150.0, h=100)
 >>> sw.h
 100.0
 

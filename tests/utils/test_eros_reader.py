@@ -3,7 +3,7 @@ from unittest.mock import patch
 from rameau.utils import ErosReader, create_model_from_eros
 import os
 import datetime
-import rameau.core as pg
+import rameau.core as rm
 import numpy as np
 
 #def fake_read_arbros(*args, **kwargs):
@@ -28,27 +28,27 @@ import numpy as np
 #    return ref_con, ref_name, ref_is_confl
 #
 #def fake_from_files(*args, **kwargs):
-#    inputs = pg.InputControl(
+#    inputs = rm.InputControl(
 #        rainfall = np.arange(11),
 #        pet = np.arange(11)
 #    )
 #    return inputs
 #
 #def fake_read_parameter(*args, **kwargs):
-#    watersheds = [pg.Watershed(), pg.Watershed()]
-#    opt = pg.Optimization()
-#    input_fmt = pg.InputFormat()
+#    watersheds = [rm.Watershed(), rm.Watershed()]
+#    opt = rm.Optimization()
+#    input_fmt = rm.InputFormat()
 #    return opt, input_fmt, watersheds
 #
 #class TestConvertEros(unittest.TestCase):
 #    @patch.object(ErosReader, 'read_arbros', fake_read_arbros)
 #    @patch.object(ErosReader, 'read_parameter', fake_read_parameter)
-#    @patch.object(pg.InputControl, 'from_files', fake_from_files)
+#    @patch.object(rm.InputControl, 'from_files', fake_from_files)
 #    def test_is_instance(self):
 #        eros_file = os.path.join(os.path.dirname(__file__),
 #            "helpers/data/eros_marne_v73a.eros")
 #        model = create_model_from_eros(eros_file)
-#        self.assertIsInstance(model, pg.Model)
+#        self.assertIsInstance(model, rm.Model)
 
 class TestErosReader(unittest.TestCase):
     def test_is_instance(self):
@@ -112,15 +112,15 @@ class TestErosReader(unittest.TestCase):
         gw_pump = {i:0 for i in range(1, 12)}
         riv_pump = {i:1 for i in range(1, 12)}
         opt, sim_opt, fmt, watersheds = eros.read_parameter(eros_file, gw_pump, riv_pump)
-        ref_opt = pg.settings.OptimizationSettings(
+        ref_opt = rm.settings.OptimizationSettings(
             maxit=600,
             starting_date=datetime.datetime(1985, 1, 1),
             transformation='log'
         )
-        ref_fmt = pg.inputs.InputFormat()
-        ref_sim_opt = pg.settings.SimulationSettings(
+        ref_fmt = rm.inputs.InputFormat()
+        ref_sim_opt = rm.settings.SimulationSettings(
             starting_date=datetime.datetime(1985, 1, 1),
-            spinup_settings=pg.settings.SpinupSettings(
+            spinup_settings=rm.settings.SpinupSettings(
                 ending_date=datetime.datetime(1984, 12, 31),
                 cycles=1
             )
@@ -146,15 +146,15 @@ class TestErosReader(unittest.TestCase):
         opt, sim_opt, fmt, watersheds = eros.read_parameter(
             eros_file, gw_pump, riv_pump
         )
-        ref_opt = pg.settings.OptimizationSettings(
+        ref_opt = rm.settings.OptimizationSettings(
             maxit=600,
             starting_date=datetime.datetime(1985, 1, 1),
             transformation='log'
         )
-        ref_fmt = pg.inputs.InputFormat()
-        ref_sim_opt = pg.settings.SimulationSettings(
+        ref_fmt = rm.inputs.InputFormat()
+        ref_sim_opt = rm.settings.SimulationSettings(
             starting_date=datetime.datetime(1985, 1, 1),
-            spinup_settings=pg.settings.SpinupSettings(
+            spinup_settings=rm.settings.SpinupSettings(
                 ending_date=datetime.datetime(1984, 12, 31),
                 cycles=1
             )

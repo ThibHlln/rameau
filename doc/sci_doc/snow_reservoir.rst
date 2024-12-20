@@ -161,7 +161,7 @@ Using the API
 
 We create a snow reservoir:
 
->>> s = pg.snow.SnowReservoir(
+>>> s = rm.snow.SnowReservoir(
 ...     degree_day=dict(temperature=0.1, coefficient=4),
 ...     retention=5,
 ...     melting=5,

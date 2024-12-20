@@ -2,7 +2,7 @@ import tomlkit
 import unittest
 import os
 import shutil
-import rameau.utils as pgu
+import rameau.utils as rmu
 from rameau.core import Model
 
 
@@ -22,7 +22,7 @@ class TestGardeniaParser(unittest.TestCase):
             for pz in self._piezometers:
                 with self.subTest(version=vn, piezometer=pz):
                     # generate TOML+CSV files from RGA+GAR files
-                    pgu.convert_rga_gar_to_toml(
+                    rmu.convert_rga_gar_to_toml(
                         rga_file=os.path.join(
                             os.path.dirname(__file__),
                             f"data/gardenia_{pz}_v{tg}.rga"
@@ -65,7 +65,7 @@ class TestGardeniaParser(unittest.TestCase):
 
                     os.chdir(os.path.join(root, 'data'))
 
-                    model = pgu.create_model_from_rga_gar(
+                    model = rmu.create_model_from_rga_gar(
                         rga_file=f"gardenia_{pz}_v{tg}.rga",
                         gar_file=f"gardenia_{pz}_v{tg}.gar",
                         gardenia_version=vn

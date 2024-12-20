@@ -5,7 +5,7 @@ from warnings import warn
 
 import pandas as pd
 
-import rameau.core as pg
+import rameau.core as rm
 
 def create_model_from_eros(path, encoding='latin-1'):
     eros = ErosReader()
@@ -16,7 +16,7 @@ def create_model_from_eros(path, encoding='latin-1'):
     name = {row.iloc[0]:row.iloc[-1] for _, row in df.iterrows()}
     gw_pump = {row.iloc[0]:row.iloc[-2] for _, row in df.iterrows()}
     riv_pump = {row.iloc[0]:row.iloc[-3] for _, row in df.iterrows()}
-    files2 = pg.FilePaths(
+    files2 = rm.FilePaths(
         rainfall=files["rainfall"],
         pet=files["pet"],
         temperature=files["temperature"],
@@ -28,7 +28,7 @@ def create_model_from_eros(path, encoding='latin-1'):
     opt_opts, sim_opts, input_format, watersheds = eros.read_parameter(
         files["ros"], gw_pump, riv_pump, encoding=encoding
     )
-    inputs = pg.inputs.InputCollection.from_files(
+    inputs = rm.inputs.InputCollection.from_files(
         rainfall=files2.rainfall,
         pet=files2.pet,
         temperature=files2.temperature,
@@ -42,11 +42,11 @@ def create_model_from_eros(path, encoding='latin-1'):
         watersheds[key - 1].is_confluence = bool(value)
     for key, value in name.items():
         watersheds[key - 1].name = value
-    tree = pg.Tree(
+    tree = rm.Tree(
         watersheds=watersheds,
         connection=con
     )
-    model = pg.Model(
+    model = rm.Model(
         tree=tree,
         inputs=inputs,
         simulation_settings=sim_opts,
@@ -495,29 +495,29 @@ class ErosReader():
                 groundwater_fall.update(dict(value=val, opti=opt))
                 for _ in range(26):
                     line = f.readline()
-                correction = pg.CorrectionParameters(
+                correction = rm.CorrectionParameters(
                     area=correction_area,
                     rainfall=correction_rainfall,
                     pet=correction_pet
                 )
-                thorn = pg.ThornthwaiteReservoir(
+                thorn = rm.ThornthwaiteReservoir(
                     capacity=thorn_cap
                 )
-                prog = pg.ProgressiveReservoir(
+                prog = rm.ProgressiveReservoir(
                     capacity=prog_cap,
                     pet_decrease=pet_decrease
                 )
-                transfer = pg.TransferReservoir(
+                transfer = rm.TransferReservoir(
                     runsee=runsee,
                     halflife=halflife,
-                    overflow=pg.OverflowParameters(
+                    overflow=rm.OverflowParameters(
                         threshold=transfer_overflow_threshold,
                         halflife=transfer_overflow_halflife,
                         loss=loss
                     )
                 )
 
-                gw1 = pg.groundwater.GroundwaterReservoir(
+                gw1 = rm.groundwater.GroundwaterReservoir(
                     halflife_baseflow=(
                         gw1_baseflow if nres in [1, 2]
                         else gw2_baseflow
@@ -531,7 +531,7 @@ class ErosReader():
                         )
                     ),
                     exchanges=gw1_exchanges,
-                    overflow=pg.OverflowParameters(
+                    overflow=rm.OverflowParameters(
                         threshold=gw1_overflow_threshold,
                         halflife=(
                             gw1_baseflow if nres == -1
@@ -543,7 +543,7 @@ class ErosReader():
                         )
                     )
                 )
-                gw2 = pg.groundwater.GroundwaterReservoir(
+                gw2 = rm.groundwater.GroundwaterReservoir(
                     halflife_baseflow=(
                         gw2_baseflow if nres == 2
                         else dict(
@@ -553,49 +553,49 @@ class ErosReader():
                         )
                     ),
                 )
-                gw = pg.groundwater.GroundwaterParameters(
+                gw = rm.groundwater.GroundwaterParameters(
                     weight=weight_gw,
                     reservoirs=[gw1, gw2],
                     base_level=base_level,
                     observed_reservoir=watertable,
-                    storage=pg.groundwater.StorageParameters(
+                    storage=rm.groundwater.StorageParameters(
                         coefficient=storage_coeff,
                         regression=regression
                     )
                 )
-                river = pg.RiverParameters(
+                river = rm.RiverParameters(
                     area=area,
                     minimum_riverflow=minimum,
                     concentration_time=concentration,
                     propagation_time=propagation,
                     weight=weight_riv
                 )
-                snow = pg.snow.SnowReservoir(
+                snow = rm.snow.SnowReservoir(
                     retention=retention,
                     melting=melting,
-                    degree_day=pg.snow.DegreeDayParameters(
+                    degree_day=rm.snow.DegreeDayParameters(
                         coefficient=degreeday_coefficient,
                         temperature=degreeday_temperature
                     ),
-                    snow_correction=pg.snow.SnowCorrectionParameters(
+                    snow_correction=rm.snow.SnowCorrectionParameters(
                         rainfall=snow_rainfall,
                         pet=snow_pet,
                         temperature=snow_temperature
                     )
                 )
-                pumping = pg.pumping.Pumping(
-                    river=pg.pumping.PumpingReservoir(
+                pumping = rm.pumping.Pumping(
+                    river=rm.pumping.PumpingReservoir(
                         coefficient=river_coefficient,
                         halflife_fall=river_fall,
                         halflife_rise=river_rise
                     ),
-                    groundwater=pg.pumping.PumpingReservoir(
+                    groundwater=rm.pumping.PumpingReservoir(
                         coefficient=groundwater_coefficient,
                         halflife_fall=groundwater_fall,
                         halflife_rise=groundwater_rise
                     ),
                 )
-                watershed = pg.Watershed(
+                watershed = rm.Watershed(
                     river=river,
                     correction=correction,
                     thornthwaite_reservoir=thorn,
@@ -606,10 +606,10 @@ class ErosReader():
                     groundwater=gw,
                 )
                 watersheds.append(watershed)
-        optimization = pg.settings.OptimizationSettings(**optimization)
-        input_format = pg.inputs.InputFormat(**input_format)
-        simulation_settings["spinup_settings"] = pg.settings.SpinupSettings(**spinup_settings)
-        simulation_settings = pg.settings.SimulationSettings(**simulation_settings)
+        optimization = rm.settings.OptimizationSettings(**optimization)
+        input_format = rm.inputs.InputFormat(**input_format)
+        simulation_settings["spinup_settings"] = rm.settings.SpinupSettings(**spinup_settings)
+        simulation_settings = rm.settings.SimulationSettings(**simulation_settings)
         return optimization, simulation_settings, input_format, watersheds
             
     

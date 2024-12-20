@@ -1,4 +1,4 @@
-import rameau.core as pg
+import rameau.core as rm
 import numpy as np
 import unittest
 import datetime
@@ -9,7 +9,7 @@ class TestOptimizationTouques(unittest.TestCase):
         rep = os.path.join(os.path.dirname(__file__),
             'data')
         os.chdir(rep)
-        self.model = pg.Model.from_toml("touques.toml")
+        self.model = rm.Model.from_toml("touques.toml")
 
     def test_is_confluence(self):
         self.model.tree.watersheds[2].is_confluence = True
@@ -78,7 +78,7 @@ class TestForecastTouques(unittest.TestCase):
         rep = os.path.join(os.path.dirname(__file__),
             'data')
         os.chdir(rep)
-        self.model = pg.Model.from_toml("touques.toml")
+        self.model = rm.Model.from_toml("touques.toml")
     
     def test_halflife_same_init_value(self):
         edate = datetime.datetime(2000, 1, 1)

@@ -1,4 +1,4 @@
-import rameau.core as pg
+import rameau.core as rm
 import unittest
 import os
 
@@ -7,7 +7,7 @@ class TestOptimizationDurance(unittest.TestCase):
         rep = os.path.join(os.path.dirname(__file__),
             'data')
         os.chdir(rep)
-        self.model = pg.Model.from_toml("durance.toml")
+        self.model = rm.Model.from_toml("durance.toml")
 
     def test_opti_scores_riverflow(self):
         sim = self.model.run_optimization()

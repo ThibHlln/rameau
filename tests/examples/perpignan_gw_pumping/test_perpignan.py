@@ -2,14 +2,14 @@ import datetime
 import unittest
 import pandas as pd
 import os
-import rameau.core as pg
+import rameau.core as rm
 
 class TestOptimizationPerpignan(unittest.TestCase):
     def setUp(self):
         rep = os.path.join(os.path.dirname(__file__),
             'data')
         os.chdir(rep)
-        self.model = pg.Model.from_toml("perpignan.toml")
+        self.model = rm.Model.from_toml("perpignan.toml")
         self.sim = self.model.run_optimization()
 
     def test_opti_scores_watertable(self):
@@ -25,7 +25,7 @@ class TestForecastPerpignan(unittest.TestCase):
         rep = os.path.join(os.path.dirname(__file__),
             'data')
         os.chdir(rep)
-        cls.model = pg.Model.from_toml("perpignan.toml")
+        cls.model = rm.Model.from_toml("perpignan.toml")
         sim = cls.model.run_optimization()
         cls.model.tree = sim.tree
         gw1 = cls.model.get_input("groundwaterpumping")
@@ -36,7 +36,7 @@ class TestForecastPerpignan(unittest.TestCase):
         )
         gw1 = pd.concat([gw1, gw2], axis=0)
         gw1 = pd.DataFrame(gw1)
-        cls.model.inputs.groundwaterpumping = pg.inputs.Input(
+        cls.model.inputs.groundwaterpumping = rm.inputs.Input(
             data=gw1.values, dates=gw1.index, nodata=0.0
         )
 

@@ -36,7 +36,7 @@ class Parameter(AbstractWrapper):
     --------
     A minimal working example is shown below:
 
-    >>> p = pg.Parameter(value=2, opti=True, lower=-0.2, upper=0.2)
+    >>> p = rm.Parameter(value=2, opti=True, lower=-0.2, upper=0.2)
     >>> p.value
     2.0
     """

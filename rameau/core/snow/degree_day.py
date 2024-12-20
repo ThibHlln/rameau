@@ -29,9 +29,9 @@ class DegreeDayParameters(AbstractWrapper):
 
     Examples
     --------
-    >>> temperature = pg.Parameter(value=0.2)
+    >>> temperature = rm.Parameter(value=0.2)
     >>> coefficient = dict(value=2)
-    >>> corrections = pg.snow.DegreeDayParameters(
+    >>> corrections = rm.snow.DegreeDayParameters(
     ...     temperature=temperature, coefficient=coefficient
     ... )
     >>> corrections.coefficient.value

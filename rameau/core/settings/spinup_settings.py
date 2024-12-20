@@ -36,7 +36,7 @@ class SpinupSettings(AbstractWrapper):
     Just a dummy example.
 
     >>> data = pd.DataFrame(np.random.rand(25))
-    >>> model = pg.Model(
+    >>> model = rm.Model(
     ...     tree=dict(watersheds=[{}]),
     ...     inputs=dict(
                 rainfall=data,
@@ -59,7 +59,7 @@ class SpinupSettings(AbstractWrapper):
     
     Let's define a new model but without simulation settings.
 
-    >>> model = pg.Model(
+    >>> model = rm.Model(
     ...     tree=dict(watersheds=[{}]),
     ...     inputs=dict(
                 rainfall=data,

@@ -47,9 +47,9 @@ class CorrectionParameters(AbstractWrapper):
     To multiply the drainage area by 1.2 and to increase |PET| by 5% at all time
     steps:
 
-    >>> area = pg.Parameter(value=0.2)
+    >>> area = rm.Parameter(value=0.2)
     >>> pet = dict(value=5)
-    >>> corrections = pg.CorrectionParameters(area=area, pet=pet)
+    >>> corrections = rm.CorrectionParameters(area=area, pet=pet)
     >>> round(corrections.area.value, 6)
     0.2
     >>> corrections.pet.value
@@ -57,8 +57,8 @@ class CorrectionParameters(AbstractWrapper):
 
     To optimize the correction coefficient of drainage area between 0.3 and 3:
 
-    >>> area = pg.Parameter(lower=0.3, upper=3, opti=True)
-    >>> corrections = pg.CorrectionParameters(area=area)
+    >>> area = rm.Parameter(lower=0.3, upper=3, opti=True)
+    >>> corrections = rm.CorrectionParameters(area=area)
     >>> corrections.area.opti
     True
     """

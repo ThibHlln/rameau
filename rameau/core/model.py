@@ -56,9 +56,9 @@ class Model(AbstractWrapper):
     Constructing model from `Tree` and `InputCollection`.
 
     >>> data = np.array([0.1, 0.2, 0.3])
-    >>> model = pg.Model(
-    ...     tree=pg.Tree(watersheds=[{}]),
-    ...     inputs=pg.inputs.InputCollection(rainfall=data, pet=data)
+    >>> model = rm.Model(
+    ...     tree=rm.Tree(watersheds=[{}]),
+    ...     inputs=rm.inputs.InputCollection(rainfall=data, pet=data)
     ... )
     >>> model.inputs.rainfall.data
     array([[0.1],
@@ -67,7 +67,7 @@ class Model(AbstractWrapper):
 
     Constructing model from `dict`.
 
-    >>> model = pg.Model(
+    >>> model = rm.Model(
     ...     tree=dict(watersheds=[{}]),
     ...     inputs=dict(rainfall=data, pet=data)
     ... )
