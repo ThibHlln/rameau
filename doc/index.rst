@@ -6,10 +6,6 @@ rameau documentation
 
 **Date** : |today| **Version**: |version|
 
-.. include:: ../README.md
-   :end-before: .. end here for docs
-   :parser: myst_parser.sphinx_
-
 .. grid:: 1 1 2 2 
    :gutter: 2
 

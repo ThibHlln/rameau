@@ -1,12 +1,7 @@
 # rameau
 
-`rameau` is a Python package to create, run, and post-process
-a GARDENIA model {cite:p}`2014:thiery_gardenia`.
+`rameau` is a Python package dedicated to watershed flow modelling. It is
+developed at the French Geological Survey. It is currently based on the
+`Gardenia` software (https://gardenia.brgm.fr) and the `Eros` software
+(https://eros.brgm.fr).
 
-The GARDENIA model (*Modèle Global À Réservoirs pour la simulation de
-DÉbits et de NIveaux Aquifères* [lumped model with reservoirs for simulating
-streamflow and groundwater level]) model is used for global hydrological
-modelling of a catchment driven by at least rainfall and potential
-evapotranspiration and simulating streamflow and/or groundwater level.
-
-.. end here for docs

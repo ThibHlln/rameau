@@ -1,12 +1,13 @@
 # Changelog
 
-## [0.0.4]
+## [0.0.4] - 2024-12-19
 
 # Added
 - New ``variables`` keywords in get_budget simulation method
 - New ``only_level`` keywords in set_states simulation method
 
 # Changes
+- Package renamed to "rameau"
 - API datetime return None by default
 - Change starting_date input format to 1900-01-01 by default
 - Float values allowed as parameter when building objects
