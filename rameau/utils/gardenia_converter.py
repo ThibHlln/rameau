@@ -33,6 +33,7 @@ def _parse_file(filepath, extension, version):
 
     # parse files
     content = {}
+    locals_ = {}
 
     for i, row in df.iterrows():
         # assign TOML endpoint(s) directly matching RGA/GAR value(s)
@@ -47,12 +48,13 @@ def _parse_file(filepath, extension, version):
                 # only process lines where there is something to evaluate
                 if evaluation:
                     # only collect RGA/GAR values if it corresponds to an actual line
-                    x = None
                     if row['line'] > 0:
-                        x = lines[i].split(row['sep'])[int(index)].strip()
+                        locals_['x'] = (
+                            lines[i].split(row['sep'])[int(index)].strip()
+                        )
 
                     # evaluate Python code
-                    v = eval(evaluation)
+                    v = eval(evaluation, None, locals_)
 
                     if issubclass(v.__class__, Exception):
                         # there is an error to raise
