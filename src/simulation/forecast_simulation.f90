@@ -929,23 +929,23 @@ contains
         real :: flow_loc, flow_out
 
         associate( &
-            watersheds => self%watershed_tree%watersheds, &
+            watershed => self%watershed_tree%watersheds(ibas), &
             oc => self%outputc, &
             nconc => self%watershed_tree%nmax_conc &
         )
 
         if (iq <= self%iend) then
-            flow_loc = watersheds(ibas)%river%concentration%delayed_flow( &
+            flow_loc = watershed%river%concentration%delayed_flow( &
                     self%flow_local(:, ibas), iq, nconc)
             oc%riverflow_local%data(iq, ibas) = flow_loc
             ! Update outlet riverflow
-            if (watersheds(ibas)%is_confluence) then
+            if (watershed%is_confluence) then
                 ! No delay
                 flow_out = sum( &
-                    self%flow(iq, watersheds(ibas)%iupstream) &
+                    self%flow(iq, watershed%iupstream) &
                 )
             else
-                flow_loc = self%area(ibas) * 1e+3 * flow_loc / self%deltat! mm/dt => m3/s and km2 => m2
+                flow_loc = watershed%river%area_corr * 1e+3 * flow_loc / self%deltat! mm/dt => m3/s and km2 => m2
                 flow_out = flow_loc + sum(self%delayed_upstream(iq, ibas))
             endif
 

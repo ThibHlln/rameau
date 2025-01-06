@@ -204,8 +204,37 @@ class TestSimulationSelleMorvillers(unittest.TestCase):
         data = self.sim.get_output('watertable')
         self.assertIsInstance(data, pd.DataFrame)
     
+    def test_area_corr(self):
+        r = self.sim.tree.watersheds[0].river
+        self.assertEqual(r.area_corr, r.area.value)
+        self.assertEqual(r.area_cum, r.area.value)
+
     @classmethod
     def tearDown(cls):
+        os.chdir(os.path.dirname(__file__))
+    
+class TestAreaSelleMorvillers(unittest.TestCase):
+    def setUp(self):
+        rep = os.path.join(os.path.dirname(__file__),
+            'data')
+        os.chdir(rep)
+    
+    def test_area_corr(self):
+        model = rm.Model.from_toml("selle_morvillers.toml")
+        sim = model.run_simulation()
+        r = sim.tree.watersheds[0].river
+        self.assertEqual(r.area_corr, r.area.value)
+        self.assertEqual(r.area_cum, r.area.value)
+
+    def test_area_corr_modified(self):
+        model = rm.Model.from_toml("selle_morvillers.toml")
+        model.tree.watersheds[0].correction.area.value = 0.5
+        sim = model.run_simulation()
+        r = sim.tree.watersheds[0].river
+        self.assertEqual(r.area_corr, r.area.value * 0.5)
+        self.assertEqual(r.area_cum, r.area.value * 0.5)
+
+    def tearDown(self):
         os.chdir(os.path.dirname(__file__))
 
 class TestForecastSelleMorvillers(unittest.TestCase):

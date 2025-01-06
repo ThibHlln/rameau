@@ -70,7 +70,7 @@ class Watershed(AbstractWrapper):
         "correction", "thornthwaite_reservoir",
         "progressive_reservoir", "transfer_reservoir",
         "snow_reservoir", "pumping", "groundwater",
-        "meteo", "forecast_correction", 
+        "meteo", "forecast_correction"
     )
     _c_class = CWatershed
     id: int = _IntDescriptor(0)

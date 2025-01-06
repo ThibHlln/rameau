@@ -401,7 +401,7 @@ contains
         type(error_type), allocatable, intent(out) :: error
 
         ! Init simulation
-        call sim%init( &
+        call sim%init_simulation( &
             self%sim_opts, self%inputc, self%init_statesc, &
             self%watershed_tree, error &
         )

@@ -2,6 +2,19 @@ import datetime
 import functools
 from rameau.core import Parameter
 
+class _FloatDescriptor():
+    """
+    Float descriptor
+    """
+    def __init__(self, id):
+        self._id = id
+
+    def __get__(self, instance, type=None) -> float:
+        return instance._m.getFloat(self._id)
+    
+    def __set__(self, instance, value) -> None:
+        instance._m.setFloat(value, self._id)
+
 # Decorator of getter property
 # Convert C++ subclass in Python class
 def wrap_property(cls):

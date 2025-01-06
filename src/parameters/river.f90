@@ -18,6 +18,8 @@ module mod_river
             ) &
         )
         real :: weight = 1.
+        real :: area_cum = 0.
+        real :: area_corr = 0.
 
     end type river
 

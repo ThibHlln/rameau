@@ -4,22 +4,9 @@ Model states.
 
 from __future__ import annotations
 from rameau.wrapper import CStates
+from rameau.core._utils import _FloatDescriptor
 
 from rameau.core._abstract_wrapper import AbstractWrapper
-
-class _FloatDescriptor():
-    """
-    Float descriptor
-    """
-    def __init__(self, id):
-        self._id = id
-
-    def __get__(self, instance, type=None) -> float:
-        return instance._m.getFloat(self._id)
-    
-    def __set__(self, instance, value) -> None:
-        instance._m.setFloat(value, self._id)
-
 
 class States(AbstractWrapper):
     """

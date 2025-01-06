@@ -17,8 +17,8 @@ class CRiver {
         CParameter getConcentrationTime();
         void setPropagationTime(CParameter &v);
         CParameter getPropagationTime();
-        void setWeight(float &v);
-        float getWeight();
         void setObslim(FloatArray2 &v);
         FloatArray2 getObslim();
+        float getFloat(int &id);
+        void setFloat(float &v, int &id);
 };

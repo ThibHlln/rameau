@@ -32,6 +32,7 @@ extern "C" void watershed_set_name(void *ptr, char *var, int *d);
 extern "C" void watershed_get_is_confluence(void *ptr, bool *val);
 extern "C" void watershed_set_is_confluence(void *ptr, bool *val);
 extern "C" void watershed_get_int(void *ptr, int *val, int *id);
+extern "C" void watershed_get_float(void *ptr, float *val, int *id);
 
 
 CWatershed::CWatershed(bool alloc) : _alloc {alloc} {

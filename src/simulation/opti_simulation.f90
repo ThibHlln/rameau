@@ -192,6 +192,11 @@ contains
                 watersheds(i)%gw%storage%opti_regression = .true.
                 watersheds(i)%gw%storage%coefficient%opti = .false.
             endif
+            ! No area corrections if area is optimized by regression
+            if (watersheds(i)%river%area%opti) then
+                watersheds(i)%correction%area%value = 1.0
+                watersheds(i)%correction%area%opti = .false.
+            endif
         enddo
 
         if (.not. allocated(self%inputc%riverpumping%data)) then
@@ -732,11 +737,15 @@ contains
         ! Init output to zeros
         call self%outputc%init_to_zeros()
 
-        ! Run
-        self%local_run => local_run_standard
-        call self%init_parameters(self%sim_opts%istarting_date, self%ntimestep)
+        ! Init parameters 
+        ! No init area since area_cor modified in local_run_opti
+        call self%init_parameters( &
+            self%sim_opts%istarting_date, self%ntimestep, init_area=.false. &
+        ) 
         self%flow = 0.0
         self%flow_local = 0.0
+
+        ! Init states
         if (iter > 0) then
             call init_states%allocate_states( &
                 self%watershed_tree%nwatershed, &
@@ -749,6 +758,8 @@ contains
             init_states = self%init_states
         endif
 
+        ! Run
+        self%local_run => local_run_standard
         call self%apply_spinup(init_states, init_spinup_states)
         self%local_run => local_run_opti
         call self%set_states(init_spinup_states, self%sim_opts%istarting_date - 1)
@@ -1039,7 +1050,6 @@ contains
             endif
         enddo
         
-
         select type(self)
         class is (opti_simulation)
             if (allocated(self%inputc%riverobs%data)) then
@@ -1065,13 +1075,18 @@ contains
             endif
         end select
 
+        ! Update area_corr since area parameter can eventually been
+        ! modified during regression
+        watershed%river%area_corr = watershed%river%area%value * &
+            watershed%correction%area%value
+
         do i = istart, iend
             ! Update outlet riverflow
             if (watershed%is_confluence) then
                 ! No delay
                 flow_out = sum(self%flow(i, watershed%iupstream))
             else
-                flow_loc = self%area(ibas) * 1e+3 * oc%riverflow_local%data(i, ibas) / self%deltat! mm/dt => m3/s and km2 => m2
+                flow_loc = watershed%river%area_corr * 1e+3 * oc%riverflow_local%data(i, ibas) / self%deltat! mm/dt => m3/s and km2 => m2
                 flow_out = flow_loc + delayed_riverflow(i)
             endif
             call self%riverflow_sum(i, ibas, flow_out) ! Intantaneous m3/s
@@ -1100,7 +1115,7 @@ contains
         real :: r
 
         associate( &
-            watersheds => self%watershed_tree%watersheds, &
+            watershed => self%watershed_tree%watersheds(ibas), &
             dt => self%deltat, &
             oc => self%outputc &
         )
@@ -1110,15 +1125,15 @@ contains
         ipos_min_flow = 0
         n = 0
 
-        if (watersheds(ibas)%river%area%opti) then
+        if (watershed%river%area%opti) then
             n = n + 1
             ipos_area = n
         endif
-        if (watersheds(ibas)%pumping%river%coefficient%opti) then
+        if (watershed%pumping%river%coefficient%opti) then
             n = n + 1
             ipos_pump_coef = n
         endif
-        if (watersheds(ibas)%river%minimum_riverflow%opti) then
+        if (watershed%river%minimum_riverflow%opti) then
             n = n + 1
             ipos_min_flow = n
         endif
@@ -1151,7 +1166,7 @@ contains
         else
             ! If no area optimization, remove the contribution
             ridge%y%value = ridge%y%value - &
-                watersheds(ibas)%river%area%value * 1e+3 * tmp / real(dt) ! mm/dt => m3/s and km2 => m2
+                watershed%river%area%value * 1e+3 * tmp / real(dt) ! mm/dt => m3/s and km2 => m2
         endif
 
         if (allocated(self%riverpumping%data)) then
@@ -1164,14 +1179,14 @@ contains
                 ridge%x(ipos_pump_coef)%value = tmp
             else
             ! If no coefficient optimization, remove the contribution
-                ridge%y%value = ridge%y%value - watersheds(ibas)%pumping%river%coefficient%value * tmp
+                ridge%y%value = ridge%y%value - watershed%pumping%river%coefficient%value * tmp
             endif
         endif
 
         if (ipos_min_flow > 0) then
             ridge%x(ipos_min_flow)%value = [(1, i=1, m)]
         else
-            ridge%y%value = ridge%y%value - watersheds(ibas)%river%minimum_riverflow%value
+            ridge%y%value = ridge%y%value - watershed%river%minimum_riverflow%value
         endif
 
         if ((ipos_area == 0) .and. (ipos_pump_coef == 0) .and. (ipos_min_flow > 0)) then
@@ -1189,14 +1204,14 @@ contains
             call ridge%destandardize()
         endif
 
-        if (watersheds(ibas)%river%area%opti) then
-            watersheds(ibas)%river%area%value = ridge%s(ipos_area)  * 1e-3 * real(dt) ! m3/mm to km2
+        if (watershed%river%area%opti) then
+            watershed%river%area%value = ridge%s(ipos_area)  * 1e-3 * real(dt) ! m3/mm to km2
         endif
-        if (watersheds(ibas)%river%minimum_riverflow%opti) then
-            watersheds(ibas)%river%minimum_riverflow%value = max(ridge%s(ipos_min_flow), 0.)
+        if (watershed%river%minimum_riverflow%opti) then
+            watershed%river%minimum_riverflow%value = max(ridge%s(ipos_min_flow), 0.)
         endif
-        if (watersheds(ibas)%pumping%river%coefficient%opti) then
-            watersheds(ibas)%pumping%river%coefficient%value = ridge%s(ipos_pump_coef)
+        if (watershed%pumping%river%coefficient%opti) then
+            watershed%pumping%river%coefficient%value = ridge%s(ipos_pump_coef)
         endif
 
         end associate
@@ -1218,7 +1233,7 @@ contains
         real :: r
 
         associate( &
-            watersheds => self%watershed_tree%watersheds, &
+            watershed => self%watershed_tree%watersheds(ibas), &
             nres => self%watershed_tree%watersheds(ibas)%gw%observed_reservoir, &
             oc => self%outputc &
         )
@@ -1228,15 +1243,15 @@ contains
         ipos_pump_coef = 0
         n = 0
 
-        if (watersheds(ibas)%gw%storage%opti_regression) then
+        if (watershed%gw%storage%opti_regression) then
             n = n + 1
             ipos_storage = n
         endif
-        if (watersheds(ibas)%pumping%gw%coefficient%opti) then
+        if (watershed%pumping%gw%coefficient%opti) then
             n = n + 1
             ipos_pump_coef = n
         endif
-        if (watersheds(ibas)%gw%base_level%opti) then
+        if (watershed%gw%base_level%opti) then
             n = n + 1
             ipos_base_level = n
         endif
@@ -1268,7 +1283,7 @@ contains
             ridge%x(ipos_storage)%value = tmp
         else
             ridge%y%value = ridge%y%value - tmp * 0.1 &
-                / watersheds(ibas)%gw%storage%coefficient%value
+                / watershed%gw%storage%coefficient%value
         endif
 
         ! Pumping
@@ -1283,14 +1298,14 @@ contains
                 ridge%x(ipos_pump_coef)%value = tmp
             else
                 ridge%y%value = ridge%y%value - &
-                    tmp * watersheds(ibas)%pumping%gw%coefficient%value
+                    tmp * watershed%pumping%gw%coefficient%value
             endif
         endif
 
         if (ipos_base_level > 0) then
             ridge%x(ipos_base_level)%value = [(1, i=1, m)]
         else
-            ridge%y%value = ridge%y%value - watersheds(ibas)%gw%base_level%value
+            ridge%y%value = ridge%y%value - watershed%gw%base_level%value
         endif
 
         if ((ipos_storage == 0) .and. (ipos_pump_coef == 0) .and. (ipos_base_level > 0)) then
@@ -1311,14 +1326,14 @@ contains
             call ridge%destandardize()
         endif
 
-        if (watersheds(ibas)%gw%base_level%opti) then
-            watersheds(ibas)%gw%base_level%value = ridge%s(ipos_base_level)
+        if (watershed%gw%base_level%opti) then
+            watershed%gw%base_level%value = ridge%s(ipos_base_level)
         endif
-        if (watersheds(ibas)%gw%storage%opti_regression) then
-            watersheds(ibas)%gw%storage%coefficient%value = 1. / (1000 * ridge%s(ipos_storage)) * 100
+        if (watershed%gw%storage%opti_regression) then
+            watershed%gw%storage%coefficient%value = 1. / (1000 * ridge%s(ipos_storage)) * 100
         endif
-        if (watersheds(ibas)%pumping%gw%coefficient%opti) then
-            watersheds(ibas)%pumping%gw%coefficient%value = ridge%s(ipos_pump_coef)
+        if (watershed%pumping%gw%coefficient%opti) then
+            watershed%pumping%gw%coefficient%value = ridge%s(ipos_pump_coef)
         endif
 
         end associate

@@ -14,8 +14,8 @@ extern "C" void river_get_concentration(void *ptr, void *ptr1);
 extern "C" void river_set_concentration(void *ptr, void *ptr1);
 extern "C" void river_get_propagation(void *ptr, void *ptr1);
 extern "C" void river_set_propagation(void *ptr, void *ptr1);
-extern "C" void river_get_weight(void *ptr, float *val);
-extern "C" void river_set_weight(void *ptr, float *val);
+extern "C" void river_get_float(void *ptr, float *val, int* id);
+extern "C" void river_set_float(void *ptr, float *val, int* id);
 extern "C" void river_get_obslim(void *ptr, float *val);
 extern "C" void river_set_obslim(void *ptr, float *val);
 
@@ -71,13 +71,13 @@ CParameter CRiver::getPropagationTime() {
     return v;
 }
 
-void CRiver::setWeight(float &v) {
-    river_set_weight(&_ptr, &v);
+void CRiver::setFloat(float &v, int &d) {
+    river_set_float(&_ptr, &v, &d);
 }
 
-float CRiver::getWeight() {
+float CRiver::getFloat(int &d) {
     float v;
-    river_get_weight(&_ptr, &v);
+    river_get_float(&_ptr, &v, &d);
     return v;
 }
 
@@ -102,8 +102,8 @@ void init_river(nb::module_ &m) {
         .def("setConcentrationTime", &CRiver::setConcentrationTime)
         .def("getPropagationTime", &CRiver::getPropagationTime)
         .def("setPropagationTime", &CRiver::setPropagationTime)
-        .def("getWeight", &CRiver::getWeight)
-        .def("setWeight", &CRiver::setWeight)
+        .def("getFloat", &CRiver::getFloat)
+        .def("setFloat", &CRiver::setFloat)
         .def("getObslim", &CRiver::getObslim)
         .def("setObslim", &CRiver::setObslim);
 }

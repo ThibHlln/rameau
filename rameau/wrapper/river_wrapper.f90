@@ -117,13 +117,36 @@ contains
         var%weight = val
     end subroutine
 
-    subroutine river_get_weight(ptr, val) bind(c)
+    subroutine river_set_float(ptr, val, id) bind(c)
         type(c_ptr), intent(in) :: ptr
-        real(c_float), intent(out) :: val
+        real(c_float), intent(in) :: val
+        integer(c_int), intent(in) :: id
 
         type(river), pointer :: var
         call c_f_pointer(ptr, var)
-        val = var%weight
+        if (id == 0) then
+            var%area_corr = val
+        else if (id == 1) then
+            var%area_cum = val
+        else if (id == 2) then
+            var%weight = val
+        endif
+    end subroutine
+
+    subroutine river_get_float(ptr, val, id) bind(c)
+        type(c_ptr), intent(in) :: ptr
+        real(c_float), intent(out) :: val
+        integer(c_int), intent(in) :: id
+
+        type(river), pointer :: var
+        call c_f_pointer(ptr, var)
+        if (id == 0) then
+            val = var%area_corr
+        else if (id == 1) then
+            val = var%area_cum
+        else if (id == 2) then
+            val = var%weight
+        endif
     end subroutine
 
     subroutine river_set_obslim(ptr, val) bind(c)

@@ -21,7 +21,6 @@ module mod_simulation
         type(tree) :: watershed_tree
         integer :: ntimestep
         integer :: deltat
-        real, allocatable :: area(:)
         real, allocatable :: flow_local(:, :)
         real, allocatable :: flow(:, :)
         logical, allocatable :: mask(:)
@@ -29,7 +28,6 @@ module mod_simulation
         integer :: iend
         procedure(abstract_local_run), pointer :: local_run
     contains
-        procedure :: init => init_simulation
         procedure :: init_simulation
         procedure :: define_pumping
         procedure :: init_parameters
@@ -145,11 +143,6 @@ contains
         call self%check_size_states_collection(error)
         if (allocated(error)) return
         call self%init_states%set_from_another_states(init_states)
-
-        ! Define area
-        if (allocated(self%area)) deallocate(self%area)
-        allocate(self%area(self%watershed_tree%nwatershed))
-        self%area = self%watershed_tree%watersheds%river%area%value 
     end subroutine 
     
     subroutine allocate_flows(self, flow, nmax)
@@ -196,7 +189,7 @@ contains
         if (present(iend)) kend = iend
 
         call self%outputc%init_to_zeros()
-!
+
         self%local_run => local_run_standard
         call self%apply_spinup(self%init_states, init_spinup_states)
         call self%set_states(init_spinup_states, kstart - 1)
@@ -252,32 +245,24 @@ contains
         end associate
     end subroutine
 
-    subroutine init_parameters(self, istart, iend)
+    subroutine init_parameters(self, istart, iend, init_area)
         class(simulation), intent(inout) :: self
         integer, intent(in) :: istart, iend
+        logical, optional, intent(in) :: init_area
 
-        integer :: i
+        logical :: init_area2
 
-        call self%watershed_tree%init_tree_parameters(self%deltat)
+        init_area2 = .true.
+        if (present(init_area)) init_area2 = init_area
+
+        call self%watershed_tree%init_tree_parameters(self%deltat, init_area2)
         call self%watershed_tree%set_max_array_sizes() ! Needed if concentration/propagation time change
 
         ! Allocate flow_local and flow and init to zeros
         call self%allocate_flows(self%flow_local, self%watershed_tree%nmax_conc)
         call self%allocate_flows(self%flow, self%watershed_tree%nmax_prop)
 
-        associate(watersheds => self%watershed_tree%watersheds)
-
         call self%define_pumping(istart, iend)
-
-        self%area = watersheds%river%area%value
-        do i = 1, self%watershed_tree%nwatershed
-            if (.not. watersheds(i)%river%area%opti) then
-                self%area(i) = watersheds(i)%river%area%value * &
-                 watersheds(i)%correction%area%value
-            endif
-        enddo
-
-        end associate
     end subroutine
 
     subroutine local_riverflow_sum(self, i, j, flow)
@@ -341,7 +326,7 @@ contains
         real :: flow_out
 
         associate( &
-            watersheds => self%watershed_tree%watersheds, &
+            watershed => self%watershed_tree%watersheds(ibas), &
             oc => self%outputc, &
             nconc => self%watershed_tree%nmax_conc &
         )
@@ -351,16 +336,16 @@ contains
             self%flow_local(istep, ibas)) ! No pumping
 
         ! Delay
-        flow_loc = watersheds(ibas)%river%concentration%delayed_flow( &
+        flow_loc = watershed%river%concentration%delayed_flow( &
                 self%flow_local(:, ibas), istep, nconc)
         oc%riverflow_local%data(istep, ibas) = flow_loc
 
         ! Update outlet riverflow
-        if (watersheds(ibas)%is_confluence) then
+        if (watershed%is_confluence) then
             ! No delay
-            flow_out = sum(self%flow(istep, watersheds(ibas)%iupstream))
+            flow_out = sum(self%flow(istep, watershed%iupstream))
         else
-            flow_loc = self%area(ibas) * 1e+3 * flow_loc / self%deltat! mm/dt => m3/s and km2 => m2
+            flow_loc = watershed%river%area_corr * 1e+3 * flow_loc / self%deltat! mm/dt => m3/s and km2 => m2
             flow_out = flow_loc + sum(self%delayed_upstream(istep, ibas))
         endif
 

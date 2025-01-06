@@ -26,6 +26,7 @@ module mod_tree
         procedure :: set_default_meteo
         procedure :: set_default_obslim
         procedure :: init_tree_parameters
+        procedure :: set_area
         procedure :: init_river_delay_time
         procedure :: get_step_to_update
         procedure :: get_step_to_update_size
@@ -167,8 +168,10 @@ contains
     end subroutine
     
     subroutine get_step_to_update(self, id, n2, res)
-        ! Used for getting temporel sates to update
-        ! for data assimilation 
+        ! This subroutine is used for getting temporal states to update
+        ! for data assimilation. It identifies the steps needed to update
+        ! the state of the watershed with the given id.
+        
         class(tree), intent(inout) :: self
         integer, intent(in) :: id
         integer, intent(in) :: n2
@@ -180,7 +183,7 @@ contains
         integer :: nupstream
         integer :: nind
         integer :: iprop
-        integer, allocatable :: ind(:), ind2(:)
+        integer, allocatable :: ind(:), ind2(:) ! Upstream indices
         integer, allocatable :: n_save(:)
         integer, allocatable :: itab(:, :)
 
@@ -202,19 +205,22 @@ contains
         nind = size(ind)
         res = 0
 
+        ! While there are stil upstream watersheds
         do while (nind > 0)
             nind = 0
             do i = 1, size(ind)
+                ! Current watershed
                 jbas = ind(i)
 
                 nupstream = size(self%watersheds(jbas)%iupstream)
-                nind = nind + nupstream
+                nind = nind + nupstream ! Number of upstream watersheds
 
                 if (jbas /= ibas) then
                     idown = self%watersheds(jbas)%idownstream
                     n = n_save(idown)
                 endif
 
+                ! Loop over basins
                 do j = 1, n
                     if (self%watersheds(jbas)%river%concentration%xrest /= 0.0) then
                         ires = ires + 1
@@ -229,6 +235,7 @@ contains
                     endif
                 enddo
 
+                ! Update itab for recursive search of propagation time.
                 if ( &
                     (self%watersheds(jbas)%river%propagation%xrest /= 0.0) .and. &
                     (self%watersheds(jbas)%river%propagation%xrest /= 1.0) &
@@ -462,28 +469,84 @@ contains
         end associate
     end subroutine
 
-    subroutine init_tree_parameters(self, deltat)
+    subroutine init_tree_parameters(self, deltat, init_area)
         class(tree), intent(inout) :: self
         integer, intent(in) :: deltat
+        logical, intent(in) :: init_area
 
         integer :: i, j
+
+        associate(w => self%watersheds)
 
         call self%init_river_delay_time()
 
         do i = 1, self%nwatershed
-            call self%watersheds(i)%pumping%river%halflife_fall%init(deltat)
-            call self%watersheds(i)%pumping%river%halflife_rise%init(deltat)
-            call self%watersheds(i)%pumping%gw%halflife_fall%init(deltat)
-            call self%watersheds(i)%pumping%gw%halflife_rise%init(deltat)
-            call self%watersheds(i)%transfer%halflife%init(deltat)
-            call self%watersheds(i)%transfer%overflow%halflife%init(deltat, "nomonth")
-            call self%watersheds(i)%snow%init(deltat)
+            call w(i)%pumping%river%halflife_fall%init(deltat)
+            call w(i)%pumping%river%halflife_rise%init(deltat)
+            call w(i)%pumping%gw%halflife_fall%init(deltat)
+            call w(i)%pumping%gw%halflife_rise%init(deltat)
+            call w(i)%transfer%halflife%init(deltat)
+            call w(i)%transfer%overflow%halflife%init(deltat, "nomonth")
+            call w(i)%snow%init(deltat)
             do j = 1, size(self%watersheds(i)%gw%res)
-                call self%watersheds(i)%gw%res(j)%halflife%init(deltat)
-                call self%watersheds(i)%gw%res(j)%overflow%halflife%init(deltat)
+                call w(i)%gw%res(j)%halflife%init(deltat)
+                call w(i)%gw%res(j)%overflow%halflife%init(deltat)
             enddo
         enddo
+
+        if (init_area) then
+            call self%set_area()
+        endif
+         
+        end associate
     end subroutine 
+
+    subroutine set_area(self)
+        class(tree), intent(inout) :: self
+
+        integer :: i, j
+        logical, allocatable :: mask(:)
+        logical, allocatable :: done(:)
+
+        associate(w => self%watersheds)
+
+        w%river%area_corr = w%river%area%value * w%correction%area%value
+
+        ! Define array used for strahler computation
+        if (allocated(mask)) deallocate(mask)
+        allocate(mask(self%nwatershed))
+        mask = .false.
+        
+        if (allocated(done)) deallocate(done)
+        allocate(done(self%nwatershed))
+        done = .false.
+
+        do i = 1, maxval(w%strahler_order)
+            mask = .false.
+            where(w%strahler_order == i) mask = .true.
+            ! Watershed loop for a strahler order value
+            do while (any(mask))
+                do j = 1, self%nwatershed
+                    ! Local run
+                    if (mask(j)) then
+                        ! Temporal loop
+                        if (w(j)%is_source) then
+                            w(j)%river%area_cum = w(j)%river%area_corr
+                            mask(j) = .false.
+                            done(j) = .true.
+                        else if (all(done(w(j)%iupstream))) then
+                            w(j)%river%area_cum = sum( &
+                                w(w(j)%iupstream)%river%area_cum &
+                            ) + w(j)%river%area_corr
+                            mask(j) = .false.
+                            done(j) = .true.
+                        endif
+                    endif
+                enddo
+            enddo
+        enddo
+        end associate
+    end subroutine
 
     subroutine init_river_delay_time(self)
         class(tree), intent(inout) :: self

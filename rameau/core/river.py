@@ -3,12 +3,14 @@ Parameters for calculating and/or optimizing river flow in :math:`m^3.s^{-1}`.
 """
 from __future__ import annotations
 from rameau.wrapper import CRiver
+from rameau.core._utils import _FloatDescriptor 
 
 from rameau.core.parameter import Parameter
 from rameau.core._abstract_wrapper import AbstractWrapper
 from rameau.core._utils import _build_type, wrap_property, _build_parameter
 
 from rameau._typing import ParameterType
+
 
 class RiverParameters(AbstractWrapper):
     """
@@ -45,6 +47,9 @@ class RiverParameters(AbstractWrapper):
         "propagation_time", "weight", "obslim"
     )
     _c_class = CRiver
+    area_corr: float = _FloatDescriptor(0)
+    area_cum: float = _FloatDescriptor(1)
+    weight: float = _FloatDescriptor(2)
 
     def __init__(
         self,
@@ -104,14 +109,6 @@ class RiverParameters(AbstractWrapper):
     @propagation_time.setter
     def propagation_time(self, v: Parameter) -> None:
         self._m.setPropagationTime(v._m)
-
-    @property
-    def weight(self) -> float:
-        return self._m.getWeight()
-
-    @weight.setter
-    def weight(self, v: float) -> None:
-        self._m.setWeight(v)
 
     @property
     def obslim(self) -> list:

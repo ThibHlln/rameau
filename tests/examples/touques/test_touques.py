@@ -72,6 +72,35 @@ class TestOptimizationTouques(unittest.TestCase):
     def tearDown(self):
         os.chdir(os.path.dirname(__file__))
 
+class TestAreaTouques(unittest.TestCase):
+    def setUp(self):
+        rep = os.path.join(os.path.dirname(__file__),
+            'data')
+        os.chdir(rep)
+    
+    def test_area_corr(self):
+        model = rm.Model.from_toml("touques.toml")
+        sim = model.run_simulation()
+        area_corr = [w.river.area_corr for w in sim.tree.watersheds]
+        area_cum = [w.river.area_cum for w in sim.tree.watersheds]
+        self.assertEqual(area_cum[0], area_corr[0])
+        self.assertEqual(area_cum[1], area_corr[1])
+        self.assertEqual(area_cum[2], np.sum(area_corr))
+
+    def test_area_corr_modified(self):
+        model = rm.Model.from_toml("touques.toml")
+        model.tree.watersheds[1].correction.area.value = 0.5
+        sim = model.run_simulation()
+        area_corr = [w.river.area_corr for w in sim.tree.watersheds]
+        area_cum = [w.river.area_cum for w in sim.tree.watersheds]
+        self.assertEqual(area_cum[0], area_corr[0])
+        self.assertEqual(area_cum[1], area_corr[1])
+        self.assertEqual(area_cum[2], np.sum(area_corr))
+
+    def tearDown(self):
+        os.chdir(os.path.dirname(__file__))
+
+
 
 class TestForecastTouques(unittest.TestCase):
     def setUp(self):
