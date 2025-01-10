@@ -335,7 +335,7 @@ class Simulation():
                 header_type
             )
         
-    def run(self, start: int, end: int) -> None:
+    def run(self, start: int, end: int, update_param: bool = False) -> None:
         """Run simulation from `start` to `end` timesteps.
 
         Parameters
@@ -345,8 +345,11 @@ class Simulation():
         
         end: `int`
             Ending timestep.
+
+        update_param: `bool`.
+            Reinitialize the simulation parameters
         """
-        self._m.run(start, end)
+        self._m.run(start, end, update_param)
     
     @wrap_property(StatesCollection)
     def get_states(self, timestep: int) -> StatesCollection:

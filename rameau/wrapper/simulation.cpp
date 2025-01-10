@@ -13,7 +13,8 @@ extern "C" void simulation_get_inputs(void *ptr, void *ptr1);
 extern "C" void simulation_get_watershed_tree(void *ptr, void *ptr1);
 extern "C" void simulation_get_output_collection(void *ptr, void *ptr1);
 extern "C" void simulation_get_simulation_settings(void *ptr, void *ptr1);
-extern "C" void simulation_run(void *ptr, int* istart, int *iend);
+extern "C" void simulation_run(void *ptr, int* istart, int *iend, bool *update_param);
+extern "C" void simulation_watertable_simulation(void *ptr, int* istep);
 extern "C" void simulation_get_states(void *ptr, void *ptr1, int *istep);
 extern "C" void simulation_set_states(void *ptr, void *ptr1, int *istep, bool *only_levels);
 extern "C" void opti_simulation_get_optimization_settings(void *ptr, void *ptr1);
@@ -71,8 +72,12 @@ void CSimulation::setStates(CStatesCollection &v, int istep, bool only_levels) {
     simulation_set_states(&_ptr, &v._ptr, &istep, &only_levels);
 }
 
-void CSimulation::run(int istart, int iend) {
-    simulation_run(&_ptr, &istart, &iend);
+void CSimulation::run(int istart, int iend, bool update_param) {
+    simulation_run(&_ptr, &istart, &iend, &update_param);
+}
+
+void CSimulation::watertable_simulation(int istep) {
+    simulation_watertable_simulation(&_ptr, &istep);
 }
 
 COptiSimulation::COptiSimulation() = default;
@@ -116,7 +121,8 @@ void init_simulation(nb::module_ &m) {
         .def("getInputs", &CSimulation::getInputs)
         .def("getStates", &CSimulation::getStates)
         .def("setStates", &CSimulation::setStates)
-        .def("run", &CSimulation::run);
+        .def("run", &CSimulation::run)
+        .def("watertable_simulation", &CSimulation::watertable_simulation);
     nb::class_<COptiSimulation, CSimulation>(m, "COptiSimulation")
         .def("getOptimizationSettings", &COptiSimulation::getOptimizationSettings);
     nb::class_<CForecastSimulation, COptiSimulation>(m, "CForecastSimulation")

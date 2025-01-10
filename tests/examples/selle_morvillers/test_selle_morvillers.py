@@ -24,7 +24,7 @@ class TestMultipleSimulationSelleMorvillers(unittest.TestCase):
         riv1 = sim.get_output()
         sim.tree.watersheds[0].river.concentration_time.value = 3
         sim.set_states(states, istart - 1)
-        sim.run(istart, iend)
+        sim.run(istart, iend, update_param=True)
         riv2 = sim.get_output()
         np.testing.assert_array_equal(
             riv1.iloc[istart:iend-1].values,

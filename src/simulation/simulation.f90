@@ -553,7 +553,6 @@ contains
                 oc%exchanges_flow(i)%data(istep, ibas) = 0.
                 oc%gw_state(i)%data(istep, ibas) = 0.
                 oc%gw_overflow(i)%data(istep, ibas) = 0.
-                oc%gw_state(i)%data(istep, ibas) = 0.
             enddo
         endif
 

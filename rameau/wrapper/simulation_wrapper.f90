@@ -160,19 +160,43 @@ contains
         ptr1 = c_loc(var1)
     end subroutine
 
-    subroutine simulation_run(ptr, istart, iend) bind(c)
+    subroutine simulation_run(ptr, istart, iend, update_parameter) bind(c)
         type(c_ptr), intent(in) :: ptr
         integer(c_int), intent(in) :: istart
         integer(c_int), intent(in) :: iend
+        logical(c_bool), intent(in) :: update_parameter
 
         type(ptr_sim), pointer :: var
 
         call c_f_pointer(ptr, var)
         var%ptr%local_run => local_run_standard
-        call var%ptr%init_parameters( &
-            1, var%ptr%ntimestep &
-        )
+        if (update_parameter) then
+            call var%ptr%init_parameters( &
+                1, var%ptr%ntimestep &
+            )
+        end if
         call var%ptr%run_strahler(istart, iend)
+    end subroutine
+
+    subroutine simulation_watertable_simulation(ptr, istep) bind(c)
+        type(c_ptr), intent(in) :: ptr
+        integer(c_int), intent(in) :: istep
+
+        type(ptr_sim), pointer :: var
+        integer :: ibas
+
+        call c_f_pointer(ptr, var)
+
+
+        do ibas = 1, var%ptr%watershed_tree%nwatershed
+            associate( &
+                nres => var%ptr%watershed_tree%watersheds(ibas)%gw%observed_reservoir &
+            )
+            var%ptr%outputc%gw_state(nres)%data(istep, ibas) = var%ptr%watershed_tree%watersheds(ibas)%gw%res(nres)%h
+            call var%ptr%watertable_simulation(istep, ibas)
+            end associate
+        end do
+
     end subroutine
 
     subroutine simulation_get_states(ptr, ptr1, istep) bind(c)
@@ -206,6 +230,7 @@ contains
         type(states_collection), pointer :: var1
 
         type(states_collection) :: var2
+
 
         call c_f_pointer(ptr, var)
         call c_f_pointer(ptr1, var1)

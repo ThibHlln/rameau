@@ -1,5 +1,10 @@
 # Changelog
 
+## [unreleased] - 2024-12-19
+
+# Added
+- New ``update_param``keyword in run simulation method
+
 ## [0.0.4] - 2024-12-19
 
 # Added

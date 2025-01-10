@@ -22,7 +22,8 @@ class CSimulation {
         CInputCollection getInputs();
         COutputCollection getOutputs();
         CSimulationSettings getSimulationSettings();
-        void run(int istart, int iend);
+        void run(int istart, int iend, bool update_param);
+        void watertable_simulation(int istep);
         CStatesCollection getStates(int istep);
         void setStates(CStatesCollection &v, int istep, bool only_levels);
 };
