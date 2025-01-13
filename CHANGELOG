@@ -1,9 +1,14 @@
 # Changelog
 
-## [unreleased] - 2024-12-19
+## [unreleased]
 
 # Added
+- Add a CONTRIBUTING file
 - New ``update_param``keyword in run simulation method
+
+# Changed
+- Modify README
+- Adapt the code to be compatible with the GPL license
 
 ## [0.0.4] - 2024-12-19
 
@@ -11,7 +16,7 @@
 - New ``variables`` keywords in get_budget simulation method
 - New ``only_level`` keywords in set_states simulation method
 
-# Changes
+# Changed
 - Package renamed to "rameau"
 - API datetime return None by default
 - Change starting_date input format to 1900-01-01 by default
