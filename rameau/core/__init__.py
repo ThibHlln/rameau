@@ -15,6 +15,7 @@
 # Rameau. If not, see <https://www.gnu.org/licenses/>.
 #
 # Orders of import matters.
+#
 from rameau.core.parameter import Parameter
 from rameau.core.correction import CorrectionParameters
 from rameau.core.thornthwaite_reservoir import ThornthwaiteReservoir
@@ -26,14 +27,44 @@ from rameau.core.meteo import Meteo
 from rameau.core.river import RiverParameters
 from rameau.core.watershed import Watershed
 from rameau.core.tree import Tree
-from rameau.core.simulation import (
-    Simulation, OptiSimulation, ForecastSimulation
-)
 from rameau.core.settings import (
-    SimulationSettings, OptimizationSettings, ForecastSettings
+    SimulationSettings,
+    OptimizationSettings,
+    ForecastSettings
 )
 from rameau.core.model import Model
 
 from rameau.core import (
-    snow, pumping, groundwater, settings, inputs, states, forecast
+    snow,
+    pumping,
+    groundwater,
+    settings,
+    inputs,
+    states,
+    forecast
 )
+
+__all__ = [
+    "Parameter",
+    "CorrectionParameters",
+    "ThornthwaiteReservoir",
+    "ProgressiveReservoir",
+    "OverflowParameters",
+    "FilePaths",
+    "TransferReservoir",
+    "Meteo",
+    "RiverParameters",
+    "Watershed",
+    "Tree",
+    "SimulationSettings",
+    "OptimizationSettings",
+    "ForecastSettings",
+    "Model",
+    "snow",
+    "pumping",
+    "groundwater",
+    "settings",
+    "inputs",
+    "states",
+    "forecast"
+]

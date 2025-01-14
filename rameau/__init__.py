@@ -14,4 +14,12 @@
 # You should have received a copy of the GNU General Public License along with
 # Rameau. If not, see <https://www.gnu.org/licenses/>.
 #
-from rameau import core, wrapper, utils
+from rameau import core, utils
+from rameau.core import *
+
+__all__ = [
+    "core",
+    "utils"
+]
+
+__all__.extend(core.__all__)

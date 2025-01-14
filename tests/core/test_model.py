@@ -26,16 +26,30 @@ import pandas as pd
 
 from rameau.core.inputs import InputCollection
 from rameau.core import (
-    RiverParameters, Parameter, ThornthwaiteReservoir,
-    TransferReservoir, Watershed, Tree, Model, Simulation,
-    OptiSimulation, ForecastSimulation, ProgressiveReservoir,
+    RiverParameters,
+    Parameter,
+    ThornthwaiteReservoir,
+    TransferReservoir,
+    Watershed,
+    Tree,
+    Model,
+    ProgressiveReservoir,
     FilePaths
 )
+from rameau.core.simulation import (
+    Simulation,
+    OptiSimulation,
+    ForecastSimulation
+)
 from rameau.core.groundwater import (
-    GroundwaterParameters, GroundwaterReservoir, StorageParameters
+    GroundwaterParameters,
+    GroundwaterReservoir,
+    StorageParameters
 )
 from rameau.core.settings import (
-    SimulationSettings, OptimizationSettings, ForecastSettings
+    SimulationSettings,
+    OptimizationSettings,
+    ForecastSettings
 )
 from rameau.core.states import StatesCollection
 

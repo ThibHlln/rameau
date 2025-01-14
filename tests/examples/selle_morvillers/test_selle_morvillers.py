@@ -14,7 +14,8 @@
 # You should have received a copy of the GNU General Public License along with
 # Rameau. If not, see <https://www.gnu.org/licenses/>.
 #
-import rameau.core as rm
+import rameau as rm
+from rameau.core.simulation import ForecastSimulation
 import pandas as pd
 import numpy as np
 import unittest
@@ -338,7 +339,7 @@ class TestForecastKalmanSelleMorvillers(unittest.TestCase):
             emission_date = emit_date,
             correction='enkf'
         )
-        self.assertIsInstance(sim2, rm.ForecastSimulation)
+        self.assertIsInstance(sim2, ForecastSimulation)
         #fig, ax = plt.subplots()
         #obs = self.model.get_input("groundwaterobs").loc[kalman_date:end_date, :]
         #res1 = sim1.get_output("watertable").loc[kalman_date:end_date, :]

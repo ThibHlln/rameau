@@ -16,3 +16,8 @@
 #
 from rameau.core.forecast.forecast_parameter import ForecastParameter
 from rameau.core.forecast.forecast_correction import ForecastCorrection
+
+__all__ = [
+    "ForecastParameter",
+    "ForecastCorrection"
+]

@@ -14,5 +14,18 @@
 # You should have received a copy of the GNU General Public License along with
 # Rameau. If not, see <https://www.gnu.org/licenses/>.
 #
-from rameau.utils.eros_reader import  create_model_from_eros, ErosReader
-from rameau.utils.gardenia_converter import create_model_from_rga_gar, convert_rga_gar_to_toml
+from rameau.utils.eros_reader import (
+    create_model_from_eros,
+    ErosReader
+)
+from rameau.utils.gardenia_converter import (
+    create_model_from_rga_gar,
+    convert_rga_gar_to_toml
+)
+
+__all__ = [
+    "create_model_from_eros",
+    "ErosReader",
+    "create_model_from_rga_gar",
+    "convert_rga_gar_to_toml"
+]

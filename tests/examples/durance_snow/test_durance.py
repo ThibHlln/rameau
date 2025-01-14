@@ -14,7 +14,7 @@
 # You should have received a copy of the GNU General Public License along with
 # Rameau. If not, see <https://www.gnu.org/licenses/>.
 #
-import rameau.core as rm
+import rameau as rm
 import unittest
 import os
 

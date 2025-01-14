@@ -49,6 +49,7 @@ Build = [
     'spin.cmds.meson.build',
     'spin.cmds.meson.test',
     'spin.cmds.meson.docs',
+    'spin.cmds.meson.ipython',
 ]
 
 [tool.pytest.ini_options]

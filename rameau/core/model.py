@@ -28,11 +28,19 @@ import numpy as np
 from rameau.wrapper import CModel
 
 from rameau.core.settings import (
-    SimulationSettings, ForecastSettings, OptimizationSettings
+    SimulationSettings,
+    ForecastSettings,
+    OptimizationSettings
 )
 from rameau.core.inputs import InputCollection
 from rameau.core.states import StatesCollection, States
-from rameau.core import Tree, Simulation, OptiSimulation, ForecastSimulation
+from rameau.core.tree import Tree
+from rameau.core.simulation import (
+    Simulation,
+    OptiSimulation,
+    ForecastSimulation
+)
+
 from rameau.core._utils import _check_literal
 from rameau.core._abstract_wrapper import AbstractWrapper
 from rameau.core._utils import _build_type, wrap_property
