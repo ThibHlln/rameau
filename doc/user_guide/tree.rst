@@ -1,5 +1,4 @@
-.. currentmodule:: rameau.core
-
+.. _tree:
 ==============
 Stream network
 ==============
@@ -9,10 +8,12 @@ Stream network uses the concept of Strahler stream order
 used in geomorphology and hydrology to indicate the level
 of branching in a river system.
 
-|rameau| needs informations about the branching system between watersheds to 
-build the stream network. The user needs to create a simple text file
-with two columns to provide these informations. This text file is 
-called the branch tree file. 
+|rameau| needs informations about the branching system between watersheds to
+build the stream network. The user can provide these informations by creating a
+simple text file with two column. This text file is called the branch tree file.
+
+Branch tree file
+================
 
 The branch tree file starts with a free header that is skipped during a
 simulation run. In the first column, the user assigns a whole positive number
@@ -38,8 +39,15 @@ This stream network consists in three watersheds. The watersheds 2 and 3 are
 connected to the watershed 1. River flow from watershed 1 provides the outlet
 river flow of the stream network.
 
+The branch tree file is identified in the ``[files]`` table in the TOML file:
+
+.. code-block:: toml
+
+    [files]
+    tree = "tree.csv"
+
 Each identifier assigned in the branch tree file is used in the TOML
-configuration file to describe the physical parameters of each basin as follows:
+configuration file to describe the physical parameters of each basin:
         
 .. code-block:: toml
 
@@ -49,4 +57,3 @@ configuration file to describe the physical parameters of each basin as follows:
     name = "My Watershed 2!"
     [watershed.3] # Id of the watershed is 3
     name = "My Watershed 3!"
-

@@ -10,10 +10,35 @@ activated in the TOML configuration file.
     [forecast]
     forecast = true
 
+.. _forecast_settings:
+Forecast settings
+=================
+
+Emission date
+-------------
+
 The date and time for which to issue a forecast is defined through the
 ``emission_date``key. If omitted, the default value corresponds to the last date
-of the meteorological input data. The ``scope`` key is the time between the
-``emission_date`` and the end of the probabilistic forecast.
+of the meteorological input data.
+
+.. code-block:: toml
+
+    [forecast]
+    emision_date = 2009-01-01
+
+Scope
+-----
+
+The ``scope`` key is the time between the ``emission_date`` and the end of the
+probabilistic forecast. Default value is one day.
+
+.. code-block:: toml
+
+    [forecast]
+    scope = { days = 30 } # Format : { days = 30, minutes = 0, hours = 0, seconds=0 }
+
+Ensemble forecast members
+-------------------------
 
 |rameau| uses the past climatology to produce the ensemble
 forecast members. Each year of the past climatology corresponds to a member.
@@ -33,19 +58,97 @@ Thus, the forecast ensemble will consists in 10 simulations all starting from
 
 We could have also used the ``year_members`` key for selecting specific
 years, for example 2000 and 2001 to have a 2-members ensemble forecast.
+
+.. code-block:: toml
+
+    [forecast]
+    year_members = [2000, 2001]
+
+No rain member
+--------------
+
 An additional member using a rain-free scenario can be added to the ensemble
 by turning the ``norain`` key to true.
+
+.. code-block:: toml
+
+    [forecast]
+    norain = true
+
+Quantiles output
+----------------
 
 By default, |rameau| provides river flow and groundwater level ensemble
 forecast outputs for each member. If the ``quantiles_output`` key is set to
 true, outputs corresponds to quantiles defined by the ``quantiles`` key.
 Default values for ``quantiles`` are 10%, 20%, 50%, 80% and 90%.
 
-Two correction method are available through the correction toml files:
-"no" and "halflife".
+.. code-block:: toml
 
-Pumping can be defined with the 
+    [forecast]
+    quantiles_output = true
+    quantiles = [25, 50, 75]
 
+Forecast correction method
+--------------------------
+
+Two correction methods are available for the ensemble forecast: "no" and
+"halflife"
+
+* The "no" method does not apply any correction to the forecast.
+* The "halflife" method applies a correction to the forecast by correcting the
+forecasted values with the observed values of the same day of the emission date.
+The correction is then propagated through time by applying a decay factor to the
+difference between the forecasted and observed values.
+
+The ``correction`` key is used to select the correction method.
+
+.. code-block:: toml
+
+    [forecast]
+    correction = "halflife"
+
+Pumping date to consider
+------------------------
+
+Pumping can be applied to the forecast ensemble members. The ``pumping_date``
+key is used to define the date from which to apply the pumping.
+
+.. code-block:: toml
+
+    [forecast]
+    pumping_date = 1999-07-01
+
+.. _forecast_parameters:
+Forecast correction parameters
+==============================
+
+Forecast correction parameters correspond to the halflife times of the halflife
+time output correction method when issuing a forecast. Two keys
+``forecast.river.halflife`` and ``forecast.groundwater.halflife``
+river flows and groundwater level respectively can be set for 
+each watershed of the model. These keys accepts float values. A 
+0 value means no half-life correction.
+
+.. code-block:: toml
+
+    [watershed.1]
+    forecast.river.halflife = 2
+    forecast.groundwater.halflife = 1
+    [watershed.2]
+    forecast.river.halflife = 0
+    forecast.groundwater.halflife = 1
+
+Note these parameters are taken into account only if the key ``correction`` key
+is set to ``halflife`` in the `forecast settings <:ref:_forecast_settings>`_
+
+A full example
+==============
+
+The example below shows the forecast settings for a 30-days ahead ensemble
+forecast issued the 2009-01-01 using the years 2000 and 2001 as ensemble
+members. A rain-free scenario is added to the ensemble. The forecast outputs are
+quantiles and a halflife correction is applied to the forecast.
 
 .. code-block:: toml
 
@@ -59,3 +162,6 @@ Pumping can be defined with the
     quantiles = [25, 50, 75]
     correction = "halflife"
     pumping_date = 1999-07-01
+    [watershed.2]
+    forecast.river.halflife = 2
+    forecast.groundwater.halflife = 0

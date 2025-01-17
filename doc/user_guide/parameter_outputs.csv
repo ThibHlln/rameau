@@ -1,0 +1,30 @@
+Header,Definition,Unit
+ID,Watershed identifier,-
+Name,Simulation name,-
+Rainfall_corr,Rainfall correction factor,%
+PET_corr,|PET| correction factor,%
+Area_corr,Drainage area correction factor,-
+Concentration_time,Watershed oncentration time,time step unit
+Propagation_time,Upstream river flow propagation time,time step unit
+Thorn_capacity,Thornthwaite reservoir soil capacity,mm
+Progr_capacity,Progressive reservoir soil capacity,mm
+Transfer_halflife,Transfer reservoir halflife time,months
+Overflow_threshold,Overflow threshold of the transfer reservoir,mm
+Overflow_halflife,Overflow halflife time of the transfer reservoir,time step unit
+Snow_retention,Maximum snow retention in the snowpack,-
+Snow_soil_melting,Snow melting by soil calories,1/10 :math:`\mathrm{mm.day^{-1}}`
+Snow_temp_corr,Additive temperature correction,°C
+Snow_pet_corr,|PET| correction factor in the snowpack,%
+Snow_rainfall_corr,Corretion factor of snow melting by rainfall calories,%
+Snow_degreeday_coef,Degree day model coefficient,-
+Snow_degreeday_temp,Degree day model temperature threshold,°C
+Pump_riv_rise,Rising halflife time of the river pumping reservoir,months
+Pump_riv_fall,Falling halflife time of the river pumping reservoir,months
+Pump_gw_rise,Rising halflife time of the groundwater pumping reservoir,months
+Pump_gw_fall,Falling halflife time of the groundwater pumping reservoir,months
+Gw_storage,Groundwater storage coefficient,%
+Gw_drainage.#,Groundwater drainage halflife time,months
+Gw_baseflow.#,Groundwater baseflow halflife time,months
+Gw_exchanges.#,Groundwater exchanges with outside the watershed,%
+Gw_threshold.#,Overflow threshold of the groundwater reservoir,mm
+Gw_overflow.#,Overflow halflife time of the groundwater reservoir,time step unit

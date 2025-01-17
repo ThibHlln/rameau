@@ -1,10 +1,9 @@
-
 ==============
 Snow reservoir
 ==============
 
 Physical concepts
------------------
+=================
 
 In |rameau|, the snow reservoir produces snow melting :math:`M_s`
 (mm) and snow runoff :math:`R_r` (mm) according to the values of rainfall
@@ -36,8 +35,12 @@ the begining of the time step of duration :math:`\Delta t` (s), and
 :math:`S` and :math:`S'` the evolving |SWE| during all the snow
 melting processes.
 
-Correction of meteorological inputs
-^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.. _snow_parameters:
+Physical parameters
+===================
+
+Correction of temperature
+-------------------------
 
 Before proceeding snow melting processes, :math:`T` is eventually
 corrected by a temperature correction term :math:`T_c` (°C) in order to
@@ -47,8 +50,13 @@ correct the possible discrepancies affecting the model input temperature:
 
     T = T + T_c.
 
+.. code-block:: toml
+
+    [watershed.1]
+    snow.correction.temperature = { value = 0.00000, lower = -20.00000, upper = 20.00000, opti = false, sameas = 0 }
+
 Snow melting by soil calories
-^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+-----------------------------
 
 If :math:`S > 0`, snow can melt daily under the action of the calories
 released by the soil. The |SWE| likely to melt in this way is noted as
@@ -59,8 +67,13 @@ released by the soil. The |SWE| likely to melt in this way is noted as
     S & = max \left (S_0 - \frac{\Delta t}{86400}S_{soil}, 0 \right ) \\
     M_{soil} & = S_0 - S.
 
+.. code-block:: toml
+
+    [watershed.1]
+    snow.melting = { value = 0.00000, lower = 0.00000, upper = 0.00000, opti = false, sameas = 0 }
+
 Degree day model
-^^^^^^^^^^^^^^^^
+----------------
 
 A degree day model assumes that, for each 1°C over 0°C, a certain depth
 of snow will be melted. The degree day parameters are the degree day
@@ -74,8 +87,14 @@ temperature threshold :math:`T_{dd}` (°C) above which melting occurs. If
     M_{dd} &= S' - S \\
     S & = S'.
 
+.. code-block:: toml
+
+    [watershed.1]
+    snow.degree_day.coefficient = { value = 0.00000, lower = 0.00100, upper = 7.00000, opti = false, sameas = 0 }
+    snow.degree_day.temperature = { value = 0.00000, lower = -2.00000, upper = 2.00000, opti = false, sameas = 0 }
+
 Snow melting by rainfall calories
-^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+---------------------------------
 
 If :math:`R > E_p` and :math:`T > 0`, snow can melt under the action of
 the rainfall calories:
@@ -90,8 +109,13 @@ The latent heat of fusion of water is 79.7 calories per gram.
 :math:`C_{rain}` (%) is a correction factor that can be eventually
 applied.
 
+.. code-block:: toml
+
+    [watershed.1]
+    snow.correction.rainfall = { value = 0.00000, lower = 0.00100, upper = 20.00000, opti = false, sameas = 0 }
+
 Sublimation of snow
-^^^^^^^^^^^^^^^^^^^
+-------------------
 
 If :math:`R < E_p`, :math:`E_a` and :math:`E_u` (mm) are
 calculated as follows:
@@ -107,8 +131,13 @@ The correction term :math:`C_{p}` (%) corrects :math:`E_p` since the
 evaporation rate is not necessarily the same between the soil reservoir
 and the snowpack.
 
+.. code-block:: toml
+
+    [watershed.1]
+    snow.correction.pet = { value = 0.00000, lower = 0.00100, upper = 20.00000, opti = false, sameas = 0 }
+
 Snow melting and runoff calculation
-^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+-----------------------------------
 
 Assuming that :math:`M_{soil}` feeds directly the soil reservoir, the
 free liquid water in the snowpack :math:`W_a` (mm) is:
@@ -136,47 +165,9 @@ available water available that contribute either to :math:`M_s` or to
 .. math::
 
     M_s & = M_s  \left (1 - \frac{W_d}{W_a} \right) \\
-    R_r & = max \left( \left( R - E_p \right) \left( 1 - \frac{W_d}{W_a} \right), 0 \right) 
-
-
-Using a configuration TOML file
--------------------------------
-
-The following key have to be filled in for setting up a snow reservoir using a
-TOML configuration file.
+    R_r & = max \left( \left( R - E_p \right) \left( 1 - \frac{W_d}{W_a} \right), 0 \right))
 
 .. code-block:: toml
 
     [watershed.1]
-    snow.correction.temperature = { value = 0.00000, lower = -20.00000, upper = 20.00000, opti = false, sameas = 0 }
-    snow.correction.pet = { value = 0.00000, lower = -20.00000, upper = 20.00000, opti = false, sameas = 0 }
-    snow.correction.rainfall = { value = 0.00000, lower = 0.00100, upper = 20.00000, opti = false, sameas = 0 }
-    snow.degree_day.coefficient = { value = 0.00000, lower = 0.00100, upper = 7.00000, opti = false, sameas = 0 }
-    snow.degree_day.temperature = { value = 0.00000, lower = -2.00000, upper = 2.00000, opti = false, sameas = 0 }
     snow.retention = { value = 0.00000, lower = 0.00000, upper = 0.00000, opti = false, sameas = 0 }
-    snow.melting = { value = 0.00000, lower = 0.00000, upper = 0.00000, opti = false, sameas = 0 }
-
-Using the API
--------------
-
-We create a snow reservoir:
-
->>> s = rm.snow.SnowReservoir(
-...     degree_day=dict(temperature=0.1, coefficient=4),
-...     retention=5,
-...     melting=5,
-...     snow_correction=dict(temperature=0.5),
-...     swe=2
-... )
->>> s.swe
-2.0
->>> s.production(rainfall=5, pet=2, temperature=-2)
-{'snow_melt_to_soil': 0.5,
- 'snow_melt': 0.0,
- 'runoff': 0.0,
- 'aet': 2.0,
- 'upet': 0.0}
->>> s.swe
-4.5
-
-

@@ -8,5 +8,13 @@ User guide
    :maxdepth: 2
    :hidden:
 
-   introduction
+   principles
    toml_file
+   inputs
+   watersheds
+   tree
+   simulation
+   optimization
+   forecast
+   outputs
+

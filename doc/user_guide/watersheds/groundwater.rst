@@ -1,6 +1,10 @@
-=====================
-Groundwater reservoir
-=====================
+.. _groundwater:
+===========
+Groundwater
+===========
+
+Groundwater reservoirs
+======================
 
 Notations
 ---------
@@ -16,9 +20,6 @@ Notations
 * :math:`Q_i` (mm.s:sup:`-1`): recharge rate
 * :math:`Q_b` (mm.s:sup:`-1`): base flow rate
 * :math:`Q_d` (mm.s:sup:`-1`): drainage rate
-
-Equations
----------
 
 The groundwater reservoir water level :math:`H_g` (mm) varies
 according to an exponentially draining:
@@ -64,10 +65,6 @@ The analytical solution of equation :eq:`eq:H_g2` is:
 
     H(t) = H_0 \exp \left( -\frac{\Delta t}{\tau_{g}} \right)
 
-
-
-
-
 The instanteneous baseflow :math:`q_b (mm)` flowing in the river is:
 
 .. math::
@@ -88,24 +85,82 @@ with:
 
     T_b = \frac{1}{1 - \exp \left ( -\frac{\Delta t}{\tau_{1}} \right )
 
-Using a TOML configuration file
--------------------------------
+Chaining groundwater reservoirs
+===============================
+
+Physical parameters
+===================
+
+Baseflow halflife time
+----------------------
 
 .. code-block:: toml
 
-    groundwater.weight = 1.00000
-    groundwater.obslim = [ 0.00000, 0.00000 ]
+    [watershed.1]
+    groundwater.1.halflife_baseflow = { lower = 0.00100, upper = 15.00000, opti = true, sameas = 0 }
+
+Drainage halflife time
+-----------------------
+
+.. code-block:: toml
+
+    [watershed.1]
+    groundwater.1.halflife_drainage = { lower = 0.00100, upper = 50.00000, sameas = 0 }
+
+Exchanges with outside
+----------------------
+
+.. code-block:: toml
+
+    [watershed.1]
+    groundwater.1.exchanges = { lower = -60.00000, upper = 60.00000, sameas = 0 }
+
+Groundwater overflow threshold
+------------------------------
+
+.. code-block:: toml
+
+    [watershed.1]
+    groundwater.1.overflow.threshold = { value = 0.00000, lower = 0.00000, upper = 9.9990000000000000E+3, opti = false, sameas = 0 }
+
+Groundwater halflife time
+-------------------------
+
+.. code-block:: toml
+
+    [watershed.1]
+    groundwater.1.overflow.halflife = { value = 0.00000, lower = 0.00100, upper = 20.00000, opti = false, sameas = 0 }
+
+
+Calculation of the groundwater level
+====================================
+
+Groundwater level :math:`H` (m) is computed as follows:
+
+.. math::
+
+    H = \frac{0.1}{S}H + H_{b}
+
+with :math:`H_{b}` (m) the groundwater base level and :math:`S`
+the storage coefficient (%)
+
+Parameters
+----------
+
+.. code-block:: toml
+
+    [watershed.1]
     groundwater.observed_reservoir = 1
     groundwater.base_level = { opti = true }
-    groundwater.storage.regression = true
     groundwater.storage.coefficient = { lower = 0.10000, upper = 80.00000, opti = true, sameas = 0 }
-    groundwater.1.halflife_baseflow = { lower = 0.00100, upper = 15.00000, opti = true, sameas = 0 }
-    groundwater.1.halflife_drainage = { lower = 0.00100, upper = 50.00000, sameas = 0 }
-    groundwater.1.exchanges = { lower = -60.00000, upper = 60.00000, sameas = 0 }
-    groundwater.1.overflow.threshold = { value = 0.00000, lower = 0.00000, upper = 9.9990000000000000E+3, opti = false, sameas = 0 }
-    groundwater.1.overflow.halflife = { value = 0.00000, lower = 0.00100, upper = 20.00000, opti = false, sameas = 0 }
-    groundwater.2.halflife_baseflow = { lower = 0.00100, upper = 50.00000, sameas = 0 }
-    groundwater.2.halflife_drainage = { value = 0.00000, lower = 0.05000, upper = 50.00000, opti = false, sameas = 0 }
-    groundwater.2.exchanges = { value = 0.00000, lower = -20.00000, upper = 20.00000, opti = false, sameas = 0 }
-    groundwater.2.overflow.threshold = { value = 0.00000, lower = 0.00000, upper = 9.9990000000000000E+3, opti = false, sameas = 0 }
-    groundwater.2.overflow.halflife = { value = 0.00000, lower = 0.00100, upper = 20.00000, opti = false, sameas = 0 }
+
+
+Groundwater optimization parameters
+===================================
+
+.. code-block:: toml
+
+    [watershed.1]
+    groundwater.weight = 1.00000
+    groundwater.obslim = [ 0.00000, 0.00000 ]
+    groundwater.storage.regression = true

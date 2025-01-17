@@ -1,0 +1,13 @@
+Field,Definition
+ID,Watershed identifier
+Name,Simulation name
+NSE,Nash-Sutcliffe efficiency
+KGE,Kling-Gupta efficiency
+KGE_2012,Kling-Gupta efficiency 2012
+NSE_sqrt,Nash-Sutcliffe efficiency with square root transformation
+KGE_sqrt,Kling-Gupta efficiency with square root transformation
+KGE_2012_sqrt,Kling-Gupta efficiency 2012 with square root transformation
+NSE_log,Nash-Sutcliffe efficiency with log transformation
+KGE_log,Kling-Gupta efficiency with log transformation
+KGE_2012_log,Kling-Gupta efficiency 2012 with log transformation
+Ratio,Ratio of the simulated river flow to the observed river flow

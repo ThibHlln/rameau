@@ -42,10 +42,10 @@ Dirac. At the beginning of each time step (:math:`t = 0`), :math:`H(t=0)
 of the previous time step.
 
 Eventually overflow may occur if the overflow threshold parameter
-:math:`H_o` is strictly greater than 0. In this case, if :math:`H_0 >
-H_o`, the overflow :math:`Q_o` is produced according to a linear
-exponential draining of half-life :math:`t_{1/2}^o` (unit in number of
-time step) and :math:`H_0` is updated in consequence:
+:math:`H_o` is strictly greater than 0. In this case, if
+:math:`H_0 > H_o`, the overflow :math:`Q_o` is produced according to a linear
+exponential draining of half-life :math:`t_{1/2}^o` (unit in number of time
+step) and :math:`H_0` is updated in consequence:
 
 .. math::
 
@@ -66,8 +66,8 @@ The analytical solution of the equation :eq:`eq:H` is:
     H(t) &= \frac{AH_{rs}\exp \left (\frac{-t}{\tau} \right )}{1 - A\exp \left (\frac{-t}{\tau} \right )} \\
        A &= \frac{1}{1 + \frac{H_{rs}}{H_0}}.
 
-Integrating :math:`q_s` between 0 and :math:`\Delta t` gives the volume
-of water flowing during the time step :math:`Q_s`:
+Integrating :math:`q_s` between 0 and :math:`\Delta t` gives the 
+water flowing during the time step :math:`Q_s`:
 
 .. math::
 
@@ -88,30 +88,46 @@ Mass conservation gives :
     Q_{r} & = (H_0 - H(\Delta t)) - Q_s \\
           & = H_0 - H_0\frac{T_h - 1}{T_h + \frac{H_0}{H_{rs}}} - H_{rs}\ln \left (1 + \frac{H_0}{H_{rs}T_h} \right ).
 
-Using a TOML configuration file
--------------------------------
+.. _transfer_reservoir_parameters:
+Physical parameters
+===================
+
+Runoff/seepage ratio
+--------------------
 
 .. code-block:: toml
 
+    [watershed.1]
     transfer.runsee = { lower = 0.10000, upper = 2.5000000000000000E+3, opti = true, sameas = 0 }
+
+Transfer halflife time
+----------------------
+
+.. code-block:: toml
+
+    [watershed.1]
     transfer.halflife = { lower = 0.01000, upper = 10.00000, opti = true, sameas = 0 }
-    transfer.overflow.loss = "no"
+
+Overflow halflife fate
+----------------------
+
+.. code-block:: toml
+
+    [watershed.1]
+    transfer.overflow.loss = "no" # "groundwater"
+
+Overflow threshold
+------------------
+
+.. code-block:: toml
+
+    [watershed.1]
     transfer.overflow.threshold = { value = 0.00000, lower = 0.00000, upper = 9.9990000000000000E+3, opti = false, sameas = 0 }
+
+Overflow halflife time
+----------------------
+
+.. code-block:: toml
+
+    [watershed.1]
     transfer.overflow.halflife = { value = 0.00000, lower = 0.00100, upper = 20.00000, opti = false, sameas = 0 }
-
-Using the API
--------------
-
->>> s = rm.TransferReservoir(
-...     halflife=15, runsee=200, overflow=dict(threshold=300, halflife=20)
-...     h=100
-... )
->>> s.h
-100.0
->>> s.transfer(250)
-{'runoff': 0.9268571138381958,
- 'seepage': 0.5307539701461792,
- 'overflow': 1.70318603515625}
->>> s.h
-348.5423889160156
-

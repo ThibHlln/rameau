@@ -126,7 +126,7 @@ napoleon_use_rtype = False
 doctest_global_setup = """
 import pandas as pd
 import numpy as np
-import rameau.core as rm
+import rameau as rm
 """
 
 # ----------------------------------------------------------------------

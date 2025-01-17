@@ -6,6 +6,12 @@ rameau documentation
 
 **Date** : |today| **Version**: |version|
 
+`Rameau` is a Python package dedicated to watershed flow modeling.  Its core is
+based on the `Gardenia <https://gardenia.brgm.fr>`_
+:citep:`2014:thiery_gardenia` and the `Eros <https://eros.brgm.fr>`_
+:citep:`2018:thiery_logiciel` software that were developed at the `French Geologic
+Survey <https://brgm.fr>`_.
+
 .. grid:: 1 1 2 2 
    :gutter: 2
 
@@ -14,7 +20,7 @@ rameau documentation
       :link: getting_started/index
       :link-type: doc
 
-      New to |rameau| ? Check out the getting started guides. 
+      New to |rameau|? Check out the getting started guides. 
       They contain an introduction to |rameau|'s main concepts and
       links to additional tutorials.
 

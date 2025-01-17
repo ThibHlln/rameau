@@ -11,6 +11,7 @@ provided an introduction to rameau's main concepts.
    :hidden:
 
    installing
+   using
    quick_overview/quick_overview
    legacy-gardenia/legacy-gardenia
    

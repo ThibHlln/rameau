@@ -1,10 +1,46 @@
 .. currentmodule:: rameau.core
 
-=================
-Input data format
-=================
+.. _input:
 
-In |rameau|, input data are stored in text files formatting as follows:
+==========
+Inputs data
+==========
+
+|rameau| rely on several meteorological input data to run a simulation.
+Mandatory fields are the rainfall and |PET| input data. Optional fields are the
+temperature and snow if snow accumulation and melting are to be taken into
+account.
+
+Meteorological data time series are required for each simulated
+watershed. Date frequency needs to be consistent between the provided 
+rainfall, |PET|, temperature and snow data. Only constant date frequency is
+allowed (e.g. daily, hourly, etc.). Meteorological must be continuous.  The
+model time step is infered from the input data date frequency. If only one date
+is provided, the default time step is 1 day.
+
+Calibration and validation data are also needed. These data are the observed
+river flows and groundwater levels. These data will be compared to the simulated
+time series in order to calibrate the model parameters. Missing data are allowed.
+-2 is used to represent missing data in the observed river flow and 9999 in the
+observed groundwater level.
+
+Pumping data can also be provided if river and/or groundwater pumping are to be
+taken into account.
+
+Dates of pumping, observed river flow and groundwater level data do not
+need necessarly to be consistent neither between each other or with the
+meteorological data. They do not have to be continuous. However, their date
+needs to be consistent with the meteorological data date frequency for being
+taken into account in the simulation. If not, data will be simply ignored.
+
+In |rameau|, input data are either provided through the API (see `InputCollection`)
+or throught text files. The format of these files is described below.
+
+Input data text format
+======================
+
+In |rameau|, input data can be stored in text files. The format of these files
+is:
 
 * A mandatory first header line in free format, which is not interpreted by
   the program.
@@ -61,8 +97,13 @@ step is 1 day. These informations can also be provided with the `input_format`
 keyword when instanciating a `InputCollection` object through the `from_csv`
 method.
 
-|rameau| distinguishes two kind of input data : meteorological data and
-others. Meteorological data correspond to rainfall, |PET|, temperature and snow.
+Column numbering starts from 1 and is eventually used to assign the data to the
+watershed through ``meteo.columns`` key in the TOML configuration file(see below).
+
+|rameau| distinguishes two kind of input data : meteorological data and others.
+Meteorological data correspond to rainfall, |PET|, temperature and snow.
+
+.. _meteo:
 
 Meteorological data
 -------------------
@@ -75,8 +116,8 @@ value for the ``meteo.weights`` is 1.
 
 The computed meteorological time series (rainfall, |PET|, snowfall or
 temperature) for a given watershed are derived from the weighted average of the
-meteorological time series assigned to the ``meteo.columns`` key values
-using the ``meteo.weights`` key values as weights. 
+meteorological time series assigned to the ``meteo.columns`` key values using
+the ``meteo.weights`` key values as weights. 
 
 Let's consider an example. We have the following tree configuration file:
 
@@ -115,9 +156,9 @@ Meteorological data in multiple files
 -------------------------------------
 
 By default, all the meteo data need to be stored in a single file. It is also
-possible to store data in separate text files which paths are filled in a 
-master text file. To do so, simply set to ``true`` the ``meteo_files`` key
-in the TOM configuration file:
+possible to store data in separate text files which paths are filled in a master
+text file. To do so, simply set to ``true`` the ``meteo_files`` key in the TOM
+configuration file:
 
 .. code-block:: toml
 
@@ -156,16 +197,39 @@ Then the master text file *precip.txt* will be:
         data/A.txt
         data/B.txt
 
-Note that dates are consitent between the two data files.
+Note that dates are consistent and continuous between the two data files.
 
 Other data
 ----------
 
 For the other input data files (Observed river flow or groundwater level,
-pumping data, etc.), the column numbering starting from 1 in the file. 
-The column number is the same as the row order in the tree configuration
-file. 
+pumping data, etc.), the column numbering starting from 1 in the file and
+corresponds to the order of appearance of the watershed in the tree
+configuration.
 
 Considering the previous tree configuration file example, the column 1 time
 series corresponds to the watershed with id 1, column 2 corresponds to the
 watershed with id 3, and column 3 corresponds to the watershed with id 2.
+
+TOML configuration file
+=======================
+
+The ``[files]`` table contains a ``files`` key, which specifies the file paths
+of the input data. ``rainfall`` and ``pet`` are required. An empty string means
+no data for the input data type. If a temperature data file path is provided,
+snow is automatically activated in the model. To disable snow, you must assign
+an empty string or comment the line. See `InputCollection.from_files`, 
+`Tree.from_csv` and `StatesCollection.from_file` for a detailed description of
+the keys.
+
+.. code-block:: toml
+
+    [files]
+    rainfall = "rainfall.csv"
+    pet = "pet.csv"
+    temperature = "temperature.csv"
+    snow = "snow.csv"
+    riverobs = "riverobs.csv"
+    groundwaterobs = "groundwaterobs.csv"
+    riverpumping = "riverpumping.csv"
+    groundwaterpumping = "groundwaterpumping.csv"

@@ -1,12 +1,9 @@
-.. currentmodule:: rameau.core
-.. default-role:: obj
-
 ==============
 Soil reservoir
 ==============
 
 Thornthwaite model
-------------------
+==================
 
 The Thornthwaite model takes as input rainfall :math:`R` (mm) and |PET|
 :math:`E_p` (mm) to calculate effective rainfall :math:`R_e` (mm),
@@ -42,39 +39,8 @@ Conversely, if :math:`E_p > R` then
     E_u & = max(0, E_p - E_a) \\
     R_e & = 0.
 
-Using a configuration TOML file
-^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-
-The following key have to be filled in for setting up a thornthwaite 
-reservoir
-
-.. code-block:: toml
-
-    [watershed.1]
-    thornthwaite.capacity = { value = 150.0, opti= true, lower = 0, upper = 500 } 
-
-Using the API
-^^^^^^^^^^^^^
-
-In the API, soil reservoir using thornthwaite mode are created as follows:
-
->>> sw = rm.ThornthwaiteReservoir(capacity=150.0, h=100)
->>> sw.h
-100.0
-
-Now we introduce 150 mm of rainfall and 10 mm of |PET| and we produce
-effective rainfall and |AET|:
->>> sw.production(150, 10)
-{'effective_rainfall':90.0, 'aet':10.0, 'unsatisfied_pet':0.0}
-
-Look how the reservoir level h has changed:
->>> sw.h
-150.0
-
-See `ThornthwaiteReservoir` for more details.
-
 GR3 model
----------
+=========
 
 The GR3 model takes as input rainfall :math:`R` (mm) and |PET|
 :math:`E_p` (mm). The soil water holding capacity :math:`A` (mm)
@@ -151,8 +117,8 @@ and then, to be sure that the reservoir level is always positive:
     E_a = R - (S_2 - S_1)
     E_u = E_p - E_a.
 
-In |rameau|, it is possible to tigger the |AET| decrease depending on 
-the reservoir saturation only when this latter is lower than 50% of 
+In |rameau|, it is possible to trigger the |AET| decrease depending on 
+the reservoir saturation only when this later is lower than 50% of 
 his capacity. In this case, we have:
 
 .. math:: 
@@ -167,8 +133,23 @@ model:
 Else, :math:`S_2` is computed using Equation :eq:`eq_s2` replacing :math:`A` by
 :math:`A_{lim}`
 
-Using a configuration TOML file
-^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.. _soil_reservoir_parameters:
+Physical parameters
+===================
+
+Thornthwaite reservoir
+----------------------
+
+The following key have to be filled in for setting up a thornthwaite 
+reservoir
+
+.. code-block:: toml
+
+    [watershed.1]
+    thornthwaite.capacity = { value = 150.0, opti= true, lower = 0, upper = 500 } 
+
+Progressive reservoir
+---------------------
 
 The following key have to be filled in for setting up a GR3
 reservoir:
@@ -181,23 +162,3 @@ reservoir:
 
 If ``pet_decrease`` is ``True``, the GR3 formulation to compute |AET| is
 triggered only if the reservoir saturation is lower than 50% of his capacity.
-
-Using the API
-^^^^^^^^^^^^^
-
-In the API, soil reservoir using GR3 model are created as follows:
-
->>> sw = rm.ProgressiveReservoir(capacity=150.0, h=100)
->>> sw.h
-100.0
-
-Now we introduce 150 mm of rainfall and 10 mm of |PET| and we produce
-effective rainfall and |AET|:
->>> sw.production(150, 10)
-{'effective_rainfall':30.178375244140625, 'aet':10.0, 'unsatisfied_pet':0.0}
-
-Look how the reservoir level h has changed:
->>> sw.h
-109.82162475585938
-
-For more details, see `ProgressiveReservoir` for more details.
