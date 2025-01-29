@@ -24,6 +24,7 @@ windows:
     - choco install python -y --version 3.12.4
     - choco install git.install -y
     - choco install mingw -y
+    - refreshenv
     - py -m pip install cibuildwheel==2.22.0
   script:
     - py -m cibuildwheel --output-dir wheelhouse --platform windows
