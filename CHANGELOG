@@ -9,6 +9,11 @@
 # Changed
 - Modify README
 - Adapt the code to be compatible with the GPL license
+- Drastically improve documentation
+
+# Fixed
+- Fix potential bug in water budget when using overflow
+- Fix potential bug in the linked parameters implementation
 
 ## [0.0.4] - 2024-12-19
 

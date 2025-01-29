@@ -2,10 +2,10 @@
 
 ## Rameau: what is it?
 
-`Rameau` is a Python package dedicated to watershed flow modeling.
-Its core is based on the `Gardenia` (https://gardenia.brgm.fr) and
-the `Eros` software (https://eros.brgm.fr) that were developed at the French 
-Geologic Survey.
+`Rameau` is a Python package dedicated to watershed flow modeling. Its core is
+based on the [`Gardenia`](https://gardenia.brgm.fr)  and the
+[`Eros`](https://eros.brgm.fr) software that were developed at the [French 
+Geologic Survey](https://brgm.fr).
 
 ## Main features
 
