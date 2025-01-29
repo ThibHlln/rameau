@@ -1,9 +1,17 @@
+.. include:: notations/notations.rst
+
+.. |NSE| replace:: :abbr:`NSE (Nash-Sutcliff Efficiency)`
+.. |KGE| replace:: :abbr:`KGE (Kling-Gupta Efficiency)`
+.. |KGE2012| replace:: :abbr:`KGE 2012 (Kling-Gupta Effiency 2012)`
+
+.. _optimization:
+
 =====================
 Parameters estimation
 =====================
 
-Bound-constrained method
-========================
+Bound-constrained optimization
+==============================
 
 |rameau| uses a modified version of the Rosenbrock method
 :cite:p:`1960:rosenbrock_automatic` to optimize physical parameter values by
@@ -14,16 +22,16 @@ objective function :math:`F` that is minimized is written as a weighted average:
 
 .. math::
 
-    F = \sum_{i=1}^{n}{\frac{F_{q}^{i}P_{q}^{i} + F_{h}^{i}P_{h}^{i}}{P_{q}^{i} + P_{h}^{i}}
+    F = \sum_{i=1}^n \frac{F_q^iP_q^i + F_h^iP_h^i}{P_q^i + P_h^i}
 
 with
 
-* :math:`F_{q}^{i}` the fit criterion between observed and simulated river flows of the
-    i:sup:`th` watershed.
-* :math:`P_{q}^{i}` the weight allocated to the fit criterion :math:`F_{q}^{i}`
-* :math:`F_{h}^{i}` the fit criterion between observed and simulated groundwater
-    levels of the i:sup:`th` watershed.
-* :math:`P_{h}^{i}` the weight allocated to the fit criterion :math:`F_{h}^{i}`
+* :math:`F_q^i` the fit criterion between observed and simulated river flows of
+  the i\ :sup:`th` watershed.
+* :math:`P_q^i` the weight allocated to the fit criterion :math:`F_q^i`
+* :math:`F_h^i` the fit criterion between observed and simulated groundwater
+  levels of the i:sup:`th` watershed.
+* :math:`P_h^i` the weight allocated to the fit criterion :math:`F_h^i`
 
 Regression
 ==========
@@ -44,19 +52,20 @@ river flow time series :math:`Q_o`(in :math:`\mathrm{m^3.s^{-1}}`) with the
 simulated flow directly at model reservoir outlets (:math:`Q_w` in
 :math:`\mathrm{mm}`) and, eventually, with the river pumping time series.
 
-During an optimization iteration run, once the calculation of :math:`Q_w` is
+During an optimization iteration run, once the calculation of |ql| is
 done, the following equation is solved through an iterative ridge 
 regression procedure:
 
 .. math::
   :label: eq:reg_rivflow
 
-  Q_o = Aq_w + C_p^rQ_p + Q_{min}
+  Q_o = Aq_w + C_p^rQ_p + Q_m
 
-If no pumping data are provided, :ref:`reg_rivflow` is solve by linear
-regression. The result of the regression gives access to :math:`A`, :math:`C_p^r`
-and :math:`Q_{min}`. To enable the estimation of these variables by regression,
-the user needs to turn set the key ``otpi`` to true for theses parameters:
+If no pumping data are provided, Equation :eq:`eq:reg_rivflow` is solved by
+linear regression. The result of the regression gives access to |A|,
+:math:`C_p^r` and |Qm|. To enable the estimation of these variables
+by regression, the user needs to turn set the key ``otpi`` to true for theses
+parameters:
 
 .. code-block:: toml
 
@@ -65,26 +74,26 @@ the user needs to turn set the key ``otpi`` to true for theses parameters:
     river.minimum_riverflow = { value = 0.00000, opti = true }
     pumping.river.coefficient = { value = 1.00000, opti = true }
 
-If :math:`A` is determined by regression, the correction factor for the drainage area is
-automatically set to zero and not optimized in the model.
+If |A| is determined by regression, the correction factor for the drainage area
+is automatically set to zero and not optimized in the model.
 
 Regression for groundwater level
 --------------------------------
 
-Similarly, storage coefficient :math:`S`, base level :math:`H_b` and the
+Similarly, storage coefficient |S|, base level |Hb| and the
 pumping groundwater coefficient :math:`C_p^g` can be estimated using 
 a similar ridge regression procedure:
 
 .. math::
   :label: eq:reg_hground
 
-  H_o = \frac{10}{S}h_w + C_p^hQ_p^g + H_b
+  H = \frac{10}{S}H_g + C_p^hQ_p^g + H_b
 
-If no pumping data are provided, :ref:`reg_hground` is solved by linear
-regression.
+If no pumping data are provided, Equation :eq:`eq:reg_hground` is
+solved by linear regression.
 
-To enable the estimation of these variables by regression,
-the user needs to turn set the key ``otpi`` to true for theses parameters:
+To enable the estimation of these variables by regression, the user needs to
+turn the key ``otpi`` to true for theses parameters:
 
 .. code-block:: toml
 
@@ -94,11 +103,15 @@ the user needs to turn set the key ``otpi`` to true for theses parameters:
     pumping.groundwater.coefficient = { value = 1.00000, opti = true }
 
 .. _optimization_settings:
+
 Optimization settings
 =====================
 
 Maximum iteration number
 ------------------------
+
+The maximum numeber of iteration of the bound-constrained method. If 0, no
+parameter estimation is done.
 
 .. code-block:: toml
 
@@ -106,7 +119,7 @@ Maximum iteration number
     maxit = 40
 
 Starting and ending dates of optimization
-----------------------------------------
+-----------------------------------------
 
 Parameters can be optimized only an a specific period.
 
@@ -125,7 +138,7 @@ groundwater levels, the only criterion available is |NSE|.
 .. code-block:: toml
 
     [optimization]
-    river_objective_function = "nse" # "kge" or "kge_2012"
+    river_objective_function = "nse"
 
 River flow transformation
 -------------------------
@@ -133,17 +146,17 @@ River flow transformation
 River flows can be transformed before computing the criterion. The available
 transformations are "no", "square root", "inverse", "log" and "fifth root".
 
+Default to "no".
 
 .. code-block:: toml
 
     [optimization]
-    transformation = "square root" # "no", "inverse", "log" or "fifth root"
+    transformation = "no" 
 
 Optimization method
 -------------------
 
 All watersheds can be optimized at once, independently or by Strahler order.
-One can also select specific watersheds for the optimization. 
 
 .. code-block:: toml
 
@@ -153,6 +166,9 @@ One can also select specific watersheds for the optimization.
 Selected watersheds for optimization
 ------------------------------------
 
+Specific watersheds can be selected for the optimization. If omitted,
+the default is to optimize all the watersheds at once.
+
 .. code-block:: toml
 
     [optimization]
@@ -161,25 +177,17 @@ Selected watersheds for optimization
 Verbosity of output
 -------------------
 
-.. code-block:: toml
+Print informations about the iterative process.
 
-    [optimization]
-    verbose = false
-
-
-In the example below, the optimization is done using 40 iterations. The metrics
-used in the objective function are computed from 2005-01-01 to 2010-12-31.  The
-river flow metric corresponds to the |NSE| using the square root of simulated
-and observed river flow values. The two watershed parameters are optimized at
-once.
+Default to false.
 
 .. code-block:: toml
 
     [optimization]
-    selected_watersheds = [1, 2]
     verbose = false
 
 .. _optimization_parameters:
+
 Wateshed optimization parameters 
 ================================
 
@@ -187,7 +195,11 @@ Weights
 -------
 
 Weights allocated to the terms of the objective function are assigned per
-watersheds and per type of variables:
+watersheds and per type of variables. If river weights are equal to 0, parameter
+estimations will not use observed river flows for estimating parameters. If
+groundwater weights are equal to 0, observed groundwater levels will be ignored.
+Default value for river weights is 1 and default value for groundwater weight is
+0.
 
 .. code-block:: toml
 
@@ -202,7 +214,9 @@ Bounded observation values
 --------------------------
 
 Observations can be bounded in order to focus on a specific
-range of observed values during the optimization procedure.
+range of observed values during the optimization procedure. Default 
+value both for groundwater and river is [ 0.0, 0.0], i.e.  no 
+bounds.
 
 .. code-block:: toml
 
@@ -213,16 +227,25 @@ range of observed values during the optimization procedure.
 Observed groundwater reservoir
 ------------------------------
 
+Groundwater reservoir number corresponding to the observed groundwater level
+time series. Default value to 1 (first groundwater reservoir corresponding to an
+unconfined aquifer).
+
 .. code-block:: toml
 
     [watershed.1]
     groundwater.observed_reservoir = 1
 
-Storage coefficient optimization method
----------------------------------------
+Storage coefficient estimation method
+-------------------------------------
+
+If true, storage coefficient is estimated by regression. Else, it will be
+estimated through the bound-constrained iterative method.
+
+Default to false.
 
 .. code-block:: toml
 
     [watershed.1]
-    groundwater.storage.regression = true
+    groundwater.storage.regression = false
 

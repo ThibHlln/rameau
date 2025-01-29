@@ -12,7 +12,8 @@
 project = 'rameau'
 copyright = '2024, BRGM'
 author = 'Jean-Pierre Vergnes, Thibault Hallouin'
-release = '0.0.3'
+release = '0.0.4'
+version = '0.0.4'
 
 # -- General configuration ---------------------------------------------------
 # https://www.sphinx-doc.org/en/master/usage/configuration.html#general-configuration

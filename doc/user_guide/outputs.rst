@@ -1,4 +1,5 @@
 .. _outputs:
+
 =======
 Ouptuts
 =======
@@ -33,21 +34,21 @@ Depending on the TOML configuration file settings, the output folder contains
 the following files and folders:
 
 * ``budget``: a folder containing csv files with the water balance components of
-each watershed,
+  each watershed,
 * ``riverflow.csv``: a csv file containng the river flow at the outlet of each
-watershed,
+  watershed,
 * ``watertable.csv``: a csv file containng the groundwater level for each
-watershed,
+  watershed,
 * ``parameters.csv``: a csv file containing the physical parameters of each
-watershed,
+  watershed,
 * ``parameters.toml``: a toml file containing all the settings and the physical
-parameters of each watershed,
+  parameters of each watershed,
 * ``final_states.csv``: a csv file containing the final states of each
   watershed,
 * ``metrics_riverflow.csv``: a csv file containing the metrics for
-the river flow at the outlet of each watershed
+  the river flow at the outlet of each watershed
 * ``metrics_watertable.csv``: a csv file containing the metrics for
-the groundwater level of each watershed,
+  the groundwater level of each watershed,
 
 Metrics are computed from the simulation starting date to the simulation ending
 date, which corresponds to the end of the meteorological data.
@@ -58,9 +59,9 @@ Optimization run
 Two supplementary files are saved in the output folder:
 
 * ``metrics_opti_riverflow.csv``: a csv file containing the metrics for
-the river flow at the outlet of each watershed
+  the river flow at the outlet of each watershed
 * ``metrics_opti_watertable.csv``: a csv file containing the metrics for
-the groundwater level of each watershed,
+  the groundwater level of each watershed,
 
 These metrics are computed from the starting date to the ending date specified
 in the ``[optimization]`` table of the TOML configuration file.
@@ -75,16 +76,16 @@ During a forecast run, results are stored in a folder named ``forecast``. This
 folder contains the following files:
 
 * ``riverflow.csv``: a csv file containing the river flow at the outlet of each
-watershed from the simulation starting date to the emission date of the forecast,
+  watershed from the simulation starting date to the emission date of the forecast,
 * ``watertable.csv``: a csv file containing the groundwater levels of each
-watershed from the simulation starting date to the emission date of the
-forecast,
+  watershed from the simulation starting date to the emission date of the
+  forecast,
 * ``riverflow_#.csv``: a cluster of files containing the river flow at the outlet
-of each watershed for each ensemble member from the emission date to the end of
-the forecast,
+  of each watershed for each ensemble member from the emission date to the end of
+  the forecast,
 * ``watertable_#.csv``: a cluster of files containing the groundwater levels at
-the outlet of each watershed for each ensemble member from the emission date to
-the end of the forecast.
+  the outlet of each watershed for each ensemble member from the emission date to
+  the end of the forecast.
 
 Format of the output files
 ==========================
@@ -97,14 +98,14 @@ watershed.
 Exceptions apply to some outputs for which the header corresponds to
 the output variable name and each line to a watershed. 
 
-.. csv-table:: parameters.csv
+.. csv-table:: parameters
    :file: parameter_outputs.csv
    :widths: 20, 70, 10
    :header-rows: 1
 
 .. csv-table:: metrics csv files
    :file: metrics_outputs.csv
-   :widths: 20, 70, 10
+   :widths: 20, 80
    :header-rows: 1
 
 final_states.csv

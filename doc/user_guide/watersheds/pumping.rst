@@ -1,23 +1,19 @@
+.. include:: ../notations/notations.rst
+
 =======
 Pumping
 =======
 
-To activate pumping, the user needs to provide pumping data as inputs to the model. 
-It is recommanded to provide pumping data in :math:`\mathrm{m^3.s^{-1}}` but the user
-can use another unit as long as it provides the good parameters.
+To activate pumping, the user needs to provide pumping data as inputs to the
+model. It is recommanded to provide pumping data in |m3/s| but other units are
+possible as long as the user provides an adapted pumping coefficient.
 
-River flow
-----------
-
-In |rameau|, river pumping is directly applied at the outlet of the riverflow.
-
-Groundwater level
------------------
-
-In |rameau|, river pumping is directly applied to the groundwater level.
-
+A Nash model with two linear reservoirs is used to introduce a time delay to the
+pumping time series. These two reservoirs are characterized by their own
+half-life time constant.
 
 .. _pumping_parameters:
+
 Physical parameters
 ===================
 
@@ -27,7 +23,7 @@ River pumping coefficient
 .. code-block:: toml
 
     [watershed.1]
-    pumping.river.coefficient = { value = 1.00000, opti = false }
+    pumping.river.coefficient = { value = 1.0, opti = false }
 
 River pumping halflife time rise
 --------------------------------
@@ -35,7 +31,7 @@ River pumping halflife time rise
 .. code-block:: toml
 
     [watershed.1]
-    pumping.river.halflife_rise = { value = 0.00000, lower = 0.05000, upper = 10.00000, opti = false, sameas = 0 }
+    pumping.river.halflife_rise = { value = 0.5, lower = 0.05, upper = 10.0, opti = false, sameas = 0 }
 
 River pumping halflife time fall
 --------------------------------
@@ -43,7 +39,8 @@ River pumping halflife time fall
 .. code-block:: toml
 
     [watershed.1]
-    pumping.river.halflife_fall = { value = 0.00000, lower = 0.05000, upper = 15.00000, opti = false, sameas = 0 }
+    pumping.river.halflife_fall = { value = 2.0, lower = 0.05, upper = 15.0, opti = false, sameas = 0 }
+
 
 Groundwater pumping coefficient
 -------------------------------
@@ -51,7 +48,7 @@ Groundwater pumping coefficient
 .. code-block:: toml
 
     [watershed.1]
-    pumping.groundwater.coefficient = { value = 1.00000, opti = false }
+    pumping.groundwater.coefficient = { value = 1.0, opti = false }
 
 Groundwater pumping halflife_rise
 ---------------------------------
@@ -59,7 +56,8 @@ Groundwater pumping halflife_rise
 .. code-block:: toml
 
     [watershed.1]
-    pumping.groundwater.halflife_rise = { value = 0.00000, lower = 0.05000, upper = 10.00000, opti = false, sameas = 0 }
+    pumping.groundwater.halflife_rise = { value = 0.5, lower = 0.05, upper = 10.0, opti = false, sameas = 0 }
+
 
 Groundwater pumping halflife_fall
 ---------------------------------
@@ -67,4 +65,4 @@ Groundwater pumping halflife_fall
 .. code-block:: toml
 
     [watershed.1]
-    pumping.groundwater.halflife_fall = { value = 0.00000, lower = 0.05000, upper = 15.00000, opti = false, sameas = 0 }
+    pumping.groundwater.halflife_fall = { value = 2.0, lower = 0.05, upper = 15.0, opti = false, sameas = 0 }

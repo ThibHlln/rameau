@@ -1,121 +1,169 @@
+.. include:: ../notations/notations.rst
+
+.. _soil-reservoir:
+
 ==============
 Soil reservoir
 ==============
 
+The soil reservoir takes as input rainfall |R| (mm) and |PET| |EP| (mm) to
+calculate the effective rainfall |RE| (mm), the |AET| |EA| (mm) and the |UPET|
+|EU| (mm) of the watershed. |HS| (mm) is the water level reservoir (soil
+moisture storage).
+
+In |rameau|, there are actually two models to compute |HS|: the Thornthwaite
+model :cite:p:`1948:thornthwaite_approach` and the GR3 model
+:cite:p:`1989:edijatno_model`.
+
+.. _soil_reservoir_parameters:
+
+Physical parameters
+===================
+
+Soil capacity of the Thornthwaite reservoir
+-------------------------------------------
+
+The soil water holding capacity |CT| (mm) is the maximum water level allowed in the
+soil reservoir.
+
+Should be estimated. Default to 70 mm.
+
+.. code-block:: toml
+
+    [watershed.1]
+    thornthwaite.capacity = { value = 70.0, lower = 0, upper = 500, opti = true, sameas = 0 } 
+
+Soil capacity of the progressive reservoir
+------------------------------------------
+
+The soil water holding capacity |CG| (mm) is the maximum water level allowed in the
+soil reservoir.
+
+Should be estimated. Default to 70 mm.
+
+.. code-block:: toml
+
+    [watershed.1]
+    progressive.capacity = { value = 70.0, lower = 0, upper = 500, opti = true, sameas = 0 } 
+
+Exponential decrease of |PET|
+-----------------------------
+
+If true, the GR3 formulation to compute |AET| is triggered only if the reservoir
+saturation is lower than 50% of his capacity.
+
+Default to false.
+
+.. code-block:: toml
+
+    [watershed.1]
+    progressive.pet_decrease = false
+
+Calculating effective rainfall
+==============================
+
 Thornthwaite model
-==================
+------------------
 
-The Thornthwaite model takes as input rainfall :math:`R` (mm) and |PET|
-:math:`E_p` (mm) to calculate effective rainfall :math:`R_e` (mm),
-|AET| :math:`E_a` (mm) and |UPET| :math:`E_u` (mm).
-
-Let be :math:`S` (mm) the water level reservoir (soil moisture storage).
-:math:`A` (mm) is the soil water holding capacity corresponding to the
-maximum water level allowed in the reservoir.
-
-First we consider :math:`R > E_p`. Then
+If |R| > |EP|. Then
 
 .. math::
 
-    E_a & = E_p \\
-    E_u & = 0 \\
-      S & = S + R - E_p.
+    E_A & = E_P \\
+    E_U & = 0 \\
+    H_S & = H_S + R - E_P
 
-If :math:`S > A` then
-
-.. math::
-
-    R_e & = S - A \\
-      S & = A
-
-else :math:`R_e = 0`.
-
-Conversely, if :math:`E_p > R` then
+Then, if |HS| > |CT| then
 
 .. math::
 
-    E_a & = min(R + S, E_p) \\
-      S & = max(0, S - R + E_p) \\
-    E_u & = max(0, E_p - E_a) \\
-    R_e & = 0.
+    R_E & = H_S - C_T \\
+    H_S & = C_T
+
+else
+
+.. math::
+    
+    R_E = 0
+
+Conversely, if |EP| > |R| then
+
+.. math::
+
+    E_A & = \min(R + H_S, E_P) \\
+    H_S & = \max(0, H_S - R + E_P) \\
+    E_U & = \max(0, E_P - E_A) \\
+    R_E & = 0.
 
 GR3 model
-=========
+---------
 
-The GR3 model takes as input rainfall :math:`R` (mm) and |PET|
-:math:`E_p` (mm). The soil water holding capacity :math:`A` (mm)
-is the maximum water level allowed in the reservoir and
-:math:`S` (mm) is the water level of the reservoir.
-
-If :math:`R \gt E_p`, the amount of water that effectively feeds the
-soil reservoir over a time step is equal to :math:`R'=R - E_p`. Then,
-the effective rainfall :math:`R_e` (mm) is computed as follows:
+If |R| > |EP|, the amount of water that feeds the soil reservoir over a time
+step is equal to :math:`R'= R - E_P`. Then, |RE| (mm) is computed as
+follows:
 
 .. math::
 
-    R_e = \left ( \frac{S}{A} \right )^2 R'
+    R_E = \left ( \frac{H_S}{C_G} \right )^2 R'
 
-and the complement to 1 of this fraction :math:`(1 - \left (
-\frac{S}{A})^2 \right )R'` will contribute to varying :math:`S`. For an
-elementary amount of rainfall :math:`dR'`
-:cite:p:`1995:makhlouf_relation`:
+The complement to 1 of :math:`(1 - \left ( \frac{H_S}{C_G})^2 \right )R'`
+will contribute to varying |HS|. For an elementary amount of rainfall
+:math:`dR'` :cite:p:`1995:makhlouf_relation`:
 
 .. math::
 
-    dS = \left ( 1 - \left ( \frac{S}{A} \right )^2 \right )dR'.
+    dS = \left ( 1 - \left ( \frac{H_S}{C_G} \right )^2 \right )dR'.
 
 By integrating this equation over the time step:
 
 .. math::
 
-    S_2 = \frac{
-            S_1 + A\tanh \left ( \frac{R'}{A} \right )
+    H_s = \frac{
+            H_s + C_g\tanh \left ( \frac{R'}{C_g} \right )
         }{
-            1 + \frac{S_1}{A}\tanh \left (\frac{R'}{A} \right )
+            1 + \frac{H_s}{C_g}\tanh \left (\frac{R'}{C_g} \right )
         }.
 
-with :math:`S_1` and :math:`S_2` the water level before and after the
-time step respectively. |AET| :math:`E_a` (mm) and |UPET| :math:`E_u`
-(mm) are calculated as follows:
+Then,
 
 .. math::
 
-    E_a & = E_p \\
-    E_u & = 0.
+    E_A & = E_P \\
+    E_U & = 0.
     
-Conversely, if :math:`R < E_p`, the soil reservoir is subject to the
-|PET| :math:`E'=R-E_p` and 
+Conversely, if |R| < |EP|, the soil reservoir is subject to the
+|PET| :math:`E'= R - E_P` and 
 
 .. math::
 
-    E_a = \frac{S}{A} \left (2 - \frac{S}{A} \right )E'.
+    E_A = \frac{H_s}{C_g} \left (2 - \frac{H_s}{C_g} \right )E'.
 
-For an elementary change of |PET| :math:`dE` the reduction of :math:`S`
+For an elementary change of |PET| :math:`dE` the reduction of |HS|
 is expressed as follows :cite:p:`1995:makhlouf_relation`:
 
 .. math::
 
-    dS = -\frac{S}{A} \left (2 - \frac{S}{A} \right )dE.
+    dH_s = -\frac{H_s}{C_g} \left (2 - \frac{H_s}{C_g} \right )dE.
 
-By integrating this equation over the time step:
+By integrating this equation over the time step |Deltat| (s)
 
 .. math::
     :label: eq_s2
 
-    S_2 = S_1\frac{
-        1 - \tanh \left ( \frac{E'}{A} \right )
+    H_s(t + \Delta t) = H_s(t)\frac{
+        1 - \tanh \left ( \frac{E'}{C_g} \right )
         } {
-            1 + \left (1 - \frac{S}{A} \right )
-                \tanh \left (\frac{E'}{A} \right )
+            1 + \left (1 - \frac{H_s(t)}{C_g} \right )
+                \tanh \left (\frac{E'}{C_g} \right )
         }
 
-and then, to be sure that the reservoir level is always positive:
+and then, to be sure that |HS| is always positive:
 
 .. math::
 
-    S_2 = max(0, S_2)
-    E_a = R - (S_2 - S_1)
-    E_u = E_p - E_a.
+    H_s(t + \Delta t) & = max(0, H_s(t + \Delta t)) \\
+    E_A & = R - (H_s(t + \Delta t)- H_s(t)) \\
+    E_U & = E_P - E_A.
 
 In |rameau|, it is possible to trigger the |AET| decrease depending on 
 the reservoir saturation only when this later is lower than 50% of 
@@ -123,42 +171,14 @@ his capacity. In this case, we have:
 
 .. math:: 
 
-    A_{lim} = 0.5A
+    C^{50}_g = 0.5C_g
 
-If :math:`S_1 > A_{lim}`, |PET| is fully satisfied similarly to the Thornthwaite
-model:
+If :math:`H_s(t) > C^{50}_g`, |PET| is fully satisfied similarly to the
+Thornthwaite model:
 
-    S_2 = S_1 - E'
+.. math::
 
-Else, :math:`S_2` is computed using Equation :eq:`eq_s2` replacing :math:`A` by
-:math:`A_{lim}`
+    H_s(t + \Delta t)= H_s(t) - E'
 
-.. _soil_reservoir_parameters:
-Physical parameters
-===================
-
-Thornthwaite reservoir
-----------------------
-
-The following key have to be filled in for setting up a thornthwaite 
-reservoir
-
-.. code-block:: toml
-
-    [watershed.1]
-    thornthwaite.capacity = { value = 150.0, opti= true, lower = 0, upper = 500 } 
-
-Progressive reservoir
----------------------
-
-The following key have to be filled in for setting up a GR3
-reservoir:
-
-.. code-block:: toml
-
-    [watershed.1]
-    progressive.capacity = { value = 150.0, opti= true, lower = 0, upper = 500 } 
-    progressive.pet_decrease = False
-
-If ``pet_decrease`` is ``True``, the GR3 formulation to compute |AET| is
-triggered only if the reservoir saturation is lower than 50% of his capacity.
+Else, :math:`H_s(t + \Delta t)` is computed using Equation :eq:`eq_s2` replacing
+|CG| by :math:`C^{50}_g`.

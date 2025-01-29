@@ -39,7 +39,8 @@ class SimulationSettings(AbstractWrapper):
     starting_date: `datetime.datetime`, optional
         Starting date of the simulation. This date needs to be contained in the
         rainfall model input dates. If None, default to the starting date of 
-        the rainfall input data.
+        the rainfall input data. The simulation run will start from this
+        date and will stop at the end of the meteorological input data.
 
     spinup_settings: `dict` or `SpinupSettings`, optional
         Spinup settings of the simulation. See `SpinupSettings` for details.

@@ -36,20 +36,20 @@ class GroundwaterParameters(AbstractWrapper):
     
     Parameters
     ----------
-    reservoirs : `list`
-        List of `GroundwaterReservoir`, optional
+    reservoirs: `list`, optional
+        List of `GroundwaterReservoir`
     
-    storage : `dict` or `StorageParameters`, optional
+    storage: `dict` or `StorageParameters`, optional
         Parameters linked to the storage coefficient calculation
     
-    base_level : `dict` or `Parameter`, optional
+    base_level: `dict` or `Parameter`, optional
         Groundwater base level (m NGF)
 
     weight: float, optional
         Weight given to groundwater level during the model optimization. A zero
         value means no groundwater level optimization.
 
-    obslim : `[float, float]`, optional
+    obslim: `[float, float]`, optional
         Bounds applied to the observed groundwater level during the model
         optimization.
 

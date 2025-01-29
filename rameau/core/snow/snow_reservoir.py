@@ -57,6 +57,28 @@ class SnowReservoir(AbstractWrapper):
     Returns
     -------
     `SnowReservoir`
+
+    Examples
+    --------
+    We create a snow reservoir:
+
+    >>> s = rm.snow.SnowReservoir(
+    ...     degree_day=dict(temperature=0.1, coefficient=4),
+    ...     retention=5,
+    ...     melting=5,
+    ...     snow_correction=dict(temperature=0.5),
+    ...     swe=2
+    ... )
+    >>> s.swe
+    2.0
+    >>> s.production(rainfall=5, pet=2, temperature=-2)
+    {'snow_melt_to_soil': 0.5,
+     'snow_melt': 0.0,
+     'runoff': 0.0,
+     'aet': 2.0,
+     'upet': 0.0}
+    >>> s.swe
+    4.5
     """
 
     _computed_attributes = (

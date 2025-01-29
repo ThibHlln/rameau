@@ -42,6 +42,23 @@ class ThornthwaiteReservoir(AbstractWrapper):
     Returns
     -------
     `ThornthwaiteReservoir`
+
+    Examples
+    --------
+    Soil reservoir using thornthwaite mode are created as follows:
+
+    >>> sw = rm.ThornthwaiteReservoir(capacity=150.0, h=100)
+    >>> sw.h
+    100.0
+
+    Now we introduce 150 mm of rainfall and 10 mm of |PET| and we produce
+    effective rainfall and |AET|:
+    >>> sw.production(150, 10)
+    {'effective_rainfall':90.0, 'aet':10.0, 'unsatisfied_pet':0.0}
+
+    Look how the reservoir level h has changed:
+    >>> sw.h
+    150.0
     """
 
     _computed_attributes = "capacity", "h"
@@ -111,8 +128,5 @@ class ThornthwaiteReservoir(AbstractWrapper):
                 |AET| (mm)
             ``'unsatisfied_pet'``
                 |UPET| (mm)
-
-        Notes
-        -----
         """
         return self._m.production(rainfall, pet)

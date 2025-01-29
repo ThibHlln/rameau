@@ -1,43 +1,63 @@
 .. currentmodule:: rameau.core
 
-.. _input:
+.. _input-data:
 
 ==========
-Inputs data
+Input data
 ==========
 
-|rameau| rely on several meteorological input data to run a simulation.
-Mandatory fields are the rainfall and |PET| input data. Optional fields are the
-temperature and snow if snow accumulation and melting are to be taken into
-account.
+|rameau| rely on several input data to run a simulation.
 
-Meteorological data time series are required for each simulated
-watershed. Date frequency needs to be consistent between the provided 
-rainfall, |PET|, temperature and snow data. Only constant date frequency is
-allowed (e.g. daily, hourly, etc.). Meteorological must be continuous.  The
-model time step is infered from the input data date frequency. If only one date
-is provided, the default time step is 1 day.
+Meteorological data
+===================
 
-Calibration and validation data are also needed. These data are the observed
-river flows and groundwater levels. These data will be compared to the simulated
-time series in order to calibrate the model parameters. Missing data are allowed.
--2 is used to represent missing data in the observed river flow and 9999 in the
-observed groundwater level.
+Meteorological data time series are required for each simulated watershed. Date
+frequency needs to be consistent between the provided rainfall, |PET|,
+temperature and snow data. Mandatory fields are the rainfall and |PET| input
+data. Optional fields are the temperature and snow if snow accumulation and
+melting are to be taken into account.
+
+Other data
+==========
+
+Observed river flows and groundwater levels are required for parameter
+estimation and validation of the model. These data will be compared to the
+simulated time series.
 
 Pumping data can also be provided if river and/or groundwater pumping are to be
 taken into account.
 
-Dates of pumping, observed river flow and groundwater level data do not
-need necessarly to be consistent neither between each other or with the
-meteorological data. They do not have to be continuous. However, their date
-needs to be consistent with the meteorological data date frequency for being
+Missing data
+============
+
+For meteorological data, only constant date frequency is allowed (e.g. daily,
+hourly, etc.). Meteorological data must be continuous.
+
+For the other input data, missing data are allowed. -2 is used to represent
+missing data in the observed river flow and 9999 in the observed groundwater
+level.
+
+Dates of pumping, observed river flows and groundwater levels data do not need
+necessarly to be consistent neither between each other or with the
+meteorological data. They do not have to be continuous. However, their date must
+be consistent with the dates provided in the meteorological inputs for being
 taken into account in the simulation. If not, data will be simply ignored.
 
-In |rameau|, input data are either provided through the API (see `InputCollection`)
-or throught text files. The format of these files is described below.
+Time step
+=========
+
+The model time step is infered from the date frequency of the meteorological
+data. If only one date is provided, the default time step is 1 day.
+
+Providing input data
+====================
+
+In |rameau|, input data are either provided through the API (see
+`InputCollection.from_files`) or throught text files. The format of these files
+is described below.
 
 Input data text format
-======================
+----------------------
 
 In |rameau|, input data can be stored in text files. The format of these files
 is:
@@ -83,8 +103,8 @@ Now we have the same file but without dates:
         # 0.3 0.6 0.7
 
 In this case, column numbering starts from the first column and dates need to be
-infered from the `starting_date` and `time_step` keys of the ``[input_format]``
-configuration toml file:
+infered from the ``starting_date`` and ``time_step`` keys of the ``[input_format]``
+table of the TOML configuration file:
 
 .. code-block:: toml
 
@@ -93,31 +113,33 @@ configuration toml file:
     time_step = { days = 1 }
 
 If not provided, the default starting date is 1900-01-01 and the default time
-step is 1 day. These informations can also be provided with the `input_format`
-keyword when instanciating a `InputCollection` object through the `from_csv`
-method.
+step is 1 day. These informations can also be provided using the API with the
+`input_format` keyword when instanciating an `InputCollection` object through
+the `InputCollection.from_csv` method.
 
 Column numbering starts from 1 and is eventually used to assign the data to the
-watershed through ``meteo.columns`` key in the TOML configuration file(see below).
+watershed with the ``meteo.columns`` key in the TOML configuration file in 
+case of meteorological data (see below).
 
-|rameau| distinguishes two kind of input data : meteorological data and others.
-Meteorological data correspond to rainfall, |PET|, temperature and snow.
+|rameau| distinguishes two kind of input data: meteorological data and others.
 
-.. _meteo:
+.. _meteo_parameters:
 
 Meteorological data
 -------------------
 
+Meteorological data correspond to rainfall, |PET|, temperature and snow.
+
 For meteorological input data files, column numbers are entered for each 
 watershed as a list in the ``meteo.columns`` keys of the TOML configuration 
 file. Default value for the ``meteo.columns`` is the watershed position in the
-order of appearance of the watershed in the tree configuration file. Default
-value for the ``meteo.weights`` is 1.
+order of appearance of the watershed in the tree configuration file.
 
 The computed meteorological time series (rainfall, |PET|, snowfall or
 temperature) for a given watershed are derived from the weighted average of the
 meteorological time series assigned to the ``meteo.columns`` key values using
-the ``meteo.weights`` key values as weights. 
+the ``meteo.weights`` key values as weights. Default value for the
+``meteo.weights`` is 1.
 
 Let's consider an example. We have the following tree configuration file:
 
@@ -144,12 +166,13 @@ and the associated physical parameters in the TOML configuration file:
     meteo.columns = [1, 3]
     meteo.weights = [0.3, 0.8]
 
-For the 2000-01-01 date, meteo values P_i for the watershed with id i will be:
+For the 2000-01-01 date, meteo values :math:`P_i` for the watershed with id
+:math:`i` will be:
 
 .. math::
 
-    P_1 = \frac{0.2 * 1 + 0.5 * 0.5}{1 + 0.5}
-    P_2 = \frac{0.4 * 0.5 + 0.5 * 1}{0.5 + 1}
+    P_1 = \frac{0.2 * 1 + 0.5 * 0.5}{1 + 0.5} \\
+    P_2 = \frac{0.4 * 0.5 + 0.5 * 1}{0.5 + 1} \\
     P_3 = \frac{0.2 * 0.3 + 0.5 * 0.8}{0.3 + 0.8}
 
 Meteorological data in multiple files
@@ -194,6 +217,7 @@ Then the master text file *precip.txt* will be:
 .. admonition:: precip.txt
 
     ::
+
         data/A.txt
         data/B.txt
 
@@ -211,16 +235,19 @@ Considering the previous tree configuration file example, the column 1 time
 series corresponds to the watershed with id 1, column 2 corresponds to the
 watershed with id 3, and column 3 corresponds to the watershed with id 2.
 
-TOML configuration file
-=======================
+Specifying file paths
+=====================
 
 The ``[files]`` table contains a ``files`` key, which specifies the file paths
 of the input data. ``rainfall`` and ``pet`` are required. An empty string means
-no data for the input data type. If a temperature data file path is provided,
-snow is automatically activated in the model. To disable snow, you must assign
-an empty string or comment the line. See `InputCollection.from_files`, 
-`Tree.from_csv` and `StatesCollection.from_file` for a detailed description of
-the keys.
+no data for the input data type.
+
+If a temperature data file path is provided, snow is automatically activated in
+the model. To disable snow, you must assign an empty string or comment the
+line.
+
+Note that file paths for simulation initial states and tree configuration file
+are also provided here.
 
 .. code-block:: toml
 
@@ -233,3 +260,5 @@ the keys.
     groundwaterobs = "groundwaterobs.csv"
     riverpumping = "riverpumping.csv"
     groundwaterpumping = "groundwaterpumping.csv"
+    states = "states.csv"
+    tree = "tree.csv"

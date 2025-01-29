@@ -39,8 +39,8 @@ class StatesCollection(AbstractWrapper):
     states : `list`
         List of watershed `States` to store in the `StatesCollection`.
 
-    Return
-    ------
+    Returns
+    -------
     `StatesCollection`
     """
 

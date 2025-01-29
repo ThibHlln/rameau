@@ -51,6 +51,21 @@ class TransferReservoir(AbstractWrapper):
     Returns
     -------
     `TransferReservoir`
+
+    Examples
+    --------
+    >>> s = rm.TransferReservoir(
+    ...     halflife=15, runsee=200, overflow=dict(threshold=300, halflife=20)
+    ...     h=100
+    ... )
+    >>> s.h
+    100.0
+    >>> s.transfer(250)
+    {'runoff': 0.9268571138381958,
+     'seepage': 0.5307539701461792,
+     'overflow': 1.70318603515625}
+    >>> s.h
+    348.5423889160156
     """
 
     _computed_attributes = "halflife", "runsee", "overflow", "h"

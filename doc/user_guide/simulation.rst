@@ -1,8 +1,11 @@
+.. _simulation:
+
 ==========
 Simulation
 ==========
 
-.. _simulation_settings:
+.. _simulation-settings:
+
 Simulation settings
 ===================
 

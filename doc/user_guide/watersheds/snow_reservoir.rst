@@ -1,97 +1,188 @@
+.. include:: ../notations/notations.rst
+
+.. _snow-reservoir:
+
 ==============
 Snow reservoir
 ==============
 
-Physical concepts
-=================
+In |rameau|, the snow reservoir produces snow melting |qm| (mm) and snow runoff
+|qn| (mm) according to the values of rainfall |R| (mm), |PET| |EP| (mm),
+temperature |T| (°C) and, if available, snow |RS| (mm). |qm| and |qn| are added
+then to the effective rainfall produced by the soil reservoir.
 
-In |rameau|, the snow reservoir produces snow melting :math:`M_s`
-(mm) and snow runoff :math:`R_r` (mm) according to the values of rainfall
-:math:`R` (mm), |PET| :math:`E_p` (mm), temperature :math:`T` (°C) and,
-if available, snow :math:`R_s` (mm). :math:`M_s` and :math:`R_r` are
-added then to the effective rainfall produced by the soil reservoir.
-
-The |SWE| :math:`S` (mm) determines how much water the snowpack of the
-reservoir contains. The liquid water retention :math:`r` (-) corresponds
-to the fraction of :math:`S` bounded by capillarity to the snowpack.
+The |SWE| |HN| (mm) determines how much water the snowpack of the
+reservoir contains. The liquid water retention |r| (%) corresponds
+to the fraction of |HN| bounded by capillarity to the snowpack.
 
 During a time step, snow melting occurs according to a succession of
 physical processes:
 
-#. Snow melting by soil calories :math:`M_{soil}` (mm),
-#. Snow melting using a degree day model :math:`M_{dd}` (mm),
-#. Snow melting by rainfall calories :math:`M_{rain}` (mm) if :math:`R >
-   E_p`. If :math:`R < E_p`, |PET| may not be fully satisfied
-   by rainfall and the rest may be taken from the snow by sublimation,
-   leading to the calculation of an |AET| from the snow :math:`E_a`
-   (mm) and an |UPET| :math:`E_u`.
+#. Snow melting by soil calories :math:`M_s` (mm),
+#. Snow melting using a degree day model :math:`M_d` (mm),
+#. If :math:`R > E_P`, snow melting by rainfall calories :math:`M_r` (mm).
 
-:math:`M_{soil}` participates in feeding the soil reservoir while 
-:math:`M_{dd} + M_{rain}` are partitioned between storage in the snow pack,
-:math:`M_s` and :math:`R_r`.
+If :math:`R < E_P`, |PET| may not be fully satisfied
+by rainfall and the rest may be taken from the snow by sublimation,
+leading to the calculation of an |AET| from the snow :math:`E_S`
+(mm) and an |UPET| :math:`E_U`.
 
-In the following section, :math:`S_{0}` designates the initial |SWE| at
-the begining of the time step of duration :math:`\Delta t` (s), and
-:math:`S` and :math:`S'` the evolving |SWE| during all the snow
-melting processes.
+:math:`M_s` participates in feeding the soil reservoir while 
+:math:`M_d + M_r` are partitioned between storage in the snow pack,
+|qm| and |qn|.
+
+Activate snow
+=============
+
+To activate snow in the model, the user needs to provide at least a
+temperature input data file.
+
+.. code-block:: toml
+
+    [files]
+    temperature = "temperature.csv"
+
+In this case, snow is produced if :math:`T < 0`. Alternatively, a snow input
+data file can directly been provided in addition to the temperature data file.
+
+.. code-block:: toml
+
+    [files]
+    temperature = "temperature.csv"
+    snow = "snow.csv"
 
 .. _snow_parameters:
+
 Physical parameters
 ===================
 
-Correction of temperature
--------------------------
+Temperature correction
+----------------------
 
-Before proceeding snow melting processes, :math:`T` is eventually
-corrected by a temperature correction term :math:`T_c` (°C) in order to
-correct the possible discrepancies affecting the model input temperature:
+Additive temperature correction |TC| (°C). Before proceeding snow melting
+processes, |T| is eventually corrected by |TC| in order to correct the possible
+discrepancies affecting the model input temperature:
 
 .. math::
 
     T = T + T_c.
 
+Should be estimated. Default value 0 °C.
+
 .. code-block:: toml
 
     [watershed.1]
-    snow.correction.temperature = { value = 0.00000, lower = -20.00000, upper = 20.00000, opti = false, sameas = 0 }
+    snow.correction.temperature = { value = 0.0, lower = -3.0, upper = 3.0, opti = false, sameas = 0 }
 
 Snow melting by soil calories
 -----------------------------
 
-If :math:`S > 0`, snow can melt daily under the action of the calories
-released by the soil. The |SWE| likely to melt in this way is noted as
-:math:`S_{soil}` (1/10 :math:`\mathrm{mm.day^{-1}}`):
+Amount of |SWE| likely to melt under the action of the calories released by the
+soil |MS| (|0.1mm/day|).
 
-.. math::
-
-    S & = max \left (S_0 - \frac{\Delta t}{86400}S_{soil}, 0 \right ) \\
-    M_{soil} & = S_0 - S.
+Should be estimated. Default value to 5 |0.1mm/day|.
 
 .. code-block:: toml
 
     [watershed.1]
-    snow.melting = { value = 0.00000, lower = 0.00000, upper = 0.00000, opti = false, sameas = 0 }
+    snow.melting = { value = 5.0, lower = 0.001, upper = 20.0, opti = false, sameas = 0 }
+
+Degree day model coefficient
+----------------------------
+
+Degree day coefficient of the degree day model |CD| (|mm/°C/day|).
+
+Should be estimated. Default to 4 |mm/°C/day|.
+
+.. code-block:: toml
+
+    [watershed.1]
+    snow.degree_day.coefficient = { value = 4.0, lower = 0.001, upper = 7.0, opti = false, sameas = 0 }
+
+Degree day model temperature threshold
+--------------------------------------
+
+Temperature threshold of the degree day model |TD| (°C).
+
+Should be estimated. Default to 0 °C.
+
+.. code-block:: toml
+
+    [watershed.1]
+    snow.degree_day.temperature = { value = 0.0, lower = -2.0, upper = 2.0, opti = false, sameas = 0 }
+
+Correction factor of snow melting by rain
+-----------------------------------------
+
+Correction factor |FM| (%) applied to the amount of snow that will melt
+under the action of rainfall.
+
+Should not be estimated in most cases. Default to 0%.
+
+.. code-block:: toml
+
+    [watershed.1]
+    snow.correction.rainfall = { value = 0.0, lower = -20, upper = 20.0, opti = false, sameas = 0 }
+
+Correction factor of |PET|
+--------------------------
+
+Correction factor |FS| (%) applied to |EP| for calculating the amount of |SWE|
+that will evaporate by sublimation. |FS| corrects :math:`E_p` since the
+evaporation rate is not necessarily the same between the soil reservoir and the
+snowpack.
+
+Should not be estimated in most cases. Default value to 0%.
+
+.. code-block:: toml
+
+    [watershed.1]
+    snow.correction.pet = { value = 0.0, lower = -20.0, upper = 20.0, opti = false, sameas = 0 }
+
+Maximum snow retention
+----------------------
+
+The maximum snow retention of the snow pack |rm| (%).
+
+Should be eventually estimated. Default to 5%.
+
+.. code-block:: toml
+
+    [watershed.1]
+    snow.maximum_retention = { value = 5.0, lower = 0.001, upper = 30.0, opti = false, sameas = 0 }
+
+Calculating snow melting
+========================
+
+In the following section, :math:`H_0` and :math:`r_0` designate the initial
+|SWE| and retention values respectively at the begining of the time step of
+duration |Deltat| (s).
+
+Snow melting by soil calories
+-----------------------------
+
+If :math:`H_n > 0`, snow can melt daily under the action of the calories
+released by the soil. The |SWE| likely to melt in this way is noted as
+|MS| (|0.1mm/day|):
+
+.. math::
+
+    H_n & = \max \left (H_0 - \frac{\Delta t}{86400}C_s, 0 \right ) \\
+    M_s & = H_0 - H_n.
 
 Degree day model
 ----------------
 
-A degree day model assumes that, for each 1°C over 0°C, a certain depth
-of snow will be melted. The degree day parameters are the degree day
-factor :math:`C_{dd}` (:math:`\mathrm{mm.°C^{-1}.day^{-1}}`) and the 
-temperature threshold :math:`T_{dd}` (°C) above which melting occurs. If 
-:math:`T > 0`:
+A degree day model assumes that, for each 1°C over 0°C, a certain depth of snow
+will be melted. The degree day parameters are the degree day factor |CD|
+(|mm/°C/day|) and the temperature threshold |TD| (°C) above which melting
+occurs. If :math:`T > 0`:
 
 .. math::
 
-    S' &= max \left (S - \frac{\Delta t}{86400}C_{dd}(T - T_{dd}), 0 \right ) \\
-    M_{dd} &= S' - S \\
-    S & = S'.
-
-.. code-block:: toml
-
-    [watershed.1]
-    snow.degree_day.coefficient = { value = 0.00000, lower = 0.00100, upper = 7.00000, opti = false, sameas = 0 }
-    snow.degree_day.temperature = { value = 0.00000, lower = -2.00000, upper = 2.00000, opti = false, sameas = 0 }
+    H_n' & = \max \left (H_n - \frac{\Delta t}{86400}C_d(T - T_d), 0 \right ) \\
+    M_d  & = H_n' - H_n \\
+    H_n  & = H_n'.
 
 Snow melting by rainfall calories
 ---------------------------------
@@ -101,18 +192,11 @@ the rainfall calories:
 
 .. math::
 
-    S' &= max \left (S - (1 + 0.01C_{rain})\frac{(R - E_p)T}{79.7}, 0 \right ) \\
-    M_{rain} &= S'- S \\
-    S &= S'.
+    H_n' & = \max \left (H_n - (1 + 0.01F_r)\frac{(R - E_p)T}{79.7}, 0 \right ) \\
+    M_r  & = H_n'- H_n \\
+    H_n & = H_n'.
 
 The latent heat of fusion of water is 79.7 calories per gram.
-:math:`C_{rain}` (%) is a correction factor that can be eventually
-applied.
-
-.. code-block:: toml
-
-    [watershed.1]
-    snow.correction.rainfall = { value = 0.00000, lower = 0.00100, upper = 20.00000, opti = false, sameas = 0 }
 
 Sublimation of snow
 -------------------
@@ -122,52 +206,38 @@ calculated as follows:
 
 .. math::
 
-    S' &= max(S - ((1 +0.01C_{p})E_p - R), 0) \\
-    E_a &= S - S' \\
-    E_u &= max(E_p - E_a, 0) \\
-    S & = S'.
-
-The correction term :math:`C_{p}` (%) corrects :math:`E_p` since the
-evaporation rate is not necessarily the same between the soil reservoir
-and the snowpack.
-
-.. code-block:: toml
-
-    [watershed.1]
-    snow.correction.pet = { value = 0.00000, lower = 0.00100, upper = 20.00000, opti = false, sameas = 0 }
+    H_n' & = \max (H_n - ((1 +0.01F_s)E_p - R), 0) \\
+    E_S  & = H_n - H_n' \\
+    E_U  & = \max(E_P - E_S, 0) \\
+    H_n    & = H_n'.
 
 Snow melting and runoff calculation
 -----------------------------------
 
-Assuming that :math:`M_{soil}` feeds directly the soil reservoir, the
-free liquid water in the snowpack :math:`W_a` (mm) is:
+Assuming that :math:`M_s` feeds directly the soil reservoir, the
+free liquid water in the snowpack :math:`W_r` (mm) is:
 
 .. math::
 
-    W_a = M_{dd} + M_{rain} + max(R - E_p, 0)
+    W_f = M_d + M_r + \max (R - E_p, 0)
 
 The total available liquid water in the snowpack is equal to the
-addition of the bounded water :math:`r_{0}S_0` and the free water
-:math:`W_a`. If :math:`r_0 < r_{max}`, a part of this total available
+addition of the bounded water :math:`r_0H_0` and the free water
+:math:`W_f`. If :math:`r_0 < r_m`, a part of this total available
 liquid water, denoted :math:`W_d`, will resplenish the snowpack in order
-to :math:`r` to reach the maximum snow retention :math:`r_{max}` (%):
+to |r| to reach the maximum snow retention |rm| (%):
 
 .. math::
 
-    r & = min \left (\frac{r_{0}S_0 + W_a}{S}, 0.01r_{max} \right ) \\
-    W_d & = min((0.01r_{max} - r)S, W_a) \\
-    S & = S + W_d.
+    r   & = \min \left (\frac{r_0H_0 + W_f}{H_n}, 0.01r_m \right ) \\
+    W_d & = \min((0.01r_m - r)H_n, W_f) \\
+    H_n & = H_n + W_d.
 
-:math:`1 - \frac{W_d}{W_a}` is the fraction of the total liquid
-available water available that contribute either to :math:`M_s` or to
-:math:`R_r`:
+:math:`1 - \frac{W_d}{W_f}` is the fraction of the total liquid
+available water available that contribute either to |qm| or to
+|qn|:
 
 .. math::
 
-    M_s & = M_s  \left (1 - \frac{W_d}{W_a} \right) \\
-    R_r & = max \left( \left( R - E_p \right) \left( 1 - \frac{W_d}{W_a} \right), 0 \right))
-
-.. code-block:: toml
-
-    [watershed.1]
-    snow.retention = { value = 0.00000, lower = 0.00000, upper = 0.00000, opti = false, sameas = 0 }
+    q_{sm} & = M_s  \left (1 - \frac{W_d}{W_f} \right ) \\
+    q_{sr} & = \max \left ( \left ( R - E_p \right) \left( 1 - \frac{W_d}{W_f} \right), 0 \right)
