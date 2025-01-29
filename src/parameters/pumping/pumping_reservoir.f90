@@ -54,8 +54,9 @@ contains
         self%h = self%h - alimg
         if (abs(self%h) < 1.e-20) self%h = 0.
 
-        qg  = (self%gm + alimg) / self%halflife_fall%value
-        self%gm = (self%gm + alimg) * (1. - 1. / self%halflife_fall%value)
+        self%gm = self%gm + alimg
+        qg = self%gm / self%halflife_fall%value
+        self%gm = self%gm - qg
         if (abs(self%gm) < 1.e-20) self%gm = 0.
     end subroutine pumping_budget
 

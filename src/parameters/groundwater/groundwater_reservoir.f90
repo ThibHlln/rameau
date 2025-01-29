@@ -50,7 +50,7 @@ contains
         real, intent(out) :: overfl
         real, intent(out) :: gw_state
 
-        real :: h0, h1
+        real :: h0
 
         associate (ot => self%overflow%threshold%value, &
             rt => self%overflow%halflife%value)
@@ -64,9 +64,7 @@ contains
         if (ot > 0.) then
             if (self%h > ot) then
                 overfl = (self%h - ot) / rt
-                h1 = max(self%h - overfl, 0.)
-                overfl = self%h - h1
-                self%h = h1
+                self%h = max(self%h - overfl, 0.)
             endif
         endif
 
