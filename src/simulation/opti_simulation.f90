@@ -22,6 +22,7 @@ module mod_opti_simulation
     use mod_states
     use mod_my_date
     use serde_error
+    use stdlib_sorting, only : sort_index, int_size
 
     implicit none
 
@@ -62,6 +63,7 @@ module mod_opti_simulation
         logical, private, allocatable :: reg_opti_save(:)
         type(mask_index), private :: mask_index_watershed
         integer, private :: n
+        integer(int_size), private, allocatable :: id_sort(:)
     contains
         procedure :: init_opti
         procedure, private :: init_param
@@ -101,6 +103,7 @@ contains
 
         integer :: i, j
         real, allocatable :: tmp(:)
+        integer, allocatable :: id_watersheds(:)
 
         self%opt = opt
 
@@ -262,6 +265,15 @@ contains
             enddo
         enddo
 
+        ! Allocate watersheds id index sorted in reverse order
+        ! Used in set_param_sameas_values
+        allocate(id_watersheds(self%watershed_tree%nwatershed))
+        id_watersheds = self%watershed_tree%watersheds%id_watershed
+        allocate(self%id_sort(self%watershed_tree%nwatershed))
+        self%id_sort = 0.0
+
+        call sort_index(id_watersheds, self%id_sort, reverse=.true.)
+
         end associate
     end subroutine
 
@@ -350,6 +362,7 @@ contains
         class(opti_simulation), intent(inout) :: self
 
         integer :: i, j
+        integer(int_size) :: k
         integer :: id_bas, id_par
         integer :: iloc
         logical, allocatable :: mask(:)
@@ -357,8 +370,9 @@ contains
         allocate(mask(size(self%param)))
 
         do i = 1, self%watershed_tree%nwatershed
-            if (.not. self%watershed_tree%watersheds(i)%is_confluence) then
-                id_bas = self%watershed_tree%watersheds(i)%id_watershed
+            k = self%id_sort(i)
+            if (.not. self%watershed_tree%watersheds(k)%is_confluence) then
+                id_bas = self%watershed_tree%watersheds(k)%id_watershed
                 do j = 1, size(self%param)
                     if (self%param(j)%par%sameas == id_bas) then
                         id_par = self%param(j)%id_local_par
