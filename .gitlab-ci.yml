@@ -24,6 +24,13 @@ windows:
     - Import-Module $env:ChocolateyInstall\helpers\chocolateyProfile.psm1
     - choco install python -y --version 3.12.4
     - choco install git.install -y
+    - $progressPreference = 'silentlyContinue'
+    - Write-Host "Installing WinGet PowerShell module from PSGallery..."
+    - Install-PackageProvider -Name NuGet -Force | Out-Null
+    - Install-Module -Name Microsoft.WinGet.Client -Force -Repository PSGallery | Out-Null
+    - Write-Host "Using Repair-WinGetPackageManager cmdlet to bootstrap WinGet..."
+    - Repair-WinGetPackageManager
+    - Write-Host "Done."
     - winget install BrechtSanders.WinLibs.POSIX.UCRT.LLVM
     - refreshenv
     - py -m pip install cibuildwheel==2.22.0
