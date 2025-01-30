@@ -6,51 +6,54 @@ stages:
   - build
   - publish
 
-build_linux:
+linux:
   stage: build
-  image: docker:25.0.0-rc.1-cli-alpine3.19
-  before_script:
-    - apk update
-    - apk add --update --no-cache python3 && ln -sf python3 /usr/bin/python
-    - apk add py3-pip
+  image: python:3.12
+  # make a docker daemon available for cibuildwheel to use
+  services:
+    - name: docker:dind
+      entrypoint: ["env", "-u", "DOCKER_HOST"]
+      command: ["dockerd-entrypoint.sh"]
+  variables:
+    DOCKER_HOST: tcp://docker:2375/
+    DOCKER_DRIVER: overlay2
+    # See https://github.com/docker-library/docker/pull/166
+    DOCKER_TLS_CERTDIR: ""
   script:
-    - pip install --break-system-packages cibuildwheel==2.17.0
+    - curl -sSL https://get.docker.com/ | sh
+    - python -m pip install cibuildwheel==2.22.0
     - cibuildwheel --output-dir wheelhouse
-  when: manual
   artifacts:
     paths:
       - wheelhouse/
 
-.before_publish:
+windows:
+  timeout: 2h
+  stage: build
+  image: mcr.microsoft.com/windows/servercore:ltsc1809
   before_script:
-    - apk update
-    - apk add --update --no-cache python3 && ln -sf python3 /usr/bin/python
-    - apk add py3-pip
-    - pip install --break-system-packages twine
-  when: manual
+    - Import-Module $env:ChocolateyInstall\helpers\chocolateyProfile.psm1
+    - choco install python -y --version 3.12.4
+    - choco install git.install -y
+    - choco install mingw --version 12.2.0 -y
+    - refreshenv
+    - py -m pip install cibuildwheel==2.22.0
+  script:
+    - py -m cibuildwheel --output-dir wheelhouse --platform windows
+  artifacts:
+    paths:
+      - wheelhouse/
+  tags:
+    - saas-windows-medium-amd64
 
-publish_snapshot:
-  image: docker:25.0.0-rc.1-cli-alpine3.19
-  tags:
-    - brgm
-    - docker
-  stage: publish
-  extends:
-    - .before_publish
-  script:
-    - echo $REGISTRY_NEXUS_USER
-    - echo REGISTRY_NEXUS
-    - twine upload -u ${REGISTRY_NEXUS_USER} -p ${REGISTRY_NEXUS_PASSWORD} --repository-url ${REGISTRY_NEXUS}/pypi-snapshots/ wheelhouse/*
-        
-publish_release:
-  image: docker:25.0.0-rc.1-cli-alpine3.19
-  tags:
-    - brgm
-    - docker
-  stage: publish
-  extends:
-    - .before_publish
-  script:
-    - echo $REGISTRY_NEXUS_USER
-    - echo REGISTRY_NEXUS
-    - twine upload -u ${REGISTRY_NEXUS_USER} -p ${REGISTRY_NEXUS_PASSWORD} --repository-url ${REGISTRY_NEXUS}/pypi-releases/ wheelhouse/*
+# macos:
+#   image: macos-14-xcode-15
+#   before_script:
+#     - python3 -m pip install cibuildwheel==2.22.0
+#   script:
+#     - python3 -m cibuildwheel --output-dir wheelhouse
+#   artifacts:
+#     paths:
+#       - wheelhouse/
+#   tags:
+#     - saas-macos-medium-m1
