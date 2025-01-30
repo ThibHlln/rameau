@@ -24,7 +24,7 @@ windows:
     - Import-Module $env:ChocolateyInstall\helpers\chocolateyProfile.psm1
     - choco install python -y --version 3.12.4
     - choco install git.install -y
-    - choco install mingw --version 12.2.0
+    - choco install mingw --version 12.2.0 -y
     - refreshenv
     - py -m pip install cibuildwheel==2.22.0
   script:
