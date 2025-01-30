@@ -24,9 +24,8 @@ windows:
     - Import-Module $env:ChocolateyInstall\helpers\chocolateyProfile.psm1
     - choco install python -y --version 3.12.4
     - choco install git.install -y
-    - choco install msys2 -y
+    - winget install BrechtSanders.WinLibs.POSIX.UCRT.LLVM
     - refreshenv
-    - pacman -S mingw-w64-x86_64-gcc
     - py -m pip install cibuildwheel==2.22.0
   script:
     - py -m cibuildwheel --output-dir wheelhouse --platform windows
