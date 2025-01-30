@@ -1,4 +1,13 @@
+workflow:
+  rules:
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+
+stages:
+  - build
+  - publish
+
 linux:
+  stage: build
   image: python:3.12
   # make a docker daemon available for cibuildwheel to use
   services:
@@ -19,6 +28,8 @@ linux:
       - wheelhouse/
 
 windows:
+  timeout: 2h
+  stage: build
   image: mcr.microsoft.com/windows/servercore:ltsc1809
   before_script:
     - Import-Module $env:ChocolateyInstall\helpers\chocolateyProfile.psm1
