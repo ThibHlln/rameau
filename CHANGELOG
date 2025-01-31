@@ -3,6 +3,7 @@
 ## [unreleased]
 
 # Added
+- Now throw an error if a toml key doesn't exist in the model
 - Add a CONTRIBUTING file
 - New ``update_param``keyword in run simulation method
 
