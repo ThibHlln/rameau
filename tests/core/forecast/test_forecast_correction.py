@@ -23,14 +23,14 @@ class TestForecastCorrection(unittest.TestCase):
     def setUp(self):
         self.ref = ForecastParameter(halflife=1.3)
         self.refs = {
-            'da_priority':'watertable',
+            #'da_priority':'watertable',
             'river':self.ref,
             'groundwater':self.ref
         }
 
     def test_properties_instances(self):
         instances = {
-            'da_priority':str,
+            #'da_priority':str,
             'river':ForecastParameter,
             'groundwater':ForecastParameter
         }

@@ -1352,13 +1352,13 @@ contains
             )
         endif
 
-        keys2(1) = self%kw%yforecast
-        keys2(2) = self%kw%yvariable
-        call write_value( &
-            child, trim(label), keys2, &
-            rbas%forecast%variable, &
-            b%forecast%variable, switch &
-        )
+        !keys2(1) = self%kw%yforecast
+        !keys2(2) = self%kw%yvariable
+        !call write_value( &
+        !    child, trim(label), keys2, &
+        !    rbas%forecast%variable, &
+        !    b%forecast%variable, switch &
+        !)
 
         keys3(1) = self%kw%yforecast
         keys3(2) = self%kw%yriver
@@ -1369,12 +1369,12 @@ contains
             b%forecast%river%halflife, switch &
         )
 
-        keys3(3) = self%kw%ykalman_date
-        call write_value( &
-            child, trim(label), keys3, &
-            rbas%forecast%river%kalman_date, &
-            b%forecast%river%kalman_date, switch &
-        )
+        !keys3(3) = self%kw%ykalman_date
+        !call write_value( &
+        !    child, trim(label), keys3, &
+        !    rbas%forecast%river%kalman_date, &
+        !    b%forecast%river%kalman_date, switch &
+        !)
 
         keys3(2) = self%kw%ygroundwater
         keys3(3) = self%kw%yhalflife
@@ -1384,12 +1384,12 @@ contains
             b%forecast%groundwater%halflife, switch &
         )
 
-        keys3(3) = self%kw%ykalman_date
-        call write_value( &
-            child, trim(label), keys3, &
-            rbas%forecast%groundwater%kalman_date, &
-            b%forecast%groundwater%kalman_date, switch &
-        )
+        !keys3(3) = self%kw%ykalman_date
+        !call write_value( &
+        !    child, trim(label), keys3, &
+        !    rbas%forecast%groundwater%kalman_date, &
+        !    b%forecast%groundwater%kalman_date, switch &
+        !)
 
         keys2(1)= self%kw%ycorrection
         keys2(2)= self%kw%yarea
