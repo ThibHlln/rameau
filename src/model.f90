@@ -105,6 +105,9 @@ contains
         type(watershed_record), intent(inout) :: bas
         type(error_type), allocatable, intent(out) :: error
 
+        call com%check_table(trim(file_toml), error)
+        if (allocated(error)) return
+
         call com%load(trim(file_toml), context, error)
         if (allocated(error)) return
         

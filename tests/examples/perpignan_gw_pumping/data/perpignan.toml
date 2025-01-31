@@ -9,7 +9,7 @@ groundwaterpumping = "pumping_perpignan_1970_2007.prn"
 groundwaterobs = "watertable_perpignan_1970_2006.prn"
 [watershed.all]
 river.weight = 0
-thornthewaite.capacity = {value=0, opti=false}
+thornthwaite.capacity = {value=0, opti=false}
 progressive.capacity = {value=100, opti=true, sameas=0, lower=0.000, upper=900}
 correction.pet = {value=0, opti=true, sameas=0, lower=-20, upper=20}
 transfer.runsee = {value=9999.0, opti=false, sameas=0, lower=1e-3, upper=9999}

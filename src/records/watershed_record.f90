@@ -1286,7 +1286,7 @@ contains
 
         call self%create_all_watershed(abas)
 
-        call self%write_watershed(child, abas, abas, "all", .true.)
+        call self%write_watershed(child, abas, abas, self%kw%yall, .true.)
     
         do i = 1, self%watershed_tree%nwatershed
             write(label, "(I0)") self%watershed_tree%watersheds(i)%iwatershed

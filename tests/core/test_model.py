@@ -585,6 +585,7 @@ class TestModelFromToml(unittest.TestCase):
             with self.subTest(key):
                 self.assertEqual(model.tree.watersheds[0][key], self.model_ref.tree.watersheds[0][key])
 
+
     def test_no_tree_file(self):
         self.model_ref.inputs.file_paths.tree = ""
         fname = 'toml_ref.toml'
@@ -601,4 +602,32 @@ class TestModelFromToml(unittest.TestCase):
         shutil.rmtree(self.tmpdirname, ignore_errors=True)
         os.chdir(os.path.dirname(__file__))
 
-    
+class TestModelBadKey(unittest.TestCase):
+    def setUp(self):
+        self.tmpdirname = tempfile.mkdtemp()
+
+        data = np.random.random((3, 1))
+
+        fname = self.tmpdirname + '/rainfall'
+        with open(fname , 'w') as f:
+            f.write("Header\n")
+            np.savetxt(f, data)
+        fname = self.tmpdirname + '/pet'
+        with open(fname , 'w') as f:
+            f.write("Header\n")
+            np.savetxt(f, data)
+
+        os.chdir(self.tmpdirname)
+
+    def test_bad_key(self):
+        fname = 'toml_ref.toml'
+        a = txt_test_from_toml.replace('"tree"', "''")
+        b = a.replace("maxit", "toto")
+        with open(fname , 'w') as f:
+            f.write(b)
+        with self.assertRaises(RuntimeError):
+            _ = Model.from_toml('toml_ref.toml')
+
+    def tearDown(self):
+        shutil.rmtree(self.tmpdirname, ignore_errors=True)
+        os.chdir(os.path.dirname(__file__))

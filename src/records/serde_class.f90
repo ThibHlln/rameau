@@ -18,7 +18,7 @@
 !> Each data record knows how to serialize and deserialize itself.
 module serde_class
     use tomlf, only : toml_table, toml_error, toml_load, toml_serializer, &
-        toml_context
+        toml_context, toml_key
     use serde_error
     use mod_keywords
 
@@ -33,6 +33,8 @@ module serde_class
         generic :: load => load_from_file, load_from_unit, load_from_toml
         procedure :: load_from_file
         procedure, private :: load_from_unit
+        procedure, private :: browse_table
+        procedure :: check_table
         procedure(load_from_toml), deferred :: load_from_toml
         generic :: dump => dump_to_file, dump_to_unit, dump_to_toml
         procedure, private :: dump_to_file
@@ -42,7 +44,7 @@ module serde_class
 
     abstract interface
         subroutine load_from_toml(self, table, context, error)
-          import :: serde_record, toml_table, toml_context, error_type
+            import :: serde_record, toml_table, toml_context, error_type
             class(serde_record), intent(inout) :: self
             type(toml_table), intent(inout) :: table
             type(toml_context), intent(out) :: context
@@ -77,6 +79,64 @@ contains
         call self%load(table, context, error)
         if (allocated(error)) return
     end subroutine load_from_file
+
+    subroutine check_table(self, file, error)
+        class(serde_record), intent(inout) :: self
+        character(len=*), intent(in) :: file
+        type(error_type), allocatable, intent(out) :: error
+
+        type(toml_error), allocatable :: parse_error
+        type(toml_table), allocatable :: table
+
+        call toml_load(table, file, error=parse_error)
+
+        if (allocated(parse_error)) then
+            allocate(error)
+            call fatal_error(error, parse_error%message)
+            return
+        end if
+
+        call self%browse_table(table, error)
+        if (allocated(error)) return
+    end subroutine
+
+    recursive subroutine browse_table(self, table, error)
+        class(serde_record), intent(inout) :: self
+        type(toml_table), intent(inout) :: table
+        type(error_type), allocatable, intent(out) :: error
+
+        type(toml_key), allocatable :: list(:)
+        type(toml_table), pointer :: child
+        integer :: ikey
+
+        character(len=200) :: my_key
+        integer :: res1, res2
+        integer :: stat
+
+        res1 = 0
+        res2 = 0
+
+        call table%get_keys(list)
+
+        do ikey = 1, size(list)
+            call get_value(table, list(ikey), child)
+            if (associated(child)) then
+                call self%browse_table(child, error)
+                if (allocated(error)) return
+            endif
+            my_key = list(ikey)%key
+            ! Find in character keys
+            res1 = findloc(self%kw%keys, my_key, dim=1)
+            if (res1 == 0) then
+                ! Find in integer key of watersheds
+                read(my_key, *, iostat=stat) res2
+                if (stat /= 0) then
+                    call fatal_error(error, "Unknown key "//list(ikey)%key)
+                    return
+                endif
+            endif
+        enddo
+    end subroutine
 
     subroutine load_from_unit(self, unit, context, error)
         class(serde_record), intent(inout) :: self
