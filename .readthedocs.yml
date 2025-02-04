@@ -12,8 +12,9 @@ build:
   # Install GCC compilers
   atp_packages:
     - build-essential
-  pre_build:
-    - spin build
+  jobs:
+    pre_build:
+      - spin build
     build:
       html:
         - spin docs
