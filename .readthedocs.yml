@@ -23,7 +23,7 @@ build:
         - spin docs
     post_build:
       - mkdir -p $READTHEDOCS_OUTPUT/html
-      - mv doc/_build/html/ $READTHEDOCS_OUTPUT/html
+      - mv doc/_build/html/* $READTHEDOCS_OUTPUT/html
 
 # Build documentation in the "doc/" directory with Sphinx
 # sphinx:
