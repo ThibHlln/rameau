@@ -10,7 +10,7 @@ build:
   tools:
     python: "3.13"
   # Install GCC compilers
-  atp_packages:
+  apt_packages:
     - build-essential
   jobs:
     pre_build:
