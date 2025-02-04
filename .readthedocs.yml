@@ -11,7 +11,8 @@ build:
     python: "3.13"
   # Install GCC compilers
   apt_packages:
-    - build-essential
+    - gcc
+    - gfortran
   jobs:
     install:
       - pip install -r doc/requirements.txt
