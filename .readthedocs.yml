@@ -13,7 +13,7 @@ build:
   apt_packages:
     - build-essential
   jobs:
-    pre_build:
+    post_install:
       - spin build
     build:
       html:
