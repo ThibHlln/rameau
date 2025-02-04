@@ -18,6 +18,7 @@ build:
       - pip install -r doc/requirements.txt
     post_install:
       - spin build
+      - spin test
     build:
       html:
         - spin docs
