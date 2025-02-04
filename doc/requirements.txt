@@ -8,4 +8,7 @@ meson
 pandas>=2.0.0
 fypp
 ninja
+pytest
+pytest-subtests
+tomlkit
 spin
