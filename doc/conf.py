@@ -153,5 +153,5 @@ intersphinx_mapping = {
 intersphinx_cache_limit = 5
 
 # Myst_nb options
-jupyter_execute_notebooks = "cache"
-execution_timeout = 100
+nb_execute_notebooks = "cache"
+nb_execution_timeout = 100
