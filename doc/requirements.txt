@@ -6,6 +6,7 @@ sphinx_design==0.6.1
 meson-python
 meson
 pandas>=2.0.0
+matplotlib
 fypp
 ninja
 pytest
