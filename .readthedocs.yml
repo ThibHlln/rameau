@@ -11,10 +11,9 @@ build:
     python: "3.13"
   # Install GCC compilers
   atp_packages:
-    apt update
-    apt build-essential
+    - build-essential
   pre_build:
-    spin build
+    - spin build
     build:
       html:
         - spin docs
