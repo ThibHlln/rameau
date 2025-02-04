@@ -35,8 +35,8 @@ class SnowReservoir(AbstractWrapper):
     Parameters
     ----------
     melting : `dict` or `Parameter`, optional
-        |SWE| likely to melt daily from caloris of the soil (:math:1/10
-        \mathrm{mm.day^{-1}}).
+        |SWE| likely to melt daily from caloris of the soil (1/10
+        mm/day).
 
     retention : `dict` or `Parameter`, optional
         Maximum water retention of the snowpack (%).
@@ -114,8 +114,8 @@ class SnowReservoir(AbstractWrapper):
     @property
     @wrap_property(Parameter)
     def melting(self) -> Parameter:
-        """|SWE| likely to melt daily from caloris of the soil (:math:1/10
-        \mathrm{mm.day^{-1}}).
+        """|SWE| likely to melt daily from caloris of the soil (1/10
+        mm/day).
 
         Returns
         -------
