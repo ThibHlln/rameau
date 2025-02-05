@@ -9,7 +9,4 @@ pandas>=2.0.0
 matplotlib
 fypp
 ninja
-pytest
-pytest-subtests
-tomlkit
 spin

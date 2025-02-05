@@ -2,14 +2,14 @@
     <img src="doc/_static/logo/rameau-logo+blue+horiz.png" alt="image" width="300" height="auto">
 </p>
 
-## Rameau: what is it?
+# Rameau: what is it?
 
 Rameau is a Python package dedicated to watershed flow modeling. Its core is
 based on the [Gardenia](https://gardenia.brgm.fr)  and the
 [Eros](https://eros.brgm.fr) software that were developed at the [French 
-Geologic Survey](https://brgm.fr).
+Geological Survey](https://brgm.fr).
 
-## Main features
+# Main features
 
 Based on meteorological data (precipitations, potential evapotranspiration),
 Rameau computes time series of river flows at the outlet of rivers or springs
@@ -34,7 +34,7 @@ past climatology.
 Rameau integrates a constrained optimzation method to calibrate watersheds
 parameters.
 
-## Installation from sources
+# Building from sources
 
 Get the source by cloning the repository:
 
@@ -79,6 +79,15 @@ spin build
 spin test
 ```
 
-## License
+## Dependencies
+
+The compilation of Rameau rely on the following open source projects:
+
+- [toml-f](https://toml-f.readthedocs.io/en/latest/)
+- [nanobind](https://nanobind.readthedocs.io/en/latest/why.html)
+- [datetime-fortran](https://github.com/wavebitscientific/datetime-fortran)
+- [fortran stdlib](https://stdlib.fortran-lang.org/)
+
+# License
 
 [GPL](COPYING)
