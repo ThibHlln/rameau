@@ -45,7 +45,7 @@ rst_prolog = """
 .. |PET| replace:: :abbr:`PET (Potential EvapoTranspiration)`
 .. |AET| replace:: :abbr:`AET (Actual EvapoTranspiration)`
 .. |SWE| replace:: :abbr:`SWE (Snow Water Equivalent)`
-.. |rameau| replace:: :program:`rameau`
+.. |rameau| replace:: Rameau
 """
 
 # -- Options for HTML output -------------------------------------------------
@@ -58,20 +58,16 @@ html_css_files = ['custom.css']
 
 # html_sidebars = {}
 
-# html_baseurl = f'https://hydrogr.github.io/{project.replace("-", "/")}'
-# html_logo = f'rameau_logo.svg'
-# html_favicon = 'rameau_favicon.ico'
+html_logo = f'_static/logo/rameau-logo+blue+horiz.png'
+html_favicon = f'_static/logo/rameau-logo+blue+48pxby48px.png'
 
 html_permalinks_icon = '<span class="fa fa-link">'
 
 html_theme_options = {
-    "logo": {
-        "text": 'rameau'
-    },
     "icon_links": [
         {
             "name": "GitLab",
-            "url": f"https://gitlab.brgm.fr/brgm/codes-hydrogeologiques/9",
+            "url": f"https://gitlab.com/brgm/hydrogeological-modelling/rameau",
             "icon": "fa-brands fa-gitlab",
             "type": "fontawesome",
         }
@@ -80,15 +76,12 @@ html_theme_options = {
     "show_toc_level": 1,
     "show_nav_level": 1,
     "navbar_align": "content",
-    "navbar_start": ["navbar-logo", "version-switcher"],
+    #"navbar_start": ["navbar-logo", "version-switcher"],
+    "navbar_start": ["navbar-logo"],
     "navbar_end": ["theme-switcher", "navbar-icon-links"],
     "footer_start": ["copyright", "sphinx-version", "last-updated"],
     "footer_end": ["corporate-logo"],
     "header_links_before_dropdown": 6,
-    # "switcher": {
-    #     "json_url": f"{html_baseurl}/_static/switcher.json",
-    #     "version_match": version
-    # },
 }
 
 html_last_updated_fmt = '%b %d, %Y'

@@ -4,8 +4,6 @@
 |rameau| documentation
 **********************
 
-**Date** : |today| **Version**: |version|
-
 |rameau| is a Python package dedicated to the modelling of river flows and/or
 groundwater levels in watersheds of various scales. It rely on a global or
 semi-distributed lumped-parameters model for simulating the main components of
