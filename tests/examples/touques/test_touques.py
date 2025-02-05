@@ -20,6 +20,31 @@ import unittest
 import datetime
 import os
 
+class TestToTomlTouques(unittest.TestCase):
+    def setUp(self):
+        rep = os.path.join(os.path.dirname(__file__),
+            'data')
+        os.chdir(rep)
+        self.model = rm.Model.from_toml("touques.toml")
+    
+    def test_to_toml(self):
+        # Test for writing correctly regression parameters
+        vals = [0.0, 0.0, 1.0]
+        optis = [False, True, False]
+        for iwat, wat in enumerate(self.model.tree.watersheds):
+            wat.groundwater.base_level.value = vals[iwat]
+            wat.groundwater.base_level.opti = optis[iwat]
+        self.model.to_toml("tmp.toml")
+        try:
+            self.model.from_toml("tmp.toml")
+        except RuntimeError as msg:
+            self.fail(str(msg))
+    
+    def tearDown(self):
+        if os.path.exists("tmp.toml"):
+            os.remove("tmp.toml")
+        os.chdir(os.path.dirname(__file__))
+
 class TestOptimizationTouques(unittest.TestCase):
     def setUp(self):
         rep = os.path.join(os.path.dirname(__file__),

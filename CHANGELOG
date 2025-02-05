@@ -13,6 +13,7 @@
 - Drastically improve documentation
 
 # Fixed
+- Fix problem when writing unbounded parameter in toml
 - Fix potential bug in water budget when using overflow
 - Fix potential bug in the linked parameters implementation
 
