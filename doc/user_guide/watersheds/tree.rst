@@ -1,10 +1,11 @@
 .. _tree:
+
 ==============
 Stream network
 ==============
 
 Stream network uses the concept of Strahler stream order
-:citep:`1957:strahler_quantitative`. The stream order is a positive whole number
+:cite:p:`1957:strahler_quantitative`. The stream order is a positive whole number
 used in geomorphology and hydrology to indicate the level
 of branching in a river system.
 

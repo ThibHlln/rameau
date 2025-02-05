@@ -34,15 +34,15 @@ class GroundwaterReservoir(AbstractWrapper):
     
     Parameters
     ----------
-    halflife_baseflow : `dict` or `Parameter`, optional
+    halflife_baseflow: `dict` or `Parameter`, optional
 
-    halflife_drainage : `dict` or `Parameter`, optional
+    halflife_drainage: `dict` or `Parameter`, optional
 
-    exchanges : `dict` or `Parameter`, optional
+    exchanges: `dict` or `Parameter`, optional
 
-    overflow : `dict` or `OverflowParameters`, optional
+    overflow: `dict` or `OverflowParameters`, optional
 
-    h : float, optional
+    h: float, optional
 
     Returns
     -------
@@ -78,12 +78,6 @@ class GroundwaterReservoir(AbstractWrapper):
     @property
     @wrap_property(Parameter)
     def halflife_baseflow(self) -> Parameter:
-        """_summary_
-
-        Returns
-        -------
-            _description_
-        """
         return self._m.getHalflifeBaseflow()
 
     @halflife_baseflow.setter
@@ -93,12 +87,6 @@ class GroundwaterReservoir(AbstractWrapper):
     @property
     @wrap_property(Parameter)
     def halflife_drainage(self) -> Parameter:
-        """_summary_
-
-        Returns
-        -------
-            _description_
-        """
         return self._m.getHalflifeDrainage()
 
     @halflife_drainage.setter
@@ -108,12 +96,6 @@ class GroundwaterReservoir(AbstractWrapper):
     @property
     @wrap_property(Parameter)
     def exchanges(self) -> Parameter:
-        """_summary_
-
-        Returns
-        -------
-            _description_
-        """
         return self._m.getExchanges()
 
     @exchanges.setter
@@ -123,12 +105,6 @@ class GroundwaterReservoir(AbstractWrapper):
     @property
     @wrap_property(OverflowParameters)
     def overflow(self) -> OverflowParameters:
-        """_summary_
-
-        Returns
-        -------
-            _description_
-        """
         return self._m.getOverflow()
 
     @overflow.setter

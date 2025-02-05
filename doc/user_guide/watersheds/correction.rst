@@ -1,14 +1,17 @@
+.. include:: ../notations/notations.rst
+
 .. _correction_parameters:
+
 =====================
 Correction parameters
 =====================
 
-Correction factor of drainage area 
-----------------------------------
+Correction factor of elementary drainage area 
+---------------------------------------------
 
-Factor correcting the drainage area of the watershed (-). Should be
-optimized only when drainage area is poorly known (e.g. loss in karstic
-watershed, multiple watershed outlets, water source supply).
+Elementary drainage area correction factor |FA| (-). Should be estimated only
+when drainage area is poorly known (e.g. loss in karstic watershed, multiple
+watershed outlets, water source supply). Default value to 1.0.
 
 .. code-block:: toml
 
@@ -18,10 +21,11 @@ watershed, multiple watershed outlets, water source supply).
 Correction factor of rainfall
 -----------------------------
 
-Rainfall correction factor (%) designed to compensate for any poor
+Rainfall correction factor |FR| (%) designed to compensate for any poor
 representativeness of observed rainfall data obtained from scattered
 meteorological stations. This correction is applied at all time steps. Should be
-optimized only when rainfall is poorly known (e.g. mountainous areas).
+estimated only when rainfall is poorly known (e.g. mountainous areas). Default
+value to 0.0.
 
 .. code-block:: toml
 
@@ -31,9 +35,9 @@ optimized only when rainfall is poorly known (e.g. mountainous areas).
 Correction factor of |PET|
 --------------------------
 
-|PET| correction factor (%) designed to compensate for any poor
-representativeness of observed |PET| data obtained from scattered
-meteorological stations. This correction is applied at all time steps.
+|PET| correction factor |FE| (%) designed to compensate for any poor
+representativeness of observed |PET| data obtained from scattered meteorological
+stations. This correction is applied at all time steps. Default value to 0.0.
 
 .. code-block:: toml
 

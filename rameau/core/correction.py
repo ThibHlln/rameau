@@ -27,21 +27,21 @@ from rameau._typing import ParameterType
 from rameau.core._utils import _build_parameter, wrap_property
 
 class CorrectionParameters(AbstractWrapper):
-    """Correction parameters used when runing a simulation.
+    """Correction parameters.
     
     Parameters
     ----------
-    area : `dict` or `Parameter`, optional
+    area: `float` or `dict` or `Parameter`, optional
         Factor correcting the drainage area of the watershed (-). Should be
         optimized only when drainage area is poorly known (e.g. loss in karstic
         watershed, multiple watershed outlets, water source supply).
 
-    pet : `dict` or :class:`rameau.core.Parameter`, optional
+    pet: `float` or `dict` or `Parameter`, optional
         |PET| correction factor (%) designed to compensate for any poor
         representativeness of observed |PET| data obtained from scattered
         meteorological stations. This correction is applied to all time steps.
 
-    rainfall : dict or :class:`rameau.core.Parameter`, optional
+    rainfall: `float` or `dict` or `Parameter`, optional
         Rainfall correction factor (%) designed to compensate for any poor
         representativeness of observed rainfall data obtained from scattered
         meteorological stations. This correction is applied both to liquid and

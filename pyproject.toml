@@ -28,7 +28,8 @@ doc = [
   'pydata-sphinx-theme',
   'sphinxcontrib-bibtex',
   'myst_nb',
-  'sphinx_design'
+  'sphinx_design',
+  'matplotlib'
 ]
 
 [build-system]

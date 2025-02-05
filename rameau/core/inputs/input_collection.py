@@ -215,7 +215,7 @@ class InputCollection(AbstractWrapper):
             Rainfall data file path.
 
         pet: `str`
-            |PET data file path.
+            Potential Evapotranspiration data file path.
 
         temperature: `str`, optional
             Temperature data file path. Default to empty string.

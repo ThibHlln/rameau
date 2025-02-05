@@ -38,8 +38,8 @@ class Input(AbstractWrapper):
     ----------
     data: `ndarray`.
         Two-dimensional array containing the time series to store. Rows
-        corresponds to the dates and columns corresponds to the number of
-        available input time series.
+        correspond to the dates and columns correspond to the number of
+        input time series.
 
     dates: `DatetimeIndex`, optional.
         Dates of the time series. Default value corresponds to a daily

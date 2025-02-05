@@ -1,9 +1,12 @@
-.. _tomlfile:
-====================================
-The |rameau| TOML configuration file
-====================================
+.. currentmodule:: rameau
 
-|rameau| uses the `TOML_<https://toml.io/en/>` configuration file format to
+.. _tomlfile:
+
+=======================
+TOML configuration file
+=======================
+
+|rameau| uses the `TOML <https://toml.io/en/>`_ configuration file format to
 describe and save all the settings and physical parameters related to a model. 
 This configuration file can be used either through the `Model.from_toml` method
 or by passing the file name to the cli rameau executable.

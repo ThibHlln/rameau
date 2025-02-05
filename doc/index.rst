@@ -1,16 +1,19 @@
 .. module:: rameau
 
-************************
-rameau documentation
-************************
+**********************
+|rameau| documentation
+**********************
 
 **Date** : |today| **Version**: |version|
 
-`Rameau` is a Python package dedicated to watershed flow modeling.  Its core is
+|rameau| is a Python package dedicated to the modelling of river flows and/or
+groundwater levels in watersheds of various scales. It rely on a global or
+semi-distributed lumped-parameters model for simulating the main components of
+the surface water budget in a single watershed or a cluster of watersheds.  is
 based on the `Gardenia <https://gardenia.brgm.fr>`_
-:citep:`2014:thiery_gardenia` and the `Eros <https://eros.brgm.fr>`_
-:citep:`2018:thiery_logiciel` software that were developed at the `French Geologic
-Survey <https://brgm.fr>`_.
+:cite:p:`2014:thiery_gardenia` and `Eros <https://eros.brgm.fr>`_
+:cite:p:`2018:thiery_logiciel` softwares that were developed at the `French
+Geologic Survey <https://brgm.fr>`_.
 
 .. grid:: 1 1 2 2 
    :gutter: 2

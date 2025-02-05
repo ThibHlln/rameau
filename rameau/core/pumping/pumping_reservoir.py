@@ -33,10 +33,17 @@ class PumpingReservoir(AbstractWrapper):
     Parameters
     ----------
     coefficient: dict or `Parameter`, optional
+        Fraction of the pumping rate that will be applied (-).
+
+    halflife_rise: dict or `Parameter`, optional
+        Halflife time of the falling pumping (time step).
 
     halflife_fall: dict or `Parameter`, optional
-    
-    halflife_rise: dict or `Parameter`, optional
+        Halflife time of the rising pumping (time step).
+
+    Returns
+    -------
+    `PumpingReservoir`
     """
 
     _computed_attributes = "coefficient", "halflife_fall", "halflife_rise"
@@ -45,8 +52,8 @@ class PumpingReservoir(AbstractWrapper):
     def __init__(
             self,
             coefficient: ParameterType = None,
-            halflife_fall: ParameterType = None,
             halflife_rise: ParameterType = None,
+            halflife_fall: ParameterType = None
         ) -> None: 
         self._init_c()
 
@@ -60,6 +67,13 @@ class PumpingReservoir(AbstractWrapper):
     @property
     @wrap_property(Parameter)
     def coefficient(self) -> Parameter:
+        """
+        Fraction of the pumping rate that will be applied (-).
+
+        Returns
+        -------
+        `Parameter`
+        """
         return self._m.getCoefficient()
 
     @coefficient.setter

@@ -9,12 +9,12 @@ installed on your computer. You are free to install any Python IDE distribution
 you want.
 
 Installing |rameau|
------------------
+-------------------
 
-The easiest is to use the Python Package Index (PyPI), where many official
+The easiest way is to use the Python Package Index (PyPI), where many official
 python packages are gathered. To get the latest version of rameau, open the
 Anaconda Prompt, a Windows Command Prompt (also called command window) or a
-Linux terminal and type::
+Linux terminal and type:
 
 .. code-block:: bash
 
@@ -24,8 +24,8 @@ Update |rameau|
 ---------------
 
 If you have already installed rameau, it is possible to update
-|rameau| easily. To update, open a Anaconda/Windows command prompt or a
-Linux terminal and type::
+|rameau| easily. To update, open a Anaconda/Windows command prompt or a Linux
+terminal and type:
 
 .. code-block:: bash
 

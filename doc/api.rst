@@ -1,60 +1,34 @@
 .. currentmodule:: rameau.core
 .. default-role:: obj
 
+=============
 API Reference
 =============
 
-Configuration
--------------
-
 Model
-~~~~~
+=====
 
 .. autosummary::
    :toctree: ./api/classes
 
    Model
 
-
-Tree
-~~~~
-
-.. autosummary::
-   :toctree: ./api/classes
-
-   Tree
-
-   Watershed
-
-
 Inputs
-~~~~~~
+======
 
 .. autosummary::
    :toctree: ./api/classes
-
-..   InputCollection
-
-..   Input
-
-   InputFormat
 
    FilePaths
 
+   inputs.InputCollection
 
-States
-~~~~~~
+   inputs.Input
 
-.. autosummary::
-   :toctree: ./api/classes
-
-..   StatesCollection
-
-..   States
-
+   inputs.InputFormat
 
 Settings
-~~~~~~~~
+========
 
 .. autosummary::
    :toctree: ./api/classes
@@ -65,37 +39,29 @@ Settings
 
    ForecastSettings
 
+Tree
+====
 
-Simulation
-----------
+.. autosummary::
+   :toctree: ./api/classes
+
+   Tree
+
+   Watershed
+
+Parameters
+==========
 
 .. autosummary::
    :toctree: ./api/classes
 
-   Simulation
-
-   OptiSimulation
-
-   ForecastSimulation
-
-
-Construction
-------------
-
-Forcings
-~~~~~~~~
-
-.. autosummary::
-   :toctree: ./api/classes
+   Parameter
 
    Meteo
 
+   CorrectionParameters
 
-Reservoirs
-~~~~~~~~~~
-
-.. autosummary::
-   :toctree: ./api/classes
+   RiverParameters
 
    ProgressiveReservoir
 
@@ -103,36 +69,43 @@ Reservoirs
 
    TransferReservoir
 
+   OverflowParameters
+
+   groundwater.GroundwaterParameters
+
+   groundwater.GroundwaterReservoir
+
+   groundwater.StorageParameters
+
    snow.SnowReservoir
 
    snow.SnowCorrectionParameters
 
    snow.DegreeDayParameters
 
+   pumping.Pumping
 
-Influences
-~~~~~~~~~~
-.. autosummary::
-   :toctree: ./api/classes
+   pumping.PumpingReservoir
 
-..   Pumping
-
-   PumpingReservoir
-
-
-Parameters
-~~~~~~~~~~
+Simulation
+==========
 
 .. autosummary::
    :toctree: ./api/classes
 
-   Parameter
+   simulation.Simulation
 
-   CorrectionParameters
+   simulation.OptiSimulation
 
-   OverflowParameters
+   simulation.ForecastSimulation
 
-   RiverParameters
+States
+======
 
-..   GroundwaterParameters
-..   StorageParameters
+.. autosummary::
+   :toctree: ./api/classes
+
+   states.StatesCollection
+
+   states.States
+

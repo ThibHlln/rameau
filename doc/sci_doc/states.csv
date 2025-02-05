@@ -1,8 +1,0 @@
-Symbol,Definition,Unit
-:math:`SWE`,Snow water equivalent,mm
-:math:`r`,Snow retention,mm
-:math:`H_s`,Soil reservoir water level,mm
-:math:`H_t`,Transfer reservoir water level,mm
-:math:`H_gw^{i}`, Ith groundwater reservoir water level,mm
-:math:`H`, Piezometric water level,m NGF
-:math:`Q`, Riverflow,m3/s
