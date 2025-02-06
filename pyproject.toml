@@ -4,7 +4,7 @@ version = "0.0.5.dev0"
 description = 'Hydrological and transport modelling software developed at the French Geological Survey (BRGM)'
 requires-python = '>=3.8'
 readme = 'README.md'
-license = {file = 'LICENSE'}
+license = {file = 'COPYING'}
 authors = [
   {name = 'Vergnes Jean-Pierre', email = 'jp.vergnes@brgm.fr'},
   {name = 'Hallouin Thibault', email = 't.hallouin@brgm.fr'},
