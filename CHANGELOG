@@ -17,6 +17,7 @@
 - Fix problem when writing unbounded parameter in toml
 - Fix potential bug in water budget when using overflow
 - Fix potential bug in the linked parameters implementation
+- Fix memory leaks in vectors of C++ wrappers
 
 ## [0.0.4] - 2024-12-19
 

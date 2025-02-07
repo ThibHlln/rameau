@@ -17,6 +17,7 @@ Rameau. If not, see <https://www.gnu.org/licenses/>.
 */
 #include <nanobind/nanobind.h>
 #include "output_collection.h"
+#include <memory>
 
 namespace nb = nanobind;
 using namespace nb::literals;
@@ -61,78 +62,98 @@ CStatesCollection COutputCollection::getFinalStates() {
 }
 
 DatesVector COutputCollection::getDates() {
-    int d;
+    int d = 0;
     output_collection_get_dates_size(&_ptr, &d);
-    void **p = new void* [d];
-    output_collection_get_dates(&_ptr, p, &d);
+
+    std::vector<void*> p(d);  // Remplace new[] / delete[]
+    output_collection_get_dates(&_ptr, p.data(), &d);
+
     DatesVector v;
-    for (int i = 0; i < d; i++) {
-        CDatetime_f* w = new CDatetime_f(false);
-        w->_ptr = p[i];
-        v.push_back(w);
+    v.reserve(d);
+
+    for (void* ptr : p) {
+        auto w = std::unique_ptr<CDatetime_f>(new CDatetime_f(false));  // Utilisation de unique_ptr si possible
+        w->_ptr = ptr;
+        v.push_back(w.release());  // Transfert de propriété
     }
-    delete [] p;
+
     return v;
 }
 
 MetricsRiverflowVector COutputCollection::getMetricsRiverflow() {
-    int d;
+    int d = 0;
     output_collection_get_metrics_riv_size(&_ptr, &d);
-    void **p = new void* [d];
-    output_collection_get_metrics_riv(&_ptr, p, &d);
-    MetricsRiverflowVector v;
-    for (int i = 0; i < d; i++) {
-        CMetricsRiverflow* w = new CMetricsRiverflow(false);
-        w->_ptr = p[i];
-        v.push_back(w);
-    }
-    delete [] p;
-    return v;
 
+    std::vector<void*> p(d);  // Remplace new[] / delete[]
+    output_collection_get_metrics_riv(&_ptr, p.data(), &d);
+
+    MetricsRiverflowVector v;
+    v.reserve(d);
+
+    for (void* ptr : p) {
+        auto w = std::unique_ptr<CMetricsRiverflow>(new CMetricsRiverflow(false));  // Utilisation de unique_ptr si possible
+        w->_ptr = ptr;
+        v.push_back(w.release());  // Transfert de propriété
+    }
+
+    return v;
 }
 
 MetricsRiverflowVector COutputCollection::getMetricsOptiRiverflow() {
-    int d;
+    int d = 0;
     output_collection_get_metrics_opti_riv_size(&_ptr, &d);
-    void **p = new void* [d];
-    output_collection_get_metrics_opti_riv(&_ptr, p, &d);
+
+    std::vector<void*> p(d);  // Remplace new[] / delete[]
+    output_collection_get_metrics_opti_riv(&_ptr, p.data(), &d);
+
     MetricsRiverflowVector v;
-    for (int i = 0; i < d; i++) {
-        CMetricsRiverflow* w = new CMetricsRiverflow(false);
-        w->_ptr = p[i];
-        v.push_back(w);
+    v.reserve(d);
+
+    for (void* ptr : p) {
+        auto w = std::unique_ptr<CMetricsRiverflow>(new CMetricsRiverflow(false));  // Utilisation de unique_ptr si possible
+        w->_ptr = ptr;
+        v.push_back(w.release());  // Transfert de propriété
     }
-    delete [] p;
+
     return v;
 }
 
 MetricsWatertableVector COutputCollection::getMetricsWatertable() {
-    int d;
+    int d = 0;
     output_collection_get_metrics_gw_size(&_ptr, &d);
-    void **p = new void* [d];
-    output_collection_get_metrics_gw(&_ptr, p, &d);
+
+    std::vector<void*> p(d);  // Remplace new[] / delete[]
+    output_collection_get_metrics_gw(&_ptr, p.data(), &d);
+
     MetricsWatertableVector v;
-    for (int i = 0; i < d; i++) {
-        CMetricsWatertable* w = new CMetricsWatertable(false);
-        w->_ptr = p[i];
-        v.push_back(w);
+    v.reserve(d);
+
+    for (void* ptr : p) {
+        auto w = std::unique_ptr<CMetricsWatertable>(new CMetricsWatertable(false));  // Utilisation de unique_ptr si possible
+        w->_ptr = ptr;
+        v.push_back(w.release());  // Transfert de propriété
     }
-    delete [] p;
+
     return v;
 }
 
 MetricsWatertableVector COutputCollection::getMetricsOptiWatertable() {
-    int d;
+    int d = 0;
     output_collection_get_metrics_opti_gw_size(&_ptr, &d);
-    void **p = new void* [d];
-    output_collection_get_metrics_opti_gw(&_ptr, p, &d);
+
+
+    std::vector<void*> p(d);  // Remplace new[] / delete[]
+    output_collection_get_metrics_opti_gw(&_ptr, p.data(), &d);
+
     MetricsWatertableVector v;
-    for (int i = 0; i < d; i++) {
-        CMetricsWatertable* w = new CMetricsWatertable(false);
-        w->_ptr = p[i];
-        v.push_back(w);
+    v.reserve(d);
+
+    for (void* ptr : p) {
+        auto w = std::unique_ptr<CMetricsWatertable>(new CMetricsWatertable(false));  // Utilisation de unique_ptr si possible
+        w->_ptr = ptr;
+        v.push_back(w.release());  // Transfert de propriété
     }
-    delete [] p;
+
     return v;
 }
 

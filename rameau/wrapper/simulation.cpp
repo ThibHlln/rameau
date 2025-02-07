@@ -16,6 +16,7 @@ You should have received a copy of the GNU General Public License along with
 Rameau. If not, see <https://www.gnu.org/licenses/>.
 */
 #include <nanobind/nanobind.h>
+#include <nanobind/stl/unique_ptr.h>
 #include "simulation.h"
 #include <iostream>
 
@@ -78,11 +79,9 @@ COutputCollection CSimulation::getOutputs() {
 }
 
 CStatesCollection CSimulation::getStates(int istep) {
-    CStatesCollection* v = new CStatesCollection(true);
-    simulation_get_states(&_ptr, &v->_ptr, &istep);
-    CStatesCollection vv(false);
-    vv._ptr = v->_ptr;
-    return vv;
+    CStatesCollection v(false);
+    simulation_get_states(&_ptr, &v._ptr, &istep);
+    return v;
 }
 
 void CSimulation::setStates(CStatesCollection &v, int istep, bool only_levels) {

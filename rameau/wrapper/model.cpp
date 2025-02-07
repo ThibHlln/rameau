@@ -17,6 +17,7 @@ Rameau. If not, see <https://www.gnu.org/licenses/>.
 */
 #include <nanobind/nanobind.h>
 #include <model.h>
+#include <memory>
 
 namespace nb = nanobind;
 using namespace nb::literals;
@@ -124,35 +125,35 @@ void CModel::setDefaultInitStates() {
 }
 
 SimulationTuple CModel::create_simulation() {
-    CErrorType* e = new CErrorType(false);
-    CSimulation* v = new CSimulation(true);
+    auto e = std::unique_ptr<CErrorType>(new CErrorType(false));
+    auto v = std::unique_ptr<CSimulation>(new CSimulation(true));
     model_create_simulation(&_ptr, &v->_ptr);
     model_get_error(&_ptr, &e->_ptr);
-    return SimulationTuple(v, e);
+    return SimulationTuple(v.release(), e.release());
 }
 
 SimulationTuple CModel::run_simulation() {
-    CErrorType* e = new CErrorType(false);
-    CSimulation* v = new CSimulation(true);
+    auto e = std::unique_ptr<CErrorType>(new CErrorType(false));
+    auto v = std::unique_ptr<CSimulation>(new CSimulation(true));
     model_run_simulation(&_ptr, &v->_ptr);
     model_get_error(&_ptr, &e->_ptr);
-    return SimulationTuple(v, e);
+    return SimulationTuple(v.release(), e.release());
 }
 
 OptiSimulationTuple CModel::run_optimization(COptimizationSettings &o) {
-    CErrorType* e = new CErrorType(false);
-    COptiSimulation* v = new COptiSimulation(true);
+    auto e = std::unique_ptr<CErrorType>(new CErrorType(false));
+    auto v = std::unique_ptr<COptiSimulation>(new COptiSimulation(true));
     model_run_optimization(&_ptr, &v->_ptr, &o._ptr);
     model_get_error(&_ptr, &e->_ptr);
-    return OptiSimulationTuple(v, e);
+    return OptiSimulationTuple(v.release(), e.release());
 }
 
 ForecastSimulationTuple CModel::run_forecast(CForecastSettings &o) {
-    CErrorType* e = new CErrorType(false);
-    CForecastSimulation* v = new CForecastSimulation(true);
+    auto e = std::unique_ptr<CErrorType>(new CErrorType(false));
+    auto v = std::unique_ptr<CForecastSimulation>(new CForecastSimulation(true));
     model_run_forecast(&_ptr, &v->_ptr, &o._ptr);
     model_get_error(&_ptr, &e->_ptr);
-    return ForecastSimulationTuple(v, e);
+    return ForecastSimulationTuple(v.release(), e.release());
 }
 
 CErrorType CModel::to_toml(std::string &v, CTree &t) {

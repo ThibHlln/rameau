@@ -23,8 +23,8 @@ Rameau. If not, see <https://www.gnu.org/licenses/>.
 namespace nb = nanobind;
 
 using WatershedVector = std::vector<CWatershed *>;
-using SetIntNDArray = nb::ndarray<int, nb::shape<3, nb::any>>;
-using GetIntNDArray = nb::ndarray<nb::numpy, int, nb::shape<3, nb::any>>;
+using SetIntNDArray = nb::ndarray<int, nb::shape<3, -1>>;
+using GetIntNDArray = nb::ndarray<nb::numpy, int, nb::shape<3, -1>>;
 using GetIntNDArray2 = nb::ndarray<nb::numpy, int, nb::ndim<2>>;
 
 class CTree {

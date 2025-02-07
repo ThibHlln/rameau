@@ -17,6 +17,7 @@ Rameau. If not, see <https://www.gnu.org/licenses/>.
 */
 #include <nanobind/nanobind.h>
 #include "input.h"
+#include <memory>
 
 namespace nb = nanobind;
 using namespace nb::literals;
@@ -76,27 +77,33 @@ GetFloatNDArray2 CInput::getData() {
 }
 
 void CInput::setDates(DatesVector &v) {
-    int d = v.size();
-    void **p = new void* [d];
-    for (int i = 0; i < d; i++) {
-        p[i] = v[i]->_ptr;
-    };
-    input_set_dates(&_ptr, p, &d);
-    delete [] p;
+    std::vector<void*> p;
+    p.reserve(v.size());
+
+    for (auto &res : v) {
+        p.push_back(res->_ptr);
+    }
+
+    int d = p.size();
+    input_set_dates(&_ptr, p.data(), &d);
 }
 
 DatesVector CInput::getDates() {
-    int d;
+    int d = 0;
     input_get_dates_size(&_ptr, &d);
-    void **p = new void* [d];
-    input_get_dates(&_ptr, p, &d);
+
+    std::vector<void*> p(d);  // Remplace new[] / delete[]
+    input_get_dates(&_ptr, p.data(), &d);
+
     DatesVector v;
-    for (int i = 0; i < d; i++) {
-        CDatetime_f* w = new CDatetime_f(false);
-        w->_ptr = p[i];
-        v.push_back(w);
+    v.reserve(d);
+
+    for (void* ptr : p) {
+        auto w = std::unique_ptr<CDatetime_f>(new CDatetime_f(false));  // Utilisation de unique_ptr si possible
+        w->_ptr = ptr;
+        v.push_back(w.release());  // Transfert de propriété
     }
-    delete [] p;
+
     return v;
 }
 

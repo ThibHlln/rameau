@@ -17,6 +17,7 @@ Rameau. If not, see <https://www.gnu.org/licenses/>.
 */
 #include <nanobind/nanobind.h>
 #include "tree.h"
+#include <memory>
 
 namespace nb = nanobind;
 using namespace nb::literals;
@@ -44,37 +45,44 @@ CTree::~CTree() {
 }
 
 void CTree::setWatersheds(WatershedVector &v) {
-    int d = v.size();
-    void **p = new void* [d];
-    for (int i = 0; i < d; i++) {
-        p[i] = v[i]->_ptr;
+    std::vector<void*> p;
+    p.reserve(v.size());
+
+    for (auto &res : v) {
+        p.push_back(res->_ptr);
     }
-    tree_set_watersheds(&_ptr, p, &d);
-    delete [] p;
+
+    int d = p.size();
+    tree_set_watersheds(&_ptr, p.data(), &d);
 }
 
 WatershedVector CTree::getWatersheds() {
-    int d;
-    WatershedVector v;
+    int d = 0;
     tree_get_watersheds_size(&_ptr, &d);
-    void **p = new void* [d];
-    tree_get_watersheds(&_ptr, p, &d);
-    for (int i = 0; i < d; i++) {
-        CWatershed * w = new CWatershed(false);
-        w->_ptr = p[i];
-        v.push_back(w);
+
+    std::vector<void*> p(d);
+    tree_get_watersheds(&_ptr, p.data(), &d);
+
+    WatershedVector v;
+    v.reserve(d);
+
+    for (void* ptr : p) {
+        auto w = std::unique_ptr<CWatershed>(new CWatershed(false));
+        w->_ptr = ptr;
+        v.push_back(w.release());
     }
     return v;
-    delete [] p;
 }
 
 void CTree::setConnection(SetIntNDArray &v) {
     int d[2] = {int(v.shape(0)), int(v.shape(1))};
     tree_set_connection(&_ptr, d, v.data());
 }
+
 GetIntNDArray CTree::getConnection() {
-    int d;
+    int d = 0;
     tree_get_watersheds_size(&_ptr, &d);
+
     int *arr = new int [3 * d] {};
     int d2[2] = {3, d};
     tree_get_connection(&_ptr, d2, arr);

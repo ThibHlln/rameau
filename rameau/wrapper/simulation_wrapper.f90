@@ -218,21 +218,25 @@ contains
     subroutine simulation_get_states(ptr, ptr1, istep) bind(c)
         ! simulation => states
         type(c_ptr), intent(in) :: ptr
-        type(c_ptr), intent(in) :: ptr1
+        type(c_ptr), intent(out) :: ptr1
         integer(c_int), intent(in) :: istep
 
         type(ptr_sim), pointer :: var
         type(states_collection), pointer :: var1
 
+        type(states_collection), target, save :: sc
+
         call c_f_pointer(ptr, var)
-        call c_f_pointer(ptr1, var1)
-        call var1%allocate_states( &
+        call sc%allocate_states( &
             var%ptr%watershed_tree%nwatershed, &
             var%ptr%watershed_tree%ngw_reservoir, &
             var%ptr%watershed_tree%nmax_conc, &
             var%ptr%watershed_tree%nmax_prop &
         )
-        call var%ptr%get_states(var1, istep)
+        call var%ptr%get_states(sc, istep)
+
+        var1 => sc
+        ptr1 = c_loc(var1)
     end subroutine
 
     subroutine simulation_set_states(ptr, ptr1, istep, only_levels) bind(c)

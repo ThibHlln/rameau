@@ -17,7 +17,7 @@ Rameau. If not, see <https://www.gnu.org/licenses/>.
 */
 #include <nanobind/nanobind.h>
 #include "forecast_output_collection.h"
-#include <iostream>
+#include <memory>
 
 namespace nb = nanobind;
 using namespace nb::literals;
@@ -42,32 +42,40 @@ CForecastOutputCollection::~CForecastOutputCollection() {
 }
 
 OutputVector CForecastOutputCollection::getVariable(int &i) {
-    int d;
+    int d = 0;
     forecast_output_collection_get_variable_size(&_ptr, &i, &d);
-    void **p = new void* [d];
-    forecast_output_collection_get_variable(&_ptr, p, &i, &d);
+
+    std::vector<void*> p(d);  // Remplace new[] / delete[]
+    forecast_output_collection_get_variable(&_ptr, p.data(), &i, &d);
+
     OutputVector v;
-    for (int i = 0; i < d; i++) {
-        COutput* w = new COutput(false);
-        w->_ptr = p[i];
-        v.push_back(w);
+    v.reserve(d);
+
+    for (void* ptr : p) {
+        auto w = std::unique_ptr<COutput>(new COutput(false));  // Utilisation de unique_ptr si possible
+        w->_ptr = ptr;
+        v.push_back(w.release());  // Transfert de propriété
     }
-    delete [] p;
+
     return v;
 }
 
 DatesVector CForecastOutputCollection::getDates() {
-    int d;
+    int d = 0;
     forecast_output_collection_get_dates_size(&_ptr, &d);
-    void **p = new void* [d];
-    forecast_output_collection_get_dates(&_ptr, p, &d);
+
+    std::vector<void*> p(d);  // Remplace new[] / delete[]
+    forecast_output_collection_get_dates(&_ptr, p.data(), &d);
+
     DatesVector v;
-    for (int i = 0; i < d; i++) {
-        CDatetime_f* w = new CDatetime_f(false);
-        w->_ptr = p[i];
-        v.push_back(w);
+    v.reserve(d);
+
+    for (void* ptr : p) {
+        auto w = std::unique_ptr<CDatetime_f>(new CDatetime_f(false));  // Utilisation de unique_ptr si possible
+        w->_ptr = ptr;
+        v.push_back(w.release());
     }
-    delete [] p;
+
     return v;
 }
 

@@ -137,7 +137,7 @@ class GroundwaterParameters(AbstractWrapper):
         return __reservoir
     
     @reservoirs.setter
-    def reservoirs(self, v: list) -> None:
+    def reservoirs(self, v: list[GroundwaterReservoir]) -> None:
         self._m.setReservoirs([vv._m for vv in v])
 
     @property

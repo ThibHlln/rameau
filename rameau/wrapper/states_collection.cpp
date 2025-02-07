@@ -17,6 +17,7 @@ Rameau. If not, see <https://www.gnu.org/licenses/>.
 */
 #include <nanobind/nanobind.h>
 #include "states_collection.h"
+#include <memory>
 
 namespace nb = nanobind;
 using namespace nb::literals;
@@ -43,27 +44,33 @@ CStatesCollection::~CStatesCollection() {
 }
 
 void CStatesCollection::setStates(StatesVector &v) {
-    int d = v.size();
-    void **p = new void* [d];
-    for (int i = 0; i < d; i++) {
-        p[i] = v[i]->_ptr;
+    std::vector<void*> p;
+    p.reserve(v.size());
+
+    for (auto &res : v) {
+        p.push_back(res->_ptr);
     }
-    states_collection_set_states(&_ptr, p, &d);
-    delete [] p;
+
+    int d = p.size();
+    states_collection_set_states(&_ptr, p.data(), &d);
 }
 
 StatesVector CStatesCollection::getStates() {
-    int d;
+    int d = 0;
     states_collection_get_states_size(&_ptr, &d);
-    void **p = new void* [d];
-    states_collection_get_states(&_ptr, p, &d);
+
+    std::vector<void*> p(d);  // Remplace new[] / delete[]
+    states_collection_get_states(&_ptr, p.data(), &d);
+
     StatesVector v;
-    for (int i = 0; i < d; i++) {
-        CStates * w = new CStates(false);
-        w->_ptr = p[i];
-        v.push_back(w);
+    v.reserve(d);
+
+    for (void* ptr : p) {
+        auto w = std::unique_ptr<CStates>(new CStates(false));  // Utilisation de unique_ptr si possible
+        w->_ptr = ptr;
+        v.push_back(w.release());  // Transfert de propriété
     }
-    delete [] p;
+
     return v;
 }
 

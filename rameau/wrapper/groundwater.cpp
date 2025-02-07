@@ -17,7 +17,7 @@ Rameau. If not, see <https://www.gnu.org/licenses/>.
 */
 #include <nanobind/nanobind.h>
 #include "groundwater.h"
-#include <iostream>
+#include <memory>
 
 namespace nb = nanobind;
 using namespace nb::literals;
@@ -101,27 +101,33 @@ int CGroundwater::getObservedReservoir() {
 }
 
 void CGroundwater::setReservoirs(GwResVector &v) {
-    int d = v.size();
-    void **p = new void* [d];
-    for (int i = 0; i < d; i++) {
-        p[i] = v[i]->_ptr;
+    std::vector<void*> p;
+    p.reserve(v.size());
+
+    for (auto &res : v) {
+        p.push_back(res->_ptr);
     }
-    groundwater_set_reservoirs(&_ptr, p, &d);
-    delete [] p;
+
+    int d = p.size();
+    groundwater_set_reservoirs(&_ptr, p.data(), &d);
 }
 
 GwResVector CGroundwater::getReservoirs() {
-    int d;
-    GwResVector v;
+    int d = 0;
     groundwater_get_reservoirs_size(&_ptr, &d);
-    void **p = new void* [d];
-    groundwater_get_reservoirs(&_ptr, p, &d);
-    for (int i = 0; i < d; i++) {
-        CGroundwaterReservoir* w = new CGroundwaterReservoir(false);
-        w->_ptr = p[i];
-        v.push_back(w);
+    
+    std::vector<void*> p(d);  // Remplace new[] / delete[]
+    groundwater_get_reservoirs(&_ptr, p.data(), &d);
+
+    GwResVector v;
+    v.reserve(d);  // Optimisation pour éviter les allocations multiples
+
+    for (void* ptr : p) {
+        auto w = std::unique_ptr<CGroundwaterReservoir>(new CGroundwaterReservoir(false));  // Utilisation de unique_ptr si possible
+        w->_ptr = ptr;
+        v.push_back(w.release());  // Transfert de propriété
     }
-    delete [] p;
+
     return v;
 }
 
