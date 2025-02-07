@@ -394,7 +394,9 @@ analys.out
 sensi_param.prn
 
 subprojects/datetime-fortran
-subprojects/nanobind
+subprojects/nanobind-2.4.0
+subprojects/packagecache
+subprojects/robin-map-1.3.0
 subprojects/test-drive
 subprojects/toml-f
 subprojects/stdlib
@@ -409,5 +411,4 @@ wheelhouse
 # doctest
 _build
 generated
-
 doc/api

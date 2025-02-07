@@ -11,6 +11,7 @@
 - Modify README
 - Adapt the code to be compatible with the GPL license
 - Drastically improve documentation
+- Pass nanobind to 2.4.0 available on meson WrapDB
 
 # Fixed
 - Fix problem when writing unbounded parameter in toml
