@@ -25,6 +25,7 @@ Rameau. If not, see <https://www.gnu.org/licenses/>.
 #include "optimization_settings.h"
 #include "simulation_settings.h"
 #include "forecast_settings.h"
+#include <nanobind/stl/unique_ptr.h>
 
 class CSimulation {
     private:
@@ -41,7 +42,7 @@ class CSimulation {
         CSimulationSettings getSimulationSettings();
         void run(int istart, int iend, bool update_param);
         void watertable_simulation(int istep);
-        CStatesCollection getStates(int istep);
+        std::unique_ptr<CStatesCollection> getStates(int istep);
         void setStates(CStatesCollection &v, int istep, bool only_levels);
 };
 

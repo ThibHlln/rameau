@@ -378,7 +378,7 @@ class Simulation():
 
         Returns
         -------
-        `pandas.DataFrame`
+        `StatesCollection`
         """
         return self._m.getStates(timestep)
 

@@ -83,9 +83,10 @@ class TestMultipleSimulationSelleMorvillers(unittest.TestCase):
         model.tree.watersheds[0].river.concentration_time.value = 2.5
         rainfall = model.get_input("rainfall")
         sim = model.run_simulation()
+        toto = sim.get_states(len(rainfall))
         self.assertEqual(
             sim.final_states.states[0].h_progressive,
-            sim.get_states(len(rainfall)).states[0].h_progressive
+            toto.states[0].h_progressive
         )
 
     def test_set_states(self):

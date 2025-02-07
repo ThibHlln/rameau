@@ -78,12 +78,10 @@ COutputCollection CSimulation::getOutputs() {
     return v;
 }
 
-CStatesCollection CSimulation::getStates(int istep) {
-    CStatesCollection* v = new CStatesCollection(true);
+std::unique_ptr<CStatesCollection> CSimulation::getStates(int istep) {
+    auto v = std::make_unique<CStatesCollection>(true);
     simulation_get_states(&_ptr, &v->_ptr, &istep);
-    CStatesCollection vv(false);
-    vv._ptr = v->_ptr;
-    return vv;
+    return v;
 }
 
 void CSimulation::setStates(CStatesCollection &v, int istep, bool only_levels) {

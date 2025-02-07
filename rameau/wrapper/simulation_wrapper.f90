@@ -218,13 +218,11 @@ contains
     subroutine simulation_get_states(ptr, ptr1, istep) bind(c)
         ! simulation => states
         type(c_ptr), intent(in) :: ptr
-        type(c_ptr), intent(inout) :: ptr1
+        type(c_ptr), intent(in) :: ptr1
         integer(c_int), intent(in) :: istep
 
         type(ptr_sim), pointer :: var
         type(states_collection), pointer :: var1
-
-        type(states_collection) :: sc
 
         call c_f_pointer(ptr, var)
         call c_f_pointer(ptr1, var1)
@@ -235,8 +233,6 @@ contains
             var%ptr%watershed_tree%nmax_prop &
         )
         call var%ptr%get_states(var1, istep)
-
-        ptr1 = c_loc(var1)
     end subroutine
 
     subroutine simulation_set_states(ptr, ptr1, istep, only_levels) bind(c)
