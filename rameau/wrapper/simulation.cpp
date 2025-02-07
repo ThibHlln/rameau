@@ -79,9 +79,11 @@ COutputCollection CSimulation::getOutputs() {
 }
 
 CStatesCollection CSimulation::getStates(int istep) {
-    CStatesCollection v(false);
-    simulation_get_states(&_ptr, &v._ptr, &istep);
-    return v;
+    CStatesCollection* v = new CStatesCollection(true);
+    simulation_get_states(&_ptr, &v->_ptr, &istep);
+    CStatesCollection vv(false);
+    vv._ptr = v->_ptr;
+    return vv;
 }
 
 void CSimulation::setStates(CStatesCollection &v, int istep, bool only_levels) {
