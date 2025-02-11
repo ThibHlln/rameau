@@ -1143,6 +1143,8 @@ contains
         integer :: ipos_pump_coef
         integer :: ipos_min_flow
         real :: r
+        
+        real, allocatable :: riverpumping(:)
 
         associate( &
             watershed => self%watershed_tree%watersheds(ibas), &
@@ -1199,12 +1201,18 @@ contains
                 watershed%river%area%value * 1e+3 * tmp / real(dt) ! mm/dt => m3/s and km2 => m2
         endif
 
-        if (allocated(self%riverpumping%data)) then
-            tmp = pack( &
-                    self%riverpumping%data( &
-                        self%iopti_start:self%iopti_end, ibas &
-                    ), y(self%iopti_start:self%iopti_end) /= nodata &
+        if (allocated(self%inputc%riverpumping%data)) then
+            allocate(riverpumping(size(self%inputc%riverpumping%data, dim=1)))
+            riverpumping = 0.0
+            do i = self%sim_opts%istarting_date, self%ntimestep
+                call watershed%pumping%river%pumping_budget( &
+                    self%inputc%riverpumping%data(i, ibas), riverpumping(i) &
                 )
+            enddo
+            tmp = pack( &
+                riverpumping(self%iopti_start:self%iopti_end), &
+                y(self%iopti_start:self%iopti_end) /= nodata &
+            )
             if (ipos_pump_coef > 0) then
                 ridge%x(ipos_pump_coef)%value = tmp
             else
@@ -1261,6 +1269,7 @@ contains
         integer :: ipos_base_level
         integer :: ipos_pump_coef
         real :: r
+        real, allocatable :: gwpumping(:)
 
         associate( &
             watershed => self%watershed_tree%watersheds(ibas), &
@@ -1317,11 +1326,17 @@ contains
         endif
 
         ! Pumping
-        if (allocated(self%groundwaterpumping%data)) then
+        if (allocated(self%inputc%groundwaterpumping%data)) then
+            allocate(gwpumping(size(self%inputc%groundwaterpumping%data, dim=1)))
+            gwpumping = 0.0
+            do i = self%sim_opts%istarting_date, self%ntimestep
+                call watershed%pumping%gw%pumping_budget( &
+                    self%inputc%groundwaterpumping%data(i, ibas), gwpumping(i) &
+                )
+            enddo
             tmp = pack( &
-                self%groundwaterpumping%data( &
-                    self%iopti_start:self%iopti_end, ibas &
-                ), y(self%iopti_start:self%iopti_end) /= nodata &
+                gwpumping(self%iopti_start:self%iopti_end), &
+                y(self%iopti_start:self%iopti_end) /= nodata &
             )
 
             if (ipos_pump_coef > 0) then
