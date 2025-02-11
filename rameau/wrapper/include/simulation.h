@@ -44,6 +44,7 @@ class CSimulation {
         void watertable_simulation(int istep);
         std::unique_ptr<CStatesCollection> getStates(int istep);
         void setStates(CStatesCollection &v, int istep, bool only_levels);
+        GetFloatNDArray2 getFlowLocal();
 };
 
 class COptiSimulation : public CSimulation {

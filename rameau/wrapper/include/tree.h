@@ -19,13 +19,13 @@ Rameau. If not, see <https://www.gnu.org/licenses/>.
 #include <nanobind/stl/string.h>
 #include <nanobind/stl/unordered_map.h>
 #include "watershed.h"
+#include "custom_type.h"
 
 namespace nb = nanobind;
 
 using WatershedVector = std::vector<CWatershed *>;
 using SetIntNDArray = nb::ndarray<int, nb::shape<3, -1>>;
 using GetIntNDArray = nb::ndarray<nb::numpy, int, nb::shape<3, -1>>;
-using GetIntNDArray2 = nb::ndarray<nb::numpy, int, nb::ndim<2>>;
 
 class CTree {
     private:
@@ -39,5 +39,5 @@ class CTree {
         WatershedVector getWatersheds();
         void setConnection(SetIntNDArray &v);
         GetIntNDArray getConnection();
-        GetIntNDArray2 getStepsToUpdate(int ibas);
+        GetFloatNDArray2 getStepsToUpdate(int ibas);
 };

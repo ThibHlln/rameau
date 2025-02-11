@@ -259,4 +259,32 @@ contains
         call var2%set_from_another_states(var1)
         call var%ptr%set_states(var2, istep, logical(only_levels))
     end subroutine
+
+    subroutine simulation_get_flow_local_size(ptr, d) bind(c)
+        type(c_ptr), intent(in) :: ptr
+        integer(c_int), intent(out) :: d(2)
+
+        type(ptr_sim), pointer :: var
+
+        call c_f_pointer(ptr, var)
+        if (allocated(var%ptr%flow_local)) then
+            d(:) = shape(var%ptr%flow_local)
+        else
+            d(:) = 0
+        endif
+    end subroutine
+
+    subroutine simulation_get_flow_local(ptr, d, val) bind(c)
+        type(c_ptr), intent(in) :: ptr
+        integer(c_int), intent(in) :: d(2)
+        real(c_float), intent(out) :: val(d(1), d(2))
+
+        type(ptr_sim), pointer :: var
+
+        call c_f_pointer(ptr, var)
+
+        if (allocated(var%ptr%flow_local)) then
+            val(:, :) = var%ptr%flow_local(:, :)
+        endif
+    end subroutine
 end module

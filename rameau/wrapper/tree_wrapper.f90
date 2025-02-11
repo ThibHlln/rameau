@@ -164,17 +164,17 @@ contains
 
         call var%get_step_to_update_size(ibas, n)
         d(1) = n
-        d(2) = 2
+        d(2) = 3
     end subroutine
 
     subroutine tree_get_steps_to_update(ptr, ibas, d, val) bind(c)
         type(c_ptr), intent(in) :: ptr
         integer(c_int), intent(in) :: ibas
         integer(c_int), intent(in) :: d(2)
-        integer(c_int), intent(out) :: val(d(1), d(2))
+        real(c_float), intent(out) :: val(d(1), d(2))
 
         type(tree), pointer :: var
-        integer :: val2(d(1), d(2))
+        real :: val2(d(1), d(2))
 
         call c_f_pointer(ptr, var)
 

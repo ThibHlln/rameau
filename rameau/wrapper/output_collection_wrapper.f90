@@ -203,6 +203,8 @@ contains
         type(output), pointer :: t1
         call c_f_pointer(ptr, t)
 
+        t1 => null()
+
         select case (i)
             case(0)
                 t1 => t%riverflow
@@ -246,6 +248,8 @@ contains
                 t1 => t%gw_overflow(k)
             case(20)
                 t1 => t%gw_state(k)
+            case(21)
+                t1 => t%riverflow_local
         end select
 
         ptr1 = c_loc(t1)

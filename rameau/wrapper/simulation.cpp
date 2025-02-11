@@ -38,6 +38,8 @@ extern "C" void simulation_set_states(void *ptr, void *ptr1, int *istep, bool *o
 extern "C" void opti_simulation_get_optimization_settings(void *ptr, void *ptr1);
 extern "C" void forecast_simulation_get_forecast_output_collection(void *ptr, void *ptr1);
 extern "C" void forecast_simulation_get_forecast_settings(void *ptr, void *ptr1);
+extern "C" void simulation_get_flow_local_size(void *ptr, int *d);
+extern "C" void simulation_get_flow_local(void *ptr, int *d, float *val);
 
 CSimulation::CSimulation() = default;
 CSimulation::CSimulation(bool alloc) : _alloc {alloc} {
@@ -96,6 +98,20 @@ void CSimulation::watertable_simulation(int istep) {
     simulation_watertable_simulation(&_ptr, &istep);
 }
 
+GetFloatNDArray2 CSimulation::getFlowLocal() {
+    int d[2];
+    simulation_get_flow_local_size(&_ptr, d);
+    float *arr = new float [d[0] * d[1]] {};
+    simulation_get_flow_local(&_ptr, d, arr);
+    size_t shape[2] = {size_t(d[0]), size_t(d[1])};
+    int64_t strides[2] = {1, d[0]};
+    nb::capsule owner(arr, [](void *p) noexcept {
+        delete[] (float *) p;
+    });
+    GetFloatNDArray2 v(arr, 2, shape, owner, strides);
+    return v;
+}
+
 COptiSimulation::COptiSimulation() = default;
 COptiSimulation::COptiSimulation(bool alloc) : _alloc {alloc} {
     if (_alloc) {
@@ -138,7 +154,8 @@ void init_simulation(nb::module_ &m) {
         .def("getStates", &CSimulation::getStates)
         .def("setStates", &CSimulation::setStates)
         .def("run", &CSimulation::run)
-        .def("watertable_simulation", &CSimulation::watertable_simulation);
+        .def("watertable_simulation", &CSimulation::watertable_simulation)
+        .def("getFlowLocal", &CSimulation::getFlowLocal);
     nb::class_<COptiSimulation, CSimulation>(m, "COptiSimulation")
         .def("getOptimizationSettings", &COptiSimulation::getOptimizationSettings);
     nb::class_<CForecastSimulation, COptiSimulation>(m, "CForecastSimulation")

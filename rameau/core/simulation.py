@@ -80,6 +80,7 @@ class Simulation():
             'exchanges_flow': 18,
             'groundwater_overflow': 19,
             'groundwater_state': 20,
+            'riverflow_local': 21,
         }
     }
 
@@ -254,8 +255,8 @@ class Simulation():
 
     def get_budget(
             self,
-            header_type: Literal["id", "name"] = "name",
             variables: List[str] = None,
+            header_type: Literal["id", "name"] = "name",
     ) -> pd.DataFrame:
         """Get the water balance.
 

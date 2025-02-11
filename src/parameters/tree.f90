@@ -141,16 +141,10 @@ contains
                     if (self%watersheds(jbas)%river%concentration%xrest /= 0.0) then
                         ires = ires + 1
                     endif
-
-                    if (self%watersheds(jbas)%river%concentration%xrest /= 1.0) then
-                        ires = ires + 1
-                    endif
+                    ires = ires + 1
                 enddo
 
-                if ( &
-                    (self%watersheds(jbas)%river%propagation%xrest /= 0.0) .and. &
-                    (self%watersheds(jbas)%river%propagation%xrest /= 1.0) &
-                )  then
+                if (self%watersheds(jbas)%river%propagation%xrest /= 0.0)  then
                     n_save(jbas) = n * 2
                 else
                     n_save(jbas) = n
@@ -191,7 +185,7 @@ contains
         class(tree), intent(inout) :: self
         integer, intent(in) :: id
         integer, intent(in) :: n2
-        integer, intent(out) :: res(n2, 2)
+        real, intent(out) :: res(n2, 3)
 
         integer :: i, j, n
         integer :: ires, jbas, iup, idown, ibas
@@ -202,12 +196,15 @@ contains
         integer, allocatable :: ind(:), ind2(:) ! Upstream indices
         integer, allocatable :: n_save(:)
         integer, allocatable :: itab(:, :)
+        real, allocatable :: cprop(:, :)
 
         allocate(n_save(self%nwatershed))
         allocate(itab(self%ntab, self%nwatershed))
+        allocate(cprop(self%ntab, self%nwatershed))
 
         n_save = 0
         itab = 0
+        cprop = 1.0
 
         tmp = findloc(self%watersheds%id_watershed, id)
         ibas = tmp(1)
@@ -236,43 +233,49 @@ contains
                     n = n_save(idown)
                 endif
 
+                associate( &
+                    jbas_conc => self%watersheds(jbas)%river%concentration, &
+                    jbas_prop => self%watersheds(jbas)%river%propagation &
+                )
                 ! Loop over basins
                 do j = 1, n
-                    if (self%watersheds(jbas)%river%concentration%xrest /= 0.0) then
+                    if (jbas_conc%xrest /= 0.0) then
                         ires = ires + 1
-                        iprop = itab(j, idown) + self%watersheds(jbas)%river%concentration%ifloor
-                        res(ires, :) = [self%watersheds(jbas)%id_watershed, iprop]
+                        iprop = itab(j, idown) + jbas_conc%ifloor
+                        res(ires, :) = [ &
+                            real(self%watersheds(jbas)%id_watershed), &
+                            real(iprop), &
+                            cprop(j, idown) * jbas_conc%xrest &
+                        ]
                     endif
 
-                    if (self%watersheds(jbas)%river%concentration%xrest /= 1.0) then
-                        ires = ires + 1
-                        iprop = itab(j, idown) + self%watersheds(jbas)%river%concentration%iceiling
-                        res(ires, :) = [self%watersheds(jbas)%id_watershed, iprop]
-                    endif
+                    ires = ires + 1
+                    iprop = itab(j, idown) + jbas_conc%iceiling
+                    res(ires, :) = [ &
+                        real(self%watersheds(jbas)%id_watershed), &
+                        real(iprop), &
+                        cprop(j, idown) * (1 - jbas_conc%xrest) &
+                    ]
                 enddo
 
                 ! Update itab for recursive search of propagation time.
-                if ( &
-                    (self%watersheds(jbas)%river%propagation%xrest /= 0.0) .and. &
-                    (self%watersheds(jbas)%river%propagation%xrest /= 1.0) &
-                )  then
+                if ((jbas_prop%xrest /= 0.0) .and. (jbas_prop%xrest /= 1.0))  then
                     do j = 1, n
-                        itab(j, jbas) = itab(j, idown) + self%watersheds(jbas)%river%propagation%ifloor
-                        itab(n + j, jbas) = itab(j, idown) + self%watersheds(jbas)%river%propagation%iceiling
+                        itab(j, jbas) = itab(j, idown) + jbas_prop%ifloor
+                        itab(n + j, jbas) = itab(j, idown) + jbas_prop%iceiling
+                        cprop(j, jbas) = cprop(j, idown) * jbas_prop%xrest
+                        cprop(n + j, jbas) = cprop(j, idown) * (1 - jbas_prop%xrest)
                     enddo
                     n_save(jbas) = n * 2
                 else
-                    if (self%watersheds(jbas)%river%propagation%xrest == 0.0) then
-                        do j = 1, n
-                            itab(j, jbas) = itab(j, idown) + self%watersheds(jbas)%river%propagation%ifloor
-                        enddo
-                    else if (self%watersheds(jbas)%river%propagation%xrest == 1.0) then
-                        do j = 1, n
-                            itab(j, jbas) = itab(j, idown) + self%watersheds(jbas)%river%propagation%iceiling
-                        enddo
-                    endif
+                    ! Means prop time is integer value and ifloor == iceiling
+                    do j = 1, n
+                        itab(j, jbas) = itab(j, idown) + jbas_prop%ifloor
+                        cprop(j, jbas) = cprop(j, idown) * (1 - jbas_prop%xrest)
+                    enddo
                     n_save(jbas) = n
                 endif
+                end associate
             end do
 
             ! Update ind with upstream indices
