@@ -185,7 +185,7 @@ contains
         class(tree), intent(inout) :: self
         integer, intent(in) :: id
         integer, intent(in) :: n2
-        real, intent(out) :: res(n2, 3)
+        real, intent(out) :: res(n2, 5)
 
         integer :: i, j, n
         integer :: ires, jbas, iup, idown, ibas
@@ -193,6 +193,7 @@ contains
         integer :: nupstream
         integer :: nind
         integer :: iprop
+        real :: my_cprop, my_itab
         integer, allocatable :: ind(:), ind2(:) ! Upstream indices
         integer, allocatable :: n_save(:)
         integer, allocatable :: itab(:, :)
@@ -239,39 +240,47 @@ contains
                 )
                 ! Loop over basins
                 do j = 1, n
+                    my_cprop = cprop(j, idown)
+                    my_itab = real(itab(j, idown))
                     if (jbas_conc%xrest /= 0.0) then
                         ires = ires + 1
-                        iprop = itab(j, idown) + jbas_conc%ifloor
+                        iprop = itab(j, idown) + jbas_conc%iceiling
                         res(ires, :) = [ &
                             real(self%watersheds(jbas)%id_watershed), &
                             real(iprop), &
-                            cprop(j, idown) * jbas_conc%xrest &
+                            cprop(j, idown) * jbas_conc%xrest, &
+                            my_itab, &
+                            my_cprop &
                         ]
+                        my_cprop = -1.0
+                        my_itab = -1.0
                     endif
 
                     ires = ires + 1
-                    iprop = itab(j, idown) + jbas_conc%iceiling
+                    iprop = itab(j, idown) + jbas_conc%ifloor
                     res(ires, :) = [ &
                         real(self%watersheds(jbas)%id_watershed), &
                         real(iprop), &
-                        cprop(j, idown) * (1 - jbas_conc%xrest) &
+                        cprop(j, idown) * (1 - jbas_conc%xrest), &
+                        my_itab, &
+                        my_cprop &
                     ]
                 enddo
 
                 ! Update itab for recursive search of propagation time.
-                if ((jbas_prop%xrest /= 0.0) .and. (jbas_prop%xrest /= 1.0))  then
+                if (jbas_prop%xrest /= 0.0)  then
                     do j = 1, n
                         itab(j, jbas) = itab(j, idown) + jbas_prop%ifloor
                         itab(n + j, jbas) = itab(j, idown) + jbas_prop%iceiling
-                        cprop(j, jbas) = cprop(j, idown) * jbas_prop%xrest
-                        cprop(n + j, jbas) = cprop(j, idown) * (1 - jbas_prop%xrest)
+                        cprop(j, jbas) = cprop(j, idown) * (1 - jbas_prop%xrest)
+                        cprop(n + j, jbas) = cprop(j, idown) * jbas_prop%xrest
                     enddo
                     n_save(jbas) = n * 2
                 else
                     ! Means prop time is integer value and ifloor == iceiling
                     do j = 1, n
                         itab(j, jbas) = itab(j, idown) + jbas_prop%ifloor
-                        cprop(j, jbas) = cprop(j, idown) * (1 - jbas_prop%xrest)
+                        cprop(j, jbas) = cprop(j, idown)
                     enddo
                     n_save(jbas) = n
                 endif

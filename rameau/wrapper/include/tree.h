@@ -40,4 +40,5 @@ class CTree {
         void setConnection(SetIntNDArray &v);
         GetIntNDArray getConnection();
         GetFloatNDArray2 getStepsToUpdate(int ibas);
+        int getInt(int &id);
 };
