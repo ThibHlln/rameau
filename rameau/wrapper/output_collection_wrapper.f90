@@ -250,6 +250,8 @@ contains
                 t1 => t%gw_state(k)
             case(21)
                 t1 => t%riverflow_local
+            case(22)
+                t1 => t%riverpump_deficit
         end select
 
         ptr1 = c_loc(t1)

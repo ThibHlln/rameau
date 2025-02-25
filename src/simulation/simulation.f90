@@ -588,7 +588,13 @@ contains
         if (allocated(self%riverpumping%data)) then
             flow = flow + &
                 watershed%pumping%river%coefficient%value * self%riverpumping%data(istep, ibas)
+            self%outputc%riverpump_deficit%data(istep, ibas) = 0.0
+            if (flow < 0.0) then
+                self%outputc%riverpump_deficit%data(istep, ibas) = - flow
+                flow = max(flow, 0.0)
+            endif
         endif
+
         if (flow < watershed%river%minimum_riverflow%value) then
             flow = watershed%river%minimum_riverflow%value
         endif

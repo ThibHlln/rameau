@@ -51,6 +51,7 @@ module mod_output_collection
         type(output) :: h_soil
 
         type(output) :: riverflow_local
+        type(output) :: riverpump_deficit
 
         type(output), allocatable :: baseflow(:)
         type(output), allocatable :: drainage(:)
@@ -113,6 +114,7 @@ contains
         call self%riverflow%init(ntimestep, nwatershed)
         call self%riverflow_local%init(ntimestep, nwatershed)
         self%riverflow%nodata = -2.
+        call self%riverpump_deficit%init(ntimestep, nwatershed)
 
         call self%watertable%init(ntimestep, nwatershed)
         self%watertable%nodata = 9999.
@@ -178,6 +180,7 @@ contains
 
         self%riverflow%data = 0.0
         self%riverflow_local%data = 0.0
+        self%riverpump_deficit%data = 0.0
 
         self%watertable%data = 0.0
         do i = 1, size(self%gw_state)
