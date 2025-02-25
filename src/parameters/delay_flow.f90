@@ -47,8 +47,8 @@ contains
         integer, intent(in) :: current_step
 
         if (self%time%value > 0) then
-            delayed_flow =  self%xrest * flow(current_step - self%ifloor)
-            delayed_flow = delayed_flow + (1 - self%xrest) * flow(current_step - self%iceiling)
+            delayed_flow =  (1 - self%xrest) * flow(current_step - self%ifloor)
+            delayed_flow = delayed_flow + self%xrest * flow(current_step - self%iceiling)
         else
             delayed_flow = flow(current_step)
         endif
