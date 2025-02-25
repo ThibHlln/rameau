@@ -532,7 +532,8 @@ contains
                     (size(watershed_tree%watersheds(j)%meteo%zones) > size(arr, dim=2)) .or. &
                     (maxval(watershed_tree%watersheds(j)%meteo%zones) > size(arr, dim=2)) .or. &
                     (minval(watershed_tree%watersheds(j)%meteo%zones) < 1)) then
-                        write(message, "(A, I0)") "Error in meteo.zones for watershed ", j
+                        write(message, "(A, I0)") "Error in meteo.columns for watershed ", j
+                        print*, watershed_tree%watersheds(j)%meteo%zones
                         call fatal_error(error, trim(message))
                         return
                 endif
