@@ -190,7 +190,7 @@ class InputCollection(AbstractWrapper):
                 var = Input(data=var.to_numpy(), dates=var.index)
             else:
                 var = Input(data=var.to_numpy(), **kwargs)
-        else:
+        elif not isinstance(var, Input):
             raise TypeError(f"Type {type(var)} not allowed.")
 
         return var
