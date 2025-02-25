@@ -17,7 +17,6 @@ Rameau. If not, see <https://www.gnu.org/licenses/>.
 */
 #include <nanobind/nanobind.h>
 #include <model.h>
-#include <memory>
 
 namespace nb = nanobind;
 using namespace nb::literals;

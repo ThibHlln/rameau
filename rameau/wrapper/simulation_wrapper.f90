@@ -68,6 +68,7 @@ contains
 
         type(ptr_sim), pointer :: var
         call c_f_pointer(ptr, var)
+        deallocate(var%ptr)
         deallocate(var)
     end subroutine
 
