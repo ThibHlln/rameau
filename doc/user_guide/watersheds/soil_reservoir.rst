@@ -11,9 +11,9 @@ calculate the effective rainfall |RE| (mm), the |AET| |EA| (mm) and the |UPET|
 |EU| (mm) of the watershed. |HS| (mm) is the water level reservoir (soil
 moisture storage).
 
-In |rameau|, there are actually two models to compute |HS|: the Thornthwaite
-model :cite:p:`1948:thornthwaite_approach` and the GR3 model
-:cite:p:`1989:edijatno_model`.
+In |rameau|, there are actually two approaches to compute |HS|: the
+Thornthwaite approach :cite:p:`1948:thornthwaite_approach` and the GR3
+approach :cite:p:`1989:edijatno_model`.
 
 .. _soil_reservoir_parameters:
 
@@ -23,10 +23,10 @@ Physical parameters
 Soil capacity of the Thornthwaite reservoir
 -------------------------------------------
 
-The soil water holding capacity |CT| (mm) is the maximum water level allowed in the
-soil reservoir.
+The soil water holding capacity |CT| (mm) is the maximum water level allowed
+in the soil reservoir.
 
-Should be estimated. Default to 70 mm.
+Should be optimised. Default value is 70 mm.
 
 .. code-block:: toml
 
@@ -36,10 +36,10 @@ Should be estimated. Default to 70 mm.
 Soil capacity of the progressive reservoir
 ------------------------------------------
 
-The soil water holding capacity |CG| (mm) is the maximum water level allowed in the
-soil reservoir.
+The soil water holding capacity |CG| (mm) is the maximum water level allowed
+in the soil reservoir.
 
-Should be estimated. Default to 70 mm.
+Should be optimised. Default value is 70 mm.
 
 .. code-block:: toml
 
@@ -49,10 +49,10 @@ Should be estimated. Default to 70 mm.
 Exponential decrease of |PET|
 -----------------------------
 
-If true, the GR3 formulation to compute |AET| is triggered only if the reservoir
-saturation is lower than 50% of his capacity.
+If true, the GR3 formulation to compute |AET| is triggered only if the
+reservoir saturation is lower than 50% of its capacity.
 
-Default to false.
+Default value is false.
 
 .. code-block:: toml
 
@@ -65,7 +65,7 @@ Calculating effective rainfall
 Thornthwaite model
 ------------------
 
-If |R| > |EP|. Then
+If |R| > |EP|, then
 
 .. math::
 
@@ -98,8 +98,8 @@ Conversely, if |EP| > |R| then
 GR3 model
 ---------
 
-If |R| > |EP|, the amount of water that feeds the soil reservoir over a time
-step is equal to :math:`R'= R - E_P`. Then, |RE| (mm) is computed as
+If |R| > |EP|, the amount of water that feeds into the soil reservoir over a
+time step is equal to :math:`R'= R - E_P`. Then, |RE| (mm) is computed as
 follows:
 
 .. math::
@@ -138,7 +138,7 @@ Conversely, if |R| < |EP|, the soil reservoir is subject to the
 
     E_A = \frac{H_s}{C_g} \left (2 - \frac{H_s}{C_g} \right )E'.
 
-For an elementary change of |PET| :math:`dE` the reduction of |HS|
+For an elementary change of |PET| :math:`dE`, the reduction of |HS|
 is expressed as follows :cite:p:`1995:makhlouf_relation`:
 
 .. math::
@@ -157,7 +157,7 @@ By integrating this equation over the time step |Deltat| (s)
                 \tanh \left (\frac{E'}{C_g} \right )
         }
 
-and then, to be sure that |HS| is always positive:
+and then, to make sure that |HS| is always positive:
 
 .. math::
 
@@ -166,19 +166,19 @@ and then, to be sure that |HS| is always positive:
     E_U & = E_P - E_A.
 
 In |rameau|, it is possible to trigger the |AET| decrease depending on 
-the reservoir saturation only when this later is lower than 50% of 
-his capacity. In this case, we have:
+the reservoir saturation only when it is below 50% of its capacity.
+In this case, we have:
 
 .. math:: 
 
     C^{50}_g = 0.5C_g
 
 If :math:`H_s(t) > C^{50}_g`, |PET| is fully satisfied similarly to the
-Thornthwaite model:
+Thornthwaite approach:
 
 .. math::
 
     H_s(t + \Delta t)= H_s(t) - E'
 
-Else, :math:`H_s(t + \Delta t)` is computed using Equation :eq:`eq_s2` replacing
-|CG| by :math:`C^{50}_g`.
+Else, :math:`H_s(t + \Delta t)` is computed using Equation :eq:`eq_s2`
+replacing |CG| with :math:`C^{50}_g`.

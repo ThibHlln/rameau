@@ -2,9 +2,9 @@ User guide
 ==========
 
 In this user guide, you will find detailed descriptions and examples that
-describe how to create, run and analysing hydrological model with |rameau|.
+describe how to create, run, and analyse hydrological models with |rameau|.
 
-These notes take up elements already described in
+These notes take elements already described in
 :cite:t:`1984:roche_simulation`, :cite:t:`2014:thiery_gardenia` and 
 :cite:t:`2018:thiery_logiciel`.
 

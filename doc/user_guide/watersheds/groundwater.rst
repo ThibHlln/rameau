@@ -14,7 +14,7 @@ the groundwater reservoir water level.
 Groundwater reservoirs can be chained together to form a Nash
 cascade. In practice, most configurations use either a single groundwater
 reservoir or two groundwater reservoirs, with the second reservoir simulating
-deep aquifers with slow flows.
+deeper aquifers with slower flows.
 
 .. _groundwater_parameters:
 
@@ -24,11 +24,11 @@ Physical parameters
 Baseflow halflife time
 ----------------------
 
-The baseflow halflife time |tGB| (months) is the time after which, in the absence of
-recharge, the flow rate flowing to the river is halved. A 0 value means no
-baseflow will be produced by the reservoir.
+The baseflow halflife time |tGB| (months) is the time after which, in the
+absence of recharge, the flow rate towards the river is halved. A value of
+zero means no baseflow will be produced by the reservoir.
 
-Should be estimated. Default value to 2 months.
+Should be optimised. Default value is 2 months.
 
 .. code-block:: toml
 
@@ -37,8 +37,8 @@ Should be estimated. Default value to 2 months.
 
 .. note::
 
-    Common values depend on the dynamic that the groundwater reservoir
-    is supposed to reproduce. For unsaturated water table (i.e. first groundwater
+    Common values depend on the dynamics that the groundwater reservoir is
+    supposed to reproduce. For unsaturated water table (i.e. first groundwater
     reservoir) :
 
     * 2 months for river flow calculations
@@ -49,35 +49,35 @@ Should be estimated. Default value to 2 months.
     * 3.5 mois for river flow calculations
     * 4 à 8 mois for sources or large-scale unsaturated groundwater level evolutions
 
-    This parameter should be at least equal to the same parameter of the
-    upperlying groundwater reservoir. 
+    The value for this parameter should at least be equal to the value
+    for the parameter of the overlying groundwater reservoir.
 
 
 Drainage halflife time
 ----------------------
 
 The drainage halflife time |tGD| (months) is the time after which, in the
-absence of recharge, the flow rate flowing to the underlying groundwater
-reservoir is halved. A 0 value means no drainage will be produced by the
+absence of recharge, the flow rate towards the underlying groundwater
+reservoir is halved. A value of zero means no drainage will be produced by the
 reservoir. If no underlying reservoir is defined, the flow get out of the system.
 
-Should be estimated only with an underlying groundwater reservoir. Default value
-to 1 month.
+Should be optimised only with an underlying groundwater reservoir. Default value
+is 1 month.
 
 .. code-block:: toml
 
     [watershed.1]
     groundwater.1.halflife_drainage = { value = 1.0, lower = 0.001, upper = 15.0, opti = false, sameas = 0 }
 
-Exchanges with outside
-----------------------
+External exchanges
+------------------
 
-Factor |FG| (%) used to calculate groundwater exchanges with the outside world,
-i.e. the import or export of groundwater flows. These exchanges may, for
-example, be a contribution from a deep aquifer. This parameter is only used to
-calculate river flow.
+Factor |FG| (%) used to calculate groundwater exchanges through the boundaries
+of the hydrographic watershed, i.e. the import or export of groundwater flows.
+These exchanges may, for example, be a contribution from a deep aquifer. This
+parameter is only used to calculate river flow.
 
-Should be estimated in a second step. Default value to 0.0.
+Should be optimised in a second phase. Default value is 0.0.
 
 .. code-block:: toml
 
@@ -90,7 +90,7 @@ Overflow threshold
 Overflow threshold |HO| (mm). If :math:`H_g > H_o`, an overflow occurs. If
 equal to zero, overflow is deactivated.
 
-Should be estimated. Default value to 0.0.
+Should be optimised. Default value is 0.0.
 
 .. code-block:: toml
 
@@ -101,9 +101,10 @@ Overflow halflife time
 ----------------------
 
 Overflow half-life time |tTO| (|timestep|). It controls the response time of the
-reservoir level decrease due to overflow. A 0 value means instantenous overflow.
+reservoir level decrease due to overflow. A value of zero means instantaneous
+overflow.
 
-Should be estimated. Default value to 0.0.
+Should be estimated. Default value is 0.0.
 
 .. code-block:: toml
 
@@ -115,11 +116,11 @@ Base level
 
 The groundwater base level |HB| (m) is the groundwater level that would be
 reached after an infinite time in the absence of any recharge. This parameter
-can be estimated either by regression or using bound-constrainted iterative
+can be estimated either by regression or using a bound-constrained iterative
 method. See `optimization_parameters <:ref:_optimization_parameters>`_ for more
 details.
 
-Should be estimated if parameter estimations rely on observed groundwater
+Should be optimised if parameters estimation rely on observed groundwater
 levels. 
 
 .. code-block:: toml
@@ -131,7 +132,7 @@ levels.
 Storage coefficient
 -------------------
 
-Storage coefficient of the aquifer |S| (%). Default value to 10%.
+Storage coefficient of the aquifer |S| (%). Default value is 10%.
 
 .. code-block:: toml
 
@@ -163,13 +164,14 @@ Calculating baseflow and drainage
     u_b & = \frac{H}{\tau_b} \\
     u_d & = \frac{H}{\tau_d}
 
-with :math:`u_b` (|mm/s|) the instantaneaous baseflow flowing in the river and
-:math:`u_d` (|mm/s|) the instantaneaous drainage eventually flowing in 
+with :math:`u_b` (|mm/s|) the instantaneous baseflow flowing towards the river
+and :math:`u_d` (|mm/s|) the instantaneous drainage eventually flowing towards
 the underlying groundwater reservoir.
 
-:math:`\tau_b` (s) and :math:`\tau_d` (s) are two time constant defining the
+:math:`\tau_b` (s) and :math:`\tau_d` (s) are two time constants defining the
 exponential decay of the groundwater reservoir water level. They are related to
-the half-life time parameters |tGB| (month) and |tGD| (month) through the relationship:
+the half-life time parameters |tGB| (month) and |tGD| (month) through the
+relationships:
 
 .. math::
 
@@ -177,7 +179,7 @@ the half-life time parameters |tGB| (month) and |tGD| (month) through the relati
     \tau_d = (30.41 \cdot 86400)\frac{t_{1/2}^d}{\ln(2)}
 
 In |rameau|, a sudden inflow of flow :math:`q_f` (mm) coming in the form of a
-Dirac fed the groundwater reservoir at the beginning of each time step of
+Dirac feeds the groundwater reservoir at the beginning of each time step of
 duration |Deltat|. This flow is either seepage |qs| from the transfer reservoir
 for the uppermost groundwater reservoir, or drainage |qd| from the upper
 groundwater reservoir for the subsequent groundwater reservoirs. :math:`H_0` is
@@ -224,12 +226,12 @@ Similarly:
 
 .. math::
 
-    q_d = \H_0\frac{\tau_d}{T_g}
+    q_d = H_0\frac{\tau_d}{T_g}
 
 Overflow |qto| (mm) may occur if :math:`H_o > 0`. In this case, if
 :math:`H(\Delta t) > H_o`, overflow occurs according to a linear exponential
-draining of half-life time |tTO| (|timestep|) and :math:`H(\Delta t)` is updated
-in consequence:
+drainage of half-life time |tTO| (|timestep|) and :math:`H(\Delta t)` is updated
+consequently:
 
 .. math::
 
@@ -249,8 +251,8 @@ added or removed from baseflow:
 
     q_x = \max (0.1\alpha_bq_b, -q_b)
 
-Calculatting groundwater level
-==============================
+Calculating groundwater level
+=============================
 
 Groundwater level |H| (m) is computed as follows:
 

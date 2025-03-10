@@ -5,10 +5,10 @@ Pumping
 =======
 
 To activate pumping, the user needs to provide pumping data as inputs to the
-model. It is recommanded to provide pumping data in |m3/s| but other units are
+model. It is recommended to provide pumping data in |m3/s| but other units are
 possible as long as the user provides an adapted pumping coefficient.
 
-A Nash model with two linear reservoirs is used to introduce a time delay to the
+A Nash model with two linear reservoirs is used to introduce a time delay in the
 pumping time series. These two reservoirs are characterized by their own
 half-life time constant.
 

@@ -5,13 +5,13 @@ Stream network
 ==============
 
 Stream network uses the concept of Strahler stream order
-:cite:p:`1957:strahler_quantitative`. The stream order is a positive whole number
-used in geomorphology and hydrology to indicate the level
+:cite:p:`1957:strahler_quantitative`. The stream order is a positive whole
+number used in geomorphology and hydrology to indicate the level
 of branching in a river system.
 
-|rameau| needs informations about the branching system between watersheds to
-build the stream network. The user can provide these informations by creating a
-simple text file with two column. This text file is called the branch tree file.
+|rameau| needs information about the branching system between watersheds to
+build the stream network. The user can provide this information by creating a
+simple text file with two columns. This text file is called the branch tree file.
 
 Branch tree file
 ================
@@ -19,11 +19,12 @@ Branch tree file
 The branch tree file starts with a free header that is skipped during a
 simulation run. In the first column, the user assigns a whole positive number
 to each watershed which will be used as an identifier. These identifiers need
-not to be ordered, but must be unique.
+not be ordered, but must be unique.
 
 In the second column, the user fills in the identifier corresponding to the
 downstream watershed of the associated identifier in the first column on the
-same line. A 0 value in the second column means the outlet of the watershed.
+same line. A value of zero in the second column means the outlet of the
+watershed.
 
 A simple example is shown below:
 

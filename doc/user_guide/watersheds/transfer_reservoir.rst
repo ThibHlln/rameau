@@ -22,7 +22,7 @@ The runoff/seepage ratio height |HR| (mm) is the water level for which surface
 runoff and infiltration are equal. For example, if |HT| is equal to :math:`n`
 times |HR|, surface runoff is equal to :math:`n` times infiltration.
 
-Should be estimated. Default value to 70 mm.
+Should be optimised. Default value is 70 mm.
 
 .. code-block:: toml
 
@@ -33,13 +33,13 @@ Transfer halflife time
 ----------------------
 
 Transfer reservoir halflife time |tT| (months). This parameter characterizes the
-respose time between an effective rainfall and an increase in the river flow
+response time between an effective rainfall and an increase in the river flow
 slow component. Common values are:
 
 * 0.5 months for rapid river flows
 * 1 to 5 months for sources or deep groundwater level evolutions.
 
-Should be estimated. Default to 1 month.
+Should be optimised. Default value is 1 month.
 
 .. code-block:: toml
 
@@ -56,13 +56,13 @@ Fate of overflow.
     =================  =========================================
     ``'no'``           Overflow is directly added to the river
                        flow.
-    ``'loss'``         Overflow quit the system.
+    ``'loss'``         Overflow leaves the system.
 
-    ``'groundwater'``  Oveflow is added to the baseflow
+    ``'groundwater'``  Overflow is added to the baseflow
                        component of the river flow.
     =================  =========================================
 
-Default to "no".
+Default value is "no".
 
 .. code-block:: toml
 
@@ -75,7 +75,7 @@ Overflow threshold
 Overflow threshold |HO| (mm). If |HT| > |HO| threshold, an overflow occurs. If
 equal to zero, overflow is deactivated. 
 
-Default to 0.
+Default value is 0.
 
 .. code-block:: toml
 
@@ -86,9 +86,10 @@ Overflow halflife time
 ----------------------
 
 Overflow half-life time |tTO| (|timestep|). It controls the response time of the
-reservoir level decrease due to overflow. A 0 value means instantenaous overflow.
+reservoir level decrease due to overflow. A value of zero means instantaneous
+overflow.
 
-Default to 0.
+Default value is 0.
 
 .. code-block:: toml
 
@@ -98,7 +99,7 @@ Default to 0.
 Calculation of surface runoff and seepage
 =========================================
 
-Instanteneous runoff :math:`u_r` (|mm/s|) and seepage
+Instantaneous runoff :math:`u_r` (|mm/s|) and seepage
 :math:`u_s` (|mm/s|) take place simultaneously according to
 two types of reservoir draining:
 
@@ -107,14 +108,14 @@ two types of reservoir draining:
     u_r &= \frac{H_T^2}{\tau H_R} \\
     u_s &= \frac{H_T}{\tau}
 
-:math:`\tau` (s) is a time constante defining the exponential decay of |HT|.
+:math:`\tau` (s) is a time constant defining the exponential decay of |HT|.
 :math:`\tau` is related to |tT| through the relationship:
 
 .. math::
 
     \tau = (30.41 \cdot 86400)\frac{t^{1/2}_t}{\ln(2)}.
 
-|HT| decreases during a time step according to the following equation:
+|HT| decreases over a time step according to the following equation:
 
 .. math::
     :label: eq:H
@@ -133,7 +134,7 @@ Dirac. :math:`H_0` is the value of |HT| at the beginning of the time step
 
 Overflow |qto| (mm) may occur if |HO| > 0. In this case, if :math:`H_0 > H_o`,
 overflow occurs according to a linear exponential draining of half-life time
-|tTO| (|timestep|) and :math:`H_0` is updated in consequence:
+|tTO| (|timestep|) and :math:`H_0` is updated consequently:
 
 .. math::
 
@@ -168,7 +169,7 @@ with:
 
     T_h = \frac{1}{1 - \exp \left(-\frac{\Delta t}{\tau} \right)}.
 
-At last, mass conservation gives:
+Finally, mass conservation gives:
 
 .. math::
 

@@ -9,9 +9,9 @@ Correction parameters
 Correction factor of elementary drainage area 
 ---------------------------------------------
 
-Elementary drainage area correction factor |FA| (-). Should be estimated only
+Elementary drainage area correction factor |FA| (-). Should only be estimated
 when drainage area is poorly known (e.g. loss in karstic watershed, multiple
-watershed outlets, water source supply). Default value to 1.0.
+watershed outlets, water source supply). Default value is 1.0.
 
 .. code-block:: toml
 
@@ -24,8 +24,8 @@ Correction factor of rainfall
 Rainfall correction factor |FR| (%) designed to compensate for any poor
 representativeness of observed rainfall data obtained from scattered
 meteorological stations. This correction is applied at all time steps. Should be
-estimated only when rainfall is poorly known (e.g. mountainous areas). Default
-value to 0.0.
+optimised only when rainfall is poorly known (e.g. mountainous areas). Default
+value is 0.0.
 
 .. code-block:: toml
 
@@ -37,7 +37,7 @@ Correction factor of |PET|
 
 |PET| correction factor |FE| (%) designed to compensate for any poor
 representativeness of observed |PET| data obtained from scattered meteorological
-stations. This correction is applied at all time steps. Default value to 0.0.
+stations. This correction is applied at all time steps. Default value is 0.0.
 
 .. code-block:: toml
 
