@@ -615,16 +615,23 @@ contains
         )
 
         if (self%watershed_tree%ngw_reservoir > 0) then
-            oc%watertable%data(istep, ibas) = watershed%gw%base_level%value + &
-                oc%gw_state(nres)%data(istep, ibas) * 0.1 & ! mm to m
-                / watershed%gw%storage%coefficient%value
+            if (watershed%gw%storage%coefficient%value > 0.0) then
+                oc%watertable%data(istep, ibas) = watershed%gw%base_level%value + &
+                    oc%gw_state(nres)%data(istep, ibas) * 0.1 & ! mm to m
+                    / watershed%gw%storage%coefficient%value
+            else
+                oc%watertable%data(istep, ibas) = oc%watertable%nodata
+            endif
         else
+            oc%watertable%data(istep, ibas) = oc%watertable%nodata
             return
         endif
         
         if (allocated(self%groundwaterpumping%data)) then
-            oc%watertable%data(istep, ibas) = oc%watertable%data(istep, ibas) + &
-                watershed%pumping%gw%coefficient%value * self%groundwaterpumping%data(istep, ibas)
+            if (oc%watertable%data(istep, ibas) /= oc%watertable%nodata) then
+                oc%watertable%data(istep, ibas) = oc%watertable%data(istep, ibas) + &
+                    watershed%pumping%gw%coefficient%value * self%groundwaterpumping%data(istep, ibas)
+            endif
         endif
 
         end associate
