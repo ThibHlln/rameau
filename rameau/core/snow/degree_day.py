@@ -33,11 +33,11 @@ class DegreeDayParameters(AbstractWrapper):
     ----------
     coefficient : `dict` or `Parameter`, optional
         Amount of melt that occurs per positive degree day
-        (:math:`\mathrm{mm.°C^{-1}.day^{-1}})`
+        (:math:`\mathrm{mm.°C^{-1}.day^{-1}}`).
 
     temperature : `dict` or `Parameter`, optional
-        Threshold temperature above which all rainfall is assumed to fall
-        as snow (°C)
+        Temperature threshold above which all rainfall is assumed to fall
+        as snow (°C).
 
     Returns
     -------
@@ -73,7 +73,7 @@ class DegreeDayParameters(AbstractWrapper):
     @wrap_property(Parameter)
     def coefficient(self) -> Parameter:
         """Amount of melt that occurs per positive degree day
-        (:math:`\mathrm{mm.°C^{-1}.day^{-1}})`.
+        (:math:`\mathrm{mm.°C^{-1}.day^{-1}}`).
 
         Returns
         -------
@@ -88,7 +88,7 @@ class DegreeDayParameters(AbstractWrapper):
     @property
     @wrap_property(Parameter)
     def temperature(self) -> Parameter:
-        """Threshold temperature above which all rainfall is assumed to fall
+        """Temperature threshold above which all rainfall is assumed to fall
         as snow (°C).
 
         Returns

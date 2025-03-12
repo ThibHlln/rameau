@@ -113,7 +113,7 @@ class GroundwaterReservoir(AbstractWrapper):
 
     @property
     def h(self) -> float:
-        """Groundwater reservoir level (mm)
+        """Groundwater reservoir level (mm).
 
         Returns
         -------
@@ -130,15 +130,15 @@ class GroundwaterReservoir(AbstractWrapper):
             seepage: float,
             deltat: float = 86400
         ) -> dict:
-        """Grounwater transfer function
+        """Groundwater transfer function.
 
         Parameters
         ----------
         seepage : `float`
-            Seepage (mm)
+            Seepage (mm).
         
         deltat : `float`, optional
-            Time step duration (s)
+            Time step duration (s).
 
         Returns
         -------
@@ -146,10 +146,10 @@ class GroundwaterReservoir(AbstractWrapper):
             Output fluxes with keys:
 
             ``'baseflow'``
-                River baseflow (mm)
+                River baseflow (mm).
             ``'drainage'``
-                Drainage flowing through the eventual deeper groundwater reservoirs (mm)
+                Drainage potentially flowing towards deeper groundwater reservoirs (mm).
             ``'overflow'``
-                Overflow (mm)
+                Overflow (mm).
         """
         return self._m.transfer(seepage, int(deltat))

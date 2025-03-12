@@ -15,7 +15,7 @@
 # Rameau. If not, see <https://www.gnu.org/licenses/>.
 #
 """
-Input collection
+Input collection.
 """
 from __future__ import annotations
 
@@ -34,8 +34,7 @@ from rameau.core._utils import _build_type, wrap_property
 InputType = Optional[Union[np.ndarray, Input, pd.DataFrame]]
 
 class _InputDescriptor():
-    """
-    Input descriptor
+    """Input descriptor
     """
     def __init__(self, id, doc):
         self._id = id
@@ -55,45 +54,45 @@ class _InputDescriptor():
             instance._m.setInput(value._m, self._id)
 
 class InputCollection(AbstractWrapper):
-    """
-    Collection of `Input` representing either meteorological, observations, or
-    pumping data time series for a given set of watersheds.
+    """Collection of `Input` representing either meteorological, observations,
+    or pumping data time series for a given set of watersheds.
 
-    Data are passed to the constructor by keyword arguments which names refering
+    Data are passed to the constructor by keyword arguments whose names refer
     to the data types to store (e.g. rainfall, riverflow observations, etc.).
-    Keyword arguments accept `Input`, `ndarray` or `DataFrame`. In the case of
-    `ndarray` or `DataFrame`, data is converted into `Input` in the constructor.
+    Keyword arguments accept `Input`, `numpy.ndarray` or `pandas.DataFrame`.
+    In the case of `numpy.ndarray` or `pandas.DataFrame`, data is converted
+    into `Input` in the constructor.
 
-    If a `DataFrame` with a `DatetimeIndex` as index is passed, this index is
-    used to set the input dates.
+    If a `pandas.DataFrame` with a `pandas.DatetimeIndex` as index is passed,
+    this index is used to set the input dates.
 
     Parameters
     ----------
-    rainfall: `ndarray`, `Input` or `DataFrame`
+    rainfall: `numpy.ndarray`, `Input` or `pandas.DataFrame`
         Rainfall time series (mm).
 
     pet: `ndarray`, `Input` or `DataFrame`
         |PET| time series (mm).
 
-    temperature: `ndarray`, `Input` or `DataFrame`, optional
+    temperature: `numpy.ndarray`, `Input` or `pandas.DataFrame`, optional
         Temperature time series (°C).
 
-    snow: `ndarray`, `Input` or `DataFrame`, optional
-        Snow time series (mm).
+    snow: `numpy.ndarray`, `Input` or `pandas.DataFrame`, optional
+        Snowfall time series (mm).
 
-    riverobs: `ndarray`, `Input` or `DataFrame`, optional
+    riverobs: `numpy.ndarray`, `Input` or `pandas.DataFrame`, optional
         Observed river flow time series (m3/s).
 
-    groundwaterobs: `ndarray`, `Input` or `DataFrame`, optional
+    groundwaterobs: `numpy.ndarray`, `Input` or `pandas.DataFrame`, optional
         Observed groundwater level time series (m).
 
-    riverpumping: `ndarray`, `Input` or `DataFrame`, optional
+    riverpumping: `numpy.ndarray`, `Input` or `pandas.DataFrame`, optional
         River pumping time series (m3/s).
 
-    groundwaterpumping:  `ndarray`, `Input` or `DataFrame`, optional
-        Groundwater pumping time series (m3/s)
+    groundwaterpumping:  `numpy.ndarray`, `Input` or `pandas.DataFrame`, optional
+        Groundwater pumping time series (m3/s).
 
-    dates: `DatetimeIndex`, optional
+    dates: `pandas.DatetimeIndex`, optional
         If provided, overrides the dates of all the inputs in the collection.
     
     Returns
@@ -102,7 +101,7 @@ class InputCollection(AbstractWrapper):
     
     Notes
     -----
-    The consistency between each inputs (i.e. shapes of dates and data) is
+    The consistency between each input (i.e. shapes of dates and data) is
     checked when setting the collection of inputs to the `Model` either through
     the constructor or by attribute assignment.
     """
@@ -207,7 +206,7 @@ class InputCollection(AbstractWrapper):
             groundwaterpumping: str = '',
             input_format: Optional[Union[dict, InputFormat]] = None
         ) -> InputCollection:
-        """Create InputCollection from csv files.
+        """Create InputCollection from CSV files.
 
         Parameters
         ----------
@@ -218,25 +217,25 @@ class InputCollection(AbstractWrapper):
             Potential Evapotranspiration data file path.
 
         temperature: `str`, optional
-            Temperature data file path. Default to empty string.
+            Temperature data file path. Default is ab=n empty string.
 
         snow: `str`, optional
-            Snow data file path. Default to empty string.
+            Snowfall data file path. Default is an empty string.
 
         riverobs: `str`, optional
-            Observed river flow data file path. Default to empty string.
+            Observed river flow data file path. Default is an empty string.
 
         groundwaterobs: `str`, optional
-            Observed groundwater level data file path. Default to empty string.
+            Observed groundwater level data file path. Default is an empty string.
 
         riverpumping: `str`, optional
-            River pumping data file path. Default to empty string.
+            River pumping data file path. Default is an empty string.
 
         groundwaterpumping: `str`, optional
-            Groundwater pumping data file path. Default to empty string.
+            Groundwater pumping data file path. Default is an empty string.
         
         input_format: `dict` or `InputFormat`, optional
-            Input data file format. Default to None. See `InputFormat`
+            Input data file format. Default is None. See `InputFormat`
             for details.
 
         Returns

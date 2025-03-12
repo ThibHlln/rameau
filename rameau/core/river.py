@@ -29,29 +29,29 @@ from rameau._typing import ParameterType
 
 
 class RiverParameters(AbstractWrapper):
-    """
-    Parameters for calculating and/or optimizing river flow in :math:`m^3.s^{-1}`.
+    """Parameters for calculating and/or optimising river flow
+    in :math:`m^3.s^{-1}`.
     
     Parameters
     ----------
     area : `dict` or `Parameter`, optional
-        Watershed area (:math:km^2).
+        Watershed area (:math:`km^2`).
 
     minimum_riverflow : `dict` or `Parameter`, optional
         Minimum river flow always imposed in the river (:math:`m^3.s^{-1}`).
 
     concentration_time : `dict` or `Parameter`, optional
-        Watershed concentration time (unit in number of time steps).
+        Watershed concentration time (time steps).
 
     propagation_time : `dict` or `Parameter`, optional
-        Watershed propagation time (unit in number of time steps).
+        Watershed propagation time (time steps).
 
     weight : `float`, optional
-        Weight given to river flow during the model optimization. A zero value
-        means no river flow optimization.
+        Weight given to river flow during the model optimization. A value
+        of zero means no river flow optimisation.
 
     obslim : `[float, float]`, optional
-        Bounds applied to the observed river flow during the model optimization.
+        Bounds applied to the observed river flow during the model optimisation.
 
     Returns
     -------

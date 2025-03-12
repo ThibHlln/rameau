@@ -36,9 +36,7 @@ from rameau.core.inputs import InputCollection
 from rameau.core._utils import wrap_property, _check_literal, _get_datetime
 
 class Simulation():
-    """
-    rameau simulations.
-    """
+    """rameau simulations."""
     _c_class = CSimulation
     _metrics_riv_keys_meths = {
         "nse": "getNSE",
@@ -155,8 +153,7 @@ class Simulation():
         ] = 'rainfall',
         header_type: Literal["id", "name"] = "name"
     ) -> pd.DataFrame:
-        """
-        Get simulation input data.
+        """Get simulation input data.
 
         Parameters
         ----------
@@ -185,7 +182,7 @@ class Simulation():
             ======================== =======================================
 
         header_type: `str`, optional
-            The header type of the returned `DataFrame`.
+            The header type of the returned `pandas.DataFrame`.
 
             ============ ==========================================
             header_type  description
@@ -200,7 +197,7 @@ class Simulation():
 
         Returns
         -------
-        `DataFrame`
+        `pandas.DataFrame`
         """
         _check_literal(
             variable,
@@ -352,7 +349,7 @@ class Simulation():
             )
         
     def run(self, start: int, end: int, update_param: bool = False) -> None:
-        """Run simulation from `start` to `end` timesteps.
+        """Run simulation from `start` to `end` time steps.
 
         Parameters
         ----------
@@ -363,7 +360,7 @@ class Simulation():
             Ending timestep.
 
         update_param: `bool`.
-            Reinitialize the simulation parameters
+            Reinitialise the simulation parameters
         """
         self._m.run(start, end, update_param)
     
@@ -400,7 +397,7 @@ class Simulation():
             Timestep for which to set the simulation states. 
         
         only_levels: `bool`
-            Update only reservoir levels.
+            Whether to update only reservoir levels.
         """
         self._m.setStates(states._m, timestep, only_levels)
 
@@ -421,8 +418,7 @@ class Simulation():
 
 
 class OptiSimulation(Simulation):
-    """rameau optimization simulation.
-    """
+    """rameau optimization simulation."""
     _c_class = COptiSimulation
 
     def __init__(self) -> None: 
@@ -458,8 +454,7 @@ class OptiSimulation(Simulation):
         return self._m.getOptimizationSettings()
 
 class ForecastSimulation(OptiSimulation):
-    """rameau forecast simulation.
-    """
+    """rameau forecast simulation."""
     _c_class = CForecastSimulation
 
     _forecast_variables_ids = {

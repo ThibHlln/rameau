@@ -35,8 +35,8 @@ class SnowReservoir(AbstractWrapper):
     Parameters
     ----------
     melting : `dict` or `Parameter`, optional
-        |SWE| likely to melt daily from caloris of the soil (:math:1/10
-        \mathrm{mm.day^{-1}}).
+        |SWE| likely to melt daily from calories in the soil (:math:`1/10
+        \mathrm{mm.day^{-1}}`).
 
     retention : `dict` or `Parameter`, optional
         Maximum water retention of the snowpack (%).
@@ -114,8 +114,8 @@ class SnowReservoir(AbstractWrapper):
     @property
     @wrap_property(Parameter)
     def melting(self) -> Parameter:
-        """|SWE| likely to melt daily from caloris of the soil (:math:1/10
-        \mathrm{mm.day^{-1}}).
+        """|SWE| likely to melt daily from calories in the soil
+        (:math:`1/10 \mathrm{mm.day^{-1}}`).
 
         Returns
         -------
@@ -160,8 +160,8 @@ class SnowReservoir(AbstractWrapper):
     @property
     @wrap_property(SnowCorrectionParameters)
     def snow_correction(self) -> SnowCorrectionParameters:
-        """Correction terms of meteorological inputs applied during the snow
-        melting physical processes.
+        """Correction terms of meteorological inputs applied during the
+        snow melting physical processes.
 
         Returns
         -------
@@ -226,7 +226,7 @@ class SnowReservoir(AbstractWrapper):
             Snow data (mm).
 
         deltat : `float`, optional
-            Time step length (s)
+            Time step length (s).
         
         Returns
         -------
@@ -243,9 +243,6 @@ class SnowReservoir(AbstractWrapper):
                 |AET| (mm)
             ``'upet'``
                 |UPET| (mm)
-
-        Notes
-        -----
         """
         deltat = int(deltat)
         if snow is None:

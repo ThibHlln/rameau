@@ -25,15 +25,14 @@ from rameau.core._abstract_wrapper import AbstractWrapper
 from rameau.core._utils import _set_datetime, _get_datetime
 
 class ForecastParameter(AbstractWrapper):
-    """
-    Forecast correction parameters.
+    """Forecast correction parameters.
     
     Parameters
     ----------
     halflife : `float`, optional
         Halflife value (time step).
 
-    kalman_date : `datetime`, optional
+    kalman_date : `datetime.datetime`, optional
         Starting date for the ensemble kalman filter (experimental).
 
     Returns
@@ -81,7 +80,7 @@ class ForecastParameter(AbstractWrapper):
 
         Returns
         -------
-        `datetime`
+        `datetime.datetime`
         """
         return self._m.getKalmanDate()
 

@@ -15,7 +15,7 @@
 # Rameau. If not, see <https://www.gnu.org/licenses/>.
 #
 """
-Parameters for assimilation schemes or output correction methods
+Parameters for assimilation schemes or output correction methods.
 """
 
 from typing import Union, Optional, Literal
@@ -27,20 +27,19 @@ from rameau.core._abstract_wrapper import AbstractWrapper
 from rameau.core._utils import _build_type, wrap_property
 
 class ForecastCorrection(AbstractWrapper):
-    """
-    Parameters for assimilation schemes or output correction methods
+    """Parameters for assimilation schemes or output correction methods
     if simulated river flow and/or groundwater level are corrected
     with respect to observations when a forecast is issued.
 
     Parameters
     ----------
-    river : dict or `ForecastParameter`, optional
+    river : `dict` or `ForecastParameter`, optional
         Forecast correction parameters for river flows.
 
-    groundwater : dict or `ForecastParameter`, optional
+    groundwater : `dict` or `ForecastParameter`, optional
         Forecast correction parameters for groundwater levels.
     
-    da_priority : str
+    da_priority : `str`
         Priority variable when using ensemble kalman filter (experimental)
 
     Returns
@@ -72,8 +71,7 @@ class ForecastCorrection(AbstractWrapper):
         
     @property
     def da_priority(self) -> str:
-        """
-        Priority variable when using ensemble kalman filter (experimental).
+        """Priority variable when using ensemble kalman filter (experimental).
 
         Returns
         -------
@@ -88,8 +86,7 @@ class ForecastCorrection(AbstractWrapper):
     @property
     @wrap_property(ForecastParameter)
     def river(self) -> ForecastParameter:
-        """
-        Forecast correction parameters for river flows.
+        """Forecast correction parameters for river flows.
 
         Returns
         -------
@@ -104,8 +101,7 @@ class ForecastCorrection(AbstractWrapper):
     @property
     @wrap_property(ForecastParameter)
     def groundwater(self) -> ForecastParameter:
-        """
-        Forecast correction parameters for groundwater levels.
+        """Forecast correction parameters for groundwater levels.
 
         Returns
         -------

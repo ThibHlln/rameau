@@ -38,10 +38,11 @@ class Tree(AbstractWrapper):
     Parameters
     ----------
     watersheds : `list` or `dict`
-        If provided as list, identifiers of each `Watershed`are deduced from
-        their positions in the list, starting from 1. If provided as dictionary,
-        keys correspond to user-defined identifiers. Identifiers needs to be
-        consistent with the ones provided for the ``connection`` keyword.
+        If provided as a list, identifiers of each `Watershed` are deduced
+        from their positions in the list, starting from 1. If provided as a
+        dictionary, keys correspond to the user-defined identifiers.
+        Identifiers needs to be consistent with the ones provided for the
+        ``connection`` keyword.
 
     connection : `dict`, optional
         Dictionary of key/value integer pairs representing a watershed
@@ -65,7 +66,7 @@ class Tree(AbstractWrapper):
     Creation of a watershed connection tree. Here b1 is connected to b3, b2 to
     b3, and b3 is the watershed outlet.
 
-    >>> t = rm.Tree(watersheds=[b1, b2, b3], connection={1:3, 2:3, 3:0})
+    >>> t = rm.Tree(watersheds=[b1, b2, b3], connection={1: 3, 2: 3, 3: 0})
     >>> for w in t.watersheds:
     ...     print(f"Watershed {w.id}: {w.strahler_order}")
     Watershed 1: 1
@@ -76,7 +77,7 @@ class Tree(AbstractWrapper):
     identifiers.
 
     >>> t = rm.Tree(
-    ...     watersheds={9: b1, 1: b2, 2: b3}, connection={9:2, 1:2, 2:0}
+    ...     watersheds={9: b1, 1: b2, 2: b3}, connection={9: 2, 1: 2, 2: 0}
     ... )
     >>> for w in t.watersheds:
     ...     print(f"Watershed {w.id}: {w.strahler_order}")
@@ -108,21 +109,21 @@ class Tree(AbstractWrapper):
         path: str,
         watersheds: WatershedType
     ) -> Tree:
-        """
-        Import connections between upstream and downstream watersheds from a csv
-        file. The csv file must contain two columns of integer values, with a
-        header line at the beginning of the file.
+        """Import connections between upstream and downstream watersheds from a
+        CSV file. The CSV file must contain two columns of integer values, with
+        a header line at the beginning of the file.
         
         Parameters
         ----------
-        path : str
-            File path to csv file.
-        watersheds : list or dict
-            list of `Watershed` for this watershed connection tree. Ids of each
-            watershed are deduced from their positions in the list, starting
-            from 1. If provided as dictionary, keys correspond to the ids of the
-            watersheds and values either to `Watershed` object or dict. Keys
-            needs to be consistent with the ``connection`` keyword.
+        path : `str`
+            Path to CSV file.
+        watersheds : `list` or `dict`
+            `Watershed` for this watershed connection tree. If provided as a
+            list, ids of each watershed are deduced from their positions in the
+            list, starting from 1. If provided as a dictionary, keys correspond
+            to the ids of the watersheds and values either to `Watershed` object
+            or `dict`. Keys needs to be consistent with the ``connection``
+            keyword.
         
         Returns
         -------
@@ -130,7 +131,7 @@ class Tree(AbstractWrapper):
 
         Examples
         --------
-        The content of an example of connection tree csv file for three
+        The content of an example of connection tree CSV file for three
         watersheds is shown below::
 
             Watershed Downstream
@@ -138,8 +139,8 @@ class Tree(AbstractWrapper):
             2 3
             3 0
         
-        Assuming this content is written in the :file:`data/connection.csv` file,
-        building a tree is done with:
+        Assuming this content is written in the :file:`data/connection.csv`
+        file, building a tree is done with:
 
         >>> wds = [rm.Watershed() for i in range(3)]
         >>> t = rm.Tree.from_csv(path="data/connection.csv", watersheds=wds)
@@ -154,13 +155,12 @@ class Tree(AbstractWrapper):
         return Tree(watersheds=watersheds, connection=connection)
     
     def to_csv(self, path: str) -> None:
-        """
-        Export a watershed connection dictionary to a csv file. 
+        """Export a watershed connection dictionary to a CSV file.
 
         Parameters
         ----------
-        path : str
-            File path of csv file to export.
+        path : `str`
+            File path of CSV file to export.
         """
         header = "Watershed Downstream\n"
         with open(path, 'w') as f:
@@ -172,8 +172,7 @@ class Tree(AbstractWrapper):
     
     @property
     def connection(self) -> dict:
-        """
-        Dictionary of key/value integer pairs representing a watershed
+        """Dictionary of key/value integer pairs representing a watershed
         identifier starting from 1.
 
         Returns
@@ -197,10 +196,9 @@ class Tree(AbstractWrapper):
 
     @property
     def watersheds(self) -> list[Watershed]:
-        """
-        List of `Watershed`. If this attribute is set directly
-        without passing by the `Tree` constructor, connection 
-        is reseted and all watersheds considered as disconnected. You needs to
+        """List of `Watershed`. If this attribute is set directly
+        without passing by the `Tree` constructor, connection is reset
+        and all watersheds considered as disconnected. You need to
         set again the `connection` attribute.
 
         Returns

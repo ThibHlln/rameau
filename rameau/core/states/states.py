@@ -25,46 +25,48 @@ from rameau.core._utils import _FloatDescriptor
 from rameau.core._abstract_wrapper import AbstractWrapper
 
 class States(AbstractWrapper):
-    """
-    Model states.
+    """Model states.
 
     Parameters
     ----------
-    h_thornthwaite: float, optional
-        Water level (mm) in the soil reservoir using the Thornthwaite method. See
-        `ThornthwaiteReservoir` for details
+    h_thornthwaite: `float`, optional
+        Water level (mm) in the soil reservoir using the Thornthwaite method.
+        See `ThornthwaiteReservoir` for details.
 
-    h_progressive: float, optional
-        Water level (mm) in the soil reservoir using the GR3J method. See
-        `ProgressiveReservoir` for details
+    h_progressive: `float`, optional
+        Water level (mm) in the soil reservoir using the GR3J method.
+        See `ProgressiveReservoir` for details.
 
-    h_transfer: float, optional
-        Water level (mm) in the transfer reservoir. See `TransferReservoir` for
-        details.
+    h_transfer: `float`, optional
+        Water level (mm) in the transfer reservoir.
+        See `TransferReservoir` for details.
 
-    h_snow: float, optional
-        Snow water equivalent (mm) of the snow pack. See `SnowReservoir` for details.
+    h_snow: `float`, optional
+        Snow water equivalent (mm) of the snow pack.
+        See `SnowReservoir` for details.
 
-    h_pump_riv: float, optional
+    h_pump_riv: `float`, optional
 
-    h_pump_gw: float, optional
+    h_pump_gw: `float`, optional
 
-    gm_pump_riv: float, optional
+    gm_pump_riv: `float`, optional
 
-    gm_pump_gw: float, optional
+    gm_pump_gw: `float`, optional
 
-    r_snow: float, optional
-        Water retention (-) in the snow pack. See `SnowReservoir` for details.
+    r_snow: `float`, optional
+        Water retention (-) in the snow pack.
+        See `SnowReservoir` for details.
 
-    h_groundwater: list, optional
-        Water level (mm) in the groundwater reservoirs. See `Groundwater` for details.
+    h_groundwater: `list`, optional
+        Water level (mm) in the groundwater reservoirs.
+        See `Groundwater` for details.
     
-    q_local: list, optional
+    q_local: `list`, optional
         Total water level (mm) produced locally. 
 
-    q_outlet: list, optional
-        Historical riverflow (:math:`m^{3}.s^{-1}`) produced at the watershed
-        outlet.
+    q_outlet: `list`, optional
+        Historical riverflow (:math:`m^{3}.s^{-1}`) produced at the
+        watershed outlet.
     
     Returns
     -------

@@ -32,30 +32,30 @@ from rameau._typing import ParameterType
 from rameau.core._utils import _build_type, wrap_property, _build_parameter
 
 class GroundwaterParameters(AbstractWrapper):
-    """ Groundwater parameters.
+    """Groundwater parameters.
     
     Parameters
     ----------
     reservoirs: `list`, optional
-        List of `GroundwaterReservoir`
+        List of `GroundwaterReservoir`.
     
     storage: `dict` or `StorageParameters`, optional
-        Parameters linked to the storage coefficient calculation
+        Parameters linked to the storage coefficient calculation.
     
     base_level: `dict` or `Parameter`, optional
-        Groundwater base level (m NGF)
+        Groundwater base level (m NGF).
 
-    weight: float, optional
-        Weight given to groundwater level during the model optimization. A zero
-        value means no groundwater level optimization.
+    weight: `float`, optional
+        Weight given to groundwater level during the model optimisation.
+        A value of zero means no groundwater level optimisation.
 
     obslim: `[float, float]`, optional
-        Bounds applied to the observed groundwater level during the model
-        optimization.
+        Bounds applied to the observed groundwater level during the
+        model optimisation.
 
-    observed_reservoir: int, optional
+    observed_reservoir: `int`, optional
         Reservoir index for which reservoir level in mm will be converted
-        to piezometre head in m NGF. Index starts from 1 from the upper
+        to piezometer head in m NGF. Index starts from 1 from the upper
         to the deeper groundwater reservoir.
     
     Returns

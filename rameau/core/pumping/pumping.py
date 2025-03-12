@@ -28,14 +28,13 @@ from rameau.core._abstract_wrapper import AbstractWrapper
 from rameau.core._utils import _build_type, wrap_property
 
 class Pumping(AbstractWrapper):
-    """
-    Pumping parameters.
+    """Pumping parameters.
     
     Parameters
     ----------
-    river: dict or `PumpingReservoir`, optional
+    river: `dict` or `PumpingReservoir`, optional
 
-    groundwater: dict or `PumpingReservoir`, optional
+    groundwater: `dict` or `PumpingReservoir`, optional
 
     """
 

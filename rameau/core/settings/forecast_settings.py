@@ -34,10 +34,10 @@ class ForecastSettings(AbstractWrapper):
     Parameters
     ----------
     emission_date: `datetime.datetime`, optional
-        The date and time for which to issue a forecast.
+        The date and time on which to issue a forecast.
 
     scope: `datetime.timedelta`, optional
-        The duration for which to issue a forecast. If not provided,
+        The duration for which to run the forecast. If not provided,
         set to one day.
 
     year_members: `list` or `ìnt`, optional
@@ -46,7 +46,7 @@ class ForecastSettings(AbstractWrapper):
 
     correction: `str`, optional
         The approach to use to correct the initial conditions
-        before issuing a forecast.
+        before issuing the forecast.
 
         =================  =========================================
         correction         description
@@ -57,7 +57,7 @@ class ForecastSettings(AbstractWrapper):
         ``'halflife'``     A correction using the observation
                            of the forecast variable on the issue
                            date is applied and then the correction
-                           is gradually softened overtime based on
+                           is gradually dampened overtime based on
                            a half-life parameter.
 
         ``'enkf'``         A correction using an ensemble Kalman
@@ -65,7 +65,7 @@ class ForecastSettings(AbstractWrapper):
         =================  =========================================
 
     pumping_date: `datetime.datetime`, optional
-        The date and time for which to start pumping.
+        The date and time on which to start pumping.
 
     quantiles_output: `bool`, optional
         Whether to reduce the forecast ensemble members to specific
@@ -146,7 +146,7 @@ class ForecastSettings(AbstractWrapper):
     @property
     @_get_datetime
     def emission_date(self) -> datetime.datetime:
-        """The date and time for which to issue a forecast.
+        """The date and time on which to issue a forecast.
 
         Returns
         -------
@@ -162,7 +162,7 @@ class ForecastSettings(AbstractWrapper):
     @property
     @_get_datetime
     def pumping_date(self) -> datetime.datetime:
-        """The date and time for which to start pumping.
+        """The date and time on which to start pumping.
 
         Returns
         -------
@@ -177,7 +177,7 @@ class ForecastSettings(AbstractWrapper):
 
     @property
     def scope(self) -> datetime.timedelta:
-        """The duration for which to issue a forecast.
+        """The duration for which to run the forecast.
 
         Returns
         -------
@@ -191,8 +191,7 @@ class ForecastSettings(AbstractWrapper):
 
     @property
     def year_members(self) -> list[int]:
-        """
-        The years to consider to form the forecast ensemble members.
+        """The years to consider to form the forecast ensemble members.
 
         Returns
         -------
@@ -207,8 +206,8 @@ class ForecastSettings(AbstractWrapper):
 
     @property
     def quantiles(self) -> list[float]:
-        """
-        The climatology percentiles to include in the forecast ensemble members.
+        """The climatology percentiles to include in the forecast ensemble
+        members.
 
         Returns
         -------
@@ -238,8 +237,7 @@ class ForecastSettings(AbstractWrapper):
 
     @property
     def norain(self) -> bool:
-        """
-        Whether to include an extra ensemble member corresponding to
+        """Whether to include an extra ensemble member corresponding to
         a completely rain-free year.
         
         Returns

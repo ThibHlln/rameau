@@ -15,8 +15,7 @@
 # Rameau. If not, see <https://www.gnu.org/licenses/>.
 #
 """
-Input format
-------------
+Input format.
 """
 import datetime
 
@@ -26,28 +25,26 @@ from rameau.core._abstract_wrapper import AbstractWrapper
 from rameau.core._utils import _set_datetime, _get_datetime
 
 class InputFormat(AbstractWrapper):
-    """
-    Input format.
+    """Input format.
     
     Parameters
     ----------
-    meteo_files: bool, optional
+    meteo_files: `bool`, optional
         Switch the text file format of the meteo input data. If true, a given
         meteorological input data (e.g. rainfall) is separated into multiple
-        data text files. If false, the data are in the same csv file. Default to
-        False.
+        data text files. If false, the data are in the same CSV file. Default
+        is False.
 
-    starting_date: datetime.datetime, optional
+    starting_date: `datetime.datetime`, optional
         Starting date of the input data text files. Only used if the text files
-        do not provide dates in the first column. This parameter set the date of
-        the first data record (first row of the file). Default to
-        1900-01-01.
+        do not provide dates in the first column. This parameter sets the date
+        of the first data record (first row of the file). Default is 1900-01-01.
 
-    time_step: datetime.timedelta, optional
+    time_step: `datetime.timedelta`, optional
         Frequency of the input data text files. Only used if the text files do
         not provide dates in the first column. Associated to the `starting_date`
         parameter, it allows to set the dates of all the rows of the input
-        files. Default to one day.
+        files. Default is one day.
     
     Returns
     -------
@@ -101,8 +98,7 @@ class InputFormat(AbstractWrapper):
 
     @property
     def meteo_files(self) -> bool:
-        """
-        Switch the text file format of the meteo input data.
+        """Switch the text file format of the meteo input data.
 
         Returns
         -------

@@ -15,8 +15,7 @@
 # Rameau. If not, see <https://www.gnu.org/licenses/>.
 #
 """
-Input
------
+Input.
 """
 
 from __future__ import annotations
@@ -30,20 +29,19 @@ from rameau.core._abstract_wrapper import AbstractWrapper
 from rameau.core._utils import _get_datetime
 
 class Input(AbstractWrapper):
-    """
-    Input wrapping time series data as a two-dimensional numpy array and the
-    corresponding dates.
+    """Input wrapping data time series as a two-dimensional numpy array
+    with the corresponding dates.
     
     Parameters
     ----------
-    data: `ndarray`.
+    data: `numpy.ndarray`.
         Two-dimensional array containing the time series to store. Rows
         correspond to the dates and columns correspond to the number of
         input time series.
 
-    dates: `DatetimeIndex`, optional.
+    dates: `pandas.DatetimeIndex`, optional.
         Dates of the time series. Default value corresponds to a daily
-        `DatetimeIndex` starting from 1900-01-01.
+        `pandas.DatetimeIndex` starting from 1900-01-01.
 
     nodata: `float`, optional.
         Missing data value.
@@ -82,8 +80,7 @@ class Input(AbstractWrapper):
     
     @property
     def nodata(self) -> float:
-        """
-        Missing data value.
+        """Missing data value.
 
         Returns
         -------
@@ -97,8 +94,7 @@ class Input(AbstractWrapper):
 
     @property
     def dates(self) -> pd.DatetimeIndex:
-        """
-        Dates of the time series.
+        """Dates of the time series.
 
         Returns
         -------
@@ -130,12 +126,11 @@ class Input(AbstractWrapper):
 
     @property
     def data(self) -> np.ndarray:
-        """
-        Two-dimensional array containing the time series to store.
+        """Two-dimensional array containing the time series to store.
 
         Returns
         -------
-        `ndarray`
+        `numpy.ndarray`
         """
         return self._m.getData()
 

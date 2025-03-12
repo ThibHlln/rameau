@@ -34,9 +34,7 @@ from rameau.core._abstract_wrapper import AbstractWrapper
 from rameau.core._utils import _build_type, wrap_property
 
 class _IntDescriptor():
-    """
-    Integer descriptor
-    """
+    """Integer descriptor."""
     def __init__(self, id):
         self._id = id
 
@@ -44,8 +42,7 @@ class _IntDescriptor():
         return instance._m.getInt(self._id)
 
 class Watershed(AbstractWrapper):
-    """
-    Watershed.
+    """Watershed.
     
     Parameters
     ----------
@@ -53,16 +50,16 @@ class Watershed(AbstractWrapper):
         Watershed name.
 
     correction: `dict` or `CorrectionParameters`, optional
-        Correction terms used when running a simulation. See
-        `CorrectionParameters` for details.
+        Correction terms used when running a simulation.
+        See `CorrectionParameters` for details.
 
     thornthwaite_reservoir: `dict` or `ThornthwaiteReservoir`, optional
-        Soil reservoir using the Thornthwaite soil model. See
-        `ThornthwaiteReservoir` for details.
+        Soil reservoir using the Thornthwaite soil approach.
+        See `ThornthwaiteReservoir` for details.
 
     progressive_reservoir: `dict` or `ProgressiveReservoir`, optional
-        Soil reservoir using the GR3 soil model. See `ProgressiveReservoir` for
-        details.
+        Soil reservoir using the GR3 soil approach.
+        See `ProgressiveReservoir` for details.
 
     transfer_reservoir: `dict` or `TransferReservoir`, optional
         Transfer reservoir. See `TransferReservoir` for details.
@@ -80,8 +77,8 @@ class Watershed(AbstractWrapper):
         Pumping parameters. See `Pumping` for details.
 
     meteo: dict or `Meteo`, optional
-        Parameters related to the meteorological inputs. See `Meteo` for
-        details.
+        Parameters related to the meteorological inputs.
+        See `Meteo` for details.
 
     forecast_correction: dict or `ForecastCorrection`, optional
         Forecast corrections. See `ForecastCorrection` for details.
