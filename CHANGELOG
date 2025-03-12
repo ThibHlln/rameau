@@ -1,6 +1,6 @@
 # Changelog
 
-## [unreleased]
+## [0.0.5]
 
 # Added
 - Now throw an error if a toml key doesn't exist in the model
@@ -13,8 +13,10 @@
 - Adapt the code to be compatible with the GPL license
 - Drastically improve documentation
 - Pass nanobind to 2.4.0 available on meson WrapDB
+- Nodata values in watertable csv file
 
 # Fixed
+- Fix minor bug in production method of progressive reservoir
 - Fix bug when delaying river flow
 - Fix problem when writing unbounded parameter in toml
 - Fix potential bug in water budget when using overflow
