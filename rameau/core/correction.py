@@ -33,7 +33,7 @@ class CorrectionParameters(AbstractWrapper):
     ----------
     area: `float` or `dict` or `Parameter`, optional
         Factor correcting the drainage area of the watershed (-). Should be
-        optimized only when drainage area is poorly known (e.g. loss in karstic
+        optimised only when drainage area is poorly known (e.g. loss in karstic
         watershed, multiple watershed outlets, water source supply).
 
     pet: `float` or `dict` or `Parameter`, optional
@@ -45,8 +45,8 @@ class CorrectionParameters(AbstractWrapper):
         Rainfall correction factor (%) designed to compensate for any poor
         representativeness of observed rainfall data obtained from scattered
         meteorological stations. This correction is applied both to liquid and
-        snow rainfall at all time steps. Should be optimized only when rainfall
-        is poorly known (e.g. mountainous areas).
+        solid precipitation at all time steps. Should be optimised only when
+        rainfall is poorly known (e.g. mountainous areas).
     
     Returns
     -------
@@ -60,8 +60,8 @@ class CorrectionParameters(AbstractWrapper):
     Examples
     --------
 
-    To multiply the drainage area by 1.2 and to increase |PET| by 5% at all time
-    steps:
+    To multiply the drainage area by 1.2 and to increase |PET| by 5% at
+    all time steps:
 
     >>> area = rm.Parameter(value=0.2)
     >>> pet = dict(value=5)
@@ -71,7 +71,7 @@ class CorrectionParameters(AbstractWrapper):
     >>> corrections.pet.value
     5.0
 
-    To optimize the correction coefficient of drainage area between 0.3 and 3:
+    To optimise the correction coefficient of drainage area between 0.3 and 3:
 
     >>> area = rm.Parameter(lower=0.3, upper=3, opti=True)
     >>> corrections = rm.CorrectionParameters(area=area)

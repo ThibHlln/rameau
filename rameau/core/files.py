@@ -28,34 +28,34 @@ class FilePaths(AbstractWrapper):
     Parameters
     ----------
     rainfall : `str`, optional
-        File path to rainfall data file.
+        Path to rainfall data file.
 
     pet : `str`, optional
-        File path to |PET| data file.
+        Path to |PET| data file.
 
     temperature : `str`, optional
-        File path to temperature data file.
+        Path to temperature data file.
 
     snow : `str`, optional
-        File path to snow data file.
+        Path to snow data file.
 
     riverobs : `str`, optional
-        File path to river flow observation data file.
+        Path to river flow observation data file.
 
     groundwaterobs : `str`, optional
-        File path to groundwater level observation data file.
+        Path to groundwater level observation data file.
 
     riverpumping : `str`, optional
-        File path to river pumping data file.
+        path to river pumping data file.
 
     groundwaterpumping : `str`, optional
-        File path to groundwater pumping data file.
+        path to groundwater pumping data file.
 
     tree : `str`, optional
-        File path to tree connection csv file.
+        Path to tree connection CSV file.
 
     states : str, optional
-        File path to model states file.
+        Path to model states file.
 
     Returns
     -------

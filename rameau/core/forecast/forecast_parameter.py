@@ -25,8 +25,7 @@ from rameau.core._abstract_wrapper import AbstractWrapper
 from rameau.core._utils import _set_datetime, _get_datetime
 
 class ForecastParameter(AbstractWrapper):
-    """
-    Forecast correction parameters.
+    """Forecast correction parameters.
     
     Parameters
     ----------

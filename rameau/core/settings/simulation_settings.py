@@ -33,12 +33,12 @@ class SimulationSettings(AbstractWrapper):
     Parameters
     ----------
     name: `str`, optional
-        Name of the simulation. This name is included to the outputs directory's
-        name. If omitted, default to "simulation".
+        Name of the simulation. This name is used to name to the output
+        directory. If omitted, default is "simulation".
 
     starting_date: `datetime.datetime`, optional
         Starting date of the simulation. This date needs to be contained in the
-        rainfall model input dates. If None, default to the starting date of 
+        rainfall input data. If None, default is the starting date of
         the rainfall input data. The simulation run will start from this
         date and will stop at the end of the meteorological input data.
 
@@ -76,8 +76,7 @@ class SimulationSettings(AbstractWrapper):
     @property
     @_get_datetime
     def starting_date(self) -> datetime.datetime:
-        """
-        Starting date of the simulation.
+        """Starting date of the simulation.
 
         Returns
         -------
@@ -92,8 +91,7 @@ class SimulationSettings(AbstractWrapper):
 
     @property
     def name(self) -> str:
-        """
-        Name of the simulation.
+        """Name of the simulation.
 
         Returns
         -------
@@ -108,8 +106,7 @@ class SimulationSettings(AbstractWrapper):
     @property
     @wrap_property(SpinupSettings)
     def spinup_settings(self) -> SpinupSettings:
-        """
-        Spinup settings of the simulation. See `SpinupSettings` for details.
+        """Spinup settings of the simulation. See `SpinupSettings` for details.
 
         Returns
         -------

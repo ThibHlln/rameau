@@ -36,8 +36,8 @@ class DegreeDayParameters(AbstractWrapper):
         (mm/°C/day)
 
     temperature : `dict` or `Parameter`, optional
-        Threshold temperature above which all rainfall is assumed to fall
-        as snow (°C)
+        Temperature threshold above which all rainfall is assumed to fall
+        as snow (°C).
 
     Returns
     -------
@@ -88,7 +88,7 @@ class DegreeDayParameters(AbstractWrapper):
     @property
     @wrap_property(Parameter)
     def temperature(self) -> Parameter:
-        """Threshold temperature above which all rainfall is assumed to fall
+        """Temperature threshold above which all rainfall is assumed to fall
         as snow (°C).
 
         Returns

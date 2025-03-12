@@ -35,17 +35,17 @@ class TransferReservoir(AbstractWrapper):
     Parameters
     ----------
     halflife : `dict` or `Parameter`, optional
-        Half-life characterizing the exponential decay of the transfer reservoir
-        water level (month)
+        Half-life characterizing the exponential decay of the transfer
+        reservoir water level (month).
 
     runsee : `dict` or `Parameter`, optional
         Water level value defining the partition between surface
-        runoff and seepage (mm)
+        runoff and seepage (mm).
 
     overflow : `dict` or `OverflowParameters`, optional
         Overflow parameters.
 
-    h : float
+    h : `float`
         Transfer reservoir water level (mm).
 
     Returns
@@ -93,7 +93,7 @@ class TransferReservoir(AbstractWrapper):
     @wrap_property(Parameter)
     def halflife(self) -> Parameter:
         """Half-life characterizing the exponential decay of the transfer
-        reservoir water level (month)
+        reservoir water level (month).
 
         Returns
         -------
@@ -171,11 +171,11 @@ class TransferReservoir(AbstractWrapper):
             Output fluxes with keys:
 
             ``'runoff'``
-                Runoff (mm)
+                Runoff (mm).
             ``'seepage'``
-                Seepage to groundwater (mm)
+                Seepage to groundwater (mm).
             ``'overflow'``
-                Overflow (mm)
+                Overflow (mm).
         
         Notes
         -----

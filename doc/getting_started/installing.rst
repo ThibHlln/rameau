@@ -34,9 +34,9 @@ terminal and type:
 Required dependencies
 ---------------------
 
-|rameau| depends on a number of Python packages, of which all of the necessary
-are automatically installed when using the pip install manager. To summarize,
-the following packages are necessary for an installation of rameau:
+|rameau| depends on a number of Python packages which are automatically
+installed when using the package manager `pip`. The following packages
+are necessary for installing |rameau|:
 
 * `numpy <https://numpy.org>`_
 * `pandas <https://pandas.pydata.org>`_

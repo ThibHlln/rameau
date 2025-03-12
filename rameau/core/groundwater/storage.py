@@ -27,16 +27,16 @@ from rameau._typing import ParameterType
 from rameau.core._utils import _build_parameter, wrap_property
 
 class StorageParameters(AbstractWrapper):
-    """Storage parameters
+    """Storage parameters.
     
     Parameters
     ----------
     coefficient : `dict` or `Parameter`, optional
         Storage coefficient (%).
 
-    regression: bool, optional
-        If True, storage coefficient will be optimized by regression. If False
-        it will be optimized by bounded optimization method.
+    regression: `bool`, optional
+        If True, storage coefficient will be optimised by regression.
+        If False it will be optimised by a bounded optimisation method.
     
     Returns
     -------

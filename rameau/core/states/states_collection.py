@@ -31,8 +31,7 @@ from rameau.core._abstract_wrapper import AbstractWrapper
 from rameau.core._utils import wrap_property, _raise_type_error
 
 class StatesCollection(AbstractWrapper):
-    """
-    States collection.
+    """States collection.
     
     Parameters
     ----------
@@ -64,8 +63,7 @@ class StatesCollection(AbstractWrapper):
 
     @staticmethod
     def from_file(path: str) -> StatesCollection:
-        """
-        Load `StatesCollection` from the text file.
+        """Load `StatesCollection` from the text file.
 
         Parameters
         ----------
@@ -88,8 +86,7 @@ class StatesCollection(AbstractWrapper):
             path: str,
             index: Union[list[int], np.ndarray[int]] = None
         ) -> None:
-        """
-        Dump `StatesCollection` to text file.
+        """Dump `StatesCollection` to text file.
 
         Parameters
         ----------
@@ -99,7 +96,7 @@ class StatesCollection(AbstractWrapper):
         index: `list` or `ndarray`
             Integer indexes to associate with each `States` 
             watershed stored in the `StatesCollection`. If `None`,
-            default to a range of integer from 1 to the number
+            default is a range of integers from 1 to the number
             of stored `States`.
         """
         if index is None:
@@ -115,8 +112,7 @@ class StatesCollection(AbstractWrapper):
     
     @property
     def states(self) -> list[States]:
-        """
-        Stored `States` in the `StatesCollection`.
+        """Stored `States` in the `StatesCollection`.
 
         Returns
         -------

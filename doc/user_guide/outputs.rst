@@ -1,7 +1,7 @@
 .. _outputs:
 
 =======
-Ouptuts
+Outputs
 =======
 
 Using the cli, outputs from a simulation are saved in a folder named after the

@@ -27,7 +27,7 @@ Spinup settings
 ---------------
 
 Since the inertia of a hydrological system can be significant, the computation
-of the first simulated values strongly depends on the hydroclimatic conditions
+of the first simulated values strongly depends on the hydro-climatic conditions
 of the previous years. To avoid problems that could emerge from this, it is
 possible to take into account some spinup years before the starting of the
 simulation.

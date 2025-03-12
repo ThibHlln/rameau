@@ -28,7 +28,7 @@ from rameau._typing import ParameterType
 from rameau.core._utils import _build_parameter, wrap_property
 
 class ProgressiveReservoir(AbstractWrapper):
-    """Soil reservoir using the GR3 model :cite:p:`1989:edijatno_model`.
+    """Soil reservoir using the GR3 approach :cite:p:`1989:edijatno_model`.
     
     Parameters
     ----------
@@ -36,11 +36,11 @@ class ProgressiveReservoir(AbstractWrapper):
         Soil water holding capacity (mm).
 
     pet_decrease : `bool`, optional
-        |PET| decrease when soil water content is lower than 50%.
+        Whether |PET| decreases when soil water content is lower than 50%.
 
-    h : `float`
+    h : `float`, optional
         Soil moisture storage of the reservoir (mm). It is
-        the reservoir level. Default to 0 mm.
+        the reservoir level. Default is 0 mm.
 
     Returns
     -------
@@ -48,7 +48,7 @@ class ProgressiveReservoir(AbstractWrapper):
 
     Example
     -------
-    In the API, soil reservoir using GR3 model are created as follows:
+    In the API, soil reservoirs using the GR3 approach are created as follows:
 
     >>> sw = rm.ProgressiveReservoir(capacity=150.0, h=100)
     >>> sw.h
@@ -84,7 +84,7 @@ class ProgressiveReservoir(AbstractWrapper):
     @property
     @wrap_property(Parameter)
     def capacity(self) -> Parameter:
-        """Soil water holding capacity (mm)
+        """Soil water holding capacity (mm).
 
         Returns
         -------
@@ -98,7 +98,7 @@ class ProgressiveReservoir(AbstractWrapper):
 
     @property
     def pet_decrease(self) -> bool:
-        """ If True, |PET| decrease when soil water content is lower than 50%.
+        """ Whether |PET| decreases when soil water content is lower than 50%.
 
         Returns
         -------
@@ -112,7 +112,7 @@ class ProgressiveReservoir(AbstractWrapper):
 
     @property
     def h(self) -> float:
-        """Soil moisture storage (mm)
+        """Soil moisture storage (mm).
 
         Returns
         -------
@@ -126,15 +126,15 @@ class ProgressiveReservoir(AbstractWrapper):
     
     def production(self, rainfall:float, pet:float) -> dict:
         r"""Production function of the soil reservoir using
-        the GR3 model :cite:p:`1989:edijatno_model`.
+        the GR3 approach :cite:p:`1989:edijatno_model`.
 
         Parameters
         ----------
         rainfall : `float`
-            Rainfall (mm)
+            Rainfall (mm).
         
         pet : `float`
-            |PET| (mm)
+            |PET| (mm).
 
         Returns
         -------
@@ -142,13 +142,10 @@ class ProgressiveReservoir(AbstractWrapper):
             Output fluxes with keys:
 
             ``'effective_rainfall'``
-                Effective rainfall (mm)
+                Effective rainfall (mm).
             ``'aet'``
-                |AET| (mm)
+                |AET| (mm).
             ``'unsatisfied_pet'``
-                |UPET| (mm)
-
-        Notes
-        -----
+                |UPET| (mm).
         """
         return self._m.production(rainfall, pet)

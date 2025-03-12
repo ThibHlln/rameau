@@ -2,13 +2,12 @@
 Getting started
 ===============
 
-The getting started guide aims to get you using rameau productively as
-quickly as possible. It is designed as an entry point for new users, and it
-provided an introduction to rameau's main concepts.
+The section aims to quickly get you using rameau efficiently. It is
+designed as an entry point for new users, and it provides an introduction
+to rameau's main concepts.
 
 .. toctree::
    :maxdepth: 2
-   :hidden:
 
    installing
    using

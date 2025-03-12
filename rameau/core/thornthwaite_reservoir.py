@@ -15,7 +15,7 @@
 # Rameau. If not, see <https://www.gnu.org/licenses/>.
 #
 """
-Soil reservoir using the Thornthwaite model :cite:p:`1948:thornthwaite_approach`.
+Soil reservoir using the Thornthwaite approach :cite:p:`1948:thornthwaite_approach`.
 """
 
 from rameau.wrapper import CThornthwaiteReservoir
@@ -27,7 +27,7 @@ from rameau._typing import ParameterType
 from rameau.core._utils import _build_parameter, wrap_property
 
 class ThornthwaiteReservoir(AbstractWrapper):
-    """Soil reservoir using the Thornthwaite model
+    """Soil reservoir using the Thornthwaite approach
     :cite:p:`1948:thornthwaite_approach`.
 
     Parameters
@@ -37,7 +37,7 @@ class ThornthwaiteReservoir(AbstractWrapper):
 
     h: `float`
         Soil moisture storage of the reservoir (mm). It is
-        the reservoir level. Default to 0 mm.
+        the reservoir level. Default is 0 mm.
 
     Returns
     -------
@@ -45,7 +45,7 @@ class ThornthwaiteReservoir(AbstractWrapper):
 
     Examples
     --------
-    Soil reservoir using thornthwaite mode are created as follows:
+    Soil reservoirs using the Thornthwaite approach are created as follows:
 
     >>> sw = rm.ThornthwaiteReservoir(capacity=150.0, h=100)
     >>> sw.h
@@ -79,7 +79,7 @@ class ThornthwaiteReservoir(AbstractWrapper):
     @property
     @wrap_property(Parameter)
     def capacity(self) -> Parameter:
-        """Soil water holding capacity (mm)
+        """Soil water holding capacity (mm).
 
         Returns
         -------
@@ -93,7 +93,7 @@ class ThornthwaiteReservoir(AbstractWrapper):
 
     @property
     def h(self) -> float:
-        """Soil moisture storage (mm)
+        """Soil moisture storage (mm).
 
         Returns
         -------
@@ -112,10 +112,10 @@ class ThornthwaiteReservoir(AbstractWrapper):
         Parameters
         ----------
         rainfall: `float`
-            Rainfall (mm)
+            Rainfall (mm).
         
         pet: `float`
-            |PET| (mm)
+            |PET| (mm).
 
         Returns
         -------
@@ -123,10 +123,10 @@ class ThornthwaiteReservoir(AbstractWrapper):
             Output fluxes with keys:
 
             ``'effective_rainfall'``
-                Effective rainfall (mm)
+                Effective rainfall (mm).
             ``'aet'``
-                |AET| (mm)
+                |AET| (mm).
             ``'unsatisfied_pet'``
-                |UPET| (mm)
+                |UPET| (mm).
         """
         return self._m.production(rainfall, pet)

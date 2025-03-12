@@ -7,29 +7,30 @@ Building watersheds
 ===================
 
 In |rameau|, a watershed is defined by a set of settings and physical parameters
-that need to be filled in. All settings and physical parameters are optional.
-If they are provided, default values are applied.
+that need to be specified. All settings and physical parameters are optional.
+If they are not provided, default values are applied.
 
 All watersheds are identified by an identifier in the form of an integer. In the
-TOML file configuration, the identifier appears in the table describing the
-watershed. For example, parameter keys for the watershed with identifer 1
+TOML configuration file, the identifier appears in the table describing the
+watershed. For example, parameter keys for the watershed with identifier 1
 will be filled in the table ``[watershed.1]``. The identifier is the number
 assigned to the watershed in the branch tree file (see :ref:`tree`).
 
-A special watershed identifier is ``all``. It describes physical parameters of
+A special watershed identifier is ``all``. It describes physical parameters for
 all watersheds at once. Parameters are described by keys in the watershed table.
-The keys are the same for all watersheds. If the same parameter appears in the
-subsequent watershed tables, the value is overwritten by the new value.
+The keys are the same for all watersheds. If the same parameter appears both in
+the overall table and in the watershed-specific table, the watershed-specific
+value is the one considered.
 
 .. admonition:: Example
 
     .. code-block:: toml
 
         [watershed.all]
-        river.concentration_time = { value = 1.0}
+        river.concentration_time = { value = 1.0 }
         # Concentration time is set to 1.0 for all watersheds.
         [watershed.2]
-        river.concentration_time = { value = 0.5}
+        river.concentration_time = { value = 0.5 }
         # Concentration time is set to 0.5 for watershed 2.
         # It overrides the 1.0 value.
     
@@ -40,22 +41,22 @@ Physical parameters are provided as tables with the following keys:
 
 * ``value``: parameter float value.
 * ``lower``: lower bound float value for the parameter estimation algorithm.
-* ``upper``: upper bound float value for the parameter estimation algorithm.d
+* ``upper``: upper bound float value for the parameter estimation algorithm.
 * ``opti``: boolean set to true for optimizing this parameter.
 * ``sameas``: watershed identifier to which this parameter is linked. 
 
 .. code-block:: toml
 
-        [watershed.1]
-        river.concentration_time = { value = 0.5, lower = 0.1, upper = 5.0, opti = false, sameas = 0}
+    [watershed.1]
+    river.concentration_time = { value = 0.5, lower = 0.1, upper = 5.0, opti = false, sameas = 0}
     
 Linked parameters
 =================
 
 If the key ``sameas`` is equal to another watershed identifier, this parameter
 value will not be estimated but will be set equal to the parameter value of the
-other watershed identifier. A 0 value means that this parameter will be estimed
-only if ``opti`` is true. Default value to 0.
+other watershed identifier. A value of zero means that this parameter will be
+estimated only if ``opti`` is true. Default value is 0.
 
 .. admonition:: Example
 
@@ -77,9 +78,9 @@ Watershed settings
 Name
 ----
 
-The name of a watershed is defined by the ``name`` key. Outputs uses this name
-to identify the watershed in their headers (see `outputs <:ref:_outputs>`_). Default value
-is ``Watershed #``, with ``#`` the identifier of the watershed.
+The name of a watershed is defined by the ``name`` key. Outputs use this name
+to identify the watershed in their headers (see `outputs <:ref:_outputs>`_).
+Default value is ``Watershed #``, with ``#`` the identifier of the watershed.
 
 .. code-block:: toml
 
@@ -89,9 +90,9 @@ is ``Watershed #``, with ``#`` the identifier of the watershed.
 Is_confluence
 -------------
 
-``is_confluence`` is a boolean key defining if the watershed is a confluence.  A
-confluence is only a junction point in the stream network were no computation
-occurs.
+``is_confluence`` is a boolean key specifying whether the watershed is a
+confluence. A confluence is only a junction point in the stream network
+where no computation occurs.
 
 .. code-block:: toml
 

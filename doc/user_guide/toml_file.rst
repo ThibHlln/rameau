@@ -9,7 +9,7 @@ TOML configuration file
 |rameau| uses the `TOML <https://toml.io/en/>`_ configuration file format to
 describe and save all the settings and physical parameters related to a model. 
 This configuration file can be used either through the `Model.from_toml` method
-or by passing the file name to the cli rameau executable.
+or by passing the file name to the CLI rameau executable.
 
 All settings and physical parameters have default values that are set during a
 simulation run. Two fields are nevertheless mandatory when using a TOML file:
@@ -22,8 +22,9 @@ file is:
     rainfall = "rainfall.csv"
     pet = "pet.csv"
 
-The TOML configuration file is basically divided into two parts related to
-the general settings and to the physical parameters of each watershed.
+The TOML configuration file is basically divided into two parts: one related
+to the general settings and one related to the physical parameters of each
+watershed.
 
 A full example is provided below:
 

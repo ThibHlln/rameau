@@ -20,7 +20,7 @@ from rameau.core import Parameter
 
 class _FloatDescriptor():
     """
-    Float descriptor
+    Float descriptor.
     """
     def __init__(self, id):
         self._id = id

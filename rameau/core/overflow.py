@@ -34,7 +34,7 @@ class OverflowParameters(AbstractWrapper):
     Parameters
     ----------
     halflife : `dict` or `Parameter`, optional
-        Half-life parameter (unit in number of time step).
+        Half-life parameter (time step).
 
     threshold : `dict` or `Parameter`, optional
         Overflow threshold (mm).
@@ -47,9 +47,9 @@ class OverflowParameters(AbstractWrapper):
             =================  =========================================
             ``'no'``           Overflow is directly added to the river
                                flow.
-            ``'loss'``         Overflow quit the system.
+            ``'loss'``         Overflow leaves the system.
 
-            ``'groundwater'``  Oveflow is added to the baseflow
+            ``'groundwater'``  Overflow is added to the baseflow
                                component of the river flow.
             =================  =========================================
     
@@ -80,7 +80,7 @@ class OverflowParameters(AbstractWrapper):
     @property
     @wrap_property(Parameter)
     def halflife(self) -> Parameter:
-        """Half-life parameter (unit in number of time step).
+        """Half-life parameter (time step).
 
         Returns
         -------
@@ -95,7 +95,7 @@ class OverflowParameters(AbstractWrapper):
     @property
     @wrap_property(Parameter)
     def threshold(self) -> Parameter:
-        """Overflow hreshold (mm).
+        """Overflow threshold (mm).
 
         Returns
         -------

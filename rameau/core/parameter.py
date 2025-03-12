@@ -23,26 +23,25 @@ from rameau.wrapper import CParameter
 from rameau.core._abstract_wrapper import AbstractWrapper
 
 class Parameter(AbstractWrapper):
-    """
-    Physical parameter.
+    """Physical parameter.
     
     Parameters
     ----------
-    value : float, optional
+    value : `float`, optional
         Parameter value.
 
-    opti : bool, optional
-        True for optimizing the parameter.
+    opti : `bool`, optional
+        True for optimising the parameter.
 
-    lower : float, optional
-        Lower bound value in case of bound-constrained optimization.
+    lower : `float`, optional
+        Lower bound value in case of bound-constrained optimisation.
 
-    upper : float, optional
-        Upper bound value in case of bound-constrained optimization.
+    upper : `float`, optional
+        Upper bound value in case of bound-constrained optimisation.
 
-    sameas : int, optional
+    sameas : `int`, optional
         Watershed identifier to which this parameter must be equal when running
-        an optimization. 0 value means an independent parameter value.
+        an optimisation. A value of zero means an independent parameter value.
     
     Returns
     -------

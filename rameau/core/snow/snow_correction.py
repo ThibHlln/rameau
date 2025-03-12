@@ -32,13 +32,13 @@ class SnowCorrectionParameters(AbstractWrapper):
     Parameters
     ----------
     pet : `dict` or `Parameter`, optional
-        Correction factor of |PET| used for during snow sublimation (%).
+        Correction factor on |PET| used for snow sublimation (%).
 
     rainfall : `dict` or `Parameter`, optional
         Correction factor for snow melting by rain calories (%).
 
     temperature : `dict` or `Parameter`, optional
-        Temperature correction term (°C). Corrects any discrepancy affecting the
+        Temperature correction term (°C). Corrects any discrepancy affecting
         the model input temperature.
     
     Returns
@@ -82,8 +82,8 @@ class SnowCorrectionParameters(AbstractWrapper):
     @property
     @wrap_property(Parameter)
     def temperature(self) -> Parameter:
-        """Temperature correction term (°C). Corrects any discrepancy affecting
-        the the model input temperature.
+        """Temperature correction term (°C). Corrects any discrepancy
+        affecting the model input temperature.
 
         Returns
         ------- 
@@ -98,7 +98,7 @@ class SnowCorrectionParameters(AbstractWrapper):
     @property
     @wrap_property(Parameter)
     def pet(self) -> Parameter:
-        """Correction factor of |PET| used for during snow sublimation (%).
+        """Correction factor on |PET| used for snow sublimation (%).
 
         Returns
         ------- 

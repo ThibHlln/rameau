@@ -48,28 +48,30 @@ from rameau.core._utils import _build_type, wrap_property
 from rameau._typing import MethodType, TransformationType, ObjFunctionType
 
 class Model(AbstractWrapper):
-    """
-    Define a rameau model.
+    """Define a rameau model.
     
     Parameters
     ----------
-    tree: dict or `Tree`
+    tree: `dict` or `Tree`
         Watershed connection tree.
 
-    inputs: dict or `InputCollection`
+    inputs: `dict` or `InputCollection`
         Model input data.
 
-    init_states: dict or `StatesCollection`, optional
+    init_states: `dict` or `StatesCollection`, optional
         Model initial states.
 
-    simulation_settings: dict or `SimulationSettings`, optional
-        Settings related to a simulation run. See `SimulationSettings` for details.
+    simulation_settings: `dict` or `SimulationSettings`, optional
+        Settings related to a simulation run.
+        See `SimulationSettings` for details.
 
-    optimization_settings: dict or `OptimizationSettings`, optional
-        Settings related to a optimization run. See `OptimizationSettings` for details.
+    optimization_settings: `dict` or `OptimizationSettings`, optional
+        Settings related to an optimisation run.
+        See `OptimizationSettings` for details.
 
-    forecast_settings: dict or `ForecastSettings`, optional
-        Settings related to a forecast run. See `ForecastSettings` for details.
+    forecast_settings: `dict` or `ForecastSettings`, optional
+        Settings related to a forecast run.
+        See `ForecastSettings` for details.
     
     Returns
     -------
@@ -153,8 +155,7 @@ class Model(AbstractWrapper):
 
     @wrap_property(Simulation)
     def create_simulation(self) -> Simulation:
-        """
-        Start a simulation run.
+        """Start a simulation run.
 
         Returns
         -------
@@ -167,8 +168,7 @@ class Model(AbstractWrapper):
     
     @wrap_property(Simulation)
     def run_simulation(self) -> Simulation:
-        """
-        Start a simulation run.
+        """Start a simulation run.
 
         Returns
         -------
@@ -191,8 +191,7 @@ class Model(AbstractWrapper):
         selected_watersheds: Optional[list[int]] = None,
         verbose = None
     ) -> OptiSimulation:
-        """
-        Start an optimisation run.
+        """Start an optimisation run.
 
         Parameters
         ----------
@@ -214,13 +213,13 @@ class Model(AbstractWrapper):
 
         transformation: `str`, optional
             The function to apply to transform the observed and predicted river
-            flow (Q) before computing the objective function. See
-            `OptimizationSettings.transformation` for details.
+            flow (Q) before computing the objective function.
+            See `OptimizationSettings.transformation` for details.
 
         river_objective_function: `str`, optional
             The objective function to use to compare the observed and
-            predicted river flow. See
-            `OptimizationSettings.objective_function` for details.
+            predicted river flow.
+            See `OptimizationSettings.objective_function` for details.
 
         selected_watersheds: `list` or `int`, optional
             The indices of the watersheds to consider in the
@@ -273,16 +272,15 @@ class Model(AbstractWrapper):
         quantiles: Optional[list[int]] = None,
         norain: bool = None
     ) -> ForecastSimulation:
-        """
-        Start a forecast run.
+        """Start a forecast run.
 
         Parameters
         ----------
         emission_date: `datetime.datetime`, optional
-            The date and time for which to issue a forecast.
+            The date and time on which to issue a forecast.
 
         scope: `datetime.timedelta`, optional
-            The duration for which to issue a forecast. If not provided,
+            The duration for which to run the forecast. If not provided,
             set to one day.
 
         year_members: `list` or `ìnt`, optional
@@ -344,8 +342,7 @@ class Model(AbstractWrapper):
             "riverpumping", "groundwaterpumping"
         ] = 'rainfall'
     ) -> pd.DataFrame:
-        """
-        Get model input data.
+        """Get model input data.
 
         Parameters
         ----------
@@ -375,7 +372,7 @@ class Model(AbstractWrapper):
 
         Returns
         -------
-        `DataFrame`
+        `pandas.DataFrame`
         """
         _check_literal(
             variable,
@@ -391,13 +388,12 @@ class Model(AbstractWrapper):
 
     @classmethod
     def from_toml(cls, path: str) -> Model:
-        """
-        Load a model from a TOML file.
+        """Load a model from a TOML file.
 
         Parameters
         ----------
 
-        path: str
+        path: `str`
             TOML file path.
         """
         model = cls.__new__(cls)
@@ -417,12 +413,12 @@ class Model(AbstractWrapper):
 
         Parameters
         ----------
-        path: str
+        path: `str`
             TOML file path.
 
         tree: `Tree`, optional
-            The `Tree` object to write in the toml file. If None, write the
-            `Tree` object associated to the `tree` model attribute.
+            The `Tree` object to write in the TOML file. If None, write the
+            `Tree` object associated with the `tree` model attribute.
         """
         if tree is None:
             tree = self.tree
@@ -447,8 +443,7 @@ class Model(AbstractWrapper):
     @property
     @wrap_property(Tree)
     def tree(self) -> Tree:
-        """
-        Watershed connection tree of the model.
+        """Watershed connection tree of the model.
 
         Returns
         -------
@@ -463,8 +458,7 @@ class Model(AbstractWrapper):
     @property
     @wrap_property(InputCollection)
     def inputs(self) -> InputCollection:
-        """
-        Model input data.
+        """Model input data.
 
         Returns
         -------
@@ -481,8 +475,7 @@ class Model(AbstractWrapper):
     @property
     @wrap_property(StatesCollection)
     def init_states(self) -> StatesCollection:
-        """
-        Model initial states.
+        """Model initial states.
 
         Returns
         -------
@@ -497,8 +490,7 @@ class Model(AbstractWrapper):
     @property
     @wrap_property(SimulationSettings)
     def simulation_settings(self) -> SimulationSettings:
-        """
-        Settings related to a simulation run.
+        """Settings related to a simulation run.
 
         Returns
         -------
@@ -513,8 +505,7 @@ class Model(AbstractWrapper):
     @property
     @wrap_property(OptimizationSettings)
     def optimization_settings(self) -> OptimizationSettings:
-        """
-        Settings related to an optimisation run.
+        """Settings related to an optimisation run.
 
         Returns
         -------
@@ -529,8 +520,7 @@ class Model(AbstractWrapper):
     @property
     @wrap_property(ForecastSettings)
     def forecast_settings(self) -> ForecastSettings:
-        """
-        Settings related to a forecast run.
+        """Settings related to a forecast run.
 
         Returns
         -------

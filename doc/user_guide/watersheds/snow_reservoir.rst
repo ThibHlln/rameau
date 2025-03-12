@@ -8,10 +8,10 @@ Snow reservoir
 
 In |rameau|, the snow reservoir produces snow melting |qm| (mm) and snow runoff
 |qn| (mm) according to the values of rainfall |R| (mm), |PET| |EP| (mm),
-temperature |T| (°C) and, if available, snow |RS| (mm). |qm| and |qn| are added
-then to the effective rainfall produced by the soil reservoir.
+temperature |T| (°C) and, if available, snow |RS| (mm). |qm| and |qn| are then
+added to the effective rainfall produced by the soil reservoir.
 
-The |SWE| |HN| (mm) determines how much water the snowpack of the
+The |SWE| |HN| (mm) determines how much water the snowpack in the
 reservoir contains. The liquid water retention |r| (%) corresponds
 to the fraction of |HN| bounded by capillarity to the snowpack.
 
@@ -22,8 +22,8 @@ physical processes:
 #. Snow melting using a degree day model :math:`M_d` (mm),
 #. If :math:`R > E_P`, snow melting by rainfall calories :math:`M_r` (mm).
 
-If :math:`R < E_P`, |PET| may not be fully satisfied
-by rainfall and the rest may be taken from the snow by sublimation,
+If :math:`R < E_P`, |PET| may not be fully satisfied by rainfall and
+the rest may be taken from the snow by sublimation,
 leading to the calculation of an |AET| from the snow :math:`E_S`
 (mm) and an |UPET| :math:`E_U`.
 
@@ -59,15 +59,15 @@ Physical parameters
 Temperature correction
 ----------------------
 
-Additive temperature correction |TC| (°C). Before proceeding snow melting
-processes, |T| is eventually corrected by |TC| in order to correct the possible
+Additive temperature correction |TC| (°C). Before proceeding with snow melting
+processes, |T| is potentially corrected by |TC| in order to correct the possible
 discrepancies affecting the model input temperature:
 
 .. math::
 
     T = T + T_c.
 
-Should be estimated. Default value 0 °C.
+Should be optimised. Default value is 0 °C.
 
 .. code-block:: toml
 
@@ -80,7 +80,7 @@ Snow melting by soil calories
 Amount of |SWE| likely to melt under the action of the calories released by the
 soil |MS| (|0.1mm/day|).
 
-Should be estimated. Default value to 5 |0.1mm/day|.
+Should be optimised. Default value is 5 |0.1mm/day|.
 
 .. code-block:: toml
 
@@ -92,7 +92,7 @@ Degree day model coefficient
 
 Degree day coefficient of the degree day model |CD| (|mm/°C/day|).
 
-Should be estimated. Default to 4 |mm/°C/day|.
+Should be optimised. Default value is 4 |mm/°C/day|.
 
 .. code-block:: toml
 
@@ -104,7 +104,7 @@ Degree day model temperature threshold
 
 Temperature threshold of the degree day model |TD| (°C).
 
-Should be estimated. Default to 0 °C.
+Should be optimised. Default value is 0 °C.
 
 .. code-block:: toml
 
@@ -117,7 +117,7 @@ Correction factor of snow melting by rain
 Correction factor |FM| (%) applied to the amount of snow that will melt
 under the action of rainfall.
 
-Should not be estimated in most cases. Default to 0%.
+Should not be optimised in most cases. Default value is 0%.
 
 .. code-block:: toml
 
@@ -132,7 +132,7 @@ that will evaporate by sublimation. |FS| corrects :math:`E_p` since the
 evaporation rate is not necessarily the same between the soil reservoir and the
 snowpack.
 
-Should not be estimated in most cases. Default value to 0%.
+Should not be estimated in most cases. Default value is 0%.
 
 .. code-block:: toml
 
@@ -144,7 +144,7 @@ Maximum snow retention
 
 The maximum snow retention of the snow pack |rm| (%).
 
-Should be eventually estimated. Default to 5%.
+Could be optimised. Default value is 5%.
 
 .. code-block:: toml
 
@@ -155,7 +155,7 @@ Calculating snow melting
 ========================
 
 In the following section, :math:`H_0` and :math:`r_0` designate the initial
-|SWE| and retention values respectively at the begining of the time step of
+|SWE| and retention values, respectively, at the beginning of the time step of
 duration |Deltat| (s).
 
 Snow melting by soil calories
@@ -224,8 +224,8 @@ free liquid water in the snowpack :math:`W_r` (mm) is:
 The total available liquid water in the snowpack is equal to the
 addition of the bounded water :math:`r_0H_0` and the free water
 :math:`W_f`. If :math:`r_0 < r_m`, a part of this total available
-liquid water, denoted :math:`W_d`, will resplenish the snowpack in order
-to |r| to reach the maximum snow retention |rm| (%):
+liquid water, denoted :math:`W_d`, will replenish the snowpack in order
+for |r| to reach the maximum snow retention |rm| (%):
 
 .. math::
 
@@ -234,8 +234,7 @@ to |r| to reach the maximum snow retention |rm| (%):
     H_n & = H_n + W_d.
 
 :math:`1 - \frac{W_d}{W_f}` is the fraction of the total liquid
-available water available that contribute either to |qm| or to
-|qn|:
+water available that contribute either to |qm| or to |qn|:
 
 .. math::
 

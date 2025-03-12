@@ -32,16 +32,16 @@ class SpinupSettings(AbstractWrapper):
     Parameters
     ----------
     cycles: `int`, optional
-        Number of initialization period cycles. Default to 0.
+        Number of initialisation period cycles. Default is 0.
 
     starting_date: `datetime.datetime`, optional
-        Starting date of an initialization period. Default to the
+        Starting date of the initialisation period. Default is the
         starting date of the rainfall input data.
 
     ending_date: `datetime.datetime`, optional
-        Ending date of an initialization period. An error will be returned if
-        the provided date is older than the spinup starting date. Default to the
-        date preceding the `SimulationSettings.starting_date`.
+        Ending date of the initialisation period. An error will be returned if
+        the provided date is sooner than the spinup starting date. Default is
+        the date preceding the `SimulationSettings.starting_date`.
 
     Returns
     -------
@@ -90,7 +90,7 @@ class SpinupSettings(AbstractWrapper):
 
     The starting date and ending date of the spinup settings attached to the
     model are not defined. If we run a simulation, these dates should be
-    initialized.
+    initialised.
 
     >>> sim = model.run_simulation()
     >>> for key, val in sim.simulation_setttings.spinup_settings.item():
@@ -99,7 +99,7 @@ class SpinupSettings(AbstractWrapper):
     starting_date = None
     ending_date = None
     
-    What's wrong? Spinup dates are initiliazed only when cycles > 0. Let's
+    What's wrong? Spinup dates are initiliased only when cycles > 0. Let's
     change that:
 
     >>> model.simulation_settings.spinup_settings.cycles = 1
@@ -110,8 +110,8 @@ class SpinupSettings(AbstractWrapper):
     >>> print(sim.simulation_settings.starting_date)
         2000-01-01 00:00:00
     
-    The method throw an error. Try define a simulation starting date 1 day
-    later.
+    The method throws an error. Try defining a simulation starting date
+    one day later.
 
     >>> model.simulation_settings.starting_date = datetime.datetime(2000, 1, 2)
     >>> sim = model.run_simulation()
@@ -123,9 +123,9 @@ class SpinupSettings(AbstractWrapper):
     
     Now it works. Default value for spinup starting date is 2000-01-01 (first
     date of rainfall data). If the simulation starting date is also equal to
-    2000-01-01, then the spinup ending date is 1999-12-31, which is older than
+    2000-01-01, then the spinup ending date is 1999-12-31, which is sooner than
     the default spinup starting date. So we need to change the simulation
-    starting date to 2000-01-02 for a working initialization period of 1 day.
+    starting date to 2000-01-02 for a working initialisation period of 1 day.
     """
 
     _computed_attributes = "cycles", "starting_date", "ending_date"
@@ -154,8 +154,7 @@ class SpinupSettings(AbstractWrapper):
     @property
     @_get_datetime
     def starting_date(self) -> datetime.datetime:
-        """
-        Starting date of the initialization period.
+        """Starting date of the initialisation period.
 
         Returns
         -------
@@ -171,8 +170,7 @@ class SpinupSettings(AbstractWrapper):
     @property
     @_get_datetime
     def ending_date(self) -> datetime.datetime:
-        """
-        Ending date of the initialization period.
+        """Ending date of the initialisation period.
 
         Returns
         -------
@@ -187,8 +185,7 @@ class SpinupSettings(AbstractWrapper):
 
     @property
     def cycles(self) -> int:
-        """
-        Number of spinup cycles.
+        """Number of spinup cycles.
 
         Returns
         -------

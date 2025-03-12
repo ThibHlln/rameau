@@ -15,7 +15,7 @@
 # Rameau. If not, see <https://www.gnu.org/licenses/>.
 #
 """
-Model optimization settings.
+Model optimisation settings.
 """
 
 from __future__ import annotations
@@ -29,13 +29,14 @@ from rameau.core._utils import _check_literal, _set_datetime, _get_datetime
 from rameau._typing import MethodType, TransformationType, ObjFunctionType
 
 class OptimizationSettings(AbstractWrapper):
-    """
-    Model optimization settings.
+    """Model optimisation settings.
     
     Parameters
     ----------
     maxit: `int`, optional
-        Number of iterations for the Rosenbrock algorithm.
+        Number of iterations for the Rosenbrock algorithm. If not
+        provided, default value is zero, i.e. no optimisation will be
+        performed.
 
     starting_date: `datetime.datetime`, optional
         The date and time defining the start of the period to consider
@@ -124,13 +125,13 @@ class OptimizationSettings(AbstractWrapper):
 
     selected_watersheds: `list` or `int`, optional
         The indices of the watersheds to consider in the
-        optimisation run. The indices relate to those in the
+        optimisation run. The indices relate to the positions in the
         sequence of watersheds specified in the `Tree`. If not
         provided, all gauged watersheds are considered.
     
     verbose : `bool`, optional
         True if the verbose mode is activated. The verbose mode
-        print the iteration number and the associated objective 
+        prints the iteration number and the associated objective
         function value.
     
     Returns
@@ -197,8 +198,7 @@ class OptimizationSettings(AbstractWrapper):
     @property
     @_get_datetime
     def starting_date(self) -> datetime.datetime:
-        """
-        The date and time defining the start of the period to consider
+        """The date and time defining the start of the period to consider
         in the input data for the optimisation run.
 
         Returns
@@ -215,8 +215,7 @@ class OptimizationSettings(AbstractWrapper):
     @property
     @_get_datetime
     def ending_date(self) -> datetime.datetime:
-        """
-        The date and time defining the end of the period to consider
+        """The date and time defining the end of the period to consider
         in the input data for the optimisation run.
 
         Returns
@@ -232,8 +231,7 @@ class OptimizationSettings(AbstractWrapper):
 
     @property
     def method(self) -> str:
-        """
-        The approach to use when several gauged watersheds need to
+        """The approach to use when several gauged watersheds need to
         be considered in the optimisation run.
 
         Returns
@@ -248,8 +246,7 @@ class OptimizationSettings(AbstractWrapper):
 
     @property
     def transformation(self) -> str:
-        """
-        The function to apply to transform the observed and predicted
+        """The function to apply to transform the observed and predicted
         river flow before computing the objective function.
 
         Returns
@@ -264,8 +261,7 @@ class OptimizationSettings(AbstractWrapper):
 
     @property
     def river_objective_function(self) -> str:
-        """
-        The objective function to use to compare the observed and
+        """The objective function to use to compare the observed and
         predicted river flow.
         
         Returns
@@ -280,9 +276,8 @@ class OptimizationSettings(AbstractWrapper):
 
     @property
     def selected_watersheds(self) -> list[int]:
-        """
-        The indices of the watersheds to consider in the
-        optimisation run
+        """The indices of the watersheds to consider in the optimisation
+        run.
 
         Returns
         -------
@@ -297,8 +292,7 @@ class OptimizationSettings(AbstractWrapper):
 
     @property
     def maxit(self) -> int:
-        """
-        Number of iterations for the Rosenbrock algorithm.
+        """Number of iterations for the Rosenbrock algorithm.
 
         Returns
         -------
@@ -312,8 +306,7 @@ class OptimizationSettings(AbstractWrapper):
 
     @property
     def verbose(self) -> bool:
-        """
-        True if the verbose mode is activated.
+        """Whether the verbose mode is activated. True when it is.
 
         Returns
         -------

@@ -160,8 +160,8 @@ class SnowReservoir(AbstractWrapper):
     @property
     @wrap_property(SnowCorrectionParameters)
     def snow_correction(self) -> SnowCorrectionParameters:
-        """Correction terms of meteorological inputs applied during the snow
-        melting physical processes.
+        """Correction terms of meteorological inputs applied during the
+        snow melting physical processes.
 
         Returns
         -------
@@ -226,7 +226,7 @@ class SnowReservoir(AbstractWrapper):
             Snow data (mm).
 
         deltat : `float`, optional
-            Time step length (s)
+            Time step length (s).
         
         Returns
         -------
@@ -243,9 +243,6 @@ class SnowReservoir(AbstractWrapper):
                 |AET| (mm)
             ``'upet'``
                 |UPET| (mm)
-
-        Notes
-        -----
         """
         deltat = int(deltat)
         if snow is None:
