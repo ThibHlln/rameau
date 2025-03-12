@@ -25,7 +25,7 @@ from rameau.core import Parameter
 from rameau.core._abstract_wrapper import AbstractWrapper
 
 from rameau._typing import ParameterType
-from rameau.core._utils import _build_type, wrap_property
+from rameau.core._utils import _build_parameter, wrap_property
 
 class ProgressiveReservoir(AbstractWrapper):
     """Soil reservoir using the GR3 model :cite:p:`1989:edijatno_model`.
@@ -76,7 +76,7 @@ class ProgressiveReservoir(AbstractWrapper):
         self._init_c()
 
         if capacity is not None:
-            self.capacity = _build_type(capacity, Parameter)
+            self.capacity = _build_parameter(capacity)
 
         self.pet_decrease = pet_decrease
         self.h = h
