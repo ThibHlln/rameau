@@ -81,7 +81,7 @@ release-test-linux:
 release-test-windows:
   extends: .release-base-windows
   id_tokens:
-    PYPI_ID_TOKEN:
+    TESTPYPI_ID_TOKEN:
       aud: testpypi
   environment:
     name: release-test
