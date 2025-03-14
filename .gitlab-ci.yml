@@ -76,7 +76,7 @@ release-test-linux:
     url: https://test.pypi.org/project/rameau/
   script:
     - python -m pip install -U twine
-    - twine upload --repository testpypi wheelouse/*
+    - twine upload --repository testpypi wheelhouse/*
 
 release-test-windows:
   extends: .release-base-windows
@@ -88,7 +88,7 @@ release-test-windows:
     url: https://test.pypi.org/project/rameau/
   script:
     - python -m pip install -U twine
-    - twine upload --repository testpypi wheelouse/*
+    - twine upload --repository testpypi wheelhouse/*
 
 # macos:
 #   image: macos-14-xcode-15
