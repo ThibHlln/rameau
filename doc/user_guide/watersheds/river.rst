@@ -14,8 +14,8 @@ Elementary drainage area
 
 Each sub-watershed is characterized by an elementary drainage area |A| (km²)
 that should be measured or imposed. Nevertheless, this parameter can be
-estimated by `regression <:ref:_optimization_parameters>`_ in some cases for
-which it is unknown or poorly known:
+estimated by :ref:`regression <optimization_parameters>` in some cases for which
+it is unknown or poorly known:
 
 * Sub-watershed feeding a source
 * Loss in the sub-watershed (karstic sub-watershed)
@@ -40,8 +40,8 @@ Minimum river flow
 The minimum river flow |Qm| (|m3/s|) is the minimum value of the total flow
 calculated at the sub-watershed outlet. |Qm| may correspond to an in-stream flow
 introduced into the watercourse by dam releases, or guaranteed by a reduction in
-river pumping. Can be optimised through `regression
-<:ref:_optimization_parameters>`_.
+river pumping. Can be optimised through :ref:`regression
+<optimization_parameters>`.
 
 Default value is 0.0.
 
@@ -96,7 +96,7 @@ upstream watersheds, with :math:`n` the total number of upstream watersheds.
 River parameter estimation settings
 ===================================
 
-See `optimization parameters <:ref:_optimization_parameters>`_ for more
+See :ref:`optimization parameters <optimization_parameters>` for more
 information.
 
 .. code-block:: toml

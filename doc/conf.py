@@ -10,10 +10,10 @@
 # https://www.sphinx-doc.org/en/master/usage/configuration.html#project-information
 
 project = 'rameau'
-copyright = '2024, BRGM'
+copyright = '2025, BRGM'
 author = 'Jean-Pierre Vergnes, Thibault Hallouin'
-release = '0.0.4'
-version = '0.0.4'
+release = '0.0.5'
+version = '0.0.5'
 
 # -- General configuration ---------------------------------------------------
 # https://www.sphinx-doc.org/en/master/usage/configuration.html#general-configuration

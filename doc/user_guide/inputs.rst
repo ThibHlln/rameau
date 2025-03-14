@@ -1,4 +1,4 @@
-.. currentmodule:: rameau.core
+.. currentmodule:: rameau.core.inputs
 
 .. _input-data:
 

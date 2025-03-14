@@ -79,7 +79,7 @@ Name
 ----
 
 The name of a watershed is defined by the ``name`` key. Outputs use this name
-to identify the watershed in their headers (see `outputs <:ref:_outputs>`_).
+to identify the watershed in their headers (see :ref:`outputs`).
 Default value is ``Watershed #``, with ``#`` the identifier of the watershed.
 
 .. code-block:: toml
@@ -104,15 +104,15 @@ Watershed parameters
 
 Watershed parameters are divided into several categories:
 
-* `Meteorological parameters <:ref:_meteo_parameters>`_ 
-* `Forecast parameters <:ref:_forecast_parameters>`_
-* `Correction parameters <:ref:_correction_parameters>`_
-* `River parameters <:ref:_river_parameters>`_
-* `Soil reservoir parameters <:ref:_soil_reservoir_parameters>`_
-* `Transfer reservoir parameters <:ref:_transfer_reservoir_parameters>`_
-* `Groundwater parameters <:ref:_groundwater>`_
-* `Snow parameters <:ref:_snow_parameters>`_
-* `Pumping parameters <:ref:_pumping_parameters>`_
+* :ref:`meteo_parameters` 
+* :ref:`forecast_parameters`
+* :ref:`correction_parameters`
+* :ref:`River parameters <river_parameters>`
+* :ref:`Soil reservoir parameters <soil_reservoir_parameters>`
+* :ref:`Transfer reservoir parameters <transfer_reservoir_parameters>`
+* :ref:`Groundwater reservoir parameters <groundwater_parameters>`
+* :ref:`Snow reservoir parameters <snow_parameters>`
+* :ref:`Pumping reservoir parameters <pumping_parameters>`
 
 .. toctree::
     :maxdepth: 2

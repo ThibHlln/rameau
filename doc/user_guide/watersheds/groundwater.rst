@@ -117,8 +117,7 @@ Base level
 The groundwater base level |HB| (m) is the groundwater level that would be
 reached after an infinite time in the absence of any recharge. This parameter
 can be estimated either by regression or using a bound-constrained iterative
-method. See `optimization_parameters <:ref:_optimization_parameters>`_ for more
-details.
+method. See :ref:`optimization_parameters` for more details.
 
 Should be optimised if parameters estimation rely on observed groundwater
 levels. 
@@ -263,7 +262,7 @@ Groundwater level |H| (m) is computed as follows:
 Groundwater settings for parameter estimation
 =============================================
 
-See `optimization parameters <:ref:_optimization_parameters>`_ for more details.
+See :ref:`optimization_parameters` for more details.
 
 .. code-block:: toml
 

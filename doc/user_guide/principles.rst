@@ -62,8 +62,8 @@ How to use the model
 ====================
 
 You can use |rameau| either through the command line interface (CLI) or through
-the API. The command line interface is a convenient way to run simulations
-without writing code. The API is more flexible and allows you to build more
+the Python API. The command line interface is a convenient way to run simulations
+without writing code. The Python API is more flexible and allows you to build more
 complex models and use the Python ecosystem.
 
 Using |rameau| through the CLI
@@ -95,8 +95,8 @@ performed before the forecast.
 Once the model run is done, :ref:`outputs` are generated in a specific folder
 depending on the simulation name. Outputs depend on the operating mode.
 
-Using |rameau| through the API
-------------------------------
+Using |rameau| through the Python API
+-------------------------------------
 
 A Model can be created through the Python API from scratch of by using a TOML
 file.
