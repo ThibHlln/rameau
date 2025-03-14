@@ -608,30 +608,32 @@ contains
         integer, intent(in) :: istep
         integer, intent(in) :: ibas
 
+        integer :: wat_nres
+
         associate( &
             oc => self%outputc, &
             watershed => self%watershed_tree%watersheds(ibas), &
             nres => self%watershed_tree%watersheds(ibas)%gw%observed_reservoir &
         )
 
-        if (self%watershed_tree%ngw_reservoir > 0) then
-            if (watershed%gw%storage%coefficient%value > 0.0) then
+        wat_nres = size(watershed%gw%res)
+        
+        if ( &
+            (wat_nres > 0) .and. &
+            (nres >= 1) .and. &
+            (nres <= wat_nres) .and. &
+            (watershed%gw%storage%coefficient%value > 0.0) &
+        ) then
                 oc%watertable%data(istep, ibas) = watershed%gw%base_level%value + &
                     oc%gw_state(nres)%data(istep, ibas) * 0.1 & ! mm to m
                     / watershed%gw%storage%coefficient%value
-            else
-                oc%watertable%data(istep, ibas) = oc%watertable%nodata
-            endif
         else
-            oc%watertable%data(istep, ibas) = oc%watertable%nodata
-            return
+            oc%watertable%data(istep, ibas) = watershed%gw%base_level%value
         endif
         
         if (allocated(self%groundwaterpumping%data)) then
-            if (oc%watertable%data(istep, ibas) /= oc%watertable%nodata) then
-                oc%watertable%data(istep, ibas) = oc%watertable%data(istep, ibas) + &
-                    watershed%pumping%gw%coefficient%value * self%groundwaterpumping%data(istep, ibas)
-            endif
+            oc%watertable%data(istep, ibas) = oc%watertable%data(istep, ibas) + &
+                watershed%pumping%gw%coefficient%value * self%groundwaterpumping%data(istep, ibas)
         endif
 
         end associate

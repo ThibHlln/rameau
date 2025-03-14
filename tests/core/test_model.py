@@ -380,7 +380,7 @@ class TestSimulation(unittest.TestCase):
         sim = self.model.run_simulation()
         data = sim.get_budget()
         self.assertIsInstance(data, pd.DataFrame)
-        self.assertEqual(data.shape, (3, 19 * 2))
+        self.assertEqual(data.shape, (3, 20 * 2))
 
     def test_get_metrics_riverflow(self):
         sim = self.model.run_simulation()

@@ -18,7 +18,6 @@ module mod_opti_simulation
     use mod_simulation
     use mod_ridge_regression
     use mod_optimization_settings
-    use mod_metrics, only : metrics_groundwater, metrics_riverflow
     use mod_states
     use mod_my_date
     use serde_error
