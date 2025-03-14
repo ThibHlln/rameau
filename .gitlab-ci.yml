@@ -32,7 +32,7 @@ linux:
 windows:
   timeout: 2h
   stage: build
-  image: mcr.microsoft.com/windows/servercore:ltsc2022
+  image: mcr.microsoft.com/windows/servercore:ltsc1809
   before_script:
     - Import-Module $env:ChocolateyInstall\helpers\chocolateyProfile.psm1
     - choco install python -y --version 3.12.4
@@ -40,6 +40,9 @@ windows:
     - choco install mingw --version 12.2.0 -y
     - refreshenv
     - python -m pip install cibuildwheel==2.22.0
+    # https://github.com/mesonbuild/meson/issues/9768 to solv SSL bug with wrapdb
+    - python -m pip install python-certifi-win32
+    - (New-Object System.Net.WebClient).DownloadString('https://wrapdb.mesonbuild.com/v2/nanobind_2.4.0-2/get_patch') >$null
   script:
     - python -m cibuildwheel --output-dir wheelhouse --platform windows
   artifacts:
