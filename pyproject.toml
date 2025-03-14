@@ -60,6 +60,7 @@ addopts = "-s"
 install = ['--tags=runtime, python-runtime, test']
 
 [tool.cibuildwheel]
+build = "cp312-*"
 test-requires = ["pytest", "pytest-subtests", "tomlkit"]
 test-command = "pytest {package}/tests"
 
