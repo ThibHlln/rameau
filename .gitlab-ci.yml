@@ -32,7 +32,7 @@ linux:
 windows:
   timeout: 2h
   stage: build
-  image: mcr.microsoft.com/windows/servercore:ltsc1809
+  image: mcr.microsoft.com/windows/servercore:ltsc2022
   before_script:
     - Import-Module $env:ChocolateyInstall\helpers\chocolateyProfile.psm1
     - choco install python -y --version 3.12.4
