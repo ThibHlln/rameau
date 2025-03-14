@@ -1,8 +1,7 @@
 workflow:
   rules:
     #- if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
-    #- if: $CI_COMMIT_TAG
-    - when: manual
+    - if: $CI_COMMIT_BRANCH
 
 stages:
   - build
@@ -28,6 +27,7 @@ linux:
   artifacts:
     paths:
       - wheelhouse/
+  when: manual
 
 windows:
   timeout: 2h
@@ -47,18 +47,21 @@ windows:
       - wheelhouse/
   tags:
     - saas-windows-medium-amd64
+  when: manual
   
 .release-base-linux:
   stage: deploy
   image: python:3.12
   dependencies:
     - linux
+  when: manual
 
 .release-base-windows:
   stage: deploy
   image: mcr.microsoft.com/windows/servercore:ltsc1809
   dependencies:
     - windows
+  when: manual
 
 release-test-linux:
   extends: .release-base-linux
