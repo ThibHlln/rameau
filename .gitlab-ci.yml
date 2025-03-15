@@ -72,7 +72,7 @@ release-linux:
     - linux
 
 release-windows:
-  extends: .release-base-windows
+  extends: .release-base
   image: mcr.microsoft.com/windows/servercore:ltsc1809
   dependencies:
     - windows
