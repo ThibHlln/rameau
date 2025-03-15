@@ -76,6 +76,8 @@ release-windows:
   image: mcr.microsoft.com/windows/servercore:ltsc1809
   dependencies:
     - windows
+  tags:
+    - saas-windows-medium-amd64
 
 # macos:
 #   image: macos-14-xcode-15
