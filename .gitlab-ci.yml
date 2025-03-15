@@ -66,6 +66,18 @@ windows:
     - windows
   when: manual
 
+release-linux:
+  extends: .release-base-linux
+  id_tokens:
+    PYPI_ID_TOKEN:
+      aud: pypi
+  environment:
+    name: release
+    url: https://pypi.org/project/rameau/
+  script:
+    - python -m pip install -U twine
+    - twine upload wheelhouse/*
+
 release-test-linux:
   extends: .release-base-linux
   id_tokens:
@@ -81,7 +93,7 @@ release-test-linux:
 release-test-windows:
   extends: .release-base-windows
   id_tokens:
-    TESTPYPI_ID_TOKEN:
+    PYPI_ID_TOKEN:
       aud: testpypi
   environment:
     name: release-test
