@@ -51,23 +51,10 @@ windows:
   tags:
     - saas-windows-medium-amd64
   when: manual
-  
-.release-base-linux:
-  stage: deploy
-  image: python:3.12
-  dependencies:
-    - linux
-  when: manual
 
-.release-base-windows:
+.release-base:
   stage: deploy
-  image: mcr.microsoft.com/windows/servercore:ltsc1809
-  dependencies:
-    - windows
   when: manual
-
-release-linux:
-  extends: .release-base-linux
   id_tokens:
     PYPI_ID_TOKEN:
       aud: pypi
@@ -78,29 +65,17 @@ release-linux:
     - python -m pip install -U twine
     - twine upload wheelhouse/*
 
-release-test-linux:
-  extends: .release-base-linux
-  id_tokens:
-    PYPI_ID_TOKEN:
-      aud: testpypi
-  environment:
-    name: release-test
-    url: https://test.pypi.org/project/rameau/
-  script:
-    - python -m pip install -U twine
-    - twine upload --repository testpypi wheelhouse/*
+release-linux:
+  extends: .release-base
+  image: python:3.12
+  dependencies:
+    - linux
 
-release-test-windows:
+release-windows:
   extends: .release-base-windows
-  id_tokens:
-    PYPI_ID_TOKEN:
-      aud: testpypi
-  environment:
-    name: release-test
-    url: https://test.pypi.org/project/rameau/
-  script:
-    - python -m pip install -U twine
-    - twine upload --repository testpypi wheelhouse/*
+  image: mcr.microsoft.com/windows/servercore:ltsc1809
+  dependencies:
+    - windows
 
 # macos:
 #   image: macos-14-xcode-15
