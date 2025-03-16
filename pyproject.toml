@@ -1,6 +1,6 @@
 [project]
 name = "rameau"
-version = "0.0.5"
+version = "0.0.5.dev0"
 description = 'Hydrological and transport modelling software developed at the French Geological Survey (BRGM)'
 requires-python = '>=3.8'
 readme = 'README.md'
@@ -60,7 +60,7 @@ addopts = "-s"
 install = ['--tags=runtime, python-runtime, test']
 
 [tool.cibuildwheel]
-build = "cp312-*"
+#build = "cp312-*"
 test-requires = ["pytest", "pytest-subtests", "tomlkit"]
 test-command = "pytest {package}/tests"
 
