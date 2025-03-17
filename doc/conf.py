@@ -11,7 +11,7 @@
 
 project = 'rameau'
 copyright = '2025, BRGM'
-author = 'Jean-Pierre Vergnes, Thibault Hallouin'
+author = 'J.-P. Vergnes, T. Hallouin'
 release = '0.0.5'
 version = '0.0.5'
 

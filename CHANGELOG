@@ -1,6 +1,11 @@
 # Changelog
 
-## [0.0.5]
+## [0.0.6] 2025-03-17
+
+# Added
+- First release
+
+## [0.0.5] 2025-03-15
 
 # Added
 - Now throw an error if a toml key doesn't exist in the model
