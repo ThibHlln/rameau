@@ -1,5 +1,5 @@
 <p align="center">
-    <img src="doc/_static/logo/rameau-logo+blue+horiz.png" alt="image" width="300" height="auto">
+    <img src="https://gitlab.com/brgm/hydrogeological-modelling/rameau/-/blob/d353ef13ae79f59286c1fd0106ff27174175a544/doc/_static/logo/rameau-logo+blue+horiz.png" alt="image" width="300" height="auto">
 </p>
 
 # Rameau: what is it?
@@ -33,6 +33,10 @@ past climatology.
 
 Rameau integrates a constrained optimzation method to calibrate watersheds
 parameters.
+
+# Documentation
+
+Documentation can be found here: https://rameau.readthedocs.io/
 
 # Building from sources
 
