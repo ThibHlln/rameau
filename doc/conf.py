@@ -12,8 +12,8 @@
 project = 'rameau'
 copyright = '2025, BRGM'
 author = 'J.-P. Vergnes, T. Hallouin'
-release = '0.0.5'
-version = '0.0.5'
+release = '0.0.6'
+version = '0.0.6'
 
 # -- General configuration ---------------------------------------------------
 # https://www.sphinx-doc.org/en/master/usage/configuration.html#general-configuration

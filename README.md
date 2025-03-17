@@ -1,5 +1,5 @@
 <p align="center">
-    <img src="https://gitlab.com/brgm/hydrogeological-modelling/rameau/-/blob/d353ef13ae79f59286c1fd0106ff27174175a544/doc/_static/logo/rameau-logo+blue+horiz.png" alt="image" width="300" height="auto">
+    <img src="doc/_static/logo/rameau-logo+blue+horiz.png" alt="image" width="300" height="auto">
 </p>
 
 # Rameau: what is it?

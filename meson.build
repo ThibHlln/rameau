@@ -2,10 +2,12 @@
 project(
     'rameau',
     ['fortran', 'c', 'cpp'],
-    version : '0.0.5',
+    version : '0.0.6',
     default_options : [
         'buildtype=release',
         'b_vscrt=static_from_buildtype',
+        'c_std=c17',
+        'cpp_std=c++17'
     ],
 )
 
@@ -15,7 +17,6 @@ if fc.get_id() == 'gcc'
     if host_machine.system() == 'windows'
         add_global_arguments('-w', language: 'fortran')
     endif
-    add_global_arguments('-std=c++17', language: 'cpp')
 elif fc.get_id() in ['intel-llvm', 'intel', 'intel-llvm-cl', 'intel-cl']
     add_global_arguments('-fpp', language: 'fortran')
 endif
@@ -55,7 +56,9 @@ if fc.get_id() == 'gcc' and host_machine.system() == 'windows'
 endif
 
 # executable
-e = executable('rameau-cli' + meson.project_version(), 'src/main.f90',
+e = executable('rameau-cli-' + build_machine.cpu_family() + '-' + build_machine.system() + '-' + meson.project_version(), 'src/main.f90',
+    install : true,
+    install_dir : 'bin',
     link_with: librameau_static,
     link_args : largs,
     dependencies : [tomlf_dep, datetimefortran_dep, stdlib_dep],
