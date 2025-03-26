@@ -27,6 +27,8 @@ windows:
   timeout: 2h
   stage: build
   image: ${REGISTRY_DOCKER_TEMP}/${IMAGE_WIN}:${SOURCE_TAG_WIN}
+  tags:
+    - windows-docker
   before_script:
     # To stay in the same directory
     - set CHERE_INVOKING=1
