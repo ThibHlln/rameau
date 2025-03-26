@@ -36,7 +36,7 @@ windows:
     - |
       C:\msys64\msys2_shell.cmd -ucrt64 -lc '
       source /.venv/dev/bin/activate;
-      cibuildwheel --output-dir wheelhouse'
+      python -m cibuildwheel --output-dir wheelhouse --platform windows
   artifacts:
     paths:
       - wheelhouse/
