@@ -21,7 +21,6 @@ linux:
   artifacts:
     paths:
       - wheelhouse/
-  when: manual
 
 windows:
   timeout: 2h
@@ -38,6 +37,7 @@ windows:
   artifacts:
     paths:
       - wheelhouse/
+  when: manual
 
 release:
   image: ${REGISTRY_DOCKER_TEMP}/${IMAGE_LINUX}:${SOURCE_TAG_LINUX}
