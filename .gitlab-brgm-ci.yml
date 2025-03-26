@@ -17,7 +17,7 @@ linux:
   before_script:
     - source /.venv/dev/bin/activate
   script:
-    - cibuildwheel --output-dir wheelhouse
+    - python -m cibuildwheel --output-dir wheelhouse
   artifacts:
     paths:
       - wheelhouse/
@@ -29,14 +29,8 @@ windows:
   image: ${REGISTRY_DOCKER_TEMP}/${IMAGE_WIN}:${SOURCE_TAG_WIN}
   tags:
     - windows-docker
-  before_script:
-    # To stay in the same directory
-    - set CHERE_INVOKING=1
   script:
-    - |
-      C:\msys64\msys2_shell.cmd -ucrt64 -lc '
-      source /.venv/dev/bin/activate;
-      python -m cibuildwheel --output-dir wheelhouse --platform windows
+    - python -m cibuildwheel --output-dir wheelhouse --platform windows
   artifacts:
     paths:
       - wheelhouse/
