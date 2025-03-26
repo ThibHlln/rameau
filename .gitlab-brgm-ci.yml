@@ -36,11 +36,10 @@ windows:
     - |
       C:\msys64\msys2_shell.cmd -ucrt64 -lc '
       source /.venv/dev/bin/activate;
-      cibuildwheel --output-dir C:/wheelhouse'
+      cibuildwheel --output-dir wheelhouse'
   artifacts:
     paths:
       - wheelhouse/
-  when: manual
 
 release:
   image: ${REGISTRY_DOCKER_TEMP}/${IMAGE_LINUX}:${SOURCE_TAG_LINUX}
