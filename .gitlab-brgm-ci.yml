@@ -29,6 +29,10 @@ windows:
   image: ${REGISTRY_DOCKER_TEMP}/${IMAGE_WIN}:${SOURCE_TAG_WIN}
   tags:
     - windows-docker
+  before_script:
+    # https://github.com/mesonbuild/meson/issues/9768 to solv SSL bug with wrapdb
+    - python -m pip install python-certifi-win32
+    - (New-Object System.Net.WebClient).DownloadString('https://wrapdb.mesonbuild.com/v2/nanobind_2.4.0-2/get_patch') >$null
   script:
     - python -m cibuildwheel --output-dir wheelhouse --platform windows
   artifacts:
