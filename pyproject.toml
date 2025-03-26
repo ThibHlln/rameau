@@ -57,10 +57,10 @@ Build = [
 addopts = "-s" 
 
 [tool.meson-python.args]
-install = ['--tags=runtime, python-runtime, test']
+install = ['--tags=runtime, python-runtime']
 
 [tool.cibuildwheel]
-build = "cp312-*"
+#build = "cp312-*"
 test-requires = ["pytest", "pytest-subtests", "tomlkit"]
 test-command = "pytest {package}/tests"
 
