@@ -5,41 +5,63 @@ description = 'Hydrological and transport modelling software developed at the Fr
 requires-python = '>=3.8'
 readme = 'README.md'
 license = {file = 'COPYING'}
-authors = [
-  {name = 'Vergnes Jean-Pierre', email = 'jp.vergnes@brgm.fr'},
-  {name = 'Hallouin Thibault', email = 't.hallouin@brgm.fr'},
-  {name = 'Jallais Gaëtane', email = 'g.jallais@brgm.fr'},
+authors = [{name = 'French Geological Survey'}]
+maintainers = [
+    {name = 'Vergnes Jean-Pierre', email = 'jp.vergnes@brgm.fr'},
+    {name = 'Hallouin Thibault', email = 't.hallouin@brgm.fr'},
 ]
 dependencies = [
-  "pandas>=2.0.0",
+    "pandas>=2.0.0",
 ]
+classifiers = [
+    'License :: OSI Approved :: GNU General Public License (GPL)',
+    'Programming Language :: Fortran',
+    'Programming Language :: Python',
+    'Programming Language :: Python :: 3',
+    'Programming Language :: Python :: 3 :: Only',
+    'Programming Language :: Python :: 3.8',
+    'Programming Language :: Python :: 3.9',
+    'Programming Language :: Python :: 3.10',
+    'Programming Language :: Python :: 3.11',
+    'Programming Language :: Python :: 3.12',
+    'Programming Language :: Python :: 3.13',
+    'Topic :: Scientific/Engineering :: Hydrology',
+    "Intended Audience :: Science/Research",
+    "Operating System :: Microsoft :: Windows",
+    "Operating System :: POSIX :: Linux",
+    "Operating System :: Unix",
+]
+
+[project.urls]
+documentation = 'https://rameau.readthedocs.io/'
+repository = 'https://gitlab.com/brgm/hydrogeological-modelling/rameau'
 
 [project.optional-dependencies]
 test = [
-  'pytest',
-  'pytest-subtests',
-  'tomlkit'
+    'pytest',
+    'pytest-subtests',
+    'tomlkit'
 ]
 build = [
-  'spin',
+    'spin',
 ]
 doc = [
-  'sphinx',
-  'pydata-sphinx-theme',
-  'sphinxcontrib-bibtex',
-  'myst_nb',
-  'sphinx_design',
-  'matplotlib'
+    'sphinx',
+    'pydata-sphinx-theme',
+    'sphinxcontrib-bibtex',
+    'myst_nb',
+    'sphinx_design',
+    'matplotlib'
 ]
 
 [build-system]
 build-backend = 'mesonpy'
 requires = [
-  'meson-python',
-  'meson',
-  'pandas>=2.0.0',
-  'fypp',
-  'ninja',
+    'meson-python',
+    'meson',
+    'pandas>=2.0.0',
+    'fypp',
+    'ninja',
 ]
 
 [tool.spin]

@@ -2,6 +2,10 @@
     <img src="doc/_static/logo/rameau-logo+blue+horiz.png" alt="image" width="300" height="auto">
 </p>
 
+[![Latest Release](https://gitlab.brgm.fr/brgm/codes-hydrogeologiques/rameau/-/badges/release.svg)](https://gitlab.brgm.fr/brgm/codes-hydrogeologiques/rameau/-/releases) 
+[![pipeline status](https://gitlab.brgm.fr/brgm/codes-hydrogeologiques/rameau/badges/master/pipeline.svg)](https://gitlab.brgm.fr/brgm/codes-hydrogeologiques/rameau/-/commits/master) 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.15095482.svg)](https://doi.org/10.5281/zenodo.15095482)
+
 # Rameau: what is it?
 
 Rameau is a Python package dedicated to watershed flow modeling. Its core is
@@ -83,7 +87,7 @@ spin build
 spin test
 ```
 
-## Dependencies
+# Dependencies
 
 The compilation of Rameau rely on the following open source projects:
 
@@ -95,3 +99,11 @@ The compilation of Rameau rely on the following open source projects:
 # License
 
 [GPL](COPYING)
+
+# How to cite Rameau?
+
+To cite a specific version of Rameau, you can use the DOI provided for each
+official release through Zenodo. Click on the link to get a specific version and
+DOI, depending on the Rameau version.
+
+Vergnes, J.-P., & Hallouin, T. (XXXX). Rameau: a software dedicated to the modelling of river flows and/or groundwater levels in watersheds of various scales (vX.X.X). Zenodo. https://doi.org/10.5281/zenodo.15095482
