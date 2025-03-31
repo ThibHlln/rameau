@@ -11,6 +11,9 @@
 # Added
 - First complete release in pypi
 
+# Fixed
+- Fix errors when reading hours and minutes in input files
+
 ## [0.0.5] 2025-03-15
 
 # Added

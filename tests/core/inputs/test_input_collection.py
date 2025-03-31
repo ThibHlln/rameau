@@ -50,7 +50,7 @@ class TestInputCollection(unittest.TestCase):
             'file_paths':FilePaths,
             'input_format':InputFormat
         }
-        foo = InputCollection(**{key:self.refs[key] for key in self.refs})
+        foo = InputCollection(**self.refs)
         for key in InputCollection._computed_attributes:
             with self.subTest(key):
                 self.assertIsInstance(getattr(foo, key), instances[key])
@@ -84,23 +84,6 @@ class TestInputCollection(unittest.TestCase):
         self.assertEqual(foo["file_paths"], foo_new["file_paths"])
         self.assertEqual(foo.input_format, foo_new.input_format)
     
-    def test_from_files(self):
-        with tempfile.TemporaryDirectory() as tmpdirname:
-            fname = tmpdirname + '/foo'
-            data = Input(
-                data=np.array([[1.2, 4], [2.2, 5], [3, 6.3]]),
-                dates=self.dates
-            )
-            with open(fname , 'w') as f:
-                f.write("Header\n")
-                np.savetxt(f, data.data)
-            foo = InputCollection.from_files(
-                rainfall=fname, pet=fname,
-                input_format=InputFormat(
-                    starting_date=datetime.datetime(2000, 1, 1)
-                )
-            )
-            np.testing.assert_almost_equal(data.data, foo.rainfall.data, decimal=6)
 
     def test_ndarray_dates(self):
         foo = InputCollection(
@@ -144,3 +127,50 @@ class TestInputCollection(unittest.TestCase):
         )
         data_in2 = np.array([[0.2, 0.4], [1e+20, 5], [3, 3]], dtype=np.float32)
         np.testing.assert_almost_equal(foo.riverobs.data, data_in2)
+
+
+class TestFromFilesInputCollection(unittest.TestCase):
+    @classmethod
+    def setUp(cls):
+        cls.data = np.array([[1.2, 4], [2.2, 5], [3, 6.3]])
+        cls.dates = pd.date_range("2000-1-1", "2000-1-3")
+
+    def test_from_files(self):
+        with tempfile.TemporaryDirectory() as tmpdirname:
+            fname = tmpdirname + '/foo'
+            data = Input(
+                data=self.data,
+                dates=self.dates
+            )
+            with open(fname , 'w') as f:
+                f.write("Header\n")
+                np.savetxt(f, data.data)
+            foo = InputCollection.from_files(
+                rainfall=fname, pet=fname,
+                input_format=InputFormat(
+                    starting_date=datetime.datetime(2000, 1, 1)
+                )
+            )
+            np.testing.assert_almost_equal(data.data, foo.rainfall.data, decimal=6)
+
+    def test_format_1(self):
+        fmt = [
+            "%d/%m/%Y",
+            "%d/%m/%Y %H:%M",
+            "%d/%m/%Y %H:%M:%S",
+            "%Y-%m-%d",
+            "%Y-%m-%d %H:%M",
+            "%Y-%m-%d %H:%M:%S",
+        ]
+        for fm in fmt:
+            with tempfile.TemporaryDirectory() as tmpdirname:
+                with self.subTest(fm=fm):
+                    fname = tmpdirname + '/foo'
+                    with open(fname , 'w') as f:
+                        f.write("Header\n")
+                        for date, val in zip(self.dates, self.data):
+                            f.write(f"{date.strftime(fm)} {' '.join(map(str, val))}\n")
+                    foo = InputCollection.from_files(
+                        rainfall=fname, pet=fname,
+                    )
+                    np.testing.assert_almost_equal(self.data, foo.rainfall.data, decimal=6)

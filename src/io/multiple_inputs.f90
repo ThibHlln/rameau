@@ -43,7 +43,7 @@ contains
         character(len=1000) :: file_meteo
         integer :: ntimestep, ntimestep2
         integer :: nwatershed_prev, nwatershed
-        logical :: present
+        integer :: present
         integer :: i
 
         ntimestep2 = 0
@@ -52,7 +52,7 @@ contains
         call open_file(file, iul, error=error)
         if (allocated(error)) return
         do i = 1, nlines
-            present = .false.
+            present = 0
             read(iul, '(A)', iostat=ierr) file_meteo
             call count_lines(file_meteo, ntimestep, skiprows=1, error=error)
             if (allocated(error)) return
@@ -64,9 +64,7 @@ contains
             call check_present_date(file_meteo, present, error)
             if (allocated(error)) return
 
-            if (present) then
-                nwatershed = nwatershed - 1
-            endif
+            nwatershed = nwatershed - present
 
             if ((i > 1) .and. (nwatershed_prev /= nwatershed)) then
                 call fatal_error( &

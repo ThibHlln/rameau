@@ -130,7 +130,7 @@ contains
 
         integer :: ntimestep
         integer :: nwatershed
-        logical :: present
+        integer :: present
 
         call count_lines(file, ntimestep, 1, error)
         if (allocated(error)) return
@@ -141,28 +141,26 @@ contains
         call check_present_date(file, present, error)
         if (allocated(error)) return
 
-        if (present) then
-            nwatershed = nwatershed - 1
-        endif
+        nwatershed = nwatershed - present
 
         call self%allocate_from_integer(ntimestep, nwatershed)
     end subroutine
 
     subroutine check_present_date(file, present, error)
         character(len=*), intent(in) :: file
-        logical, intent(out) :: present
+        integer, intent(out) :: present
         type(error_type), allocatable, intent(out) :: error
 
         character(len=1024) :: buffer
         character(len=19) :: buffer_date
-        integer :: islash(2)
+        integer :: islash(3)
         integer :: i
 
+        islash = 0
+        present = 0
 
         call open_file(file, iul, 1, error)
         if (allocated(error)) return
-
-        present = .false.
 
         read (iul, "(A)") buffer ! read the first line of data
         buffer_date = trim(buffer)
@@ -170,11 +168,16 @@ contains
         do i = 1, 2
             islash(1) = index(buffer_date, seps(i)%sep)
             islash(2) = index(buffer_date(sum(islash(:1))+1:), seps(i)%sep)
-            if (all(islash == seps(i)%pos)) then
-                present = .true.
+            if (all(islash(1:2) == seps(i)%pos)) then
+                present = present + 1
                 exit
             endif
         enddo
+
+        islash(3) = index(buffer_date(sum(islash(:2))+1:), ":")
+        if (islash(3) /= 0) then
+            present = present + 1
+        endif
 
         close(iul)
     end subroutine
@@ -189,7 +192,7 @@ contains
         integer :: ival
         character(len=30 + (self%nwatershed) * 30) :: buffer
         character(len=1024) :: message
-        logical :: present
+        integer :: present
 
         call c_setlocale()
 
@@ -201,8 +204,7 @@ contains
 
         do i = 1, self%ntimestep
             read (iul, '(A)', iostat=ierr) buffer
-            buffer = trim(buffer)
-            if (present) then
+            if (present /= 0) then
                 call self%parse_dates(buffer, i, ival, error)
             else
                 ival = 1
@@ -260,8 +262,9 @@ contains
         else if (islash(4) == 0) then
             ival = sum(islash(:3)) + 2
             tmp = buffer_date(:ival)//':00'
+            ival = ival + 1
         else
-            ival = 19
+            ival = 20
             tmp = buffer_date
         endif
         call self%dates(iline)%init(strptime(tmp, time_fmt))

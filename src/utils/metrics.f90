@@ -212,11 +212,11 @@ contains
         where(obs == abs) mask = .false.
         where(sim == abs) mask = .false.
 
-        mean_obs(:) = 0.0
-        nse(:) = 1e+20
+        mean_obs = 0.0
+        nse = 1e+20
 
-        mean_obs(:) = sum(obs(:, :), dim=1, mask=mask(:, :)) / &
-            max(1, count(mask=mask(:, :), dim=1))
+        mean_obs = sum(obs, dim=1, mask=mask(:, :)) / &
+            max(1, count(mask=mask, dim=1))
         do i = 1, size(mean_obs)
             if (all(obs(:, i) == abs)) then
                 nse(i) = 1e+20
