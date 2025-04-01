@@ -32,8 +32,6 @@ module mod_simulation
         type(input_collection) :: inputc
         type(output_collection) :: outputc
         type(states_collection) :: init_states
-        type(input) :: riverpumping
-        type(input) :: groundwaterpumping
         type(tree) :: watershed_tree
         integer :: ntimestep
         integer :: deltat
@@ -45,7 +43,6 @@ module mod_simulation
         procedure(abstract_local_run), pointer :: local_run
     contains
         procedure :: init_simulation
-        procedure :: define_pumping
         procedure :: init_parameters
         procedure :: allocate_flows
         procedure :: convert_to_model_obs
@@ -128,23 +125,6 @@ contains
         if (allocated(self%done)) deallocate(self%done)
         allocate(self%done(self%watershed_tree%nwatershed))
         self%done = .false.
-
-        ! Allocate local pumpings
-        if (allocated(self%inputc%riverpumping%data)) then
-            self%riverpumping = self%inputc%riverpumping
-        else
-            if (allocated(self%riverpumping%data)) then
-                deallocate(self%riverpumping%data)
-            endif
-        endif
-
-        if (allocated(self%inputc%groundwaterpumping%data)) then
-            self%groundwaterpumping = self%inputc%groundwaterpumping
-        else
-            if (allocated(self%groundwaterpumping%data)) then
-                deallocate(self%groundwaterpumping%data)
-            endif
-        endif
 
         ! Initialisation of parameters
         call self%init_parameters( &
@@ -233,34 +213,6 @@ contains
         end associate
     end subroutine
 
-    subroutine define_pumping(self, istart, iend)
-        class(simulation), intent(inout) :: self
-        integer, intent(in) :: istart, iend
-
-        integer :: i, j
-
-        associate(watersheds => self%watershed_tree%watersheds)
-
-        do i = istart, iend
-            do j = 1, self%watershed_tree%nwatershed
-                if (allocated(self%riverpumping%data)) then
-                    call watersheds(j)%pumping%river%pumping_budget( &
-                        self%inputc%riverpumping%data(i, j), &
-                        self%riverpumping%data(i, j) &
-                    )
-                endif
-                if (allocated(self%groundwaterpumping%data)) then
-                    call watersheds(j)%pumping%gw%pumping_budget( &
-                        self%inputc%groundwaterpumping%data(i, j), &
-                        self%groundwaterpumping%data(i, j) &
-                    )
-                endif
-            enddo
-        enddo
-        
-        end associate
-    end subroutine
-
     subroutine init_parameters(self, istart, iend, init_area)
         class(simulation), intent(inout) :: self
         integer, intent(in) :: istart, iend
@@ -277,8 +229,6 @@ contains
         ! Allocate flow_local and flow and init to zeros
         call self%allocate_flows(self%flow_local, self%watershed_tree%nmax_conc)
         call self%allocate_flows(self%flow, self%watershed_tree%nmax_prop)
-
-        call self%define_pumping(istart, iend)
     end subroutine
 
     subroutine local_riverflow_sum(self, i, j, flow)
@@ -583,11 +533,16 @@ contains
         integer, intent(in) :: ibas
         real, intent(inout) :: flow
 
+        real :: pump
+
         associate(watershed => self%watershed_tree%watersheds(ibas))
 
-        if (allocated(self%riverpumping%data)) then
+        if (allocated(self%inputc%riverpumping%data)) then
+            call watershed%pumping%river%pumping_budget( &
+                self%inputc%riverpumping%data(istep, ibas), pump &
+            )
             flow = flow + &
-                watershed%pumping%river%coefficient%value * self%riverpumping%data(istep, ibas)
+                watershed%pumping%river%coefficient%value * pump
             self%outputc%riverpump_deficit%data(istep, ibas) = 0.0
             if (flow < 0.0) then
                 self%outputc%riverpump_deficit%data(istep, ibas) = - flow
@@ -607,6 +562,8 @@ contains
         class(simulation), intent(inout) :: self
         integer, intent(in) :: istep
         integer, intent(in) :: ibas
+
+        real :: pump
 
         integer :: wat_nres
 
@@ -631,9 +588,12 @@ contains
             oc%watertable%data(istep, ibas) = watershed%gw%base_level%value
         endif
         
-        if (allocated(self%groundwaterpumping%data)) then
+        if (allocated(self%inputc%groundwaterpumping%data)) then
+            call watershed%pumping%gw%pumping_budget( &
+                self%inputc%groundwaterpumping%data(istep, ibas), pump &
+            )
             oc%watertable%data(istep, ibas) = oc%watertable%data(istep, ibas) + &
-                watershed%pumping%gw%coefficient%value * self%groundwaterpumping%data(istep, ibas)
+                watershed%pumping%gw%coefficient%value * pump
         endif
 
         end associate

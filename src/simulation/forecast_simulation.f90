@@ -447,10 +447,6 @@ contains
                     istart, iend &
                 )
             endif
-            call self%define_pumping( &
-                self%sim_opts%istarting_date, &
-                self%fcast%iemission + self%fcast%ntimestep &
-            )
             if (self%fcast%iemission > 1) then
                 call self%set_states(emit_states, self%fcast%iemission - 1)
             endif
