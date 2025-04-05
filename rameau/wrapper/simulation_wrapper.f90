@@ -26,6 +26,8 @@ module wrapper_simulation
     use mod_forecast_settings
     use mod_optimization_settings
 
+    use mod_toml_utils
+
     implicit none
   
     public
@@ -287,5 +289,33 @@ contains
         if (allocated(var%ptr%flow_local)) then
             val(:, :) = var%ptr%flow_local(:, :)
         endif
+    end subroutine
+
+    subroutine simulation_dump_to_toml(ptr, file_toml, len1, ptr_opt, ptr_for) bind(c)
+        type(c_ptr), intent(in) :: ptr
+        integer(c_int), intent(in) :: len1
+        character(kind=c_char), intent(in) :: file_toml(len1 + 1)
+        type(c_ptr), intent(in) :: ptr_opt
+        type(c_ptr), intent(in) :: ptr_for
+
+        type(ptr_sim), pointer :: var
+        type(optimization_settings), pointer :: var_opt
+        type(forecast_settings), pointer :: var_for
+        character(len=len1) :: file_toml1
+
+        call c_f_pointer(ptr, var)
+        call c_f_pointer(ptr_opt, var_opt)
+        call c_f_pointer(ptr_for, var_for)
+        call copy_string_ctof(file_toml, file_toml1)
+        call to_toml( &
+            file_toml1, &
+            var%ptr%inputc%filenames, &
+            var%ptr%inputc%fmt, &
+            var%ptr%output_fmt, &
+            var%ptr%sim_opts, &
+            var_opt, &
+            var_for, &
+            var%ptr%watershed_tree &
+        )
     end subroutine
 end module

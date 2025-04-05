@@ -52,7 +52,7 @@ class CModel {
         SimulationTuple run_simulation();
         OptiSimulationTuple run_optimization(COptimizationSettings &v);
         ForecastSimulationTuple run_forecast(CForecastSettings &v);
-        CErrorType to_toml(std::string &v, CTree &t);
+        void to_toml(std::string &v, CTree &t);
         CErrorType from_toml(std::string &v);
 };
 #endif

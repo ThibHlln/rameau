@@ -40,6 +40,10 @@ extern "C" void forecast_simulation_get_forecast_output_collection(void *ptr, vo
 extern "C" void forecast_simulation_get_forecast_settings(void *ptr, void *ptr1);
 extern "C" void simulation_get_flow_local_size(void *ptr, int *d);
 extern "C" void simulation_get_flow_local(void *ptr, int *d, float *val);
+extern "C" void simulation_dump_to_toml(
+    void *ptr, char *file_toml, int *len1,
+    void *ptr_opt, void *ptr_for
+);
 
 CSimulation::CSimulation() = default;
 CSimulation::CSimulation(bool alloc) : _alloc {alloc} {
@@ -112,6 +116,13 @@ GetFloatNDArray2 CSimulation::getFlowLocal() {
     return v;
 }
 
+void CSimulation::to_toml(
+    std::string &v, COptimizationSettings &os, CForecastSettings &fs
+) {
+    int d = v.size();
+    simulation_dump_to_toml(&_ptr, v.data(), &d, &os._ptr, &fs._ptr);
+}
+
 COptiSimulation::COptiSimulation() = default;
 COptiSimulation::COptiSimulation(bool alloc) : _alloc {alloc} {
     if (_alloc) {
@@ -155,7 +166,8 @@ void init_simulation(nb::module_ &m) {
         .def("setStates", &CSimulation::setStates)
         .def("run", &CSimulation::run)
         .def("watertable_simulation", &CSimulation::watertable_simulation)
-        .def("getFlowLocal", &CSimulation::getFlowLocal);
+        .def("getFlowLocal", &CSimulation::getFlowLocal)
+        .def("to_toml", &CSimulation::to_toml);
     nb::class_<COptiSimulation, CSimulation>(m, "COptiSimulation")
         .def("getOptimizationSettings", &COptiSimulation::getOptimizationSettings);
     nb::class_<CForecastSimulation, COptiSimulation>(m, "CForecastSimulation")

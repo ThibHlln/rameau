@@ -66,13 +66,23 @@ module mod_forecast_simulation
 
 contains
 
-    subroutine init_forecast(self, fcast, sim_opts, inputc_model, init_states, watershed_tree, error)
+    subroutine init_forecast( &
+        self, &
+        fcast, &
+        sim_opts, &
+        inputc_model, &
+        init_states, &
+        watershed_tree, &
+        output_fmt, &
+        error &
+    )
         class(forecast_simulation), intent(inout) :: self
         type(forecast_settings), intent(in) :: fcast
         type(input_collection), intent(in) :: inputc_model
         type(states_collection), intent(in) :: init_states
         type(simulation_settings), intent(in) :: sim_opts
         type(tree), intent(in) :: watershed_tree
+        type(output_format), intent(in) :: output_fmt
         type(error_type), allocatable, intent(out) :: error
 
         type(input_collection) :: inputc
@@ -84,10 +94,11 @@ contains
 
         ! Init forecast settings
         call inputc%set_deltat(error)
+
         if (allocated(error)) return
         call self%fcast%init(inputc%rainfall%dates, inputc%deltat, error)
         if (allocated(error)) return
-
+    
         ! Init simulation settings
         call self%sim_opts%config_simulation_settings( &
             inputc%rainfall%dates%date_sec, error &
@@ -103,7 +114,6 @@ contains
             )
             return
         endif
-
         ! If necessary, add no rain
         if (allocated(self%year_members)) deallocate(self%year_members)
         allocate(self%year_members(size(self%fcast%year_members)))
@@ -122,7 +132,7 @@ contains
 
         ! Init simulation
         call self%init_simulation( &
-            sim_opts, inputc, init_states, watershed_tree, error &
+            sim_opts, inputc, init_states, watershed_tree, output_fmt, error &
         )
 
         ! Shift pumping if necessary

@@ -34,7 +34,7 @@ class CInputFormat {
         bool getMeteoFiles();
         void setStartingDate(datetime &v);
         datetime getStartingDate();
-        void setTstep(duration<int> &v);
-        duration<int> getTstep();
+        void setTstep(seconds &v);
+        seconds getTstep();
 };
 #endif

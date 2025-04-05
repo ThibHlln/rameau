@@ -16,6 +16,7 @@
 #
 import datetime
 import functools
+from typing import Any
 from rameau.core import Parameter
 
 class _FloatDescriptor():
@@ -92,7 +93,7 @@ def _build_parameter(var):
     else:
         return _build_type(var, Parameter)
 
-def _build_type(var, Partype):
+def _build_type(var: Any, Partype: Any) -> Any:
     if isinstance(var, dict):
         svar = Partype(**var)
         return svar

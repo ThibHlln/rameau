@@ -42,6 +42,7 @@ module mod_model
     use mod_output_format
 
     use mod_my_date
+    use mod_toml_utils
 
     implicit none
 
@@ -68,8 +69,6 @@ module mod_model
         procedure :: limit_observations
         procedure :: load_from_toml => model_load_from_toml
         procedure :: model_load_from_toml
-        procedure :: dump_to_toml => model_dump_to_toml
-        procedure :: model_dump_to_toml
         procedure :: write_simulation
         procedure :: write_outputs_from_toml
         procedure :: create_simulation
@@ -130,20 +129,6 @@ contains
 
         call bas%watershed_tree%set_default_meteo()
         call bas%watershed_tree%set_default_obslim()
-    end subroutine
-
-    subroutine dump_bas_and_com(file_toml, com, bas)
-        character(len=*), intent(in) :: file_toml
-
-        type(common_record), intent(inout) :: com
-        type(watershed_record), intent(inout) :: bas
-
-        integer :: iul
-
-        open(file=trim(file_toml), action='write', newunit=iul)
-        call com%dump(iul)
-        call bas%dump_watershed(iul)
-        close(iul)
     end subroutine
 
     subroutine limit_observations(self)
@@ -256,40 +241,6 @@ contains
         if (allocated(error)) return
     end subroutine
 
-    subroutine model_dump_to_toml( &
-        self, file_toml, sim_opts, opt_opts, fcast_opts, watershed_tree &
-    )
-        class(model), intent(inout) :: self
-        character(len=*), intent(in) :: file_toml
-        type(simulation_settings), intent(in) :: sim_opts
-        type(optimization_settings), intent(in) :: opt_opts
-        type(forecast_settings), intent(in) :: fcast_opts
-        type(tree), intent(in) :: watershed_tree
-
-        type(common_record) :: com
-        type(watershed_record) :: bas
-
-        type(keywords) :: kw
-
-        call kw%init_keywords()
-
-        com%kw = kw
-
-        com%name = sim_opts%name
-        com%starting_date = sim_opts%starting_date
-        com%spinup = sim_opts%spinup_opts
-        com%input_fmt = self%inputc%fmt
-        com%output_fmt = self%output_fmt
-        com%filenames = self%inputc%filenames
-        com%opt = opt_opts
-        com%forecast = fcast_opts
-
-        bas%watershed_tree = watershed_tree
-        bas%kw = kw
-
-        call dump_bas_and_com(file_toml, com, bas)
-    end subroutine
-
     subroutine write_simulation(self, dir, sim, error)
         class(model), intent(inout) :: self
         character(len=1000), intent(in) :: dir
@@ -337,24 +288,32 @@ contains
             name = trim(dir)//"/parameters.toml"
             select type (sim)
             type is (simulation)
-                call self%dump_to_toml( &
-                    name, sim%sim_opts, self%opti_opts, &
+                call to_toml( &
+                    name, self%inputc%filenames, &
+                    self%inputc%fmt, self%output_fmt, &
+                    sim%sim_opts, self%opti_opts, &
                     self%fcast_opts, sim%watershed_tree &
                 )
             type is (opti_simulation)
-                call self%dump_to_toml( &
-                    name, sim%sim_opts, sim%opt, &
+                call to_toml( &
+                    name, self%inputc%filenames, &
+                    self%inputc%fmt, self%output_fmt, &
+                    sim%sim_opts, sim%opt, &
                     self%fcast_opts, sim%watershed_tree &
                 )
             type is (forecast_simulation)
                 if (self%opti_opts%maxit > 0) then
-                    call self%dump_to_toml( &
-                        name, sim%sim_opts, sim%opt, &
+                    call to_toml( &
+                        name, self%inputc%filenames, &
+                        self%inputc%fmt, self%output_fmt, &
+                        sim%sim_opts, sim%opt, &
                         sim%fcast, sim%watershed_tree &
                     )
                 else
-                    call self%dump_to_toml( &
-                        name, sim%sim_opts, self%opti_opts, &
+                    call to_toml( &
+                        name, sim%inputc%filenames, &
+                        self%inputc%fmt, self%output_fmt, &
+                        sim%sim_opts, self%opti_opts, &
                         sim%fcast, sim%watershed_tree &
                     )
                 endif
@@ -422,7 +381,7 @@ contains
         ! Init simulation
         call sim%init_simulation( &
             self%sim_opts, self%inputc, self%init_statesc, &
-            self%watershed_tree, error &
+            self%watershed_tree, self%output_fmt, error &
         )
         if (allocated(error)) return
     end subroutine
@@ -463,7 +422,7 @@ contains
             ! Init simulation
             call sim%init_opti( &
                 opt2, self%sim_opts, self%inputc, self%init_statesc, &
-                self%watershed_tree, error &
+                self%watershed_tree, self%output_fmt, error &
             )
             if (allocated(error)) return
             
@@ -494,7 +453,7 @@ contains
             ! Init simulation
             call sim%init_forecast( &
                 fcast2, self%sim_opts, self%inputc, self%init_statesc, &
-                self%watershed_tree, error &
+                self%watershed_tree, self%output_fmt, error &
             )
             if (allocated(error)) return
 

@@ -10,6 +10,7 @@ sources = files([
     'io/multiple_inputs.f90',
     'io/output.f90',
     'io/output_collection.f90',
+    'io/toml_utils.f90',
     'mod_main.f90',
     'model.f90',
     'parameters/watershed.f90',

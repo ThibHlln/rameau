@@ -141,6 +141,8 @@ contains
             pos%groundwaterpumping = res
         endif
         pos%deltat = this%deltat
+        pos%filenames = this%filenames
+        pos%fmt = this%fmt
     end function
 
     pure subroutine add_obs(t1field, t2field, t1rainfall, res)

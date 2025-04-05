@@ -93,15 +93,15 @@ datetime CForecastSettings::getPumpingDate() {
     return date;
 }
 
-void CForecastSettings::setScope(duration<int> &dt) {
+void CForecastSettings::setScope(seconds &dt) {
     int v = duration_to_int(dt);
     forecast_settings_set_scope(&_ptr, &v);
 }
 
-duration<int> CForecastSettings::getScope() {
+seconds CForecastSettings::getScope() {
     int v;
     forecast_settings_get_scope(&_ptr, &v);
-    duration dt = int_to_duration(v);
+    seconds dt = int_to_duration(v);
     return dt;
 }
 

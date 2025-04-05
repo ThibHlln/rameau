@@ -36,8 +36,8 @@ class CForecastSettings {
         datetime getEmissionDate();
         void setPumpingDate(datetime &v);
         datetime getPumpingDate();
-        void setScope(duration<int> &v);
-        duration<int> getScope();
+        void setScope(seconds &v);
+        seconds getScope();
         void setNoRain(bool &v);
         bool getNoRain();
         void setYearMembers(IntVector &v);

@@ -24,6 +24,7 @@ module mod_simulation
     use mod_spinup_settings
     use mod_my_date
     use mod_simulation_settings
+    use mod_output_format
 
     implicit none
 
@@ -33,6 +34,7 @@ module mod_simulation
         type(output_collection) :: outputc
         type(states_collection) :: init_states
         type(tree) :: watershed_tree
+        type(output_format) :: output_fmt
         integer :: ntimestep
         integer :: deltat
         real, allocatable :: flow_local(:, :)
@@ -76,17 +78,27 @@ module mod_simulation
 
 contains
 
-    subroutine init_simulation(self, sim_opts, inputc, init_states, watershed_tree, error)
+    subroutine init_simulation( &
+        self, &
+        sim_opts, &
+        inputc, &
+        init_states, &
+        watershed_tree, &
+        output_fmt, &
+        error &
+    )
         class(simulation), intent(inout) :: self
         type(input_collection), intent(in) :: inputc
         type(states_collection), intent(in) :: init_states
         type(simulation_settings), intent(in) :: sim_opts
         type(tree), intent(in) :: watershed_tree
+        type(output_format), intent(in) :: output_fmt
         type(error_type), allocatable, intent(out) :: error
 
         self%sim_opts = sim_opts
         self%inputc = inputc
         self%watershed_tree = watershed_tree
+        self%output_fmt = output_fmt
 
         ! Init Tree
         call self%watershed_tree%set_strahler_order() ! Needed if watersheds changes in Tree

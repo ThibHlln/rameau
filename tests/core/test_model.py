@@ -111,11 +111,12 @@ cycles = 0
 [forecast]
 forecast = false
 emission_date = 2000-01-01 00:00:00.000
+year_members = [ 2000 ]
 correction = "no"
 quantiles_output = false
 quantiles = [ 10, 20, 50, 80, 90 ]
-norain = false
-scope = { seconds = 691200 }
+norain = true
+scope = { seconds = 172800 }
 [optimization]
 maxit = 5
 starting_date = 2000-01-01 00:00:00.000
@@ -134,7 +135,7 @@ correction.rainfall = { value = 0.00000, lower = -10.00000, upper = 10.00000, op
 correction.pet = { value = 0.00000, lower = -15.00000, upper = 15.00000, opti = false, sameas = 0 }
 river.weight = 1.00000
 river.obslim = [ 0.00000, 0.00000 ]
-river.area = { opti = true }
+river.area = { opti = false }
 river.minimum_riverflow = { value = 0.00000, opti = false }
 river.concentration_time = { value = 0.00000, lower = 0.00000, upper = 10.00000, opti = false, sameas = 0 }
 river.propagation_time = { value = 0.00000, lower = 0.00000, upper = 45.00000, opti = false, sameas = 0 }
@@ -221,7 +222,7 @@ class TestModel(unittest.TestCase):
         )
         fcast_set = ForecastSettings(
             emission_date=datetime.datetime(2000, 1, 1),
-            scope=datetime.timedelta(days=8)
+            scope=datetime.timedelta(days=2)
         )
         self.refs = {
             'tree':tree,
@@ -309,28 +310,31 @@ class TestModel(unittest.TestCase):
         self.assertIsInstance(sim, Simulation)
 
 class TestSimulation(unittest.TestCase):
-    def setUp(self):
-        self.data = np.array([[1.2, 4], [2.2, 5], [3, 6.3]])
-        self.dates = pd.date_range("2000-1-1", "2000-1-3")
-        self.ref = Parameter(value=0.2, lower=0.1, upper=0.3, opti=True)
-        self.ref2 = Parameter(value=0.3, lower=0.1, upper=0.3)
+    @classmethod
+    def setUpClass(cls):
+        cls.data = np.array([[1.2, 4], [2.2, 5], [3, 6.3]])
+        cls.dates = pd.date_range("2000-1-1", "2000-1-3")
+        cls.ref = Parameter(value=0.2, lower=0.1, upper=0.3, opti=True)
+        cls.ref2 = Parameter(value=0.3, lower=0.1, upper=0.3)
         inputs = InputCollection(
-            rainfall=self.data, pet=self.data,
-            riverobs=self.data, dates=self.dates,
+            rainfall=cls.data, pet=cls.data,
+            riverobs=cls.data, dates=cls.dates,
         )
         inputs.file_paths.rainfall = 'foo/f o o/féo'
         watershed_keys = {
-            "river": RiverParameters(area=self.ref),
-            "thornthwaite_reservoir": ThornthwaiteReservoir(capacity=self.ref2),
-            "transfer_reservoir": TransferReservoir(halflife=self.ref),
+            "river": RiverParameters(area=cls.ref),
+            "thornthwaite_reservoir": ThornthwaiteReservoir(capacity=cls.ref2),
+            "transfer_reservoir": TransferReservoir(halflife=cls.ref),
             "groundwater": GroundwaterParameters(
-                reservoirs=[GroundwaterReservoir(halflife_baseflow=self.ref2)],
-                storage=StorageParameters(coefficient=self.ref)
+                reservoirs=[GroundwaterReservoir(halflife_baseflow=cls.ref2)],
+                storage=StorageParameters(coefficient=cls.ref)
             ),
         }
         watershed1 = Watershed(**watershed_keys)
         watershed1.river.area.value = 0.1
+        watershed1.river.area.opti = False
         watershed2 = Watershed(**watershed_keys)
+        watershed2.river.area.opti = False
         tree = Tree(
             watersheds=[watershed1, watershed2],
             connection={1: 2, 2: 0}
@@ -348,7 +352,9 @@ class TestSimulation(unittest.TestCase):
         )
         fcast_set = ForecastSettings(
             emission_date=datetime.datetime(2000, 1, 1),
-            scope=datetime.timedelta(days=8)
+            scope=datetime.timedelta(days=2),
+            year_members = [ 2000 ],
+            norain=True
         )
         refs = {
             'tree': tree,
@@ -357,7 +363,7 @@ class TestSimulation(unittest.TestCase):
             'optimization_settings': opt_set,
             'forecast_settings': fcast_set
         }
-        self.model = Model(**refs)
+        cls.model = Model(**refs)
     
     def test_properties_instances(self):
         sim = self.model.run_simulation()
@@ -426,7 +432,6 @@ class TestSimulation(unittest.TestCase):
             emission_date=datetime.datetime(2000, 1, 1),
             scope=datetime.timedelta(days=2),
             quantiles_output=True,
-            norain=True,
         )
         self.assertIsInstance(sim, Simulation)
         self.assertIsInstance(sim, ForecastSimulation)
@@ -436,7 +441,6 @@ class TestSimulation(unittest.TestCase):
             emission_date=datetime.datetime(2000, 1, 1),
             scope=datetime.timedelta(days=2),
             quantiles_output=True,
-            norain=True,
         )
         data = sim.get_forecast_output()
         self.assertIsInstance(data, pd.DataFrame)
@@ -447,7 +451,6 @@ class TestSimulation(unittest.TestCase):
             emission_date=datetime.datetime(2000, 1, 1),
             scope=datetime.timedelta(days=1),
             quantiles_output=True,
-            norain=True,
         )
         self.assertIsInstance(sim, Simulation)
         self.assertIsInstance(sim, ForecastSimulation)
@@ -457,30 +460,28 @@ class TestSimulation(unittest.TestCase):
             emission_date=datetime.datetime(2000, 1, 1),
             scope=datetime.timedelta(days=2),
             quantiles_output=True,
-            norain=True,
         )
         sim = self.model.run_forecast(
             emission_date=datetime.datetime(2000, 1, 1),
             scope=datetime.timedelta(days=2),
             quantiles_output=True,
-            norain=True,
         )
         self.assertIsInstance(sim, ForecastSimulation)
     
     def test_get_input(self):
         sim = self.model.run_simulation()
         df = sim.get_input("rainfall")
-        np.testing.assert_almost_equal(df.values, self.data.data, decimal=6)
+        np.testing.assert_almost_equal(df.values, self.data, decimal=6)
         np.testing.assert_equal(df.index.values, self.dates.values)
 
     def test_get_input_rainfall(self):
         df = self.model.get_input()
-        np.testing.assert_almost_equal(df.values, self.data.data, decimal=6)
+        np.testing.assert_almost_equal(df.values, self.data, decimal=6)
         np.testing.assert_equal(df.index.values, self.dates.values)
 
     def test_get_input_pet(self):
         df = self.model.get_input("pet")
-        np.testing.assert_almost_equal(df.values, self.data.data, decimal=6)
+        np.testing.assert_almost_equal(df.values, self.data, decimal=6)
         np.testing.assert_equal(df.index.values, self.dates.values)
 
     def test_get_input_snow(self):
@@ -494,6 +495,57 @@ class TestSimulation(unittest.TestCase):
             self.model.to_toml(fname)
             with open(fname, encoding="utf-8") as ff:
                 self.assertEqual(ff.read(), txt_test_to_toml)
+
+    def test_simulation_to_toml(self):
+        self.maxDiff = None
+        with tempfile.TemporaryDirectory() as tmpdirname:
+            fname = tmpdirname + '/foo'
+            sim = self.model.run_simulation()
+            sim.to_toml(fname)
+            with open(fname, encoding="utf-8") as ff:
+                self.assertEqual(ff.read(), txt_test_to_toml)
+
+    def test_opti_simulation_to_toml(self):
+        self.maxDiff = None
+        my_test_toml = txt_test_to_toml
+        my_test_toml = my_test_toml.replace(
+            "maxit = 5\nstarting_date = 2000-01-01 00:00:00.000",
+            "maxit = 1\nstarting_date = 2000-01-02 00:00:00.000\n" \
+            "ending_date = 2000-01-03 00:00:00.000",
+        )
+        my_test_toml = my_test_toml.replace(
+            'transformation = "no"',
+            'transformation = "log"'
+        )
+        with tempfile.TemporaryDirectory() as tmpdirname:
+            fname = tmpdirname + '/foo'
+            sim = self.model.run_optimization(
+                maxit=1,
+                transformation = "log",
+                starting_date=datetime.datetime(2000, 1, 2)
+            )
+            sim.to_toml(fname)
+            with open(fname, encoding="utf-8") as ff:
+                self.assertEqual(ff.read(), my_test_toml)
+
+    def test_forecast_simulation_to_toml(self):
+        self.maxDiff = None
+        my_test_toml = txt_test_to_toml
+        my_test_toml = my_test_toml.replace(
+            'correction = "no"',
+            'correction = "halflife"'
+        )
+        with tempfile.TemporaryDirectory() as tmpdirname:
+            fname = tmpdirname + '/foo'
+            sim = self.model.run_forecast(
+                emission_date=datetime.datetime(2000, 1, 1),
+                scope=datetime.timedelta(days=2),
+                correction="halflife"
+            )
+            sim.to_toml(fname)
+            with open(fname, encoding="utf-8") as ff:
+                self.assertEqual(ff.read(), my_test_toml)
+
 
 class TestModelFromToml(unittest.TestCase):
     def setUp(self):

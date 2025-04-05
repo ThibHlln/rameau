@@ -18,13 +18,13 @@
 """
 Rameau simulations
 """
-from typing import Literal, List
+from typing import Literal, List, Optional
 from collections import defaultdict
 import pandas as pd
 import numpy as np
 
 from rameau.wrapper import (
-    CSimulation, COptiSimulation, CForecastSimulation
+    CSimulation, COptiSimulation, CForecastSimulation # type: ignore
 )
 from rameau.core.settings import (
     SimulationSettings, ForecastSettings, OptimizationSettings
@@ -84,6 +84,8 @@ class Simulation():
 
     def __init__(self) -> None: 
         self._m = self._c_class()
+        self._optimization_settings: OptimizationSettings
+        self._forecast_settings: ForecastSettings
 
     def _set_columns(self, header_type):
         c = self.tree.connection
@@ -252,7 +254,7 @@ class Simulation():
 
     def get_budget(
             self,
-            variables: List[str] = None,
+            variables: Optional[List[str]] = None,
             header_type: Literal["id", "name"] = "name",
     ) -> pd.DataFrame:
         """Get the water balance.
@@ -270,12 +272,12 @@ class Simulation():
         """
         _check_literal(header_type, ["id", "name"])
         if variables is not None:
-            variables = {
+            variables2 = {
                 key:value for key, value in self._variables_ids["budget"].items() 
                 if key in variables
             }
         else:
-            variables = self._variables_ids['budget']
+            variables2 = self._variables_ids['budget']
 
         # determine maximum number of groundwater reservoirs
         n_gw_res = 0
@@ -283,11 +285,11 @@ class Simulation():
             n = len(watershed.groundwater.reservoirs)
             if n > n_gw_res:
                 n_gw_res = n
+        
+        df = pd.DataFrame()
 
         # gather budget variables into a single dataframe
-        df = None
-
-        for variable, id_ in variables.items():
+        for variable, id_ in variables2.items():
             def get_variable(var, res):
                 d = self._output_to_dataframe(
                     self._m.getOutputs().getVariable(id_, res).getData(),
@@ -417,14 +419,27 @@ class Simulation():
     def simulation_settings(self) -> SimulationSettings:
         return self._m.getSimulationSettings()
 
+    def to_toml(self, path: str) -> None:
+        """
+        Dump the simulation to a TOML file.
+
+        Parameters
+        ----------
+        path: `str`
+            TOML file path.
+        """
+        self._m.to_toml(
+            path,
+            self._optimization_settings._m,
+            self._forecast_settings._m
+        )
 
 class OptiSimulation(Simulation):
     """rameau optimization simulation."""
     _c_class = COptiSimulation
 
     def __init__(self) -> None: 
-        super.__init__()
-        self.optimization_settings: OptimizationSettings
+        super().__init__()
 
     def get_opti_metrics(
         self,
@@ -448,6 +463,13 @@ class OptiSimulation(Simulation):
                 header_type
             )
 
+    def to_toml(self, path: str) -> None:
+        """This method overrides `Simulation.to_toml`"""
+        self._m.to_toml(
+            path,
+            self.optimization_settings._m,
+            self._forecast_settings._m
+        )
 
     @property
     @wrap_property(OptimizationSettings)
@@ -533,3 +555,11 @@ class ForecastSimulation(OptiSimulation):
             header_type
         )
         return data.loc[:emission_date]
+
+    def to_toml(self, path: str) -> None:
+        """This method overrides `Simulation.to_toml`"""
+        self._m.to_toml(
+            path,
+            self._optimization_settings._m,
+            self.forecast_settings._m
+        )

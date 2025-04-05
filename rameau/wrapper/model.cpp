@@ -155,12 +155,9 @@ ForecastSimulationTuple CModel::run_forecast(CForecastSettings &o) {
     return ForecastSimulationTuple(v.release(), e.release());
 }
 
-CErrorType CModel::to_toml(std::string &v, CTree &t) {
+void CModel::to_toml(std::string &v, CTree &t) {
     int d = v.size();
-    CErrorType e(false);
     model_dump_to_toml(&_ptr, v.data(), &t._ptr, &d);
-    model_get_error(&_ptr, &e._ptr);
-    return e;
 }
 
 CErrorType CModel::from_toml(std::string &v) {

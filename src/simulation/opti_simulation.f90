@@ -91,13 +91,23 @@ module mod_opti_simulation
 
 contains
 
-    subroutine init_opti(self, opt, sim_opts, inputc, init_states, watershed_tree, error)
+    subroutine init_opti( &
+        self, &
+        opt, &
+        sim_opts, &
+        inputc, &
+        init_states, &
+        watershed_tree, &
+        output_fmt, &
+        error &
+    )
         class(opti_simulation), intent(inout) :: self
         type(optimization_settings), intent(in) :: opt
         type(input_collection), intent(in) :: inputc
         type(states_collection), intent(in) :: init_states
         type(simulation_settings), intent(in) :: sim_opts
         type(tree), intent(in) :: watershed_tree
+        type(output_format), intent(in) :: output_fmt
         type(error_type), allocatable, intent(out) :: error
 
         integer :: i, j
@@ -107,7 +117,7 @@ contains
         self%opt = opt
 
         call self%init_simulation( &
-            sim_opts, inputc, init_states, watershed_tree, error &
+            sim_opts, inputc, init_states, watershed_tree, output_fmt, error &
         )
         if (allocated(error)) return
 

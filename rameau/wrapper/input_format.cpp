@@ -68,15 +68,15 @@ datetime CInputFormat::getStartingDate() {
     return date;
 }
 
-void CInputFormat::setTstep(duration<int> &dt) {
+void CInputFormat::setTstep(seconds &dt) {
     int v = duration_to_int(dt);
     input_format_set_tstep(&_ptr, &v);
 }
 
-duration<int> CInputFormat::getTstep() {
+seconds CInputFormat::getTstep() {
     int v;
     input_format_get_tstep(&_ptr, &v);
-    duration dt = int_to_duration(v);
+    seconds dt = int_to_duration(v);
     return dt;
 }
 

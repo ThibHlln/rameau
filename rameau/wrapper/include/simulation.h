@@ -45,6 +45,7 @@ class CSimulation {
         std::unique_ptr<CStatesCollection> getStates(int istep);
         void setStates(CStatesCollection &v, int istep, bool only_levels);
         GetFloatNDArray2 getFlowLocal();
+        void to_toml(std::string &v, COptimizationSettings &os, CForecastSettings &fs);
 };
 
 class COptiSimulation : public CSimulation {

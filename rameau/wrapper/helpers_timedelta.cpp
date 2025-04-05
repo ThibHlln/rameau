@@ -20,11 +20,11 @@ Rameau. If not, see <https://www.gnu.org/licenses/>.
 namespace nb = nanobind;
 using namespace nb::literals;
 
-duration<int> int_to_duration(int total_seconds) {
-    duration<int> dt(total_seconds);
+seconds int_to_duration(int total_seconds) {
+    seconds dt(total_seconds);
     return dt;
 }
 
-int duration_to_int(duration<int> dt) {
+int duration_to_int(seconds dt) {
     return dt.count();
 }

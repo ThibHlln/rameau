@@ -21,11 +21,12 @@ from __future__ import annotations
 
 from typing import Union, Optional, Literal
 import datetime
+import functools
 
 import pandas as pd
 import numpy as np
 
-from rameau.wrapper import CModel
+from rameau.wrapper import CModel # type: ignore
 
 from rameau.core.settings import (
     SimulationSettings,
@@ -46,6 +47,31 @@ from rameau.core._abstract_wrapper import AbstractWrapper
 from rameau.core._utils import _build_type, wrap_property
 
 from rameau._typing import MethodType, TransformationType, ObjFunctionType
+
+def overload_sim(method):
+    @functools.wraps(method)
+    def factory(self):
+        sim = method(self)
+        sim._optimization_settings = self.optimization_settings
+        sim._forecast_settings = self.forecast_settings
+        return sim
+    return factory
+
+def overload_opti_sim(method):
+    @functools.wraps(method)
+    def factory(self, *args, **kwargs):
+        sim = method(self, *args, **kwargs)
+        sim._forecast_settings = self.forecast_settings
+        return sim
+    return factory
+
+def overload_forecast_sim(method):
+    @functools.wraps(method)
+    def factory(self, *args, **kwargs):
+        sim = method(self, *args, **kwargs)
+        sim._optimization_settings = self.optimization_settings
+        return sim
+    return factory
 
 class Model(AbstractWrapper):
     """Define a rameau model.
@@ -153,6 +179,8 @@ class Model(AbstractWrapper):
         else:
             self.forecast_settings = ForecastSettings()
 
+
+    @overload_sim
     @wrap_property(Simulation)
     def create_simulation(self) -> Simulation:
         """Start a simulation run.
@@ -166,6 +194,7 @@ class Model(AbstractWrapper):
             raise RuntimeError(err.getMessage())
         return sim
     
+    @overload_sim
     @wrap_property(Simulation)
     def run_simulation(self) -> Simulation:
         """Start a simulation run.
@@ -179,6 +208,7 @@ class Model(AbstractWrapper):
             raise RuntimeError(err.getMessage())
         return sim
 
+    @overload_opti_sim
     @wrap_property(OptiSimulation)
     def run_optimization(
         self,
@@ -260,6 +290,7 @@ class Model(AbstractWrapper):
         else:
             raise RuntimeError("0 iterations defined (maxit=0).")
 
+    @overload_forecast_sim
     @wrap_property(ForecastSimulation)
     def run_forecast(
         self,
@@ -268,9 +299,9 @@ class Model(AbstractWrapper):
         year_members: Optional[list[int]] = None,
         correction: Optional[Literal["no", "halflife", "enkf"]] = None,
         pumping_date: Optional[datetime.datetime] = None,
-        quantiles_output: bool = None,
+        quantiles_output: Optional[bool] = None,
         quantiles: Optional[list[int]] = None,
-        norain: bool = None
+        norain: Optional[bool] = None
     ) -> ForecastSimulation:
         """Start a forecast run.
 
@@ -422,9 +453,7 @@ class Model(AbstractWrapper):
         """
         if tree is None:
             tree = self.tree
-        err = self._m.to_toml(path, tree._m)
-        if err.getStat() != 0:
-            raise RuntimeError(err.getMessage())
+        self._m.to_toml(path, tree._m)
 
     def _input_to_dataframe(self, data, nan_nodata=False):
         d = data.data

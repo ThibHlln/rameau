@@ -32,6 +32,8 @@ module wrapper_model
     use mod_states_collection
     use mod_simulation_settings
 
+    use mod_toml_utils
+
     use wrapper_simulation, only: ptr_sim
 
     implicit none
@@ -310,8 +312,16 @@ contains
         call c_f_pointer(ptr, var)
         call c_f_pointer(ptr1, watershed_tree)
         call copy_string_ctof(file_toml, file_toml1)
-        call var%dump_to_toml(file_toml1, var%sim_opts, &
-            var%opti_opts, var%fcast_opts, watershed_tree)
+        call to_toml( &
+            file_toml1, &
+            var%inputc%filenames, &
+            var%inputc%fmt, &
+            var%output_fmt, &
+            var%sim_opts, &
+            var%opti_opts, &
+            var%fcast_opts, &
+            watershed_tree &
+        )
     end subroutine
 
     subroutine model_load_from_toml(ptr, file_toml, len1) bind(c)
