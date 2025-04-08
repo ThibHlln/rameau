@@ -18,6 +18,7 @@ module mod_simulation_settings
     use stdlib_kinds, only: i8 => int64
     use datetime_module
     use mod_spinup_settings
+    use mod_output_settings
     use serde_error
     use mod_my_date
 

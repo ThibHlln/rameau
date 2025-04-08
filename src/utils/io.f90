@@ -17,6 +17,8 @@
 module mod_io
     use serde_error
     use stdlib_ascii, only: is_blank
+    use iso_c_binding, only: c_int16_t, c_null_char
+    use mod_c_interface, only: c_setlocale
 
     implicit none
     private
@@ -24,6 +26,16 @@ module mod_io
     integer :: ierr
 
     public :: open_file, count_lines, count_columns
+    public :: create_directory
+
+    interface
+        function mkdir(path, mode) bind(c, name="mkdir")
+            use iso_c_binding
+            integer(c_int) :: mkdir
+            character(kind=c_char, len=1) :: path(*)
+            integer(c_int16_t), value :: mode
+        end function mkdir
+    end interface
 
 contains
 
@@ -119,6 +131,25 @@ contains
             lastblank = is_blank(c)
         end do
         close(iul)
-
     end subroutine
+
+    subroutine create_directory(name, error)
+        character(len=*), intent(in) :: name
+        type(error_type), allocatable, intent(out) :: error
+
+        integer :: i
+        logical :: ex
+
+        call c_setlocale()
+
+        inquire(file=trim(name), exist=ex)
+
+        if (.not. ex) then
+            i = mkdir(trim(name)//c_null_char, int(o'770', c_int16_t))
+            if (i /= 0) then
+                call fatal_error(error, "Cannot create "//trim(name)//" directory")
+                return
+            endif
+        endif
+    end subroutine 
 end module mod_io

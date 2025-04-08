@@ -17,7 +17,6 @@
 module mod_model
     use stdlib_kinds, only: i8 => int64
     use tomlf
-    use iso_c_binding, only: c_int16_t, c_null_char
     use mod_keywords
     use mod_c_interface, only: c_setlocale
 
@@ -38,22 +37,12 @@ module mod_model
     use mod_forecast_settings
     use mod_optimization_settings
     use mod_simulation_settings
-
-    use mod_output_format
+    use mod_output_settings
 
     use mod_my_date
     use mod_toml_utils
 
     implicit none
-
-    interface
-        function mkdir(path, mode) bind(c, name="mkdir")
-            use iso_c_binding
-            integer(c_int) :: mkdir
-            character(kind=c_char, len=1) :: path(*)
-            integer(c_int16_t), value :: mode
-        end function mkdir
-    end interface
 
     type :: model
         type(tree) :: watershed_tree
@@ -62,15 +51,12 @@ module mod_model
         type(simulation_settings) :: sim_opts
         type(forecast_settings) :: fcast_opts
         type(optimization_settings) :: opti_opts
-
-        type(output_format) :: output_fmt
+        type(output_settings) :: output_opts
         type(error_type), allocatable :: error
     contains
         procedure :: limit_observations
         procedure :: load_from_toml => model_load_from_toml
         procedure :: model_load_from_toml
-        procedure :: write_simulation
-        procedure :: write_outputs_from_toml
         procedure :: create_simulation
         procedure :: run_simulation
         procedure :: run_optimization
@@ -78,24 +64,6 @@ module mod_model
     end type
 
 contains
-
-    subroutine create_directory(name, error)
-        character(len=*), intent(in) :: name
-        type(error_type), allocatable, intent(out) :: error
-
-        integer :: i
-        logical :: ex
-
-        inquire(file=trim(name), exist=ex)
-
-        if (.not. ex) then
-            i = mkdir(trim(name)//c_null_char, int(o'770', c_int16_t))
-            if (i /= 0) then
-                call fatal_error(error, "Cannot create "//trim(name)//" directory")
-                return
-            endif
-        endif
-    end subroutine 
 
     subroutine load_bas_and_com(file_toml, com, bas, context, error)
         character(len=*), intent(in) :: file_toml
@@ -193,7 +161,7 @@ contains
         call load_bas_and_com(file_toml, com, bas, context, error)
         if (allocated(error)) return
 
-        self%output_fmt = com%output_fmt
+        self%output_opts = com%output_opts
         self%inputc%filenames = com%filenames
         self%watershed_tree = bas%watershed_tree
 
@@ -241,158 +209,44 @@ contains
         if (allocated(error)) return
     end subroutine
 
-    subroutine write_simulation(self, dir, sim, error)
-        class(model), intent(inout) :: self
-        character(len=1000), intent(in) :: dir
-        class(simulation), intent(inout) :: sim
-        type(error_type), allocatable, intent(out) :: error
-
-        character(len=:), allocatable :: name
-        character(len=1000) :: dir2
-
-        name = trim(dir)//'/riverflow.csv'
-        call sim%outputc%write_riverflow(name, sim%watershed_tree)
-        name = trim(dir)//'/watertable.csv'
-        call sim%outputc%write_watertable(name, sim%watershed_tree)
-
-        if (self%output_fmt%states) then
-            name = trim(dir)//'/final_states.csv'
-            call sim%outputc%write_states(name, sim%watershed_tree)
-        endif
-
-        if (self%output_fmt%budget) then
-            dir2 = trim(dir)//'/budget'
-            call create_directory(dir2, error)
-            if (allocated(error)) return
-
-            call sim%outputc%write_budget(dir2, sim%watershed_tree)
-        endif
-
-        if (self%output_fmt%metrics) then
-            name = trim(dir)//'/metrics_watertable.csv'
-            call write_metrics_watertable( &
-                name, sim%outputc%metrics_gw, sim%watershed_tree &
-            )
-            name = trim(dir)//'/metrics_riverflow.csv'
-            call write_metrics_riverflow( &
-                name, sim%outputc%metrics_river, sim%watershed_tree &
-            )
-        endif
-
-        if (self%output_fmt%parameters) then
-            name = trim(dir)//'/parameters.csv'
-            call write_parameters(name, sim%watershed_tree)
-        endif
-
-        if (self%output_fmt%toml) then
-            name = trim(dir)//"/parameters.toml"
-            select type (sim)
-            type is (simulation)
-                call to_toml( &
-                    name, self%inputc%filenames, &
-                    self%inputc%fmt, self%output_fmt, &
-                    sim%sim_opts, self%opti_opts, &
-                    self%fcast_opts, sim%watershed_tree &
-                )
-            type is (opti_simulation)
-                call to_toml( &
-                    name, self%inputc%filenames, &
-                    self%inputc%fmt, self%output_fmt, &
-                    sim%sim_opts, sim%opt, &
-                    self%fcast_opts, sim%watershed_tree &
-                )
-            type is (forecast_simulation)
-                if (self%opti_opts%maxit > 0) then
-                    call to_toml( &
-                        name, self%inputc%filenames, &
-                        self%inputc%fmt, self%output_fmt, &
-                        sim%sim_opts, sim%opt, &
-                        sim%fcast, sim%watershed_tree &
-                    )
-                else
-                    call to_toml( &
-                        name, sim%inputc%filenames, &
-                        self%inputc%fmt, self%output_fmt, &
-                        sim%sim_opts, self%opti_opts, &
-                        sim%fcast, sim%watershed_tree &
-                    )
-                endif
-            end select
-        endif
-    end subroutine
-
-    subroutine write_outputs_from_toml(self, sim, error)
-        class(model), intent(inout) :: self
-        class(simulation), intent(inout) :: sim
-        type(error_type), allocatable, intent(out) :: error
-
-        character(len=:), allocatable :: name
-        character(len=1000) :: dir
-        character(len=1000) :: dir2
-
-        call c_setlocale()
-
-        write(dir, '("outputs-", A)') trim(sim%sim_opts%name)
-
-        call create_directory(dir, error)
-        if (allocated(error)) return
-
-        ! Only simulation (no optimization nor forecast)
-        select type(sim)
-        type is (simulation)
-            call self%write_simulation(dir, sim, error)
-            if (allocated(error)) return
-        end select
-
-        ! Optimization or forecast. Optimization allows if forecast.
-        select type(sim)
-        class is (opti_simulation)
-            if (sim%opt%maxit > 0) then
-                call self%write_simulation(dir, sim, error)
-                if (allocated(error)) return
-
-                name = trim(dir)//'/metrics_optimization_watertable.csv'
-                call write_metrics( &
-                    name, sim%outputc%metrics_opti_gw, self%watershed_tree &
-                )
-                name = trim(dir)//'/metrics_optimization_riverflow.csv'
-                call write_metrics( &
-                    name, sim%outputc%metrics_opti_river, self%watershed_tree &
-                )
-            endif
-        end select
-
-        ! Only forecast (no optimizaion nor simulation)
-        select type (sim)
-        type is (forecast_simulation)
-            dir2 = trim(dir)//'/forecast'
-            call create_directory(dir2, error)
-            if (allocated(error)) return
-
-            call sim%write_forecast_sim(dir2)
-        end select
-    end subroutine
-
-    subroutine create_simulation(self, sim, error)
+    subroutine create_simulation(self, sim, error, sim_opt)
         class(model), intent(inout) :: self
         class(simulation), intent(out) :: sim
         type(error_type), allocatable, intent(out) :: error
+        type(simulation_settings), intent(in), optional :: sim_opt
+
+        type(simulation_settings) :: sim_opt2
+
+        if (present(sim_opt)) then
+            sim_opt2 = sim_opt
+        else
+            sim_opt2 = self%sim_opts
+        endif
 
         ! Init simulation
         call sim%init_simulation( &
-            self%sim_opts, self%inputc, self%init_statesc, &
-            self%watershed_tree, self%output_fmt, error &
+            sim_opt2, self%inputc, self%init_statesc, &
+            self%watershed_tree, self%output_opts, error &
         )
         if (allocated(error)) return
     end subroutine
 
-    subroutine run_simulation(self, sim, error)
+    subroutine run_simulation(self, sim, error, sim_opt)
         class(model), intent(inout) :: self
         class(simulation), intent(out) :: sim
         type(error_type), allocatable, intent(out) :: error
+        type(simulation_settings), intent(in), optional :: sim_opt
+
+        type(simulation_settings) :: sim_opt2
+
+        if (present(sim_opt)) then
+            sim_opt2 = sim_opt
+        else
+            sim_opt2 = self%sim_opts
+        endif
 
         ! Init simulation
-        call self%create_simulation(sim, error)
+        call self%create_simulation(sim, error, sim_opt2)
         if (allocated(error)) return
 
         ! Run simulation
@@ -422,7 +276,7 @@ contains
             ! Init simulation
             call sim%init_opti( &
                 opt2, self%sim_opts, self%inputc, self%init_statesc, &
-                self%watershed_tree, self%output_fmt, error &
+                self%watershed_tree, self%output_opts, error &
             )
             if (allocated(error)) return
             
@@ -453,7 +307,7 @@ contains
             ! Init simulation
             call sim%init_forecast( &
                 fcast2, self%sim_opts, self%inputc, self%init_statesc, &
-                self%watershed_tree, self%output_fmt, error &
+                self%watershed_tree, self%output_opts, error &
             )
             if (allocated(error)) return
 

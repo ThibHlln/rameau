@@ -22,7 +22,7 @@ module mod_output_collection
     use mod_output
     use mod_tree
     use mod_metrics
-    use mod_output_format
+    use mod_output_settings
     use mod_states_collection
     use mod_my_date
     use mod_c_interface, only: c_setlocale

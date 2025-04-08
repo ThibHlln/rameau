@@ -18,6 +18,7 @@
 """
 Rameau simulations
 """
+import os
 from typing import Literal, List, Optional
 from collections import defaultdict
 import pandas as pd
@@ -146,6 +147,9 @@ class Simulation():
             return df
         else:
             return pd.DataFrame()
+
+    def _create_directory(self, path):
+        os.makedirs(path, exist_ok=True)
 
     def get_input(
         self,
@@ -434,6 +438,25 @@ class Simulation():
             self._forecast_settings._m
         )
 
+    def write_outputs(self, path: str = '.') -> None:
+        """
+        Dump the simulation outputs to a directory.
+
+        Parameters
+        ----------
+        path: `str`, optional
+            Output directory of csv files. Default to current directory.
+        """
+        path = f"{path}/outputs-{self.simulation_settings.name}"
+        self._create_directory(path)
+        err = self._m.write_outputs(
+            path,
+            self._optimization_settings._m,
+            self._forecast_settings._m
+        )
+        if err.getStat() != 0:
+            raise RuntimeError(err.getMessage())
+
 class OptiSimulation(Simulation):
     """rameau optimization simulation."""
     _c_class = COptiSimulation
@@ -470,6 +493,18 @@ class OptiSimulation(Simulation):
             self.optimization_settings._m,
             self._forecast_settings._m
         )
+
+    def write_outputs(self, path: str = '.') -> None:
+        """This method overrides `Simulation.write_outputs`"""
+        path = f"{path}/outputs-{self.simulation_settings.name}"
+        self._create_directory(path)
+        err = self._m.write_outputs(
+            path,
+            self.optimization_settings._m,
+            self._forecast_settings._m
+        )
+        if err.getStat() != 0:
+            raise RuntimeError(err.getMessage())
 
     @property
     @wrap_property(OptimizationSettings)
@@ -563,3 +598,15 @@ class ForecastSimulation(OptiSimulation):
             self._optimization_settings._m,
             self.forecast_settings._m
         )
+
+    def write_outputs(self, path: str = '.') -> None:
+        """This method overrides `Simulation.write_outputs`"""
+        path = f"{path}/outputs-{self.simulation_settings.name}"
+        self._create_directory(path)
+        err = self._m.write_outputs(
+            path,
+            self._optimization_settings._m,
+            self.forecast_settings._m
+        )
+        if err.getStat() != 0:
+            raise RuntimeError(err.getMessage())

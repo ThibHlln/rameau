@@ -4,6 +4,7 @@ python_sources = [
   'test_optimization_settings.py',
   'test_spinup_settings.py',
   'test_simulation_settings.py',
+  'test_output_settings.py',
 ]
 
 py.install_sources(

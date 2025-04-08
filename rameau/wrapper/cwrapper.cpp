@@ -60,6 +60,7 @@ void init_states_collection(nb::module_ &);
 void init_model(nb::module_ &);
 void init_forecast_output_collection(nb::module_ &);
 void init_simulation(nb::module_ &);
+void init_output_settings(nb::module_ &);
 
 NB_MODULE(cwrapper, m) {
     nb::set_leak_warnings(false);
@@ -101,4 +102,5 @@ NB_MODULE(cwrapper, m) {
     init_model(m);
     init_forecast_output_collection(m);
     init_simulation(m);
+    init_output_settings(m);
 }

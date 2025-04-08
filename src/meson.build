@@ -28,7 +28,7 @@ sources = files([
     'parameters/input_format.f90',
     'parameters/meteo.f90',
     'parameters/optimization_settings.f90',
-    'parameters/output_format.f90',
+    'parameters/output_settings.f90',
     'parameters/overflow.f90',
     'parameters/parameter.f90',
     'parameters/pumping/pumping.f90',

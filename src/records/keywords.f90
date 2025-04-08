@@ -68,7 +68,7 @@ module mod_keywords
         character(:), allocatable :: yobslim
         character(:), allocatable :: yopti
         character(:), allocatable :: yoptimization
-        character(:), allocatable :: youtput_format
+        character(:), allocatable :: youtput_settings
         character(:), allocatable :: yoverflow
         character(:), allocatable :: yparameters
         character(:), allocatable :: ypet
@@ -187,7 +187,7 @@ contains
         call self%set_key(self%yobjective_function, 'river_objective_function')
         call self%set_key(self%yopti, 'opti')
         call self%set_key(self%yoptimization, 'optimization')
-        call self%set_key(self%youtput_format, 'outputs')
+        call self%set_key(self%youtput_settings, 'outputs')
         call self%set_key(self%yoverflow, 'overflow')
         call self%set_key(self%yparameters, 'parameters')
         call self%set_key(self%ypet, 'pet')

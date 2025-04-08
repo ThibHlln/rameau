@@ -44,6 +44,11 @@ extern "C" void simulation_dump_to_toml(
     void *ptr, char *file_toml, int *len1,
     void *ptr_opt, void *ptr_for
 );
+extern "C" void simulation_write_outputs(
+    void *ptr, char *dir, int *len1,
+    void *ptr_opt, void *ptr_for
+);
+extern "C" void simulation_get_error(void *ptr, void *ptr1);
 
 CSimulation::CSimulation() = default;
 CSimulation::CSimulation(bool alloc) : _alloc {alloc} {
@@ -123,6 +128,16 @@ void CSimulation::to_toml(
     simulation_dump_to_toml(&_ptr, v.data(), &d, &os._ptr, &fs._ptr);
 }
 
+CErrorType CSimulation::write_outputs(
+    std::string &v, COptimizationSettings &os, CForecastSettings &fs
+) {
+    int d = v.size();
+    simulation_write_outputs(&_ptr, v.data(), &d, &os._ptr, &fs._ptr);
+    CErrorType e(false);
+    simulation_get_error(&_ptr, &e._ptr);
+    return e;
+}
+
 COptiSimulation::COptiSimulation() = default;
 COptiSimulation::COptiSimulation(bool alloc) : _alloc {alloc} {
     if (_alloc) {
@@ -167,7 +182,8 @@ void init_simulation(nb::module_ &m) {
         .def("run", &CSimulation::run)
         .def("watertable_simulation", &CSimulation::watertable_simulation)
         .def("getFlowLocal", &CSimulation::getFlowLocal)
-        .def("to_toml", &CSimulation::to_toml);
+        .def("to_toml", &CSimulation::to_toml)
+        .def("write_outputs", &CSimulation::write_outputs);
     nb::class_<COptiSimulation, CSimulation>(m, "COptiSimulation")
         .def("getOptimizationSettings", &COptiSimulation::getOptimizationSettings);
     nb::class_<CForecastSimulation, COptiSimulation>(m, "CForecastSimulation")

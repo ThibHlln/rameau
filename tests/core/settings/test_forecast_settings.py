@@ -43,18 +43,13 @@ class TestForecastSettings(unittest.TestCase):
             "quantiles":list,
             "norain":bool
         }
+        foo = ForecastSettings(**self.refs)
         for key in ForecastSettings._computed_attributes:
             with self.subTest(key):
-                foo = ForecastSettings(**{key:self.refs[key]})
                 self.assertIsInstance(getattr(foo, key), instances[key])
     
     def test_properties_values(self):
-        foo = ForecastSettings(
-            **{
-                key:self.refs[key]
-                for key in ForecastSettings._computed_attributes
-            }
-        )
+        foo = ForecastSettings(**self.refs)
         for key, value in foo.items():
             self.assertEqual(value, self.refs[key])
     
@@ -72,12 +67,7 @@ class TestForecastSettings(unittest.TestCase):
     
     def test_pickle(self):
         import pickle
-        foo = ForecastSettings(
-            **{
-                key:self.refs[key]
-                for key in ForecastSettings._computed_attributes
-            }
-        )
+        foo = ForecastSettings(**self.refs)
         foo_data = pickle.dumps(foo)
         foo_new = pickle.loads(foo_data)
         self.assertEqual(foo, foo_new)

@@ -5,7 +5,6 @@ python_sources = [
   './data/pet_mean_9_stat_selle_1985_2003.prn',
   './data/watertable_morvillers_00608X0028_1985_2003.prn',
   './data/rainfall_mean_9_stat_selle_1985_2003.prn',
-  './data/selle_morvillers.csv',
   './data/selle_morvillers.toml'
 ]
 

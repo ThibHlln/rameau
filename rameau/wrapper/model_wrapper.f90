@@ -316,7 +316,7 @@ contains
             file_toml1, &
             var%inputc%filenames, &
             var%inputc%fmt, &
-            var%output_fmt, &
+            var%output_opts, &
             var%sim_opts, &
             var%opti_opts, &
             var%fcast_opts, &

@@ -49,7 +49,7 @@ module mod_forecast_simulation
         procedure, private :: output_correction_halflife
         procedure, private :: set_quantiles
         procedure, private :: process_quantiles
-        procedure :: write_forecast_sim
+        procedure, private :: write_forecast_sim
         procedure, private :: set_header
         procedure, private :: process_obs
         procedure, private :: get_obs_dim
@@ -62,6 +62,7 @@ module mod_forecast_simulation
         procedure, private :: foreward_model
         procedure, private :: perturb_meteo
         procedure, private :: apply_meteo
+        procedure :: write_forecast_simulation_outputs
     end type
 
 contains
@@ -73,7 +74,7 @@ contains
         inputc_model, &
         init_states, &
         watershed_tree, &
-        output_fmt, &
+        output_opts, &
         error &
     )
         class(forecast_simulation), intent(inout) :: self
@@ -82,13 +83,14 @@ contains
         type(states_collection), intent(in) :: init_states
         type(simulation_settings), intent(in) :: sim_opts
         type(tree), intent(in) :: watershed_tree
-        type(output_format), intent(in) :: output_fmt
+        type(output_settings), intent(in) :: output_opts
         type(error_type), allocatable, intent(out) :: error
 
         type(input_collection) :: inputc
+        type(simulation_settings) :: sim_opts2
 
         self%fcast = fcast
-        self%sim_opts = sim_opts
+        sim_opts2 = sim_opts
 
         inputc = inputc_model
 
@@ -100,14 +102,14 @@ contains
         if (allocated(error)) return
     
         ! Init simulation settings
-        call self%sim_opts%config_simulation_settings( &
+        call sim_opts2%config_simulation_settings( &
             inputc%rainfall%dates%date_sec, error &
         )
         if (allocated(error)) return
 
         ! Init emmission date
         if (self%fcast%emission_date%date_sec < &
-            self%sim_opts%starting_date%date_sec) then
+            sim_opts2%starting_date%date_sec) then
             call fatal_error( &
                 error, &
                 "Emission date older than simulation starting date" &
@@ -132,7 +134,7 @@ contains
 
         ! Init simulation
         call self%init_simulation( &
-            sim_opts, inputc, init_states, watershed_tree, output_fmt, error &
+            sim_opts2, inputc, init_states, watershed_tree, output_opts, error &
         )
 
         ! Shift pumping if necessary
@@ -1344,5 +1346,20 @@ contains
             endif
         enddo
         call self%convert_to_model_obs2(iq, istep, ibas)
+    end subroutine
+
+    subroutine write_forecast_simulation_outputs(self, dir, error)
+        class(forecast_simulation), intent(inout) :: self
+        character(len=*), intent(in) :: dir
+        type(error_type), allocatable, intent(out) :: error
+
+        character(len=:), allocatable :: name
+        character(len=:), allocatable :: dir2
+
+        dir2 = trim(dir)//'/forecast'
+        call create_directory(dir2, error)
+        if (allocated(error)) return
+
+        call self%write_forecast_sim(dir2)
     end subroutine
 end module

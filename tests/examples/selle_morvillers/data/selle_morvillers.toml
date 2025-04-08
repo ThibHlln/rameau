@@ -1,7 +1,6 @@
 [files]
 pet = "pet_mean_9_stat_selle_1985_2003.prn"
 rainfall = "rainfall_mean_9_stat_selle_1985_2003.prn"
-tree = "selle_morvillers.csv"
 riverobs = "riverflow_selle_plachy_1985_2003.prn"
 groundwaterobs = "watertable_morvillers_00608X0028_1985_2003.prn"
 [spinup]

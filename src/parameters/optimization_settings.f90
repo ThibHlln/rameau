@@ -15,7 +15,7 @@
 ! Rameau. If not, see <https://www.gnu.org/licenses/>.
 !
 module mod_optimization_settings
-    use mod_output_format
+    use mod_output_settings
     use mod_my_date
 
     type :: optimization_settings

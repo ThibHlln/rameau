@@ -30,7 +30,8 @@ from rameau.core.tree import Tree
 from rameau.core.settings import (
     SimulationSettings,
     OptimizationSettings,
-    ForecastSettings
+    ForecastSettings,
+    OutputSettings
 )
 from rameau.core.model import Model
 
@@ -59,6 +60,7 @@ __all__ = [
     "SimulationSettings",
     "OptimizationSettings",
     "ForecastSettings",
+    "OutputSettings",
     "Model",
     "snow",
     "pumping",

@@ -4,6 +4,7 @@ python_sources = [
   'optimization_settings.py',
   'spinup_settings.py',
   'simulation_settings.py',
+  'output_settings.py',
 ]
 
 py.install_sources(

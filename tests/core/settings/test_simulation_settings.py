@@ -36,18 +36,13 @@ class TestSimulationSettings(unittest.TestCase):
             "starting_date":datetime.datetime,
             "spinup_settings":SpinupSettings,
         }
+        foo = SimulationSettings(**self.refs)
         for key in SimulationSettings._computed_attributes:
             with self.subTest(key):
-                foo = SimulationSettings(**{key:self.refs[key]})
                 self.assertIsInstance(getattr(foo, key), instances[key])
 
     def test_properties_values(self):
-        foo = SimulationSettings(
-            **{
-                key:self.refs[key]
-                for key in SimulationSettings._computed_attributes
-            }
-        )
+        foo = SimulationSettings(**self.refs)
         for key, value in foo.items():
             self.assertEqual(value, self.refs[key])
     
@@ -61,12 +56,7 @@ class TestSimulationSettings(unittest.TestCase):
     
     def test_pickle(self):
         import pickle
-        foo = SimulationSettings(
-            **{
-                key:self.refs[key]
-                for key in SimulationSettings._computed_attributes
-            }
-        )
+        foo = SimulationSettings(**self.refs)
         foo_data = pickle.dumps(foo)
         foo_new = pickle.loads(foo_data)
         self.assertEqual(foo, foo_new)

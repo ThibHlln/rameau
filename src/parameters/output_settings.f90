@@ -14,12 +14,12 @@
 ! You should have received a copy of the GNU General Public License along with
 ! Rameau. If not, see <https://www.gnu.org/licenses/>.
 !
-module mod_output_format
-    type :: output_format
+module mod_output_settings
+    type :: output_settings
         logical :: budget = .false.
         logical :: metrics = .true.
         logical :: parameters = .true.
         logical :: toml = .true.
         logical :: states = .true.
     end type
-end module mod_output_format
+end module mod_output_settings

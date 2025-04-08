@@ -24,7 +24,7 @@ module mod_common_record
 
     use mod_files
     use mod_input_format
-    use mod_output_format
+    use mod_output_settings
     use mod_optimization_settings
     use mod_forecast_settings
     use mod_spinup_settings
@@ -40,7 +40,7 @@ module mod_common_record
         character(len=:), allocatable :: name
         type(my_date) :: starting_date
         type(input_format) :: input_fmt
-        type(output_format) :: output_fmt
+        type(output_settings) :: output_opts
         type(files) :: filenames
         type(optimization_settings) :: opt
         type(forecast_settings) :: forecast
@@ -57,7 +57,7 @@ module mod_common_record
         procedure, private :: read_selected_watersheds_array
         procedure, private :: read_year_members_table
         procedure, private :: read_input_format
-        procedure, private :: read_output_format
+        procedure, private :: read_output_settings
         procedure, private :: read_files
         procedure, private :: read_spinup
         procedure, private :: read_optimization
@@ -65,7 +65,7 @@ module mod_common_record
         procedure, private :: write_optimization
         procedure, private :: write_forecast
         procedure, private :: write_input_format
-        procedure, private :: write_output_format
+        procedure, private :: write_output_settings
         procedure, private :: write_files
         procedure, private :: write_time_step
         procedure, private :: write_year_members
@@ -107,13 +107,13 @@ contains
         call self%read_input_format(context, error, self%input_fmt, child)
         if (allocated(error)) return
 
-        call get_value(table, self%kw%youtput_format, child, &
+        call get_value(table, self%kw%youtput_settings, child, &
             stat=stat, origin=origin)
-        call error_message(self%kw%youtput_format, 'table', &
+        call error_message(self%kw%youtput_settings, 'table', &
             stat, origin, context, error)
         if (allocated(error)) return
 
-        call self%read_output_format(context, error, self%output_fmt, child)
+        call self%read_output_settings(context, error, self%output_opts, child)
         if (allocated(error)) return
 
         call get_value(table, self%kw%yspinup, child, &
@@ -426,11 +426,11 @@ contains
         if (allocated(error)) return
     end subroutine
 
-    subroutine read_output_format(self, context, error, pinput, table)
+    subroutine read_output_settings(self, context, error, pinput, table)
         class(common_record), intent(inout) :: self
         type(toml_context), intent(out) :: context
         type(error_type), allocatable, intent(out) :: error
-        type(output_format), intent(out) :: pinput
+        type(output_settings), intent(out) :: pinput
         type(toml_table), intent(inout) :: table
 
         integer :: stat, origin
@@ -655,7 +655,7 @@ contains
 
         call self%write_input_format(table, self%input_fmt)
 
-        call self%write_output_format(table, self%output_fmt)
+        call self%write_output_settings(table, self%output_opts)
 
         call self%write_spinup(table, self%spinup)
 
@@ -768,14 +768,14 @@ contains
         endif
     end subroutine
 
-    subroutine write_output_format(self, table, pinput)
+    subroutine write_output_settings(self, table, pinput)
         class(common_record), intent(inout) :: self
         type(toml_table), intent(inout) :: table
-        type(output_format), intent(in) :: pinput
+        type(output_settings), intent(in) :: pinput
 
         type(toml_table), pointer :: child
 
-        call get_value(table, self%kw%youtput_format, child)
+        call get_value(table, self%kw%youtput_settings, child)
 
         call set_value(child, self%kw%ybudget, pinput%budget)
         call set_value(child, self%kw%ymetrics, pinput%metrics)

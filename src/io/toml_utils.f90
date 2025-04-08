@@ -1,8 +1,24 @@
+! Copyright 2025, BRGM
+! 
+! This file is part of Rameau.
+! 
+! Rameau is free software: you can redistribute it and/or modify it under the
+! terms of the GNU General Public License as published by the Free Software
+! Foundation, either version 3 of the License, or (at your option) any later
+! version.
+! 
+! Rameau is distributed in the hope that it will be useful, but WITHOUT ANY
+! WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A
+! PARTICULAR PURPOSE. See the GNU General Public License for more details.
+! 
+! You should have received a copy of the GNU General Public License along with
+! Rameau. If not, see <https://www.gnu.org/licenses/>.
+!
 module mod_toml_utils
 
     use mod_files
     use mod_input_format
-    use mod_output_format
+    use mod_output_settings
     use mod_simulation_settings
     use mod_optimization_settings
     use mod_forecast_settings
@@ -21,7 +37,7 @@ contains
         file_toml, &
         filenames, &
         input_fmt, &
-        output_fmt, &
+        output_opts, &
         sim_opts, &
         opt_opts, &
         fcast_opts, &
@@ -30,7 +46,7 @@ contains
         character(len=*), intent(in) :: file_toml
         type(files), intent(in) :: filenames
         type(input_format), intent(in) :: input_fmt
-        type(output_format), intent(in) :: output_fmt
+        type(output_settings), intent(in) :: output_opts
         type(simulation_settings), intent(in) :: sim_opts
         type(optimization_settings), intent(in) :: opt_opts
         type(forecast_settings), intent(in) :: fcast_opts
@@ -49,7 +65,7 @@ contains
         com%starting_date = sim_opts%starting_date
         com%spinup = sim_opts%spinup_opts
         com%input_fmt = input_fmt
-        com%output_fmt = output_fmt
+        com%output_opts = output_opts
         com%filenames = filenames
         com%opt = opt_opts
         com%forecast = fcast_opts

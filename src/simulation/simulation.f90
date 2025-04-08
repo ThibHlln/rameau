@@ -24,7 +24,13 @@ module mod_simulation
     use mod_spinup_settings
     use mod_my_date
     use mod_simulation_settings
-    use mod_output_format
+    use mod_output_settings
+    use mod_io, only: create_directory
+
+    use mod_optimization_settings
+    use mod_forecast_settings
+
+    use mod_toml_utils, only: to_toml
 
     implicit none
 
@@ -34,7 +40,7 @@ module mod_simulation
         type(output_collection) :: outputc
         type(states_collection) :: init_states
         type(tree) :: watershed_tree
-        type(output_format) :: output_fmt
+        type(output_settings) :: output_opts
         integer :: ntimestep
         integer :: deltat
         real, allocatable :: flow_local(:, :)
@@ -42,6 +48,7 @@ module mod_simulation
         logical, allocatable :: mask(:)
         logical, allocatable :: done(:)
         integer :: iend
+        type(error_type), allocatable :: error
         procedure(abstract_local_run), pointer :: local_run
     contains
         procedure :: init_simulation
@@ -64,6 +71,8 @@ module mod_simulation
         procedure :: set_states
         procedure :: set_final_states
         procedure :: check_size_states_collection
+        procedure :: write_simulation_outputs
+        procedure :: write_outputs => write_simulation_outputs
     end type
 
     abstract interface
@@ -84,7 +93,7 @@ contains
         inputc, &
         init_states, &
         watershed_tree, &
-        output_fmt, &
+        output_opts, &
         error &
     )
         class(simulation), intent(inout) :: self
@@ -92,13 +101,13 @@ contains
         type(states_collection), intent(in) :: init_states
         type(simulation_settings), intent(in) :: sim_opts
         type(tree), intent(in) :: watershed_tree
-        type(output_format), intent(in) :: output_fmt
+        type(output_settings), intent(in) :: output_opts
         type(error_type), allocatable, intent(out) :: error
 
         self%sim_opts = sim_opts
         self%inputc = inputc
         self%watershed_tree = watershed_tree
-        self%output_fmt = output_fmt
+        self%output_opts = output_opts
 
         ! Init Tree
         call self%watershed_tree%set_strahler_order() ! Needed if watersheds changes in Tree
@@ -139,9 +148,7 @@ contains
         self%done = .false.
 
         ! Initialisation of parameters
-        call self%init_parameters( &
-            self%sim_opts%istarting_date, self%ntimestep &
-        )
+        call self%init_parameters()
 
         ! Init initial states
         call self%init_states%allocate_states( &
@@ -225,9 +232,8 @@ contains
         end associate
     end subroutine
 
-    subroutine init_parameters(self, istart, iend, init_area)
+    subroutine init_parameters(self, init_area)
         class(simulation), intent(inout) :: self
-        integer, intent(in) :: istart, iend
         logical, optional, intent(in) :: init_area
 
         logical :: init_area2
@@ -907,5 +913,71 @@ contains
                 return 
             endif
         enddo
+    end subroutine
+
+    subroutine write_simulation_outputs( &
+        self, dir, opti_opts, fcast_opts, error, output_opts &
+    )
+        class(simulation), intent(inout) :: self
+        character(len=*), intent(in) :: dir
+        type(optimization_settings), intent(in) :: opti_opts
+        type(forecast_settings), intent(in) :: fcast_opts
+        type(error_type), allocatable, intent(out) :: error
+        type(output_settings), intent(in), optional :: output_opts
+
+        character(len=:), allocatable :: name
+        character(len=:), allocatable :: dir2
+
+        type(output_settings) :: output_opts2
+
+        if (present(output_opts)) then
+            output_opts2 = output_opts
+        else
+            output_opts2 = self%output_opts
+        endif
+
+        name = trim(dir)//'/riverflow.csv'
+        call self%outputc%write_riverflow(name, self%watershed_tree)
+        name = trim(dir)//'/watertable.csv'
+        call self%outputc%write_watertable(name, self%watershed_tree)
+
+        if (output_opts2%states) then
+            name = trim(dir)//'/final_states.csv'
+            call self%outputc%write_states(name, self%watershed_tree)
+        endif
+
+        if (output_opts2%budget) then
+            dir2 = trim(dir)//'/budget'
+            call create_directory(dir2, error)
+            if (allocated(error)) return
+
+            call self%outputc%write_budget(dir2, self%watershed_tree)
+        endif
+
+        if (output_opts2%metrics) then
+            name = trim(dir)//'/metrics_watertable.csv'
+            call write_metrics_watertable( &
+                name, self%outputc%metrics_gw, self%watershed_tree &
+            )
+            name = trim(dir)//'/metrics_riverflow.csv'
+            call write_metrics_riverflow( &
+                name, self%outputc%metrics_river, self%watershed_tree &
+            )
+        endif
+
+        if (output_opts2%parameters) then
+            name = trim(dir)//'/parameters.csv'
+            call write_parameters(name, self%watershed_tree)
+        endif
+
+        if (output_opts2%toml) then
+            name = trim(dir)//"/parameters.toml"
+            call to_toml( &
+                name, self%inputc%filenames, &
+                self%inputc%fmt, output_opts2, &
+                self%sim_opts, opti_opts, &
+                fcast_opts, self%watershed_tree &
+            )
+        endif
     end subroutine
 end module mod_simulation

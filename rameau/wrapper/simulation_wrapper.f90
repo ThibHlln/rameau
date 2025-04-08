@@ -27,6 +27,7 @@ module wrapper_simulation
     use mod_optimization_settings
 
     use mod_toml_utils
+    use mod_io, only: create_directory
 
     implicit none
   
@@ -190,9 +191,7 @@ contains
         call c_f_pointer(ptr, var)
         var%ptr%local_run => local_run_standard
         if (update_parameter) then
-            call var%ptr%init_parameters( &
-                1, var%ptr%ntimestep &
-            )
+            call var%ptr%init_parameters()
         end if
         call var%ptr%run_strahler(istart, iend)
     end subroutine
@@ -311,11 +310,59 @@ contains
             file_toml1, &
             var%ptr%inputc%filenames, &
             var%ptr%inputc%fmt, &
-            var%ptr%output_fmt, &
+            var%ptr%output_opts, &
             var%ptr%sim_opts, &
             var_opt, &
             var_for, &
             var%ptr%watershed_tree &
         )
+    end subroutine
+
+    subroutine simulation_write_outputs(ptr, dir, len1, ptr_opt, ptr_for) bind(c)
+        type(c_ptr), intent(in) :: ptr
+        integer(c_int), intent(in) :: len1
+        character(kind=c_char), intent(in) :: dir(len1 + 1)
+        type(c_ptr), intent(in) :: ptr_opt
+        type(c_ptr), intent(in) :: ptr_for
+    
+        type(ptr_sim), pointer :: var
+        type(optimization_settings), pointer :: var_opt
+        type(forecast_settings), pointer :: var_for
+        character(len=len1) :: dir1
+
+        call c_f_pointer(ptr, var)
+        call c_f_pointer(ptr_opt, var_opt)
+        call c_f_pointer(ptr_for, var_for)
+        call copy_string_ctof(dir, dir1)
+
+        select type(sim => var%ptr)
+        type is (simulation)
+            call sim%write_simulation_outputs( &
+                dir1, var_opt, var_for, sim%error &
+            )
+        type is (opti_simulation)
+            call sim%write_simulation_outputs( &
+                dir1, var_opt, var_for, sim%error &
+            )
+            call sim%write_opti_simulation_outputs(dir1)
+        type is (forecast_simulation)
+            call sim%write_forecast_simulation_outputs(dir1, sim%error)
+        end select
+    end subroutine
+
+    subroutine simulation_get_error(ptr, ptr1) bind(c)
+        type(c_ptr), intent(in) :: ptr
+        type(c_ptr), intent(out) :: ptr1
+
+        type(ptr_sim), pointer :: var
+        type(error_type), pointer :: var1
+
+        call c_f_pointer(ptr, var)
+        if (allocated(var%ptr%error)) then
+            var1 => var%ptr%error
+            ptr1 = c_loc(var1)
+        else
+            ptr1 = c_null_ptr
+        endif
     end subroutine
 end module

@@ -24,6 +24,7 @@ program main
     use mod_opti_simulation
     use mod_forecast_simulation
     use mod_model
+    use mod_io, only: create_directory
 
     implicit none
 
@@ -31,6 +32,7 @@ program main
     integer :: ierr = 0
 
     character(len=1024) :: file_toml
+    character(len=:), allocatable :: dir
 
     allocate(model::my_model)
 
@@ -48,9 +50,7 @@ program main
 
 
     call my_model%load_from_toml(trim(file_toml), error)
-    if (allocated(error)) then
-        stop error%message
-    endif
+    if (allocated(error)) stop error%message
 
     if (my_model%fcast_opts%forecast) then
         allocate(forecast_simulation::my_sim)
@@ -64,30 +64,40 @@ program main
     class is (opti_simulation)
         if (my_model%opti_opts%maxit > 0) then
             call my_model%run_optimization(my_sim, error)
-            if (allocated(error)) then
-                stop error%message
-            endif
+            if (allocated(error)) stop error%message
             my_model%watershed_tree = my_sim%watershed_tree
         endif
     type is (simulation)
         call my_model%run_simulation(my_sim, error)
-        if (allocated(error)) then
-            stop error%message
-        endif
+        if (allocated(error)) stop error%message
     end select
 
     select type(my_sim)
     type is (forecast_simulation)
         call my_model%run_forecast(my_sim, error)
-        if (allocated(error)) then
-            stop error%message
-        endif
+        if (allocated(error)) stop error%message
     end select
 
-    call my_model%write_outputs_from_toml(my_sim, error)
-    if (allocated(error)) then
-        stop error%message
-    endif
+    dir = "outputs-"//trim(my_model%sim_opts%name)
+    call create_directory(dir, error)
+    if (allocated(error)) stop error%message
+
+    select type(my_sim)
+    type is (simulation)
+        call my_sim%write_simulation_outputs( &
+            dir, my_model%opti_opts, my_model%fcast_opts, error &
+        )
+    class is (opti_simulation)
+        if (my_model%opti_opts%maxit > 0) then
+            call my_sim%write_simulation_outputs( &
+                dir, my_model%opti_opts, my_model%fcast_opts, error &
+            )
+            call my_sim%write_opti_simulation_outputs(dir)
+        endif
+    type is (forecast_simulation)
+        call my_sim%write_forecast_simulation_outputs(dir, error)
+    end select
+    if (allocated(error)) stop error%message
 
     deallocate(my_sim)
     deallocate(my_model)

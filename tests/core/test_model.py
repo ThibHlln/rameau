@@ -545,6 +545,31 @@ class TestSimulation(unittest.TestCase):
             sim.to_toml(fname)
             with open(fname, encoding="utf-8") as ff:
                 self.assertEqual(ff.read(), my_test_toml)
+            
+    def test_simulation_write_outputs(self):
+        with tempfile.TemporaryDirectory() as tmpdirname:
+            sim = self.model.run_simulation()
+            sim.write_outputs(tmpdirname)
+            self.assertTrue(os.path.exists(f"{tmpdirname}/outputs-foo"))
+
+    def test_optimization_write_outputs(self):
+        with tempfile.TemporaryDirectory() as tmpdirname:
+            sim = self.model.run_optimization(
+                maxit=1,
+                transformation = "log",
+                starting_date=datetime.datetime(2000, 1, 2)
+            )
+            sim.write_outputs(tmpdirname)
+            self.assertTrue(os.path.exists(f"{tmpdirname}/outputs-foo"))
+
+    def test_forecast_write_outputs(self):
+        with tempfile.TemporaryDirectory() as tmpdirname:
+            sim = self.model.run_forecast(
+                emission_date=datetime.datetime(2000, 1, 1),
+                scope=datetime.timedelta(days=2),
+            )
+            sim.write_outputs(tmpdirname)
+            self.assertTrue(os.path.exists(f"{tmpdirname}/outputs-foo"))
 
 
 class TestModelFromToml(unittest.TestCase):

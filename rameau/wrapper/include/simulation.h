@@ -25,6 +25,7 @@ Rameau. If not, see <https://www.gnu.org/licenses/>.
 #include "optimization_settings.h"
 #include "simulation_settings.h"
 #include "forecast_settings.h"
+#include "error_type.h"
 #include <nanobind/stl/unique_ptr.h>
 
 class CSimulation {
@@ -46,6 +47,7 @@ class CSimulation {
         void setStates(CStatesCollection &v, int istep, bool only_levels);
         GetFloatNDArray2 getFlowLocal();
         void to_toml(std::string &v, COptimizationSettings &os, CForecastSettings &fs);
+        CErrorType write_outputs(std::string &v, COptimizationSettings &os, CForecastSettings &fs);
 };
 
 class COptiSimulation : public CSimulation {

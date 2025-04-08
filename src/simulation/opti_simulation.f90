@@ -87,6 +87,7 @@ module mod_opti_simulation
         procedure, private :: correlation_watertable
         procedure, private :: finalize
         procedure, private :: rosace_argum_tol_opt
+        procedure :: write_opti_simulation_outputs
     end type
 
 contains
@@ -98,7 +99,7 @@ contains
         inputc, &
         init_states, &
         watershed_tree, &
-        output_fmt, &
+        output_opts, &
         error &
     )
         class(opti_simulation), intent(inout) :: self
@@ -107,7 +108,7 @@ contains
         type(states_collection), intent(in) :: init_states
         type(simulation_settings), intent(in) :: sim_opts
         type(tree), intent(in) :: watershed_tree
-        type(output_format), intent(in) :: output_fmt
+        type(output_settings), intent(in) :: output_opts
         type(error_type), allocatable, intent(out) :: error
 
         integer :: i, j
@@ -117,7 +118,7 @@ contains
         self%opt = opt
 
         call self%init_simulation( &
-            sim_opts, inputc, init_states, watershed_tree, output_fmt, error &
+            sim_opts, inputc, init_states, watershed_tree, output_opts, error &
         )
         if (allocated(error)) return
 
@@ -778,9 +779,7 @@ contains
 
         ! Init parameters 
         ! No init area since area_cor modified in local_run_opti
-        call self%init_parameters( &
-            self%sim_opts%istarting_date, self%ntimestep, init_area=.false. &
-        ) 
+        call self%init_parameters(init_area=.false.) 
         self%flow = 0.0
         self%flow_local = 0.0
 
@@ -1432,7 +1431,7 @@ contains
         call self%finalize()
 
         ! Last run with the latest computed parameters
-        call self%init_parameters(self%sim_opts%istarting_date, self%ntimestep)
+        call self%init_parameters()
         call self%super_run()
         call self%set_metrics()
         call self%set_opti_metrics()
@@ -1768,4 +1767,21 @@ contains
             exit bal_nouv_cycle
         enddo bal_nouv_cycle
     end subroutine
+
+    subroutine write_opti_simulation_outputs(self, dir)
+        class(opti_simulation), intent(inout) :: self
+        character(len=*), intent(in) :: dir
+
+        character(len=:), allocatable :: name
+
+        name = trim(dir)//'/metrics_optimization_watertable.csv'
+        call write_metrics( &
+            name, self%outputc%metrics_opti_gw, self%watershed_tree &
+        )
+        name = trim(dir)//'/metrics_optimization_riverflow.csv'
+        call write_metrics( &
+            name, self%outputc%metrics_opti_river, self%watershed_tree &
+        )
+    end subroutine
+
 end module mod_opti_simulation
