@@ -41,6 +41,8 @@ class CModel {
         CInputCollection getInputs();
         void setInitStates(CStatesCollection &v);
         CStatesCollection getInitStates();
+        void setOutputSettings(COutputSettings &v);
+        COutputSettings getOutputSettings();
         void setSimulationSettings(CSimulationSettings &v);
         CSimulationSettings getSimulationSettings();
         void setOptimizationSettings(COptimizationSettings &v);
@@ -48,8 +50,8 @@ class CModel {
         void setForecastSettings(CForecastSettings &v);
         CForecastSettings getForecastSettings();
         void setDefaultInitStates();
-        SimulationTuple create_simulation();
-        SimulationTuple run_simulation();
+        SimulationTuple create_simulation(CSimulationSettings &v);
+        SimulationTuple run_simulation(CSimulationSettings &v);
         OptiSimulationTuple run_optimization(COptimizationSettings &v);
         ForecastSimulationTuple run_forecast(CForecastSettings &v);
         void to_toml(std::string &v, CTree &t);

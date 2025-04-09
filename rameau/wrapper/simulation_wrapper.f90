@@ -75,109 +75,86 @@ contains
         deallocate(var)
     end subroutine
 
-    subroutine simulation_set_watershed_tree(ptr, ptr1) bind(c)
-        type(c_ptr), intent(in) :: ptr
-        type(c_ptr), intent(in) :: ptr1
+    subroutine simulation_allocate_pointer(var, id, p)
+        type(ptr_sim), pointer, intent(in) :: var
+        integer(c_int), intent(in) :: id
+        class(*), pointer, intent(inout) :: p
 
-        type(ptr_sim), pointer :: var
-        type(tree), pointer ::var1
-
-        call c_f_pointer(ptr, var)
-        call c_f_pointer(ptr1, var1)
-        var%ptr%watershed_tree = var1
+        if (id == 0) then
+            allocate(p, source=var%ptr%inputc)
+        else if (id == 1) then
+            allocate(p, source=var%ptr%sim_opts)
+        else if (id == 2) then
+            allocate(p, source=var%ptr%output_opts)
+        else if (id == 3) then
+            select type (sim => var%ptr)
+            type is (forecast_simulation)
+                allocate(p, source=sim%fcast)
+            end select
+        else if (id == 4) then
+            select type (sim => var%ptr)
+            class is (opti_simulation)
+                allocate(p, source=sim%opt)
+            end select
+        else if (id == 5) then
+            allocate(p, source=var%ptr%outputc)
+        else if (id == 6) then
+            select type (sim => var%ptr)
+            type is (forecast_simulation)
+                allocate(p, source=sim%fcast_outputc)
+            end select
+        else if (id == 7) then
+            allocate(p, source=var%ptr%watershed_tree)
+        endif
     end subroutine
 
-    subroutine simulation_get_watershed_tree(ptr, ptr1) bind(c)
+    subroutine simulation_get_pointer(ptr, ptr1, id) bind(c)
         type(c_ptr), intent(in) :: ptr
         type(c_ptr), intent(out) :: ptr1
+        integer(c_int), intent(in) :: id
 
         type(ptr_sim), pointer :: var
-        type(tree), pointer ::var1
+        class(*), pointer :: p
 
         call c_f_pointer(ptr, var)
-        var1 => var%ptr%watershed_tree
-        ptr1 = c_loc(var1)
-    end subroutine
 
-    subroutine simulation_get_inputs(ptr, ptr1) bind(c)
-        type(c_ptr), intent(in) :: ptr
-        type(c_ptr), intent(out) :: ptr1
+        call simulation_allocate_pointer(var, id, p)
 
-        type(ptr_sim), pointer :: var
-        type(input_collection), pointer :: var1
-
-        call c_f_pointer(ptr, var)
-        var1 => var%ptr%inputc
-        ptr1 = c_loc(var1)
-    end subroutine
-
-    subroutine simulation_get_output_collection(ptr, ptr1) bind(c)
-        type(c_ptr), intent(in) :: ptr
-        type(c_ptr), intent(out) :: ptr1
-
-        type(ptr_sim), pointer :: var
-        type(output_collection), pointer ::var1
-
-        call c_f_pointer(ptr, var)
-        var1 => var%ptr%outputc
-        ptr1 = c_loc(var1)
-    end subroutine
-
-    subroutine forecast_simulation_get_forecast_output_collection(ptr, ptr1) bind(c)
-        type(c_ptr), intent(in) :: ptr
-        type(c_ptr), intent(out) :: ptr1
-
-        type(ptr_sim), pointer :: var
-        type(forecast_output_collection), pointer :: var1
-
-        call c_f_pointer(ptr, var)
-        select type(p => var%ptr)
-        type is (forecast_simulation)
-            var1 => p%fcast_outputc
-            ptr1 = c_loc(var1)
+        select type(p)
+        type is (optimization_settings)
+            select type (sim => var%ptr)
+            class is (opti_simulation)
+                p => sim%opt
+                ptr1 = c_loc(p)
+            end select
+        type is (simulation_settings)
+            p => var%ptr%sim_opts
+            ptr1 = c_loc(p)
+        type is (forecast_settings)
+            select type (sim => var%ptr)
+            type is (forecast_simulation)
+                p => sim%fcast
+                ptr1 = c_loc(p)
+            end select
+        type is (output_settings)
+            p => var%ptr%output_opts
+            ptr1 = c_loc(p)
+        type is (tree)
+            p => var%ptr%watershed_tree
+            ptr1 = c_loc(p)
+        type is (input_collection)
+            p => var%ptr%inputc
+            ptr1 = c_loc(p)
+        type is (output_collection)
+            p => var%ptr%outputc
+            ptr1 = c_loc(p)
+        type is (forecast_output_collection)
+            select type (sim => var%ptr)
+            type is (forecast_simulation)
+                p => sim%fcast_outputc
+                ptr1 = c_loc(p)
+            end select
         end select
-    end subroutine
-
-    subroutine forecast_simulation_get_forecast_settings(ptr, ptr1) bind(c)
-        type(c_ptr), intent(in) :: ptr
-        type(c_ptr), intent(out) :: ptr1
-
-        type(ptr_sim), pointer :: var
-        type(forecast_settings), pointer :: var1
-
-        call c_f_pointer(ptr, var)
-        select type(p => var%ptr)
-        type is (forecast_simulation)
-            var1 => p%fcast
-            ptr1 = c_loc(var1)
-        end select
-    end subroutine
-
-    subroutine opti_simulation_get_optimization_settings(ptr, ptr1) bind(c)
-        type(c_ptr), intent(in) :: ptr
-        type(c_ptr), intent(out) :: ptr1
-
-        type(ptr_sim), pointer :: var
-        type(optimization_settings), pointer :: var1
-
-        call c_f_pointer(ptr, var)
-        select type(p => var%ptr)
-        class is (opti_simulation)
-            var1 => p%opt
-            ptr1 = c_loc(var1)
-        end select
-    end subroutine
-
-    subroutine simulation_get_simulation_settings(ptr, ptr1) bind(c)
-        type(c_ptr), intent(in) :: ptr
-        type(c_ptr), intent(out) :: ptr1
-
-        type(ptr_sim), pointer :: var
-        type(simulation_settings), pointer :: var1
-
-        call c_f_pointer(ptr, var)
-        var1 =>var%ptr%sim_opts
-        ptr1 = c_loc(var1)
     end subroutine
 
     subroutine simulation_run(ptr, istart, iend, update_parameter) bind(c)
@@ -204,7 +181,6 @@ contains
         integer :: ibas
 
         call c_f_pointer(ptr, var)
-
 
         do ibas = 1, var%ptr%watershed_tree%nwatershed
             associate( &
@@ -318,31 +294,36 @@ contains
         )
     end subroutine
 
-    subroutine simulation_write_outputs(ptr, dir, len1, ptr_opt, ptr_for) bind(c)
+    subroutine simulation_write_outputs( &
+        ptr, dir, len1, ptr_opt, ptr_for, ptr_output &
+    ) bind(c)
         type(c_ptr), intent(in) :: ptr
         integer(c_int), intent(in) :: len1
         character(kind=c_char), intent(in) :: dir(len1 + 1)
         type(c_ptr), intent(in) :: ptr_opt
         type(c_ptr), intent(in) :: ptr_for
+        type(c_ptr), intent(in) :: ptr_output
     
         type(ptr_sim), pointer :: var
         type(optimization_settings), pointer :: var_opt
         type(forecast_settings), pointer :: var_for
+        type(output_settings), pointer :: var_output
         character(len=len1) :: dir1
 
         call c_f_pointer(ptr, var)
         call c_f_pointer(ptr_opt, var_opt)
         call c_f_pointer(ptr_for, var_for)
+        call c_f_pointer(ptr_output, var_output)
         call copy_string_ctof(dir, dir1)
 
         select type(sim => var%ptr)
         type is (simulation)
             call sim%write_simulation_outputs( &
-                dir1, var_opt, var_for, sim%error &
+                dir1, var_opt, var_for, sim%error, var_output &
             )
         type is (opti_simulation)
             call sim%write_simulation_outputs( &
-                dir1, var_opt, var_for, sim%error &
+                dir1, var_opt, var_for, sim%error, var_output  &
             )
             call sim%write_opti_simulation_outputs(dir1)
         type is (forecast_simulation)

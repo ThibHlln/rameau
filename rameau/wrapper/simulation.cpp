@@ -27,17 +27,11 @@ extern "C" void forecast_simulation_alloc(void *ptr);
 extern "C" void opti_simulation_alloc(void *ptr);
 extern "C" void simulation_alloc(void *ptr);
 extern "C" void simulation_dealloc(void *ptr);
-extern "C" void simulation_get_inputs(void *ptr, void *ptr1);
-extern "C" void simulation_get_watershed_tree(void *ptr, void *ptr1);
-extern "C" void simulation_get_output_collection(void *ptr, void *ptr1);
-extern "C" void simulation_get_simulation_settings(void *ptr, void *ptr1);
+extern "C" void simulation_get_pointer(void *ptr, void *ptr1, int *d);
 extern "C" void simulation_run(void *ptr, int* istart, int *iend, bool *update_param);
 extern "C" void simulation_watertable_simulation(void *ptr, int* istep);
 extern "C" void simulation_get_states(void *ptr, void *ptr1, int *istep);
 extern "C" void simulation_set_states(void *ptr, void *ptr1, int *istep, bool *only_levels);
-extern "C" void opti_simulation_get_optimization_settings(void *ptr, void *ptr1);
-extern "C" void forecast_simulation_get_forecast_output_collection(void *ptr, void *ptr1);
-extern "C" void forecast_simulation_get_forecast_settings(void *ptr, void *ptr1);
 extern "C" void simulation_get_flow_local_size(void *ptr, int *d);
 extern "C" void simulation_get_flow_local(void *ptr, int *d, float *val);
 extern "C" void simulation_dump_to_toml(
@@ -46,7 +40,7 @@ extern "C" void simulation_dump_to_toml(
 );
 extern "C" void simulation_write_outputs(
     void *ptr, char *dir, int *len1,
-    void *ptr_opt, void *ptr_for
+    void *ptr_opt, void *ptr_for, void *ptr_output
 );
 extern "C" void simulation_get_error(void *ptr, void *ptr1);
 
@@ -64,28 +58,37 @@ CSimulation::~CSimulation() {
 }
 
 CSimulationSettings CSimulation::getSimulationSettings() {
+    int d = 1;
     CSimulationSettings v(false);
-    simulation_get_simulation_settings(&_ptr, &v._ptr);
+    simulation_get_pointer(&_ptr, &v._ptr, &d);
     return v;
 }
 
+COutputSettings CSimulation::getOutputSettings() {
+    int d = 2;
+    COutputSettings v(false);
+    simulation_get_pointer(&_ptr, &v._ptr, &d);
+    return v;
+}
 
 CTree CSimulation::getTree() {
+    int d = 7;
     CTree v(false);
-    simulation_get_watershed_tree(&_ptr, &v._ptr);
+    simulation_get_pointer(&_ptr, &v._ptr, &d);
     return v;
 }
 
 CInputCollection CSimulation::getInputs() {
+    int d = 0;
     CInputCollection v(false);
-    simulation_get_inputs(&_ptr, &v._ptr);
+    simulation_get_pointer(&_ptr, &v._ptr, &d);
     return v;
 }
 
-
 COutputCollection CSimulation::getOutputs() {
+    int d = 5;
     COutputCollection v(false);
-    simulation_get_output_collection(&_ptr, &v._ptr);
+    simulation_get_pointer(&_ptr, &v._ptr, &d);
     return v;
 }
 
@@ -129,10 +132,15 @@ void CSimulation::to_toml(
 }
 
 CErrorType CSimulation::write_outputs(
-    std::string &v, COptimizationSettings &os, CForecastSettings &fs
+    std::string &v,
+    COptimizationSettings &os,
+    CForecastSettings &fs,
+    COutputSettings &ss
 ) {
     int d = v.size();
-    simulation_write_outputs(&_ptr, v.data(), &d, &os._ptr, &fs._ptr);
+    simulation_write_outputs(
+        &_ptr, v.data(), &d, &os._ptr, &fs._ptr, &ss._ptr
+    );
     CErrorType e(false);
     simulation_get_error(&_ptr, &e._ptr);
     return e;
@@ -146,8 +154,9 @@ COptiSimulation::COptiSimulation(bool alloc) : _alloc {alloc} {
 }
 
 COptimizationSettings COptiSimulation::getOptimizationSettings() {
+    int d = 4;
     COptimizationSettings v(false);
-    opti_simulation_get_optimization_settings(&_ptr, &v._ptr);
+    simulation_get_pointer(&_ptr, &v._ptr, &d);
     return v;
 }
 
@@ -158,23 +167,25 @@ CForecastSimulation::CForecastSimulation(bool alloc) : _alloc {alloc} {
 }
 
 CForecastSettings CForecastSimulation::getForecastSettings() {
+    int d = 3;
     CForecastSettings v(false);
-    forecast_simulation_get_forecast_settings(&_ptr, &v._ptr);
+    simulation_get_pointer(&_ptr, &v._ptr, &d);
     return v;
 }
 
 CForecastOutputCollection CForecastSimulation::getForecastOutputs() {
+    int d = 6;
     CForecastOutputCollection v(false);
-    forecast_simulation_get_forecast_output_collection(&_ptr, &v._ptr);
+    simulation_get_pointer(&_ptr, &v._ptr, &d);
     return v;
 }
-
 
 void init_simulation(nb::module_ &m) {
     nb::class_<CSimulation>(m, "CSimulation")
         .def(nb::init<bool>(), "alloc"_a = true)
         .def("getTree", &CSimulation::getTree)
         .def("getSimulationSettings", &CSimulation::getSimulationSettings)
+        .def("getOutputSettings", &CSimulation::getOutputSettings)
         .def("getOutputs", &CSimulation::getOutputs)
         .def("getInputs", &CSimulation::getInputs)
         .def("getStates", &CSimulation::getStates)

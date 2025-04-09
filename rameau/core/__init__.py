@@ -31,6 +31,7 @@ from rameau.core.settings import (
     SimulationSettings,
     OptimizationSettings,
     ForecastSettings,
+    SpinupSettings,
     OutputSettings
 )
 from rameau.core.model import Model
@@ -61,6 +62,7 @@ __all__ = [
     "OptimizationSettings",
     "ForecastSettings",
     "OutputSettings",
+    "SpinupSettings",
     "Model",
     "snow",
     "pumping",

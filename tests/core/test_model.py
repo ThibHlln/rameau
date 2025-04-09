@@ -49,7 +49,8 @@ from rameau.core.groundwater import (
 from rameau.core.settings import (
     SimulationSettings,
     OptimizationSettings,
-    ForecastSettings
+    ForecastSettings,
+    OutputSettings
 )
 from rameau.core.states import StatesCollection
 
@@ -100,7 +101,7 @@ meteo_files = false
 starting_date = 1900-01-01 00:00:00.000
 [outputs]
 budget = false
-metrics = true
+metrics = false
 parameters = true
 toml = true
 states = true
@@ -356,12 +357,14 @@ class TestSimulation(unittest.TestCase):
             year_members = [ 2000 ],
             norain=True
         )
+        output_set = OutputSettings(metrics=False)
         refs = {
             'tree': tree,
             'inputs': inputs,
             'simulation_settings': sim_set,
             'optimization_settings': opt_set,
-            'forecast_settings': fcast_set
+            'forecast_settings': fcast_set,
+            'output_settings':output_set
         }
         cls.model = Model(**refs)
     

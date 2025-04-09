@@ -3,7 +3,8 @@
 ## [unreleased] 
 
 # Added
-- Add a to_toml method to simulation object
+- Add a to_toml method to Simulation object
+- Add a write_output method to Simulation objects
 
 # Changed
 - No more tests included in package

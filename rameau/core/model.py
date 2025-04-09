@@ -26,12 +26,14 @@ import functools
 import pandas as pd
 import numpy as np
 
+from rameau.core.settings.spinup_settings import SpinupSettings
 from rameau.wrapper import CModel # type: ignore
 
 from rameau.core.settings import (
     SimulationSettings,
     ForecastSettings,
-    OptimizationSettings
+    OptimizationSettings,
+    OutputSettings
 )
 from rameau.core.inputs import InputCollection
 from rameau.core.states import StatesCollection, States
@@ -98,6 +100,10 @@ class Model(AbstractWrapper):
     forecast_settings: `dict` or `ForecastSettings`, optional
         Settings related to a forecast run.
         See `ForecastSettings` for details.
+
+    output_settings: `dict` or `OutputSettings`, optional
+        Settings related to the simulation outputs
+        See `OutputSettings` for details.
     
     Returns
     -------
@@ -131,7 +137,8 @@ class Model(AbstractWrapper):
 
     _computed_attributes = (
         "tree", "inputs", "init_states", "simulation_settings",
-        "optimization_settings", "forecast_settings"
+        "optimization_settings", "forecast_settings",
+        "output_settings"
     )
     _c_class = CModel
 
@@ -144,7 +151,8 @@ class Model(AbstractWrapper):
         ] = None,
         simulation_settings: Optional[Union[dict, SimulationSettings]] = None,
         optimization_settings: Optional[Union[dict, OptimizationSettings]] = None,
-        forecast_settings: Optional[Union[dict, ForecastSettings]] = None
+        forecast_settings: Optional[Union[dict, ForecastSettings]] = None,
+        output_settings: Optional[Union[dict, OutputSettings]] = None
     ) -> None: 
         self._init_c()
 
@@ -179,31 +187,77 @@ class Model(AbstractWrapper):
         else:
             self.forecast_settings = ForecastSettings()
 
+        if output_settings is not None:
+            self.output_settings = _build_type(
+                output_settings, OutputSettings
+            )
+        else:
+            self.output_settings = OutputSettings()
 
     @overload_sim
     @wrap_property(Simulation)
-    def create_simulation(self) -> Simulation:
-        """Start a simulation run.
+    def create_simulation( self, **kwargs) -> Simulation:
+        """Create a simulation.
+
+        See `Model.create_simulation` for keyword argument descriptions.
 
         Returns
         -------
         `Simulation`
         """
-        sim, err = self._m.create_simulation()
+        kwargs2 = {}
+        for key in SimulationSettings._computed_attributes:
+            if key in kwargs:
+                kwargs2[key] = kwargs[key]
+            else:
+                kwargs2[key] = getattr(self.simulation_settings, key)
+        opt = SimulationSettings(**kwargs2)
+        sim, err = self._m.create_simulation(opt._m)
         if err.getStat() != 0:
             raise RuntimeError(err.getMessage())
         return sim
     
     @overload_sim
     @wrap_property(Simulation)
-    def run_simulation(self) -> Simulation:
+    def run_simulation(
+        self,
+        name: Optional[str] = None,
+        starting_date: Optional[datetime.datetime] = None,
+        spinup_settings: Optional[SpinupSettings] = None
+    ) -> Simulation:
         """Start a simulation run.
+
+        Parameters
+        ----------
+        name: `str`, optional
+            Name of the simulation. This name is used to name to the output
+            directory. If omitted, default is "simulation".
+
+        starting_date: `datetime.datetime`, optional
+            Starting date of the simulation. This date needs to be contained in the
+            rainfall input data. If None, default is the starting date of
+            the rainfall input data. The simulation run will start from this
+            date and will stop at the end of the meteorological input data.
+
+        spinup_settings: `dict` or `SpinupSettings`, optional
+            Spinup settings of the simulation. See `SpinupSettings` for details.
 
         Returns
         -------
         `Simulation`
         """
-        sim, err = self._m.run_simulation()
+        attrs = {
+            "name":name, "starting_date":starting_date,
+            "spinup_settings":spinup_settings
+        }
+        kwargs = {}
+        for key, value in attrs.items():
+            if value is not None:
+                kwargs[key] = value
+            else:
+                kwargs[key] = getattr(self.simulation_settings, key)
+        opt = SimulationSettings(**kwargs)
+        sim, err = self._m.run_simulation(opt._m)
         if err.getStat() != 0:
             raise RuntimeError(err.getMessage())
         return sim
@@ -560,3 +614,18 @@ class Model(AbstractWrapper):
     @forecast_settings.setter
     def forecast_settings(self, v: ForecastSettings) -> None:
         self._m.setForecastSettings(v._m)
+
+    @property
+    @wrap_property(OutputSettings)
+    def output_settings(self) -> OutputSettings:
+        """Settings related to simulation outputs.
+
+        Returns
+        -------
+        `OutputSettings`
+        """
+        return self._m.getOutputSettings()
+    
+    @output_settings.setter
+    def output_settings(self, v: OutputSettings) -> None:
+        self._m.setOutputSettings(v._m)

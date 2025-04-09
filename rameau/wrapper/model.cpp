@@ -23,20 +23,10 @@ using namespace nb::literals;
 
 extern "C" void model_alloc(void *ptr);
 extern "C" void model_dealloc(void *ptr);
-extern "C" void model_set_inputs(void *ptr, void *ptr1);
-extern "C" void model_get_inputs(void *ptr, void *ptr1);
-extern "C" void model_get_init_states(void *ptr, void *ptr1);
-extern "C" void model_set_init_states(void *ptr, void *ptr1);
-extern "C" void model_set_tree(void *ptr, void *ptr1);
-extern "C" void model_get_tree(void *ptr, void *ptr1);
-extern "C" void model_set_optimization_settings(void *ptr, void *ptr1);
-extern "C" void model_get_optimization_settings(void *ptr, void *ptr1);
-extern "C" void model_set_forecast_settings(void *ptr, void *ptr1);
-extern "C" void model_get_forecast_settings(void *ptr, void *ptr1);
-extern "C" void model_set_simulation_settings(void *ptr, void *ptr1);
-extern "C" void model_get_simulation_settings(void *ptr, void *ptr1);
-extern "C" void model_create_simulation(void *ptr, void *ptr1);
-extern "C" void model_run_simulation(void *ptr, void *ptr1);
+extern "C" void model_set_pointer(void *ptr, void *ptr1, int *id);
+extern "C" void model_get_pointer(void *ptr, void *ptr1, int *id);
+extern "C" void model_create_simulation(void *ptr, void *ptr1, void *ptr2);
+extern "C" void model_run_simulation(void *ptr, void *ptr1, void *ptr2);
 extern "C" void model_run_optimization(void *ptr, void *ptr1, void *ptr2);
 extern "C" void model_run_forecast(void *ptr, void *ptr1, void *ptr2);
 extern "C" void model_dump_to_toml(void *ptr, char *file_toml, void *ptr1, int *len1);
@@ -57,65 +47,89 @@ CModel::~CModel() {
 }
 
 CErrorType CModel::setInputs(CInputCollection &v) {
-    model_set_inputs(&_ptr, &v._ptr);
+    int d = 6;
+    model_set_pointer(&_ptr, &v._ptr, &d);
     CErrorType e(false);
     model_get_error(&_ptr, &e._ptr);
     return e;
 }
 
 CInputCollection CModel::getInputs() {
+    int d = 6;
     CInputCollection v(false);
-    model_get_inputs(&_ptr, &v._ptr);
+    model_get_pointer(&_ptr, &v._ptr, &d);
     return v;
 }
 
 void CModel::setInitStates(CStatesCollection &v) {
-    model_set_init_states(&_ptr, &v._ptr);
+    int d = 5;
+    model_set_pointer(&_ptr, &v._ptr, &d);
 }
 
 CStatesCollection CModel::getInitStates() {
+    int d = 5;
     CStatesCollection v(false);
-    model_get_init_states(&_ptr, &v._ptr);
+    model_get_pointer(&_ptr, &v._ptr, &d);
     return v;
 }
 
 void CModel::setTree(CTree &v) {
-    model_set_tree(&_ptr, &v._ptr);
+    int d = 4;
+    model_set_pointer(&_ptr, &v._ptr, &d);
 }
 
 CTree CModel::getTree() {
+    int d = 4;
     CTree v(false);
-    model_get_tree(&_ptr, &v._ptr);
+    model_get_pointer(&_ptr, &v._ptr, &d);
+    return v;
+}
+
+void CModel::setOutputSettings(COutputSettings &v) {
+    int d = 3;
+    model_set_pointer(&_ptr, &v._ptr, &d);
+}
+
+COutputSettings CModel::getOutputSettings() {
+    int d = 3;
+    COutputSettings v(false);
+    model_get_pointer(&_ptr, &v._ptr, &d);
     return v;
 }
 
 void CModel::setOptimizationSettings(COptimizationSettings &v) {
-    model_set_optimization_settings(&_ptr, &v._ptr);
+    int d = 0;
+    model_set_pointer(&_ptr, &v._ptr, &d);
 }
 
 COptimizationSettings CModel::getOptimizationSettings() {
+    int d = 0;
     COptimizationSettings v(false);
-    model_get_optimization_settings(&_ptr, &v._ptr);
+    model_get_pointer(&_ptr, &v._ptr, &d);
     return v;
 }
 
 void CModel::setSimulationSettings(CSimulationSettings &v) {
-    model_set_simulation_settings(&_ptr, &v._ptr);
+    int d = 1;
+    model_set_pointer(&_ptr, &v._ptr, &d);
 }
 
 CSimulationSettings CModel::getSimulationSettings() {
+    int d = 1;
     CSimulationSettings v(false);
-    model_get_simulation_settings(&_ptr, &v._ptr);
+    model_get_pointer(&_ptr, &v._ptr, &d);
     return v;
 }
 
 void CModel::setForecastSettings(CForecastSettings &v) {
-    model_set_forecast_settings(&_ptr, &v._ptr);
+    int d = 2;
+    model_set_pointer(&_ptr, &v._ptr, &d);
 }
 
 CForecastSettings CModel::getForecastSettings() {
+    int d = 2;
     CForecastSettings v(false);
-    model_get_forecast_settings(&_ptr, &v._ptr);
+    model_get_pointer(&_ptr, &v._ptr, &d);
     return v;
 }
 
@@ -123,18 +137,18 @@ void CModel::setDefaultInitStates() {
     model_set_default_init_states(&_ptr);
 }
 
-SimulationTuple CModel::create_simulation() {
+SimulationTuple CModel::create_simulation(CSimulationSettings &o) {
     auto e = std::unique_ptr<CErrorType>(new CErrorType(false));
     auto v = std::unique_ptr<CSimulation>(new CSimulation(true));
-    model_create_simulation(&_ptr, &v->_ptr);
+    model_create_simulation(&_ptr, &v->_ptr, &o._ptr);
     model_get_error(&_ptr, &e->_ptr);
     return SimulationTuple(v.release(), e.release());
 }
 
-SimulationTuple CModel::run_simulation() {
+SimulationTuple CModel::run_simulation(CSimulationSettings &o) {
     auto e = std::unique_ptr<CErrorType>(new CErrorType(false));
     auto v = std::unique_ptr<CSimulation>(new CSimulation(true));
-    model_run_simulation(&_ptr, &v->_ptr);
+    model_run_simulation(&_ptr, &v->_ptr, &o._ptr);
     model_get_error(&_ptr, &e->_ptr);
     return SimulationTuple(v.release(), e.release());
 }
@@ -189,5 +203,7 @@ void init_model(nb::module_ &m) {
         .def("getOptimizationSettings", &CModel::getOptimizationSettings)
         .def("setOptimizationSettings", &CModel::setOptimizationSettings)
         .def("getForecastSettings", &CModel::getForecastSettings)
-        .def("setForecastSettings", &CModel::setForecastSettings);
+        .def("setForecastSettings", &CModel::setForecastSettings)
+        .def("getOutputSettings", &CModel::getOutputSettings)
+        .def("setOutputSettings", &CModel::setOutputSettings);
 }

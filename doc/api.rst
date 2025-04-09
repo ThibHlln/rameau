@@ -35,9 +35,13 @@ Settings
 
    SimulationSettings
 
+   SpinupSettings
+
    OptimizationSettings
 
    ForecastSettings
+
+   OutputSettings
 
 Tree
 ====

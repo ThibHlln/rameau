@@ -28,7 +28,10 @@ from rameau.wrapper import (
     CSimulation, COptiSimulation, CForecastSimulation # type: ignore
 )
 from rameau.core.settings import (
-    SimulationSettings, ForecastSettings, OptimizationSettings
+    SimulationSettings,
+    ForecastSettings,
+    OptimizationSettings,
+    OutputSettings
 )
 from rameau.core import Tree
 from rameau.core.states import StatesCollection
@@ -423,6 +426,11 @@ class Simulation():
     def simulation_settings(self) -> SimulationSettings:
         return self._m.getSimulationSettings()
 
+    @property
+    @wrap_property(OutputSettings)
+    def output_settings(self) -> OutputSettings:
+        return self._m.getOutputSettings()
+
     def to_toml(self, path: str) -> None:
         """
         Dump the simulation to a TOML file.
@@ -437,22 +445,42 @@ class Simulation():
             self._optimization_settings._m,
             self._forecast_settings._m
         )
+    
+    def _prepare_write_output(self, path, kwargs):
+        path = f"{path}/outputs-{self.simulation_settings.name}"
+        self._create_directory(path)
+        kwargs2 = {}
+        for key in OutputSettings._computed_attributes:
+            if key in kwargs:
+                kwargs2[key] = kwargs[key]
+            else:
+                kwargs2[key] = getattr(self.output_settings, key)
+        output_opt = OutputSettings(**kwargs2)
+        return path, output_opt
 
-    def write_outputs(self, path: str = '.') -> None:
+    def write_outputs(
+            self,
+            path: str = '.',
+            **kwargs
+    ) -> None:
         """
         Dump the simulation outputs to a directory.
+
+        Additional keyword arguments are `OutputSettings` properties.
 
         Parameters
         ----------
         path: `str`, optional
             Output directory of csv files. Default to current directory.
+        
+        kwargs: 
         """
-        path = f"{path}/outputs-{self.simulation_settings.name}"
-        self._create_directory(path)
+        path, output_opt = self._prepare_write_output(path, kwargs)
         err = self._m.write_outputs(
             path,
             self._optimization_settings._m,
-            self._forecast_settings._m
+            self._forecast_settings._m,
+            output_opt._m
         )
         if err.getStat() != 0:
             raise RuntimeError(err.getMessage())
@@ -494,14 +522,14 @@ class OptiSimulation(Simulation):
             self._forecast_settings._m
         )
 
-    def write_outputs(self, path: str = '.') -> None:
+    def write_outputs(self, path: str = '.', **kwargs) -> None:
         """This method overrides `Simulation.write_outputs`"""
-        path = f"{path}/outputs-{self.simulation_settings.name}"
-        self._create_directory(path)
+        path, output_opt = self._prepare_write_output(path, kwargs)
         err = self._m.write_outputs(
             path,
             self.optimization_settings._m,
-            self._forecast_settings._m
+            self._forecast_settings._m,
+            output_opt._m
         )
         if err.getStat() != 0:
             raise RuntimeError(err.getMessage())
@@ -606,7 +634,8 @@ class ForecastSimulation(OptiSimulation):
         err = self._m.write_outputs(
             path,
             self._optimization_settings._m,
-            self.forecast_settings._m
+            self.forecast_settings._m,
+            self.output_settings._m
         )
         if err.getStat() != 0:
             raise RuntimeError(err.getMessage())
