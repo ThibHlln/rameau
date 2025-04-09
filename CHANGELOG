@@ -3,12 +3,14 @@
 ## [unreleased] 
 
 # Added
-- Add a to_toml method to Simulation object
+- Add a to_toml method to Simulation objects
 - Add a write_output method to Simulation objects
+- Add output settings to Model and Simulation objects
 
 # Changed
 - No more tests included in package
 - CICD now in gitlab-brgm
+- Better cli script provided in the wheels
 
 # Fixed
 - Fix errors when reading hours and minutes in input files
