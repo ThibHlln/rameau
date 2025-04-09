@@ -16,11 +16,18 @@ You should have received a copy of the GNU General Public License along with
 Rameau. If not, see <https://www.gnu.org/licenses/>.
 */
 #include <nanobind/nanobind.h>
-///#include <nanobind/intrusive/counter.inl>
+#include <nanobind/stl/string.h>
 
 namespace nb = nanobind;
 using namespace nb::literals;
 
+extern "C" void main_run_main(char *file_toml);
+extern "C" void main_print_help();
+
+void _main(std::string s) {
+    char *v = s.data();
+    main_run_main(v);
+}
 
 void init_correction(nb::module_ &);
 void init_parameter(nb::module_ &);
@@ -64,6 +71,7 @@ void init_output_settings(nb::module_ &);
 
 NB_MODULE(cwrapper, m) {
     nb::set_leak_warnings(false);
+    m.def("_main", &_main, "s"_a = "");
     init_parameter(m);
     init_correction(m);
     init_degree_day(m);

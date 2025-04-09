@@ -56,5 +56,6 @@ from rameau.wrapper.cwrapper import (
     CSimulation,
     COptiSimulation,
     CForecastSimulation,
-    COutputSettings
+    COutputSettings,
+    _main
 )

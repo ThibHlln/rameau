@@ -18,7 +18,6 @@ Rameau. If not, see <https://www.gnu.org/licenses/>.
 #include <nanobind/nanobind.h>
 #include "simulation_settings.h"
 #include "datetime_f.h"
-#include <iostream>
 
 namespace nb = nanobind;
 using namespace nb::literals;

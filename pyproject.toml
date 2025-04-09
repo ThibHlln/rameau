@@ -32,6 +32,9 @@ classifiers = [
     "Operating System :: Unix",
 ]
 
+[project.scripts]
+rameau = 'rameau.wrapper:_main'
+
 [project.urls]
 documentation = 'https://rameau.readthedocs.io/'
 repository = 'https://gitlab.com/brgm/hydrogeological-modelling/rameau'
@@ -82,7 +85,7 @@ addopts = "-s"
 install = ['--tags=runtime, python-runtime']
 
 [tool.cibuildwheel]
-#build = "cp312-*"
+build = "cp312-*"
 test-requires = ["pytest", "pytest-subtests", "tomlkit"]
 test-command = "pytest {package}/tests"
 

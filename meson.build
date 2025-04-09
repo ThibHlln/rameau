@@ -57,8 +57,6 @@ endif
 
 # executable
 e = executable('rameau-cli-' + build_machine.cpu_family() + '-' + build_machine.system() + '-' + meson.project_version(), 'src/main.f90',
-    install : true,
-    install_dir : 'bin',
     link_with: librameau_static,
     link_args : largs,
     dependencies : [tomlf_dep, datetimefortran_dep, stdlib_dep],

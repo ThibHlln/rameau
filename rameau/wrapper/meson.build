@@ -92,6 +92,7 @@ py.extension_module(
       'output_settings.cpp',
       'output_settings_wrapper.f90',
       'utils_strings.f90',
+      'mod_main_wrapper.f90'
     ],
     dependencies : [dep_py, nb_dep, librameau_dep, datetimefortran_dep, tomlf_dep, stdlib_dep],
     include_directories : inc_wrap_dir,

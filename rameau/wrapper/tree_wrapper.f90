@@ -18,7 +18,6 @@ module wrapper_tree
     use iso_c_binding
     use mod_watershed, only: watershed
     use mod_tree
-    use mod_main, only: error
     use mod_utils_strings
 
     implicit none
@@ -137,19 +136,6 @@ contains
             val(2, i) = var%watersheds(i)%id_watershed
             val(3, i) = var%watersheds(i)%id_downstream
         enddo
-    end subroutine
-
-    subroutine tree_read_tree_from_file(ptr, file, len1) bind(c)
-        type(c_ptr), intent(in) :: ptr
-        integer(c_int), intent(in) :: len1
-        character(kind=c_char), intent(in) :: file(len1 + 1)
-
-        type(tree), pointer :: var
-        character(len=len1) :: var1
-        call c_f_pointer(ptr, var)
-        call copy_string_ctof(file, var1)
-        call var%read_tree_from_file(var1, error)
-        if (allocated(error)) return
     end subroutine
 
     subroutine tree_get_steps_to_update_size(ptr, ibas, d) bind(c)
