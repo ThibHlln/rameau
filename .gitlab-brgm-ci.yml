@@ -35,9 +35,15 @@ windows:
     - (New-Object System.Net.WebClient).DownloadString('https://wrapdb.mesonbuild.com/v2/nanobind_2.4.0-2/get_patch') >$null
   script:
     - python -m cibuildwheel --output-dir wheelhouse --platform windows
+    - meson setup builddir
+    - cd builddir
+    - meson compile
+    - cd ..
   artifacts:
     paths:
       - wheelhouse/
+      - builddir/rameau-cli*.exe
+    expire_in: 1 week
 
 release:
   image: ${REGISTRY_DOCKER_TEMP}/${IMAGE_LINUX}:${SOURCE_TAG_LINUX}
@@ -50,16 +56,3 @@ release:
   script:
     - twine upload wheelhouse/*
   when: manual
-        
-#publish_release:
-#  image: docker:25.0.0-rc.1-cli-alpine3.19
-#  tags:
-#    - brgm
-#    - docker
-#  stage: publish
-#  extends:
-#    - .before_publish
-#  script:
-#    - echo $REGISTRY_NEXUS_USER
-#    - echo REGISTRY_NEXUS
-#    - twine upload -u ${REGISTRY_NEXUS_USER} -p ${REGISTRY_NEXUS_PASSWORD} --repository-url ${REGISTRY_NEXUS}/pypi-releases/ wheelhouse/*
