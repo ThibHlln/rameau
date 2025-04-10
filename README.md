@@ -103,7 +103,7 @@ The compilation of Rameau rely on the following open source projects:
 # How to cite Rameau?
 
 To cite a specific version of Rameau, you can use the DOI provided for each
-official release through Zenodo. Click on the link to get a specific version and
+official release through Zenodo. Click on the link below to get a specific version and
 DOI, depending on the Rameau version.
 
-Vergnes, J.-P., & Hallouin, T. (XXXX). Rameau: a software dedicated to the modelling of river flows and/or groundwater levels in watersheds of various scales (vX.X.X). Zenodo. https://doi.org/10.5281/zenodo.15095482
+Vergnes, J.-P., & Hallouin, T. (XXXX). Rameau: a software dedicated to the modelling of river flows and/or groundwater levels in watersheds of various scales (vX.X.X). Zenodo. https://doi.org/10.5281/zenodo.15095481
