@@ -37,10 +37,18 @@ module mod_pumping_reservoir
         real :: h = 0
         real :: gm = 0
     contains
+        procedure :: set_states_to_zeros
         procedure :: pumping_budget
     end type
 
 contains
+
+    subroutine set_states_to_zeros(self)
+        class(pumping_reservoir), intent(inout) :: self
+
+        self%h = 0.0
+        self%gm = 0.0
+    end subroutine
 
     subroutine pumping_budget(self, qpumping, qg)
         class(pumping_reservoir), intent(inout) :: self
@@ -53,7 +61,7 @@ contains
         alimg = self%h / self%halflife_rise%value
         self%h = self%h - alimg
         if (abs(self%h) < 1.e-20) self%h = 0.
-
+        
         self%gm = self%gm + alimg
         qg = self%gm / self%halflife_fall%value
         self%gm = self%gm - qg
