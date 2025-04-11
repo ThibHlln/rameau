@@ -41,7 +41,7 @@ contains
         if (present(unit)) punit = unit
 
         if (punit == "month") then
-            val = self%time%value * 30.41 * 86400.  ! Months to seconds
+            val = self%time%value * 30.4375 * 86400.  ! Months to seconds
         else
             val = self%time%value ! Given in time steps
         endif
