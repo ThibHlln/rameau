@@ -23,6 +23,8 @@ module mod_opti_simulation
     use serde_error
     use stdlib_sorting, only : sort_index, int_size
 
+    use mod_pumping_reservoir
+
     implicit none
 
     integer, parameter, private :: ntotal_param = 23 ! Total number of physical parameters (except GW)
@@ -1151,6 +1153,7 @@ contains
         integer :: ipos_pump_coef
         integer :: ipos_min_flow
         real :: r
+        type(pumping_reservoir) :: pump_res
         
         real, allocatable :: riverpumping(:)
 
@@ -1210,10 +1213,12 @@ contains
         endif
 
         if (allocated(self%inputc%riverpumping%data)) then
+            pump_res = watershed%pumping%river
+            call pump_res%set_states_to_zeros()
             allocate(riverpumping(size(self%inputc%riverpumping%data, dim=1)))
             riverpumping = 0.0
             do i = self%sim_opts%istarting_date, self%ntimestep
-                call watershed%pumping%river%pumping_budget( &
+                call pump_res%pumping_budget( &
                     self%inputc%riverpumping%data(i, ibas), riverpumping(i) &
                 )
             enddo
@@ -1278,6 +1283,7 @@ contains
         integer :: ipos_pump_coef
         real :: r
         real, allocatable :: gwpumping(:)
+        type(pumping_reservoir) :: pump_res
 
         associate( &
             watershed => self%watershed_tree%watersheds(ibas), &
@@ -1335,10 +1341,12 @@ contains
 
         ! Pumping
         if (allocated(self%inputc%groundwaterpumping%data)) then
+            pump_res = watershed%pumping%gw
+            call pump_res%set_states_to_zeros()
             allocate(gwpumping(size(self%inputc%groundwaterpumping%data, dim=1)))
             gwpumping = 0.0
             do i = self%sim_opts%istarting_date, self%ntimestep
-                call watershed%pumping%gw%pumping_budget( &
+                call pump_res%pumping_budget( &
                     self%inputc%groundwaterpumping%data(i, ibas), gwpumping(i) &
                 )
             enddo

@@ -221,7 +221,7 @@ contains
         associate(s => self%sim_opts%spinup_opts)
 
         init_spinup_states = init_states
-        if ((s%cycles > 0)) then
+        if (s%cycles > 0) then
             do i = 1, s%cycles
                 call self%set_states(init_spinup_states, s%istarting_date - 1)
                 call self%run_strahler(s%istarting_date, s%iending_date)
