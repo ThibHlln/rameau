@@ -9,6 +9,9 @@
 # -- Project information -----------------------------------------------------
 # https://www.sphinx-doc.org/en/master/usage/configuration.html#project-information
 
+import sys
+sys.path.insert(0, "/home/vergnes/rameau/build-install/usr/lib/python3/dist-packages/")
+
 project = 'rameau'
 copyright = '2025, BRGM'
 author = 'J.-P. Vergnes, T. Hallouin'
@@ -30,6 +33,8 @@ extensions = [
     'sphinx_design',
     'sphinxcontrib.bibtex',
     'myst_nb',
+    'IPython.sphinxext.ipython_console_highlighting',
+    'IPython.sphinxext.ipython_directive'
 ]
 
 templates_path = ['_templates']

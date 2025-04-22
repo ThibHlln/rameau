@@ -1,8 +1,8 @@
 [files]
-pet = "pet.prn"
-rainfall = "rainfall.prn"
-riverobs = "streamflow.prn"
-groundwaterobs = "groundwaterlevel.prn"
+pet = "../tutorials/selle_morvillers/pet.csv"
+rainfall = "../tutorials/selle_morvillers/rainfall.csv"
+riverobs = "../tutorials/selle_morvillers/riverflow.csv"
+groundwaterobs = "../tutorials/selle_morvillers/groundwaterlevel.csv"
 [spinup]
 cycles = 1
 ending_date = 1988-12-31
