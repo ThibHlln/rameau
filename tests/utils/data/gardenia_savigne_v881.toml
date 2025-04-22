@@ -25,6 +25,8 @@ ending_date = 2001-12-31 00:00:00
 [forecast]
 forecast = false
 correction = "no"
+quantiles_output = false
+norain = false
 
 [optimization]
 transformation = "no"
