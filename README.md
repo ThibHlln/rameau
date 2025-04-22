@@ -2,8 +2,6 @@
     <img src="doc/_static/logo/rameau-logo+blue+horiz.png" alt="image" width="300" height="auto">
 </p>
 
-[![Latest Release](https://gitlab.brgm.fr/brgm/codes-hydrogeologiques/rameau/-/badges/release.svg)](https://gitlab.brgm.fr/brgm/codes-hydrogeologiques/rameau/-/releases) 
-[![pipeline status](https://gitlab.brgm.fr/brgm/codes-hydrogeologiques/rameau/badges/master/pipeline.svg)](https://gitlab.brgm.fr/brgm/codes-hydrogeologiques/rameau/-/commits/master) 
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.15095482.svg)](https://doi.org/10.5281/zenodo.15095482)
 
 # Rameau: what is it?
