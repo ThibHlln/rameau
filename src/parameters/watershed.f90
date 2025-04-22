@@ -23,7 +23,6 @@ module mod_watershed
     use mod_snow_reservoir
     use mod_groundwater
     use mod_forecast_correction
-    use mod_ensemble_kalman_filter
 
     use mod_river
     use mod_meteo

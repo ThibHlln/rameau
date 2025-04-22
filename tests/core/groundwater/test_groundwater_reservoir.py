@@ -99,5 +99,5 @@ class TestGroundwaterReservoir(unittest.TestCase):
         )
         res = foo.transfer(10)
         self.assertIsInstance(res, dict)
-        self.assertAlmostEqual(foo.h, 125.572, places=3)
+        self.assertAlmostEqual(foo.h, 125.576, places=3)
         

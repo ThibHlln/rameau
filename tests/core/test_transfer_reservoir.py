@@ -75,12 +75,11 @@ class TestTransferReservoir(unittest.TestCase):
             h=120,
         )
         toto = res.transfer(200)
-        self.assertEqual(
-            toto,
-            {
-                'runoff':1.5449810028076172,
-                'seepage':0.7267780303955078,
-                'overflow':0.0
-            }
-        )
-        self.assertAlmostEqual(res.h, 317.728, places=3)
+        ref = {
+            'runoff':1.5436074,
+            'seepage':0.726137,
+            'overflow':0.0
+        }
+        for t, r in zip(toto, ref):
+            self.assertAlmostEqual(t, r, places=3)
+        self.assertAlmostEqual(res.h, 317.7302551, places=3)

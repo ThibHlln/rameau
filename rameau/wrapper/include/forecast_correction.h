@@ -26,8 +26,6 @@ class CForecastCorrection {
         void *_ptr;
         CForecastCorrection(bool alloc);
         ~CForecastCorrection();
-        void setDAPriority(std::string &s);
-        std::string getDAPriority();
         void setRiver(CForecastParameter &v);
         CForecastParameter getRiver();
         void setGroundwater(CForecastParameter &v);

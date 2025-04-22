@@ -322,13 +322,6 @@ contains
         integer :: stat, origin
         character(len=:), allocatable :: name
 
-        call get_value(table, self%kw%yvariable, name, "riverflow", stat=stat, origin=origin)
-        call error_message(self%kw%yvariable, 'string value', stat, origin, context, error)
-        if (allocated(error)) return
-        do i = 1, size(input)
-            input(i)%variable = trim(name)
-        enddo
-
         call get_value(table, self%kw%yriver, child, stat=stat, origin=origin)
         call error_message(self%kw%yriver, 'table', stat, origin, context, error)
         if (allocated(error)) return
@@ -353,7 +346,6 @@ contains
 
         type(datetime) :: date
         integer :: stat, origin
-        integer :: i
 
         real :: val
 
@@ -361,14 +353,6 @@ contains
         call error_message(self%kw%yhalflife, 'real value', stat, origin, context, error)
         if (allocated(error)) return
         input(:)%halflife = val
-
-        call get_value(table, self%kw%ykalman_date, date, &
-            datetime(9999, 12, 31), stat=stat, origin=origin)
-        call error_message(self%kw%ykalman_date, 'datetime value', stat, origin, context, error)
-        if (allocated(error)) return
-        do i = 1, size(input)
-            call input(i)%kalman_date%init(date)
-        enddo
 
     end subroutine
 
@@ -1352,14 +1336,6 @@ contains
             )
         endif
 
-        !keys2(1) = self%kw%yforecast
-        !keys2(2) = self%kw%yvariable
-        !call write_value( &
-        !    child, trim(label), keys2, &
-        !    rbas%forecast%variable, &
-        !    b%forecast%variable, switch &
-        !)
-
         keys3(1) = self%kw%yforecast
         keys3(2) = self%kw%yriver
         keys3(3) = self%kw%yhalflife
@@ -1369,13 +1345,6 @@ contains
             b%forecast%river%halflife, switch &
         )
 
-        !keys3(3) = self%kw%ykalman_date
-        !call write_value( &
-        !    child, trim(label), keys3, &
-        !    rbas%forecast%river%kalman_date, &
-        !    b%forecast%river%kalman_date, switch &
-        !)
-
         keys3(2) = self%kw%ygroundwater
         keys3(3) = self%kw%yhalflife
         call write_value( &
@@ -1383,13 +1352,6 @@ contains
             rbas%forecast%groundwater%halflife, &
             b%forecast%groundwater%halflife, switch &
         )
-
-        !keys3(3) = self%kw%ykalman_date
-        !call write_value( &
-        !    child, trim(label), keys3, &
-        !    rbas%forecast%groundwater%kalman_date, &
-        !    b%forecast%groundwater%kalman_date, switch &
-        !)
 
         keys2(1)= self%kw%ycorrection
         keys2(2)= self%kw%yarea
@@ -1769,14 +1731,6 @@ contains
 
         abas%forecast%groundwater%halflife = maxcount(b%forecast%groundwater%halflife)
         abas%forecast%river%halflife = maxcount(b%forecast%river%halflife)
-
-        tmp_date%date_sec = maxcount(b%forecast%groundwater%kalman_date%date_sec)
-        call tmp_date%init_from_sec(tmp_date%date_sec)
-        abas%forecast%groundwater%kalman_date = tmp_date
-
-        tmp_date%date_sec = maxcount(b%forecast%river%kalman_date%date_sec)
-        call tmp_date%init_from_sec(tmp_date%date_sec)
-        abas%forecast%river%kalman_date = tmp_date
 
         abas%forecast%variable = maxcount(b%forecast%variable)
 

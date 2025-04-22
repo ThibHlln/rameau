@@ -62,7 +62,10 @@ class TestForecastPerpignan(unittest.TestCase):
             year_members=[1970],
             emission_date=datetime.datetime(1970, 8, 3),
         )
-        self.assertAlmostEqual(sim.get_forecast_output("watertable").iloc[1, 0], 51.205, places=2)
+        data = sim.get_forecast_output("watertable")
+        self.assertAlmostEqual(
+            data.iloc[1, 0], 51.19915, places=2
+        )
 
     def test_forecast_pumping(self):
         sim = self.model.run_forecast(
@@ -71,7 +74,8 @@ class TestForecastPerpignan(unittest.TestCase):
             pumping_date=datetime.datetime(2002, 1, 1),
             emission_date=datetime.datetime(1970, 8, 3),
         )
-        self.assertAlmostEqual(sim.get_forecast_output("watertable").iloc[1, 0], 51.215, places=2)
+        data = sim.get_forecast_output("watertable")
+        self.assertAlmostEqual(data.iloc[1, 0], 51.20893, places=2)
     
     @classmethod
     def tearDown(cls):

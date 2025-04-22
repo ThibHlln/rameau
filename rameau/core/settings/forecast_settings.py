@@ -59,9 +59,6 @@ class ForecastSettings(AbstractWrapper):
                            date is applied and then the correction
                            is gradually dampened overtime based on
                            a half-life parameter.
-
-        ``'enkf'``         A correction using an ensemble Kalman
-                           filter approach is used (experimental).
         =================  =========================================
 
     pumping_date: `datetime.datetime`, optional

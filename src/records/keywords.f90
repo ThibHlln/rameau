@@ -51,7 +51,6 @@ module mod_keywords
         character(:), allocatable :: yhours
         character(:), allocatable :: yinput_format
         character(:), allocatable :: yis_confluence
-        character(:), allocatable :: ykalman_date
         character(:), allocatable :: ylast
         character(:), allocatable :: yloss
         character(:), allocatable :: ymax
@@ -107,7 +106,6 @@ module mod_keywords
         character(:), allocatable :: ytree
         character(:), allocatable :: ytstep
         character(:), allocatable :: yval
-        character(:), allocatable :: yvariable
         character(:), allocatable :: yverbose
         character(:), allocatable :: ywatertable
         character(:), allocatable :: yweight
@@ -169,7 +167,6 @@ contains
         call self%set_key(self%yhours, 'hours')
         call self%set_key(self%yinput_format, 'input_format')
         call self%set_key(self%yis_confluence, 'is_confluence')
-        call self%set_key(self%ykalman_date, 'kalman_date')
         call self%set_key(self%ylast, 'last')
         call self%set_key(self%yloss, 'loss')
         call self%set_key(self%ymax, 'upper')
@@ -226,7 +223,6 @@ contains
         call self%set_key(self%ytree, 'tree')
         call self%set_key(self%ytstep, 'time_step')
         call self%set_key(self%yval, 'value')
-        call self%set_key(self%yvariable, 'da_priority')
         call self%set_key(self%yverbose, 'verbose')
         call self%set_key(self%ywatertable, 'observed_reservoir')
         call self%set_key(self%yweight, 'weight')

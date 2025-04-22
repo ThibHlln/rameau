@@ -51,11 +51,8 @@ class ForecastCorrection(AbstractWrapper):
             self,
             river: Optional[Union[dict, ForecastParameter]] = None,
             groundwater: Optional[Union[dict, ForecastParameter]] = None,
-            #da_priority: Literal["riverflow", "watertable"] = 'riverflow',
         ) -> None: 
         self._init_c()
-
-        #self.da_priority = da_priority
 
         if river is not None:
             self.river = _build_type(river, ForecastParameter)
@@ -66,21 +63,6 @@ class ForecastCorrection(AbstractWrapper):
         else:
             self.groundwater = ForecastParameter()
         
-    #@property
-    #def da_priority(self) -> str:
-    #    """
-    #    Priority variable when using ensemble kalman filter (experimental).
-
-    #    Returns
-    #    -------
-    #    `str`
-    #    """
-    #    return self._m.getDAPriority()
-
-    #@da_priority.setter
-    #def da_priority(self, v: str) -> None:
-    #    self._m.setDAPriority(v)
-
     @property
     @wrap_property(ForecastParameter)
     def river(self) -> ForecastParameter:

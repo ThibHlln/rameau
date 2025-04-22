@@ -43,26 +43,6 @@ contains
         deallocate(var)
     end subroutine
 
-    subroutine forecast_correction_set_da_priority(ptr, val) bind(c)
-        type(c_ptr), intent(in) :: ptr
-        character(kind=c_char), intent(in) :: val(20 + 1)
-
-        type(forecast_correction), pointer :: var
-
-        call c_f_pointer(ptr, var)
-        call copy_string_ctof(val, var%variable)
-    end subroutine
-
-    subroutine forecast_correction_get_da_priority(ptr, val) bind(c)
-        type(c_ptr), intent(in) :: ptr
-        character(kind=c_char), intent(out) :: val(20 + 1)
-
-        type(forecast_correction), pointer :: var
-
-        call c_f_pointer(ptr, var)
-        call copy_string_ftoc(var%variable, val)
-    end subroutine
-  
     subroutine forecast_correction_set_river(ptr, ptr1) bind(c)
         type(c_ptr), intent(in) :: ptr
         type(c_ptr), intent(in) :: ptr1

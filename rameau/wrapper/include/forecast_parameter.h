@@ -28,6 +28,4 @@ class CForecastParameter {
         ~CForecastParameter();
         void setHalflife(float v);
         float getHalflife();
-        void setKalmanDate(datetime &v);
-        datetime getKalmanDate();
 };

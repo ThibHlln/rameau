@@ -23,13 +23,11 @@ class TestForecastParameter(unittest.TestCase):
     def setUp(self):
         self.refs = {
             'halflife':1,
-            #'kalman_date':datetime.datetime(2002, 1, 1)
         }
 
     def test_properties_instances(self):
         instances = {
             'halflife':float,
-            #'kalman_date':datetime.datetime,
         }
         foo = ForecastParameter(**self.refs)
         for key in ForecastParameter._computed_attributes:
@@ -45,7 +43,6 @@ class TestForecastParameter(unittest.TestCase):
     def test_default_keywords(self):
         foo = ForecastParameter()
         self.assertEqual(foo.halflife, 0.0)
-        #self.assertEqual(foo.kalman_date, None)
     
     def test_type_error(self):
         class DummyType:

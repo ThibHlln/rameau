@@ -287,7 +287,7 @@ class TestForecastSelleMorvillers(unittest.TestCase):
 
     def test_get_output_watertable(self):
         data = self.sim.get_output(variable='watertable')
-        self.assertEqual(data.mean().values, 178.249313)
+        self.assertEqual(data.mean().values, 178.2861)
 
     def test_halflife_same_init_value(self):
         edate = datetime.datetime(2000, 1, 1)

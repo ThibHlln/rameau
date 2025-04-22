@@ -59,24 +59,4 @@ contains
         call c_f_pointer(ptr, var)
         val = var%halflife
     end subroutine
-
-    subroutine forecast_parameter_set_kalman_date(ptr, ptr1) bind(c)
-        type(c_ptr), intent(in) :: ptr
-        type(c_ptr), intent(in) :: ptr1
-
-        type(forecast_parameter), pointer :: var
-        type(datetime), pointer :: var1
-        call c_f_pointer(ptr, var)
-        call c_f_pointer(ptr1, var1)
-        call var%kalman_date%init(var1)
-    end subroutine
-
-    subroutine forecast_parameter_get_kalman_date(ptr, ptr1) bind(c)
-        type(c_ptr), intent(in) :: ptr
-        type(c_ptr), intent(out) :: ptr1
-
-        type(forecast_parameter), pointer :: var
-        call c_f_pointer(ptr, var)
-        ptr1 = c_loc(var%kalman_date%date)
-    end subroutine
 end module

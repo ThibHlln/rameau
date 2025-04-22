@@ -22,8 +22,6 @@ module mod_forecast_parameter
 
     type :: forecast_parameter
         real :: halflife = 0.
-        type(my_date) :: kalman_date
-        integer(i8) :: ikalman_start = huge(ii)
     end type
 
 end module
