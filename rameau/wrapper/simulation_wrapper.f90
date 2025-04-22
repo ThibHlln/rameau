@@ -25,6 +25,8 @@ module wrapper_simulation
     use mod_tree
     use mod_forecast_settings
     use mod_optimization_settings
+    use mod_simulation_settings
+    use mod_output_settings
 
     use mod_toml_utils
     use mod_io, only: create_directory
@@ -81,30 +83,30 @@ contains
         class(*), pointer, intent(inout) :: p
 
         if (id == 0) then
-            allocate(p, source=var%ptr%inputc)
+            allocate(input_collection :: p)
         else if (id == 1) then
-            allocate(p, source=var%ptr%sim_opts)
+            allocate(simulation_settings :: p)
         else if (id == 2) then
-            allocate(p, source=var%ptr%output_opts)
+            allocate(output_settings :: p)
         else if (id == 3) then
             select type (sim => var%ptr)
             type is (forecast_simulation)
-                allocate(p, source=sim%fcast)
+                allocate(forecast_settings :: p)
             end select
         else if (id == 4) then
             select type (sim => var%ptr)
             class is (opti_simulation)
-                allocate(p, source=sim%opt)
+                allocate(optimization_settings :: p)
             end select
         else if (id == 5) then
-            allocate(p, source=var%ptr%outputc)
+            allocate(output_collection :: p)
         else if (id == 6) then
             select type (sim => var%ptr)
             type is (forecast_simulation)
-                allocate(p, source=sim%fcast_outputc)
+                allocate(forecast_output_collection :: p)
             end select
         else if (id == 7) then
-            allocate(p, source=var%ptr%watershed_tree)
+            allocate(tree :: p)
         endif
     end subroutine
 

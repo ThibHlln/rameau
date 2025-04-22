@@ -62,25 +62,24 @@ contains
         deallocate(var)
     end subroutine
 
-    subroutine model_allocate_pointer(var, id, p)
-        type(model), pointer, intent(in) :: var
+    subroutine model_allocate_pointer(id, p)
         integer(c_int), intent(in) :: id
         class(*), pointer, intent(inout) :: p
 
         if (id == 0) then
-            allocate(p, source=var%opti_opts)
+            allocate(optimization_settings :: p)
         else if (id == 1) then
-            allocate(p, source=var%sim_opts)
+            allocate(simulation_settings :: p)
         else if (id == 2) then
-            allocate(p, source=var%fcast_opts)
+            allocate(forecast_settings :: p)
         else if (id == 3) then
-            allocate(p, source=var%output_opts)
+            allocate(output_settings :: p)
         else if (id == 4) then
-            allocate(p, source=var%watershed_tree)
+            allocate(tree :: p)
         else if (id == 5) then
-            allocate(p, source=var%init_statesc)
+            allocate(states_collection :: p)
         else if (id == 6) then
-            allocate(p, source=var%inputc)
+            allocate(input_collection :: p)
         endif
     end subroutine
 
@@ -94,7 +93,7 @@ contains
 
         call c_f_pointer(ptr, var)
 
-        call model_allocate_pointer(var, id, p)
+        call model_allocate_pointer(id, p)
 
         select type(p)
         type is (optimization_settings)
@@ -132,7 +131,7 @@ contains
 
         call c_f_pointer(ptr, var)
 
-        call model_allocate_pointer(var, id, p)
+        call model_allocate_pointer(id, p)
 
         select type(p)
         type is (optimization_settings)
