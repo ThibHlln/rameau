@@ -52,8 +52,8 @@ from rameau._typing import MethodType, TransformationType, ObjFunctionType
 
 def overload_sim(method):
     @functools.wraps(method)
-    def factory(self):
-        sim = method(self)
+    def factory(self, *args, **kwargs):
+        sim = method(self, *args, **kwargs)
         sim._optimization_settings = self.optimization_settings
         sim._forecast_settings = self.forecast_settings
         return sim
