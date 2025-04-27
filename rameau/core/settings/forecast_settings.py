@@ -98,7 +98,7 @@ class ForecastSettings(AbstractWrapper):
             emission_date: Optional[datetime.datetime] = None,
             scope: Optional[datetime.timedelta] = datetime.timedelta(1),
             year_members: Optional[list[int]] = None,
-            correction: Optional[Literal["no", "halflife", "enkf"]] = None,
+            correction: Optional[Literal["no", "halflife", "enkf"]] = "no",
             pumping_date: Optional[datetime.datetime] = None,
             quantiles_output: bool = False,
             quantiles: Optional[list[int]] = [10, 20, 50, 80, 90],
@@ -118,8 +118,6 @@ class ForecastSettings(AbstractWrapper):
 
         self.scope = scope
 
-        if correction is None:
-            correction = "no"
         _check_literal(
             correction, ["no", "halflife", "enkf"]
         )

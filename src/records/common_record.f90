@@ -739,7 +739,7 @@ contains
         endif
 
         if (allocated(pinput%year_members)) then
-           call self%write_year_members(child, pinput%year_members)
+            call self%write_year_members(child, pinput%year_members)
         endif
 
         call set_value(child, self%kw%ycorrection, pinput%correction)

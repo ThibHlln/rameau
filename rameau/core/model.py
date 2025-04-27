@@ -50,12 +50,14 @@ from rameau.core._utils import _build_type, wrap_property
 
 from rameau._typing import MethodType, TransformationType, ObjFunctionType
 
+from copy import copy
+
 def overload_sim(method):
     @functools.wraps(method)
     def factory(self, *args, **kwargs):
         sim = method(self, *args, **kwargs)
-        sim._optimization_settings = self.optimization_settings
-        sim._forecast_settings = self.forecast_settings
+        sim._optimization_settings = copy(self.optimization_settings)
+        sim._forecast_settings = copy(self.forecast_settings)
         return sim
     return factory
 
@@ -63,7 +65,7 @@ def overload_opti_sim(method):
     @functools.wraps(method)
     def factory(self, *args, **kwargs):
         sim = method(self, *args, **kwargs)
-        sim._forecast_settings = self.forecast_settings
+        sim._forecast_settings = copy(self.forecast_settings)
         return sim
     return factory
 
@@ -71,7 +73,7 @@ def overload_forecast_sim(method):
     @functools.wraps(method)
     def factory(self, *args, **kwargs):
         sim = method(self, *args, **kwargs)
-        sim._optimization_settings = self.optimization_settings
+        sim._optimization_settings = copy(self.optimization_settings)
         return sim
     return factory
 
