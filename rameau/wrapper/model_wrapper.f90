@@ -16,7 +16,7 @@
 !
 module wrapper_model
     use iso_c_binding
-    use serde_error
+    use tomlf_error, only : toml_error
 
     use mod_model, only : model
     use mod_input_collection, only : input_collection
@@ -278,7 +278,8 @@ contains
             var%sim_opts, &
             var%opti_opts, &
             var%fcast_opts, &
-            watershed_tree &
+            watershed_tree, &
+            var%error &
         )
     end subroutine
 
@@ -300,7 +301,7 @@ contains
         type(c_ptr), intent(out) :: ptr1
 
         type(model), pointer :: var
-        type(error_type), pointer :: var1
+        type(toml_error), pointer :: var1
 
         call c_f_pointer(ptr, var)
         if (allocated(var%error)) then

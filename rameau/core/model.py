@@ -509,7 +509,9 @@ class Model(AbstractWrapper):
         """
         if tree is None:
             tree = self.tree
-        self._m.to_toml(path, tree._m)
+        err = self._m.to_toml(path, tree._m)
+        if err.getStat() != 0:
+            raise RuntimeError(err.getMessage())
 
     def _input_to_dataframe(self, data, nan_nodata=False):
         d = data.data

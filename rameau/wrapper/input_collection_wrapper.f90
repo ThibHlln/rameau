@@ -21,7 +21,7 @@ module wrapper_input_collection
     use mod_input_collection, only : input_collection
     use mod_input, only : input
     use mod_input_format
-    use serde_error, only: error_type
+    use tomlf_error, only : toml_error
     use mod_files
     use mod_tree
 
@@ -199,7 +199,7 @@ contains
         type(c_ptr), intent(out) :: ptr1
 
         type(input_collection), pointer :: var
-        type(error_type), pointer :: var1
+        type(toml_error), pointer :: var1
 
         call c_f_pointer(ptr, var)
         if (allocated(var%error)) then

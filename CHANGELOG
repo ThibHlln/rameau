@@ -8,6 +8,8 @@
 - Add output settings to Model and Simulation objects
 
 # Changed
+- Move error_type class to toml_error class in fortran
+- Move toml-f version from 0.3.1 to 0.4.2
 - No more tests included in package
 - CICD now in gitlab-brgm
 - Better cli script provided in the wheels

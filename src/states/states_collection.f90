@@ -15,7 +15,7 @@
 ! Rameau. If not, see <https://www.gnu.org/licenses/>.
 !
 module mod_states_collection
-    use serde_error
+    use tomlf_error, only : toml_error
 
     use mod_states
     use mod_io
@@ -25,7 +25,7 @@ module mod_states_collection
     
     type :: states_collection
         type(states), allocatable :: states(:)
-        type(error_type), allocatable :: error
+        type(toml_error), allocatable :: error
     contains
         procedure :: from_file
         procedure :: allocate_states
@@ -40,7 +40,7 @@ contains
     subroutine from_file(self, file, error)
         class(states_collection), intent(inout) :: self
         character(len=*), intent(in) :: file
-        type(error_type), allocatable, intent(out) :: error
+        type(toml_error), allocatable, intent(out) :: error
 
         real, allocatable :: tmp(:, :)
         
@@ -114,9 +114,9 @@ contains
     subroutine set_states_from_file(self, tmp, error)
         class(states_collection), intent(inout) :: self
         real, intent(in) :: tmp(:, :)
-        type(error_type), allocatable, intent(out) :: error
+        type(toml_error), allocatable, intent(out) :: error
 
-        integer :: i, j
+        integer :: i
         integer :: n1, n2
         integer :: nwat, nres, nloc, nout
 
@@ -238,7 +238,6 @@ contains
         type(states_collection), intent(in) :: in_states
 
         integer :: i
-        integer :: n
 
         self%states%h_thornthwaite = in_states%states%h_thornthwaite
         self%states%h_edijatno = in_states%states%h_edijatno
@@ -279,7 +278,7 @@ contains
     subroutine set_default_states(self)
         class(states_collection), intent(inout) :: self
 
-        integer :: i, j
+        integer :: i
 
         self%states%h_thornthwaite = 0.0
         self%states%h_edijatno = 0.0

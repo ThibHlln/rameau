@@ -15,7 +15,7 @@
 ! Rameau. If not, see <https://www.gnu.org/licenses/>.
 !
 module mod_output_collection
-    use serde_error
+    use tomlf_error, only : toml_error
 
     use datetime_module
 

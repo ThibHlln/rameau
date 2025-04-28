@@ -18,7 +18,7 @@ module wrapper_mod_main
     use iso_c_binding
     use mod_main
     use mod_utils_strings
-    use serde_error, only: error_type
+    use tomlf_error, only : toml_error
 
     implicit none
 
@@ -28,7 +28,7 @@ contains
         character(kind=c_char), intent(in) :: file_toml(1024 + 1)
 
         character(len=1024) :: file_toml1
-        type(error_type), allocatable, target :: error
+        type(toml_error), allocatable, target :: error
 
         call copy_string_ctof(file_toml, file_toml1)
         if (trim(file_toml1) /= "") then

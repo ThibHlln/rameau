@@ -41,7 +41,7 @@ from rameau.wrapper.cwrapper import (
     CInput,
     CDatetime_f,
     CInputFormat,
-    CErrorType,
+    CTomlError,
     CMetricsWatertable,
     CMetricsRiverflow,
     COutput,

@@ -74,9 +74,9 @@ StatesVector CStatesCollection::getStates() {
     return v;
 }
 
-CErrorType CStatesCollection::from_file(std::string &v) {
+CTomlError CStatesCollection::from_file(std::string &v) {
     int d = v.size();
-    CErrorType e(false);
+    CTomlError e(false);
     states_collection_from_file(&_ptr, v.data(), &d);
     states_collection_get_error(&_ptr, &e._ptr);
     return e;

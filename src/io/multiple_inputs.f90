@@ -16,7 +16,7 @@
 !
 module mod_multiple_inputs
     use datetime_module
-    use serde_error
+    use tomlf_error, only : toml_error, make_error
     use mod_io
     use mod_input
     use mod_my_date
@@ -38,7 +38,7 @@ contains
     subroutine allocate_from_file(self, file, error)
         class(multiple_inputs), intent(inout) :: self
         character(len=*), intent(in) :: file
-        type(error_type), allocatable, intent(out) :: error
+        type(toml_error), allocatable, intent(out) :: error
 
         character(len=1000) :: file_meteo
         integer :: ntimestep, ntimestep2
@@ -67,7 +67,7 @@ contains
             nwatershed = nwatershed - present
 
             if ((i > 1) .and. (nwatershed_prev /= nwatershed)) then
-                call fatal_error( &
+                call make_error( &
                     error, &
                     "Inconsistent number of columns between multiple meteo files" &
                 )
@@ -82,7 +82,7 @@ contains
     subroutine read_multiple_files(self, file, error)
         class(multiple_inputs), intent(inout) :: self
         character(len=*), intent(in) :: file
-        type(error_type), allocatable, intent(out) :: error
+        type(toml_error), allocatable, intent(out) :: error
 
         type(input) :: local
         character(len=1000) :: file2
@@ -106,7 +106,7 @@ contains
             call local%read_data(file2, error)
             if (allocated(error)) return
             if (self%nwatershed /= local%nwatershed) then
-               call fatal_error(error, "Error: inconsistent number of columns in input files")
+               call make_error(error, "Error: inconsistent number of columns in input files")
                return
             endif
             do j = 1, local%ntimestep

@@ -52,7 +52,7 @@ module mod_model
         type(forecast_settings) :: fcast_opts
         type(optimization_settings) :: opti_opts
         type(output_settings) :: output_opts
-        type(error_type), allocatable :: error
+        type(toml_error), allocatable :: error
     contains
         procedure :: limit_observations
         procedure :: load_from_toml => model_load_from_toml
@@ -70,7 +70,7 @@ contains
         type(toml_context), intent(inout) :: context
         type(common_record), intent(inout) :: com
         type(watershed_record), intent(inout) :: bas
-        type(error_type), allocatable, intent(out) :: error
+        type(toml_error), allocatable, intent(out) :: error
 
         call com%check_table(trim(file_toml), error)
         if (allocated(error)) return
@@ -142,7 +142,7 @@ contains
     subroutine model_load_from_toml(self, file_toml, error)
         class(model), intent(inout) :: self
         character(len=*), intent(in) :: file_toml
-        type(error_type), allocatable, intent(out) :: error
+        type(toml_error), allocatable, intent(out) :: error
 
         type(common_record) :: com
         type(watershed_record) :: bas
@@ -212,7 +212,7 @@ contains
     subroutine create_simulation(self, sim, error, sim_opt)
         class(model), intent(inout) :: self
         class(simulation), intent(out) :: sim
-        type(error_type), allocatable, intent(out) :: error
+        type(toml_error), allocatable, intent(out) :: error
         type(simulation_settings), intent(in), optional :: sim_opt
 
         type(simulation_settings) :: sim_opt2
@@ -234,7 +234,7 @@ contains
     subroutine run_simulation(self, sim, error, sim_opt)
         class(model), intent(inout) :: self
         class(simulation), intent(out) :: sim
-        type(error_type), allocatable, intent(out) :: error
+        type(toml_error), allocatable, intent(out) :: error
         type(simulation_settings), intent(in), optional :: sim_opt
 
         type(simulation_settings) :: sim_opt2
@@ -260,7 +260,7 @@ contains
         !! (Rosenbrock, 1960)
         class(model), intent(inout) :: self
         class(simulation), intent(out) :: sim
-        type(error_type), allocatable, intent(out) :: error
+        type(toml_error), allocatable, intent(out) :: error
         type(optimization_settings), intent(in), optional :: opt
 
         type(optimization_settings) :: opt2
@@ -289,7 +289,7 @@ contains
     subroutine run_forecast(self, sim, error, fcast)
         class(model), intent(inout) :: self
         class(simulation), intent(out) :: sim
-        type(error_type), allocatable, intent(out) :: error
+        type(toml_error), allocatable, intent(out) :: error
         type(forecast_settings), intent(in), optional :: fcast
 
         type(forecast_settings) :: fcast2

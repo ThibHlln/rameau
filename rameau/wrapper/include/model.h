@@ -19,13 +19,13 @@ Rameau. If not, see <https://www.gnu.org/licenses/>.
 #define CMODEL
 #include "states_collection.h"
 #include "simulation.h"
-#include "error_type.h"
+#include "toml_error.h"
 #include <nanobind/stl/tuple.h>
 #include <nanobind/stl/string.h>
 
-using SimulationTuple = std::tuple<CSimulation*, CErrorType*>;
-using OptiSimulationTuple = std::tuple<COptiSimulation *, CErrorType *>;
-using ForecastSimulationTuple = std::tuple<CForecastSimulation *, CErrorType *>;
+using SimulationTuple = std::tuple<CSimulation*, CTomlError*>;
+using OptiSimulationTuple = std::tuple<COptiSimulation *, CTomlError *>;
+using ForecastSimulationTuple = std::tuple<CForecastSimulation *, CTomlError *>;
 
 class CModel {
     private:
@@ -37,7 +37,7 @@ class CModel {
         ~CModel();
         void setTree(CTree &v);
         CTree getTree();
-        CErrorType setInputs(CInputCollection &v);
+        CTomlError setInputs(CInputCollection &v);
         CInputCollection getInputs();
         void setInitStates(CStatesCollection &v);
         CStatesCollection getInitStates();
@@ -54,7 +54,7 @@ class CModel {
         SimulationTuple run_simulation(CSimulationSettings &v);
         OptiSimulationTuple run_optimization(COptimizationSettings &v);
         ForecastSimulationTuple run_forecast(CForecastSettings &v);
-        void to_toml(std::string &v, CTree &t);
-        CErrorType from_toml(std::string &v);
+        CTomlError to_toml(std::string &v, CTree &t);
+        CTomlError from_toml(std::string &v);
 };
 #endif

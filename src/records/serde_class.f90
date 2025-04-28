@@ -17,9 +17,9 @@
 !> Definition of configuration data with serde properties.
 !> Each data record knows how to serialize and deserialize itself.
 module serde_class
-    use tomlf, only : toml_table, toml_error, toml_load, toml_serializer, &
-        toml_context, toml_key
-    use serde_error
+    use tomlf, only : toml_table, toml_load, toml_serializer, &
+        toml_context, toml_key, toml_dump
+    use tomlf_error, only : toml_error, make_error
     use mod_keywords
 
     implicit none
@@ -44,16 +44,17 @@ module serde_class
 
     abstract interface
         subroutine load_from_toml(self, table, context, error)
-            import :: serde_record, toml_table, toml_context, error_type
+            import :: serde_record, toml_table, toml_context, toml_error
             class(serde_record), intent(inout) :: self
             type(toml_table), intent(inout) :: table
             type(toml_context), intent(out) :: context
-            type(error_type), allocatable, intent(out) :: error
+            type(toml_error), allocatable, intent(out) :: error
         end subroutine load_from_toml
-        subroutine dump_to_toml(self, table)
-            import :: serde_record, toml_table, error_type
+        subroutine dump_to_toml(self, table, error)
+            import :: serde_record, toml_table, toml_error
             class(serde_record), intent(inout) :: self
             type(toml_table), intent(inout) :: table
+            type(toml_error), allocatable, intent(out) :: error
         end subroutine dump_to_toml
     end interface
 
@@ -63,7 +64,7 @@ contains
         class(serde_record), intent(inout) :: self
         character(len=*), intent(in) :: file
         type(toml_context), intent(out) :: context
-        type(error_type), allocatable, intent(out) :: error
+        type(toml_error), allocatable, intent(out) :: error
 
         type(toml_error), allocatable :: parse_error
         type(toml_table), allocatable :: table
@@ -72,7 +73,7 @@ contains
 
         if (allocated(parse_error)) then
             allocate(error)
-            call fatal_error(error, parse_error%message)
+            call make_error(error, parse_error%message)
             return
         end if
 
@@ -83,7 +84,7 @@ contains
     subroutine check_table(self, file, error)
         class(serde_record), intent(inout) :: self
         character(len=*), intent(in) :: file
-        type(error_type), allocatable, intent(out) :: error
+        type(toml_error), allocatable, intent(out) :: error
 
         type(toml_error), allocatable :: parse_error
         type(toml_table), allocatable :: table
@@ -92,7 +93,7 @@ contains
 
         if (allocated(parse_error)) then
             allocate(error)
-            call fatal_error(error, parse_error%message)
+            call make_error(error, parse_error%message)
             return
         end if
 
@@ -103,7 +104,7 @@ contains
     recursive subroutine browse_table(self, table, error)
         class(serde_record), intent(inout) :: self
         type(toml_table), intent(inout) :: table
-        type(error_type), allocatable, intent(out) :: error
+        type(toml_error), allocatable, intent(out) :: error
 
         type(toml_key), allocatable :: list(:)
         type(toml_table), pointer :: child
@@ -131,7 +132,7 @@ contains
                 ! Find in integer key of watersheds
                 read(my_key, *, iostat=stat) res2
                 if (stat /= 0) then
-                    call fatal_error(error, "Unknown key "//list(ikey)%key)
+                    call make_error(error, "Unknown key "//list(ikey)%key)
                     return
                 endif
             endif
@@ -142,7 +143,7 @@ contains
         class(serde_record), intent(inout) :: self
         integer, intent(in) :: unit
         type(toml_context), intent(out) :: context
-        type(error_type), allocatable, intent(out) :: error
+        type(toml_error), allocatable, intent(out) :: error
 
         type(toml_error), allocatable :: parse_error
         type(toml_table), allocatable :: table
@@ -159,30 +160,32 @@ contains
         if (allocated(error)) return
     end subroutine load_from_unit
 
-    subroutine dump_to_file(self, file)
+    subroutine dump_to_file(self, file, error)
         class(serde_record), intent(inout) :: self
         character(len=*), intent(in) :: file
+        type(toml_error), allocatable, intent(out) :: error
 
         integer :: unit
 
         open(file=file, newunit=unit)
-        call self%dump(unit)
+        call self%dump(unit, error)
         close(unit)
     end subroutine dump_to_file
 
-    subroutine dump_to_unit(self, unit)
+    subroutine dump_to_unit(self, unit, error)
         class(serde_record), intent(inout) :: self
         integer, intent(in) :: unit
+        type(toml_error), allocatable, intent(out) :: error
 
         type(toml_table) :: table
-        type(toml_serializer) :: ser
 
         table = toml_table()
-        ser = toml_serializer(unit)
 
-        call self%dump(table)
+        call self%dump(table, error)
 
-        call table%accept(ser)
+        if (.not. allocated(error)) then
+            call toml_dump(table, unit, error)
+        endif
     end subroutine dump_to_unit
 
 end module serde_class

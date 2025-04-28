@@ -440,11 +440,13 @@ class Simulation():
         path: `str`
             TOML file path.
         """
-        self._m.to_toml(
+        err = self._m.to_toml(
             path,
             self._optimization_settings._m,
             self._forecast_settings._m
         )
+        if err.getStat() != 0:
+            raise RuntimeError(err.getMessage())
     
     def _prepare_write_output(self, path, kwargs):
         path = f"{path}/outputs-{self.simulation_settings.name}"

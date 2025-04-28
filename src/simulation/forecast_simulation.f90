@@ -27,6 +27,7 @@ module mod_forecast_simulation
     use stdlib_random, only: random_seed
     use stdlib_stats_distribution_normal, only: rvs_normal
     use stdlib_stats_distribution_uniform, only: rvs_uniform
+    use tomlf_error, only : toml_error, make_error
 
     implicit none
 
@@ -71,7 +72,7 @@ contains
         type(simulation_settings), intent(in) :: sim_opts
         type(tree), intent(in) :: watershed_tree
         type(output_settings), intent(in) :: output_opts
-        type(error_type), allocatable, intent(out) :: error
+        type(toml_error), allocatable, intent(out) :: error
 
         type(input_collection) :: inputc
         type(simulation_settings) :: sim_opts2
@@ -97,7 +98,7 @@ contains
         ! Init emmission date
         if (self%fcast%emission_date%date_sec < &
             sim_opts2%starting_date%date_sec) then
-            call fatal_error( &
+            call make_error( &
                 error, &
                 "Emission date older than simulation starting date" &
             )
@@ -241,7 +242,7 @@ contains
     subroutine shift_pumping(self, field, error)
         class(forecast_simulation), intent(inout) :: self
         type(input), intent(inout) :: field
-        type(error_type), allocatable, intent(out) :: error
+        type(toml_error), allocatable, intent(out) :: error
 
         integer :: istart
         integer :: iend
@@ -254,7 +255,7 @@ contains
                 end_sec = self%fcast%pumping_date%date_sec + int(self%fcast%scope%delta_sec, i8)
                 iend = findloc(field%dates%date_sec, end_sec, dim=1) - 1
                 if ((istart == 0) .or. (iend == 0)) then
-                    call fatal_error( &
+                    call make_error( &
                         error, "Pumping data not available for forecast." &
                     )
                     return
@@ -604,9 +605,8 @@ contains
     subroutine write_forecast_simulation_outputs(self, dir, error)
         class(forecast_simulation), intent(inout) :: self
         character(len=*), intent(in) :: dir
-        type(error_type), allocatable, intent(out) :: error
+        type(toml_error), allocatable, intent(out) :: error
 
-        character(len=:), allocatable :: name
         character(len=:), allocatable :: dir2
 
         dir2 = trim(dir)//'/forecast'

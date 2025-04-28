@@ -26,7 +26,7 @@ Rameau. If not, see <https://www.gnu.org/licenses/>.
 #include "simulation_settings.h"
 #include "forecast_settings.h"
 #include "output_settings.h"
-#include "error_type.h"
+#include "toml_error.h"
 #include <nanobind/stl/unique_ptr.h>
 
 class CSimulation {
@@ -48,8 +48,8 @@ class CSimulation {
         std::unique_ptr<CStatesCollection> getStates(int istep);
         void setStates(CStatesCollection &v, int istep, bool only_levels);
         GetFloatNDArray2 getFlowLocal();
-        void to_toml(std::string &v, COptimizationSettings &os, CForecastSettings &fs);
-        CErrorType write_outputs(
+        CTomlError to_toml(std::string &v, COptimizationSettings &os, CForecastSettings &fs);
+        CTomlError write_outputs(
             std::string &v,
             COptimizationSettings &os,
             CForecastSettings &fs,

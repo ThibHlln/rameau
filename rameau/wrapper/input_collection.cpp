@@ -74,9 +74,9 @@ CFiles CInputCollection::getFiles() {
     return v;
 }
 
-CErrorType CInputCollection::read_data_from_files() {
+CTomlError CInputCollection::read_data_from_files() {
     input_collection_read_data_from_files(&_ptr);
-    CErrorType e(false);
+    CTomlError e(false);
     input_collection_get_error(&_ptr, &e._ptr);
     return e;
 }

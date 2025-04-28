@@ -15,7 +15,7 @@
 ! Rameau. If not, see <https://www.gnu.org/licenses/>.
 !
 module mod_main
-    use serde_error, only : error_type
+    use tomlf_error, only : toml_error
 
     use mod_keywords
     use mod_simulation
@@ -42,7 +42,7 @@ contains
 
     subroutine run_main(file_toml, error)
         character(len=*), intent(in) :: file_toml
-        type(error_type), allocatable, intent(out) :: error
+        type(toml_error), allocatable, intent(out) :: error
 
         type(model), allocatable :: my_model
         class(simulation), allocatable :: my_sim

@@ -16,7 +16,7 @@
 !
 module mod_keywords
     use tomlf
-    use serde_error
+    use tomlf_error, only : toml_error, make_error
 
     implicit none
 
@@ -237,7 +237,7 @@ contains
         integer, intent(in) :: stat
         integer, intent(in) :: origin
         type(toml_context), intent(out) :: context
-        type(error_type), allocatable, intent(out) :: error
+        type(toml_error), allocatable, intent(out) :: error
 
         character(len=:), allocatable :: msg1
         character(len=:), allocatable :: msg2
@@ -246,7 +246,7 @@ contains
         msg2 = " expected "//typ
 
         if (stat /= 0) then
-            call fatal_error(error, context%report( &
+            call make_error(error, context%report( &
                 msg1, origin, msg2))
             return
         end if

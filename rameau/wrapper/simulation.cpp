@@ -124,14 +124,17 @@ GetFloatNDArray2 CSimulation::getFlowLocal() {
     return v;
 }
 
-void CSimulation::to_toml(
+CTomlError CSimulation::to_toml(
     std::string &v, COptimizationSettings &os, CForecastSettings &fs
 ) {
     int d = v.size();
     simulation_dump_to_toml(&_ptr, v.data(), &d, &os._ptr, &fs._ptr);
+    CTomlError e(false);
+    simulation_get_error(&_ptr, &e._ptr);
+    return e;
 }
 
-CErrorType CSimulation::write_outputs(
+CTomlError CSimulation::write_outputs(
     std::string &v,
     COptimizationSettings &os,
     CForecastSettings &fs,
@@ -141,7 +144,7 @@ CErrorType CSimulation::write_outputs(
     simulation_write_outputs(
         &_ptr, v.data(), &d, &os._ptr, &fs._ptr, &ss._ptr
     );
-    CErrorType e(false);
+    CTomlError e(false);
     simulation_get_error(&_ptr, &e._ptr);
     return e;
 }

@@ -46,10 +46,10 @@ CModel::~CModel() {
     }
 }
 
-CErrorType CModel::setInputs(CInputCollection &v) {
+CTomlError CModel::setInputs(CInputCollection &v) {
     int d = 6;
     model_set_pointer(&_ptr, &v._ptr, &d);
-    CErrorType e(false);
+    CTomlError e(false);
     model_get_error(&_ptr, &e._ptr);
     return e;
 }
@@ -138,7 +138,7 @@ void CModel::setDefaultInitStates() {
 }
 
 SimulationTuple CModel::create_simulation(CSimulationSettings &o) {
-    auto e = std::unique_ptr<CErrorType>(new CErrorType(false));
+    auto e = std::unique_ptr<CTomlError>(new CTomlError(false));
     auto v = std::unique_ptr<CSimulation>(new CSimulation(true));
     model_create_simulation(&_ptr, &v->_ptr, &o._ptr);
     model_get_error(&_ptr, &e->_ptr);
@@ -146,7 +146,7 @@ SimulationTuple CModel::create_simulation(CSimulationSettings &o) {
 }
 
 SimulationTuple CModel::run_simulation(CSimulationSettings &o) {
-    auto e = std::unique_ptr<CErrorType>(new CErrorType(false));
+    auto e = std::unique_ptr<CTomlError>(new CTomlError(false));
     auto v = std::unique_ptr<CSimulation>(new CSimulation(true));
     model_run_simulation(&_ptr, &v->_ptr, &o._ptr);
     model_get_error(&_ptr, &e->_ptr);
@@ -154,7 +154,7 @@ SimulationTuple CModel::run_simulation(CSimulationSettings &o) {
 }
 
 OptiSimulationTuple CModel::run_optimization(COptimizationSettings &o) {
-    auto e = std::unique_ptr<CErrorType>(new CErrorType(false));
+    auto e = std::unique_ptr<CTomlError>(new CTomlError(false));
     auto v = std::unique_ptr<COptiSimulation>(new COptiSimulation(true));
     model_run_optimization(&_ptr, &v->_ptr, &o._ptr);
     model_get_error(&_ptr, &e->_ptr);
@@ -162,22 +162,25 @@ OptiSimulationTuple CModel::run_optimization(COptimizationSettings &o) {
 }
 
 ForecastSimulationTuple CModel::run_forecast(CForecastSettings &o) {
-    auto e = std::unique_ptr<CErrorType>(new CErrorType(false));
+    auto e = std::unique_ptr<CTomlError>(new CTomlError(false));
     auto v = std::unique_ptr<CForecastSimulation>(new CForecastSimulation(true));
     model_run_forecast(&_ptr, &v->_ptr, &o._ptr);
     model_get_error(&_ptr, &e->_ptr);
     return ForecastSimulationTuple(v.release(), e.release());
 }
 
-void CModel::to_toml(std::string &v, CTree &t) {
+ CTomlError CModel::to_toml(std::string &v, CTree &t) {
     int d = v.size();
     model_dump_to_toml(&_ptr, v.data(), &t._ptr, &d);
+    CTomlError e(false);
+    model_get_error(&_ptr, &e._ptr);
+    return e;
 }
 
-CErrorType CModel::from_toml(std::string &v) {
+CTomlError CModel::from_toml(std::string &v) {
     int d = v.size();
-    CErrorType e(false);
     model_load_from_toml(&_ptr, v.data(), &d);
+    CTomlError e(false);
     model_get_error(&_ptr, &e._ptr);
     return e;
 }

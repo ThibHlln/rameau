@@ -48,7 +48,6 @@ sources = files([
     'records/keywords.f90',
     'records/maxcount.f90',
     'records/serde_class.f90',
-    'records/serde_error.f90',
     'records/write_value.f90',
     'simulation/forecast_simulation.f90',
     'simulation/opti_simulation.f90',
@@ -58,13 +57,12 @@ sources = files([
     'utils/c_setlocale.f90',
     'utils/datetime_compat.f90',
     'utils/io.f90',
-    'utils/matinv.f90',
     'utils/metrics.f90',
     'utils/my_date.f90',
     'utils/my_timedelta.f90',
     'utils/ridge_regression.f90',
-    'utils/tomlf_031_ser.f90',
-    'utils/tomlf_031_utils.f90',
+    'utils/tomlf_042_ser.f90',
+    'utils/tomlf_042_utils.f90',
     'set_locale.cpp'
 ])
 

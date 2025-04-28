@@ -15,18 +15,18 @@ PARTICULAR PURPOSE. See the GNU General Public License for more details.
 You should have received a copy of the GNU General Public License along with
 Rameau. If not, see <https://www.gnu.org/licenses/>.
 */
-#ifndef CERRORTYPE
-#define CERRORTYPE
+#ifndef CTOMLERROR
+#define CTOMLERROR
 #include <nanobind/stl/string.h>
 
-class CErrorType {
+class CTomlError {
     private:
         bool _alloc;
 
     public:
         void *_ptr;
-        CErrorType(bool alloc);
-        ~CErrorType();
+        CTomlError(bool alloc);
+        ~CTomlError();
         void setStat(int &v);
         int getStat();
         void setMessage(std::string &s);

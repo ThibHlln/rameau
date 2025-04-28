@@ -292,7 +292,8 @@ contains
             var%ptr%sim_opts, &
             var_opt, &
             var_for, &
-            var%ptr%watershed_tree &
+            var%ptr%watershed_tree, &
+            var%ptr%error &
         )
     end subroutine
 
@@ -338,7 +339,7 @@ contains
         type(c_ptr), intent(out) :: ptr1
 
         type(ptr_sim), pointer :: var
-        type(error_type), pointer :: var1
+        type(toml_error), pointer :: var1
 
         call c_f_pointer(ptr, var)
         if (allocated(var%ptr%error)) then

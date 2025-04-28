@@ -15,9 +15,9 @@
 ! Rameau. If not, see <https://www.gnu.org/licenses/>.
 !
 module mod_watershed_record
-    use iso_fortran_env, only : stderr => error_unit, stdout => output_unit
-    use serde_class, only : serde_record
-    use serde_error
+    use iso_fortran_env, only: stderr => error_unit, stdout => output_unit
+    use serde_class, only: serde_record
+    use tomlf_error, only: toml_error, make_error
     use tomlf
     use stdlib_sorting
     use datetime_module
@@ -59,7 +59,6 @@ module mod_watershed_record
     contains
         procedure :: load_from_toml
         procedure :: dump_to_toml
-        procedure :: dump_watershed
         procedure, private :: create_all_watershed
         procedure, private :: write_watershed
         procedure, private :: read_watershed
@@ -93,7 +92,7 @@ contains
         class(watershed_record), intent(inout) :: self
         type(toml_table), intent(inout) :: table
         type(toml_context), intent(out) :: context
-        type(error_type), allocatable, intent(out) :: error
+        type(toml_error), allocatable, intent(out) :: error
 
         type(toml_table), pointer :: child
 
@@ -111,7 +110,7 @@ contains
     subroutine read_watersheds(self, context, error, input, table)
         class(watershed_record), intent(inout) :: self
         type(toml_context), intent(out) :: context
-        type(error_type), allocatable, intent(out) :: error
+        type(toml_error), allocatable, intent(out) :: error
         type(tree), intent(inout) :: input
         type(toml_table), intent(inout) :: table
 
@@ -185,7 +184,7 @@ contains
     subroutine read_watershed(self, context, error, input, table)
         class(watershed_record), intent(inout) :: self
         type(toml_context), intent(out) :: context
-        type(error_type), allocatable, intent(out) :: error
+        type(toml_error), allocatable, intent(out) :: error
         type(watershed), intent(inout) :: input(:)
         type(toml_table), intent(inout) :: table
 
@@ -312,15 +311,13 @@ contains
     subroutine read_forecast(self, context, error, input, table)
         class(watershed_record), intent(inout) :: self
         type(toml_context), intent(out) :: context
-        type(error_type), allocatable, intent(out) :: error
+        type(toml_error), allocatable, intent(out) :: error
         type(forecast_correction), intent(inout) :: input(:)
         type(toml_table), intent(inout) :: table
 
         type(toml_table), pointer :: child
 
-        integer :: i
         integer :: stat, origin
-        character(len=:), allocatable :: name
 
         call get_value(table, self%kw%yriver, child, stat=stat, origin=origin)
         call error_message(self%kw%yriver, 'table', stat, origin, context, error)
@@ -340,11 +337,10 @@ contains
     subroutine read_forecast_parameter(self, context, error, input, table)
         class(watershed_record), intent(inout) :: self
         type(toml_context), intent(out) :: context
-        type(error_type), allocatable, intent(out) :: error
+        type(toml_error), allocatable, intent(out) :: error
         type(forecast_parameter), intent(inout) :: input(:)
         type(toml_table), intent(inout) :: table
 
-        type(datetime) :: date
         integer :: stat, origin
 
         real :: val
@@ -359,7 +355,7 @@ contains
     subroutine read_snow(self, context, error, input, table)
         class(watershed_record), intent(inout) :: self
         type(toml_context), intent(out) :: context
-        type(error_type), allocatable, intent(out) :: error
+        type(toml_error), allocatable, intent(out) :: error
         type(snow_reservoir), intent(inout) :: input(:)
         type(toml_table), intent(inout) :: table
 
@@ -407,7 +403,7 @@ contains
     subroutine read_snow_correction(self, context, error, input, table)
         class(watershed_record), intent(inout) :: self
         type(toml_context), intent(out) :: context
-        type(error_type), allocatable, intent(out) :: error
+        type(toml_error), allocatable, intent(out) :: error
         type(snow_correction), intent(inout) :: input(:)
         type(toml_table), intent(inout) :: table
 
@@ -449,7 +445,7 @@ contains
     subroutine read_degree_day(self, context, error, input, table)
         class(watershed_record), intent(inout) :: self
         type(toml_context), intent(out) :: context
-        type(error_type), allocatable, intent(out) :: error
+        type(toml_error), allocatable, intent(out) :: error
         type(degree_day), intent(inout) :: input(:)
         type(toml_table), intent(inout) :: table
 
@@ -480,7 +476,7 @@ contains
     subroutine read_river(self, context, error, input, table)
         class(watershed_record), intent(inout) :: self
         type(toml_context), intent(out) :: context
-        type(error_type), allocatable, intent(out) :: error
+        type(toml_error), allocatable, intent(out) :: error
         type(watershed), intent(inout) :: input(:)
         type(toml_table), intent(inout) :: table
 
@@ -561,7 +557,7 @@ contains
     subroutine read_obslim(self, context, error, input, array)
         class(watershed_record), intent(inout) :: self
         type(toml_context), intent(out) :: context
-        type(error_type), allocatable, intent(out) :: error
+        type(toml_error), allocatable, intent(out) :: error
         real, allocatable, intent(inout) :: input(:)
         type(toml_array), pointer, intent(inout) :: array
 
@@ -571,7 +567,7 @@ contains
         call error_message(self%kw%yobslim, 'real value', stat, origin, context, error)
         if (allocated(error)) return
         if (size(input) /= 2) then
-            call fatal_error(error, context%report( &
+            call make_error(error, context%report( &
                 "Array ", origin, " size should be 2."))
             return
         endif
@@ -580,7 +576,7 @@ contains
     subroutine read_groundwater(self, context, error, input, table)
         class(watershed_record), intent(inout) :: self
         type(toml_context), intent(out) :: context
-        type(error_type), allocatable, intent(out) :: error
+        type(toml_error), allocatable, intent(out) :: error
         type(watershed), intent(inout) :: input(:)
         type(toml_table), intent(inout) :: table
 
@@ -683,7 +679,7 @@ contains
             call ord_sort(nums)
             do i = 1, size(nums)
                 if (i /= nums(i)) then
-                    call fatal_error(error, &
+                    call make_error(error, &
                         "Error in the numeration of groundwater reservoirs")
                     return
                 endif
@@ -696,7 +692,7 @@ contains
                         self%kw%ywatertable," number", &
                         input(i)%gw%observed_reservoir, &
                         "not defined"
-                    call fatal_error(error, trim(message))
+                    call make_error(error, trim(message))
                     return
                 endif
                 if (allocated(input(i)%gw%res)) then
@@ -742,7 +738,7 @@ contains
     subroutine read_groundwater_reservoir(self, context, error, input, table)
         class(watershed_record), intent(inout) :: self
         type(toml_context), intent(out) :: context
-        type(error_type), allocatable, intent(out) :: error
+        type(toml_error), allocatable, intent(out) :: error
         type(groundwater_reservoir), intent(inout) :: input(:)
         type(toml_table), intent(inout) :: table
         integer :: stat, origin
@@ -797,7 +793,7 @@ contains
     subroutine read_storage(self, context, error, input, table)
         class(watershed_record), intent(inout) :: self
         type(toml_context), intent(out) :: context
-        type(error_type), allocatable, intent(out) :: error
+        type(toml_error), allocatable, intent(out) :: error
         type(storage), intent(inout) :: input(:)
         type(toml_table), intent(inout) :: table
 
@@ -836,7 +832,7 @@ contains
     subroutine read_meteo(self, context, error, input, table)
         class(watershed_record), intent(inout) :: self
         type(toml_context), intent(out) :: context
-        type(error_type), allocatable, intent(out) :: error
+        type(toml_error), allocatable, intent(out) :: error
         type(watershed), intent(inout) :: input(:)
         type(toml_table), intent(inout) :: table
 
@@ -878,7 +874,7 @@ contains
     subroutine read_zones(self, context, error, input, array)
         class(watershed_record), intent(inout) :: self
         type(toml_context), intent(out) :: context
-        type(error_type), allocatable, intent(out) :: error
+        type(toml_error), allocatable, intent(out) :: error
         integer, allocatable, intent(inout) :: input(:)
         type(toml_array), pointer, intent(inout) :: array
 
@@ -893,7 +889,7 @@ contains
     subroutine read_weights(self, context, error, input, array)
         class(watershed_record), intent(inout) :: self
         type(toml_context), intent(out) :: context
-        type(error_type), allocatable, intent(out) :: error
+        type(toml_error), allocatable, intent(out) :: error
         real, allocatable, intent(inout) :: input(:)
         type(toml_array), pointer, intent(inout) :: array
 
@@ -908,7 +904,7 @@ contains
     subroutine read_pumping(self, context, error, input, table)
         class(watershed_record), intent(inout) :: self
         type(toml_context), intent(out) :: context
-        type(error_type), allocatable, intent(out) :: error
+        type(toml_error), allocatable, intent(out) :: error
         type(pumping), intent(inout) :: input(:)
         type(toml_table), intent(inout) :: table
 
@@ -942,7 +938,7 @@ contains
     subroutine read_pumping_river(self, context, error, input, table)
         class(watershed_record), intent(inout) :: self
         type(toml_context), intent(out) :: context
-        type(error_type), allocatable, intent(out) :: error
+        type(toml_error), allocatable, intent(out) :: error
         type(pumping_reservoir), intent(inout) :: input(:)
         type(toml_table), intent(inout) :: table
 
@@ -988,7 +984,7 @@ contains
     subroutine read_correction(self, context, error, input, table)
         class(watershed_record), intent(inout) :: self
         type(toml_context), intent(out) :: context
-        type(error_type), allocatable, intent(out) :: error
+        type(toml_error), allocatable, intent(out) :: error
         type(correction), intent(inout) :: input(:)
         type(toml_table), intent(inout) :: table
 
@@ -1033,7 +1029,7 @@ contains
     subroutine read_thornthwaite(self, context, error, input, table)
         class(watershed_record), intent(inout) :: self
         type(toml_context), intent(out) :: context
-        type(error_type), allocatable, intent(out) :: error
+        type(toml_error), allocatable, intent(out) :: error
         type(thornthwaite_reservoir), intent(inout) :: input(:)
         type(toml_table), intent(inout) :: table
 
@@ -1056,7 +1052,7 @@ contains
     subroutine read_edijatno(self, context, error, input, table)
         class(watershed_record), intent(inout) :: self
         type(toml_context), intent(out) :: context
-        type(error_type), allocatable, intent(out) :: error
+        type(toml_error), allocatable, intent(out) :: error
         type(edijatno_reservoir), intent(inout) :: input(:)
         type(toml_table), intent(inout) :: table
 
@@ -1095,7 +1091,7 @@ contains
     subroutine read_transfer(self, context, error, input, table)
         class(watershed_record), intent(inout) :: self
         type(toml_context), intent(out) :: context
-        type(error_type), allocatable, intent(out) :: error
+        type(toml_error), allocatable, intent(out) :: error
         type(transfer_reservoir), intent(inout) :: input(:)
         type(toml_table), intent(inout) :: table
 
@@ -1140,7 +1136,7 @@ contains
     subroutine read_overflow(self, context, error, input, table)
         class(watershed_record), intent(inout) :: self
         type(toml_context), intent(out) :: context
-        type(error_type), allocatable, intent(out) :: error
+        type(toml_error), allocatable, intent(out) :: error
         type(overflow), intent(inout) :: input(:)
         type(toml_table), intent(inout) :: table
 
@@ -1188,7 +1184,7 @@ contains
     subroutine read_parameter(self, context, error, input, table)
         class(watershed_record), intent(inout) :: self
         type(toml_context), intent(out) :: context
-        type(error_type), allocatable, intent(out) :: error
+        type(toml_error), allocatable, intent(out) :: error
         type(parameter), intent(inout) :: input(:)
         type(toml_table), intent(inout) :: table
 
@@ -1248,16 +1244,10 @@ contains
 
     end subroutine read_parameter
 
-    subroutine dump_watershed(self, unit)
-        class(watershed_record), intent(inout) :: self
-        integer, intent(in) :: unit
-
-        call self%dump(unit)
-    end subroutine dump_watershed
-
-    subroutine dump_to_toml(self, table)
+    subroutine dump_to_toml(self, table, error)
         class(watershed_record), intent(inout) :: self
         type(toml_table), intent(inout) :: table
+        type(toml_error), allocatable, intent(out) :: error
 
         type(toml_table), pointer :: child
 
@@ -1684,8 +1674,6 @@ contains
 
         type(real_wrap_field), allocatable :: rfields(:)
         type(int_wrap_field), allocatable :: ifields(:)
-
-        type(my_date) :: tmp_date
 
         associate(b => self%watershed_tree%watersheds)
 

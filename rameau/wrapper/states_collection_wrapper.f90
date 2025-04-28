@@ -17,10 +17,12 @@
 
 module states_collection_wrapper
     use iso_c_binding
+
+    use tomlf_error, only : toml_error
+
     use mod_parameter
     use mod_states_collection
     use mod_utils_strings
-    use serde_error
 
     implicit none
   
@@ -129,7 +131,7 @@ contains
         type(c_ptr), intent(out) :: ptr1
 
         type(states_collection), pointer :: var
-        type(error_type), pointer :: var1
+        type(toml_error), pointer :: var1
 
         call c_f_pointer(ptr, var)
         if (allocated(var%error)) then

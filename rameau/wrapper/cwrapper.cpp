@@ -55,7 +55,7 @@ void init_river(nb::module_ &);
 void init_input(nb::module_ &);
 void init_datetime_f(nb::module_ &);
 void init_input_format(nb::module_ &);
-void init_error_type(nb::module_ &);
+void init_toml_error(nb::module_ &);
 void init_metrics(nb::module_ &);
 void init_output(nb::module_ &);
 void init_watershed(nb::module_ &);
@@ -98,7 +98,7 @@ NB_MODULE(cwrapper, m) {
     init_input(m);
     init_datetime_f(m);
     init_input_format(m);
-    init_error_type(m);
+    init_toml_error(m);
     init_metrics(m);
     init_output(m);
     init_watershed(m);

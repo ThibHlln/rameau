@@ -15,6 +15,7 @@
 ! Rameau. If not, see <https://www.gnu.org/licenses/>.
 !
 module mod_simulation
+    use tomlf_error, only : toml_error, make_error
     use mod_input
     use mod_tree
     use mod_output_collection
@@ -48,7 +49,7 @@ module mod_simulation
         logical, allocatable :: mask(:)
         logical, allocatable :: done(:)
         integer :: iend
-        type(error_type), allocatable :: error
+        type(toml_error), allocatable :: error
         procedure(abstract_local_run), pointer :: local_run
     contains
         procedure :: init_simulation
@@ -102,7 +103,7 @@ contains
         type(simulation_settings), intent(in) :: sim_opts
         type(tree), intent(in) :: watershed_tree
         type(output_settings), intent(in) :: output_opts
-        type(error_type), allocatable, intent(out) :: error
+        type(toml_error), allocatable, intent(out) :: error
 
         self%sim_opts = sim_opts
         self%inputc = inputc
@@ -889,12 +890,12 @@ contains
 
     subroutine check_size_states_collection(self, error)
         class(simulation), intent(inout) :: self
-        type(error_type), allocatable, intent(out) :: error
+        type(toml_error), allocatable, intent(out) :: error
 
         integer :: i
 
         if (size(self%init_states%states) /= self%watershed_tree%nwatershed) then
-            call fatal_error( &
+            call make_error( &
                 error, &
                 "Inconsistent number of watersheds in states" &
             )
@@ -906,7 +907,7 @@ contains
                 size(self%init_states%states(i)%h_groundwater) /= &
                 self%watershed_tree%ngw_reservoir &
             ) then
-                call fatal_error( &
+                call make_error( &
                     error, &
                     "Groundwater reservoirs number mismatch in the model states" &
                 )
@@ -916,13 +917,18 @@ contains
     end subroutine
 
     subroutine write_simulation_outputs( &
-        self, dir, opti_opts, fcast_opts, error, output_opts &
+        self, &
+        dir, &
+        opti_opts, &
+        fcast_opts, &
+        error, &
+        output_opts &
     )
         class(simulation), intent(inout) :: self
         character(len=*), intent(in) :: dir
         type(optimization_settings), intent(in) :: opti_opts
         type(forecast_settings), intent(in) :: fcast_opts
-        type(error_type), allocatable, intent(out) :: error
+        type(toml_error), allocatable, intent(out) :: error
         type(output_settings), intent(in), optional :: output_opts
 
         character(len=:), allocatable :: name
@@ -976,8 +982,10 @@ contains
                 name, self%inputc%filenames, &
                 self%inputc%fmt, output_opts2, &
                 self%sim_opts, opti_opts, &
-                fcast_opts, self%watershed_tree &
+                fcast_opts, self%watershed_tree, &
+                error &
             )
+            if (allocated(error)) return
         endif
     end subroutine
 end module mod_simulation

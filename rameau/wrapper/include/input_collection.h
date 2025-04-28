@@ -20,7 +20,7 @@ Rameau. If not, see <https://www.gnu.org/licenses/>.
 #include "input.h"
 #include "files.h"
 #include "input_format.h"
-#include "error_type.h"
+#include "toml_error.h"
 
 class CInputCollection {
     private:
@@ -36,6 +36,6 @@ class CInputCollection {
         CInputFormat getInputFormat();
         void setFiles(CFiles &v);
         CFiles getFiles();
-        CErrorType read_data_from_files();
+        CTomlError read_data_from_files();
 };
 #endif

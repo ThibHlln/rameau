@@ -15,7 +15,7 @@
 ! Rameau. If not, see <https://www.gnu.org/licenses/>.
 !
 module mod_io
-    use serde_error
+    use tomlf_error, only : toml_error, make_error
     use stdlib_ascii, only: is_blank
     use iso_c_binding, only: c_int16_t, c_null_char
     use mod_c_interface, only: c_setlocale
@@ -27,6 +27,7 @@ module mod_io
 
     public :: open_file, count_lines, count_columns
     public :: create_directory
+    public :: trim_full
 
     interface
         function mkdir(path, mode) bind(c, name="mkdir")
@@ -43,7 +44,7 @@ contains
         character(len=*), intent(in) :: file_name
         integer, intent(inout) :: iul
         integer, optional, intent(in) :: skiprows
-        type(error_type), allocatable, intent(out) :: error
+        type(toml_error), allocatable, intent(out) :: error
         integer :: i
         integer :: skip
 
@@ -57,14 +58,14 @@ contains
         inquire(file=file_name, exist=file_exists)
         if (.not. file_exists) then
             write(message, '(3a)')'"', trim(file_name), '" filepath not found.'
-            call fatal_error(error, trim(message))
+            call make_error(error, trim(message))
             return
         end if
 
         open (action='read', file=file_name, iostat=ierr, newunit=iul)
         if (ierr /= 0) then
             write(message, '(3a)')'Error in opening "', file_name, '".'
-            call fatal_error(error, trim(message))
+            call make_error(error, trim(message))
             return
         end if
 
@@ -73,7 +74,7 @@ contains
                 read(iul, *, iostat=ierr)
                 if (ierr /= 0) then
                     write(message, '(3a)')'Error in reading "', trim(file_name), '".'
-                    call fatal_error(error, trim(message))
+                    call make_error(error, trim(message))
                     return
                 end if
             enddo
@@ -84,7 +85,7 @@ contains
         character(len=*), intent(in) :: file
         integer, optional, intent(in) :: skiprows
         integer, intent(out) :: nlines
-        type(error_type), allocatable, intent(out) :: error
+        type(toml_error), allocatable, intent(out) :: error
         integer :: iul
         integer :: skip
 
@@ -108,7 +109,7 @@ contains
         character(len=*), intent(in) :: file
         integer, optional, intent(in) :: skiprows
         integer, intent(out) :: ncols
-        type(error_type), allocatable, intent(out) :: error
+        type(toml_error), allocatable, intent(out) :: error
         integer :: iul
         integer :: skip
 
@@ -135,7 +136,7 @@ contains
 
     subroutine create_directory(name, error)
         character(len=*), intent(in) :: name
-        type(error_type), allocatable, intent(out) :: error
+        type(toml_error), allocatable, intent(out) :: error
 
         integer :: i
         logical :: ex
@@ -147,9 +148,30 @@ contains
         if (.not. ex) then
             i = mkdir(trim(name)//c_null_char, int(o'770', c_int16_t))
             if (i /= 0) then
-                call fatal_error(error, "Cannot create "//trim(name)//" directory")
+                call make_error(error, "Cannot create "//trim(name)//" directory")
                 return
             endif
         endif
     end subroutine 
+
+    function trim_full(str) result(res)
+        implicit none
+        character(len=*), intent(in) :: str
+        character(len=:), allocatable :: res
+        integer :: last
+    
+        last = len_trim(str)
+    
+        ! Remove trailing control characters (CR = 13, LF = 10)
+        do while (last > 0)
+            if (iachar(str(last:last)) == 10 .or. iachar(str(last:last)) == 13) then
+                last = last - 1
+            else
+                exit
+            end if
+        end do
+
+    res = str(1:last)
+end function trim_full
+
 end module mod_io

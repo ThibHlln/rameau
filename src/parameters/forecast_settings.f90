@@ -20,7 +20,7 @@ module mod_forecast_settings
     use mod_input_format
     use mod_my_date
     use mod_my_timedelta
-    use serde_error
+    use tomlf_error, only : toml_error, make_error
 
     implicit none
 
@@ -61,7 +61,7 @@ contains
         class(forecast_settings), intent(inout) :: self
         type(my_date), intent(in) :: dates(:)
         integer, intent(in) :: deltat
-        type(error_type), allocatable, intent(out) :: error
+        type(toml_error), allocatable, intent(out) :: error
 
         ! Init emmission date
         if (self%emission_date%date_sec == huge(ii)) then
@@ -97,7 +97,7 @@ contains
     subroutine set_iemission(self, dates, error)
         class(forecast_settings), intent(inout) :: self
         integer(i8), intent(in) :: dates(:)
-        type(error_type), allocatable, intent(out) :: error
+        type(toml_error), allocatable, intent(out) :: error
 
         self%millisecond = self%emission_date%date%getMillisecond()
         self%second = self%emission_date%date%getSecond()
@@ -110,7 +110,7 @@ contains
         ! Find iemssion
         self%iemission = findloc(dates, self%emission_date%date_sec, dim=1)
         if (self%iemission == 0) then
-            call fatal_error( &
+            call make_error( &
                 error, &
                 "Emission date not available in meteorological dates" &
             )
@@ -121,7 +121,7 @@ contains
     subroutine set_year_members(self, dates, error)
         class(forecast_settings), intent(inout) :: self
         type(my_date), intent(in) :: dates(:)
-        type(error_type), allocatable, intent(out) :: error
+        type(toml_error), allocatable, intent(out) :: error
 
         type(my_date) :: start_date
         type(datetime) :: date
@@ -174,7 +174,7 @@ contains
         end associate
 
         if (size(self%year_members) == 0) then
-            call fatal_error( &
+            call make_error( &
                 error, "No year members defined." &
             )
             return
@@ -186,7 +186,7 @@ contains
         ! forecast ensemble members.
         class(forecast_settings), intent(inout) :: self
         integer(i8), intent(in) :: dates(:)
-        type(error_type), allocatable, intent(out) :: error
+        type(toml_error), allocatable, intent(out) :: error
 
         integer :: i
         integer :: year
@@ -210,7 +210,7 @@ contains
             call start_date%init(date)
             end_sec = start_date%date_sec + int(self%scope%delta_sec, i8)
             if ((start_date%date_sec < dates(1)) .and. (end_sec > dates(size(dates)))) then
-                call fatal_error(error, "Forecast scope outside of the&
+                call make_error(error, "Forecast scope outside of the&
                     & forecast ensemble members.")
                 return
             endif
