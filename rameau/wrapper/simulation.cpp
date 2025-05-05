@@ -57,37 +57,8 @@ CSimulation::~CSimulation() {
     }
 }
 
-CSimulationSettings CSimulation::getSimulationSettings() {
-    int d = 1;
-    CSimulationSettings v(false);
-    simulation_get_pointer(&_ptr, &v._ptr, &d);
-    return v;
-}
-
-COutputSettings CSimulation::getOutputSettings() {
-    int d = 2;
-    COutputSettings v(false);
-    simulation_get_pointer(&_ptr, &v._ptr, &d);
-    return v;
-}
-
-CTree CSimulation::getTree() {
-    int d = 7;
-    CTree v(false);
-    simulation_get_pointer(&_ptr, &v._ptr, &d);
-    return v;
-}
-
-CInputCollection CSimulation::getInputs() {
-    int d = 0;
-    CInputCollection v(false);
-    simulation_get_pointer(&_ptr, &v._ptr, &d);
-    return v;
-}
-
-COutputCollection CSimulation::getOutputs() {
-    int d = 5;
-    COutputCollection v(false);
+template <typename T> T CSimulation::getPointer(int d) {
+    T v(false);
     simulation_get_pointer(&_ptr, &v._ptr, &d);
     return v;
 }
@@ -156,41 +127,21 @@ COptiSimulation::COptiSimulation(bool alloc) : _alloc {alloc} {
     }
 }
 
-COptimizationSettings COptiSimulation::getOptimizationSettings() {
-    int d = 4;
-    COptimizationSettings v(false);
-    simulation_get_pointer(&_ptr, &v._ptr, &d);
-    return v;
-}
-
 CForecastSimulation::CForecastSimulation(bool alloc) : _alloc {alloc} {
     if (_alloc) {
         forecast_simulation_alloc(&_ptr);
     }
 }
 
-CForecastSettings CForecastSimulation::getForecastSettings() {
-    int d = 3;
-    CForecastSettings v(false);
-    simulation_get_pointer(&_ptr, &v._ptr, &d);
-    return v;
-}
-
-CForecastOutputCollection CForecastSimulation::getForecastOutputs() {
-    int d = 6;
-    CForecastOutputCollection v(false);
-    simulation_get_pointer(&_ptr, &v._ptr, &d);
-    return v;
-}
-
 void init_simulation(nb::module_ &m) {
     nb::class_<CSimulation>(m, "CSimulation")
         .def(nb::init<bool>(), "alloc"_a = true)
-        .def("getTree", &CSimulation::getTree)
-        .def("getSimulationSettings", &CSimulation::getSimulationSettings)
-        .def("getOutputSettings", &CSimulation::getOutputSettings)
-        .def("getOutputs", &CSimulation::getOutputs)
-        .def("getInputs", &CSimulation::getInputs)
+        .def("getPointer0", &CSimulation::getPointer<CInputCollection>)
+        .def("getPointer1", &CSimulation::getPointer<CSimulationSettings>)
+        .def("getPointer2", &CSimulation::getPointer<COutputSettings>)
+        .def("getInputs", &CSimulation::getPointer<CInputCollection>, "d"_a = 0)
+        .def("getOutputs", &CSimulation::getPointer<COutputCollection>, "d"_a = 5)
+        .def("getPointer7", &CSimulation::getPointer<CTree>)
         .def("getStates", &CSimulation::getStates)
         .def("setStates", &CSimulation::setStates)
         .def("run", &CSimulation::run)
@@ -199,8 +150,8 @@ void init_simulation(nb::module_ &m) {
         .def("to_toml", &CSimulation::to_toml)
         .def("write_outputs", &CSimulation::write_outputs);
     nb::class_<COptiSimulation, CSimulation>(m, "COptiSimulation")
-        .def("getOptimizationSettings", &COptiSimulation::getOptimizationSettings);
+        .def("getPointer4", &CSimulation::getPointer<COptimizationSettings>);
     nb::class_<CForecastSimulation, COptiSimulation>(m, "CForecastSimulation")
-        .def("getForecastSettings", &CForecastSimulation::getForecastSettings)
-        .def("getForecastOutputs", &CForecastSimulation::getForecastOutputs);
+        .def("getPointer3", &CSimulation::getPointer<CForecastSettings>)
+        .def("getForecastOutputs", &CSimulation::getPointer<CForecastOutputCollection>, "d"_a = 6);
 }

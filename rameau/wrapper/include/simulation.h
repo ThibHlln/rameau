@@ -38,11 +38,7 @@ class CSimulation {
         CSimulation();
         CSimulation(bool alloc);
         ~CSimulation();
-        CTree getTree();
-        CInputCollection getInputs();
-        COutputCollection getOutputs();
-        CSimulationSettings getSimulationSettings();
-        COutputSettings getOutputSettings();
+        template <typename T> T getPointer(int d);
         void run(int istart, int iend, bool update_param);
         void watertable_simulation(int istep);
         std::unique_ptr<CStatesCollection> getStates(int istep);
@@ -64,7 +60,6 @@ class COptiSimulation : public CSimulation {
     public:
         COptiSimulation();
         COptiSimulation(bool alloc);
-        COptimizationSettings getOptimizationSettings();
 };
 
 class CForecastSimulation : public COptiSimulation {
@@ -73,7 +68,5 @@ class CForecastSimulation : public COptiSimulation {
 
     public:
         CForecastSimulation(bool alloc);
-        CForecastSettings getForecastSettings();
-        CForecastOutputCollection getForecastOutputs();
 };
 #endif

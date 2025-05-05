@@ -19,10 +19,11 @@
 Rameau simulations
 """
 import os
-from typing import Literal, List, Optional
+from typing import Literal, List, Optional, Any
 from collections import defaultdict
 import pandas as pd
 import numpy as np
+from rameau.core.inputs.input import Input
 
 from rameau.wrapper import (
     CSimulation, COptiSimulation, CForecastSimulation # type: ignore
@@ -33,11 +34,25 @@ from rameau.core.settings import (
     OptimizationSettings,
     OutputSettings
 )
-from rameau.core import Tree
+from rameau.core import Tree, simulation
 from rameau.core.states import StatesCollection
 from rameau.core.inputs import InputCollection
 
 from rameau.core._utils import wrap_property, _check_literal, _get_datetime
+
+class _PointerDescriptor():
+    """
+    Pointer descriptor.
+    """
+    def __init__(self, id, obj):
+        self._id = id
+        self._obj = obj
+
+    def __get__(self, instance, type=None) -> Any:
+        b = self._obj.__new__(self._obj)
+        meth = getattr(instance._m, f"getPointer{self._id}")
+        b._m = meth(self._id)
+        return b
 
 class Simulation():
     """rameau simulations."""
@@ -85,6 +100,18 @@ class Simulation():
             'riverflow_local': 21,
         }
     }
+    _inputs: InputCollection = _PointerDescriptor(
+        0, InputCollection
+    ) # type: ignore
+    simulation_settings: SimulationSettings = _PointerDescriptor(
+        1, SimulationSettings
+    ) # type: ignore
+    output_settings: OutputSettings = _PointerDescriptor(
+        2, OutputSettings
+    ) # type: ignore
+    tree: Tree = _PointerDescriptor(
+        7, Tree
+    ) # type: ignore
 
     def __init__(self) -> None: 
         self._m = self._c_class()
@@ -221,11 +248,6 @@ class Simulation():
         return self._input_to_dataframe(
             getattr(self._inputs, variable), header_type, True
         )
-
-    @property
-    @wrap_property(InputCollection)
-    def _inputs(self):
-        return self._m.getInputs()
 
     def get_output(
         self,
@@ -412,24 +434,9 @@ class Simulation():
         self._m.setStates(states._m, timestep, only_levels)
 
     @property
-    @wrap_property(Tree)
-    def tree(self) -> Tree:
-        return self._m.getTree()
-
-    @property
     @wrap_property(StatesCollection)
     def final_states(self) -> StatesCollection:
         return self._m.getOutputs().getFinalStates()
-
-    @property
-    @wrap_property(SimulationSettings)
-    def simulation_settings(self) -> SimulationSettings:
-        return self._m.getSimulationSettings()
-
-    @property
-    @wrap_property(OutputSettings)
-    def output_settings(self) -> OutputSettings:
-        return self._m.getOutputSettings()
 
     def to_toml(self, path: str) -> None:
         """
@@ -490,6 +497,9 @@ class Simulation():
 class OptiSimulation(Simulation):
     """rameau optimization simulation."""
     _c_class = COptiSimulation
+    optimization_settings : OptimizationSettings = _PointerDescriptor(
+        4, OptimizationSettings
+    ) # type: ignore
 
     def __init__(self) -> None: 
         super().__init__()
@@ -536,11 +546,6 @@ class OptiSimulation(Simulation):
         if err.getStat() != 0:
             raise RuntimeError(err.getMessage())
 
-    @property
-    @wrap_property(OptimizationSettings)
-    def optimization_settings(self) -> OptimizationSettings:
-        return self._m.getOptimizationSettings()
-
 class ForecastSimulation(OptiSimulation):
     """rameau forecast simulation."""
     _c_class = CForecastSimulation
@@ -551,14 +556,13 @@ class ForecastSimulation(OptiSimulation):
             'watertable': 1,
         }
     }
+    forecast_settings: ForecastSettings = _PointerDescriptor(
+        3, ForecastSettings
+    ) # type: ignore
+
 
     def __init__(self) -> None: 
         self._m = CForecastSimulation()
-
-    @property
-    @wrap_property(ForecastSettings)
-    def forecast_settings(self) -> ForecastSettings:
-        return self._m.getForecastSettings()
 
     def get_forecast_output(
         self,
