@@ -27,17 +27,14 @@ Rameau. If not, see <https://www.gnu.org/licenses/>.
 #include "forecast_settings.h"
 #include "output_settings.h"
 #include "toml_error.h"
+#include "base.h"
 #include <nanobind/stl/unique_ptr.h>
 
-class CSimulation {
-    private:
-        bool _alloc;
-
+class CSimulation : public AbstractObject {
+    static const int id_object = 0;
     public:
-        void *_ptr;
-        CSimulation();
-        CSimulation(bool alloc);
-        ~CSimulation();
+        CSimulation(bool alloc=true) : AbstractObject(id_object, alloc) {};
+        CSimulation(int id_object, bool alloc=true) : AbstractObject(id_object, alloc) {};
         template <typename T> T getPointer(int d);
         void run(int istart, int iend, bool update_param);
         void watertable_simulation(int istep);
@@ -54,19 +51,15 @@ class CSimulation {
 };
 
 class COptiSimulation : public CSimulation {
-    private:
-        bool _alloc;
-
+    static const int id_object = 1;
     public:
-        COptiSimulation();
-        COptiSimulation(bool alloc);
+        COptiSimulation(bool alloc=true) : CSimulation(1, alloc) {};
+        COptiSimulation(int id_object, bool alloc=true) : CSimulation(id_object, alloc) {};
 };
 
 class CForecastSimulation : public COptiSimulation {
-    private:
-        bool _alloc;
-
+    static const int id_object = 3;
     public:
-        CForecastSimulation(bool alloc);
+        CForecastSimulation(bool alloc=true) : COptiSimulation(2, alloc) {};
 };
 #endif

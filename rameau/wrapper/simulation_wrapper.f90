@@ -31,52 +31,14 @@ module wrapper_simulation
     use mod_toml_utils
     use mod_io, only: create_directory
 
+    use wrapper_base, only: ptr_sim
+
     implicit none
   
     public
 
-    type :: ptr_sim
-        class(simulation), allocatable :: ptr
-    end type
-
 contains
   
-    subroutine simulation_alloc(ptr) bind(c)
-        type(c_ptr), intent(out) :: ptr
-
-        type(ptr_sim), pointer :: var
-        allocate(var)
-        allocate(simulation::var%ptr)
-        ptr = c_loc(var)
-    end subroutine
-
-    subroutine forecast_simulation_alloc(ptr) bind(c)
-        type(c_ptr), intent(out) :: ptr
-
-        type(ptr_sim), pointer :: var
-        allocate(var)
-        allocate(forecast_simulation::var%ptr)
-        ptr = c_loc(var)
-    end subroutine
-
-    subroutine opti_simulation_alloc(ptr) bind(c)
-        type(c_ptr), intent(out) :: ptr
-
-        type(ptr_sim), pointer :: var
-        allocate(var)
-        allocate(opti_simulation::var%ptr)
-        ptr = c_loc(var)
-    end subroutine
-  
-    subroutine simulation_dealloc(ptr) bind(c)
-        type(c_ptr), intent(in) :: ptr
-
-        type(ptr_sim), pointer :: var
-        call c_f_pointer(ptr, var)
-        deallocate(var%ptr)
-        deallocate(var)
-    end subroutine
-
     subroutine simulation_allocate_pointer(var, id, p)
         type(ptr_sim), pointer, intent(in) :: var
         integer(c_int), intent(in) :: id

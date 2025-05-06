@@ -30,7 +30,6 @@ void _main(std::string s) {
 }
 
 void init_correction(nb::module_ &);
-void init_parameter(nb::module_ &);
 void init_degree_day(nb::module_ &);
 void init_snow_correction(nb::module_ &);
 void init_snow_reservoir(nb::module_ &);
@@ -68,11 +67,12 @@ void init_model(nb::module_ &);
 void init_forecast_output_collection(nb::module_ &);
 void init_simulation(nb::module_ &);
 void init_output_settings(nb::module_ &);
+void init_abstract_object(nb::module_ &);
 
 NB_MODULE(cwrapper, m) {
     nb::set_leak_warnings(false);
     m.def("_main", &_main, "s"_a = "");
-    init_parameter(m);
+    init_abstract_object(m);
     init_correction(m);
     init_degree_day(m);
     init_snow_correction(m);

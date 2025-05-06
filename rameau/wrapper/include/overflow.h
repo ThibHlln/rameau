@@ -17,7 +17,7 @@ Rameau. If not, see <https://www.gnu.org/licenses/>.
 */
 #pragma once
 #include <nanobind/stl/string.h>
-#include "parameter.h"
+#include "base.h"
 
 class COverflow {
     private:

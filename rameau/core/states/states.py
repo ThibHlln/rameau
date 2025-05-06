@@ -20,7 +20,7 @@ Model states.
 
 from __future__ import annotations
 from rameau.wrapper import CStates
-from rameau.core._utils import _FloatDescriptor
+from rameau.core._descriptor import _FloatDescriptor
 
 from rameau.core._abstract_wrapper import AbstractWrapper
 

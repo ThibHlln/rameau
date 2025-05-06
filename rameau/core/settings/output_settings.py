@@ -19,7 +19,7 @@ Output settings.
 """
 
 from rameau.wrapper import COutputSettings
-from rameau.core._utils import _BoolDescriptor
+from rameau.core._descriptor import _BoolDescriptor
 
 from rameau.core._abstract_wrapper import AbstractWrapper
 

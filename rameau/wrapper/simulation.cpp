@@ -18,15 +18,10 @@ Rameau. If not, see <https://www.gnu.org/licenses/>.
 #include <nanobind/nanobind.h>
 #include <nanobind/stl/unique_ptr.h>
 #include "simulation.h"
-#include <iostream>
 
 namespace nb = nanobind;
 using namespace nb::literals;
 
-extern "C" void forecast_simulation_alloc(void *ptr);
-extern "C" void opti_simulation_alloc(void *ptr);
-extern "C" void simulation_alloc(void *ptr);
-extern "C" void simulation_dealloc(void *ptr);
 extern "C" void simulation_get_pointer(void *ptr, void *ptr1, int *d);
 extern "C" void simulation_run(void *ptr, int* istart, int *iend, bool *update_param);
 extern "C" void simulation_watertable_simulation(void *ptr, int* istep);
@@ -44,22 +39,9 @@ extern "C" void simulation_write_outputs(
 );
 extern "C" void simulation_get_error(void *ptr, void *ptr1);
 
-CSimulation::CSimulation() = default;
-CSimulation::CSimulation(bool alloc) : _alloc {alloc} {
-    if (_alloc) {
-        simulation_alloc(&_ptr);
-    }
-}
-
-CSimulation::~CSimulation() {
-    if (_alloc) {
-        simulation_dealloc(&_ptr);
-    }
-}
-
-template <typename T> T CSimulation::getPointer(int d) {
+template <typename T> T CSimulation::getPointer(int id_object) {
     T v(false);
-    simulation_get_pointer(&_ptr, &v._ptr, &d);
+    simulation_get_pointer(&_ptr, &v._ptr, &id_object);
     return v;
 }
 
@@ -96,7 +78,9 @@ GetFloatNDArray2 CSimulation::getFlowLocal() {
 }
 
 CTomlError CSimulation::to_toml(
-    std::string &v, COptimizationSettings &os, CForecastSettings &fs
+    std::string &v,
+    COptimizationSettings &os,
+    CForecastSettings &fs
 ) {
     int d = v.size();
     simulation_dump_to_toml(&_ptr, v.data(), &d, &os._ptr, &fs._ptr);
@@ -118,19 +102,6 @@ CTomlError CSimulation::write_outputs(
     CTomlError e(false);
     simulation_get_error(&_ptr, &e._ptr);
     return e;
-}
-
-COptiSimulation::COptiSimulation() = default;
-COptiSimulation::COptiSimulation(bool alloc) : _alloc {alloc} {
-    if (_alloc) {
-        opti_simulation_alloc(&_ptr);
-    }
-}
-
-CForecastSimulation::CForecastSimulation(bool alloc) : _alloc {alloc} {
-    if (_alloc) {
-        forecast_simulation_alloc(&_ptr);
-    }
 }
 
 void init_simulation(nb::module_ &m) {

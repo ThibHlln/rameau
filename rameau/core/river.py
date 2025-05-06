@@ -19,7 +19,7 @@ Parameters for calculating and/or optimizing river flow in :math:`m^3.s^{-1}`.
 """
 from __future__ import annotations
 from rameau.wrapper import CRiver
-from rameau.core._utils import _FloatDescriptor 
+from rameau.core._descriptor import _FloatDescriptor 
 
 from rameau.core.parameter import Parameter
 from rameau.core._abstract_wrapper import AbstractWrapper

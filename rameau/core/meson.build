@@ -10,6 +10,7 @@ python_sources = [
   '__init__.py',
   '_abstract_wrapper.py',
   '_utils.py',
+  '_descriptor.py',
   'watershed.py',
   'correction.py',
   'files.py',

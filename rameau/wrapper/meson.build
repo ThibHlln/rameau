@@ -11,6 +11,8 @@ inc_wrap_dir = include_directories('include')
 py.extension_module(
     'cwrapper',
     [
+      'base.cpp',
+      'base.f90',
       'watershed.cpp',
       'watershed_wrapper.f90',
       'correction.cpp',
@@ -57,8 +59,6 @@ py.extension_module(
       'output_wrapper.f90',
       'overflow.cpp',
       'overflow_wrapper.f90',
-      'parameter.cpp',
-      'parameter_wrapper.f90',
       'progressive_reservoir.cpp',
       'progressive_reservoir_wrapper.f90',
       'pumping.cpp',
