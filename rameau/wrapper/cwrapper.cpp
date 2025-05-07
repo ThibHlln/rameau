@@ -29,7 +29,6 @@ void _main(std::string s) {
     main_run_main(v);
 }
 
-void init_correction(nb::module_ &);
 void init_degree_day(nb::module_ &);
 void init_snow_correction(nb::module_ &);
 void init_snow_reservoir(nb::module_ &);
@@ -73,7 +72,6 @@ NB_MODULE(cwrapper, m) {
     nb::set_leak_warnings(false);
     m.def("_main", &_main, "s"_a = "");
     init_abstract_object(m);
-    init_correction(m);
     init_degree_day(m);
     init_snow_correction(m);
     init_snow_reservoir(m);

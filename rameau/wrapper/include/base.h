@@ -26,6 +26,8 @@ extern "C" void wrapper_set_int(void *ptr, int *id_object, int* val, int *id_val
 extern "C" void wrapper_get_int(void *ptr, int *id_object, int* val, int *id_val);
 extern "C" void wrapper_set_bool(void *ptr, int *id_object, bool* val, int *id_val);
 extern "C" void wrapper_get_bool(void *ptr, int *id_object, bool* val, int *id_val);
+extern "C" void wrapper_set_derived_type(void *ptr, int *id_object, void* val, int *val_ptr_id, int *val_id);
+extern "C" void wrapper_get_derived_type(void *ptr, int *id_object, void* val, int *val_ptr_id, int *val_id);
 
 class AbstractObject {
     private:
@@ -35,16 +37,25 @@ class AbstractObject {
         void *_ptr = nullptr;
         AbstractObject(int id_object, bool alloc);
         ~AbstractObject();
-        void setFloat(float val, int id_val);
+        void setFloat(float &val, int id_val);
         float getFloat(int id_val);
-        void setInt(int val, int id_val);
+        void setInt(int &val, int id_val);
         int getInt(int id_val);
-        void setBool(bool val, int id_val);
+        void setBool(bool &val, int id_val);
         bool getBool(int id_val);
+        template <typename T> void setDerivedType(T &val, int val_id);
+        template <typename T> T getDerivedType(int val_id);
 };
+
 class CParameter : public AbstractObject {
     static const int id_object = 3;
     public:
         CParameter(bool alloc=true) : AbstractObject(id_object, alloc) {};
+};
+
+class CCorrection : public AbstractObject {
+    static const int id_object = 4;
+    public:
+        CCorrection(bool alloc=true) : AbstractObject(id_object, alloc) {};
 };
 #endif

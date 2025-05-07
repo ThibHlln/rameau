@@ -17,7 +17,7 @@ Rameau. If not, see <https://www.gnu.org/licenses/>.
 */
 #include "forecast_correction.h"
 #include "river.h"
-#include "correction.h"
+#include "base.h"
 #include "thornthwaite_reservoir.h"
 #include "progressive_reservoir.h"
 #include "transfer_reservoir.h"

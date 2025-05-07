@@ -25,6 +25,7 @@ from rameau.core._abstract_wrapper import AbstractWrapper
 
 from rameau._typing import ParameterType
 from rameau.core._utils import _build_parameter, wrap_property
+from rameau.core._descriptor import _DerivedTypeDecriptor
 
 class CorrectionParameters(AbstractWrapper):
     """Correction parameters.
@@ -81,6 +82,19 @@ class CorrectionParameters(AbstractWrapper):
 
     _computed_attributes = "area", "pet", "rainfall"
     _c_class = CCorrection
+    _doc_type = 'CorrectionParameters'
+    area : Parameter = _DerivedTypeDecriptor(
+        0, Parameter,
+        doc="Factor correcting the drainage area of the watershed (-)."
+    ) # type: ignore
+    pet : Parameter = _DerivedTypeDecriptor(
+        1, Parameter,
+        doc="Potential Evapotranspiration correction factor (%)",
+    ) # type: ignore
+    rainfall : Parameter = _DerivedTypeDecriptor(
+        2, Parameter,
+        doc="Rainfall correction factor (%).",
+    ) # type: ignore
 
     def __init__(
             self,
@@ -96,48 +110,3 @@ class CorrectionParameters(AbstractWrapper):
             self.pet = _build_parameter(pet)
         if rainfall is not None:
             self.rainfall = _build_parameter(rainfall)
-    
-    @property
-    @wrap_property(Parameter)
-    def area(self) -> Parameter:
-        """Factor correcting the drainage area of the watershed (-).
-
-        Returns
-        -------
-        `Parameter`
-        """
-        return self._m.getArea()
-
-    @area.setter
-    def area(self, v: Parameter) -> None:
-        self._m.setArea(v._m)
-
-    @property
-    @wrap_property(Parameter)
-    def pet(self):
-        """|PET| correction factor (%).
-
-        Returns
-        -------
-        `Parameter`
-        """
-        return self._m.getPet()
-
-    @pet.setter
-    def pet(self, v: Parameter) -> None:
-        self._m.setPet(v._m)
-
-    @property
-    @wrap_property(Parameter)
-    def rainfall(self):
-        """Rainfall correction factor (%).
-
-        Returns
-        -------
-        `Parameter`
-        """
-        return self._m.getRainfall()
-
-    @rainfall.setter
-    def rainfall(self, v: Parameter) -> None:
-        self._m.setRainfall(v._m)

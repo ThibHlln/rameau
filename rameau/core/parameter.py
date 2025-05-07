@@ -61,6 +61,7 @@ class Parameter(AbstractWrapper):
 
     _computed_attributes = 'value', 'opti', 'lower', 'upper', 'sameas'
     _c_class = CParameter
+    _doc_type = 'Parameter'
     value: float = _FloatDescriptor(0) # type: ignore
     lower: float = _FloatDescriptor(1) # type: ignore
     upper: float = _FloatDescriptor(2) # type: ignore

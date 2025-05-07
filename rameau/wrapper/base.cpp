@@ -16,11 +16,13 @@ You should have received a copy of the GNU General Public License along with
 Rameau. If not, see <https://www.gnu.org/licenses/>.
 */
 #include <nanobind/nanobind.h>
+#include <iostream>
 
 #include "base.h"
 
 namespace nb = nanobind;
 using namespace nb::literals;
+using namespace std;
 
 AbstractObject::AbstractObject(int id_object, bool alloc = true) {
     _alloc = alloc;
@@ -42,7 +44,7 @@ float AbstractObject::getFloat(int id_val) {
     return val;
 }
 
-void AbstractObject::setFloat(float val, int id_val) {
+void AbstractObject::setFloat(float &val, int id_val) {
     wrapper_set_float(&_ptr, &_id_object, &val, &id_val);
 }
 
@@ -52,12 +54,8 @@ int AbstractObject::getInt(int id_val) {
     return val;
 }
 
-void AbstractObject::setInt(int val, int id_val) {
+void AbstractObject::setInt(int &val, int id_val) {
     wrapper_set_int(&_ptr, &_id_object, &val, &id_val);
-}
-
-void AbstractObject::setBool(bool val, int id_val) {
-    wrapper_set_bool(&_ptr, &_id_object, &val, &id_val);
 }
 
 bool AbstractObject::getBool(int id_val) {
@@ -66,6 +64,19 @@ bool AbstractObject::getBool(int id_val) {
     return val;
 }
 
+void AbstractObject::setBool(bool &val, int id_val) {
+    wrapper_set_bool(&_ptr, &_id_object, &val, &id_val);
+}
+
+template <typename T> T AbstractObject::getDerivedType(int val_id) {
+    T val(false);
+    wrapper_get_derived_type(&_ptr, &_id_object, &val._ptr, &val._id_object, &val_id);
+    return val;
+}
+
+template <typename T> void AbstractObject::setDerivedType(T &val, int val_id) {
+    wrapper_set_derived_type(&_ptr, &_id_object, &val._ptr, &val._id_object, &val_id);
+}
 
 void init_abstract_object(nb::module_ &m) {
     nb::class_<AbstractObject>(m, "AbstractObject")
@@ -74,7 +85,11 @@ void init_abstract_object(nb::module_ &m) {
         .def("getInt", &AbstractObject::getInt)
         .def("setInt", &AbstractObject::setInt)
         .def("getBool", &AbstractObject::getBool)
-        .def("setBool", &AbstractObject::setBool);
+        .def("setBool", &AbstractObject::setBool)
+        .def("getDerivedType", &AbstractObject::getDerivedType<CParameter>)
+        .def("setDerivedType", &AbstractObject::setDerivedType<CParameter>);
     nb::class_<CParameter, AbstractObject>(m, "CParameter")
+        .def(nb::init<bool>(), "alloc"_a = true);
+    nb::class_<CCorrection, AbstractObject>(m, "CCorrection")
         .def(nb::init<bool>(), "alloc"_a = true);
 }
