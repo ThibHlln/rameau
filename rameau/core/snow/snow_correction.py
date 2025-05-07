@@ -22,9 +22,10 @@ from rameau.wrapper import CSnowCorrection
 
 from rameau.core import Parameter
 from rameau.core._abstract_wrapper import AbstractWrapper
+from rameau.core._descriptor import _DerivedTypeDecriptor
 
 from rameau._typing import ParameterType
-from rameau.core._utils import _build_parameter, wrap_property
+from rameau.core._utils import _build_parameter
 
 class SnowCorrectionParameters(AbstractWrapper):
     """Correction parameters applied to snow melting physical processes.
@@ -48,6 +49,24 @@ class SnowCorrectionParameters(AbstractWrapper):
 
     _computed_attributes = "pet", "temperature", "rainfall"
     _c_class = CSnowCorrection
+    rainfall: Parameter = _DerivedTypeDecriptor(
+        0, Parameter,
+        doc="Correction factor for snow melting by rain calories (%)."
+    ) # type: ignore
+    pet: Parameter = _DerivedTypeDecriptor(
+        1, Parameter,
+        doc=(
+            "Correction factor on Potential Evapotranspiration used for "
+            "snow sublimation (%)."
+        )
+    ) # type: ignore
+    temperature: Parameter = _DerivedTypeDecriptor(
+        2, Parameter,
+        doc=(
+            "Temperature correction term (°C). Corrects any discrepancy "
+            "affecting the model input temperature."
+        )
+    ) # type: ignore
 
     def __init__(
             self,
@@ -63,49 +82,3 @@ class SnowCorrectionParameters(AbstractWrapper):
             self.temperature = _build_parameter(temperature)
         if rainfall is not None:
             self.rainfall = _build_parameter(rainfall)
-    
-    @property
-    @wrap_property(Parameter)
-    def rainfall(self) -> Parameter:
-        """Correction factor for snow melting by rain calories (%).
-
-        Returns
-        ------- 
-        `Parameter`
-        """
-        return self._m.getRainfall()
-
-    @rainfall.setter
-    def rainfall(self, v: Parameter) -> None:
-        self._m.setRainfall(v._m)
-
-    @property
-    @wrap_property(Parameter)
-    def temperature(self) -> Parameter:
-        """Temperature correction term (°C). Corrects any discrepancy
-        affecting the model input temperature.
-
-        Returns
-        ------- 
-        `Parameter`
-        """
-        return self._m.getTemperature()
-
-    @temperature.setter
-    def temperature(self, v: Parameter) -> None:
-        self._m.setTemperature(v._m)
-
-    @property
-    @wrap_property(Parameter)
-    def pet(self) -> Parameter:
-        """Correction factor on |PET| used for snow sublimation (%).
-
-        Returns
-        ------- 
-        `Parameter`
-        """
-        return self._m.getPET()
-
-    @pet.setter
-    def pet(self, v: Parameter) -> None:
-        self._m.setPET(v._m)

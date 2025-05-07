@@ -25,6 +25,7 @@ from rameau.core._abstract_wrapper import AbstractWrapper
 
 from rameau._typing import ParameterType
 from rameau.core._utils import _build_parameter, wrap_property
+from rameau.core._descriptor import _BoolDescriptor, _DerivedTypeDecriptor
 
 class StorageParameters(AbstractWrapper):
     """Storage parameters.
@@ -44,44 +45,19 @@ class StorageParameters(AbstractWrapper):
     """
     _computed_attributes = "coefficient", "regression"
     _c_class = CStorage
+    coefficient: Parameter = _DerivedTypeDecriptor(
+        0, Parameter,
+    ) # type: ignore
+    regression: bool = _BoolDescriptor(0)# type: ignore
 
     def __init__(
-            self,
-            coefficient: ParameterType = None,
-            regression=False
-        ) -> None: 
+        self,
+        coefficient: ParameterType = None,
+        regression=False
+    ) -> None: 
         self._init_c()
 
         if coefficient is not None:
             self.coefficient = _build_parameter(coefficient)
         
         self.regression = regression
-    
-    @property
-    @wrap_property(Parameter)
-    def coefficient(self) -> Parameter:
-        """_summary_
-
-        Returns
-        -------
-            _description_
-        """
-        return self._m.getCoefficient()
-
-    @coefficient.setter
-    def coefficient(self, v: Parameter) -> None:
-        self._m.setCoefficient(v._m)
-
-    @property
-    def regression(self) -> bool:
-        """_summary_
-
-        Returns
-        -------
-            _description_
-        """
-        return self._m.getRegression()
-
-    @regression.setter
-    def regression(self, v: bool) -> None:
-        self._m.setRegression(v)

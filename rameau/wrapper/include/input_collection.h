@@ -18,7 +18,7 @@ Rameau. If not, see <https://www.gnu.org/licenses/>.
 #ifndef CINPUTCOLLECTION
 #define CINPUTCOLLECTION
 #include "input.h"
-#include "files.h"
+#include "base.h"
 #include "input_format.h"
 #include "toml_error.h"
 

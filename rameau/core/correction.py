@@ -82,7 +82,6 @@ class CorrectionParameters(AbstractWrapper):
 
     _computed_attributes = "area", "pet", "rainfall"
     _c_class = CCorrection
-    _doc_type = 'CorrectionParameters'
     area : Parameter = _DerivedTypeDecriptor(
         0, Parameter,
         doc="Factor correcting the drainage area of the watershed (-)."

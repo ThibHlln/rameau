@@ -17,7 +17,7 @@ Rameau. If not, see <https://www.gnu.org/licenses/>.
 */
 #include <nanobind/stl/vector.h>
 #include <nanobind/stl/array.h>
-#include "storage.h"
+#include "base.h"
 #include "groundwater_reservoir.h"
 
 using FloatArray2 = std::array<float, 2>;

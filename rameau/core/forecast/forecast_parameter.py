@@ -23,6 +23,7 @@ from rameau.wrapper import CForecastParameter
 
 from rameau.core._abstract_wrapper import AbstractWrapper
 from rameau.core._utils import _set_datetime, _get_datetime
+from rameau.core._descriptor import _FloatDescriptor
 
 class ForecastParameter(AbstractWrapper):
     """Forecast correction parameters.
@@ -39,26 +40,11 @@ class ForecastParameter(AbstractWrapper):
 
     _computed_attributes = 'halflife',
     _c_class = CForecastParameter
+    halflife: float = _FloatDescriptor(0, doc="Halflife value (time step).") # type: ignore
 
     def __init__(
-            self,
-            halflife: float = 0.0,
-        ) -> None: 
+        self,
+        halflife: float = 0.0,
+    ) -> None: 
         self._init_c()
-
         self.halflife = float(halflife)
-
-    @property
-    def halflife(self) -> float:
-        """
-        Halflife value (time step).
-
-        Returns
-        -------
-        `float`
-        """
-        return self._m.getHalflife()
-    
-    @halflife.setter
-    def halflife(self, v: float) -> None:
-        self._m.setHalflife(v)

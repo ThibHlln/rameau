@@ -25,6 +25,7 @@ from rameau.core._abstract_wrapper import AbstractWrapper
 
 from rameau._typing import ParameterType
 from rameau.core._utils import _build_parameter, wrap_property
+from rameau.core._descriptor import _DerivedTypeDecriptor
 
 class DegreeDayParameters(AbstractWrapper):
     """Degree day model parameters.
@@ -56,6 +57,14 @@ class DegreeDayParameters(AbstractWrapper):
 
     _computed_attributes = "coefficient", "temperature"
     _c_class = CDegreeDay
+    temperature : Parameter = _DerivedTypeDecriptor(
+        0, Parameter,
+        doc="Temperature threshold above which all rainfall is assumed to fall as snow (°C)."
+    ) # type: ignore
+    coefficient : Parameter = _DerivedTypeDecriptor(
+        1, Parameter,
+        doc="Amount of melt that occurs per positive degree day (mm/°C/day)."
+    ) # type: ignore
 
     def __init__(
             self,
@@ -68,35 +77,3 @@ class DegreeDayParameters(AbstractWrapper):
             self.coefficient = _build_parameter(coefficient)
         if temperature is not None:
             self.temperature = _build_parameter(temperature)
-    
-    @property
-    @wrap_property(Parameter)
-    def coefficient(self) -> Parameter:
-        """Amount of melt that occurs per positive degree day
-        (mm/°C/day).
-
-        Returns
-        -------
-        `Parameter`
-        """
-        return self._m.getCoefficient()
-
-    @coefficient.setter
-    def coefficient(self, v: Parameter) -> None:
-        self._m.setCoefficient(v._m)
-
-    @property
-    @wrap_property(Parameter)
-    def temperature(self) -> Parameter:
-        """Temperature threshold above which all rainfall is assumed to fall
-        as snow (°C).
-
-        Returns
-        -------
-        `Parameter`
-        """
-        return self._m.getTemperature()
-
-    @temperature.setter
-    def temperature(self, v: Parameter) -> None:
-        self._m.setTemperature(v._m)

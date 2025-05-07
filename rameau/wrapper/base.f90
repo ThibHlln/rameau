@@ -21,6 +21,16 @@ module wrapper_base
     use mod_forecast_simulation, only: forecast_simulation
     use mod_parameter, only: parameter
     use mod_correction, only: correction
+    use mod_degree_day, only: degree_day
+    use mod_files, only: files
+    use mod_forecast_parameter, only: forecast_parameter
+    use mod_forecast_correction, only: forecast_correction
+    use mod_output_settings, only: output_settings
+    use mod_overflow, only: overflow
+    use mod_snow_correction, only: snow_correction
+    use mod_storage, only: storage
+
+    use mod_utils_strings
 
     implicit none
   
@@ -59,6 +69,22 @@ contains
             allocate(parameter::ptr)
         case(4)
             allocate(correction::ptr)
+        case(5)
+            allocate(degree_day::ptr)
+        case(6)
+            allocate(files::ptr)
+        case(7)
+            allocate(forecast_parameter::ptr)
+        case(8)
+            allocate(forecast_correction::ptr)
+        case(9)
+            allocate(output_settings::ptr)
+        case(10)
+            allocate(overflow::ptr)
+        case(11)
+            allocate(snow_correction::ptr)
+        case(12)
+            allocate(storage::ptr)
         end select
     end subroutine
   
@@ -77,6 +103,22 @@ contains
             ptr = c_loc(var)
         type is (correction)
             ptr = c_loc(var)
+        type is (degree_day)
+            ptr = c_loc(var)
+        type is (files)
+            ptr = c_loc(var)
+        type is (forecast_parameter)
+            ptr = c_loc(var)
+        type is (forecast_correction)
+            ptr = c_loc(var)
+        type is (output_settings)
+            ptr = c_loc(var)
+        type is (overflow)
+            ptr = c_loc(var)
+        type is (snow_correction)
+            ptr = c_loc(var)
+        type is (storage)
+            ptr = c_loc(var)
         end select
     end subroutine
 
@@ -93,6 +135,22 @@ contains
         type is (parameter)
             call c_f_pointer(ptr, var)
         type is (correction)
+            call c_f_pointer(ptr, var)
+        type is (degree_day)
+            call c_f_pointer(ptr, var)
+        type is (files)
+            call c_f_pointer(ptr, var)
+        type is (forecast_parameter)
+            call c_f_pointer(ptr, var)
+        type is (forecast_correction)
+            call c_f_pointer(ptr, var)
+        type is (output_settings)
+            call c_f_pointer(ptr, var)
+        type is (overflow)
+            call c_f_pointer(ptr, var)
+        type is (snow_correction)
+            call c_f_pointer(ptr, var)
+        type is (storage)
             call c_f_pointer(ptr, var)
         end select
         deallocate(var)
@@ -118,6 +176,12 @@ contains
             case(2)
                 var%upper = val
             end select
+        type is (forecast_parameter)
+            call c_f_pointer(ptr, var)
+            select case(val_id)
+            case(0)
+                var%halflife = val
+            end select
         end select
     end subroutine
 
@@ -140,6 +204,12 @@ contains
                 val = var%lower
             case(2)
                 val = var%upper
+            end select
+        type is (forecast_parameter)
+            call c_f_pointer(ptr, var)
+            select case(val_id)
+            case(0)
+                val = var%halflife
             end select
         end select
     end subroutine
@@ -198,6 +268,26 @@ contains
             case(0)
                 var%opti = val
             end select
+        type is (output_settings)
+            call c_f_pointer(ptr, var)
+            select case(val_id)
+            case(0)
+                var%budget = val
+            case(1)
+                var%metrics = val
+            case(2)
+                var%parameters = val
+            case(3)
+                var%states = val
+            case(4)
+                var%toml = val
+            end select
+        type is (storage)
+            call c_f_pointer(ptr, var)
+            select case(val_id)
+            case(0)
+                var%regression = val
+            end select
         end select
     end subroutine
 
@@ -216,6 +306,26 @@ contains
             select case(val_id)
             case(0)
                 val = var%opti
+            end select
+        type is (output_settings)
+            call c_f_pointer(ptr, var)
+            select case(val_id)
+            case(0)
+                val = var%budget
+            case(1)
+                val = var%metrics
+            case(2)
+                val = var%parameters
+            case(3)
+                val = var%states
+            case(4)
+                val = var%toml
+            end select
+        type is (storage)
+            call c_f_pointer(ptr, var)
+            select case(val_id)
+            case(0)
+                val = var%regression
             end select
         end select
     end subroutine
@@ -248,6 +358,66 @@ contains
                     var%rainfall = var_val
                 end select
             end select
+        type is (degree_day)
+            call c_f_pointer(ptr, var)
+            select type(var_val)
+            type is (parameter)
+                call c_f_pointer(val, var_val)
+                select case(val_id)
+                case(0)
+                    var%temperature = var_val
+                case(1)
+                    var%coefficient = var_val
+                end select
+            end select
+        type is (forecast_correction)
+            call c_f_pointer(ptr, var)
+            select type(var_val)
+            type is (forecast_parameter)
+                call c_f_pointer(val, var_val)
+                select case(val_id)
+                case(0)
+                    var%river = var_val
+                case(1)
+                    var%groundwater = var_val
+                end select
+            end select
+        type is (overflow)
+            call c_f_pointer(ptr, var)
+            select type(var_val)
+            type is (parameter)
+                call c_f_pointer(val, var_val)
+                select case(val_id)
+                case(0)
+                    var%threshold = var_val
+                case(1)
+                    var%halflife%time = var_val
+                end select
+            end select
+        type is (snow_correction)
+            call c_f_pointer(ptr, var)
+            select type(var_val)
+            type is (parameter)
+                call c_f_pointer(val, var_val)
+                select case(val_id)
+                case(0)
+                    var%rainfall_melting = var_val
+                case(1)
+                    var%evaporation = var_val
+                case(2)
+                    var%temperature = var_val
+                end select
+            end select
+        type is (storage)
+            call c_f_pointer(ptr, var)
+            select type(var_val)
+            type is (parameter)
+                call c_f_pointer(val, var_val)
+                select case(val_id)
+                case(0)
+                    var%coefficient = var_val
+                end select
+            end select
         end select
     end subroutine
 
@@ -278,6 +448,201 @@ contains
                     var_val => var%rainfall
                 end select
                 val = c_loc(var_val)
+            end select
+        type is (degree_day)
+            call c_f_pointer(ptr, var)
+            select type(var_val)
+            type is (parameter)
+                select case(val_id)
+                case(0)
+                    var_val => var%temperature
+                case(1)
+                    var_val => var%coefficient
+                end select
+                val = c_loc(var_val)
+            end select
+        type is (forecast_correction)
+            call c_f_pointer(ptr, var)
+            select type(var_val)
+            type is (forecast_parameter)
+                select case(val_id)
+                case(0)
+                    var_val => var%river
+                case(1)
+                    var_val => var%groundwater
+                end select
+                val = c_loc(var_val)
+            end select
+        type is (overflow)
+            call c_f_pointer(ptr, var)
+            select type(var_val)
+            type is (parameter)
+                select case(val_id)
+                case(0)
+                    var_val => var%threshold
+                case(1)
+                    var_val => var%halflife%time
+                end select
+                val = c_loc(var_val)
+            end select
+        type is (snow_correction)
+            call c_f_pointer(ptr, var)
+            select type(var_val)
+            type is (parameter)
+                select case(val_id)
+                case(0)
+                    var_val => var%rainfall_melting
+                case(1)
+                    var_val => var%evaporation
+                case(2)
+                    var_val => var%temperature
+                end select
+                val = c_loc(var_val)
+            end select
+        type is (storage)
+            call c_f_pointer(ptr, var)
+            select type(var_val)
+            type is (parameter)
+                select case(val_id)
+                case(0)
+                    var_val => var%coefficient
+                end select
+                val = c_loc(var_val)
+            end select
+        end select
+    end subroutine
+
+    subroutine wrapper_set_string(ptr, ptr_id, val_len, val, val_id) bind(c)
+        type(c_ptr), intent(in) :: ptr
+        integer(c_int), intent(in) :: ptr_id
+        integer(c_int), intent(in) :: val_len
+        character(c_char), intent(in) :: val(val_len + 1)
+        integer(c_int), intent(in) :: val_id
+
+        class(*), pointer :: var
+        character(:), allocatable :: a
+
+        allocate(character(val_len)::a)
+        call copy_string_ctof(val, a)
+
+        call wrapper_allocate_pointer(var, ptr_id)
+        select type(var)
+        type is (files)
+            call c_f_pointer(ptr, var)
+            select case(val_id)
+            case(0)
+                var%rainfall = a
+            case(1)
+                var%pet = a
+            case(2)
+                var%snow = a
+            case(3)
+                var%temperature = a
+            case(4)
+                var%tree = a
+            case(5)
+                var%riverobs = a
+            case(6)
+                var%riverpumping = a
+            case(7)
+                var%groundwaterobs = a
+            case(8)
+                var%groundwaterpumping = a
+            case(9)
+                var%states = a
+            end select
+        type is (overflow)
+            call c_f_pointer(ptr, var)
+            select case(val_id)
+            case(0)
+                var%loss = a
+            end select
+        end select
+    end subroutine
+
+    subroutine wrapper_get_string(ptr, ptr_id, val_len, val, val_id) bind(c)
+        type(c_ptr), intent(in) :: ptr
+        integer(c_int), intent(in) :: ptr_id
+        integer(c_int), intent(in) :: val_len
+        character(c_char), intent(out) :: val(val_len + 1)
+        integer(c_int), intent(in) :: val_id
+
+        class(*), pointer :: var
+
+        call wrapper_allocate_pointer(var, ptr_id)
+        select type(var)
+        type is (files)
+            call c_f_pointer(ptr, var)
+            select case(val_id)
+            case(0)
+                call copy_string_ftoc(var%rainfall, val)
+            case(1)
+                call copy_string_ftoc(var%pet, val)
+            case(2)
+                call copy_string_ftoc(var%snow, val)
+            case(3)
+                call copy_string_ftoc(var%temperature, val)
+            case(4)
+                call copy_string_ftoc(var%tree, val)
+            case(5)
+                call copy_string_ftoc(var%riverobs, val)
+            case(6)
+                call copy_string_ftoc(var%riverpumping, val)
+            case(7)
+                call copy_string_ftoc(var%groundwaterobs, val)
+            case(8)
+                call copy_string_ftoc(var%groundwaterpumping, val)
+            case(9)
+                call copy_string_ftoc(var%states, val)
+            end select
+        type is (overflow)
+            call c_f_pointer(ptr, var)
+            select case(val_id)
+            case(0)
+                call copy_string_ftoc(var%loss, val)
+            end select
+        end select
+    end subroutine
+
+    subroutine wrapper_get_string_size(ptr, ptr_id, val_len, val_id) bind(c)
+        type(c_ptr), intent(in) :: ptr
+        integer(c_int), intent(in) :: ptr_id
+        integer(c_int), intent(out) :: val_len
+        integer(c_int), intent(in) :: val_id
+
+        class(*), pointer :: var
+
+        call wrapper_allocate_pointer(var, ptr_id)
+        select type(var)
+        type is (files)
+            call c_f_pointer(ptr, var)
+            select case(val_id)
+            case(0)
+                val_len = len(var%rainfall)
+            case(1)
+                val_len = len(var%pet)
+            case(2)
+                val_len = len(var%snow)
+            case(3)
+                val_len = len(var%temperature)
+            case(4)
+                val_len = len(var%tree)
+            case(5)
+                val_len = len(var%riverobs)
+            case(6)
+                val_len = len(var%riverpumping)
+            case(7)
+                val_len = len(var%groundwaterobs)
+            case(8)
+                val_len = len(var%groundwaterpumping)
+            case(9)
+                val_len = len(var%states)
+            end select
+        type is (overflow)
+            call c_f_pointer(ptr, var)
+            select case(val_id)
+            case(0)
+                val_len = len(var%loss)
             end select
         end select
     end subroutine

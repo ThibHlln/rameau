@@ -25,7 +25,7 @@ Rameau. If not, see <https://www.gnu.org/licenses/>.
 #include "optimization_settings.h"
 #include "simulation_settings.h"
 #include "forecast_settings.h"
-#include "output_settings.h"
+#include "base.h"
 #include "toml_error.h"
 #include "base.h"
 #include <nanobind/stl/unique_ptr.h>

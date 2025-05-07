@@ -78,6 +78,21 @@ template <typename T> void AbstractObject::setDerivedType(T &val, int val_id) {
     wrapper_set_derived_type(&_ptr, &_id_object, &val._ptr, &val._id_object, &val_id);
 }
 
+void AbstractObject::setString(std::string &val, int val_id) {
+    int d = val.length();
+    wrapper_set_string(&_ptr, &_id_object, &d, val.data(), &val_id);
+}
+
+std::string AbstractObject::getString(int val_id) {
+    int val_len;
+    wrapper_get_string_size(&_ptr, &_id_object, &val_len, &val_id);
+    char* val = (char *)malloc((val_len + 1) * sizeof(char));
+    wrapper_get_string(&_ptr, &_id_object, &val_len, val, &val_id);
+    std::string s = val;
+    free(val);
+    return s;
+}
+
 void init_abstract_object(nb::module_ &m) {
     nb::class_<AbstractObject>(m, "AbstractObject")
         .def("getFloat", &AbstractObject::getFloat)
@@ -86,10 +101,30 @@ void init_abstract_object(nb::module_ &m) {
         .def("setInt", &AbstractObject::setInt)
         .def("getBool", &AbstractObject::getBool)
         .def("setBool", &AbstractObject::setBool)
-        .def("getDerivedType", &AbstractObject::getDerivedType<CParameter>)
-        .def("setDerivedType", &AbstractObject::setDerivedType<CParameter>);
+        .def("getParameter", &AbstractObject::getDerivedType<CParameter>)
+        .def("setParameter", &AbstractObject::setDerivedType<CParameter>)
+        .def("getForecastParameter", &AbstractObject::getDerivedType<CForecastParameter>)
+        .def("setForecastParameter", &AbstractObject::setDerivedType<CForecastParameter>)
+        .def("getString", &AbstractObject::getString)
+        .def("setString", &AbstractObject::setString);
     nb::class_<CParameter, AbstractObject>(m, "CParameter")
         .def(nb::init<bool>(), "alloc"_a = true);
     nb::class_<CCorrection, AbstractObject>(m, "CCorrection")
+        .def(nb::init<bool>(), "alloc"_a = true);
+    nb::class_<CDegreeDay, AbstractObject>(m, "CDegreeDay")
+        .def(nb::init<bool>(), "alloc"_a = true);
+    nb::class_<CFiles, AbstractObject>(m, "CFiles")
+        .def(nb::init<bool>(), "alloc"_a = true);
+    nb::class_<CForecastParameter, AbstractObject>(m, "CForecastParameter")
+        .def(nb::init<bool>(), "alloc"_a = true);
+    nb::class_<CForecastCorrection, AbstractObject>(m, "CForecastCorrection")
+        .def(nb::init<bool>(), "alloc"_a = true);
+    nb::class_<COutputSettings, AbstractObject>(m, "COutputSettings")
+        .def(nb::init<bool>(), "alloc"_a = true);
+    nb::class_<COverflow, AbstractObject>(m, "COverflow")
+        .def(nb::init<bool>(), "alloc"_a = true);
+    nb::class_<CSnowCorrection, AbstractObject>(m, "CSnowCorrection")
+        .def(nb::init<bool>(), "alloc"_a = true);
+    nb::class_<CStorage, AbstractObject>(m, "CStorage")
         .def(nb::init<bool>(), "alloc"_a = true);
 }

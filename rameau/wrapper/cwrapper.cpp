@@ -29,20 +29,13 @@ void _main(std::string s) {
     main_run_main(v);
 }
 
-void init_degree_day(nb::module_ &);
-void init_snow_correction(nb::module_ &);
 void init_snow_reservoir(nb::module_ &);
 void init_pumping_reservoir(nb::module_ &);
 void init_pumping(nb::module_ &);
 void init_thornthwaite_reservoir(nb::module_ &);
 void init_progressive_reservoir(nb::module_ &);
-void init_storage(nb::module_ &);
-void init_overflow(nb::module_ &);
 void init_groundwater_reservoir(nb::module_ &);
-void init_files(nb::module_ &);
 void init_transfer_reservoir(nb::module_ &);
-void init_forecast_parameter(nb::module_ &);
-void init_forecast_correction(nb::module_ &);
 void init_groundwater(nb::module_ &);
 void init_forecast_settings(nb::module_ &);
 void init_optimization_settings(nb::module_ &);
@@ -65,27 +58,19 @@ void init_states_collection(nb::module_ &);
 void init_model(nb::module_ &);
 void init_forecast_output_collection(nb::module_ &);
 void init_simulation(nb::module_ &);
-void init_output_settings(nb::module_ &);
 void init_abstract_object(nb::module_ &);
 
 NB_MODULE(cwrapper, m) {
     nb::set_leak_warnings(false);
     m.def("_main", &_main, "s"_a = "");
     init_abstract_object(m);
-    init_degree_day(m);
-    init_snow_correction(m);
     init_snow_reservoir(m);
     init_pumping_reservoir(m);
     init_pumping(m);
     init_thornthwaite_reservoir(m);
     init_progressive_reservoir(m);
-    init_storage(m);
-    init_overflow(m);
     init_groundwater_reservoir(m);
-    init_files(m);
     init_transfer_reservoir(m);
-    init_forecast_parameter(m);
-    init_forecast_correction(m);
     init_groundwater(m);
     init_forecast_settings(m);
     init_optimization_settings(m);
@@ -108,5 +93,4 @@ NB_MODULE(cwrapper, m) {
     init_model(m);
     init_forecast_output_collection(m);
     init_simulation(m);
-    init_output_settings(m);
 }

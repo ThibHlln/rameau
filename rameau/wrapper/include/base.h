@@ -18,16 +18,21 @@ Rameau. If not, see <https://www.gnu.org/licenses/>.
 #ifndef ABSTRACTOBJECT
 #define ABSTRACTOBJECT
 
+#include <nanobind/stl/string.h>
+
 extern "C" void wrapper_alloc(void *ptr, int *id_object);
 extern "C" void wrapper_dealloc(void *ptr, int *id_object);
-extern "C" void wrapper_set_float(void *ptr, int *id_object, float* val, int *id_val);
-extern "C" void wrapper_get_float(void *ptr, int *id_object, float* val, int *id_val);
-extern "C" void wrapper_set_int(void *ptr, int *id_object, int* val, int *id_val);
-extern "C" void wrapper_get_int(void *ptr, int *id_object, int* val, int *id_val);
-extern "C" void wrapper_set_bool(void *ptr, int *id_object, bool* val, int *id_val);
-extern "C" void wrapper_get_bool(void *ptr, int *id_object, bool* val, int *id_val);
+extern "C" void wrapper_set_float(void *ptr, int *id_object, float* val, int *val_id);
+extern "C" void wrapper_get_float(void *ptr, int *id_object, float* val, int *val_id);
+extern "C" void wrapper_set_int(void *ptr, int *id_object, int* val, int *val_id);
+extern "C" void wrapper_get_int(void *ptr, int *id_object, int* val, int *val_id);
+extern "C" void wrapper_set_bool(void *ptr, int *id_object, bool* val, int *val_id);
+extern "C" void wrapper_get_bool(void *ptr, int *id_object, bool* val, int *val_id);
 extern "C" void wrapper_set_derived_type(void *ptr, int *id_object, void* val, int *val_ptr_id, int *val_id);
 extern "C" void wrapper_get_derived_type(void *ptr, int *id_object, void* val, int *val_ptr_id, int *val_id);
+extern "C" void wrapper_set_string(void *ptr, int *id_object, int *val_len, void* val, int *val_id);
+extern "C" void wrapper_get_string(void *ptr, int *id_object, int *val_len, void* val, int *val_id);
+extern "C" void wrapper_get_string_size(void *ptr, int *id_object, int *val_len, int *val_id);
 
 class AbstractObject {
     private:
@@ -37,14 +42,16 @@ class AbstractObject {
         void *_ptr = nullptr;
         AbstractObject(int id_object, bool alloc);
         ~AbstractObject();
-        void setFloat(float &val, int id_val);
-        float getFloat(int id_val);
-        void setInt(int &val, int id_val);
-        int getInt(int id_val);
-        void setBool(bool &val, int id_val);
-        bool getBool(int id_val);
+        void setFloat(float &val, int val_id);
+        float getFloat(int val_id);
+        void setInt(int &val, int val_id);
+        int getInt(int val_id);
+        void setBool(bool &val, int val_id);
+        bool getBool(int val_id);
         template <typename T> void setDerivedType(T &val, int val_id);
         template <typename T> T getDerivedType(int val_id);
+        void setString(std::string &val, int val_id);
+        std::string getString(int val_id);
 };
 
 class CParameter : public AbstractObject {
@@ -57,5 +64,53 @@ class CCorrection : public AbstractObject {
     static const int id_object = 4;
     public:
         CCorrection(bool alloc=true) : AbstractObject(id_object, alloc) {};
+};
+
+class CDegreeDay : public AbstractObject {
+    static const int id_object = 5;
+    public:
+        CDegreeDay(bool alloc=true) : AbstractObject(id_object, alloc) {};
+};
+
+class CFiles : public AbstractObject {
+    static const int id_object = 6;
+    public:
+        CFiles(bool alloc=true) : AbstractObject(id_object, alloc) {};
+};
+
+class CForecastParameter : public AbstractObject {
+    static const int id_object = 7;
+    public:
+        CForecastParameter(bool alloc=true) : AbstractObject(id_object, alloc) {};
+};
+
+class CForecastCorrection : public AbstractObject {
+    static const int id_object = 8;
+    public:
+        CForecastCorrection(bool alloc=true) : AbstractObject(id_object, alloc) {};
+};
+
+class COutputSettings : public AbstractObject {
+    static const int id_object = 9;
+    public:
+        COutputSettings(bool alloc=true) : AbstractObject(id_object, alloc) {};
+};
+
+class COverflow : public AbstractObject {
+    static const int id_object = 10;
+    public:
+        COverflow(bool alloc=true) : AbstractObject(id_object, alloc) {};
+};
+
+class CSnowCorrection : public AbstractObject {
+    static const int id_object = 11;
+    public:
+        CSnowCorrection(bool alloc=true) : AbstractObject(id_object, alloc) {};
+};
+
+class CStorage : public AbstractObject {
+    static const int id_object = 12;
+    public:
+        CStorage(bool alloc=true) : AbstractObject(id_object, alloc) {};
 };
 #endif
