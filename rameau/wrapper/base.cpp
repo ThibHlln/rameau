@@ -156,4 +156,6 @@ void init_abstract_object(nb::module_ &m) {
         .def(nb::init<bool>(), "alloc"_a = true);
     nb::class_<CMeteo, AbstractObject>(m, "CMeteo")
         .def(nb::init<bool>(), "alloc"_a = true);
+    nb::class_<CRiver, AbstractObject>(m, "CRiver")
+        .def(nb::init<bool>(), "alloc"_a = true);
 }

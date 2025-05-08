@@ -39,7 +39,6 @@ void init_groundwater(nb::module_ &);
 void init_forecast_settings(nb::module_ &);
 void init_optimization_settings(nb::module_ &);
 void init_simulation_settings(nb::module_ &);
-void init_river(nb::module_ &);
 void init_input(nb::module_ &);
 void init_input_format(nb::module_ &);
 void init_toml_error(nb::module_ &);
@@ -70,7 +69,6 @@ NB_MODULE(cwrapper, m) {
     init_forecast_settings(m);
     init_optimization_settings(m);
     init_simulation_settings(m);
-    init_river(m);
     init_input(m);
     init_input_format(m);
     init_toml_error(m);

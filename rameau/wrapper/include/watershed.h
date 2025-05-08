@@ -16,14 +16,12 @@ You should have received a copy of the GNU General Public License along with
 Rameau. If not, see <https://www.gnu.org/licenses/>.
 */
 #include "base.h"
-#include "river.h"
 #include "thornthwaite_reservoir.h"
 #include "progressive_reservoir.h"
 #include "transfer_reservoir.h"
 #include "snow_reservoir.h"
 #include "pumping.h"
 #include "groundwater.h"
-#include <nanobind/stl/string.h>
 
 class CWatershed {
     private:

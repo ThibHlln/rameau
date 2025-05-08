@@ -51,8 +51,6 @@ py.extension_module(
       'pumping_reservoir.cpp',
       'pumping_reservoir_wrapper.f90',
       'pumping_wrapper.f90',
-      'river.cpp',
-      'river_wrapper.f90',
       'simulation.cpp',
       'simulation_settings.cpp',
       'simulation_settings_wrapper.f90',

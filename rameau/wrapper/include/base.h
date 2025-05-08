@@ -153,4 +153,10 @@ class CMeteo : public AbstractObject {
         CMeteo(bool alloc=true) : AbstractObject(id_object, alloc) {};
 };
 
+class CRiver : public AbstractObject {
+    static const int id_object = 17;
+    public:
+        CRiver(bool alloc=true) : AbstractObject(id_object, alloc) {};
+};
+
 #endif

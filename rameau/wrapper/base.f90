@@ -35,6 +35,7 @@ module wrapper_base
     use mod_groundwater_reservoir, only: groundwater_reservoir
     use mod_spinup_settings, only: spinup_settings
     use mod_meteo, only: meteo
+    use mod_river, only: river
 
     use mod_utils_strings
 
@@ -99,6 +100,8 @@ contains
             allocate(spinup_settings::ptr)
         case(16)
             allocate(meteo::ptr)
+        case(17)
+            allocate(river::ptr)
         end select
     end subroutine
   
@@ -141,6 +144,8 @@ contains
             ptr = c_loc(var)
         type is (meteo)
             ptr = c_loc(var)
+        type is (river)
+            ptr = c_loc(var)
         end select
     end subroutine
 
@@ -182,6 +187,8 @@ contains
             call c_f_pointer(ptr, var)
         type is (meteo)
             call c_f_pointer(ptr, var)
+        type is (river)
+            call c_f_pointer(ptr, var)
         end select
         deallocate(var)
     end subroutine
@@ -218,6 +225,16 @@ contains
             case(0)
                 var%h = val
             end select
+        type is (river)
+            call c_f_pointer(ptr, var)
+            select case(val_id)
+            case(0)
+                var%area_corr = val
+            case(1)
+                var%area_cum = val
+            case(2)
+                var%weight = val
+            end select
         end select
     end subroutine
 
@@ -252,6 +269,16 @@ contains
             select case(val_id)
             case(0)
                 val = var%h
+            end select
+        type is (river)
+            call c_f_pointer(ptr, var)
+            select case(val_id)
+            case(0)
+                val = var%area_corr
+            case(1)
+                val = var%area_cum
+            case(2)
+                val = var%weight
             end select
         end select
     end subroutine
@@ -504,6 +531,24 @@ contains
                     call var%ending_date%init(var_val)
                 end select
             end select
+        type is (river)
+            call c_f_pointer(ptr, var)
+            select type(var_val)
+            type is (parameter)
+                call c_f_pointer(val, var_val)
+                select case(val_id)
+                case(0)
+                    var%area = var_val
+                    var%area%bounds = .false.
+                case(1)
+                    var%minimum_riverflow = var_val
+                    var%minimum_riverflow%bounds = .false.
+                case(2)
+                    var%concentration%time = var_val
+                case(3)
+                    var%propagation%time = var_val
+                end select
+            end select
         end select
     end subroutine
 
@@ -624,6 +669,22 @@ contains
                     var_val => var%starting_date%date
                 case(1)
                     var_val => var%ending_date%date
+                end select
+                val = c_loc(var_val)
+            end select
+        type is (river)
+            call c_f_pointer(ptr, var)
+            select type(var_val)
+            type is (parameter)
+                select case(val_id)
+                case(0)
+                    var_val => var%area
+                case(1)
+                    var_val => var%minimum_riverflow
+                case(2)
+                    var_val => var%concentration%time
+                case(3)
+                    var_val => var%propagation%time
                 end select
                 val = c_loc(var_val)
             end select
@@ -806,6 +867,14 @@ contains
                 allocate(var%weights(val_len))
                 var%weights = val
             end select
+        type is (river)
+            call c_f_pointer(ptr, var)
+            select case(val_id)
+            case(0)
+                if (allocated(var%obslim)) deallocate(var%obslim)
+                allocate(var%obslim(val_len))
+                var%obslim = val
+            end select
         end select
     end subroutine
 
@@ -850,6 +919,14 @@ contains
                     val = var%weights
                 endif
             end select
+        type is (river)
+            call c_f_pointer(ptr, var)
+            select case(val_id)
+            case(0)
+                if (allocated(var%obslim)) then
+                    val = var%obslim
+                endif
+            end select
         end select
     end subroutine
 
@@ -870,6 +947,12 @@ contains
                 val_len = size(var%zones)
             case(1)
                 val_len = size(var%weights)
+            end select
+        type is (river)
+            call c_f_pointer(ptr, var)
+            select case(val_id)
+            case(0)
+                val_len = 2
             end select
         end select
     end subroutine
