@@ -16,6 +16,9 @@
 !
 module wrapper_base
     use iso_c_binding
+
+    use datetime_module
+
     use mod_simulation, only: simulation
     use mod_opti_simulation, only: opti_simulation
     use mod_forecast_simulation, only: forecast_simulation
@@ -29,6 +32,9 @@ module wrapper_base
     use mod_overflow, only: overflow
     use mod_snow_correction, only: snow_correction
     use mod_storage, only: storage
+    use mod_groundwater_reservoir, only: groundwater_reservoir
+    use mod_spinup_settings, only: spinup_settings
+    use mod_meteo, only: meteo
 
     use mod_utils_strings
 
@@ -85,6 +91,14 @@ contains
             allocate(snow_correction::ptr)
         case(12)
             allocate(storage::ptr)
+        case(13)
+            allocate(datetime::ptr)
+        case(14)
+            allocate(groundwater_reservoir::ptr)
+        case(15)
+            allocate(spinup_settings::ptr)
+        case(16)
+            allocate(meteo::ptr)
         end select
     end subroutine
   
@@ -119,6 +133,14 @@ contains
             ptr = c_loc(var)
         type is (storage)
             ptr = c_loc(var)
+        type is (datetime)
+            ptr = c_loc(var)
+        type is (groundwater_reservoir)
+            ptr = c_loc(var)
+        type is (spinup_settings)
+            ptr = c_loc(var)
+        type is (meteo)
+            ptr = c_loc(var)
         end select
     end subroutine
 
@@ -152,6 +174,14 @@ contains
             call c_f_pointer(ptr, var)
         type is (storage)
             call c_f_pointer(ptr, var)
+        type is (datetime)
+            call c_f_pointer(ptr, var)
+        type is (groundwater_reservoir)
+            call c_f_pointer(ptr, var)
+        type is (spinup_settings)
+            call c_f_pointer(ptr, var)
+        type is (meteo)
+            call c_f_pointer(ptr, var)
         end select
         deallocate(var)
     end subroutine
@@ -182,6 +212,12 @@ contains
             case(0)
                 var%halflife = val
             end select
+        type is (groundwater_reservoir)
+            call c_f_pointer(ptr, var)
+            select case(val_id)
+            case(0)
+                var%h = val
+            end select
         end select
     end subroutine
 
@@ -211,6 +247,12 @@ contains
             case(0)
                 val = var%halflife
             end select
+        type is (groundwater_reservoir)
+            call c_f_pointer(ptr, var)
+            select case(val_id)
+            case(0)
+                val = var%h
+            end select
         end select
     end subroutine
 
@@ -230,6 +272,12 @@ contains
             case(0)
                 var%sameas = val
             end select
+        type is (spinup_settings)
+            call c_f_pointer(ptr, var)
+            select case(val_id)
+            case(0)
+                var%cycles = val
+            end select
         end select
     end subroutine
 
@@ -248,6 +296,12 @@ contains
             select case(val_id)
             case(0)
                 val = var%sameas
+            end select
+        type is (spinup_settings)
+            call c_f_pointer(ptr, var)
+            select case(val_id)
+            case(0)
+                val = var%cycles
             end select
         end select
     end subroutine
@@ -418,6 +472,38 @@ contains
                     var%coefficient = var_val
                 end select
             end select
+        type is (groundwater_reservoir)
+            call c_f_pointer(ptr, var)
+            select type(var_val)
+            type is (parameter)
+                call c_f_pointer(val, var_val)
+                select case(val_id)
+                case(0)
+                    var%halflife%tbaseflow = var_val
+                case(1)
+                    var%halflife%tdrain = var_val
+                case(2)
+                    var%exchanges = var_val
+                end select
+            type is (overflow)
+                call c_f_pointer(val, var_val)
+                select case(val_id)
+                case(0)
+                    var%overflow = var_val
+                end select
+            end select
+        type is (spinup_settings)
+            call c_f_pointer(ptr, var)
+            select type(var_val)
+            type is (datetime)
+                call c_f_pointer(val, var_val)
+                select case(val_id)
+                case(0)
+                    call var%starting_date%init(var_val)
+                case(1)
+                    call var%ending_date%init(var_val)
+                end select
+            end select
         end select
     end subroutine
 
@@ -506,6 +592,38 @@ contains
                 select case(val_id)
                 case(0)
                     var_val => var%coefficient
+                end select
+                val = c_loc(var_val)
+            end select
+        type is (groundwater_reservoir)
+            call c_f_pointer(ptr, var)
+            select type(var_val)
+            type is (parameter)
+                select case(val_id)
+                case(0)
+                    var_val => var%halflife%tbaseflow
+                case(1)
+                    var_val => var%halflife%tdrain
+                case(2)
+                    var_val => var%exchanges
+                end select
+                val = c_loc(var_val)
+            type is (overflow)
+                select case(val_id)
+                case(0)
+                    var_val => var%overflow
+                end select
+                val = c_loc(var_val)
+            end select
+        type is (spinup_settings)
+            call c_f_pointer(ptr, var)
+            select type(var_val)
+            type is (datetime)
+                select case(val_id)
+                case(0)
+                    var_val => var%starting_date%date
+                case(1)
+                    var_val => var%ending_date%date
                 end select
                 val = c_loc(var_val)
             end select
@@ -643,6 +761,115 @@ contains
             select case(val_id)
             case(0)
                 val_len = len(var%loss)
+            end select
+        end select
+    end subroutine
+
+    subroutine wrapper_set_vector_int(ptr, ptr_id, val_len, val, val_id) bind(c)
+        type(c_ptr), intent(in) :: ptr
+        integer(c_int), intent(in) :: ptr_id
+        integer(c_int), intent(in) :: val_len
+        integer(c_int), intent(in) :: val(val_len)
+        integer(c_int), intent(in) :: val_id
+
+        class(*), pointer :: var
+
+        call wrapper_allocate_pointer(var, ptr_id)
+        select type(var)
+        type is (meteo)
+            call c_f_pointer(ptr, var)
+            select case(val_id)
+            case(0)
+                if (allocated(var%zones)) deallocate(var%zones)
+                allocate(var%zones(val_len))
+                var%zones = val
+            end select
+        end select
+    end subroutine
+
+    subroutine wrapper_set_vector_float(ptr, ptr_id, val_len, val, val_id) bind(c)
+        type(c_ptr), intent(in) :: ptr
+        integer(c_int), intent(in) :: ptr_id
+        integer(c_int), intent(in) :: val_len
+        real(c_float), intent(in) :: val(val_len)
+        integer(c_int), intent(in) :: val_id
+
+        class(*), pointer :: var
+
+        call wrapper_allocate_pointer(var, ptr_id)
+        select type(var)
+        type is (meteo)
+            call c_f_pointer(ptr, var)
+            select case(val_id)
+            case(0)
+                if (allocated(var%weights)) deallocate(var%weights)
+                allocate(var%weights(val_len))
+                var%weights = val
+            end select
+        end select
+    end subroutine
+
+    subroutine wrapper_get_vector_int(ptr, ptr_id, val_len, val, val_id) bind(c)
+        type(c_ptr), intent(in) :: ptr
+        integer(c_int), intent(in) :: ptr_id
+        integer(c_int), intent(in) :: val_len
+        integer(c_int), intent(out) :: val(val_len)
+        integer(c_int), intent(in) :: val_id
+
+        class(*), pointer :: var
+
+        call wrapper_allocate_pointer(var, ptr_id)
+        select type(var)
+        type is (meteo)
+            call c_f_pointer(ptr, var)
+            select case(val_id)
+            case(0)
+                if (allocated(var%zones)) then
+                    val = var%zones
+                endif
+            end select
+        end select
+    end subroutine
+
+    subroutine wrapper_get_vector_float(ptr, ptr_id, val_len, val, val_id) bind(c)
+        type(c_ptr), intent(in) :: ptr
+        integer(c_int), intent(in) :: ptr_id
+        integer(c_int), intent(in) :: val_len
+        real(c_float), intent(out) :: val(val_len)
+        integer(c_int), intent(in) :: val_id
+
+        class(*), pointer :: var
+
+        call wrapper_allocate_pointer(var, ptr_id)
+        select type(var)
+        type is (meteo)
+            call c_f_pointer(ptr, var)
+            select case(val_id)
+            case(0)
+                if (allocated(var%weights)) then
+                    val = var%weights
+                endif
+            end select
+        end select
+    end subroutine
+
+    subroutine wrapper_get_vector_size(ptr, ptr_id, val_len, val_id) bind(c)
+        type(c_ptr), intent(in) :: ptr
+        integer(c_int), intent(in) :: ptr_id
+        integer(c_int), intent(out) :: val_len
+        integer(c_int), intent(in) :: val_id
+
+        class(*), pointer :: var
+
+        call wrapper_allocate_pointer(var, ptr_id)
+        select type(var)
+        type is (meteo)
+            call c_f_pointer(ptr, var)
+            select case(val_id)
+            case(0)
+                val_len = size(var%zones)
+            case(1)
+                val_len = size(var%weights)
             end select
         end select
     end subroutine

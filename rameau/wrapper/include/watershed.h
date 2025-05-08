@@ -17,14 +17,12 @@ Rameau. If not, see <https://www.gnu.org/licenses/>.
 */
 #include "base.h"
 #include "river.h"
-#include "base.h"
 #include "thornthwaite_reservoir.h"
 #include "progressive_reservoir.h"
 #include "transfer_reservoir.h"
 #include "snow_reservoir.h"
 #include "pumping.h"
 #include "groundwater.h"
-#include "meteo.h"
 #include <nanobind/stl/string.h>
 
 class CWatershed {

@@ -16,15 +16,11 @@ You should have received a copy of the GNU General Public License along with
 Rameau. If not, see <https://www.gnu.org/licenses/>.
 */
 #include <nanobind/nanobind.h>
-#include "datetime_f.h"
-#include <ctime>
-#include <iostream>
+#include "base.h"
 
 namespace nb = nanobind;
 using namespace nb::literals;
 
-extern "C" void datetime_alloc(void *ptr);
-extern "C" void datetime_dealloc(void *ptr);
 extern "C" void datetime_get_datetime(void *ptr, int *year,
         int *month, int *day, int *hour,
         int *minute, int *second, int *millisecond
@@ -33,18 +29,6 @@ extern "C" void datetime_set_datetime(void *ptr, int *year,
         int *month, int *day, int *hour,
         int *minute, int *second, int *millisecond
     );
-
-CDatetime_f::CDatetime_f(bool alloc) : _alloc {alloc} {
-    if (_alloc) {
-        datetime_alloc(&_ptr);
-    }
-}
-
-CDatetime_f::~CDatetime_f() {
-    if (_alloc) {
-        datetime_dealloc(&_ptr);
-    }
-}
 
 datetime CDatetime_f::getDatetime() {
     datetime date;
@@ -72,11 +56,4 @@ void CDatetime_f::setDatetime(datetime &tp) {
         &tp["year"], &tp["month"], &tp["day"],
         &tp["hour"], &tp["minute"], &tp["second"], 0
     );
-}
-
-void init_datetime_f(nb::module_ &m) {
-    nb::class_<CDatetime_f>(m, "CDatetime_f")
-        .def(nb::init<bool>(), "alloc"_a = true)
-        .def("getDatetime", &CDatetime_f::getDatetime)
-        .def("setDatetime", &CDatetime_f::setDatetime);
 }

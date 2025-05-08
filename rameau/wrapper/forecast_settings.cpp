@@ -17,7 +17,7 @@ Rameau. If not, see <https://www.gnu.org/licenses/>.
 */
 #include <nanobind/nanobind.h>
 #include "forecast_settings.h"
-#include "datetime_f.h"
+#include "base.h"
 #include "helpers_timedelta.h"
 
 namespace nb = nanobind;

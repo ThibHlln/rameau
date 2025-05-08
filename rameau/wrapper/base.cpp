@@ -15,14 +15,8 @@ PARTICULAR PURPOSE. See the GNU General Public License for more details.
 You should have received a copy of the GNU General Public License along with
 Rameau. If not, see <https://www.gnu.org/licenses/>.
 */
-#include <nanobind/nanobind.h>
-#include <iostream>
-
 #include "base.h"
-
-namespace nb = nanobind;
-using namespace nb::literals;
-using namespace std;
+#include <type_traits>
 
 AbstractObject::AbstractObject(int id_object, bool alloc = true) {
     _alloc = alloc;
@@ -38,34 +32,44 @@ AbstractObject::~AbstractObject() {
     }
 }
 
-float AbstractObject::getFloat(int id_val) {
-    float val;
-    wrapper_get_float(&_ptr, &_id_object, &val, &id_val);
+template <typename T> T AbstractObject::getScalar(int val_id) {
+    T val;
+    if constexpr (std::is_same<T, float>::value) {
+        wrapper_get_float(&_ptr, &_id_object, &val, &val_id);
+    } else if constexpr (std::is_same<T, int>::value) {
+        wrapper_get_int(&_ptr, &_id_object, &val, &val_id);
+    } else if constexpr (std::is_same<T, bool>::value) {
+        wrapper_get_bool(&_ptr, &_id_object, &val, &val_id);
+    } else if constexpr (std::is_same<T, string>::value) {
+        int val_len;
+        wrapper_get_string_size(&_ptr, &_id_object, &val_len, &val_id);
+        char* s = (char *)malloc((val_len + 1) * sizeof(char));
+        wrapper_get_string(&_ptr, &_id_object, &val_len, s, &val_id);
+        val = s;
+        free(s);
+    } else if constexpr (std::is_same<T, datetime>::value) {
+        CDatetime_f date_f(false);
+        wrapper_get_derived_type(&_ptr, &_id_object, &date_f._ptr, &date_f._id_object, &val_id);
+        val = date_f.getDatetime();
+    }
     return val;
 }
 
-void AbstractObject::setFloat(float &val, int id_val) {
-    wrapper_set_float(&_ptr, &_id_object, &val, &id_val);
-}
-
-int AbstractObject::getInt(int id_val) {
-    int val;
-    wrapper_get_int(&_ptr, &_id_object, &val, &id_val);
-    return val;
-}
-
-void AbstractObject::setInt(int &val, int id_val) {
-    wrapper_set_int(&_ptr, &_id_object, &val, &id_val);
-}
-
-bool AbstractObject::getBool(int id_val) {
-    bool val;
-    wrapper_get_bool(&_ptr, &_id_object, &val, &id_val);
-    return val;
-}
-
-void AbstractObject::setBool(bool &val, int id_val) {
-    wrapper_set_bool(&_ptr, &_id_object, &val, &id_val);
+template <typename T> void AbstractObject::setScalar(T &val, int val_id) {
+    if constexpr (std::is_same<T, float>::value) {
+        wrapper_set_float(&_ptr, &_id_object, &val, &val_id);
+    } else if constexpr (std::is_same<T, int>::value) {
+        wrapper_set_int(&_ptr, &_id_object, &val, &val_id);
+    } else if constexpr (std::is_same<T, bool>::value) {
+        wrapper_set_bool(&_ptr, &_id_object, &val, &val_id);
+    } else if constexpr (std::is_same<T, string>::value) {
+        int d = val.length();
+        wrapper_set_string(&_ptr, &_id_object, &d, val.data(), &val_id);
+    } else if constexpr (std::is_same<T, datetime>::value) {
+        CDatetime_f date_f(true);
+        date_f.setDatetime(val);
+        wrapper_set_derived_type(&_ptr, &_id_object, &date_f._ptr, &date_f._id_object, &val_id);
+    }
 }
 
 template <typename T> T AbstractObject::getDerivedType(int val_id) {
@@ -78,35 +82,49 @@ template <typename T> void AbstractObject::setDerivedType(T &val, int val_id) {
     wrapper_set_derived_type(&_ptr, &_id_object, &val._ptr, &val._id_object, &val_id);
 }
 
-void AbstractObject::setString(std::string &val, int val_id) {
-    int d = val.length();
-    wrapper_set_string(&_ptr, &_id_object, &d, val.data(), &val_id);
+template <typename T> void AbstractObject::setVector(vector<T> &val, int val_id) {
+    int val_len = val.size();
+    if constexpr (std::is_same<T, int>::value) {
+        wrapper_set_vector_int(&_ptr, &_id_object, &val_len, val.data(), &val_id);
+    } else if constexpr (std::is_same<T, float>::value) {
+        wrapper_set_vector_float(&_ptr, &_id_object, &val_len, val.data(), &val_id);
+    }
 }
 
-std::string AbstractObject::getString(int val_id) {
+template <typename T> vector<T> AbstractObject::getVector(int val_id) {
     int val_len;
-    wrapper_get_string_size(&_ptr, &_id_object, &val_len, &val_id);
-    char* val = (char *)malloc((val_len + 1) * sizeof(char));
-    wrapper_get_string(&_ptr, &_id_object, &val_len, val, &val_id);
-    std::string s = val;
-    free(val);
-    return s;
+    wrapper_get_vector_size(&_ptr, &_id_object, &val_len, &val_id);
+    vector<T> val(val_len);
+    if constexpr (std::is_same<T, int>::value) {
+        wrapper_get_vector_int(&_ptr, &_id_object, &val_len, val.data(), &val_id);
+    } else if constexpr (std::is_same<T, float>::value) {
+        wrapper_get_vector_float(&_ptr, &_id_object, &val_len, val.data(), &val_id);
+    }
+    return val;
 }
 
 void init_abstract_object(nb::module_ &m) {
     nb::class_<AbstractObject>(m, "AbstractObject")
-        .def("getFloat", &AbstractObject::getFloat)
-        .def("setFloat", &AbstractObject::setFloat)
-        .def("getInt", &AbstractObject::getInt)
-        .def("setInt", &AbstractObject::setInt)
-        .def("getBool", &AbstractObject::getBool)
-        .def("setBool", &AbstractObject::setBool)
+        .def("getFloat", &AbstractObject::getScalar<float>)
+        .def("setFloat", &AbstractObject::setScalar<float>)
+        .def("getInt", &AbstractObject::getScalar<int>)
+        .def("setInt", &AbstractObject::setScalar<int>)
+        .def("getBool", &AbstractObject::getScalar<bool>)
+        .def("setBool", &AbstractObject::setScalar<bool>)
         .def("getParameter", &AbstractObject::getDerivedType<CParameter>)
         .def("setParameter", &AbstractObject::setDerivedType<CParameter>)
         .def("getForecastParameter", &AbstractObject::getDerivedType<CForecastParameter>)
         .def("setForecastParameter", &AbstractObject::setDerivedType<CForecastParameter>)
-        .def("getString", &AbstractObject::getString)
-        .def("setString", &AbstractObject::setString);
+        .def("getOverflowParameters", &AbstractObject::getDerivedType<COverflow>)
+        .def("setOverflowParameters", &AbstractObject::setDerivedType<COverflow>)
+        .def("getDatetime", &AbstractObject::getScalar<datetime>)
+        .def("setDatetime", &AbstractObject::setScalar<datetime>)
+        .def("getVectorInt", &AbstractObject::getVector<int>)
+        .def("setVectorInt", &AbstractObject::setVector<int>)
+        .def("getVectorFloat", &AbstractObject::getVector<float>)
+        .def("setVectorFloat", &AbstractObject::setVector<float>)
+        .def("getString", &AbstractObject::getScalar<string>)
+        .def("setString", &AbstractObject::setScalar<string>);
     nb::class_<CParameter, AbstractObject>(m, "CParameter")
         .def(nb::init<bool>(), "alloc"_a = true);
     nb::class_<CCorrection, AbstractObject>(m, "CCorrection")
@@ -126,5 +144,16 @@ void init_abstract_object(nb::module_ &m) {
     nb::class_<CSnowCorrection, AbstractObject>(m, "CSnowCorrection")
         .def(nb::init<bool>(), "alloc"_a = true);
     nb::class_<CStorage, AbstractObject>(m, "CStorage")
+        .def(nb::init<bool>(), "alloc"_a = true);
+    nb::class_<CDatetime_f, AbstractObject>(m, "CDatetime_f")
+        .def(nb::init<bool>(), "alloc"_a = true)
+        .def("getDatetime", &CDatetime_f::getDatetime)
+        .def("setDatetime", &CDatetime_f::setDatetime);
+    nb::class_<CGroundwaterReservoir, AbstractObject>(m, "CGroundwaterReservoir")
+        .def(nb::init<bool>(), "alloc"_a = true)
+        .def("transfer", &CGroundwaterReservoir::transfer);
+    nb::class_<CSpinupSettings, AbstractObject>(m, "CSpinupSettings")
+        .def(nb::init<bool>(), "alloc"_a = true);
+    nb::class_<CMeteo, AbstractObject>(m, "CMeteo")
         .def(nb::init<bool>(), "alloc"_a = true);
 }

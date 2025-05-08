@@ -100,3 +100,22 @@ class _StrDescriptor(_AbstractDescriptor):
     def __set__(self, instance, value) -> None:
         instance._m.setString(value, self._id)
 
+class _VectorDescriptor(_AbstractDescriptor):
+    """
+    Vector descriptor.
+    """
+    def __init__(self, id, obj, doc=None) -> None:
+        super().__init__(id, list, doc=doc)
+        self._obj = obj
+
+    def __get__(self, instance, type=None):
+        if self._obj == int:
+            return instance._m.getVectorInt(self._id)
+        elif self._obj == float:
+            return instance._m.getVectorFloat(self._id)
+    
+    def __set__(self, instance, value) -> None:
+        if self._obj == int:
+            instance._m.setVectorInt(value, self._id)
+        elif self._obj == float:
+            instance._m.setVectorFloat(value, self._id)

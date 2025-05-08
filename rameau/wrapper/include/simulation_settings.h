@@ -17,7 +17,7 @@ Rameau. If not, see <https://www.gnu.org/licenses/>.
 */
 #ifndef SIMULATIONSETTINGS
 #define SIMULATIONSETTINGS
-#include "spinup_settings.h"
+#include "base.h"
 
 class CSimulationSettings {
     private:

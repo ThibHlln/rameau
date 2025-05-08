@@ -17,25 +17,10 @@
 module wrapper_datetime
     use iso_c_binding
     use datetime_module
-    use, intrinsic :: iso_fortran_env, only: real64
 
     implicit none
 
 contains
-
-    subroutine datetime_alloc(ptr) bind(c)
-        type(c_ptr), intent(out) :: ptr
-        type(datetime), pointer :: t
-        allocate(t)
-        ptr = c_loc(t)
-    end subroutine
-  
-    subroutine datetime_dealloc(ptr) bind(c)
-        type(c_ptr), intent(in) :: ptr
-        type(datetime), pointer :: t
-        call c_f_pointer(ptr, t)
-        deallocate(t)
-    end subroutine
 
     subroutine datetime_get_datetime( &
         ptr, year, month, day, hour, minute, second, millisecond) bind(c)

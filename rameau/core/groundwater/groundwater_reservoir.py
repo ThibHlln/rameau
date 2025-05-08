@@ -20,14 +20,17 @@ Groundwater reservoir.
 
 from typing import Union, Optional
 
+from sqlalchemy import Over
+
 from rameau.wrapper import CGroundwaterReservoir
 
 from rameau.core.parameter import Parameter
 from rameau.core import OverflowParameters
 from rameau.core._abstract_wrapper import AbstractWrapper
+from rameau.core._descriptor import _DerivedTypeDecriptor, _FloatDescriptor
 
 from rameau._typing import ParameterType
-from rameau.core._utils import _build_type, wrap_property, _build_parameter
+from rameau.core._utils import _build_type, _build_parameter
 
 class GroundwaterReservoir(AbstractWrapper):
     """Groundwater reservoir.
@@ -53,6 +56,13 @@ class GroundwaterReservoir(AbstractWrapper):
         "halflife_baseflow", "halflife_drainage", "exchanges", "overflow"
     )
     _c_class = CGroundwaterReservoir
+    halflife_baseflow: Parameter = _DerivedTypeDecriptor(0, Parameter) # type: ignore
+    halflife_drainage: Parameter = _DerivedTypeDecriptor(1, Parameter) # type: ignore
+    exchanges: Parameter = _DerivedTypeDecriptor(2, Parameter) # type: ignore
+    overflow: OverflowParameters = _DerivedTypeDecriptor(0, OverflowParameters) # type: ignore
+    h: float = _FloatDescriptor(
+        0, doc="Groundwater reservoir level (mm)."
+    ) #type: ignore
 
     def __init__(
             self,
@@ -74,56 +84,6 @@ class GroundwaterReservoir(AbstractWrapper):
             self.overflow = _build_type(overflow, OverflowParameters)
         
         self.h = h
-    
-    @property
-    @wrap_property(Parameter)
-    def halflife_baseflow(self) -> Parameter:
-        return self._m.getHalflifeBaseflow()
-
-    @halflife_baseflow.setter
-    def halflife_baseflow(self, v: Parameter) -> None:
-        self._m.setHalflifeBaseflow(v._m)
-
-    @property
-    @wrap_property(Parameter)
-    def halflife_drainage(self) -> Parameter:
-        return self._m.getHalflifeDrainage()
-
-    @halflife_drainage.setter
-    def halflife_drainage(self, v: Parameter) -> None:
-        self._m.setHalflifeDrainage(v._m)
-
-    @property
-    @wrap_property(Parameter)
-    def exchanges(self) -> Parameter:
-        return self._m.getExchanges()
-
-    @exchanges.setter
-    def exchanges(self, v: Parameter) -> None:
-        self._m.setExchanges(v._m)
-
-    @property
-    @wrap_property(OverflowParameters)
-    def overflow(self) -> OverflowParameters:
-        return self._m.getOverflow()
-
-    @overflow.setter
-    def overflow(self, v: OverflowParameters) -> None:
-        self._m.setOverflow(v._m)
-
-    @property
-    def h(self) -> float:
-        """Groundwater reservoir level (mm).
-
-        Returns
-        -------
-        `float`
-        """
-        return self._m.getH()
-
-    @h.setter
-    def h(self, v: float) -> None:
-        self._m.setH(v)
     
     def transfer(
             self,

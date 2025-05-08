@@ -19,12 +19,14 @@ Collection of meteorological parameters.
 """
 
 from __future__ import annotations
-from typing import Union
+from typing import Union, Sequence
 import numpy as np
+from numpy.typing import NDArray
 
 from rameau.wrapper import CMeteo
 
 from rameau.core._abstract_wrapper import AbstractWrapper
+from rameau.core._descriptor import _VectorDescriptor
 
 class Meteo(AbstractWrapper):
     """Collection of meteorological parameters to calculate meteorological
@@ -47,55 +49,33 @@ class Meteo(AbstractWrapper):
 
     _computed_attributes = "columns", "weights"
     _c_class = CMeteo
+    columns: list = _VectorDescriptor(
+        0, int, "Column numbers of meteorological input data text files."
+    ) # type: ignore
+    weights: list = _VectorDescriptor(
+        0, float, "Weights to be applied to each meteorological time series."
+    ) # type: ignore
 
     def __init__(
-            self,
-            columns: Union[list[int],  np.ndarray[int]] ,
-            weights: Union[list[float], np.ndarray[float]]
-        ) -> None: 
+        self,
+        columns: Sequence,
+        weights: Sequence
+    ) -> None: 
         self._init_c()
 
         if isinstance(columns, list):
-            self.columns = columns
+            self.columns = list(map(int, columns))
         elif isinstance(columns, np.ndarray):
-            self.columns = columns.tolist()
+            self.columns = list(map(int, columns.tolist()))
         else:
             raise TypeError(f"Type {type(columns)} not allowed.")
 
         if isinstance(weights, list):
-            self.weights = weights
+            self.weights = list(map(float, weights))
         elif isinstance(weights, np.ndarray):
-            self.weights = weights.tolist()
+            self.weights = list(map(float, weights.tolist()))
         else:
             raise TypeError(f"Type {type(weights)} not allowed.")
         
         if len(columns) != len(weights):
             raise ValueError("Inconsistent sizes between weights and column.")
-        
-    @property
-    def columns(self) -> list:
-        """Column numbers of meteorological input data text files.
-
-        Returns
-        -------
-        `list`
-        """
-        return self._m.getColumns()
-
-    @columns.setter
-    def columns(self, v: list) -> None:
-        self._m.setColumns(v)
-
-    @property
-    def weights(self) -> list:
-        """Weights to be applied to each meteorological time series.
-
-        Returns
-        -------
-        `list`
-        """
-        return self._m.getWeights()
-
-    @weights.setter
-    def weights(self, v: list) -> None:
-        self._m.setWeights(v)

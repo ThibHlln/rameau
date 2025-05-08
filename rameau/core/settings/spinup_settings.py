@@ -25,6 +25,7 @@ from rameau.wrapper import CSpinupSettings
 
 from rameau.core._abstract_wrapper import AbstractWrapper
 from rameau.core._utils import _get_datetime, _set_datetime
+from rameau.core._descriptor import _IntDescriptor
 
 class SpinupSettings(AbstractWrapper):
     """Spinup settings.
@@ -130,6 +131,7 @@ class SpinupSettings(AbstractWrapper):
 
     _computed_attributes = "cycles", "starting_date", "ending_date"
     _c_class = CSpinupSettings
+    cycles: int = _IntDescriptor(0, "Number of spinup cycles.") #type: ignore
 
     def __init__(
             self,
@@ -160,12 +162,12 @@ class SpinupSettings(AbstractWrapper):
         -------
         `datetime.datetime`
         """
-        return self._m.getStartingDate()
+        return self._m.getDatetime(0)
 
     @starting_date.setter
     @_set_datetime
     def starting_date(self, v: datetime.datetime) -> None:
-        self._m.setStartingDate(v)
+        self._m.setDatetime(v, 0)
 
     @property
     @_get_datetime
@@ -176,23 +178,9 @@ class SpinupSettings(AbstractWrapper):
         -------
         `datetime.datetime`
         """
-        return self._m.getEndingDate()
+        return self._m.getDatetime(1)
 
     @ending_date.setter
     @_set_datetime
     def ending_date(self, v: datetime.datetime) -> None:
-        self._m.setEndingDate(v)
-
-    @property
-    def cycles(self) -> int:
-        """Number of spinup cycles.
-
-        Returns
-        -------
-        `int`
-        """
-        return self._m.getCycles()
-
-    @cycles.setter
-    def cycles(self, v: int) -> None:
-        self._m.setCycles(v)
+        self._m.setDatetime(v, 1)
