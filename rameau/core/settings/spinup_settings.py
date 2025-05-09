@@ -25,7 +25,7 @@ from rameau.wrapper import CSpinupSettings
 
 from rameau.core._abstract_wrapper import AbstractWrapper
 from rameau.core._utils import _get_datetime, _set_datetime
-from rameau.core._descriptor import _IntDescriptor
+from rameau.core._descriptor import _IntDescriptor, _DatetimeDescriptor
 
 class SpinupSettings(AbstractWrapper):
     """Spinup settings.
@@ -132,13 +132,19 @@ class SpinupSettings(AbstractWrapper):
     _computed_attributes = "cycles", "starting_date", "ending_date"
     _c_class = CSpinupSettings
     cycles: int = _IntDescriptor(0, "Number of spinup cycles.") #type: ignore
+    starting_date: datetime.datetime = _DatetimeDescriptor(
+        0, "Starting date of the initialisation period."
+    ) #type: ignore
+    ending_date: datetime.datetime = _DatetimeDescriptor(
+        1, "Ending date of the initialisation period."
+    ) #type: ignore
 
     def __init__(
-            self,
-            cycles: int = 0,
-            starting_date: Optional[datetime.datetime] = None,
-            ending_date: Optional[datetime.datetime] = None
-        ) -> None: 
+        self,
+        cycles: int = 0,
+        starting_date: Optional[datetime.datetime] = None,
+        ending_date: Optional[datetime.datetime] = None
+    ) -> None: 
         self._init_c()
 
         self.cycles = cycles
@@ -152,35 +158,3 @@ class SpinupSettings(AbstractWrapper):
             self.ending_date = ending_date
         else:
             self.ending_date = datetime.datetime(9999, 12, 31)
-
-    @property
-    @_get_datetime
-    def starting_date(self) -> datetime.datetime:
-        """Starting date of the initialisation period.
-
-        Returns
-        -------
-        `datetime.datetime`
-        """
-        return self._m.getDatetime(0)
-
-    @starting_date.setter
-    @_set_datetime
-    def starting_date(self, v: datetime.datetime) -> None:
-        self._m.setDatetime(v, 0)
-
-    @property
-    @_get_datetime
-    def ending_date(self) -> datetime.datetime:
-        """Ending date of the initialisation period.
-
-        Returns
-        -------
-        `datetime.datetime`
-        """
-        return self._m.getDatetime(1)
-
-    @ending_date.setter
-    @_set_datetime
-    def ending_date(self, v: datetime.datetime) -> None:
-        self._m.setDatetime(v, 1)
