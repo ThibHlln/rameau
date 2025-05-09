@@ -231,4 +231,11 @@ class CThornthwaiteReservoir : public AbstractObject{
         CThornthwaiteReservoir(bool alloc=true) : AbstractObject(id_object, alloc) {};
         nb::dict production(float rain, float pet);
 };
+
+class CProgressiveReservoir : public AbstractObject{
+    static const int id_object = 29;
+    public:
+        CProgressiveReservoir(bool alloc=true) : AbstractObject(id_object, alloc) {};
+        nb::dict production(float rain, float pet);
+};
 #endif

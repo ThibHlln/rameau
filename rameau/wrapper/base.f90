@@ -46,6 +46,7 @@ module wrapper_base
     use mod_pumping_reservoir, only: pumping_reservoir
     use mod_pumping, only: pumping
     use mod_thornthwaite_reservoir, only: thornthwaite_reservoir
+    use mod_edijatno_reservoir, only: edijatno_reservoir
 
     use mod_utils_strings
 
@@ -134,6 +135,8 @@ contains
             allocate(pumping::ptr)
         case(28)
             allocate(thornthwaite_reservoir::ptr)
+        case(29)
+            allocate(edijatno_reservoir::ptr)
         end select
     end subroutine
   
@@ -201,6 +204,8 @@ contains
             ptr = c_loc(var)
         type is (thornthwaite_reservoir)
             ptr = c_loc(var)
+        type is (edijatno_reservoir)
+            ptr = c_loc(var)
         end select
     end subroutine
 
@@ -265,6 +270,8 @@ contains
         type is (pumping)
             call c_f_pointer(ptr, var)
         type is (thornthwaite_reservoir)
+            call c_f_pointer(ptr, var)
+        type is (edijatno_reservoir)
             call c_f_pointer(ptr, var)
         end select
         deallocate(var)
@@ -378,6 +385,12 @@ contains
             case(0)
                 var%sw = val
             end select
+        type is (edijatno_reservoir)
+            call c_f_pointer(ptr, var)
+            select case(val_id)
+            case(0)
+                var%sw = val
+            end select
         end select
     end subroutine
 
@@ -484,6 +497,12 @@ contains
                 val = var%gm_pump_gw
             end select
         type is (thornthwaite_reservoir)
+            call c_f_pointer(ptr, var)
+            select case(val_id)
+            case(0)
+                val = var%sw
+            end select
+        type is (edijatno_reservoir)
             call c_f_pointer(ptr, var)
             select case(val_id)
             case(0)
@@ -634,6 +653,12 @@ contains
             case(0)
                 var%verbose = val
             end select
+        type is (edijatno_reservoir)
+            call c_f_pointer(ptr, var)
+            select case(val_id)
+            case(0)
+                var%pet_decrease = val
+            end select
         end select
     end subroutine
 
@@ -692,6 +717,12 @@ contains
             select case(val_id)
             case(0)
                 val = var%verbose
+            end select
+        type is (edijatno_reservoir)
+            call c_f_pointer(ptr, var)
+            select case(val_id)
+            case(0)
+                val = var%pet_decrease
             end select
         end select
     end subroutine
@@ -945,6 +976,16 @@ contains
                     var%capacity = var_val
                 end select
             end select
+        type is (edijatno_reservoir)
+            call c_f_pointer(ptr, var)
+            select type(var_val)
+            type is (parameter)
+                call c_f_pointer(val, var_val)
+                select case(val_id)
+                case(0)
+                    var%capacity = var_val
+                end select
+            end select
         end select
     end subroutine
 
@@ -1185,6 +1226,16 @@ contains
                 val = c_loc(var_val)
             end select
         type is (thornthwaite_reservoir)
+            call c_f_pointer(ptr, var)
+            select type(var_val)
+            type is (parameter)
+                select case(val_id)
+                case(0)
+                    var_val => var%capacity
+                end select
+                val = c_loc(var_val)
+            end select
+        type is (edijatno_reservoir)
             call c_f_pointer(ptr, var)
             select type(var_val)
             type is (parameter)
