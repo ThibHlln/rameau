@@ -29,8 +29,6 @@ py.extension_module(
       'input.cpp',
       'input_collection.cpp',
       'input_collection_wrapper.f90',
-      'input_format.cpp',
-      'input_format_wrapper.f90',
       'input_wrapper.f90',
       'metrics.cpp',
       'metrics_wrapper.f90',

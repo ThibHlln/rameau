@@ -19,7 +19,6 @@ Rameau. If not, see <https://www.gnu.org/licenses/>.
 #define CINPUTCOLLECTION
 #include "input.h"
 #include "base.h"
-#include "input_format.h"
 #include "toml_error.h"
 
 class CInputCollection {

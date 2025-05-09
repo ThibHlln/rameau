@@ -185,4 +185,6 @@ void init_abstract_object(nb::module_ &m) {
         .def("production", &CSnowReservoir::production);
     nb::class_<CForecastSettings, AbstractObject>(m, "CForecastSettings")
         .def(nb::init<bool>(), "alloc"_a = true);
+    nb::class_<CInputFormat, AbstractObject>(m, "CInputFormat")
+        .def(nb::init<bool>(), "alloc"_a = true);
 }

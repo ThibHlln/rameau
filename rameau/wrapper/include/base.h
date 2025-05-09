@@ -177,4 +177,10 @@ class CForecastSettings : public AbstractObject {
         CForecastSettings(bool alloc=true) : AbstractObject(id_object, alloc) {};
 };
 
+class CInputFormat : public AbstractObject {
+    static const int id_object = 20;
+    public:
+        CInputFormat(bool alloc=true) : AbstractObject(id_object, alloc) {};
+};
+
 #endif

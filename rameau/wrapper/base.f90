@@ -38,6 +38,7 @@ module wrapper_base
     use mod_river, only: river
     use mod_snow_reservoir, only: snow_reservoir
     use mod_forecast_settings, only: forecast_settings
+    use mod_input_format, only: input_format
 
     use mod_utils_strings
 
@@ -108,6 +109,8 @@ contains
             allocate(snow_reservoir::ptr)
         case(19)
             allocate(forecast_settings::ptr)
+        case(20)
+            allocate(input_format::ptr)
         end select
     end subroutine
   
@@ -157,6 +160,8 @@ contains
         type is (forecast_settings)
             var%forecast = .false.
             ptr = c_loc(var)
+        type is (input_format)
+            ptr = c_loc(var)
         end select
     end subroutine
 
@@ -203,6 +208,8 @@ contains
         type is (snow_reservoir)
             call c_f_pointer(ptr, var)
         type is (forecast_settings)
+            call c_f_pointer(ptr, var)
+        type is (input_format)
             call c_f_pointer(ptr, var)
         end select
         deallocate(var)
@@ -342,6 +349,12 @@ contains
             case(0)
                 call var%scope%init_from_sec(val)
             end select
+        type is (input_format)
+            call c_f_pointer(ptr, var)
+            select case(val_id)
+            case(0)
+                call var%tstep%init_from_sec(val)
+            end select
         end select
     end subroutine
 
@@ -372,6 +385,12 @@ contains
             select case(val_id)
             case(0)
                 val = var%scope%delta_sec
+            end select
+        type is (input_format)
+            call c_f_pointer(ptr, var)
+            select case(val_id)
+            case(0)
+                val = var%tstep%delta_sec
             end select
         end select
     end subroutine
@@ -420,6 +439,12 @@ contains
             case(1)
                 var%norain = val
             end select
+        type is (input_format)
+            call c_f_pointer(ptr, var)
+            select case(val_id)
+            case(0)
+                var%meteo_files = val
+            end select
         end select
     end subroutine
 
@@ -466,6 +491,12 @@ contains
                 val = var%quantiles_output
             case(1)
                 val = var%norain
+            end select
+        type is (input_format)
+            call c_f_pointer(ptr, var)
+            select case(val_id)
+            case(0)
+                val = var%meteo_files
             end select
         end select
     end subroutine
@@ -644,6 +675,16 @@ contains
                     call var%pumping_date%init(var_val)
                 end select
             end select
+        type is (input_format)
+            call c_f_pointer(ptr, var)
+            select type(var_val)
+            type is (datetime)
+                call c_f_pointer(val, var_val)
+                select case(val_id)
+                case(0)
+                    call var%starting_date%init(var_val)
+                end select
+            end select
         end select
     end subroutine
 
@@ -816,6 +857,16 @@ contains
                     var_val => var%emission_date%date
                 case(1)
                     var_val => var%pumping_date%date
+                end select
+                val = c_loc(var_val)
+            end select
+        type is (input_format)
+            call c_f_pointer(ptr, var)
+            select type(var_val)
+            type is (datetime)
+                select case(val_id)
+                case(0)
+                    var_val => var%starting_date%date
                 end select
                 val = c_loc(var_val)
             end select
