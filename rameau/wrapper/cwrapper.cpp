@@ -29,7 +29,6 @@ void _main(std::string s) {
     main_run_main(v);
 }
 
-void init_transfer_reservoir(nb::module_ &);
 void init_groundwater(nb::module_ &);
 void init_input(nb::module_ &);
 void init_toml_error(nb::module_ &);
@@ -48,7 +47,6 @@ NB_MODULE(cwrapper, m) {
     nb::set_leak_warnings(false);
     m.def("_main", &_main, "s"_a = "");
     init_abstract_object(m);
-    init_transfer_reservoir(m);
     init_groundwater(m);
     init_input(m);
     init_toml_error(m);

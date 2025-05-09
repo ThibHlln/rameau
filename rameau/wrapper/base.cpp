@@ -211,4 +211,7 @@ void init_abstract_object(nb::module_ &m) {
     nb::class_<CProgressiveReservoir, AbstractObject>(m, "CProgressiveReservoir")
         .def(nb::init<bool>(), "alloc"_a = true)
         .def("production", &CProgressiveReservoir::production);
+    nb::class_<CTransferReservoir, AbstractObject>(m, "CTransferReservoir")
+        .def(nb::init<bool>(), "alloc"_a = true)
+        .def("transfer", &CTransferReservoir::transfer);
 }

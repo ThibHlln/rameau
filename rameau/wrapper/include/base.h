@@ -238,4 +238,11 @@ class CProgressiveReservoir : public AbstractObject{
         CProgressiveReservoir(bool alloc=true) : AbstractObject(id_object, alloc) {};
         nb::dict production(float rain, float pet);
 };
+
+class CTransferReservoir : public AbstractObject{
+    static const int id_object = 30;
+    public:
+        CTransferReservoir(bool alloc=true) : AbstractObject(id_object, alloc) {};
+        nb::dict transfer(float effective_rainfall, int deltat);
+};
 #endif

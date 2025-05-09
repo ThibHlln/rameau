@@ -47,6 +47,7 @@ module wrapper_base
     use mod_pumping, only: pumping
     use mod_thornthwaite_reservoir, only: thornthwaite_reservoir
     use mod_edijatno_reservoir, only: edijatno_reservoir
+    use mod_transfer_reservoir, only: transfer_reservoir
 
     use mod_utils_strings
 
@@ -137,6 +138,8 @@ contains
             allocate(thornthwaite_reservoir::ptr)
         case(29)
             allocate(edijatno_reservoir::ptr)
+        case(30)
+            allocate(transfer_reservoir::ptr)
         end select
     end subroutine
   
@@ -206,6 +209,8 @@ contains
             ptr = c_loc(var)
         type is (edijatno_reservoir)
             ptr = c_loc(var)
+        type is (transfer_reservoir)
+            ptr = c_loc(var)
         end select
     end subroutine
 
@@ -272,6 +277,8 @@ contains
         type is (thornthwaite_reservoir)
             call c_f_pointer(ptr, var)
         type is (edijatno_reservoir)
+            call c_f_pointer(ptr, var)
+        type is (transfer_reservoir)
             call c_f_pointer(ptr, var)
         end select
         deallocate(var)
@@ -391,6 +398,12 @@ contains
             case(0)
                 var%sw = val
             end select
+        type is (transfer_reservoir)
+            call c_f_pointer(ptr, var)
+            select case(val_id)
+            case(0)
+                var%h = val
+            end select
         end select
     end subroutine
 
@@ -507,6 +520,12 @@ contains
             select case(val_id)
             case(0)
                 val = var%sw
+            end select
+        type is (transfer_reservoir)
+            call c_f_pointer(ptr, var)
+            select case(val_id)
+            case(0)
+                val = var%h
             end select
         end select
     end subroutine
@@ -986,6 +1005,24 @@ contains
                     var%capacity = var_val
                 end select
             end select
+        type is (transfer_reservoir)
+            call c_f_pointer(ptr, var)
+            select type(var_val)
+            type is (parameter)
+                call c_f_pointer(val, var_val)
+                select case(val_id)
+                case(0)
+                    var%runoffseepage = var_val
+                case(1)
+                    var%halflife%time = var_val
+                end select
+            type is (overflow)
+                call c_f_pointer(val, var_val)
+                select case(val_id)
+                case(0)
+                    var%overflow = var_val
+                end select
+            end select
         end select
     end subroutine
 
@@ -1242,6 +1279,24 @@ contains
                 select case(val_id)
                 case(0)
                     var_val => var%capacity
+                end select
+                val = c_loc(var_val)
+            end select
+        type is (transfer_reservoir)
+            call c_f_pointer(ptr, var)
+            select type(var_val)
+            type is (parameter)
+                select case(val_id)
+                case(0)
+                    var_val => var%runoffseepage
+                case(1)
+                    var_val => var%halflife%time
+                end select
+                val = c_loc(var_val)
+            type is (overflow)
+                select case(val_id)
+                case(0)
+                    var_val => var%overflow
                 end select
                 val = c_loc(var_val)
             end select
