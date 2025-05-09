@@ -36,6 +36,8 @@ module wrapper_base
     use mod_spinup_settings, only: spinup_settings
     use mod_meteo, only: meteo
     use mod_river, only: river
+    use mod_snow_reservoir, only: snow_reservoir
+    use mod_forecast_settings, only: forecast_settings
 
     use mod_utils_strings
 
@@ -102,6 +104,10 @@ contains
             allocate(meteo::ptr)
         case(17)
             allocate(river::ptr)
+        case(18)
+            allocate(snow_reservoir::ptr)
+        case(19)
+            allocate(forecast_settings::ptr)
         end select
     end subroutine
   
@@ -146,6 +152,11 @@ contains
             ptr = c_loc(var)
         type is (river)
             ptr = c_loc(var)
+        type is (snow_reservoir)
+            ptr = c_loc(var)
+        type is (forecast_settings)
+            var%forecast = .false.
+            ptr = c_loc(var)
         end select
     end subroutine
 
@@ -188,6 +199,10 @@ contains
         type is (meteo)
             call c_f_pointer(ptr, var)
         type is (river)
+            call c_f_pointer(ptr, var)
+        type is (snow_reservoir)
+            call c_f_pointer(ptr, var)
+        type is (forecast_settings)
             call c_f_pointer(ptr, var)
         end select
         deallocate(var)
@@ -235,6 +250,14 @@ contains
             case(2)
                 var%weight = val
             end select
+        type is (snow_reservoir)
+            call c_f_pointer(ptr, var)
+            select case(val_id)
+            case(0)
+                var%h = val
+            case(1)
+                var%r = val
+            end select
         end select
     end subroutine
 
@@ -280,6 +303,14 @@ contains
             case(2)
                 val = var%weight
             end select
+        type is (snow_reservoir)
+            call c_f_pointer(ptr, var)
+            select case(val_id)
+            case(0)
+                val = var%h
+            case(1)
+                val = var%r
+            end select
         end select
     end subroutine
 
@@ -305,6 +336,12 @@ contains
             case(0)
                 var%cycles = val
             end select
+        type is (forecast_settings)
+            call c_f_pointer(ptr, var)
+            select case(val_id)
+            case(0)
+                call var%scope%init_from_sec(val)
+            end select
         end select
     end subroutine
 
@@ -329,6 +366,12 @@ contains
             select case(val_id)
             case(0)
                 val = var%cycles
+            end select
+        type is (forecast_settings)
+            call c_f_pointer(ptr, var)
+            select case(val_id)
+            case(0)
+                val = var%scope%delta_sec
             end select
         end select
     end subroutine
@@ -369,6 +412,14 @@ contains
             case(0)
                 var%regression = val
             end select
+        type is (forecast_settings)
+            call c_f_pointer(ptr, var)
+            select case(val_id)
+            case(0)
+                var%quantiles_output = val
+            case(1)
+                var%norain = val
+            end select
         end select
     end subroutine
 
@@ -407,6 +458,14 @@ contains
             select case(val_id)
             case(0)
                 val = var%regression
+            end select
+        type is (forecast_settings)
+            call c_f_pointer(ptr, var)
+            select case(val_id)
+            case(0)
+                val = var%quantiles_output
+            case(1)
+                val = var%norain
             end select
         end select
     end subroutine
@@ -549,6 +608,42 @@ contains
                     var%propagation%time = var_val
                 end select
             end select
+        type is (snow_reservoir)
+            call c_f_pointer(ptr, var)
+            select type(var_val)
+            type is (parameter)
+                call c_f_pointer(val, var_val)
+                select case(val_id)
+                case(0)
+                    var%max_retention = var_val
+                case(1)
+                    var%soil_melting = var_val
+                end select
+            type is (degree_day)
+                call c_f_pointer(val, var_val)
+                select case(val_id)
+                case(0)
+                    var%degree_day = var_val
+                end select
+            type is (snow_correction)
+                call c_f_pointer(val, var_val)
+                select case(val_id)
+                case(0)
+                    var%correction = var_val
+                end select
+            end select
+        type is (forecast_settings)
+            call c_f_pointer(ptr, var)
+            select type(var_val)
+            type is (datetime)
+                call c_f_pointer(val, var_val)
+                select case(val_id)
+                case(0)
+                    call var%emission_date%init(var_val)
+                case(1)
+                    call var%pumping_date%init(var_val)
+                end select
+            end select
         end select
     end subroutine
 
@@ -688,6 +783,42 @@ contains
                 end select
                 val = c_loc(var_val)
             end select
+        type is (snow_reservoir)
+            call c_f_pointer(ptr, var)
+            select type(var_val)
+            type is (parameter)
+                select case(val_id)
+                case(0)
+                    var_val => var%max_retention
+                case(1)
+                    var_val => var%soil_melting
+                end select
+                val = c_loc(var_val)
+            type is (degree_day)
+                select case(val_id)
+                case(0)
+                    var_val => var%degree_day
+                end select
+                val = c_loc(var_val)
+            type is (snow_correction)
+                select case(val_id)
+                case(0)
+                    var_val => var%correction
+                end select
+                val = c_loc(var_val)
+            end select
+        type is (forecast_settings)
+            call c_f_pointer(ptr, var)
+            select type(var_val)
+            type is (datetime)
+                select case(val_id)
+                case(0)
+                    var_val => var%emission_date%date
+                case(1)
+                    var_val => var%pumping_date%date
+                end select
+                val = c_loc(var_val)
+            end select
         end select
     end subroutine
 
@@ -736,6 +867,12 @@ contains
             case(0)
                 var%loss = a
             end select
+        type is (forecast_settings)
+            call c_f_pointer(ptr, var)
+            select case(val_id)
+            case(0)
+                var%correction = a
+            end select
         end select
     end subroutine
 
@@ -780,6 +917,12 @@ contains
             case(0)
                 call copy_string_ftoc(var%loss, val)
             end select
+        type is (forecast_settings)
+            call c_f_pointer(ptr, var)
+            select case(val_id)
+            case(0)
+                call copy_string_ftoc(var%correction, val)
+            end select
         end select
     end subroutine
 
@@ -823,6 +966,12 @@ contains
             case(0)
                 val_len = len(var%loss)
             end select
+        type is (forecast_settings)
+            call c_f_pointer(ptr, var)
+            select case(val_id)
+            case(0)
+                val_len = len(var%correction)
+            end select
         end select
     end subroutine
 
@@ -844,6 +993,18 @@ contains
                 if (allocated(var%zones)) deallocate(var%zones)
                 allocate(var%zones(val_len))
                 var%zones = val
+            end select
+        type is (forecast_settings)
+            call c_f_pointer(ptr, var)
+            select case(val_id)
+            case(0)
+                if (allocated(var%year_members)) deallocate(var%year_members)
+                allocate(var%year_members(val_len))
+                var%year_members = val
+            case(1)
+                if (allocated(var%quantiles)) deallocate(var%quantiles)
+                allocate(var%quantiles(val_len))
+                var%quantiles = val
             end select
         end select
     end subroutine
@@ -897,6 +1058,18 @@ contains
                     val = var%zones
                 endif
             end select
+        type is (forecast_settings)
+            call c_f_pointer(ptr, var)
+            select case(val_id)
+            case(0)
+                if (allocated(var%year_members)) then
+                    val = var%year_members
+                endif
+            case(1)
+                if (allocated(var%quantiles)) then
+                    val = var%quantiles
+                endif
+            end select
         end select
     end subroutine
 
@@ -938,21 +1111,39 @@ contains
 
         class(*), pointer :: var
 
+        val_len = 0
+        
         call wrapper_allocate_pointer(var, ptr_id)
         select type(var)
         type is (meteo)
             call c_f_pointer(ptr, var)
             select case(val_id)
             case(0)
-                val_len = size(var%zones)
+                if (allocated(var%zones)) then
+                    val_len = size(var%zones)
+                endif
             case(1)
-                val_len = size(var%weights)
+                if (allocated(var%weights)) then
+                    val_len = size(var%weights)
+                endif
             end select
         type is (river)
             call c_f_pointer(ptr, var)
             select case(val_id)
             case(0)
                 val_len = 2
+            end select
+        type is (forecast_settings)
+            call c_f_pointer(ptr, var)
+            select case(val_id)
+            case(0)
+                if (allocated(var%year_members)) then
+                    val_len = size(var%year_members)
+                endif
+            case(1)
+                if (allocated(var%quantiles)) then
+                    val_len = size(var%quantiles)
+                endif
             end select
         end select
     end subroutine

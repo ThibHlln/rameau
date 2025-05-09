@@ -19,13 +19,18 @@ Forecast settings.
 """
 
 from __future__ import annotations
-from typing import Union, Optional, Literal
+from typing import Optional, Literal, Union
 import datetime
 
 from rameau.wrapper import CForecastSettings
 
 from rameau.core._abstract_wrapper import AbstractWrapper
 from rameau.core._utils import _check_literal, _set_datetime, _get_datetime
+from rameau.core._descriptor import (
+     _BoolDescriptor, _VectorDescriptor,
+     _DatetimeDescriptor, _TimedeltaDescriptor,
+     _StrDescriptor
+)
 
 class ForecastSettings(AbstractWrapper):
     """
@@ -92,16 +97,52 @@ class ForecastSettings(AbstractWrapper):
         "quantiles_output", "quantiles", "norain"
     )
     _c_class = CForecastSettings
+    emission_date: datetime.datetime = _DatetimeDescriptor(
+        0, doc="The date and time on which to issue a forecast."
+    ) #type: ignore
+    pumping_date: datetime.datetime = _DatetimeDescriptor(
+        1, doc="The date and time on which to start pumping."
+    ) #type: ignore
+    scope: datetime.timedelta = _TimedeltaDescriptor(
+        0, doc="The duration for which to run the forecast."
+    ) #type: ignore
+    year_members: Union[list[int], tuple[int]] = _VectorDescriptor(
+        0, int, doc="The years to consider to form the forecast ensemble members."
+    ) #type: ignore
+    quantiles: Union[list[int], tuple[int]] = _VectorDescriptor(
+        1, int, doc=(
+            "The climatology percentiles to include in "
+            "the forecast ensemble members."
+        )
+    ) #type: ignore
+    quantiles_output: bool = _BoolDescriptor(
+        0, doc=(
+            "Whether to reduce the forecast ensemble members "
+            "to specific climatology quantiles."
+        )
+    ) #type: ignore
+    norain: bool = _BoolDescriptor(
+        1, doc=(
+            "Whether to include an extra ensemble member corresponding to"
+            "a completely rain-free year."
+        )
+    ) #type: ignore
+    correction: str = _StrDescriptor(
+        0, doc=(
+            "The approach to use to correct the initial conditions"
+            "before issuing a forecast."
+        )
+    ) #type: ignore
 
     def __init__(
             self,
             emission_date: Optional[datetime.datetime] = None,
-            scope: Optional[datetime.timedelta] = datetime.timedelta(1),
-            year_members: Optional[list[int]] = None,
-            correction: Optional[Literal["no", "halflife", "enkf"]] = "no",
+            scope: datetime.timedelta = datetime.timedelta(1),
+            year_members: Optional[Union[list[int], tuple[int]]] = None,
+            correction: Literal["no", "halflife", "enkf"] = "no",
             pumping_date: Optional[datetime.datetime] = None,
             quantiles_output: bool = False,
-            quantiles: Optional[list[int]] = [10, 20, 50, 80, 90],
+            quantiles: Union[list[int], tuple[int]] = [10, 20, 50, 80, 90],
             norain: bool = False
         ) -> None: 
         self._init_c()
@@ -124,138 +165,16 @@ class ForecastSettings(AbstractWrapper):
         self.correction = correction
 
         if year_members is not None:
-            if isinstance(year_members, list):
+            if isinstance(year_members, (list, tuple)):
                 self.year_members = year_members
             else:
                 raise TypeError(f"Type {type(year_members)} not allowed.")
 
         self.quantiles_output = quantiles_output
 
-        if isinstance(quantiles, list):
+        if isinstance(quantiles, (list, tuple)):
             self.quantiles = quantiles
         else:
             raise TypeError(f"Type {type(quantiles)} not allowed.")
         
         self.norain = norain
-
-    @property
-    @_get_datetime
-    def emission_date(self) -> datetime.datetime:
-        """The date and time on which to issue a forecast.
-
-        Returns
-        -------
-        `datetime.datetime`
-        """
-        return self._m.getEmissionDate()
-
-    @emission_date.setter
-    @_set_datetime
-    def emission_date(self, v: datetime.datetime) -> None:
-        self._m.setEmissionDate(v)
-
-    @property
-    @_get_datetime
-    def pumping_date(self) -> datetime.datetime:
-        """The date and time on which to start pumping.
-
-        Returns
-        -------
-        `datetime.datetime`
-        """
-        return self._m.getPumpingDate()
-
-    @pumping_date.setter
-    @_set_datetime
-    def pumping_date(self, v: datetime.datetime) -> None:
-        self._m.setPumpingDate(v)
-
-    @property
-    def scope(self) -> datetime.timedelta:
-        """The duration for which to run the forecast.
-
-        Returns
-        -------
-        `datetime.timedelta`
-        """
-        return self._m.getScope()
-
-    @scope.setter
-    def scope(self, v: datetime.timedelta) -> None:
-        self._m.setScope(v)
-
-    @property
-    def year_members(self) -> list[int]:
-        """The years to consider to form the forecast ensemble members.
-
-        Returns
-        -------
-        `list`
-        """
-        return self._m.getYearMembers()
-
-    @year_members.setter
-    def year_members(self, v) -> None:
-        if v:
-            self._m.setYearMembers(v)
-
-    @property
-    def quantiles(self) -> list[float]:
-        """The climatology percentiles to include in the forecast ensemble
-        members.
-
-        Returns
-        -------
-        `list`
-        """
-        return self._m.getQuantiles()
-
-    @quantiles.setter
-    def quantiles(self, v) -> None:
-        if v:
-            self._m.setQuantiles(v)
-
-    @property
-    def quantiles_output(self) -> bool:
-        """Whether to reduce the forecast ensemble members to specific
-        climatology quantiles.
-
-        Returns
-        -------
-        `bool`
-        """
-        return self._m.getQuantilesOutput()
-
-    @quantiles_output.setter
-    def quantiles_output(self, v) -> None:
-        self._m.setQuantilesOutput(v)
-
-    @property
-    def norain(self) -> bool:
-        """Whether to include an extra ensemble member corresponding to
-        a completely rain-free year.
-        
-        Returns
-        -------
-        `bool`
-        """
-        return self._m.getNoRain()
-
-    @norain.setter
-    def norain(self, v) -> None:
-        self._m.setNoRain(v)
-
-    @property
-    def correction(self) -> str:
-        """The approach to use to correct the initial conditions
-        before issuing a forecast.
-
-        Returns
-        -------
-        `str`
-        """
-        return self._m.getCorrection()
-
-    @correction.setter
-    def correction(self, v) -> None:
-        self._m.setCorrection(v)

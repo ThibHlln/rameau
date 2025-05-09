@@ -24,10 +24,8 @@ Rameau. If not, see <https://www.gnu.org/licenses/>.
 #include "tree.h"
 #include "optimization_settings.h"
 #include "simulation_settings.h"
-#include "forecast_settings.h"
 #include "base.h"
 #include "toml_error.h"
-#include "base.h"
 #include <nanobind/stl/unique_ptr.h>
 
 class CSimulation : public AbstractObject {

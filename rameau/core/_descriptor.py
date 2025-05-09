@@ -14,6 +14,7 @@
 # You should have received a copy of the GNU General Public License along with
 # Rameau. If not, see <https://www.gnu.org/licenses/>.
 #
+import datetime
 
 _doc_pattern = """{0}
 
@@ -99,6 +100,49 @@ class _StrDescriptor(_AbstractDescriptor):
     
     def __set__(self, instance, value) -> None:
         instance._m.setString(value, self._id)
+
+class _TimedeltaDescriptor(_AbstractDescriptor):
+    """
+    Str descriptor.
+    """
+    def __init__(self, id, doc=None) -> None:
+        super().__init__(id, datetime.timedelta, doc=doc)
+
+    def __get__(self, instance, type=None) -> str:
+        return instance._m.getTimedelta(self._id)
+    
+    def __set__(self, instance, value) -> None:
+        instance._m.setTimedelta(value, self._id)
+
+
+class _DatetimeDescriptor(_AbstractDescriptor):
+    """
+    Datetime descriptor.
+    """
+    def __init__(self, id, doc=None) -> None:
+        super().__init__(id, datetime.datetime, doc=doc)
+
+    def __get__(self, instance, type=None):
+        val = instance._m.getDatetime(self._id)
+        date = datetime.datetime(
+            val["year"], val["month"], val["day"],
+            val["hour"], val["minute"], val["second"]
+        )
+
+        if date == datetime.datetime(9999, 12 ,31):
+            return
+        return date
+    
+    def __set__(self, instance, value) -> None:
+        if value == None:
+            value = datetime.datetime(9999, 12 ,31)
+        if not isinstance(value, datetime.datetime):
+            raise TypeError(f"Type {type(value)} not allowed.")
+        val = {
+            "year":value.year, "month":value.month, "day":value.day,
+            "hour":value.hour, "minute":value.minute, "second":value.second
+        }
+        instance._m.setDatetime(val, self._id)
 
 class _VectorDescriptor(_AbstractDescriptor):
     """

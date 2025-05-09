@@ -352,11 +352,11 @@ class Model(AbstractWrapper):
         self,
         emission_date: Optional[datetime.datetime] = None,
         scope: Optional[datetime.timedelta] = None,
-        year_members: Optional[list[int]] = None,
+        year_members: Optional[Union[list[int], tuple[int]]] = None,
         correction: Optional[Literal["no", "halflife"]] = None,
         pumping_date: Optional[datetime.datetime] = None,
         quantiles_output: Optional[bool] = None,
-        quantiles: Optional[list[int]] = None,
+        quantiles: Optional[Union[list[int], tuple[int]]] = None,
         norain: Optional[bool] = None
     ) -> ForecastSimulation:
         """Start a forecast run.
@@ -414,7 +414,9 @@ class Model(AbstractWrapper):
             if value is not None:
                 kwargs[key] = value
             else:
-                kwargs[key] = getattr(self.forecast_settings, key)
+                val = getattr(self.forecast_settings, key)
+                if not (key == 'year_members' and val == []):
+                    kwargs[key] = val
         fcast = ForecastSettings(**kwargs)
         sim, err = self._m.run_forecast(fcast._m)
         if err.getStat() != 0:

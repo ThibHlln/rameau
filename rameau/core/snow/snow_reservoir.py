@@ -25,6 +25,7 @@ from rameau.wrapper import CSnowReservoir
 from rameau.core.parameter import Parameter
 from rameau.core.snow import DegreeDayParameters, SnowCorrectionParameters
 from rameau.core._abstract_wrapper import AbstractWrapper
+from rameau.core._descriptor import _FloatDescriptor, _DerivedTypeDecriptor
 
 from rameau._typing import ParameterType
 from rameau.core._utils import _build_type, wrap_property, _build_parameter
@@ -85,16 +86,41 @@ class SnowReservoir(AbstractWrapper):
         "melting", "retention", "degree_day", "snow_correction", "swe", "r"
     )
     _c_class = CSnowReservoir
+    swe: float = _FloatDescriptor(
+        0, "Snow water equivalent (mm)."
+    ) #type: ignore
+    r: float = _FloatDescriptor(
+        1, "Water retention (%)"
+    ) #type: ignore
+    retention: Parameter = _DerivedTypeDecriptor(
+        0, Parameter,
+        "Maximum water retention of the snowpack (%)."
+    ) #type: ignore
+    melting: Parameter = _DerivedTypeDecriptor(
+        1, Parameter,
+        "|SWE| likely to melt daily from caloris of the soil (1/10 mm/day)."
+    ) #type: ignore
+    degree_day: DegreeDayParameters = _DerivedTypeDecriptor(
+        0, DegreeDayParameters,
+        "Degree day model parameters."
+    ) #type: ignore
+    snow_correction: SnowCorrectionParameters = _DerivedTypeDecriptor(
+        0, SnowCorrectionParameters,
+        (
+          "Correction terms of meteorological inputs applied during the snow "
+          "melting physical processes."  
+        )
+    ) #type: ignore
 
     def __init__(
-            self,
-            melting: ParameterType = None,
-            retention: ParameterType = None,
-            degree_day: Optional[Union[dict, DegreeDayParameters]] = None,
-            snow_correction: Optional[Union[dict, SnowCorrectionParameters]] = None,
-            swe: float = 0,
-            r: float = 0
-        ) -> None: 
+        self,
+        melting: ParameterType = None,
+        retention: ParameterType = None,
+        degree_day: Optional[Union[dict, DegreeDayParameters]] = None,
+        snow_correction: Optional[Union[dict, SnowCorrectionParameters]] = None,
+        swe: float = 0,
+        r: float = 0
+    ) -> None: 
         self._init_c()
 
         if melting is not None:
@@ -111,104 +137,14 @@ class SnowReservoir(AbstractWrapper):
         self.swe = swe
         self.r = r
     
-    @property
-    @wrap_property(Parameter)
-    def melting(self) -> Parameter:
-        """|SWE| likely to melt daily from caloris of the soil (1/10
-        mm/day).
-
-        Returns
-        -------
-        `Parameter`
-        """
-        return self._m.getMelting()
-
-    @melting.setter
-    def melting(self, v: Parameter) -> None:
-        self._m.setMelting(v._m)
-
-    @property
-    @wrap_property(Parameter)
-    def retention(self) -> Parameter:
-        """Maximum water retention of the snowpack (%).
-
-        Returns
-        -------
-        `Parameter`
-        """
-        return self._m.getRetention()
-
-    @retention.setter
-    def retention(self, v: Parameter) -> None:
-        self._m.setRetention(v._m)
-
-    @property
-    @wrap_property(DegreeDayParameters)
-    def degree_day(self) -> DegreeDayParameters:
-        """Degree day model parameters.
-
-        Returns
-        -------
-        `DegreeDayParameters`
-        """
-        return self._m.getDegreeDay()
-
-    @degree_day.setter
-    def degree_day(self, v: DegreeDayParameters) -> None:
-        self._m.setDegreeDay(v._m)
-
-    @property
-    @wrap_property(SnowCorrectionParameters)
-    def snow_correction(self) -> SnowCorrectionParameters:
-        """Correction terms of meteorological inputs applied during the
-        snow melting physical processes.
-
-        Returns
-        -------
-        `SnowCorrectionParameters`
-        """
-        return self._m.getSnowCorrection()
-
-    @snow_correction.setter
-    def snow_correction(self, v: SnowCorrectionParameters) -> None:
-        self._m.setSnowCorrection(v._m)
-
-    @property
-    def swe(self) -> float:
-        """Snow water equivalent (mm).
-
-        Returns
-        -------
-        `float`
-        """
-        return self._m.getSnowDepth()
-
-    @swe.setter
-    def swe(self, v: float) -> None:
-        self._m.setSnowDepth(v)
-
-    @property
-    def r(self) -> float:
-        """Water retention (%).
-
-        Returns
-        -------
-        `float`
-        """
-        return self._m.getWaterRetention()
-
-    @r.setter
-    def r(self, v: float) -> None:
-        self._m.setWaterRetention(v)
-
     def production(
-            self,
-            rainfall:float,
-            pet:float,
-            temperature:float,
-            snow:Optional[float] = None,
-            deltat:float = 86400,
-        ) -> dict:
+        self,
+        rainfall:float,
+        pet:float,
+        temperature:float,
+        snow:Optional[float] = None,
+        deltat:float = 86400,
+    ) -> dict:
         r"""Production function of the snow reservoir.
 
         Parameters

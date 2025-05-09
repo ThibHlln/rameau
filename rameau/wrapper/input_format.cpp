@@ -15,14 +15,8 @@ PARTICULAR PURPOSE. See the GNU General Public License for more details.
 You should have received a copy of the GNU General Public License along with
 Rameau. If not, see <https://www.gnu.org/licenses/>.
 */
-#include <nanobind/nanobind.h>
-#include <nanobind/stl/chrono.h>
-#include "input_format.h"
 #include "base.h"
-#include "helpers_timedelta.h"
-
-namespace nb = nanobind;
-using namespace nb::literals;
+#include "input_format.h"
 
 extern "C" void input_format_alloc(void *ptr);
 extern "C" void input_format_dealloc(void *ptr);

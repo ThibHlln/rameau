@@ -18,6 +18,15 @@ Rameau. If not, see <https://www.gnu.org/licenses/>.
 #include "base.h"
 #include <type_traits>
 
+seconds int_to_duration(int total_seconds) {
+    seconds dt(total_seconds);
+    return dt;
+}
+
+int duration_to_int(seconds dt) {
+    return dt.count();
+}
+
 AbstractObject::AbstractObject(int id_object, bool alloc = true) {
     _alloc = alloc;
     _id_object = id_object;
@@ -51,6 +60,10 @@ template <typename T> T AbstractObject::getScalar(int val_id) {
         CDatetime_f date_f(false);
         wrapper_get_derived_type(&_ptr, &_id_object, &date_f._ptr, &date_f._id_object, &val_id);
         val = date_f.getDatetime();
+    } else if constexpr (std::is_same<T, seconds>::value) {
+        int v;
+        wrapper_get_int(&_ptr, &_id_object, &v, &val_id);
+        val = int_to_duration(v);
     }
     return val;
 }
@@ -69,6 +82,9 @@ template <typename T> void AbstractObject::setScalar(T &val, int val_id) {
         CDatetime_f date_f(true);
         date_f.setDatetime(val);
         wrapper_set_derived_type(&_ptr, &_id_object, &date_f._ptr, &date_f._id_object, &val_id);
+    } else if constexpr (std::is_same<T, seconds>::value) {
+        int v = duration_to_int(val);
+        wrapper_set_int(&_ptr, &_id_object, &v, &val_id);
     }
 }
 
@@ -117,6 +133,12 @@ void init_abstract_object(nb::module_ &m) {
         .def("setForecastParameter", &AbstractObject::setDerivedType<CForecastParameter>)
         .def("getOverflowParameters", &AbstractObject::getDerivedType<COverflow>)
         .def("setOverflowParameters", &AbstractObject::setDerivedType<COverflow>)
+        .def("getDegreeDayParameters", &AbstractObject::getDerivedType<CDegreeDay>)
+        .def("setDegreeDayParameters", &AbstractObject::setDerivedType<CDegreeDay>)
+        .def("getSnowCorrectionParameters", &AbstractObject::getDerivedType<CSnowCorrection>)
+        .def("setSnowCorrectionParameters", &AbstractObject::setDerivedType<CSnowCorrection>)
+        .def("getTimedelta", &AbstractObject::getScalar<seconds>)
+        .def("setTimedelta", &AbstractObject::setScalar<seconds>)
         .def("getDatetime", &AbstractObject::getScalar<datetime>)
         .def("setDatetime", &AbstractObject::setScalar<datetime>)
         .def("getVectorInt", &AbstractObject::getVector<int>)
@@ -157,5 +179,10 @@ void init_abstract_object(nb::module_ &m) {
     nb::class_<CMeteo, AbstractObject>(m, "CMeteo")
         .def(nb::init<bool>(), "alloc"_a = true);
     nb::class_<CRiver, AbstractObject>(m, "CRiver")
+        .def(nb::init<bool>(), "alloc"_a = true);
+    nb::class_<CSnowReservoir, AbstractObject>(m, "CSnowReservoir")
+        .def(nb::init<bool>(), "alloc"_a = true)
+        .def("production", &CSnowReservoir::production);
+    nb::class_<CForecastSettings, AbstractObject>(m, "CForecastSettings")
         .def(nb::init<bool>(), "alloc"_a = true);
 }

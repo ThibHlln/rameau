@@ -23,8 +23,10 @@ Rameau. If not, see <https://www.gnu.org/licenses/>.
 #include <nanobind/stl/map.h>
 #include <nanobind/stl/string.h>
 #include <nanobind/stl/vector.h>
+#include <nanobind/stl/chrono.h>
 
 using namespace std;
+using namespace std::chrono;
 
 namespace nb = nanobind;
 using namespace nb::literals;
@@ -49,6 +51,9 @@ extern "C" void wrapper_get_vector_int(void *ptr, int *id_object, int *val_len, 
 extern "C" void wrapper_set_vector_float(void *ptr, int *id_object, int *val_len, float* val, int *val_id);
 extern "C" void wrapper_get_vector_float(void *ptr, int *id_object, int *val_len, float* val, int *val_id);
 extern "C" void wrapper_get_vector_size(void *ptr, int *id_object, int *val_len, int *val_id);
+
+seconds int_to_duration(int total_seconds);
+int duration_to_int(seconds dt);
 
 class AbstractObject {
     private:
@@ -157,6 +162,19 @@ class CRiver : public AbstractObject {
     static const int id_object = 17;
     public:
         CRiver(bool alloc=true) : AbstractObject(id_object, alloc) {};
+};
+
+class CSnowReservoir : public AbstractObject {
+    static const int id_object = 18;
+    public:
+        CSnowReservoir(bool alloc=true) : AbstractObject(id_object, alloc) {};
+        nb::dict production(float rain, float pet, float snow, float temp, int deltat);
+};
+
+class CForecastSettings : public AbstractObject {
+    static const int id_object = 19;
+    public:
+        CForecastSettings(bool alloc=true) : AbstractObject(id_object, alloc) {};
 };
 
 #endif
