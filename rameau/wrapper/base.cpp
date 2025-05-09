@@ -139,6 +139,8 @@ void init_abstract_object(nb::module_ &m) {
         .def("setSnowCorrectionParameters", &AbstractObject::setDerivedType<CSnowCorrection>)
         .def("getSpinupSettings", &AbstractObject::getDerivedType<CSpinupSettings>)
         .def("setSpinupSettings", &AbstractObject::setDerivedType<CSpinupSettings>)
+        .def("getPumpingReservoir", &AbstractObject::getDerivedType<CPumpingReservoir>)
+        .def("setPumpingReservoir", &AbstractObject::setDerivedType<CPumpingReservoir>)
         .def("getTimedelta", &AbstractObject::getScalar<seconds>)
         .def("setTimedelta", &AbstractObject::setScalar<seconds>)
         .def("getDatetime", &AbstractObject::getScalar<datetime>)
@@ -198,5 +200,9 @@ void init_abstract_object(nb::module_ &m) {
     nb::class_<CMetricsRiverflow, AbstractObject>(m, "CMetricsRiverflow")
         .def(nb::init<bool>(), "alloc"_a = true);
     nb::class_<CStates, AbstractObject>(m, "CStates")
+        .def(nb::init<bool>(), "alloc"_a = true);
+    nb::class_<CPumpingReservoir, AbstractObject>(m, "CPumpingReservoir")
+        .def(nb::init<bool>(), "alloc"_a = true);
+    nb::class_<CPumping, AbstractObject>(m, "CPumping")
         .def(nb::init<bool>(), "alloc"_a = true);
 }

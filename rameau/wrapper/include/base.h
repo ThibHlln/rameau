@@ -212,4 +212,16 @@ class CStates : public AbstractObject {
     public:
         CStates(bool alloc=true) : AbstractObject(id_object, alloc) {};
 };
+
+class CPumpingReservoir : public AbstractObject {
+    static const int id_object = 26;
+    public:
+        CPumpingReservoir(bool alloc=true) : AbstractObject(id_object, alloc) {};
+};
+
+class CPumping : public AbstractObject {
+    static const int id_object = 27;
+    public:
+        CPumping(bool alloc=true) : AbstractObject(id_object, alloc) {};
+};
 #endif

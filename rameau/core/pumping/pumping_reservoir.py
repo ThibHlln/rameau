@@ -22,6 +22,7 @@ from rameau.wrapper import CPumpingReservoir
 
 from rameau.core.parameter import Parameter
 from rameau.core._abstract_wrapper import AbstractWrapper
+from rameau.core._descriptor import _DerivedTypeDecriptor
 
 from rameau._typing import ParameterType
 from rameau.core._utils import _build_parameter, wrap_property
@@ -47,13 +48,16 @@ class PumpingReservoir(AbstractWrapper):
 
     _computed_attributes = "coefficient", "halflife_fall", "halflife_rise"
     _c_class = CPumpingReservoir
+    halflife_rise: Parameter = _DerivedTypeDecriptor(0, Parameter) #type: ignore
+    halflife_fall: Parameter = _DerivedTypeDecriptor(1, Parameter) #type: ignore
+    coefficient: Parameter = _DerivedTypeDecriptor(2, Parameter) #type: ignore
 
     def __init__(
-            self,
-            coefficient: ParameterType = None,
-            halflife_rise: ParameterType = None,
-            halflife_fall: ParameterType = None
-        ) -> None: 
+        self,
+        coefficient: ParameterType = None,
+        halflife_rise: ParameterType = None,
+        halflife_fall: ParameterType = None
+    ) -> None: 
         self._init_c()
 
         if coefficient is not None:
@@ -62,36 +66,3 @@ class PumpingReservoir(AbstractWrapper):
             self.halflife_fall = _build_parameter(halflife_fall)
         if halflife_rise is not None:
             self.halflife_rise = _build_parameter(halflife_rise)
-    
-    @property
-    @wrap_property(Parameter)
-    def coefficient(self) -> Parameter:
-        """Fraction of the pumping rate that will be applied (-).
-
-        Returns
-        -------
-        `Parameter`
-        """
-        return self._m.getCoefficient()
-
-    @coefficient.setter
-    def coefficient(self, v: Parameter) -> None:
-        self._m.setCoefficient(v._m)
-
-    @property
-    @wrap_property(Parameter)
-    def halflife_fall(self) -> Parameter:
-        return self._m.getHalflifeFall()
-
-    @halflife_fall.setter
-    def halflife_fall(self, v: Parameter) -> None:
-        self._m.setHalflifeFall(v._m)
-
-    @property
-    @wrap_property(Parameter)
-    def halflife_rise(self) -> Parameter:
-        return self._m.getHalflifeRise()
-
-    @halflife_rise.setter
-    def halflife_rise(self, v: Parameter) -> None:
-        self._m.setHalflifeRise(v._m)

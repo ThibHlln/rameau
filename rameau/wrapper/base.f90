@@ -43,6 +43,8 @@ module wrapper_base
     use mod_optimization_settings, only: optimization_settings
     use mod_metrics, only: metrics_riverflow, metrics_groundwater
     use mod_states, only: states
+    use mod_pumping_reservoir, only: pumping_reservoir
+    use mod_pumping, only: pumping
 
     use mod_utils_strings
 
@@ -125,6 +127,10 @@ contains
             allocate(metrics_riverflow::ptr)
         case(25)
             allocate(states::ptr)
+        case(26)
+            allocate(pumping_reservoir::ptr)
+        case(27)
+            allocate(pumping::ptr)
         end select
     end subroutine
   
@@ -186,6 +192,10 @@ contains
             ptr = c_loc(var)
         type is (states)
             ptr = c_loc(var)
+        type is (pumping_reservoir)
+            ptr = c_loc(var)
+        type is (pumping)
+            ptr = c_loc(var)
         end select
     end subroutine
 
@@ -244,6 +254,10 @@ contains
         type is (metrics_riverflow)
             call c_f_pointer(ptr, var)
         type is (states)
+            call c_f_pointer(ptr, var)
+        type is (pumping_reservoir)
+            call c_f_pointer(ptr, var)
+        type is (pumping)
             call c_f_pointer(ptr, var)
         end select
         deallocate(var)
@@ -875,6 +889,33 @@ contains
                     call var%ending_date%init(var_val)
                 end select
             end select
+        type is (pumping_reservoir)
+            call c_f_pointer(ptr, var)
+            select type(var_val)
+            type is (parameter)
+                call c_f_pointer(val, var_val)
+                select case(val_id)
+                case(0)
+                    var%halflife_rise%time = var_val
+                case(1)
+                    var%halflife_fall%time = var_val
+                case(2)
+                    var%coefficient = var_val
+                    var%coefficient%bounds = .false.
+                end select
+            end select
+        type is (pumping)
+            call c_f_pointer(ptr, var)
+            select type(var_val)
+            type is (pumping_reservoir)
+                call c_f_pointer(val, var_val)
+                select case(val_id)
+                case(0)
+                    var%gw = var_val
+                case(1)
+                    var%river = var_val
+                end select
+            end select
         end select
     end subroutine
 
@@ -1085,6 +1126,32 @@ contains
                     var_val => var%starting_date%date
                 case(1)
                     var_val => var%ending_date%date
+                end select
+                val = c_loc(var_val)
+            end select
+        type is (pumping_reservoir)
+            call c_f_pointer(ptr, var)
+            select type(var_val)
+            type is (parameter)
+                select case(val_id)
+                case(0)
+                    var_val => var%halflife_rise%time
+                case(1)
+                    var_val => var%halflife_fall%time
+                case(2)
+                    var_val => var%coefficient
+                end select
+                val = c_loc(var_val)
+            end select
+        type is (pumping)
+            call c_f_pointer(ptr, var)
+            select type(var_val)
+            type is (pumping_reservoir)
+                select case(val_id)
+                case(0)
+                    var_val => var%gw
+                case(1)
+                    var_val => var%river
                 end select
                 val = c_loc(var_val)
             end select
