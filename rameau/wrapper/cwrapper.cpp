@@ -42,7 +42,6 @@ void init_watershed(nb::module_ &);
 void init_tree(nb::module_ &);
 void init_input_collection(nb::module_ &);
 void init_output_collection(nb::module_ &);
-void init_states(nb::module_ &);
 void init_states_collection(nb::module_ &);
 void init_model(nb::module_ &);
 void init_forecast_output_collection(nb::module_ &);
@@ -66,7 +65,6 @@ NB_MODULE(cwrapper, m) {
     init_tree(m);
     init_input_collection(m);
     init_output_collection(m);
-    init_states(m);
     init_states_collection(m);
     init_model(m);
     init_forecast_output_collection(m);

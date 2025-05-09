@@ -197,4 +197,6 @@ void init_abstract_object(nb::module_ &m) {
         .def(nb::init<bool>(), "alloc"_a = true);
     nb::class_<CMetricsRiverflow, AbstractObject>(m, "CMetricsRiverflow")
         .def(nb::init<bool>(), "alloc"_a = true);
+    nb::class_<CStates, AbstractObject>(m, "CStates")
+        .def(nb::init<bool>(), "alloc"_a = true);
 }

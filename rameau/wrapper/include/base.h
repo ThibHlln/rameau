@@ -206,4 +206,10 @@ class CMetricsRiverflow : public AbstractObject {
     public:
         CMetricsRiverflow(bool alloc=true) : AbstractObject(id_object, alloc) {};
 };
+
+class CStates : public AbstractObject {
+    static const int id_object = 25;
+    public:
+        CStates(bool alloc=true) : AbstractObject(id_object, alloc) {};
+};
 #endif

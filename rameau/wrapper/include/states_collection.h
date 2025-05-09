@@ -18,8 +18,8 @@ Rameau. If not, see <https://www.gnu.org/licenses/>.
 #ifndef CCOUTPUTCOLLECTION
 #define CCOUTPUTCOLLECTION
 #include "custom_type.h"
-#include "states.h"
 #include "toml_error.h"
+#include "base.h"
 
 using StatesVector = std::vector<CStates *>;
 

@@ -42,6 +42,7 @@ module wrapper_base
     use mod_simulation_settings, only: simulation_settings
     use mod_optimization_settings, only: optimization_settings
     use mod_metrics, only: metrics_riverflow, metrics_groundwater
+    use mod_states, only: states
 
     use mod_utils_strings
 
@@ -122,6 +123,8 @@ contains
             allocate(metrics_groundwater::ptr)
         case(24)
             allocate(metrics_riverflow::ptr)
+        case(25)
+            allocate(states::ptr)
         end select
     end subroutine
   
@@ -181,6 +184,8 @@ contains
             ptr = c_loc(var)
         type is (metrics_riverflow)
             ptr = c_loc(var)
+        type is (states)
+            ptr = c_loc(var)
         end select
     end subroutine
 
@@ -237,6 +242,8 @@ contains
         type is (metrics_groundwater)
             call c_f_pointer(ptr, var)
         type is (metrics_riverflow)
+            call c_f_pointer(ptr, var)
+        type is (states)
             call c_f_pointer(ptr, var)
         end select
         deallocate(var)
@@ -322,6 +329,28 @@ contains
             case(9)
                 var%ratio = val
             end select
+        type is (states)
+            call c_f_pointer(ptr, var)
+            select case(val_id)
+            case(0)
+                var%h_thornthwaite = val
+            case(1)
+                var%h_edijatno = val
+            case(2)
+                var%h_transfer = val
+            case(3)
+                var%h_snow = val
+            case(4)
+                var%r_snow = val
+            case(5)
+                var%h_pump_riv = val
+            case(6)
+                var%h_pump_gw = val
+            case(7)
+                var%gm_pump_riv = val
+            case(8)
+                var%gm_pump_gw = val
+            end select
         end select
     end subroutine
 
@@ -404,6 +433,28 @@ contains
                 val = var%kge_2012_log
             case(9)
                 val = var%ratio
+            end select
+        type is (states)
+            call c_f_pointer(ptr, var)
+            select case(val_id)
+            case(0)
+                val = var%h_thornthwaite
+            case(1)
+                val = var%h_edijatno
+            case(2)
+                val = var%h_transfer
+            case(3)
+                val = var%h_snow
+            case(4)
+                val = var%r_snow
+            case(5)
+                val = var%h_pump_riv
+            case(6)
+                val = var%h_pump_gw
+            case(7)
+                val = var%gm_pump_riv
+            case(8)
+                val = var%gm_pump_gw
             end select
         end select
     end subroutine
@@ -1310,6 +1361,37 @@ contains
                 allocate(var%obslim(val_len))
                 var%obslim = val
             end select
+        type is (states)
+            call c_f_pointer(ptr, var)
+            select case(val_id)
+            case(0)
+                if (allocated(var%h_groundwater)) deallocate(var%h_groundwater)
+                allocate(var%h_groundwater(val_len))
+                var%h_groundwater = val
+            case(1)
+                if (allocated(var%q_local)) deallocate(var%q_local)
+                allocate(var%q_local(max(2, val_len)))
+                if (val_len < 2) then
+                    var%q_local = 0.
+                    if (val_len == 1) then
+                        var%q_local(2) = val(1)
+                    endif
+                else
+                    var%q_local = val
+                endif
+            case(2)
+                if (allocated(var%q_outlet)) deallocate(var%q_outlet)
+                allocate(var%q_outlet(max(2, val_len)))
+                var%q_outlet = val
+                if (val_len < 2) then
+                    var%q_outlet = 0.
+                    if (val_len == 1) then
+                        var%q_outlet(2) = val(1)
+                    endif
+                else
+                    var%q_outlet = val
+                endif
+            end select
         end select
     end subroutine
 
@@ -1382,6 +1464,22 @@ contains
                     val = var%obslim
                 endif
             end select
+        type is (states)
+            call c_f_pointer(ptr, var)
+            select case(val_id)
+            case(0)
+                if (allocated(var%h_groundwater)) then
+                    val = var%h_groundwater
+                endif
+            case(1)
+                if (allocated(var%q_local)) then
+                    val = var%q_local
+                endif
+            case(2)
+                if (allocated(var%q_outlet)) then
+                    val = var%q_outlet
+                endif
+            end select
         end select
     end subroutine
 
@@ -1433,6 +1531,22 @@ contains
             case(0)
                 if (allocated(var%selected_watersheds)) then
                     val_len = size(var%selected_watersheds)
+                endif
+            end select
+        type is (states)
+            call c_f_pointer(ptr, var)
+            select case(val_id)
+            case(0)
+                if (allocated(var%h_groundwater)) then
+                    val_len = size(var%h_groundwater)
+                endif
+            case(1)
+                if (allocated(var%q_local)) then
+                    val_len = size(var%q_local)
+                endif
+            case(2)
+                if (allocated(var%q_outlet)) then
+                    val_len = size(var%q_outlet)
                 endif
             end select
         end select
