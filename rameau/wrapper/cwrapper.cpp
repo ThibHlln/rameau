@@ -29,7 +29,6 @@ void _main(std::string s) {
     main_run_main(v);
 }
 
-void init_thornthwaite_reservoir(nb::module_ &);
 void init_progressive_reservoir(nb::module_ &);
 void init_transfer_reservoir(nb::module_ &);
 void init_groundwater(nb::module_ &);
@@ -50,7 +49,6 @@ NB_MODULE(cwrapper, m) {
     nb::set_leak_warnings(false);
     m.def("_main", &_main, "s"_a = "");
     init_abstract_object(m);
-    init_thornthwaite_reservoir(m);
     init_progressive_reservoir(m);
     init_transfer_reservoir(m);
     init_groundwater(m);

@@ -25,6 +25,10 @@ from rameau.core._abstract_wrapper import AbstractWrapper
 
 from rameau._typing import ParameterType
 from rameau.core._utils import _build_parameter, wrap_property
+from rameau.core._descriptor import (
+    _FloatDescriptor,
+    _DerivedTypeDecriptor
+)
 
 class ThornthwaiteReservoir(AbstractWrapper):
     """Soil reservoir using the Thornthwaite approach
@@ -36,7 +40,7 @@ class ThornthwaiteReservoir(AbstractWrapper):
         Soil water holding capacity (mm). 
 
     h: `float`
-        Soil moisture storage of the reservoir (mm). It is
+        Soil water content of the reservoir (mm). It is
         the reservoir level. Default is 0 mm.
 
     Returns
@@ -63,47 +67,22 @@ class ThornthwaiteReservoir(AbstractWrapper):
 
     _computed_attributes = "capacity", "h"
     _c_class = CThornthwaiteReservoir
+    h: float = _FloatDescriptor(0, "Soil water content (mm).") #type: ignore
+    capacity: Parameter = _DerivedTypeDecriptor(
+        0, Parameter, "Soil water holding capacity (mm)."
+    ) #type: ignore
 
     def __init__(
-            self,
-            capacity: ParameterType = None,
-            h: float = 0.0
-        ) -> None: 
+        self,
+        capacity: ParameterType = None,
+        h: float = 0.0
+    ) -> None: 
         self._init_c()
 
         if capacity is not None:
             self.capacity = _build_parameter(capacity)
         
         self.h = h
-    
-    @property
-    @wrap_property(Parameter)
-    def capacity(self) -> Parameter:
-        """Soil water holding capacity (mm).
-
-        Returns
-        -------
-        `Parameter`
-        """
-        return self._m.getCapacity()
-
-    @capacity.setter
-    def capacity(self, v: Parameter) -> None:
-        self._m.setCapacity(v._m)
-
-    @property
-    def h(self) -> float:
-        """Soil moisture storage (mm).
-
-        Returns
-        -------
-        `float`
-        """
-        return self._m.getSoilMoistureStorage()
-
-    @h.setter
-    def h(self, v: float) -> None:
-        self._m.setSoilMoistureStorage(v)
     
     def production(self, rainfall:float, pet:float) -> dict:
         r"""Production function of the soil reservoir using

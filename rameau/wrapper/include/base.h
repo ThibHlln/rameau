@@ -224,4 +224,11 @@ class CPumping : public AbstractObject {
     public:
         CPumping(bool alloc=true) : AbstractObject(id_object, alloc) {};
 };
+
+class CThornthwaiteReservoir : public AbstractObject{
+    static const int id_object = 28;
+    public:
+        CThornthwaiteReservoir(bool alloc=true) : AbstractObject(id_object, alloc) {};
+        nb::dict production(float rain, float pet);
+};
 #endif

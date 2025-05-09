@@ -45,6 +45,7 @@ module wrapper_base
     use mod_states, only: states
     use mod_pumping_reservoir, only: pumping_reservoir
     use mod_pumping, only: pumping
+    use mod_thornthwaite_reservoir, only: thornthwaite_reservoir
 
     use mod_utils_strings
 
@@ -131,6 +132,8 @@ contains
             allocate(pumping_reservoir::ptr)
         case(27)
             allocate(pumping::ptr)
+        case(28)
+            allocate(thornthwaite_reservoir::ptr)
         end select
     end subroutine
   
@@ -196,6 +199,8 @@ contains
             ptr = c_loc(var)
         type is (pumping)
             ptr = c_loc(var)
+        type is (thornthwaite_reservoir)
+            ptr = c_loc(var)
         end select
     end subroutine
 
@@ -258,6 +263,8 @@ contains
         type is (pumping_reservoir)
             call c_f_pointer(ptr, var)
         type is (pumping)
+            call c_f_pointer(ptr, var)
+        type is (thornthwaite_reservoir)
             call c_f_pointer(ptr, var)
         end select
         deallocate(var)
@@ -365,6 +372,12 @@ contains
             case(8)
                 var%gm_pump_gw = val
             end select
+        type is (thornthwaite_reservoir)
+            call c_f_pointer(ptr, var)
+            select case(val_id)
+            case(0)
+                var%sw = val
+            end select
         end select
     end subroutine
 
@@ -469,6 +482,12 @@ contains
                 val = var%gm_pump_riv
             case(8)
                 val = var%gm_pump_gw
+            end select
+        type is (thornthwaite_reservoir)
+            call c_f_pointer(ptr, var)
+            select case(val_id)
+            case(0)
+                val = var%sw
             end select
         end select
     end subroutine
@@ -916,6 +935,16 @@ contains
                     var%river = var_val
                 end select
             end select
+        type is (thornthwaite_reservoir)
+            call c_f_pointer(ptr, var)
+            select type(var_val)
+            type is (parameter)
+                call c_f_pointer(val, var_val)
+                select case(val_id)
+                case(0)
+                    var%capacity = var_val
+                end select
+            end select
         end select
     end subroutine
 
@@ -1152,6 +1181,16 @@ contains
                     var_val => var%gw
                 case(1)
                     var_val => var%river
+                end select
+                val = c_loc(var_val)
+            end select
+        type is (thornthwaite_reservoir)
+            call c_f_pointer(ptr, var)
+            select type(var_val)
+            type is (parameter)
+                select case(val_id)
+                case(0)
+                    var_val => var%capacity
                 end select
                 val = c_loc(var_val)
             end select

@@ -205,4 +205,7 @@ void init_abstract_object(nb::module_ &m) {
         .def(nb::init<bool>(), "alloc"_a = true);
     nb::class_<CPumping, AbstractObject>(m, "CPumping")
         .def(nb::init<bool>(), "alloc"_a = true);
+    nb::class_<CThornthwaiteReservoir, AbstractObject>(m, "CThornthwaiteReservoir")
+        .def(nb::init<bool>(), "alloc"_a = true)
+        .def("production", &CThornthwaiteReservoir::production);
 }
