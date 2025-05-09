@@ -271,9 +271,9 @@ class Model(AbstractWrapper):
         maxit: Optional[int] = None,
         starting_date: Optional[datetime.datetime] = None,
         ending_date: Optional[datetime.datetime] = None,
-        method: MethodType = None,
-        transformation: TransformationType = None,
-        river_objective_function: ObjFunctionType = None,
+        method: Optional[MethodType] = None,
+        transformation: Optional[TransformationType] = None,
+        river_objective_function: Optional[ObjFunctionType] = None,
         selected_watersheds: Optional[list[int]] = None,
         verbose = None
     ) -> OptiSimulation:
@@ -335,7 +335,9 @@ class Model(AbstractWrapper):
             if value is not None:
                 kwargs[key] = value
             else:
-                kwargs[key] = getattr(self.optimization_settings, key)
+                val = getattr(self.optimization_settings, key)
+                if not (key == 'selected_watersheds' and val == []):
+                    kwargs[key] = val
         opt = OptimizationSettings(**kwargs)
         
         if opt.maxit > 0:

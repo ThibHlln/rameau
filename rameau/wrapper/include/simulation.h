@@ -22,7 +22,6 @@ Rameau. If not, see <https://www.gnu.org/licenses/>.
 #include "states_collection.h"
 #include "forecast_output_collection.h"
 #include "tree.h"
-#include "optimization_settings.h"
 #include "base.h"
 #include "toml_error.h"
 #include <nanobind/stl/unique_ptr.h>

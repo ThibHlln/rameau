@@ -191,4 +191,6 @@ void init_abstract_object(nb::module_ &m) {
         .def(nb::init<bool>(), "alloc"_a = true);
     nb::class_<CSimulationSettings, AbstractObject>(m, "CSimulationSettings")
         .def(nb::init<bool>(), "alloc"_a = true);
+    nb::class_<COptimizationSettings, AbstractObject>(m, "COptimizationSettings")
+        .def(nb::init<bool>(), "alloc"_a = true);
 }

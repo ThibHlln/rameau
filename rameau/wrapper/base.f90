@@ -40,6 +40,7 @@ module wrapper_base
     use mod_forecast_settings, only: forecast_settings
     use mod_input_format, only: input_format
     use mod_simulation_settings, only: simulation_settings
+    use mod_optimization_settings, only: optimization_settings
 
     use mod_utils_strings
 
@@ -114,6 +115,8 @@ contains
             allocate(input_format::ptr)
         case(21)
             allocate(simulation_settings::ptr)
+        case(22)
+            allocate(optimization_settings::ptr)
         end select
     end subroutine
   
@@ -167,6 +170,8 @@ contains
             ptr = c_loc(var)
         type is (simulation_settings)
             ptr = c_loc(var)
+        type is (optimization_settings)
+            ptr = c_loc(var)
         end select
     end subroutine
 
@@ -217,6 +222,8 @@ contains
         type is (input_format)
             call c_f_pointer(ptr, var)
         type is (simulation_settings)
+            call c_f_pointer(ptr, var)
+        type is (optimization_settings)
             call c_f_pointer(ptr, var)
         end select
         deallocate(var)
@@ -362,6 +369,12 @@ contains
             case(0)
                 call var%tstep%init_from_sec(val)
             end select
+        type is (optimization_settings)
+            call c_f_pointer(ptr, var)
+            select case(val_id)
+            case(0)
+                var%maxit = val
+            end select
         end select
     end subroutine
 
@@ -398,6 +411,12 @@ contains
             select case(val_id)
             case(0)
                 val = var%tstep%delta_sec
+            end select
+        type is (optimization_settings)
+            call c_f_pointer(ptr, var)
+            select case(val_id)
+            case(0)
+                val = var%maxit
             end select
         end select
     end subroutine
@@ -452,6 +471,12 @@ contains
             case(0)
                 var%meteo_files = val
             end select
+        type is (optimization_settings)
+            call c_f_pointer(ptr, var)
+            select case(val_id)
+            case(0)
+                var%verbose = val
+            end select
         end select
     end subroutine
 
@@ -504,6 +529,12 @@ contains
             select case(val_id)
             case(0)
                 val = var%meteo_files
+            end select
+        type is (optimization_settings)
+            call c_f_pointer(ptr, var)
+            select case(val_id)
+            case(0)
+                val = var%verbose
             end select
         end select
     end subroutine
@@ -708,6 +739,18 @@ contains
                     var%spinup_opts = var_val
                 end select
             end select
+        type is (optimization_settings)
+            call c_f_pointer(ptr, var)
+            select type(var_val)
+            type is (datetime)
+                call c_f_pointer(val, var_val)
+                select case(val_id)
+                case(0)
+                    call var%starting_date%init(var_val)
+                case(1)
+                    call var%ending_date%init(var_val)
+                end select
+            end select
         end select
     end subroutine
 
@@ -909,6 +952,18 @@ contains
                 end select
                 val = c_loc(var_val)
             end select
+        type is (optimization_settings)
+            call c_f_pointer(ptr, var)
+            select type(var_val)
+            type is (datetime)
+                select case(val_id)
+                case(0)
+                    var_val => var%starting_date%date
+                case(1)
+                    var_val => var%ending_date%date
+                end select
+                val = c_loc(var_val)
+            end select
         end select
     end subroutine
 
@@ -969,6 +1024,16 @@ contains
             case(0)
                 var%name = a
             end select
+        type is (optimization_settings)
+            call c_f_pointer(ptr, var)
+            select case(val_id)
+            case(0)
+                var%transformation = a
+            case(1)
+                var%objective_function = a
+            case(2)
+                var%method = a
+            end select
         end select
     end subroutine
 
@@ -1025,6 +1090,16 @@ contains
             case(0)
                 call copy_string_ftoc(var%name, val)
             end select
+        type is (optimization_settings)
+            call c_f_pointer(ptr, var)
+            select case(val_id)
+            case(0)
+                call copy_string_ftoc(var%transformation, val)
+            case(1)
+                call copy_string_ftoc(var%objective_function, val)
+            case(2)
+                call copy_string_ftoc(var%method, val)
+            end select
         end select
     end subroutine
 
@@ -1080,6 +1155,16 @@ contains
             case(0)
                 val_len = len(var%name)
             end select
+        type is (optimization_settings)
+            call c_f_pointer(ptr, var)
+            select case(val_id)
+            case(0)
+                val_len = len(var%transformation)
+            case(1)
+                val_len = len(var%objective_function)
+            case(2)
+                val_len = len(var%method)
+            end select
         end select
     end subroutine
 
@@ -1113,6 +1198,14 @@ contains
                 if (allocated(var%quantiles)) deallocate(var%quantiles)
                 allocate(var%quantiles(val_len))
                 var%quantiles = val
+            end select
+        type is (optimization_settings)
+            call c_f_pointer(ptr, var)
+            select case(val_id)
+            case(0)
+                if (allocated(var%selected_watersheds)) deallocate(var%selected_watersheds)
+                allocate(var%selected_watersheds(val_len))
+                var%selected_watersheds = val
             end select
         end select
     end subroutine
@@ -1176,6 +1269,14 @@ contains
             case(1)
                 if (allocated(var%quantiles)) then
                     val = var%quantiles
+                endif
+            end select
+        type is (optimization_settings)
+            call c_f_pointer(ptr, var)
+            select case(val_id)
+            case(0)
+                if (allocated(var%selected_watersheds)) then
+                    val = var%selected_watersheds
                 endif
             end select
         end select
@@ -1251,6 +1352,14 @@ contains
             case(1)
                 if (allocated(var%quantiles)) then
                     val_len = size(var%quantiles)
+                endif
+            end select
+        type is (optimization_settings)
+            call c_f_pointer(ptr, var)
+            select case(val_id)
+            case(0)
+                if (allocated(var%selected_watersheds)) then
+                    val_len = size(var%selected_watersheds)
                 endif
             end select
         end select

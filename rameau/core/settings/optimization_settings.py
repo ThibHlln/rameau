@@ -19,7 +19,7 @@ Model optimisation settings.
 """
 
 from __future__ import annotations
-from typing import Optional
+from typing import Optional, Union
 import datetime
 
 from rameau.wrapper import COptimizationSettings
@@ -27,6 +27,13 @@ from rameau.wrapper import COptimizationSettings
 from rameau.core._abstract_wrapper import AbstractWrapper
 from rameau.core._utils import _check_literal, _set_datetime, _get_datetime
 from rameau._typing import MethodType, TransformationType, ObjFunctionType
+from rameau.core._descriptor import (
+    _IntDescriptor,
+    _StrDescriptor,
+    _DatetimeDescriptor,
+    _BoolDescriptor,
+    _VectorDescriptor
+)
 
 class OptimizationSettings(AbstractWrapper):
     """Model optimisation settings.
@@ -146,12 +153,42 @@ class OptimizationSettings(AbstractWrapper):
         "verbose"
     )
     _c_class = COptimizationSettings
+    maxit: int = _IntDescriptor(
+        0, "Number of iterations for the Rosenbrock algorithm."
+    ) #type: ignore
+    starting_date: datetime.datetime = _DatetimeDescriptor(
+        0, "The date and time defining the start of the period to consider "
+        "in the input data for the optimisation run."
+    ) #type: ignore
+    ending_date: datetime.datetime = _DatetimeDescriptor(
+        1, "The date and time defining the end of the period to consider "
+        "in the input data for the optimisation run."
+    ) #type: ignore
+    transformation: str = _StrDescriptor(
+        0, "The function to apply to transform the observed and predicted "
+        "river flow before computing the objective function."
+    ) #type: ignore
+    river_objective_function: str = _StrDescriptor(
+        1, "The objective function to use to compare the observed and "
+        "predicted river flow."
+    ) #type: ignore
+    method: str = _StrDescriptor(
+        2, "The approach to use when several gauged watersheds need to "
+        "be considered in the optimisation run."
+    ) #type: ignore
+    selected_watersheds: Union[list[int], list[tuple]] = _VectorDescriptor(
+        0, int,
+        "The indices of the watersheds to consider in the optimisation run."
+    ) #type: ignore
+    verbose: bool = _BoolDescriptor(
+        0, "Whether the verbose mode is activated. True when it is."
+    ) #type: ignore
 
     def __init__(
         self,
         maxit: int = 0,
-        starting_date: datetime.datetime = None,
-        ending_date: datetime.datetime = None,
+        starting_date: Optional[datetime.datetime] = None,
+        ending_date: Optional[datetime.datetime] = None,
         method: MethodType = "all",
         transformation: TransformationType = "no",
         river_objective_function: ObjFunctionType = 'nse',
@@ -194,126 +231,3 @@ class OptimizationSettings(AbstractWrapper):
                 raise TypeError(f"Type {type(selected_watersheds)} not allowed.")
         
         self.verbose = verbose
-
-    @property
-    @_get_datetime
-    def starting_date(self) -> datetime.datetime:
-        """The date and time defining the start of the period to consider
-        in the input data for the optimisation run.
-
-        Returns
-        -------
-        `datetime.datetime`
-        """
-        return self._m.getStartingDate()
-
-    @starting_date.setter
-    @_set_datetime
-    def starting_date(self, v: datetime.datetime) -> None:
-        self._m.setStartingDate(v)
-
-    @property
-    @_get_datetime
-    def ending_date(self) -> datetime.datetime:
-        """The date and time defining the end of the period to consider
-        in the input data for the optimisation run.
-
-        Returns
-        -------
-        `datetime.datetime`
-        """
-        return self._m.getEndingDate()
-
-    @ending_date.setter
-    @_set_datetime
-    def ending_date(self, v: datetime.datetime) -> None:
-        self._m.setEndingDate(v)
-
-    @property
-    def method(self) -> str:
-        """The approach to use when several gauged watersheds need to
-        be considered in the optimisation run.
-
-        Returns
-        -------
-        `str`
-        """
-        return self._m.getMethod()
-
-    @method.setter
-    def method(self, v: str) -> None:
-        self._m.setMethod(v)
-
-    @property
-    def transformation(self) -> str:
-        """The function to apply to transform the observed and predicted
-        river flow before computing the objective function.
-
-        Returns
-        -------
-        `str`
-        """
-        return self._m.getTransformation()
-
-    @transformation.setter
-    def transformation(self, v: str) -> None:
-        self._m.setTransformation(v)
-
-    @property
-    def river_objective_function(self) -> str:
-        """The objective function to use to compare the observed and
-        predicted river flow.
-        
-        Returns
-        -------
-        `str`
-        """
-        return self._m.getObjectiveFunction()
-
-    @river_objective_function.setter
-    def river_objective_function(self, v: str) -> None:
-        self._m.setObjectiveFunction(v)
-
-    @property
-    def selected_watersheds(self) -> list[int]:
-        """The indices of the watersheds to consider in the optimisation
-        run.
-
-        Returns
-        -------
-        `list`
-        """
-        return self._m.getSelectedWatersheds()
-
-    @selected_watersheds.setter
-    def selected_watersheds(self, v) -> None:
-        if v:
-            self._m.setSelectedWatersheds(v)
-
-    @property
-    def maxit(self) -> int:
-        """Number of iterations for the Rosenbrock algorithm.
-
-        Returns
-        -------
-        `int`
-        """
-        return self._m.getMaxit()
-
-    @maxit.setter
-    def maxit(self, v: int) -> None:
-        self._m.setMaxit(v)
-
-    @property
-    def verbose(self) -> bool:
-        """Whether the verbose mode is activated. True when it is.
-
-        Returns
-        -------
-        `bool`
-        """
-        return self._m.getVerbose()
-
-    @verbose.setter
-    def verbose(self, v: bool) -> None:
-        self._m.setVerbose(v)

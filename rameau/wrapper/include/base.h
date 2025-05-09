@@ -189,4 +189,10 @@ class CSimulationSettings : public AbstractObject {
         CSimulationSettings(bool alloc=true) : AbstractObject(id_object, alloc) {};
 };
 
+class COptimizationSettings : public AbstractObject {
+    static const int id_object = 22;
+    public:
+        COptimizationSettings(bool alloc=true) : AbstractObject(id_object, alloc) {};
+};
+
 #endif

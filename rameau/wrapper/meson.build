@@ -34,8 +34,6 @@ py.extension_module(
       'metrics_wrapper.f90',
       'model.cpp',
       'model_wrapper.f90',
-      'optimization_settings.cpp',
-      'optimization_settings_wrapper.f90',
       'output.cpp',
       'output_collection.cpp',
       'output_collection_wrapper.f90',
