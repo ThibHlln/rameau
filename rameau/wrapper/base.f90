@@ -39,6 +39,7 @@ module wrapper_base
     use mod_snow_reservoir, only: snow_reservoir
     use mod_forecast_settings, only: forecast_settings
     use mod_input_format, only: input_format
+    use mod_simulation_settings, only: simulation_settings
 
     use mod_utils_strings
 
@@ -111,6 +112,8 @@ contains
             allocate(forecast_settings::ptr)
         case(20)
             allocate(input_format::ptr)
+        case(21)
+            allocate(simulation_settings::ptr)
         end select
     end subroutine
   
@@ -162,6 +165,8 @@ contains
             ptr = c_loc(var)
         type is (input_format)
             ptr = c_loc(var)
+        type is (simulation_settings)
+            ptr = c_loc(var)
         end select
     end subroutine
 
@@ -210,6 +215,8 @@ contains
         type is (forecast_settings)
             call c_f_pointer(ptr, var)
         type is (input_format)
+            call c_f_pointer(ptr, var)
+        type is (simulation_settings)
             call c_f_pointer(ptr, var)
         end select
         deallocate(var)
@@ -685,6 +692,22 @@ contains
                     call var%starting_date%init(var_val)
                 end select
             end select
+        type is (simulation_settings)
+            call c_f_pointer(ptr, var)
+            select type(var_val)
+            type is (datetime)
+                call c_f_pointer(val, var_val)
+                select case(val_id)
+                case(0)
+                    call var%starting_date%init(var_val)
+                end select
+            type is (spinup_settings)
+                call c_f_pointer(val, var_val)
+                select case(val_id)
+                case(0)
+                    var%spinup_opts = var_val
+                end select
+            end select
         end select
     end subroutine
 
@@ -870,6 +893,22 @@ contains
                 end select
                 val = c_loc(var_val)
             end select
+        type is (simulation_settings)
+            call c_f_pointer(ptr, var)
+            select type(var_val)
+            type is (datetime)
+                select case(val_id)
+                case(0)
+                    var_val => var%starting_date%date
+                end select
+                val = c_loc(var_val)
+            type is (spinup_settings)
+                select case(val_id)
+                case(0)
+                    var_val => var%spinup_opts
+                end select
+                val = c_loc(var_val)
+            end select
         end select
     end subroutine
 
@@ -924,6 +963,12 @@ contains
             case(0)
                 var%correction = a
             end select
+        type is (simulation_settings)
+            call c_f_pointer(ptr, var)
+            select case(val_id)
+            case(0)
+                var%name = a
+            end select
         end select
     end subroutine
 
@@ -974,6 +1019,12 @@ contains
             case(0)
                 call copy_string_ftoc(var%correction, val)
             end select
+        type is (simulation_settings)
+            call c_f_pointer(ptr, var)
+            select case(val_id)
+            case(0)
+                call copy_string_ftoc(var%name, val)
+            end select
         end select
     end subroutine
 
@@ -1022,6 +1073,12 @@ contains
             select case(val_id)
             case(0)
                 val_len = len(var%correction)
+            end select
+        type is (simulation_settings)
+            call c_f_pointer(ptr, var)
+            select case(val_id)
+            case(0)
+                val_len = len(var%name)
             end select
         end select
     end subroutine

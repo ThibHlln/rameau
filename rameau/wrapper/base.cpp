@@ -137,6 +137,8 @@ void init_abstract_object(nb::module_ &m) {
         .def("setDegreeDayParameters", &AbstractObject::setDerivedType<CDegreeDay>)
         .def("getSnowCorrectionParameters", &AbstractObject::getDerivedType<CSnowCorrection>)
         .def("setSnowCorrectionParameters", &AbstractObject::setDerivedType<CSnowCorrection>)
+        .def("getSpinupSettings", &AbstractObject::getDerivedType<CSpinupSettings>)
+        .def("setSpinupSettings", &AbstractObject::setDerivedType<CSpinupSettings>)
         .def("getTimedelta", &AbstractObject::getScalar<seconds>)
         .def("setTimedelta", &AbstractObject::setScalar<seconds>)
         .def("getDatetime", &AbstractObject::getScalar<datetime>)
@@ -186,5 +188,7 @@ void init_abstract_object(nb::module_ &m) {
     nb::class_<CForecastSettings, AbstractObject>(m, "CForecastSettings")
         .def(nb::init<bool>(), "alloc"_a = true);
     nb::class_<CInputFormat, AbstractObject>(m, "CInputFormat")
+        .def(nb::init<bool>(), "alloc"_a = true);
+    nb::class_<CSimulationSettings, AbstractObject>(m, "CSimulationSettings")
         .def(nb::init<bool>(), "alloc"_a = true);
 }

@@ -36,7 +36,6 @@ void init_progressive_reservoir(nb::module_ &);
 void init_transfer_reservoir(nb::module_ &);
 void init_groundwater(nb::module_ &);
 void init_optimization_settings(nb::module_ &);
-void init_simulation_settings(nb::module_ &);
 void init_input(nb::module_ &);
 void init_toml_error(nb::module_ &);
 void init_metrics(nb::module_ &);
@@ -63,7 +62,6 @@ NB_MODULE(cwrapper, m) {
     init_transfer_reservoir(m);
     init_groundwater(m);
     init_optimization_settings(m);
-    init_simulation_settings(m);
     init_input(m);
     init_toml_error(m);
     init_metrics(m);

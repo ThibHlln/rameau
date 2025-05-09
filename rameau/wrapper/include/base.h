@@ -183,4 +183,10 @@ class CInputFormat : public AbstractObject {
         CInputFormat(bool alloc=true) : AbstractObject(id_object, alloc) {};
 };
 
+class CSimulationSettings : public AbstractObject {
+    static const int id_object = 21;
+    public:
+        CSimulationSettings(bool alloc=true) : AbstractObject(id_object, alloc) {};
+};
+
 #endif

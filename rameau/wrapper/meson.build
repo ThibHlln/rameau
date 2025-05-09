@@ -47,8 +47,6 @@ py.extension_module(
       'pumping_reservoir_wrapper.f90',
       'pumping_wrapper.f90',
       'simulation.cpp',
-      'simulation_settings.cpp',
-      'simulation_settings_wrapper.f90',
       'simulation_wrapper.f90',
       'snow_reservoir.cpp',
       'snow_reservoir_wrapper.f90',
