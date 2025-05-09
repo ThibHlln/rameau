@@ -710,7 +710,9 @@ contains
             pinput%objective_function)
 
         if (allocated(pinput%selected_watersheds)) then
-            call self%write_selected_watersheds(child, pinput%selected_watersheds)
+            if (size(pinput%selected_watersheds) > 0) then
+                call self%write_selected_watersheds(child, pinput%selected_watersheds)
+            endif
         endif
 
         call set_value(child, self%kw%yverbose, pinput%verbose)

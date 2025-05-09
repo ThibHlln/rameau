@@ -58,19 +58,19 @@ class Simulation():
     """rameau simulations."""
     _c_class = CSimulation
     _metrics_riv_keys_meths = {
-        "nse": "getNSE",
-        "kge": "getKGE",
-        "kge_2012": "getKGE_2012",
-        "nse_sqrt": "getNSESqrt",
-        "kge_sqrt": "getKGESqrt",
-        "kge_2012_sqrt": "getKGE_2012Sqrt",
-        "nse_log": "getNSELog",
-        "kge_log": "getKGELog",
-        "kge_2012_log": "getKGE_2012Log",
-        "ratio": "getRatio",
+        "nse": 0,
+        "kge": 1,
+        "kge_2012": 2,
+        "nse_sqrt": 3,
+        "kge_sqrt": 4,
+        "kge_2012_sqrt": 5,
+        "nse_log": 6,
+        "kge_log": 7,
+        "kge_2012_log": 8,
+        "ratio": 9,
     }
     _metrics_gw_keys_meths = {
-        "nse": "getNSE",
+        "nse": 0,
     }
     _variables_ids = {
         'output': {
@@ -169,7 +169,7 @@ class Simulation():
             index = self._set_columns(header_type)
             for i in range(len(self.tree.connection)):
                 for key, value in columns.items():
-                    data[key].append(getattr(scores[i], value)())
+                    data[key].append(scores[i].getFloat(value))
             df = pd.DataFrame(data, index=index).T
             df.index.name = "metrics"
             df.columns.name = "watersheds"

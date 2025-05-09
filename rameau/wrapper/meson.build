@@ -30,8 +30,6 @@ py.extension_module(
       'input_collection.cpp',
       'input_collection_wrapper.f90',
       'input_wrapper.f90',
-      'metrics.cpp',
-      'metrics_wrapper.f90',
       'model.cpp',
       'model_wrapper.f90',
       'output.cpp',

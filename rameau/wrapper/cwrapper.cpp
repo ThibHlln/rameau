@@ -37,7 +37,6 @@ void init_transfer_reservoir(nb::module_ &);
 void init_groundwater(nb::module_ &);
 void init_input(nb::module_ &);
 void init_toml_error(nb::module_ &);
-void init_metrics(nb::module_ &);
 void init_output(nb::module_ &);
 void init_watershed(nb::module_ &);
 void init_tree(nb::module_ &);
@@ -62,7 +61,6 @@ NB_MODULE(cwrapper, m) {
     init_groundwater(m);
     init_input(m);
     init_toml_error(m);
-    init_metrics(m);
     init_output(m);
     init_watershed(m);
     init_tree(m);

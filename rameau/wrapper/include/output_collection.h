@@ -18,7 +18,7 @@ Rameau. If not, see <https://www.gnu.org/licenses/>.
 #include "custom_type.h"
 #include "output.h"
 #include "states_collection.h"
-#include "metrics.h"
+#include "base.h"
 
 using MetricsWatertableVector = std::vector<CMetricsWatertable *>;
 using MetricsRiverflowVector = std::vector<CMetricsRiverflow *>;

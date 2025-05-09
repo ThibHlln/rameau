@@ -193,4 +193,8 @@ void init_abstract_object(nb::module_ &m) {
         .def(nb::init<bool>(), "alloc"_a = true);
     nb::class_<COptimizationSettings, AbstractObject>(m, "COptimizationSettings")
         .def(nb::init<bool>(), "alloc"_a = true);
+    nb::class_<CMetricsWatertable, AbstractObject>(m, "CMetricsWatertable")
+        .def(nb::init<bool>(), "alloc"_a = true);
+    nb::class_<CMetricsRiverflow, AbstractObject>(m, "CMetricsRiverflow")
+        .def(nb::init<bool>(), "alloc"_a = true);
 }

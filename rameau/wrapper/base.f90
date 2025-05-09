@@ -41,6 +41,7 @@ module wrapper_base
     use mod_input_format, only: input_format
     use mod_simulation_settings, only: simulation_settings
     use mod_optimization_settings, only: optimization_settings
+    use mod_metrics, only: metrics_riverflow, metrics_groundwater
 
     use mod_utils_strings
 
@@ -117,6 +118,10 @@ contains
             allocate(simulation_settings::ptr)
         case(22)
             allocate(optimization_settings::ptr)
+        case(23)
+            allocate(metrics_groundwater::ptr)
+        case(24)
+            allocate(metrics_riverflow::ptr)
         end select
     end subroutine
   
@@ -172,6 +177,10 @@ contains
             ptr = c_loc(var)
         type is (optimization_settings)
             ptr = c_loc(var)
+        type is (metrics_groundwater)
+            ptr = c_loc(var)
+        type is (metrics_riverflow)
+            ptr = c_loc(var)
         end select
     end subroutine
 
@@ -224,6 +233,10 @@ contains
         type is (simulation_settings)
             call c_f_pointer(ptr, var)
         type is (optimization_settings)
+            call c_f_pointer(ptr, var)
+        type is (metrics_groundwater)
+            call c_f_pointer(ptr, var)
+        type is (metrics_riverflow)
             call c_f_pointer(ptr, var)
         end select
         deallocate(var)
@@ -279,6 +292,36 @@ contains
             case(1)
                 var%r = val
             end select
+        type is (metrics_groundwater)
+            call c_f_pointer(ptr, var)
+            select case(val_id)
+            case(0)
+                var%nse = val
+            end select
+        type is (metrics_riverflow)
+            call c_f_pointer(ptr, var)
+            select case(val_id)
+            case(0)
+                var%nse = val
+            case(1)
+                var%kge = val
+            case(2)
+                var%kge_2012 = val
+            case(3)
+                var%nse_sqrt = val
+            case(4)
+                var%kge_sqrt = val
+            case(5)
+                var%kge_2012_sqrt = val
+            case(6)
+                var%nse_log = val
+            case(7)
+                var%kge_log = val
+            case(8)
+                var%kge_2012_log = val
+            case(9)
+                var%ratio = val
+            end select
         end select
     end subroutine
 
@@ -331,6 +374,36 @@ contains
                 val = var%h
             case(1)
                 val = var%r
+            end select
+        type is (metrics_groundwater)
+            call c_f_pointer(ptr, var)
+            select case(val_id)
+            case(0)
+                val = var%nse
+            end select
+        type is (metrics_riverflow)
+            call c_f_pointer(ptr, var)
+            select case(val_id)
+            case(0)
+                val = var%nse
+            case(1)
+                val = var%kge
+            case(2)
+                val = var%kge_2012
+            case(3)
+                val = var%nse_sqrt
+            case(4)
+                val = var%kge_sqrt
+            case(5)
+                val = var%kge_2012_sqrt
+            case(6)
+                val = var%nse_log
+            case(7)
+                val = var%kge_log
+            case(8)
+                val = var%kge_2012_log
+            case(9)
+                val = var%ratio
             end select
         end select
     end subroutine

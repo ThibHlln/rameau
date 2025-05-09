@@ -195,4 +195,15 @@ class COptimizationSettings : public AbstractObject {
         COptimizationSettings(bool alloc=true) : AbstractObject(id_object, alloc) {};
 };
 
+class CMetricsWatertable : public AbstractObject {
+    static const int id_object = 23;
+    public:
+        CMetricsWatertable(bool alloc=true) : AbstractObject(id_object, alloc) {};
+};
+
+class CMetricsRiverflow : public AbstractObject {
+    static const int id_object = 24;
+    public:
+        CMetricsRiverflow(bool alloc=true) : AbstractObject(id_object, alloc) {};
+};
 #endif
