@@ -13,8 +13,6 @@ py.extension_module(
     [
       'base.cpp',
       'base.f90',
-      'watershed.cpp',
-      'watershed_wrapper.f90',
       'cwrapper.cpp',
       'datetime_f.cpp',
       'datetime_f_wrapper.f90',

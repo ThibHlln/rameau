@@ -257,4 +257,10 @@ class CGroundwater : public AbstractObject{
     public:
         CGroundwater(bool alloc=true) : AbstractObject(id_object, alloc) {};
 };
+
+class CWatershed : public AbstractObject{
+    static const int id_object = 32;
+    public:
+        CWatershed(bool alloc=true) : AbstractObject(id_object, alloc) {};
+};
 #endif

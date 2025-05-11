@@ -49,6 +49,7 @@ module wrapper_base
     use mod_edijatno_reservoir, only: edijatno_reservoir
     use mod_transfer_reservoir, only: transfer_reservoir
     use mod_groundwater, only: groundwater
+    use mod_watershed, only: watershed
 
     use mod_utils_strings
 
@@ -143,6 +144,8 @@ contains
             allocate(transfer_reservoir::ptr)
         case(31)
             allocate(groundwater::ptr)
+        case(32)
+            allocate(watershed::ptr)
         end select
     end subroutine
   
@@ -216,6 +219,8 @@ contains
             ptr = c_loc(var)
         type is (groundwater)
             ptr = c_loc(var)
+        type is (watershed)
+            ptr = c_loc(var)
         end select
     end subroutine
 
@@ -286,6 +291,8 @@ contains
         type is (transfer_reservoir)
             call c_f_pointer(ptr, var)
         type is (groundwater)
+            call c_f_pointer(ptr, var)
+        type is (watershed)
             call c_f_pointer(ptr, var)
         end select
         deallocate(var)
@@ -595,6 +602,14 @@ contains
             case(0)
                 var%observed_reservoir = val
             end select
+        type is (watershed)
+            call c_f_pointer(ptr, var)
+            select case(val_id)
+            case(0)
+                var%id_watershed = val
+            case(1)
+                var%strahler_order = val
+            end select
         end select
     end subroutine
 
@@ -643,6 +658,14 @@ contains
             select case(val_id)
             case(0)
                 val = var%observed_reservoir
+            end select
+        type is (watershed)
+            call c_f_pointer(ptr, var)
+            select case(val_id)
+            case(0)
+                val = var%id_watershed
+            case(1)
+                val = var%strahler_order
             end select
         end select
     end subroutine
@@ -709,6 +732,12 @@ contains
             case(0)
                 var%pet_decrease = val
             end select
+        type is (watershed)
+            call c_f_pointer(ptr, var)
+            select case(val_id)
+            case(0)
+                var%is_confluence = val
+            end select
         end select
     end subroutine
 
@@ -773,6 +802,12 @@ contains
             select case(val_id)
             case(0)
                 val = var%pet_decrease
+            end select
+        type is (watershed)
+            call c_f_pointer(ptr, var)
+            select case(val_id)
+            case(0)
+                val = var%is_confluence
             end select
         end select
     end subroutine
@@ -1070,6 +1105,70 @@ contains
                     var%storage = var_val
                 end select
             end select
+        type is (watershed)
+            call c_f_pointer(ptr, var)
+            select type(var_val)
+            type is (forecast_correction)
+                call c_f_pointer(val, var_val)
+                select case(val_id)
+                case(0)
+                    var%forecast = var_val
+                end select
+            type is (river)
+                call c_f_pointer(val, var_val)
+                select case(val_id)
+                case(0)
+                    var%river = var_val
+                end select
+            type is (correction)
+                call c_f_pointer(val, var_val)
+                select case(val_id)
+                case(0)
+                    var%correction = var_val
+                end select
+            type is (thornthwaite_reservoir)
+                call c_f_pointer(val, var_val)
+                select case(val_id)
+                case(0)
+                    var%thornthwaite = var_val
+                end select
+            type is (edijatno_reservoir)
+                call c_f_pointer(val, var_val)
+                select case(val_id)
+                case(0)
+                    var%edijatno = var_val
+                end select
+            type is (transfer_reservoir)
+                call c_f_pointer(val, var_val)
+                select case(val_id)
+                case(0)
+                    var%transfer = var_val
+                end select
+            type is (snow_reservoir)
+                call c_f_pointer(val, var_val)
+                select case(val_id)
+                case(0)
+                    var%snow = var_val
+                end select
+            type is (pumping)
+                call c_f_pointer(val, var_val)
+                select case(val_id)
+                case(0)
+                    var%pumping = var_val
+                end select
+            type is (groundwater)
+                call c_f_pointer(val, var_val)
+                select case(val_id)
+                case(0)
+                    var%gw = var_val
+                end select
+            type is (meteo)
+                call c_f_pointer(val, var_val)
+                select case(val_id)
+                case(0)
+                    var%meteo = var_val
+                end select
+            end select
         end select
     end subroutine
 
@@ -1363,6 +1462,70 @@ contains
                 end select
                 val = c_loc(var_val)
             end select
+        type is (watershed)
+            call c_f_pointer(ptr, var)
+            select type(var_val)
+            type is (forecast_correction)
+                select case(val_id)
+                case(0)
+                    var_val => var%forecast
+                end select
+                val = c_loc(var_val)
+            type is (river)
+                select case(val_id)
+                case(0)
+                    var_val => var%river
+                end select
+                val = c_loc(var_val)
+            type is (correction)
+                select case(val_id)
+                case(0)
+                    var_val => var%correction
+                end select
+                val = c_loc(var_val)
+            type is (thornthwaite_reservoir)
+                select case(val_id)
+                case(0)
+                    var_val => var%thornthwaite
+                end select
+                val = c_loc(var_val)
+            type is (edijatno_reservoir)
+                select case(val_id)
+                case(0)
+                    var_val => var%edijatno
+                end select
+                val = c_loc(var_val)
+            type is (transfer_reservoir)
+                select case(val_id)
+                case(0)
+                    var_val => var%transfer
+                end select
+                val = c_loc(var_val)
+            type is (snow_reservoir)
+                select case(val_id)
+                case(0)
+                    var_val => var%snow
+                end select
+                val = c_loc(var_val)
+            type is (pumping)
+                select case(val_id)
+                case(0)
+                    var_val => var%pumping
+                end select
+                val = c_loc(var_val)
+            type is (groundwater)
+                select case(val_id)
+                case(0)
+                    var_val => var%gw
+                end select
+                val = c_loc(var_val)
+            type is (meteo)
+                select case(val_id)
+                case(0)
+                    var_val => var%meteo
+                end select
+                val = c_loc(var_val)
+            end select
         end select
     end subroutine
 
@@ -1433,6 +1596,12 @@ contains
             case(2)
                 var%method = a
             end select
+        type is (watershed)
+            call c_f_pointer(ptr, var)
+            select case(val_id)
+            case(0)
+                var%name = a
+            end select
         end select
     end subroutine
 
@@ -1499,6 +1668,12 @@ contains
             case(2)
                 call copy_string_ftoc(var%method, val)
             end select
+        type is (watershed)
+            call c_f_pointer(ptr, var)
+            select case(val_id)
+            case(0)
+                call copy_string_ftoc(var%name, val)
+            end select
         end select
     end subroutine
 
@@ -1563,6 +1738,12 @@ contains
                 val_len = len(var%objective_function)
             case(2)
                 val_len = len(var%method)
+            end select
+        type is (watershed)
+            call c_f_pointer(ptr, var)
+            select case(val_id)
+            case(0)
+                val_len = len(var%name)
             end select
         end select
     end subroutine

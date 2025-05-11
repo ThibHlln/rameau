@@ -18,7 +18,7 @@ Rameau. If not, see <https://www.gnu.org/licenses/>.
 #include <nanobind/ndarray.h>
 #include <nanobind/stl/string.h>
 #include <nanobind/stl/unordered_map.h>
-#include "watershed.h"
+#include "base.h"
 #include "custom_type.h"
 
 namespace nb = nanobind;
