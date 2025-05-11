@@ -17,6 +17,7 @@ Rameau. If not, see <https://www.gnu.org/licenses/>.
 */
 #include "base.h"
 #include <type_traits>
+#include <memory>
 
 seconds int_to_duration(int total_seconds) {
     seconds dt(total_seconds);
@@ -109,7 +110,11 @@ template <typename T> void AbstractObject::setVector(vector<T> &val, int val_id)
 
 template <typename T> vector<T> AbstractObject::getVector(int val_id) {
     int val_len;
-    wrapper_get_vector_size(&_ptr, &_id_object, &val_len, &val_id);
+    if constexpr (std::is_same<T, int>::value) {
+        wrapper_get_vector_size_int(&_ptr, &_id_object, &val_len, &val_id);
+    } else if constexpr (std::is_same<T, float>::value) {
+        wrapper_get_vector_size_float(&_ptr, &_id_object, &val_len, &val_id);
+    }
     vector<T> val(val_len);
     if constexpr (std::is_same<T, int>::value) {
         wrapper_get_vector_int(&_ptr, &_id_object, &val_len, val.data(), &val_id);
@@ -118,6 +123,42 @@ template <typename T> vector<T> AbstractObject::getVector(int val_id) {
     }
     return val;
 }
+
+template <typename T> void AbstractObject::setVectorDerivedType(vector<T*> &val, int val_id) {
+    std::vector<void*> p;
+    p.reserve(val.size());
+
+    for (auto &res : val) {
+        p.push_back(res->_ptr);
+    }
+
+    int val_len = p.size();
+    T tmp;
+    wrapper_set_vector_derived_type(&_ptr, &_id_object, &val_len, p.data(),
+        &tmp._id_object, &val_id);
+}
+
+template <typename T> vector<T*> AbstractObject::getVectorDerivedType(int val_id) {
+    int val_len = 0;
+    wrapper_get_vector_size_derived_type(&_ptr, &_id_object, &val_len, &val_id);
+
+    std::vector<void*> p(val_len);  // Remplace new[] / delete[]
+    T tmp;
+    wrapper_get_vector_derived_type(&_ptr, &_id_object, &val_len,
+        p.data(), &tmp._id_object, &val_id);
+
+    vector<T*> val;
+    val.reserve(val_len); // Optimisation pour éviter les allocations multiples
+
+    for (void *ptr : p) {
+        auto w = std::unique_ptr<T>(new T(false));
+        w->_ptr = ptr;
+        val.push_back(w.release()); // Transfert de propriété
+    }
+
+    return val;
+}
+
 
 void init_abstract_object(nb::module_ &m) {
     nb::class_<AbstractObject>(m, "AbstractObject")
@@ -141,12 +182,16 @@ void init_abstract_object(nb::module_ &m) {
         .def("setSpinupSettings", &AbstractObject::setDerivedType<CSpinupSettings>)
         .def("getPumpingReservoir", &AbstractObject::getDerivedType<CPumpingReservoir>)
         .def("setPumpingReservoir", &AbstractObject::setDerivedType<CPumpingReservoir>)
+        .def("getStorageParameters", &AbstractObject::getDerivedType<CStorage>)
+        .def("setStorageParameters", &AbstractObject::setDerivedType<CStorage>)
         .def("getTimedelta", &AbstractObject::getScalar<seconds>)
         .def("setTimedelta", &AbstractObject::setScalar<seconds>)
         .def("getDatetime", &AbstractObject::getScalar<datetime>)
         .def("setDatetime", &AbstractObject::setScalar<datetime>)
         .def("getVectorInt", &AbstractObject::getVector<int>)
         .def("setVectorInt", &AbstractObject::setVector<int>)
+        .def("getVectorGroundwaterReservoir", &AbstractObject::getVectorDerivedType<CGroundwaterReservoir>)
+        .def("setVectorGroundwaterReservoir", &AbstractObject::setVectorDerivedType<CGroundwaterReservoir>)
         .def("getVectorFloat", &AbstractObject::getVector<float>)
         .def("setVectorFloat", &AbstractObject::setVector<float>)
         .def("getString", &AbstractObject::getScalar<string>)
@@ -214,4 +259,6 @@ void init_abstract_object(nb::module_ &m) {
     nb::class_<CTransferReservoir, AbstractObject>(m, "CTransferReservoir")
         .def(nb::init<bool>(), "alloc"_a = true)
         .def("transfer", &CTransferReservoir::transfer);
+    nb::class_<CGroundwater, AbstractObject>(m, "CGroundwater")
+        .def(nb::init<bool>(), "alloc"_a = true);
 }

@@ -163,3 +163,25 @@ class _VectorDescriptor(_AbstractDescriptor):
             instance._m.setVectorInt(value, self._id)
         elif self._obj == float:
             instance._m.setVectorFloat(value, self._id)
+
+class _VectorDerivedTypeDescriptor(_AbstractDescriptor):
+    """
+    Derived Type Vector descriptor.
+    """
+    def __init__(self, id, obj, doc=None) -> None:
+        super().__init__(id, obj, doc=doc)
+        self._obj = obj
+
+    def __get__(self, instance, type=None):
+        meth = getattr(instance._m, f"getVector{self._obj.__name__}")
+        toto = meth(self._id)
+        val = []
+        for res in meth(self._id):
+            b = self._obj.__new__(self._obj)
+            b._m = res
+            val.append(b)
+        return val
+    
+    def __set__(self, instance, value) -> None:
+        meth = getattr(instance._m, f"setVector{self._obj.__name__}")
+        meth([v._m for v in value], self._id)

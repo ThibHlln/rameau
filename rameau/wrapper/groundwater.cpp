@@ -15,90 +15,11 @@ PARTICULAR PURPOSE. See the GNU General Public License for more details.
 You should have received a copy of the GNU General Public License along with
 Rameau. If not, see <https://www.gnu.org/licenses/>.
 */
-#include <nanobind/nanobind.h>
-#include "groundwater.h"
-#include <memory>
+#include "base.h"
 
-namespace nb = nanobind;
-using namespace nb::literals;
-
-extern "C" void groundwater_alloc(void *ptr);
-extern "C" void groundwater_dealloc(void *ptr);
-extern "C" void groundwater_get_baselevel(void *ptr, void *ptr1);
-extern "C" void groundwater_set_baselevel(void *ptr, void *ptr1);
-extern "C" void groundwater_get_observed_reservoir(void *ptr, int *val);
-extern "C" void groundwater_set_observed_reservoir(void *ptr, int *val);
-extern "C" void groundwater_get_weight(void *ptr, float *val);
-extern "C" void groundwater_set_weight(void *ptr, float *val);
 extern "C" void groundwater_get_reservoirs(void *ptr, void *ptr1, int *d);
 extern "C" void groundwater_set_reservoirs(void *ptr, void *ptr1, int *d);
 extern "C" void groundwater_get_reservoirs_size(void *ptr, int *d);
-extern "C" void groundwater_get_storage(void *ptr, void *ptr1);
-extern "C" void groundwater_set_storage(void *ptr, void *ptr1);
-extern "C" void groundwater_get_obslim(void *ptr, float *val);
-extern "C" void groundwater_set_obslim(void *ptr, float *val);
-
-CGroundwater::CGroundwater(bool alloc) : _alloc { alloc} {
-    if (_alloc) {
-        groundwater_alloc(&_ptr);
-    }
-}
-
-CGroundwater::~CGroundwater() {
-    if (_alloc) {
-        groundwater_dealloc(&_ptr);
-    }
-}
-
-void CGroundwater::setStorage(CStorage &v) {
-    groundwater_set_storage(&_ptr, &v._ptr);
-}
-
-CStorage CGroundwater::getStorage() {
-    CStorage v(false);
-    groundwater_get_storage(&_ptr, &v._ptr);
-    return v;
-}
-
-void CGroundwater::setBaseLevel(CParameter &v) {
-    groundwater_set_baselevel(&_ptr, &v._ptr);
-}
-
-CParameter CGroundwater::getBaseLevel() {
-    CParameter v(false);
-    groundwater_get_baselevel(&_ptr, &v._ptr);
-    return v;
-}
-
-void CGroundwater::setWeight(float &v) {
-    groundwater_set_weight(&_ptr, &v);
-}
-
-float CGroundwater::getWeight() {
-    float v;
-    groundwater_get_weight(&_ptr, &v);
-    return v;
-}
-
-void CGroundwater::setObslim(FloatArray2 &v) {
-    groundwater_set_obslim(&_ptr, v.data());
-}
-
-FloatArray2 CGroundwater::getObslim() {
-    FloatArray2 v;
-    groundwater_get_obslim(&_ptr, v.data());
-    return v;
-}
-
-void CGroundwater::setObservedReservoir(int &v) {
-    groundwater_set_observed_reservoir(&_ptr, &v);
-}
-
-int CGroundwater::getObservedReservoir() {
-    int v;
-    groundwater_get_observed_reservoir(&_ptr, &v);
-    return v;
-}
 
 void CGroundwater::setReservoirs(GwResVector &v) {
     std::vector<void*> p;

@@ -50,7 +50,11 @@ extern "C" void wrapper_set_vector_int(void *ptr, int *id_object, int *val_len, 
 extern "C" void wrapper_get_vector_int(void *ptr, int *id_object, int *val_len, int* val, int *val_id);
 extern "C" void wrapper_set_vector_float(void *ptr, int *id_object, int *val_len, float* val, int *val_id);
 extern "C" void wrapper_get_vector_float(void *ptr, int *id_object, int *val_len, float* val, int *val_id);
-extern "C" void wrapper_get_vector_size(void *ptr, int *id_object, int *val_len, int *val_id);
+extern "C" void wrapper_set_vector_derived_type(void *ptr, int *id_object, int *val_len, void* val, int* val_ptr_id, int *val_id);
+extern "C" void wrapper_get_vector_derived_type(void *ptr, int *id_object, int *val_len, void* val, int* val_ptr_id, int *val_id);
+extern "C" void wrapper_get_vector_size_int(void *ptr, int *id_object, int *val_len, int *val_id);
+extern "C" void wrapper_get_vector_size_float(void *ptr, int *id_object, int *val_len, int *val_id);
+extern "C" void wrapper_get_vector_size_derived_type(void *ptr, int *id_object, int *val_len, int *val_id);
 
 seconds int_to_duration(int total_seconds);
 int duration_to_int(seconds dt);
@@ -69,6 +73,8 @@ class AbstractObject {
         template <typename T> T getDerivedType(int val_id);
         template <typename T> void setVector(vector<T> &val, int val_id);
         template <typename T> vector<T> getVector(int val_id);
+        template <typename T> void setVectorDerivedType(vector<T*> &val, int val_id);
+        template <typename T> vector<T*> getVectorDerivedType(int val_id);
 };
 
 class CParameter : public AbstractObject {
@@ -244,5 +250,11 @@ class CTransferReservoir : public AbstractObject{
     public:
         CTransferReservoir(bool alloc=true) : AbstractObject(id_object, alloc) {};
         nb::dict transfer(float effective_rainfall, int deltat);
+};
+
+class CGroundwater : public AbstractObject{
+    static const int id_object = 31;
+    public:
+        CGroundwater(bool alloc=true) : AbstractObject(id_object, alloc) {};
 };
 #endif

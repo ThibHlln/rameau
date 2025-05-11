@@ -16,7 +16,6 @@ You should have received a copy of the GNU General Public License along with
 Rameau. If not, see <https://www.gnu.org/licenses/>.
 */
 #include "base.h"
-#include "groundwater.h"
 
 class CWatershed {
     private:
