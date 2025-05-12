@@ -33,6 +33,7 @@ namespace nb = nanobind;
 using namespace nb::literals;
 
 using datetime = map<std::string, int>;
+using ndarray_2d_int = nb::ndarray<nb::numpy, int, nb::ndim<2>>;
 
 extern "C" void wrapper_alloc(void *ptr, int *id_object);
 extern "C" void wrapper_dealloc(void *ptr, int *id_object);
@@ -271,17 +272,15 @@ class CTomlError : public AbstractObject{
         CTomlError(bool alloc=true) : AbstractObject(id_object, alloc) {};
 };
 
+using SetFloatNDArray = nb::ndarray<float, nb::ndim<2>>;
 using GetFloatNDArray2 = nb::ndarray<nb::numpy, float, nb::ndim<2>>;
-using SetIntNDArray = nb::ndarray<int, nb::shape<3, -1>>;
-using GetIntNDArray = nb::ndarray<nb::numpy, int, nb::shape<3, -1>>;
 
 class CTree : public AbstractObject{
     static const int id_object = 34;
     public:
         CTree(bool alloc=true) : AbstractObject(id_object, alloc) {};
-        void setConnection(SetIntNDArray &v);
-        GetIntNDArray getConnection();
+        void setConnection(ndarray_2d_int &v);
+        ndarray_2d_int getConnection();
         GetFloatNDArray2 getStepsToUpdate(int ibas);
-        int getInt(int &id);
 };
 #endif
