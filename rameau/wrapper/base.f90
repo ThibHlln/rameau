@@ -52,6 +52,7 @@ module wrapper_base
     use mod_groundwater, only: groundwater
     use mod_watershed, only: watershed
     use mod_tree, only: tree
+    use mod_input, only: input
 
     use mod_utils_strings
 
@@ -152,6 +153,8 @@ contains
             allocate(toml_error::ptr)
         case(34)
             allocate(tree::ptr)
+        case(35)
+            allocate(input::ptr)
         end select
     end subroutine
   
@@ -231,6 +234,8 @@ contains
             ptr = c_loc(var)
         type is (tree)
             ptr = c_loc(var)
+        type is (input)
+            ptr = c_loc(var)
         end select
     end subroutine
 
@@ -307,6 +312,8 @@ contains
         type is (toml_error)
             call c_f_pointer(ptr, var)
         type is (tree)
+            call c_f_pointer(ptr, var)
+        type is (input)
             call c_f_pointer(ptr, var)
         end select
         deallocate(var)
@@ -438,6 +445,12 @@ contains
             case(0)
                 var%weight = val
             end select
+        type is (input)
+            call c_f_pointer(ptr, var)
+            select case(val_id)
+            case(0)
+                var%nodata = val
+            end select
         end select
     end subroutine
 
@@ -566,6 +579,12 @@ contains
             select case(val_id)
             case(0)
                 val = var%weight
+            end select
+        type is (input)
+            call c_f_pointer(ptr, var)
+            select case(val_id)
+            case(0)
+                val = var%nodata
             end select
         end select
     end subroutine
@@ -1954,6 +1973,44 @@ contains
                     call var%set_max_array_sizes() ! Initialize constants nmax_conc/nmax_prop
                 end select
             end select
+        type is (input)
+            call c_f_pointer(ptr, var)
+            select type(var_val)
+            type is (datetime)
+                select case(val_id)
+                case(0)
+                    if (allocated(var%dates)) deallocate(var%dates)
+                    allocate(var%dates(val_len))
+                    do i = 1, val_len
+                        call c_f_pointer(val(i), var_val)
+                        call var%dates(i)%init(var_val)
+                    enddo
+                    var%ntimestep = val_len
+                end select
+            end select
+        end select
+    end subroutine
+
+    subroutine wrapper_set_array_float(ptr, ptr_id, val_len, val, val_id) bind(c)
+        type(c_ptr), intent(in) :: ptr
+        integer(c_int), intent(in) :: ptr_id
+        integer(c_int), intent(in) :: val_len(2)
+        real(c_float), intent(in) :: val(val_len(1), val_len(2))
+        integer(c_int), intent(in) :: val_id
+
+        class(*), pointer :: var
+
+        call wrapper_allocate_pointer(var, ptr_id)
+        select type(var)
+        type is (input)
+            call c_f_pointer(ptr, var)
+            select case(val_id)
+            case(0)
+                if (allocated(var%data)) deallocate(var%data)
+                allocate(var%data(val_len(1), val_len(2)))
+                var%data = val
+                var%nwatershed = val_len(2)
+            end select
         end select
     end subroutine
 
@@ -2097,6 +2154,20 @@ contains
                     end if
                 end select
             end select
+        type is (input)
+            call c_f_pointer(ptr, var)
+            select type(var_val)
+            type is (datetime)
+                select case(val_id)
+                case(0)
+                    if (allocated(var%dates)) then
+                        do i = 1, val_len
+                            var_val => var%dates(i)%date
+                            val(i) = c_loc(var_val)
+                        enddo
+                    end if
+                end select
+            end select
         end select
     end subroutine
 
@@ -2220,6 +2291,59 @@ contains
             case(0)
                 if (allocated(var%watersheds)) then
                     val_len = size(var%watersheds)
+                endif
+            end select
+        type is (input)
+            call c_f_pointer(ptr, var)
+            select case(val_id)
+            case(0)
+                if (allocated(var%dates)) then
+                    val_len = size(var%dates)
+                endif
+            end select
+        end select
+    end subroutine
+
+    subroutine wrapper_get_array_float(ptr, ptr_id, val_len, val, val_id) bind(c)
+        type(c_ptr), intent(in) :: ptr
+        integer(c_int), intent(in) :: ptr_id
+        integer(c_int), intent(in) :: val_len(2)
+        real(c_float), intent(out) :: val(val_len(1), val_len(2))
+        integer(c_int), intent(in) :: val_id
+
+        class(*), pointer :: var
+
+        call wrapper_allocate_pointer(var, ptr_id)
+        select type(var)
+        type is (input)
+            call c_f_pointer(ptr, var)
+            select case(val_id)
+            case(0)
+                if (allocated(var%data)) then
+                    val = var%data
+                endif
+            end select
+        end select
+    end subroutine
+
+    subroutine wrapper_get_array_size_float(ptr, ptr_id, val_len, val_id) bind(c)
+        type(c_ptr), intent(in) :: ptr
+        integer(c_int), intent(in) :: ptr_id
+        integer(c_int), intent(out) :: val_len(2)
+        integer(c_int), intent(in) :: val_id
+
+        class(*), pointer :: var
+
+        val_len = 0
+        
+        call wrapper_allocate_pointer(var, ptr_id)
+        select type(var)
+        type is (input)
+            call c_f_pointer(ptr, var)
+            select case(val_id)
+            case(0)
+                if (allocated(var%data)) then
+                    val_len = shape(var%data)
                 endif
             end select
         end select

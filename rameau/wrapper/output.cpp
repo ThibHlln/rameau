@@ -39,7 +39,7 @@ COutput::~COutput() {
     }
 }
 
-GetFloatNDArray2 COutput::getData() {
+ndarray_2d_float COutput::getData() {
     int d[2];
     output_get_data_size(&_ptr, d);
     float *arr = new float [d[0] * d[1]] {};
@@ -49,7 +49,7 @@ GetFloatNDArray2 COutput::getData() {
     nb::capsule owner(arr, [](void *p) noexcept {
         delete[] (float *) p;
     });
-    GetFloatNDArray2 v(arr, 2, shape, owner, strides);
+    ndarray_2d_float v(arr, 2, shape, owner, strides);
     return v;
 }
 

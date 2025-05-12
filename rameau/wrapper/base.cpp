@@ -99,6 +99,26 @@ template <typename T> void AbstractObject::setDerivedType(T &val, int val_id) {
     wrapper_set_derived_type(&_ptr, &_id_object, &val._ptr, &val._id_object, &val_id);
 }
 
+void AbstractObject::set2DArray(ndarray_2d_float &val, int val_id) {
+    int val_len[2] = {int(val.shape(0)), int(val.shape(1))};
+    wrapper_set_array_float(&_ptr, &_id_object, val_len, val.data(), &val_id);
+}
+
+ndarray_2d_float AbstractObject::get2DArray(int val_id) {
+    int val_len[2];
+    wrapper_get_array_size_float(&_ptr, &_id_object, val_len, &val_id);
+
+    float *arr = new float [val_len[0] * val_len[1]] {};
+    wrapper_get_array_float(&_ptr, &_id_object, val_len, arr, &val_id);
+    size_t shape[2] = {size_t(val_len[0]), size_t(val_len[1])};
+    int64_t strides[2] = {1, val_len[0]};
+    nb::capsule owner(arr, [](void *p) noexcept {
+        delete[] (float *) p;
+    });
+    ndarray_2d_float v(arr, 2, shape, owner, strides);
+    return v;
+}
+
 template <typename T> void AbstractObject::setVector(vector<T> &val, int val_id) {
     int val_len = val.size();
     if constexpr (std::is_same<T, int>::value) {
@@ -159,7 +179,6 @@ template <typename T> vector<T*> AbstractObject::getVectorDerivedType(int val_id
     return val;
 }
 
-
 void init_abstract_object(nb::module_ &m) {
     nb::class_<AbstractObject>(m, "AbstractObject")
         .def("getFloat", &AbstractObject::getScalar<float>)
@@ -214,10 +233,14 @@ void init_abstract_object(nb::module_ &m) {
         .def("setVectorGroundwaterReservoir", &AbstractObject::setVectorDerivedType<CGroundwaterReservoir>)
         .def("getVectorWatershed", &AbstractObject::getVectorDerivedType<CWatershed>)
         .def("setVectorWatershed", &AbstractObject::setVectorDerivedType<CWatershed>)
+        .def("getVectorDates", &AbstractObject::getVectorDerivedType<CDatetime_f>)
+        .def("setVectorDates", &AbstractObject::setVectorDerivedType<CDatetime_f>)
         .def("getVectorFloat", &AbstractObject::getVector<float>)
         .def("setVectorFloat", &AbstractObject::setVector<float>)
         .def("getString", &AbstractObject::getScalar<string>)
-        .def("setString", &AbstractObject::setScalar<string>);
+        .def("setString", &AbstractObject::setScalar<string>)
+        .def("get2DArray", &AbstractObject::get2DArray)
+        .def("set2DArray", &AbstractObject::set2DArray);
     nb::class_<CParameter, AbstractObject>(m, "CParameter")
         .def(nb::init<bool>(), "alloc"_a = true);
     nb::class_<CCorrection, AbstractObject>(m, "CCorrection")
@@ -292,4 +315,6 @@ void init_abstract_object(nb::module_ &m) {
         .def("getConnection", &CTree::getConnection)
         .def("setConnection", &CTree::setConnection)
         .def("getStepsToUpdate", &CTree::getStepsToUpdate);
+    nb::class_<CInput, AbstractObject>(m, "CInput")
+        .def(nb::init<bool>(), "alloc"_a = true);
 }

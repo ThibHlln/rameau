@@ -17,7 +17,7 @@ Rameau. If not, see <https://www.gnu.org/licenses/>.
 */
 #ifndef COUTPUT
 #define COUTPUT
-#include "custom_type.h"
+#include "base.h"
 
 class COutput {
     private:
@@ -27,6 +27,6 @@ class COutput {
         void *_ptr;
         COutput(bool alloc);
         ~COutput();
-        GetFloatNDArray2 getData();
+        ndarray_2d_float getData();
 };
 #endif

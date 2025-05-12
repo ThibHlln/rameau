@@ -17,7 +17,6 @@ Rameau. If not, see <https://www.gnu.org/licenses/>.
 */
 #ifndef CINPUTCOLLECTION
 #define CINPUTCOLLECTION
-#include "input.h"
 #include "base.h"
 
 class CInputCollection {

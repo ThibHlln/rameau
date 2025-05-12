@@ -29,7 +29,6 @@ void _main(std::string s) {
     main_run_main(v);
 }
 
-void init_input(nb::module_ &);
 void init_output(nb::module_ &);
 void init_input_collection(nb::module_ &);
 void init_output_collection(nb::module_ &);
@@ -43,7 +42,6 @@ NB_MODULE(cwrapper, m) {
     nb::set_leak_warnings(false);
     m.def("_main", &_main, "s"_a = "");
     init_abstract_object(m);
-    init_input(m);
     init_output(m);
     init_input_collection(m);
     init_output_collection(m);

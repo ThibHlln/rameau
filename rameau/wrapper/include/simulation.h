@@ -34,7 +34,7 @@ class CSimulation : public AbstractObject {
         void watertable_simulation(int istep);
         std::unique_ptr<CStatesCollection> getStates(int istep);
         void setStates(CStatesCollection &v, int istep, bool only_levels);
-        GetFloatNDArray2 getFlowLocal();
+        ndarray_2d_float getFlowLocal();
         CTomlError to_toml(std::string &v, COptimizationSettings &os, CForecastSettings &fs);
         CTomlError write_outputs(
             std::string &v,

@@ -47,7 +47,7 @@ ndarray_2d_int CTree::getConnection() {
     return v;
 }
 
-GetFloatNDArray2 CTree::getStepsToUpdate(int ibas) {
+ndarray_2d_float CTree::getStepsToUpdate(int ibas) {
     int d[2];
     tree_get_steps_to_update_size(&_ptr, &ibas, d);
     
@@ -60,6 +60,6 @@ GetFloatNDArray2 CTree::getStepsToUpdate(int ibas) {
     nb::capsule owner(arr, [](void *p) noexcept {
         delete[] (int *) p;
     });
-    GetFloatNDArray2 v(arr, 2, shape, owner, strides);
+    ndarray_2d_float v(arr, 2, shape, owner, strides);
     return v;
 }

@@ -63,7 +63,7 @@ void CSimulation::watertable_simulation(int istep) {
     simulation_watertable_simulation(&_ptr, &istep);
 }
 
-GetFloatNDArray2 CSimulation::getFlowLocal() {
+ndarray_2d_float CSimulation::getFlowLocal() {
     int d[2];
     simulation_get_flow_local_size(&_ptr, d);
     float *arr = new float [d[0] * d[1]] {};
@@ -73,7 +73,7 @@ GetFloatNDArray2 CSimulation::getFlowLocal() {
     nb::capsule owner(arr, [](void *p) noexcept {
         delete[] (float *) p;
     });
-    GetFloatNDArray2 v(arr, 2, shape, owner, strides);
+    ndarray_2d_float v(arr, 2, shape, owner, strides);
     return v;
 }
 

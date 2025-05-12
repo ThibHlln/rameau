@@ -34,6 +34,7 @@ using namespace nb::literals;
 
 using datetime = map<std::string, int>;
 using ndarray_2d_int = nb::ndarray<nb::numpy, int, nb::ndim<2>>;
+using ndarray_2d_float = nb::ndarray<nb::numpy, float, nb::ndim<2>>;
 
 extern "C" void wrapper_alloc(void *ptr, int *id_object);
 extern "C" void wrapper_dealloc(void *ptr, int *id_object);
@@ -57,6 +58,10 @@ extern "C" void wrapper_get_vector_derived_type(void *ptr, int *id_object, int *
 extern "C" void wrapper_get_vector_size_int(void *ptr, int *id_object, int *val_len, int *val_id);
 extern "C" void wrapper_get_vector_size_float(void *ptr, int *id_object, int *val_len, int *val_id);
 extern "C" void wrapper_get_vector_size_derived_type(void *ptr, int *id_object, int *val_len, int *val_id);
+extern "C" void wrapper_set_array_float(void *ptr, int *id_object, int *val_len, float* val, int *val_id);
+extern "C" void wrapper_get_array_float(void *ptr, int *id_object, int *val_len, float* val, int *val_id);
+extern "C" void wrapper_get_array_size_float(void *ptr, int *id_object, int *val_len, int *val_id);
+
 
 seconds int_to_duration(int total_seconds);
 int duration_to_int(seconds dt);
@@ -77,6 +82,8 @@ class AbstractObject {
         template <typename T> vector<T> getVector(int val_id);
         template <typename T> void setVectorDerivedType(vector<T*> &val, int val_id);
         template <typename T> vector<T*> getVectorDerivedType(int val_id);
+        void set2DArray(ndarray_2d_float &val, int val_id);
+        ndarray_2d_float get2DArray(int val_id);
 };
 
 class CParameter : public AbstractObject {
@@ -272,15 +279,18 @@ class CTomlError : public AbstractObject{
         CTomlError(bool alloc=true) : AbstractObject(id_object, alloc) {};
 };
 
-using SetFloatNDArray = nb::ndarray<float, nb::ndim<2>>;
-using GetFloatNDArray2 = nb::ndarray<nb::numpy, float, nb::ndim<2>>;
-
 class CTree : public AbstractObject{
     static const int id_object = 34;
     public:
         CTree(bool alloc=true) : AbstractObject(id_object, alloc) {};
         void setConnection(ndarray_2d_int &v);
         ndarray_2d_int getConnection();
-        GetFloatNDArray2 getStepsToUpdate(int ibas);
+        ndarray_2d_float getStepsToUpdate(int ibas);
+};
+
+class CInput : public AbstractObject{
+    static const int id_object = 35;
+    public:
+        CInput(bool alloc=true) : AbstractObject(id_object, alloc) {};
 };
 #endif
