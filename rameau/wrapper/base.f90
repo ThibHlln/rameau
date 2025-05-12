@@ -54,6 +54,7 @@ module wrapper_base
     use mod_tree, only: tree
     use mod_input, only: input
     use mod_output, only: output
+    use mod_states_collection, only: states_collection
 
     use mod_utils_strings
 
@@ -158,6 +159,8 @@ contains
             allocate(input::ptr)
         case(36)
             allocate(output::ptr)
+        case(37)
+            allocate(states_collection::ptr)
         end select
     end subroutine
   
@@ -241,6 +244,8 @@ contains
             ptr = c_loc(var)
         type is (output)
             ptr = c_loc(var)
+        type is (states_collection)
+            ptr = c_loc(var)
         end select
     end subroutine
 
@@ -321,6 +326,8 @@ contains
         type is (input)
             call c_f_pointer(ptr, var)
         type is (output)
+            call c_f_pointer(ptr, var)
+        type is (states_collection)
             call c_f_pointer(ptr, var)
         end select
         deallocate(var)
@@ -1995,6 +2002,20 @@ contains
                     var%ntimestep = val_len
                 end select
             end select
+        type is (states_collection)
+            call c_f_pointer(ptr, var)
+            select type(var_val)
+            type is (states)
+                select case(val_id)
+                case(0)
+                    if (allocated(var%states)) deallocate(var%states)
+                    allocate(var%states(val_len))
+                    do i = 1, val_len
+                        call c_f_pointer(val(i), var_val)
+                        var%states(i) = var_val
+                    enddo
+                end select
+            end select
         end select
     end subroutine
 
@@ -2184,6 +2205,20 @@ contains
                     end if
                 end select
             end select
+        type is (states_collection)
+            call c_f_pointer(ptr, var)
+            select type(var_val)
+            type is (states)
+                select case(val_id)
+                case(0)
+                    if (allocated(var%states)) then
+                        do i = 1, val_len
+                            var_val => var%states(i)
+                            val(i) = c_loc(var_val)
+                        enddo
+                    end if
+                end select
+            end select
         end select
     end subroutine
 
@@ -2315,6 +2350,14 @@ contains
             case(0)
                 if (allocated(var%dates)) then
                     val_len = size(var%dates)
+                endif
+            end select
+        type is (states_collection)
+            call c_f_pointer(ptr, var)
+            select case(val_id)
+            case(0)
+                if (allocated(var%states)) then
+                    val_len = size(var%states)
                 endif
             end select
         end select

@@ -299,4 +299,12 @@ class COutput : public AbstractObject{
     public:
         COutput(bool alloc=true) : AbstractObject(id_object, alloc) {};
 };
+
+class CStatesCollection : public AbstractObject{
+    static const int id_object = 37;
+    public:
+        CStatesCollection(bool alloc=true) : AbstractObject(id_object, alloc) {};
+        CTomlError from_file(std::string &v);
+        void to_file(std::string &v, vector<int> &ids);
+};
 #endif

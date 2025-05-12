@@ -17,7 +17,6 @@ Rameau. If not, see <https://www.gnu.org/licenses/>.
 */
 #ifndef CMODEL
 #define CMODEL
-#include "states_collection.h"
 #include "simulation.h"
 #include "base.h"
 #include <nanobind/stl/tuple.h>

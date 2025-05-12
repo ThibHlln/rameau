@@ -237,6 +237,8 @@ void init_abstract_object(nb::module_ &m) {
         .def("setVectorDates", &AbstractObject::setVectorDerivedType<CDatetime_f>)
         .def("getVectorFloat", &AbstractObject::getVector<float>)
         .def("setVectorFloat", &AbstractObject::setVector<float>)
+        .def("getVectorStates", &AbstractObject::getVectorDerivedType<CStates>)
+        .def("setVectorStates", &AbstractObject::setVectorDerivedType<CStates>)
         .def("getString", &AbstractObject::getScalar<string>)
         .def("setString", &AbstractObject::setScalar<string>)
         .def("getData", &AbstractObject::get2DArray, "val_id"_a = 0)
@@ -319,4 +321,8 @@ void init_abstract_object(nb::module_ &m) {
         .def(nb::init<bool>(), "alloc"_a = true);
     nb::class_<COutput, AbstractObject>(m, "COutput")
         .def(nb::init<bool>(), "alloc"_a = true);
+    nb::class_<CStatesCollection, AbstractObject>(m, "CStatesCollection")
+        .def(nb::init<bool>(), "alloc"_a = true)
+        .def("from_file", &CStatesCollection::from_file)
+        .def("to_file", &CStatesCollection::to_file);
 }

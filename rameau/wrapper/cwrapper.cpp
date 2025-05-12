@@ -31,7 +31,6 @@ void _main(std::string s) {
 
 void init_input_collection(nb::module_ &);
 void init_output_collection(nb::module_ &);
-void init_states_collection(nb::module_ &);
 void init_model(nb::module_ &);
 void init_forecast_output_collection(nb::module_ &);
 void init_simulation(nb::module_ &);
@@ -43,7 +42,6 @@ NB_MODULE(cwrapper, m) {
     init_abstract_object(m);
     init_input_collection(m);
     init_output_collection(m);
-    init_states_collection(m);
     init_model(m);
     init_forecast_output_collection(m);
     init_simulation(m);
