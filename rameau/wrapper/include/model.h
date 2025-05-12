@@ -19,7 +19,7 @@ Rameau. If not, see <https://www.gnu.org/licenses/>.
 #define CMODEL
 #include "states_collection.h"
 #include "simulation.h"
-#include "toml_error.h"
+#include "base.h"
 #include <nanobind/stl/tuple.h>
 #include <nanobind/stl/string.h>
 

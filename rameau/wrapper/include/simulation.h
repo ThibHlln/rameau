@@ -23,7 +23,6 @@ Rameau. If not, see <https://www.gnu.org/licenses/>.
 #include "forecast_output_collection.h"
 #include "tree.h"
 #include "base.h"
-#include "toml_error.h"
 #include <nanobind/stl/unique_ptr.h>
 
 class CSimulation : public AbstractObject {

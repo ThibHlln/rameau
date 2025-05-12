@@ -18,6 +18,7 @@ module wrapper_base
     use iso_c_binding
 
     use datetime_module
+    use tomlf_error, only: toml_error
 
     use mod_simulation, only: simulation
     use mod_opti_simulation, only: opti_simulation
@@ -146,6 +147,8 @@ contains
             allocate(groundwater::ptr)
         case(32)
             allocate(watershed::ptr)
+        case(33)
+            allocate(toml_error::ptr)
         end select
     end subroutine
   
@@ -221,6 +224,8 @@ contains
             ptr = c_loc(var)
         type is (watershed)
             ptr = c_loc(var)
+        type is (toml_error)
+            ptr = c_loc(var)
         end select
     end subroutine
 
@@ -293,6 +298,8 @@ contains
         type is (groundwater)
             call c_f_pointer(ptr, var)
         type is (watershed)
+            call c_f_pointer(ptr, var)
+        type is (toml_error)
             call c_f_pointer(ptr, var)
         end select
         deallocate(var)
@@ -610,6 +617,12 @@ contains
             case(1)
                 var%strahler_order = val
             end select
+        type is (toml_error)
+            call c_f_pointer(ptr, var)
+            select case(val_id)
+            case(0)
+                var%stat = val
+            end select
         end select
     end subroutine
 
@@ -666,6 +679,12 @@ contains
                 val = var%id_watershed
             case(1)
                 val = var%strahler_order
+            end select
+        type is (toml_error)
+            call c_f_pointer(ptr, var)
+            select case(val_id)
+            case(0)
+                val = var%stat
             end select
         end select
     end subroutine
@@ -1602,6 +1621,12 @@ contains
             case(0)
                 var%name = a
             end select
+        type is (toml_error)
+            call c_f_pointer(ptr, var)
+            select case(val_id)
+            case(0)
+                var%message = a
+            end select
         end select
     end subroutine
 
@@ -1674,6 +1699,12 @@ contains
             case(0)
                 call copy_string_ftoc(var%name, val)
             end select
+        type is (toml_error)
+            call c_f_pointer(ptr, var)
+            select case(val_id)
+            case(0)
+                call copy_string_ftoc(var%message, val)
+            end select
         end select
     end subroutine
 
@@ -1744,6 +1775,12 @@ contains
             select case(val_id)
             case(0)
                 val_len = len(var%name)
+            end select
+        type is (toml_error)
+            call c_f_pointer(ptr, var)
+            select case(val_id)
+            case(0)
+                val_len = len(var%message)
             end select
         end select
     end subroutine

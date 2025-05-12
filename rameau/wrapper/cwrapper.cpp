@@ -30,7 +30,6 @@ void _main(std::string s) {
 }
 
 void init_input(nb::module_ &);
-void init_toml_error(nb::module_ &);
 void init_output(nb::module_ &);
 void init_tree(nb::module_ &);
 void init_input_collection(nb::module_ &);
@@ -46,7 +45,6 @@ NB_MODULE(cwrapper, m) {
     m.def("_main", &_main, "s"_a = "");
     init_abstract_object(m);
     init_input(m);
-    init_toml_error(m);
     init_output(m);
     init_tree(m);
     init_input_collection(m);

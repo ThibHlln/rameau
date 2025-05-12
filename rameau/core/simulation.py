@@ -452,8 +452,8 @@ class Simulation():
             self._optimization_settings._m,
             self._forecast_settings._m
         )
-        if err.getStat() != 0:
-            raise RuntimeError(err.getMessage())
+        if err.getInt(0) != 0:
+            raise RuntimeError(err.getString(0))
     
     def _prepare_write_output(self, path, kwargs):
         path = f"{path}/outputs-{self.simulation_settings.name}"
@@ -491,8 +491,8 @@ class Simulation():
             self._forecast_settings._m,
             output_opt._m
         )
-        if err.getStat() != 0:
-            raise RuntimeError(err.getMessage())
+        if err.getInt(0) != 0:
+            raise RuntimeError(err.getString(0))
 
 class OptiSimulation(Simulation):
     """rameau optimization simulation."""
@@ -543,8 +543,8 @@ class OptiSimulation(Simulation):
             self._forecast_settings._m,
             output_opt._m
         )
-        if err.getStat() != 0:
-            raise RuntimeError(err.getMessage())
+        if err.getInt(0) != 0:
+            raise RuntimeError(err.getString(0))
 
 class ForecastSimulation(OptiSimulation):
     """rameau forecast simulation."""
@@ -643,5 +643,5 @@ class ForecastSimulation(OptiSimulation):
             self.forecast_settings._m,
             self.output_settings._m
         )
-        if err.getStat() != 0:
-            raise RuntimeError(err.getMessage())
+        if err.getInt(0) != 0:
+            raise RuntimeError(err.getString(0))

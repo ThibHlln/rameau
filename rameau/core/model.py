@@ -215,8 +215,8 @@ class Model(AbstractWrapper):
                 kwargs2[key] = getattr(self.simulation_settings, key)
         opt = SimulationSettings(**kwargs2)
         sim, err = self._m.create_simulation(opt._m)
-        if err.getStat() != 0:
-            raise RuntimeError(err.getMessage())
+        if err.getInt(0) != 0:
+            raise RuntimeError(err.getString(0))
         return sim
     
     @overload_sim
@@ -260,8 +260,8 @@ class Model(AbstractWrapper):
                 kwargs[key] = getattr(self.simulation_settings, key)
         opt = SimulationSettings(**kwargs)
         sim, err = self._m.run_simulation(opt._m)
-        if err.getStat() != 0:
-            raise RuntimeError(err.getMessage())
+        if err.getInt(0) != 0:
+            raise RuntimeError(err.getString(0))
         return sim
 
     @overload_opti_sim
@@ -342,8 +342,8 @@ class Model(AbstractWrapper):
         
         if opt.maxit > 0:
             sim, err = self._m.run_optimization(opt._m)
-            if err.getStat() != 0:
-                raise RuntimeError(err.getMessage())
+            if err.getInt(0) != 0:
+                raise RuntimeError(err.getString(0))
             return sim
         else:
             raise RuntimeError("0 iterations defined (maxit=0).")
@@ -421,8 +421,8 @@ class Model(AbstractWrapper):
                     kwargs[key] = val
         fcast = ForecastSettings(**kwargs)
         sim, err = self._m.run_forecast(fcast._m)
-        if err.getStat() != 0:
-            raise RuntimeError(err.getMessage())
+        if err.getInt(0) != 0:
+            raise RuntimeError(err.getString(0))
         return sim
 
     def get_input(
@@ -490,8 +490,8 @@ class Model(AbstractWrapper):
         model = cls.__new__(cls)
         model._m = CModel()
         err = model._m.from_toml(path)
-        if err.getStat() != 0:
-            raise RuntimeError(err.getMessage())
+        if err.getInt(0) != 0:
+            raise RuntimeError(err.getString(0))
         return model
 
     def to_toml(
@@ -514,8 +514,8 @@ class Model(AbstractWrapper):
         if tree is None:
             tree = self.tree
         err = self._m.to_toml(path, tree._m)
-        if err.getStat() != 0:
-            raise RuntimeError(err.getMessage())
+        if err.getInt(0) != 0:
+            raise RuntimeError(err.getString(0))
 
     def _input_to_dataframe(self, data, nan_nodata=False):
         d = data.data
@@ -560,8 +560,8 @@ class Model(AbstractWrapper):
     @inputs.setter
     def inputs(self, v: InputCollection) -> None:
         e = self._m.setInputs(v._m)
-        if e.getStat() != 0:
-            raise RuntimeError(e.getMessage())
+        if e.getInt(0) != 0:
+            raise RuntimeError(e.getString(0))
 
     @property
     @wrap_property(StatesCollection)

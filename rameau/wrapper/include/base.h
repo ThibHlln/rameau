@@ -263,4 +263,10 @@ class CWatershed : public AbstractObject{
     public:
         CWatershed(bool alloc=true) : AbstractObject(id_object, alloc) {};
 };
+
+class CTomlError : public AbstractObject{
+    static const int id_object = 33;
+    public:
+        CTomlError(bool alloc=true) : AbstractObject(id_object, alloc) {};
+};
 #endif

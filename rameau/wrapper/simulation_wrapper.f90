@@ -304,11 +304,11 @@ contains
         type(toml_error), pointer :: var1
 
         call c_f_pointer(ptr, var)
-        if (allocated(var%ptr%error)) then
-            var1 => var%ptr%error
-            ptr1 = c_loc(var1)
-        else
-            ptr1 = c_null_ptr
+        if (.not. allocated(var%ptr%error)) then
+            allocate(var%ptr%error)
+            var%ptr%error%stat = 0.0
         endif
+        var1 => var%ptr%error
+        ptr1 = c_loc(var1)
     end subroutine
 end module

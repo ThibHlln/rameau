@@ -196,16 +196,16 @@ class InputCollection(AbstractWrapper):
 
     @staticmethod
     def from_files(
-            rainfall: str,
-            pet: str,
-            temperature: str = '',
-            snow: str = '',
-            riverobs: str = '',
-            riverpumping: str = '',
-            groundwaterobs: str = '',
-            groundwaterpumping: str = '',
-            input_format: Optional[Union[dict, InputFormat]] = None
-        ) -> InputCollection:
+        rainfall: str,
+        pet: str,
+        temperature: str = '',
+        snow: str = '',
+        riverobs: str = '',
+        riverpumping: str = '',
+        groundwaterobs: str = '',
+        groundwaterpumping: str = '',
+        input_format: Optional[Union[dict, InputFormat]] = None
+    ) -> InputCollection:
         """Create InputCollection from CSV files.
 
         Parameters
@@ -260,8 +260,8 @@ class InputCollection(AbstractWrapper):
             ic.input_format = input_format
         
         e = ic._m.from_files()
-        if e.getStat() != 0:
-            raise RuntimeError(e.getMessage())
+        if e.getInt(0) != 0:
+            raise RuntimeError(e.getString(0))
         return ic
     
     @property

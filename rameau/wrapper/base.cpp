@@ -283,4 +283,6 @@ void init_abstract_object(nb::module_ &m) {
         .def(nb::init<bool>(), "alloc"_a = true);
     nb::class_<CWatershed, AbstractObject>(m, "CWatershed")
         .def(nb::init<bool>(), "alloc"_a = true);
+    nb::class_<CTomlError, AbstractObject>(m, "CTomlError")
+        .def(nb::init<bool>(), "alloc"_a = true);
 }

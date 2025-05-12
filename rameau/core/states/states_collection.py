@@ -77,8 +77,8 @@ class StatesCollection(AbstractWrapper):
         sc = StatesCollection.__new__(StatesCollection)
         sc._m = CStatesCollection()
         err = sc._m.from_file(path)
-        if err.getStat() != 0:
-            raise RuntimeError(err.getMessage())
+        if err.getInt(0) != 0:
+            raise RuntimeError(err.getString(0))
         return sc
     
     def to_file(
