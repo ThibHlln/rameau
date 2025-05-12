@@ -51,6 +51,7 @@ module wrapper_base
     use mod_transfer_reservoir, only: transfer_reservoir
     use mod_groundwater, only: groundwater
     use mod_watershed, only: watershed
+    use mod_tree, only: tree
 
     use mod_utils_strings
 
@@ -149,6 +150,8 @@ contains
             allocate(watershed::ptr)
         case(33)
             allocate(toml_error::ptr)
+        case(34)
+            allocate(tree::ptr)
         end select
     end subroutine
   
@@ -226,6 +229,8 @@ contains
             ptr = c_loc(var)
         type is (toml_error)
             ptr = c_loc(var)
+        type is (tree)
+            ptr = c_loc(var)
         end select
     end subroutine
 
@@ -300,6 +305,8 @@ contains
         type is (watershed)
             call c_f_pointer(ptr, var)
         type is (toml_error)
+            call c_f_pointer(ptr, var)
+        type is (tree)
             call c_f_pointer(ptr, var)
         end select
         deallocate(var)
@@ -1926,6 +1933,27 @@ contains
                     enddo
                 end select
             end select
+        type is (tree)
+            call c_f_pointer(ptr, var)
+            select type(var_val)
+            type is (watershed)
+                select case(val_id)
+                case(0)
+                    if (allocated(var%watersheds)) deallocate(var%watersheds)
+                    allocate(var%watersheds(val_len))
+                    do i = 1, val_len
+                        call c_f_pointer(val(i), var_val)
+                        var%watersheds(i) = var_val
+                        var%watersheds(i)%iwatershed = i ! Default value
+                        var%watersheds(i)%id_watershed = i ! Default value
+                        var%watersheds(i)%id_downstream = 0 ! Default value
+                    enddo
+                    var%nwatershed = val_len
+
+                    call var%init_river_delay_time() ! Needed by set_max_array_sizes
+                    call var%set_max_array_sizes() ! Initialize constants nmax_conc/nmax_prop
+                end select
+            end select
         end select
     end subroutine
 
@@ -2055,6 +2083,20 @@ contains
                     end if
                 end select
             end select
+        type is (tree)
+            call c_f_pointer(ptr, var)
+            select type(var_val)
+            type is (watershed)
+                select case(val_id)
+                case(0)
+                    if (allocated(var%watersheds)) then
+                        do i = 1, val_len
+                            var_val => var%watersheds(i)
+                            val(i) = c_loc(var_val)
+                        enddo
+                    end if
+                end select
+            end select
         end select
     end subroutine
 
@@ -2170,6 +2212,14 @@ contains
             case(0)
                 if (allocated(var%res)) then
                     val_len = size(var%res)
+                endif
+            end select
+        type is (tree)
+            call c_f_pointer(ptr, var)
+            select case(val_id)
+            case(0)
+                if (allocated(var%watersheds)) then
+                    val_len = size(var%watersheds)
                 endif
             end select
         end select

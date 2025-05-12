@@ -212,6 +212,8 @@ void init_abstract_object(nb::module_ &m) {
         .def("setVectorInt", &AbstractObject::setVector<int>)
         .def("getVectorGroundwaterReservoir", &AbstractObject::getVectorDerivedType<CGroundwaterReservoir>)
         .def("setVectorGroundwaterReservoir", &AbstractObject::setVectorDerivedType<CGroundwaterReservoir>)
+        .def("getVectorWatershed", &AbstractObject::getVectorDerivedType<CWatershed>)
+        .def("setVectorWatershed", &AbstractObject::setVectorDerivedType<CWatershed>)
         .def("getVectorFloat", &AbstractObject::getVector<float>)
         .def("setVectorFloat", &AbstractObject::setVector<float>)
         .def("getString", &AbstractObject::getScalar<string>)
@@ -285,4 +287,9 @@ void init_abstract_object(nb::module_ &m) {
         .def(nb::init<bool>(), "alloc"_a = true);
     nb::class_<CTomlError, AbstractObject>(m, "CTomlError")
         .def(nb::init<bool>(), "alloc"_a = true);
+    nb::class_<CTree, AbstractObject>(m, "CTree")
+        .def(nb::init<bool>(), "alloc"_a = true)
+        .def("getConnection", &CTree::getConnection)
+        .def("setConnection", &CTree::setConnection)
+        .def("getStepsToUpdate", &CTree::getStepsToUpdate);
 }

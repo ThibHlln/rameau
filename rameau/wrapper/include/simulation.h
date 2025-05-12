@@ -21,7 +21,6 @@ Rameau. If not, see <https://www.gnu.org/licenses/>.
 #include "input_collection.h"
 #include "states_collection.h"
 #include "forecast_output_collection.h"
-#include "tree.h"
 #include "base.h"
 #include <nanobind/stl/unique_ptr.h>
 

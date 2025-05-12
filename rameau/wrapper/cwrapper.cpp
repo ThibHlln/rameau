@@ -31,7 +31,6 @@ void _main(std::string s) {
 
 void init_input(nb::module_ &);
 void init_output(nb::module_ &);
-void init_tree(nb::module_ &);
 void init_input_collection(nb::module_ &);
 void init_output_collection(nb::module_ &);
 void init_states_collection(nb::module_ &);
@@ -46,7 +45,6 @@ NB_MODULE(cwrapper, m) {
     init_abstract_object(m);
     init_input(m);
     init_output(m);
-    init_tree(m);
     init_input_collection(m);
     init_output_collection(m);
     init_states_collection(m);

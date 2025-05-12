@@ -24,6 +24,7 @@ Rameau. If not, see <https://www.gnu.org/licenses/>.
 #include <nanobind/stl/string.h>
 #include <nanobind/stl/vector.h>
 #include <nanobind/stl/chrono.h>
+#include <nanobind/ndarray.h>
 
 using namespace std;
 using namespace std::chrono;
@@ -62,8 +63,8 @@ int duration_to_int(seconds dt);
 class AbstractObject {
     private:
         bool _alloc;
-        int _id_object;
     public:
+        int _id_object;
         void *_ptr = nullptr;
         AbstractObject(int id_object, bool alloc);
         ~AbstractObject();
@@ -268,5 +269,19 @@ class CTomlError : public AbstractObject{
     static const int id_object = 33;
     public:
         CTomlError(bool alloc=true) : AbstractObject(id_object, alloc) {};
+};
+
+using GetFloatNDArray2 = nb::ndarray<nb::numpy, float, nb::ndim<2>>;
+using SetIntNDArray = nb::ndarray<int, nb::shape<3, -1>>;
+using GetIntNDArray = nb::ndarray<nb::numpy, int, nb::shape<3, -1>>;
+
+class CTree : public AbstractObject{
+    static const int id_object = 34;
+    public:
+        CTree(bool alloc=true) : AbstractObject(id_object, alloc) {};
+        void setConnection(SetIntNDArray &v);
+        GetIntNDArray getConnection();
+        GetFloatNDArray2 getStepsToUpdate(int ibas);
+        int getInt(int &id);
 };
 #endif

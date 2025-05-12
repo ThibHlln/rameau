@@ -16,90 +16,13 @@
 !
 module wrapper_tree
     use iso_c_binding
-    use mod_watershed, only: watershed
     use mod_tree
-    use mod_utils_strings
 
     implicit none
   
     public
 
 contains
-  
-    subroutine tree_alloc(ptr) bind(c)
-        type(c_ptr), intent(out) :: ptr
-
-        type(tree), pointer :: var
-        allocate(var)
-        ptr = c_loc(var)
-    end subroutine
-  
-    subroutine tree_dealloc(ptr) bind(c)
-        type(c_ptr), intent(in) :: ptr
-
-        type(tree), pointer :: var
-        call c_f_pointer(ptr, var)
-        deallocate(var)
-    end subroutine
-
-    subroutine tree_set_watersheds(ptr, ptr1, d) bind(c)
-        type(c_ptr), intent(in) :: ptr
-        integer(c_int), intent(in) :: d
-        type(c_ptr), intent(in) :: ptr1(1:d)
-
-        integer :: i
-        type(tree), pointer :: var
-        type(watershed), pointer :: var2
-
-        call c_f_pointer(ptr, var)
-        if (allocated(var%watersheds)) deallocate(var%watersheds)
-        allocate(var%watersheds(d))
-        do i=1, d
-            call c_f_pointer(ptr1(i), var2)
-            var%watersheds(i) = var2
-            var%watersheds(i)%iwatershed = i ! Default value
-            var%watersheds(i)%id_watershed = i ! Default value
-            var%watersheds(i)%id_downstream = 0 ! Default value
-        enddo
-        var%nwatershed = d
-
-        call var%init_river_delay_time() ! Needed by set_max_array_sizes
-        call var%set_max_array_sizes() ! Initialize constants nmax_conc/nmax_prop
-    end subroutine
-
-    subroutine tree_get_watersheds_size(ptr, d) bind(c)
-        type(c_ptr), intent(in) :: ptr
-        integer(c_int), intent(out) :: d
-
-        integer :: ds(1)
-        type(tree), pointer :: var
-
-        call c_f_pointer(ptr, var)
-        if (allocated(var%watersheds)) then
-            ds = size(var%watersheds)
-            d = ds(1)
-        else
-            d = 0
-        endif
-    end subroutine
-
-    subroutine tree_get_watersheds(ptr, ptr1, d) bind(c)
-        type(c_ptr), intent(in) :: ptr
-        integer(c_int), intent(in) :: d
-        type(c_ptr), target, intent(out) :: ptr1(d)
-
-        integer :: i
-        type(tree), pointer :: var
-        type(watershed), pointer :: var1(:)
-
-        call c_f_pointer(ptr, var)
-        if (allocated(var%watersheds)) then
-            var1(1:d) => var%watersheds(:)
-            do i=1, d
-                ptr1(i) = c_loc(var1(i))
-            enddo
-        endif
-    end subroutine
 
     subroutine tree_set_connection(ptr, d, val) bind(c)
         type(c_ptr), intent(in) :: ptr
@@ -166,17 +89,5 @@ contains
 
         call var%get_step_to_update(ibas, d(1), val2)
         val = val2
-    end subroutine
-
-    subroutine tree_get_int(ptr, val, id) bind(c)
-        type(c_ptr), intent(in) :: ptr
-        integer(c_int), intent(out) :: val
-        integer(c_int), intent(in) :: id
-
-        type(tree), pointer :: var
-        call c_f_pointer(ptr, var)
-        if (id == 0) then
-            val = var%nmax_conc
-        endif
     end subroutine
 end module

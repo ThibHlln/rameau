@@ -15,71 +15,14 @@ PARTICULAR PURPOSE. See the GNU General Public License for more details.
 You should have received a copy of the GNU General Public License along with
 Rameau. If not, see <https://www.gnu.org/licenses/>.
 */
-#include <nanobind/nanobind.h>
-#include "tree.h"
-#include <memory>
+#include "base.h"
 
-namespace nb = nanobind;
-using namespace nb::literals;
-
-extern "C" void tree_alloc(void *ptr);
-extern "C" void tree_dealloc(void *ptr);
-extern "C" void tree_get_watersheds_size(void *ptr, int* d);
-extern "C" void tree_get_watersheds(void *ptr, void *ptr1, int* d);
-extern "C" void tree_set_watersheds(void *ptr, void *ptr1, int *d);
 extern "C" void tree_get_connection(void *ptr, void *ptr1, int* d);
 extern "C" void tree_set_connection(void *ptr, void *ptr1, int *d);
 extern "C" void tree_get_steps_to_update(void *ptr, int *ibas, int *d, float *val);
 extern "C" void tree_get_steps_to_update_size(void *ptr, int *ibas, int *d);
 extern "C" void tree_get_int(void *ptr, int *val, int *id);
 
-CTree::CTree(bool alloc) : _alloc { alloc} {
-    if (_alloc) {
-        tree_alloc(&_ptr);
-    }
-}
-
-CTree::~CTree() {
-    if (_alloc) {
-        tree_dealloc(&_ptr);
-    }
-}
-
-int CTree::getInt(int &id) {
-    int v;
-    tree_get_int(&_ptr, &v, &id);
-    return v;
-}
-
-void CTree::setWatersheds(WatershedVector &v) {
-    std::vector<void*> p;
-    p.reserve(v.size());
-
-    for (auto &res : v) {
-        p.push_back(res->_ptr);
-    }
-
-    int d = p.size();
-    tree_set_watersheds(&_ptr, p.data(), &d);
-}
-
-WatershedVector CTree::getWatersheds() {
-    int d = 0;
-    tree_get_watersheds_size(&_ptr, &d);
-
-    std::vector<void*> p(d);
-    tree_get_watersheds(&_ptr, p.data(), &d);
-
-    WatershedVector v;
-    v.reserve(d);
-
-    for (void* ptr : p) {
-        auto w = std::unique_ptr<CWatershed>(new CWatershed(false));
-        w->_ptr = ptr;
-        v.push_back(w.release());
-    }
-    return v;
-}
 
 void CTree::setConnection(SetIntNDArray &v) {
     int d[2] = {int(v.shape(0)), int(v.shape(1))};
@@ -88,7 +31,8 @@ void CTree::setConnection(SetIntNDArray &v) {
 
 GetIntNDArray CTree::getConnection() {
     int d = 0;
-    tree_get_watersheds_size(&_ptr, &d);
+    int val_id = 0;
+    wrapper_get_vector_size_derived_type(&_ptr, &_id_object, &d, &val_id);
 
     int *arr = new int [5 * d] {};
     int d2[2] = {5, d};
@@ -117,15 +61,4 @@ GetFloatNDArray2 CTree::getStepsToUpdate(int ibas) {
     });
     GetFloatNDArray2 v(arr, 2, shape, owner, strides);
     return v;
-}
-
-void init_tree(nb::module_ &m) {
-    nb::class_<CTree>(m, "CTree")
-        .def(nb::init<bool>(), "alloc"_a = true)
-        .def("getWatersheds", &CTree::getWatersheds)
-        .def("setWatersheds", &CTree::setWatersheds)
-        .def("getConnection", &CTree::getConnection)
-        .def("setConnection", &CTree::setConnection)
-        .def("getStepsToUpdate", &CTree::getStepsToUpdate)
-        .def("getInt", &CTree::getInt);
 }
