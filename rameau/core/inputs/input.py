@@ -120,11 +120,11 @@ class Input(AbstractWrapper):
         -------
         `numpy.ndarray`
         """
-        return self._m.get2DArray(0)
+        return self._m.getData()
 
     @data.setter
     def data(self, v: np.ndarray) -> None:
         v = np.where(np.isnan(v), self.nodata, v)
         if v.ndim == 1:
             v = v.reshape(-1, 1)
-        self._m.set2DArray(np.asfortranarray(v), 0)
+        self._m.setData(np.asfortranarray(v))

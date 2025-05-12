@@ -17,7 +17,7 @@ Rameau. If not, see <https://www.gnu.org/licenses/>.
 */
 #include <nanobind/stl/vector.h>
 #include "custom_type.h"
-#include "output.h"
+#include "base.h"
 
 using OutputVector = std::vector<COutput *>;
 

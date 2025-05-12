@@ -239,8 +239,8 @@ void init_abstract_object(nb::module_ &m) {
         .def("setVectorFloat", &AbstractObject::setVector<float>)
         .def("getString", &AbstractObject::getScalar<string>)
         .def("setString", &AbstractObject::setScalar<string>)
-        .def("get2DArray", &AbstractObject::get2DArray)
-        .def("set2DArray", &AbstractObject::set2DArray);
+        .def("getData", &AbstractObject::get2DArray, "val_id"_a = 0)
+        .def("setData", &AbstractObject::set2DArray, "val"_a, "val_id"_a = 0);
     nb::class_<CParameter, AbstractObject>(m, "CParameter")
         .def(nb::init<bool>(), "alloc"_a = true);
     nb::class_<CCorrection, AbstractObject>(m, "CCorrection")
@@ -316,5 +316,7 @@ void init_abstract_object(nb::module_ &m) {
         .def("setConnection", &CTree::setConnection)
         .def("getStepsToUpdate", &CTree::getStepsToUpdate);
     nb::class_<CInput, AbstractObject>(m, "CInput")
+        .def(nb::init<bool>(), "alloc"_a = true);
+    nb::class_<COutput, AbstractObject>(m, "COutput")
         .def(nb::init<bool>(), "alloc"_a = true);
 }

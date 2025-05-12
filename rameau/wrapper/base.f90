@@ -53,6 +53,7 @@ module wrapper_base
     use mod_watershed, only: watershed
     use mod_tree, only: tree
     use mod_input, only: input
+    use mod_output, only: output
 
     use mod_utils_strings
 
@@ -155,6 +156,8 @@ contains
             allocate(tree::ptr)
         case(35)
             allocate(input::ptr)
+        case(36)
+            allocate(output::ptr)
         end select
     end subroutine
   
@@ -236,6 +239,8 @@ contains
             ptr = c_loc(var)
         type is (input)
             ptr = c_loc(var)
+        type is (output)
+            ptr = c_loc(var)
         end select
     end subroutine
 
@@ -314,6 +319,8 @@ contains
         type is (tree)
             call c_f_pointer(ptr, var)
         type is (input)
+            call c_f_pointer(ptr, var)
+        type is (output)
             call c_f_pointer(ptr, var)
         end select
         deallocate(var)
@@ -2011,6 +2018,15 @@ contains
                 var%data = val
                 var%nwatershed = val_len(2)
             end select
+        type is (output)
+            call c_f_pointer(ptr, var)
+            select case(val_id)
+            case(0)
+                if (allocated(var%data)) deallocate(var%data)
+                allocate(var%data(val_len(1), val_len(2)))
+                var%data = val
+                var%nwatershed = val_len(2)
+            end select
         end select
     end subroutine
 
@@ -2323,6 +2339,14 @@ contains
                     val = var%data
                 endif
             end select
+        type is (output)
+            call c_f_pointer(ptr, var)
+            select case(val_id)
+            case(0)
+                if (allocated(var%data)) then
+                    val = var%data
+                endif
+            end select
         end select
     end subroutine
 
@@ -2339,6 +2363,14 @@ contains
         call wrapper_allocate_pointer(var, ptr_id)
         select type(var)
         type is (input)
+            call c_f_pointer(ptr, var)
+            select case(val_id)
+            case(0)
+                if (allocated(var%data)) then
+                    val_len = shape(var%data)
+                endif
+            end select
+        type is (output)
             call c_f_pointer(ptr, var)
             select case(val_id)
             case(0)

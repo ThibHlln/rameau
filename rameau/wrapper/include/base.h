@@ -293,4 +293,10 @@ class CInput : public AbstractObject{
     public:
         CInput(bool alloc=true) : AbstractObject(id_object, alloc) {};
 };
+
+class COutput : public AbstractObject{
+    static const int id_object = 36;
+    public:
+        COutput(bool alloc=true) : AbstractObject(id_object, alloc) {};
+};
 #endif
