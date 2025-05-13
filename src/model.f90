@@ -61,8 +61,6 @@ module mod_model
         procedure :: run_simulation
         procedure :: run_optimization
         procedure :: run_forecast
-        procedure :: main_optim
-        procedure :: estimate_halflife_error
     end type
 
 contains
@@ -318,12 +316,13 @@ contains
             ! If optimization of halflife parameter
             associate(w => sim%watershed_tree%watersheds)
             if ( &
-                any(w%forecast%river%halflife_estimation) .or. &
-                any(w%forecast%groundwater%halflife_estimation) &
+                (any(w%forecast%river%halflife_estimation) .or. &
+                any(w%forecast%groundwater%halflife_estimation)) &
+                .and. (sim%fcast%correction == 'halflife') &
             ) then
                 ! Size 2 for 2nd dimension for river flows and groundwater levels
                 allocate(val(sim%watershed_tree%nwatershed, 2))
-                call self%main_optim(sim%fcast, val, error)
+                call sim%main_optim(val, error)
                 if (allocated(error)) return
 
                 where(w%forecast%river%halflife_estimation) &
@@ -338,191 +337,6 @@ contains
             call sim%emit_ensemble_forecast(statesc)
             call sim%output_correction()
         end select
-    end subroutine
-
-    subroutine estimate_halflife_error(self, fcast, val, mean2, error)
-        class(model), intent(inout) :: self
-        type(forecast_settings), intent(in) :: fcast
-        real, intent(in) :: val(:, :)
-        real, intent(out) :: mean2(:, :)
-        type(toml_error), allocatable, intent(out) :: error
-
-        type(forecast_simulation) :: sim
-        type(states_collection) :: statesc
-        logical, allocatable :: mask(:, :)
-
-        integer :: i, istart, iend
-
-        ! Allocate for computing error criteria
-        allocate(mask(fcast%ntimestep, self%watershed_tree%nwatershed))
-
-        ! Initialization of mean2 to 0.
-        mean2 = 0.
-
-        ! First initilazation of simulation
-        call sim%init_forecast( &
-            fcast, self%sim_opts, self%inputc, self%init_statesc, &
-            self%watershed_tree, self%output_opts, error &
-        )
-        if (allocated(error)) return
-
-        ! Allocate only one member for year_members
-        if (allocated(sim%year_members)) deallocate(sim%year_members)
-        allocate(sim%year_members(1))
-
-        ! Spinup and init to zero
-        call sim%outputc%init_to_zeros()
-        sim%local_run => local_run_standard
-        call sim%apply_spinup(sim%init_states, statesc)
-        call sim%set_states(statesc, sim%sim_opts%istarting_date - 1)
-
-        ! For each time step, emit a forecast
-        do i = sim%sim_opts%istarting_date, fcast%iemission - 1
-            ! Set the current date as emission date
-            sim%fcast%emission_date = self%inputc%rainfall%dates(i + 1)
-            ! No quantiles
-            sim%fcast%quantiles_output = .false.
-            ! Reinit iemission with new emission date
-            call sim%fcast%set_iemission( &
-                self%inputc%rainfall%dates%date_sec, error &
-            )
-            if (allocated(error)) return
-
-            ! Only one member corresponding to the current year
-            sim%year_members(1) = sim%fcast%emission_date%date%getYear()
-
-            ! Run one time step
-            call sim%run_strahler(i, i)
-            call sim%get_states(statesc, i)
-
-            ! Update each watershed
-            associate(w => sim%watershed_tree%watersheds%forecast)
-            where(w%river%halflife_estimation) &
-                w%river%halflife = val(:, 1)
-            where(w%groundwater%halflife_estimation) &
-                w%groundwater%halflife = val(:, 2)
-            end associate
-
-            ! Emit ensemble states with only one member
-            call sim%emit_ensemble_forecast(statesc)
-            ! Correction with halflife paramter
-            call sim%output_correction()
-            ! Set previous states for next time step
-            call sim%set_states(statesc, i)
-
-            ! Start and end of forecast
-            istart = sim%fcast%iemission
-            iend = istart + sim%fcast%ntimestep
-
-            ! Compute the metric for river flow
-            if (allocated(sim%inputc%riverobs%data)) then
-                associate( &
-                    odata => sim%inputc%riverobs%data(istart:iend, :), &
-                    sdata => sim%fcast_outputc%riverflow(1)%data(:, :) &
-                )
-
-                mask = .true.
-                where(odata == sim%inputc%riverobs%nodata) mask = .false.
-                where(sdata == sim%inputc%riverobs%nodata) mask = .false.
-
-                ! Sum of mean error
-                mean2(:, 1) = mean2(:, 1) + sum((sdata - odata)**2, dim=1, mask=mask) / &
-                    max(1, count(mask=mask, dim=1))
-                end associate
-            end if
-
-            if (allocated(sim%inputc%groundwaterobs%data)) then
-                ! Compute the metric for groundwater levels
-                associate( &
-                    odata => sim%inputc%groundwaterobs%data(istart:iend, :), &
-                    sdata => sim%fcast_outputc%watertable(1)%data(:, :) &
-                )
-
-                mask = .true.
-                where(odata == sim%inputc%groundwaterobs%nodata) mask = .false.
-                where(sdata == sim%inputc%groundwaterobs%nodata) mask = .false.
-
-                ! Sum of mean error
-                mean2(:, 2) = mean2(:, 2) + sum((sdata - odata)**2, dim=1, mask=mask) / &
-                    max(1, count(mask=mask, dim=1))
-                end associate
-            end if
-        end do
-
-        ! RMSE
-        mean2 = sqrt(mean2 / (fcast%iemission - sim%sim_opts%istarting_date))
-    end subroutine
-
-    subroutine main_optim(self, fcast, dur_opt, error)
-        class(model), intent(inout) :: self
-        type(forecast_settings), intent(in) :: fcast
-        real, intent(out) :: dur_opt(:, :)
-        type(toml_error), allocatable, intent(out) :: error
-
-        real, allocatable :: mean2(:, :) ! Watershed size
-
-        real, allocatable :: pas(:, :)
-        real, allocatable :: dur_min(:, :)
-        real, allocatable :: dur_max(:, :)
-        real, allocatable :: val(:, :)
-        real, allocatable :: err_mini(:, :)
-        integer, parameter :: nex_1 = 21, nex_2 = 15, nex_tot = nex_1 + nex_2
-        integer :: iex, nex, ipass
-
-        allocate(mean2, source=dur_opt)
-        allocate(pas, source=dur_opt)
-        allocate(dur_min, source=dur_opt)
-        allocate(dur_max, source=dur_opt)
-        allocate(val, source=dur_opt)
-        allocate(err_mini, source=dur_opt)
-
-        ! Estimation parameters
-        dur_opt = 0.05
-        dur_max = 4. * fcast%ntimestep
-        dur_min = 0.25
-        err_mini = 1.e10
-        val = 1e-4
-
-        ! Run 0
-        call self%estimate_halflife_error(fcast, val, mean2, error)
-        if (allocated(error)) return
-
-        ! calcul des paramètres de prèvision optimaux
-        ! entre dur_min (= 0.25) et dur_max (= 4. * npas_previ)
-        ! 2 passages de balayage
-        do ipass = 1, 2
-            select case (ipass)
-            case (1)
-                ! passage n 1
-                ! 11 pas de variation de la 1/2 vie de la correction des écarts
-                ! initiaux de simulation
-                nex = nex_1
-                pas = (dur_max - dur_min) / (nex + 1)
-                dur_min = dur_min - pas
-            case (2)
-                ! passage n 2
-                !  9 pas de variation de la 1/2 vie de la correction des écarts
-                ! initiaux de simulation ou bien 19 pas si nécessaire
-                dur_min = dur_opt - pas
-                dur_max = dur_opt + pas
-                where (dur_min < 0.05) dur_min = 0.05
-                nex = nex_2
-                pas = (dur_max - dur_min) / (nex + 1)
-            end select
-
-            do iex = 1, nex
-                ! Tests different values
-                val = dur_min + iex * pas
-                call self%estimate_halflife_error(fcast, val, mean2, error)
-
-                ! Keep the best values
-                where(mean2 < err_mini)
-                    err_mini = mean2
-                    dur_opt = val
-                end where
-                print*, iex, err_mini
-            enddo
-        enddo
     end subroutine
 end module
 

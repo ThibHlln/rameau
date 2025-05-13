@@ -6,6 +6,7 @@
 - Add a to_toml method to Simulation objects
 - Add a write_output method to Simulation objects
 - Add output settings to Model and Simulation objects
+- Add forecast output correction halflife value estimation from Gardenia
 
 # Changed
 - Move error_type class to toml_error class in fortran

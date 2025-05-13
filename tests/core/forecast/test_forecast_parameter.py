@@ -15,7 +15,6 @@
 # Rameau. If not, see <https://www.gnu.org/licenses/>.
 #
 import unittest
-import datetime
 
 from rameau.core.forecast import ForecastParameter
 
@@ -23,11 +22,13 @@ class TestForecastParameter(unittest.TestCase):
     def setUp(self):
         self.refs = {
             'halflife':1,
+            'halflife_estimation':True
         }
 
     def test_properties_instances(self):
         instances = {
             'halflife':float,
+            'halflife_estimation':bool
         }
         foo = ForecastParameter(**self.refs)
         for key in ForecastParameter._computed_attributes:

@@ -277,8 +277,31 @@ class TestForecastSelleMorvillers(unittest.TestCase):
             scope=datetime.timedelta(days=90),
             norain=True,
             quantiles_output=True,
-            correction='halflife'
+            correction='halflife',
         )
+
+    def test_halflife_estimation(self):
+        model = rm.Model.from_toml("selle_morvillers.toml")
+        bas = model.tree.watersheds[0]
+        bas.forecast_correction.river = rm.forecast.ForecastParameter(
+            halflife_estimation=True
+        )
+        bas.forecast_correction.groundwater = rm.forecast.ForecastParameter(
+            halflife_estimation=True
+        )
+        model.simulation_settings.spinup_settings.cycles = 0
+        model.simulation_settings.starting_date = datetime.datetime(
+            1985, 1, 1
+        )
+        sim = model.run_forecast(
+            emission_date=datetime.datetime(1986, 1, 1),
+            scope=datetime.timedelta(days=5),
+            correction='halflife',
+        )
+        val = sim.tree.watersheds[0].forecast_correction.river.halflife
+        self.assertAlmostEqual(val, 0.05)
+        val = sim.tree.watersheds[0].forecast_correction.groundwater.halflife
+        self.assertAlmostEqual(val, 0.25)
 
     def test_get_forecast_output_watertable(self):
         data = self.sim.get_forecast_output(variable='watertable')

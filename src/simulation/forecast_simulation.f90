@@ -47,6 +47,8 @@ module mod_forecast_simulation
         procedure, private :: write_forecast_sim
         procedure, private :: set_header
         procedure :: write_forecast_simulation_outputs
+        procedure :: estimate_halflife_error
+        procedure :: main_optim
     end type
 
 contains
@@ -271,7 +273,6 @@ contains
         type(states_collection), intent(out) :: final_states
 
         ! Run until emission date
-        self%local_run => local_run_standard
         call final_states%allocate_states( &
             self%watershed_tree%nwatershed, &
             self%watershed_tree%ngw_reservoir, &
@@ -372,6 +373,7 @@ contains
             if (self%fcast%iemission > 1) then
                 call self%set_states(emit_states, self%fcast%iemission - 1)
             endif
+            self%local_run => local_run_standard
             call self%run_strahler( &
                 self%fcast%iemission, &
                 self%fcast%iemission + self%fcast%ntimestep &
@@ -622,5 +624,195 @@ contains
             )
             if (allocated(error)) return
         endif
+    end subroutine
+
+    subroutine main_optim(self, dur_opt, error)
+        class(forecast_simulation), intent(inout) :: self
+        real, intent(out) :: dur_opt(:, :)
+        type(toml_error), allocatable, intent(out) :: error
+
+        real, allocatable :: mean2(:, :) ! Watershed size
+
+        real, allocatable :: pas(:, :)
+        real, allocatable :: dur_min(:, :)
+        real, allocatable :: dur_max(:, :)
+        real, allocatable :: val(:, :)
+        real, allocatable :: err_mini(:, :)
+        integer, parameter :: nex_1 = 21, nex_2 = 15, nex_tot = nex_1 + nex_2
+        integer :: iex, nex, ipass
+
+        allocate(mean2, source=dur_opt)
+        allocate(pas, source=dur_opt)
+        allocate(dur_min, source=dur_opt)
+        allocate(dur_max, source=dur_opt)
+        allocate(val, source=dur_opt)
+        allocate(err_mini, source=dur_opt)
+
+        ! Estimation parameters
+        dur_opt = 0.05
+        dur_max = 4. * self%fcast%ntimestep
+        dur_min = 0.25
+        err_mini = 1.e10
+        val = 1e-4
+
+        ! calcul des paramètres de prèvision optimaux
+        ! entre dur_min (= 0.25) et dur_max (= 4. * npas_previ)
+        ! 2 passages de balayage
+        do ipass = 1, 2
+            select case (ipass)
+            case (1)
+                ! passage n 1
+                ! 11 pas de variation de la 1/2 vie de la correction des écarts
+                ! initiaux de simulation
+                nex = nex_1
+                pas = (dur_max - dur_min) / (nex + 1)
+                dur_min = dur_min - pas
+            case (2)
+                ! passage n 2
+                !  9 pas de variation de la 1/2 vie de la correction des écarts
+                ! initiaux de simulation ou bien 19 pas si nécessaire
+                dur_min = dur_opt - pas
+                dur_max = dur_opt + pas
+                where (dur_min < 0.05) dur_min = 0.05
+                nex = nex_2
+                pas = (dur_max - dur_min) / (nex + 1)
+            end select
+
+            do iex = 1, nex
+                ! Tests different values
+                val = dur_min + iex * pas
+                call self%estimate_halflife_error(val, mean2, error)
+
+                ! Keep the best values
+                where(mean2 < err_mini)
+                    err_mini = mean2
+                    dur_opt = val
+                end where
+            enddo
+        enddo
+    end subroutine
+
+    subroutine estimate_halflife_error(self, val, mean2, error)
+        class(forecast_simulation), intent(inout) :: self
+        real, intent(in) :: val(:, :)
+        real, intent(out) :: mean2(:, :)
+        type(toml_error), allocatable, intent(out) :: error
+
+        type(states_collection) :: statesc
+        type(forecast_settings) :: fcast_save
+        logical, allocatable :: mask(:, :)
+        integer, allocatable :: nval(:, :)
+        integer, allocatable :: nmask(:)
+
+        integer :: i, istart, iend
+
+        fcast_save = self%fcast
+
+        ! Initialization of mean2 to 0.
+        mean2 = 0.
+
+        ! Allocate for computing error criteria
+        allocate(mask(self%fcast%ntimestep, self%watershed_tree%nwatershed))
+        allocate(nval(self%watershed_tree%nwatershed, 2))
+        allocate(nmask(self%watershed_tree%nwatershed))
+        nmask = 0
+        nval = 0
+
+        ! Spinup and init to zero
+        call self%outputc%init_to_zeros()
+        self%local_run => local_run_standard
+        call self%apply_spinup(self%init_states, statesc)
+        call self%set_states(statesc, self%sim_opts%istarting_date - 1)
+
+        call self%fcast_outputc%init( &
+            self%fcast%ntimestep + 1, &
+            self%watershed_tree%nwatershed, &
+            1, self%fcast%dates%date &
+        )
+
+        self%local_run => local_run_standard
+        ! For each time step, emit a forecast
+        do i = self%sim_opts%istarting_date, fcast_save%iemission
+            istart = i
+            iend = i + self%fcast%ntimestep
+            ! Set the current date as emission date
+            self%fcast%emission_date = self%inputc%rainfall%dates(i)
+            ! Reinit iemission with new emission date
+            call self%fcast%set_iemission( &
+                self%inputc%rainfall%dates%date_sec, error &
+            )
+            if (allocated(error)) return
+
+            ! Save states
+            call self%get_states(statesc, istart)
+            call self%run_strahler(istart, iend)
+
+            ! Update forecast outputs
+            self%fcast_outputc%riverflow(1)%data = self%outputc%riverflow%data( &
+                istart:iend, : &
+            )
+            self%fcast_outputc%watertable(1)%data = self%outputc%watertable%data( &
+                istart:iend, : &
+            )
+
+            ! Update each watershed
+            associate(w => self%watershed_tree%watersheds%forecast)
+            where(w%river%halflife_estimation) &
+                w%river%halflife = val(:, 1)
+            where(w%groundwater%halflife_estimation) &
+                w%groundwater%halflife = val(:, 2)
+            end associate
+
+            ! Correction with halflife paramter
+            call self%output_correction()
+
+            ! Compute the metric for river flow
+            if (allocated(self%inputc%riverobs%data)) then
+                associate( &
+                    odata => self%inputc%riverobs%data(istart:iend, :), &
+                    sdata => self%fcast_outputc%riverflow(1)%data &
+                )
+
+                mask = .true.
+                where(odata == self%inputc%riverobs%nodata) mask = .false.
+
+                ! Sum of mean error
+                nmask = count(mask=mask, dim=1)
+                where(nmask > 1)
+                    mean2(:, 1) = mean2(:, 1) + sum((sdata - odata)**2, dim=1, mask=mask) / nmask
+                    nval(:, 1) = nval(:, 1) + 1
+                end where
+                end associate
+            end if
+
+            if (allocated(self%inputc%groundwaterobs%data)) then
+                ! Compute the metric for groundwater levels
+                associate( &
+                    odata => self%inputc%groundwaterobs%data(istart:iend, :), &
+                    sdata => self%fcast_outputc%watertable(1)%data &
+                )
+
+                mask = .true.
+                where(odata == self%inputc%groundwaterobs%nodata) mask = .false.
+
+                ! Sum of mean error
+                nmask = count(mask=mask, dim=1)
+                where(nmask >= 1)
+                    mean2(:, 2) = mean2(:, 2) + sum((sdata - odata)**2, dim=1, mask=mask) / nmask
+                    nval(:, 2) = nval(:, 2) + 1
+                end where
+                end associate
+            end if
+
+            ! Set previous states for next time step
+            call self%set_states(statesc, istart)
+            call self%run_strahler(istart, istart)
+        end do
+
+        ! RMSE
+        mean2 = sqrt(mean2 / nval)
+
+        ! Save
+        self%fcast = fcast_save
     end subroutine
 end module

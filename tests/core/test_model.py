@@ -130,7 +130,9 @@ name = ""
 is_confluence = false
 meteo.weights = [ 1.00000 ]
 forecast.river.halflife = 0.00000
+forecast.river.halflife_estimation = false
 forecast.groundwater.halflife = 0.00000
+forecast.groundwater.halflife_estimation = false
 correction.area = { value = 1.00000, lower = 0.00100, upper = 7.00000, opti = false, sameas = 0 }
 correction.rainfall = { value = 0.00000, lower = -10.00000, upper = 10.00000, opti = false, sameas = 0 }
 correction.pet = { value = 0.00000, lower = -15.00000, upper = 15.00000, opti = false, sameas = 0 }

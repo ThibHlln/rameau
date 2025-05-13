@@ -152,6 +152,22 @@ Default values are 0.
     forecast.river.halflife = 0
     forecast.groundwater.halflife = 1
 
+``forecast.river.halflife`` and ``forecast.groundwater.halflife`` can be
+automatically estimated based on a simple algorithm that tests a range of values
+and select the best. Two keys ``forecast.river.halflife_estimation`` and
+``forecast.groundwater.halflife_estimation`` accepting boolean values can be
+set for activate this estimation when issuing a forecast.
+
+Default values are false.
+
+.. code-block:: toml
+
+    [watershed.1]
+    forecast.river.halflife_estimation = true
+    [watershed.2]
+    forecast.river.halflife_estimation = true
+    forecast.groundwater.halflife_estimation = false
+
 Note that these parameters are taken into account only if the key ``correction``
 is set to ``halflife`` in the `forecast settings <:ref:_forecast_settings>`_.
 
