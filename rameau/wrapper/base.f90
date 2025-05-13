@@ -797,6 +797,12 @@ contains
             case(0)
                 var%is_confluence = val
             end select
+        type is (forecast_parameter)
+            call c_f_pointer(ptr, var)
+            select case(val_id)
+            case(0)
+                var%halflife_estimation = val
+            end select
         end select
     end subroutine
 
@@ -867,6 +873,12 @@ contains
             select case(val_id)
             case(0)
                 val = var%is_confluence
+            end select
+        type is (forecast_parameter)
+            call c_f_pointer(ptr, var)
+            select case(val_id)
+            case(0)
+                val = var%halflife_estimation
             end select
         end select
     end subroutine

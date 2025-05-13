@@ -111,6 +111,7 @@ module mod_keywords
         character(:), allocatable :: yweight
         character(:), allocatable :: yweights
         character(:), allocatable :: yzones
+        character(:), allocatable :: yhalflife_estimation
         character(200), allocatable :: keys(:)
         integer :: count
     contains
@@ -229,6 +230,7 @@ contains
         call self%set_key(self%yweights, 'weights')
         call self%set_key(self%yzones, 'columns')
         call self%set_key(self%yall, 'all')
+        call self%set_key(self%yhalflife_estimation, 'halflife_estimation')
     end subroutine
 
     subroutine error_message(key, typ, stat, origin, context, error)

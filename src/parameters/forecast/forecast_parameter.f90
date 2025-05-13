@@ -20,6 +20,7 @@ module mod_forecast_parameter
 
     type :: forecast_parameter
         real :: halflife = 0.
+        logical :: halflife_estimation = .false.
     end type
 
 end module

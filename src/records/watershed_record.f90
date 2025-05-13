@@ -344,11 +344,17 @@ contains
         integer :: stat, origin
 
         real :: val
+        logical :: val_bool
 
         call get_value(table, self%kw%yhalflife, val, 0.0, stat=stat, origin=origin)
         call error_message(self%kw%yhalflife, 'real value', stat, origin, context, error)
         if (allocated(error)) return
         input(:)%halflife = val
+
+        call get_value(table, self%kw%yhalflife_estimation, val_bool, .false., stat=stat, origin=origin)
+        call error_message(self%kw%yhalflife_estimation, 'boolean value', stat, origin, context, error)
+        if (allocated(error)) return
+        input(:)%halflife_estimation = val_bool
 
     end subroutine
 
@@ -1335,12 +1341,27 @@ contains
             b%forecast%river%halflife, switch &
         )
 
+
+        keys3(3) = self%kw%yhalflife_estimation
+        call write_value( &
+            child, trim(label), keys3, &
+            rbas%forecast%river%halflife_estimation, &
+            b%forecast%river%halflife_estimation, switch &
+        )
+
         keys3(2) = self%kw%ygroundwater
         keys3(3) = self%kw%yhalflife
         call write_value( &
             child, trim(label), keys3, &
             rbas%forecast%groundwater%halflife, &
             b%forecast%groundwater%halflife, switch &
+        )
+
+        keys3(3) = self%kw%yhalflife_estimation
+        call write_value( &
+            child, trim(label), keys3, &
+            rbas%forecast%groundwater%halflife_estimation, &
+            b%forecast%groundwater%halflife_estimation, switch &
         )
 
         keys2(1)= self%kw%ycorrection

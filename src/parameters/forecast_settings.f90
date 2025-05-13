@@ -49,7 +49,7 @@ module mod_forecast_settings
         integer :: emit_year
     contains
         procedure :: init
-        procedure, private :: set_iemission
+        procedure :: set_iemission
         procedure, private :: set_year_members
         procedure, private :: check_scope
         procedure, private :: set_dates

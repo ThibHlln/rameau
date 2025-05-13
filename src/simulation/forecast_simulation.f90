@@ -32,7 +32,7 @@ module mod_forecast_simulation
     type, extends(opti_simulation) :: forecast_simulation
         type(forecast_output_collection) :: fcast_outputc
         type(forecast_settings) :: fcast
-        integer, allocatable, private :: year_members(:)
+        integer, allocatable :: year_members(:)
     contains
         procedure :: init_forecast
         procedure, private :: set_norain
@@ -80,8 +80,8 @@ contains
 
         ! Init forecast settings
         call inputc%set_deltat(error)
-
         if (allocated(error)) return
+
         call self%fcast%init(inputc%rainfall%dates, inputc%deltat, error)
         if (allocated(error)) return
     
@@ -159,7 +159,6 @@ contains
             rdates => inputc%rainfall%dates%date_sec, &
             rntimestep => inputc%rainfall%ntimestep &
         )
-
 
         ! Observations can extend beyond meteo ending date.
         call inputc%adjust_observation_size()
@@ -603,6 +602,7 @@ contains
         character(len=*), intent(in) :: dir
         type(toml_error), allocatable, intent(out) :: error
 
+        character(len=:), allocatable :: name
         character(len=:), allocatable :: dir2
 
         dir2 = trim(dir)//'/forecast'
@@ -610,5 +610,17 @@ contains
         if (allocated(error)) return
 
         call self%write_forecast_sim(dir2)
+
+        if (self%output_opts%toml) then
+            name = trim(dir)//"/parameters.toml"
+            call to_toml( &
+                name, self%inputc%filenames, &
+                self%inputc%fmt, self%output_opts, &
+                self%sim_opts, self%opt, &
+                self%fcast, self%watershed_tree, &
+                error &
+            )
+            if (allocated(error)) return
+        endif
     end subroutine
 end module
