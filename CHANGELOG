@@ -1,6 +1,6 @@
 # Changelog
 
-## [unreleased] 
+## [0.0.7] 2025-05-15
 
 # Added
 - Add a to_toml method to Simulation objects
@@ -12,7 +12,7 @@
 - Move error_type class to toml_error class in fortran
 - Move toml-f version from 0.3.1 to 0.4.2
 - No more tests included in package
-- CICD now in gitlab-brgm
+- CICD now in gitlab-brgm - in progress
 - Better cli script provided in the wheels
 
 # Fixed
