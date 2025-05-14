@@ -340,4 +340,15 @@ void init_abstract_object(nb::module_ &m) {
         .def(nb::init<bool>(), "alloc"_a = true)
         .def("getVariable", &CForecastOutputCollection::getVectorDerivedType<COutput>)
         .def("getDates", &CForecastOutputCollection::getVectorDerivedType<CDatetime_f>, "val_id"_a = 0);
+    nb::class_<COutputCollection, AbstractObject>(m, "COutputCollection")
+        .def(nb::init<bool>(), "alloc"_a = true)
+        .def("getFinalStates", &COutputCollection::getDerivedType<CStatesCollection>, "val_id"_a = 0)
+        .def("getVectorVariable", &COutputCollection::getVectorDerivedType<COutput>)
+        .def("getVariable", &COutputCollection::getDerivedType<COutput>)
+        .def("getDates", &COutputCollection::getVectorDerivedType<CDatetime_f>, "val_id"_a = 0)
+        .def("getMetricsRiverflow", &COutputCollection::getVectorDerivedType<CMetricsRiverflow>, "val_id"_a=0)
+        .def("getMetricsWatertable", &COutputCollection::getVectorDerivedType<CMetricsWatertable>, "val_id"_a=0)
+        .def("getMetricsOptiRiverflow", &COutputCollection::getVectorDerivedType<CMetricsRiverflow>, "val_id"_a=1)
+        .def("getMetricsOptiWatertable", &COutputCollection::getVectorDerivedType<CMetricsWatertable>, "val_id"_a=1)
+        .def("getDates", &COutputCollection::getVectorDerivedType<CDatetime_f>, "val_id"_a = 0);
 }

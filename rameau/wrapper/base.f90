@@ -57,6 +57,7 @@ module wrapper_base
     use mod_states_collection, only: states_collection
     use mod_input_collection, only: input_collection
     use mod_forecast_output_collection, only: forecast_output_collection
+    use mod_output_collection, only: output_collection
 
     use mod_utils_strings
 
@@ -169,6 +170,8 @@ contains
             allocate(input_collection::ptr)
         case(39)
             allocate(forecast_output_collection::ptr)
+        case(40)
+            allocate(output_collection::ptr)
         end select
     end subroutine
   
@@ -258,6 +261,8 @@ contains
             ptr = c_loc(var)
         type is (forecast_output_collection)
             ptr = c_loc(var)
+        type is (output_collection)
+            ptr = c_loc(var)
         end select
     end subroutine
 
@@ -344,6 +349,8 @@ contains
         type is (input_collection)
             call c_f_pointer(ptr, var)
         type is (forecast_output_collection)
+            call c_f_pointer(ptr, var)
+        type is (output_collection)
             call c_f_pointer(ptr, var)
         end select
         deallocate(var)
@@ -1712,6 +1719,56 @@ contains
                 end select
                 val = c_loc(var_val)
             end select
+        type is (output_collection)
+            call c_f_pointer(ptr, var)
+            select type(var_val)
+            type is (output)
+                select case(val_id)
+                case(0)
+                    var_val => var%riverflow
+                case(1)
+                    var_val => var%watertable
+                case(2)
+                    var_val => var%rainfall
+                case(3)    
+                    var_val => var%snow
+                case(4)
+                    var_val => var%pet
+                case(5)
+                    var_val => var%upet
+                case(6)
+                    var_val => var%aet
+                case(7)
+                    var_val => var%total_runoff
+                case(8)
+                    var_val => var%h_snow
+                case(9)
+                    var_val => var%r_snow
+                case(10)
+                    var_val => var%h_thorn
+                case(11)
+                    var_val => var%h_prog
+                case(12)
+                    var_val => var%runoff
+                case(13)
+                    var_val => var%runoff_overflow
+                case(14)
+                    var_val => var%seepage
+                case(15)
+                    var_val => var%h_soil
+                case(16)
+                    var_val => var%riverflow_local
+                case(17)
+                    var_val => var%riverpump_deficit
+                end select
+                val = c_loc(var_val)
+            type is (states_collection)
+                select case(val_id)
+                case(0)
+                    var_val => var%final_states
+                end select
+                val = c_loc(var_val)
+            end select
         end select
     end subroutine
 
@@ -2408,6 +2465,92 @@ contains
                     end if
                 end select
             end select
+        type is (output_collection)
+            call c_f_pointer(ptr, var)
+            select type(var_val)
+            type is (metrics_riverflow)
+                select case(val_id)
+                case(0)
+                    if (allocated(var%metrics_river)) then
+                        do i = 1, val_len
+                            var_val => var%metrics_river(i)
+                            val(i) = c_loc(var_val)
+                        enddo
+                    end if
+                case(1)
+                    if (allocated(var%metrics_opti_river)) then
+                        do i = 1, val_len
+                            var_val => var%metrics_opti_river(i)
+                            val(i) = c_loc(var_val)
+                        enddo
+                    end if
+                end select
+            type is (metrics_groundwater)
+                select case(val_id)
+                case(0)
+                    if (allocated(var%metrics_gw)) then
+                        do i = 1, val_len
+                            var_val => var%metrics_gw(i)
+                            val(i) = c_loc(var_val)
+                        enddo
+                    end if
+                case(1)
+                    if (allocated(var%metrics_opti_gw)) then
+                        do i = 1, val_len
+                            var_val => var%metrics_opti_gw(i)
+                            val(i) = c_loc(var_val)
+                        enddo
+                    end if
+                end select
+            type is (datetime)
+                select case(val_id)
+                case(0)
+                    if (allocated(var%dates)) then
+                        do i = 1, val_len
+                            var_val => var%dates(i)
+                            val(i) = c_loc(var_val)
+                        enddo
+                    end if
+                end select
+            type is (output)
+                select case(val_id)
+                case(0)
+                    if (allocated(var%baseflow)) then
+                        do i = 1, val_len
+                            var_val => var%baseflow(i)
+                            val(i) = c_loc(var_val)
+                        enddo
+                    end if
+                case(1)
+                    if (allocated(var%drainage)) then
+                        do i = 1, val_len
+                            var_val => var%drainage(i)
+                            val(i) = c_loc(var_val)
+                        enddo
+                    end if
+                case(2)
+                    if (allocated(var%exchanges_flow)) then
+                        do i = 1, val_len
+                            var_val => var%exchanges_flow(i)
+                            val(i) = c_loc(var_val)
+                        enddo
+                    end if
+                case(3)
+                    if (allocated(var%gw_overflow)) then
+                        do i = 1, val_len
+                            var_val => var%gw_overflow(i)
+                            val(i) = c_loc(var_val)
+                        enddo
+                    end if
+                case(4)
+                    if (allocated(var%gw_state)) then
+                        do i = 1, val_len
+                            var_val => var%gw_state(i)
+                            val(i) = c_loc(var_val)
+                        enddo
+                    end if
+                end select
+            end select
         end select
     end subroutine
 
@@ -2572,6 +2715,62 @@ contains
                 case(0)
                     if (allocated(var%dates)) then
                         val_len = size(var%dates)
+                    endif
+                end select
+            end select
+        type is (output_collection)
+            call c_f_pointer(ptr, var)
+            select type(var_val)
+            type is (metrics_riverflow)
+                select case(val_id)
+                case(0)
+                    if (allocated(var%metrics_river)) then
+                        val_len = size(var%metrics_river)
+                    endif
+                case(1)
+                    if (allocated(var%metrics_opti_river)) then
+                        val_len = size(var%metrics_opti_river)
+                    endif
+                end select
+            type is (metrics_groundwater)
+                select case(val_id)
+                case(0)
+                    if (allocated(var%metrics_gw)) then
+                        val_len = size(var%metrics_gw)
+                    endif
+                case(1)
+                    if (allocated(var%metrics_opti_gw)) then
+                        val_len = size(var%metrics_opti_gw)
+                    endif
+                end select
+            type is (datetime)
+                select case(val_id)
+                case(0)
+                    if (allocated(var%dates)) then
+                        val_len = size(var%dates)
+                    endif
+                end select
+            type is (output)
+                select case(val_id)
+                case(0)
+                    if (allocated(var%baseflow)) then
+                        val_len = size(var%baseflow)
+                    endif
+                case(1)
+                    if (allocated(var%drainage)) then
+                        val_len = size(var%drainage)
+                    endif
+                case(2)
+                    if (allocated(var%exchanges_flow)) then
+                        val_len = size(var%exchanges_flow)
+                    endif
+                case(3)
+                    if (allocated(var%gw_overflow)) then
+                        val_len = size(var%gw_overflow)
+                    endif
+                case(4)
+                    if (allocated(var%gw_state)) then
+                        val_len = size(var%gw_state)
                     endif
                 end select
             end select

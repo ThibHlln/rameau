@@ -22,8 +22,6 @@ py.extension_module(
       'input_collection_wrapper.f90',
       'model.cpp',
       'model_wrapper.f90',
-      'output_collection.cpp',
-      'output_collection_wrapper.f90',
       'progressive_reservoir.cpp',
       'progressive_reservoir_wrapper.f90',
       'simulation.cpp',

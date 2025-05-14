@@ -320,4 +320,10 @@ class CForecastOutputCollection : public AbstractObject{
     public:
         CForecastOutputCollection(bool alloc=true) : AbstractObject(id_object, alloc) {};
 };
+
+class COutputCollection : public AbstractObject{
+    static const int id_object = 40;
+    public:
+        COutputCollection(bool alloc=true) : AbstractObject(id_object, alloc) {};
+};
 #endif

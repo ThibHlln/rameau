@@ -34,7 +34,7 @@ from rameau.core.settings import (
     OptimizationSettings,
     OutputSettings
 )
-from rameau.core import Tree, simulation
+from rameau.core import Tree
 from rameau.core.states import StatesCollection
 from rameau.core.inputs import InputCollection
 
@@ -76,6 +76,7 @@ class Simulation():
         'output': {
             'riverflow': 0,
             'watertable': 1,
+            'riverpump_deficit': 17,
         },
         'budget': {
             'rainfall': 2,
@@ -92,12 +93,12 @@ class Simulation():
             'runoff_overflow': 13,
             'seepage': 14,
             'height_soil': 15,
-            'baseflow': 16,
-            'drainage': 17,
-            'exchanges_flow': 18,
-            'groundwater_overflow': 19,
-            'groundwater_state': 20,
-            'riverflow_local': 21,
+            'riverflow_local': 16,
+            'baseflow': 0,
+            'drainage': 1,
+            'exchanges_flow': 2,
+            'groundwater_overflow': 3,
+            'groundwater_state': 4,
         }
     }
     _inputs: InputCollection = _PointerDescriptor(
@@ -278,7 +279,7 @@ class Simulation():
         id_ = self._variables_ids['output'][variable]
 
         return self._output_to_dataframe(
-            self._m.getOutputs().getVariable(id_, 1).getData(), header_type
+            self._m.getOutputs().getVariable(id_).getData(), header_type
         )
 
     def get_budget(
@@ -319,33 +320,49 @@ class Simulation():
 
         # gather budget variables into a single dataframe
         for variable, id_ in variables2.items():
-            def get_variable(var, res):
-                d = self._output_to_dataframe(
-                    self._m.getOutputs().getVariable(id_, res).getData(),
-                    header_type
-                )
-                # turn variable dataframe columns into multiindex
-                d = pd.concat(
-                    [d], keys=[var], names=['variables'], axis=1
-                )
-                return d
-
             if variable in [
                     'baseflow', 'drainage', 'exchanges_flow',
                     'groundwater_overflow', 'groundwater_state'
             ]:
-                for k in range(1, n_gw_res + 1):
+                for k in range(0, n_gw_res):
                     df = pd.concat(
-                        [df, get_variable(f'{variable}#{k}', k)],
+                        [
+                            df,
+                            self._get_vector_variable(
+                                f'{variable}#{k}', k, id_, header_type
+                            )
+                        ],
                         axis=1
                     )
             else:
                 df = pd.concat(
-                    [df, get_variable(variable, 1)],
+                    [df, self._get_variable(variable, id_, header_type)],
                     axis=1
                 )
 
         return df.reorder_levels(['watersheds', 'variables'], axis=1)
+
+    def _get_variable(self, var, id_, header_type):
+        d = self._output_to_dataframe(
+            self._m.getOutputs().getVariable(id_).getData(),
+            header_type
+        )
+        # turn variable dataframe columns into multiindex
+        d = pd.concat(
+            [d], keys=[var], names=['variables'], axis=1
+        )
+        return d
+
+    def _get_vector_variable(self, var, res, id_, header_type):
+        d = self._output_to_dataframe(
+            self._m.getOutputs().getVectorVariable(id_)[res].getData(),
+            header_type
+        )
+        # turn variable dataframe columns into multiindex
+        d = pd.concat(
+            [d], keys=[var], names=['variables'], axis=1
+        )
+        return d
 
     def get_metrics(
         self,
@@ -619,7 +636,7 @@ class ForecastSimulation(OptiSimulation):
 
         data = self._output_to_dataframe(
             self._m.getOutputs()
-                .getVariable(self._variables_ids['output'][variable], 1)
+                .getVariable(self._variables_ids['output'][variable])
                 .getData(),
             header_type
         )
