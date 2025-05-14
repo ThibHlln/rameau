@@ -21,6 +21,7 @@ module mod_forecast_simulation
     use mod_forecast_settings
     use mod_states
     use mod_abstract_input_output
+    use mod_output
     use stdlib_kinds, only: i8 => int64
     use stdlib_sorting
     use tomlf_error, only : toml_error, make_error
@@ -313,6 +314,7 @@ contains
             self%fcast%dates%date &
         )
 
+
         associate(oc => self%outputc)
 
         do i = 1, nmembers
@@ -441,8 +443,8 @@ contains
 
     subroutine process_quantiles(self, inmembers, outmembers)
         class(forecast_simulation), intent(inout) :: self
-        type(member), intent(in) :: inmembers(:)
-        type(member), intent(inout) :: outmembers(:)
+        type(output), intent(in) :: inmembers(:)
+        type(output), intent(inout) :: outmembers(:)
 
         real, allocatable :: values(:, :, :)
         integer :: i, j
@@ -515,7 +517,7 @@ contains
 
     subroutine output_correction_halflife(self, data_sim, data_obs, hl)
         class(forecast_simulation), intent(inout) :: self
-        type(member), intent(inout) :: data_sim(:)
+        type(output), intent(inout) :: data_sim(:)
         type(input), intent(in) :: data_obs
         real, intent(in) :: hl(:)
 

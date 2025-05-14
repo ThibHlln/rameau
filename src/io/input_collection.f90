@@ -283,15 +283,23 @@ contains
 
         if (allocated(self%snow)) then
             if (allocated(self%snow%data)) then
-                call self%check_size(self%snow, error)
-                if (allocated(error)) return
+                if (size(self%snow%data) == 0) then
+                    deallocate(self%snow%data)
+                else
+                    call self%check_size(self%snow, error)
+                    if (allocated(error)) return
+                endif
             endif
         endif
 
         if (allocated(self%temperature)) then
             if (allocated(self%temperature%data)) then
-                call self%check_size(self%temperature, error)
-                if (allocated(error)) return
+                if (size(self%temperature%data) == 0) then
+                    deallocate(self%temperature%data)
+                else
+                    call self%check_size(self%temperature, error)
+                    if (allocated(error)) return
+                endif
             endif
         endif
     end subroutine
@@ -302,25 +310,41 @@ contains
         type(input) :: field
 
         if (allocated(self%riverobs%data)) then
-            call self%adjust_size(self%riverobs, field)
-            self%riverobs = field
+            if (size(self%riverobs%data) == 0) then
+                deallocate(self%riverobs%data)
+            else
+                call self%adjust_size(self%riverobs, field)
+                self%riverobs = field
+            endif
         endif
 
         if (allocated(self%riverpumping%data)) then
-            call self%adjust_size(self%riverpumping, field)
-            where(field%data == field%nodata) field%data = 0.0
-            self%riverpumping = field
+            if (size(self%riverpumping%data) == 0) then
+                deallocate(self%riverpumping%data)
+            else
+                call self%adjust_size(self%riverpumping, field)
+                where(field%data == field%nodata) field%data = 0.0
+                self%riverpumping = field
+            endif
         endif
 
         if (allocated(self%groundwaterobs%data)) then
-            call self%adjust_size(self%groundwaterobs, field)
-            self%groundwaterobs = field
+            if (size(self%groundwaterobs%data) == 0) then
+                deallocate(self%groundwaterobs%data)
+            else
+                call self%adjust_size(self%groundwaterobs, field)
+                self%groundwaterobs = field
+            endif
         endif
 
         if (allocated(self%groundwaterpumping%data)) then
-            call self%adjust_size(self%groundwaterpumping, field)
-            where(field%data == field%nodata) field%data = 0.0
-            self%groundwaterpumping = field
+            if (size(self%groundwaterpumping%data) == 0) then
+                deallocate(self%groundwaterpumping%data)
+            else
+                call self%adjust_size(self%groundwaterpumping, field)
+                where(field%data == field%nodata) field%data = 0.0
+                self%groundwaterpumping = field
+            endif
         endif
     end subroutine
 

@@ -16,16 +16,16 @@
 !
 module mod_forecast_output_collection
     use datetime_module
-    use mod_member
     use mod_tree
     use mod_my_date
+    use mod_output
 
     implicit none
 
     type :: forecast_output_collection
         type(datetime), allocatable :: dates(:)
-        type(member), allocatable :: riverflow(:)
-        type(member), allocatable :: watertable(:)
+        type(output), allocatable :: riverflow(:)
+        type(output), allocatable :: watertable(:)
     contains
         procedure :: init => init_forecast_output_collection
         procedure :: write_riverflow_members
@@ -85,7 +85,7 @@ contains
         class(forecast_output_collection), intent(inout) :: self
         character(len=*), intent(in) :: dir
         character(len=*), intent(in) :: name
-        type(member), intent(in) :: members(:)
+        type(output), intent(in) :: members(:)
         type(tree), intent(in) :: watershed_tree
         character(len=15), intent(in) :: years(:)
 
