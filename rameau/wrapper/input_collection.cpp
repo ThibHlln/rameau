@@ -15,80 +15,20 @@ PARTICULAR PURPOSE. See the GNU General Public License for more details.
 You should have received a copy of the GNU General Public License along with
 Rameau. If not, see <https://www.gnu.org/licenses/>.
 */
-#include <nanobind/nanobind.h>
-#include "input_collection.h"
+#include "base.h"
 
-namespace nb = nanobind;
-using namespace nb::literals;
-
-extern "C" void input_collection_alloc(void *ptr);
-extern "C" void input_collection_dealloc(void *ptr);
-extern "C" void input_collection_get_input(void *ptr, void *ptr1, int *id);
-extern "C" void input_collection_set_input(void *ptr, void *ptr1, int *id);
-extern "C" void input_collection_get_input_format(void *ptr, void *ptr1);
-extern "C" void input_collection_set_input_format(void *ptr, void *ptr1);
-extern "C" void input_collection_set_filenames(void *ptr, void *ptr1);
-extern "C" void input_collection_get_filenames(void *ptr, void *ptr1);
 extern "C" void input_collection_read_data_from_files(void *ptr);
-extern "C" void input_collection_get_error(void *ptr, void *ptr1);
 
-CInputCollection::CInputCollection(bool alloc) : _alloc { alloc} {
-    if (_alloc) {
-        input_collection_alloc(&_ptr);
-    }
-}
-
-CInputCollection::~CInputCollection() {
-    if (_alloc) {
-        input_collection_dealloc(&_ptr);
-    }
-}
-
-void CInputCollection::setInput(CInput &v, int id) {
-    input_collection_set_input(&_ptr, &v._ptr, &id);
-}
-
-CInput CInputCollection::getInput(int id) {
-    CInput v(false);
-    input_collection_get_input(&_ptr, &v._ptr, &id);
-    return v;
-}
-
-void CInputCollection::setInputFormat(CInputFormat &v) {
-    input_collection_set_input_format(&_ptr, &v._ptr);
-}
-
-CInputFormat CInputCollection::getInputFormat() {
-    CInputFormat v(false);
-    input_collection_get_input_format(&_ptr, &v._ptr);
-    return v;
-}
-
-void CInputCollection::setFiles(CFiles &v) {
-    input_collection_set_filenames(&_ptr, &v._ptr);
-}
-
-CFiles CInputCollection::getFiles() {
-    CFiles v(false);
-    input_collection_get_filenames(&_ptr, &v._ptr);
-    return v;
-}
-
-CTomlError CInputCollection::read_data_from_files() {
+CTomlError CInputCollection::from_files() {
     input_collection_read_data_from_files(&_ptr);
     CTomlError e(false);
-    input_collection_get_error(&_ptr, &e._ptr);
+    int val_id = 0;
+    wrapper_get_derived_type(&_ptr, &_id_object, &e._ptr, &e._id_object, &val_id);
     return e;
 }
 
 void init_input_collection(nb::module_ &m) {
     nb::class_<CInputCollection>(m, "CInputCollection")
         .def(nb::init<bool>(), "alloc"_a = true)
-        .def("from_files", &CInputCollection::read_data_from_files)
-        .def("getInput", &CInputCollection::getInput)
-        .def("setInput", &CInputCollection::setInput)
-        .def("getInputFormat", &CInputCollection::getInputFormat)
-        .def("setInputFormat", &CInputCollection::setInputFormat)
-        .def("getFiles", &CInputCollection::getFiles)
-        .def("setFiles", &CInputCollection::setFiles);
+        .def("from_files", &CInputCollection::from_files);
 }

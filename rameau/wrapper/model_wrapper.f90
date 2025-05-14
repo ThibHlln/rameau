@@ -155,6 +155,22 @@ contains
         type is (input_collection)
             call c_f_pointer(ptr1, p)
 
+            if (allocated(p%snow)) then
+                if (allocated(p%snow%data)) then
+                    if (size(p%snow%data) == 0) then
+                        deallocate(p%snow)
+                    endif
+                endif
+            endif
+
+            if (allocated(p%temperature)) then
+                if (allocated(p%temperature%data)) then
+                    if (size(p%temperature%data) == 0) then
+                        deallocate(p%temperature)
+                    endif
+                endif
+            endif
+
             if (.not. allocated(p%snow)) then
                 allocate(input::p%snow)
             endif

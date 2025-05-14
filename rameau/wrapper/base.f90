@@ -55,6 +55,7 @@ module wrapper_base
     use mod_input, only: input
     use mod_output, only: output
     use mod_states_collection, only: states_collection
+    use mod_input_collection, only: input_collection
 
     use mod_utils_strings
 
@@ -65,6 +66,8 @@ module wrapper_base
     type :: ptr_sim
         class(simulation), allocatable :: ptr
     end type
+
+    private :: set_input
 
 contains
 
@@ -161,6 +164,8 @@ contains
             allocate(output::ptr)
         case(37)
             allocate(states_collection::ptr)
+        case(38)
+            allocate(input_collection::ptr)
         end select
     end subroutine
   
@@ -246,6 +251,8 @@ contains
             ptr = c_loc(var)
         type is (states_collection)
             ptr = c_loc(var)
+        type is (input_collection)
+            ptr = c_loc(var)
         end select
     end subroutine
 
@@ -328,6 +335,8 @@ contains
         type is (output)
             call c_f_pointer(ptr, var)
         type is (states_collection)
+            call c_f_pointer(ptr, var)
+        type is (input_collection)
             call c_f_pointer(ptr, var)
         end select
         deallocate(var)
@@ -1240,6 +1249,55 @@ contains
                     var%meteo = var_val
                 end select
             end select
+        type is (input_collection)
+            call c_f_pointer(ptr, var)
+            select type(var_val)
+            type is (input)
+                call c_f_pointer(val, var_val)
+                select case(val_id)
+                case(0)
+                    call set_input(var%rainfall, var_val)
+                case(1)
+                    call set_input(var%pet, var_val)
+                case(2)
+                    call set_input(var%temperature, var_val)
+                case(3)
+                    call set_input(var%snow, var_val)
+                case(4)
+                    var%riverobs = var_val
+                case(5)
+                    var%groundwaterobs = var_val
+                case(6)
+                    var%riverpumping = var_val
+                case(7)
+                    var%groundwaterpumping = var_val
+                end select
+            type is (input_format)
+                call c_f_pointer(val, var_val)
+                select case(val_id)
+                case(0)
+                    var%fmt = var_val
+                end select
+            type is (files)
+                call c_f_pointer(val, var_val)
+                select case(val_id)
+                case(0)
+                    var%filenames = var_val
+                end select
+            end select
+        end select
+    end subroutine
+
+    subroutine set_input(val, val1)
+        class(input), allocatable, intent(inout) :: val
+        type(input), intent(in) :: val1
+
+        if (allocated(val)) deallocate(val)
+        allocate(input::val)
+
+        select type(q => val)
+        type is (input)
+            q = val1
         end select
     end subroutine
 
@@ -1594,6 +1652,56 @@ contains
                 select case(val_id)
                 case(0)
                     var_val => var%meteo
+                end select
+                val = c_loc(var_val)
+            end select
+        type is (input_collection)
+            call c_f_pointer(ptr, var)
+            select type(var_val)
+            type is (input)
+                select case(val_id)
+                case(0)
+                    if (.not. allocated(var%rainfall)) allocate(input::var%rainfall)
+                    var_val => var%rainfall
+                case(1)
+                    if (.not. allocated(var%pet)) allocate(input::var%pet)
+                    var_val => var%pet
+                case(2)
+                    if (.not. allocated(var%temperature)) allocate(input::var%temperature)
+                    var_val => var%temperature
+                case(3)
+                    if (.not. allocated(var%snow)) allocate(input::var%snow)
+                    var_val => var%snow
+                case(4)
+                    var_val => var%riverobs
+                case(5)
+                    var_val => var%groundwaterobs
+                case(6)
+                    var_val => var%riverpumping
+                case(7)
+                    var_val => var%groundwaterpumping
+                end select
+                val = c_loc(var_val)
+            type is (input_format)
+                select case(val_id)
+                case(0)
+                    var_val => var%fmt
+                end select
+                val = c_loc(var_val)
+            type is (files)
+                select case(val_id)
+                case(0)
+                    var_val => var%filenames
+                end select
+                val = c_loc(var_val)
+            type is (toml_error)
+                select case(val_id)
+                case(0)
+                    if (.not. allocated(var%error)) then
+                        allocate(var%error)
+                        var%error%stat = 0.0
+                    endif
+                    var_val => var%error
                 end select
                 val = c_loc(var_val)
             end select

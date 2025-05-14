@@ -36,9 +36,9 @@ def task(date, model: rm.Model):
 class TestParallel(unittest.TestCase):
     def setUp(self):
         inputs = rm.inputs.InputCollection(
-            rainfall=np.random.random((900, 2)),
-            pet=np.random.random((900, 2)),
-            dates = pd.date_range(start="2000-1-1", periods=900)
+            rainfall=np.ones((50, 2))*10,
+            pet=np.ones((50, 2))*8,
+            dates = pd.date_range(start="2000-1-1", periods=50)
         )
         tree = rm.Tree(
             watersheds=[rm.Watershed(), rm.Watershed()],
@@ -48,7 +48,7 @@ class TestParallel(unittest.TestCase):
 
     def test_multiprocessing_run_forecast(self):
         import multiprocessing
-        dates = pd.date_range("2000-1-1", "2000-1-2")
+        dates = pd.date_range("2000-2-1", "2000-2-2")
         refs = [task(date, self.model) for date in dates]
         results = []
         with multiprocessing.Pool(4) as pool:

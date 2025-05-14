@@ -221,6 +221,12 @@ void init_abstract_object(nb::module_ &m) {
         .def("setSnowReservoir", &AbstractObject::setDerivedType<CSnowReservoir>)
         .def("getStorageParameters", &AbstractObject::getDerivedType<CStorage>)
         .def("setStorageParameters", &AbstractObject::setDerivedType<CStorage>)
+        .def("getInput", &AbstractObject::getDerivedType<CInput>)
+        .def("setInput", &AbstractObject::setDerivedType<CInput>)
+        .def("getInputFormat", &AbstractObject::getDerivedType<CInputFormat>)
+        .def("setInputFormat", &AbstractObject::setDerivedType<CInputFormat>)
+        .def("getFilePaths", &AbstractObject::getDerivedType<CFiles>)
+        .def("setFilePaths", &AbstractObject::setDerivedType<CFiles>)
         .def("getMeteo", &AbstractObject::getDerivedType<CMeteo>)
         .def("setMeteo", &AbstractObject::setDerivedType<CMeteo>)
         .def("getTimedelta", &AbstractObject::getScalar<seconds>)
@@ -325,4 +331,7 @@ void init_abstract_object(nb::module_ &m) {
         .def(nb::init<bool>(), "alloc"_a = true)
         .def("from_file", &CStatesCollection::from_file)
         .def("to_file", &CStatesCollection::to_file);
+    nb::class_<CInputCollection, AbstractObject>(m, "CInputCollection")
+        .def(nb::init<bool>(), "alloc"_a = true)
+        .def("from_files", &CInputCollection::from_files);
 }

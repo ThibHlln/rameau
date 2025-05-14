@@ -18,7 +18,6 @@ Rameau. If not, see <https://www.gnu.org/licenses/>.
 #ifndef CSIMULATION
 #define CSIMULATION
 #include "output_collection.h"
-#include "input_collection.h"
 #include "forecast_output_collection.h"
 #include "base.h"
 #include <nanobind/stl/unique_ptr.h>

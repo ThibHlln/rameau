@@ -307,4 +307,11 @@ class CStatesCollection : public AbstractObject{
         CTomlError from_file(std::string &v);
         void to_file(std::string &v, vector<int> &ids);
 };
+
+class CInputCollection : public AbstractObject{
+    static const int id_object = 38;
+    public:
+        CInputCollection(bool alloc=true) : AbstractObject(id_object, alloc) {};
+        CTomlError from_files();
+};
 #endif
