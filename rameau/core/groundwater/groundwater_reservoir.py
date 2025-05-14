@@ -20,8 +20,6 @@ Groundwater reservoir.
 
 from typing import Union, Optional
 
-from sqlalchemy import Over
-
 from rameau.wrapper import CGroundwaterReservoir
 
 from rameau.core.parameter import Parameter

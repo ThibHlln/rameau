@@ -61,7 +61,7 @@ doc = [
 build-backend = 'mesonpy'
 requires = [
     'meson-python',
-    'meson',
+    'meson==1.7.2',
     'pandas>=2.0.0',
     'fypp',
     'ninja',
