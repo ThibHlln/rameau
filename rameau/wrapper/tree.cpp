@@ -31,7 +31,8 @@ void CTree::setConnection(ndarray_2d_int &v) {
 ndarray_2d_int CTree::getConnection() {
     int d = 0;
     int val_id = 0;
-    wrapper_get_vector_size_derived_type(&_ptr, &_id_object, &d, &val_id);
+    CWatershed tmp;
+    wrapper_get_vector_size_derived_type(&_ptr, &_id_object, &d, &tmp._id_object, &val_id);
 
     int *arr = new int [3 * d] {};
     int d2[2] = {3, d};

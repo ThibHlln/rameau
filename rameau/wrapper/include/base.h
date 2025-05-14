@@ -57,7 +57,7 @@ extern "C" void wrapper_set_vector_derived_type(void *ptr, int *id_object, int *
 extern "C" void wrapper_get_vector_derived_type(void *ptr, int *id_object, int *val_len, void* val, int* val_ptr_id, int *val_id);
 extern "C" void wrapper_get_vector_size_int(void *ptr, int *id_object, int *val_len, int *val_id);
 extern "C" void wrapper_get_vector_size_float(void *ptr, int *id_object, int *val_len, int *val_id);
-extern "C" void wrapper_get_vector_size_derived_type(void *ptr, int *id_object, int *val_len, int *val_id);
+extern "C" void wrapper_get_vector_size_derived_type(void *ptr, int *id_object, int *val_len, int *val_ptr_id, int *val_id);
 extern "C" void wrapper_set_array_float(void *ptr, int *id_object, int *val_len, float* val, int *val_id);
 extern "C" void wrapper_get_array_float(void *ptr, int *id_object, int *val_len, float* val, int *val_id);
 extern "C" void wrapper_get_array_size_float(void *ptr, int *id_object, int *val_len, int *val_id);
@@ -313,5 +313,11 @@ class CInputCollection : public AbstractObject{
     public:
         CInputCollection(bool alloc=true) : AbstractObject(id_object, alloc) {};
         CTomlError from_files();
+};
+
+class CForecastOutputCollection : public AbstractObject{
+    static const int id_object = 39;
+    public:
+        CForecastOutputCollection(bool alloc=true) : AbstractObject(id_object, alloc) {};
 };
 #endif

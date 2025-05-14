@@ -56,6 +56,7 @@ module wrapper_base
     use mod_output, only: output
     use mod_states_collection, only: states_collection
     use mod_input_collection, only: input_collection
+    use mod_forecast_output_collection, only: forecast_output_collection
 
     use mod_utils_strings
 
@@ -166,6 +167,8 @@ contains
             allocate(states_collection::ptr)
         case(38)
             allocate(input_collection::ptr)
+        case(39)
+            allocate(forecast_output_collection::ptr)
         end select
     end subroutine
   
@@ -253,6 +256,8 @@ contains
             ptr = c_loc(var)
         type is (input_collection)
             ptr = c_loc(var)
+        type is (forecast_output_collection)
+            ptr = c_loc(var)
         end select
     end subroutine
 
@@ -337,6 +342,8 @@ contains
         type is (states_collection)
             call c_f_pointer(ptr, var)
         type is (input_collection)
+            call c_f_pointer(ptr, var)
+        type is (forecast_output_collection)
             call c_f_pointer(ptr, var)
         end select
         deallocate(var)
@@ -2136,6 +2143,37 @@ contains
                     enddo
                 end select
             end select
+        type is (forecast_output_collection)
+            call c_f_pointer(ptr, var)
+            select type(var_val)
+            type is (output)
+                select case(val_id)
+                case(0)
+                    if (allocated(var%riverflow)) deallocate(var%riverflow)
+                    allocate(var%riverflow(val_len))
+                    do i = 1, val_len
+                        call c_f_pointer(val(i), var_val)
+                        var%riverflow(i) = var_val
+                    enddo
+                case(1)
+                    if (allocated(var%watertable)) deallocate(var%watertable)
+                    allocate(var%watertable(val_len))
+                    do i = 1, val_len
+                        call c_f_pointer(val(i), var_val)
+                        var%watertable(i) = var_val
+                    enddo
+                end select
+            type is (datetime)
+                select case(val_id)
+                case(0)
+                    if (allocated(var%dates)) deallocate(var%dates)
+                    allocate(var%dates(val_len))
+                    do i = 1, val_len
+                        call c_f_pointer(val(i), var_val)
+                        var%dates(i) = var_val
+                    enddo
+                end select
+            end select
         end select
     end subroutine
 
@@ -2339,6 +2377,37 @@ contains
                     end if
                 end select
             end select
+        type is (forecast_output_collection)
+            call c_f_pointer(ptr, var)
+            select type(var_val)
+            type is (output)
+                select case(val_id)
+                case(0)
+                    if (allocated(var%riverflow)) then
+                        do i = 1, val_len
+                            var_val => var%riverflow(i)
+                            val(i) = c_loc(var_val)
+                        enddo
+                    end if
+                case(1)
+                    if (allocated(var%watertable)) then
+                        do i = 1, val_len
+                            var_val => var%watertable(i)
+                            val(i) = c_loc(var_val)
+                        enddo
+                    end if
+                end select
+            type is (datetime)
+                select case(val_id)
+                case(0)
+                    if (allocated(var%dates)) then
+                        do i = 1, val_len
+                            var_val => var%dates(i)
+                            val(i) = c_loc(var_val)
+                        enddo
+                    end if
+                end select
+            end select
         end select
     end subroutine
 
@@ -2436,17 +2505,21 @@ contains
         end select
     end subroutine
 
-    subroutine wrapper_get_vector_size_derived_type(ptr, ptr_id, val_len, val_id) bind(c)
+    subroutine wrapper_get_vector_size_derived_type(ptr, ptr_id, val_len, val_ptr_id, val_id) bind(c)
         type(c_ptr), intent(in) :: ptr
         integer(c_int), intent(in) :: ptr_id
         integer(c_int), intent(out) :: val_len
+        integer(c_int), intent(in) :: val_ptr_id
         integer(c_int), intent(in) :: val_id
 
         class(*), pointer :: var
+        class(*), pointer :: var_val
 
         val_len = 0
         
         call wrapper_allocate_pointer(var, ptr_id)
+        call wrapper_allocate_pointer(var_val, val_ptr_id)
+
         select type(var)
         type is (groundwater)
             call c_f_pointer(ptr, var)
@@ -2479,6 +2552,28 @@ contains
                 if (allocated(var%states)) then
                     val_len = size(var%states)
                 endif
+            end select
+        type is (forecast_output_collection)
+            call c_f_pointer(ptr, var)
+            select type(var_val)
+            type is (output)
+                select case(val_id)
+                case(0)
+                    if (allocated(var%riverflow)) then
+                        val_len = size(var%riverflow)
+                    endif
+                case(1)
+                    if (allocated(var%watertable)) then
+                        val_len = size(var%watertable)
+                    endif
+                end select
+            type is (datetime)
+                select case(val_id)
+                case(0)
+                    if (allocated(var%dates)) then
+                        val_len = size(var%dates)
+                    endif
+                end select
             end select
         end select
     end subroutine

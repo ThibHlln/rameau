@@ -16,8 +16,6 @@ py.extension_module(
       'cwrapper.cpp',
       'datetime_f.cpp',
       'datetime_f_wrapper.f90',
-      'forecast_output_collection.cpp',
-      'forecast_output_collection_wrapper.f90',
       'groundwater_reservoir.cpp',
       'groundwater_reservoir_wrapper.f90',
       'input_collection.cpp',

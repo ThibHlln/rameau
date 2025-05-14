@@ -160,10 +160,10 @@ template <typename T> void AbstractObject::setVectorDerivedType(vector<T*> &val,
 
 template <typename T> vector<T*> AbstractObject::getVectorDerivedType(int val_id) {
     int val_len = 0;
-    wrapper_get_vector_size_derived_type(&_ptr, &_id_object, &val_len, &val_id);
+    T tmp;
+    wrapper_get_vector_size_derived_type(&_ptr, &_id_object, &val_len, &tmp._id_object, &val_id);
 
     std::vector<void*> p(val_len);  // Remplace new[] / delete[]
-    T tmp;
     wrapper_get_vector_derived_type(&_ptr, &_id_object, &val_len,
         p.data(), &tmp._id_object, &val_id);
 
@@ -245,6 +245,8 @@ void init_abstract_object(nb::module_ &m) {
         .def("setVectorFloat", &AbstractObject::setVector<float>)
         .def("getVectorStates", &AbstractObject::getVectorDerivedType<CStates>)
         .def("setVectorStates", &AbstractObject::setVectorDerivedType<CStates>)
+        .def("getVectorOutput", &AbstractObject::getVectorDerivedType<COutput>)
+        .def("setVectorOutput", &AbstractObject::setVectorDerivedType<COutput>)
         .def("getString", &AbstractObject::getScalar<string>)
         .def("setString", &AbstractObject::setScalar<string>)
         .def("getData", &AbstractObject::get2DArray, "val_id"_a = 0)
@@ -334,4 +336,8 @@ void init_abstract_object(nb::module_ &m) {
     nb::class_<CInputCollection, AbstractObject>(m, "CInputCollection")
         .def(nb::init<bool>(), "alloc"_a = true)
         .def("from_files", &CInputCollection::from_files);
+    nb::class_<CForecastOutputCollection, AbstractObject>(m, "CForecastOutputCollection")
+        .def(nb::init<bool>(), "alloc"_a = true)
+        .def("getVariable", &CForecastOutputCollection::getVectorDerivedType<COutput>)
+        .def("getDates", &CForecastOutputCollection::getVectorDerivedType<CDatetime_f>, "val_id"_a = 0);
 }
