@@ -76,6 +76,9 @@ contains
         select type(my_sim)
         type is (forecast_simulation)
             call my_model%run_forecast(my_sim, error)
+            if (my_model%opti_opts%maxit == 0) then
+                my_sim%opt = my_model%opti_opts
+            endif
             if (allocated(error)) return
         end select
 

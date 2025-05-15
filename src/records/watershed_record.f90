@@ -216,12 +216,14 @@ contains
             input(i)%is_confluence = b
         enddo
 
-        call get_value(table, self%kw%yforecast, child, stat=stat, origin=origin)
+        call get_value(table, self%kw%yforecast, child, stat=stat, origin=origin, requested=.false.)
         call error_message(self%kw%yforecast, 'table', stat, origin, context, error)
         if (allocated(error)) return
 
-        call self%read_forecast(context, error, input%forecast, child)
-        if (allocated(error)) return
+        if (associated(child)) then
+            call self%read_forecast(context, error, input%forecast, child)
+            if (allocated(error)) return
+        end if
 
         call get_value(table, self%kw%yriver, child, requested=.false., stat=stat, origin=origin)
         call error_message(self%kw%yriver, 'table', stat, origin, context, error)
@@ -319,19 +321,23 @@ contains
 
         integer :: stat, origin
 
-        call get_value(table, self%kw%yriver, child, stat=stat, origin=origin)
+        call get_value(table, self%kw%yriver, child, stat=stat, origin=origin, requested=.false.)
         call error_message(self%kw%yriver, 'table', stat, origin, context, error)
         if (allocated(error)) return
 
-        call self%read_forecast_parameter(context, error, input%river, child)
-        if (allocated(error)) return
+        if (associated(child)) then
+            call self%read_forecast_parameter(context, error, input%river, child)
+            if (allocated(error)) return
+        endif
 
-        call get_value(table, self%kw%ygroundwater, child, stat=stat, origin=origin)
+        call get_value(table, self%kw%ygroundwater, child, stat=stat, origin=origin, requested=.false.)
         call error_message(self%kw%ygroundwater, 'table', stat, origin, context, error)
         if (allocated(error)) return
 
-        call self%read_forecast_parameter(context, error, input%groundwater, child)
-        if (allocated(error)) return
+        if (associated(child)) then
+            call self%read_forecast_parameter(context, error, input%groundwater, child)
+            if (allocated(error)) return
+        endif
     end subroutine
 
     subroutine read_forecast_parameter(self, context, error, input, table)
@@ -341,20 +347,33 @@ contains
         type(forecast_parameter), intent(inout) :: input(:)
         type(toml_table), intent(inout) :: table
 
+        type(toml_key), allocatable :: list(:)
         integer :: stat, origin
 
+        integer :: i
         real :: val
         logical :: val_bool
 
-        call get_value(table, self%kw%yhalflife, val, 0.0, stat=stat, origin=origin)
-        call error_message(self%kw%yhalflife, 'real value', stat, origin, context, error)
-        if (allocated(error)) return
-        input(:)%halflife = val
+        call table%get_keys(list)
 
-        call get_value(table, self%kw%yhalflife_estimation, val_bool, .false., stat=stat, origin=origin)
-        call error_message(self%kw%yhalflife_estimation, 'boolean value', stat, origin, context, error)
-        if (allocated(error)) return
-        input(:)%halflife_estimation = val_bool
+        do i = 1, size(list)
+            if (list(i)%key == self%kw%yhalflife) then
+                call get_value(table, self%kw%yhalflife, val, &
+                    stat=stat, origin=origin)
+                call error_message(self%kw%ypet_decrease, 'real value', stat, &
+                    origin, context, error)
+                if (allocated(error)) return
+                input(:)%halflife = val
+            endif
+            if (list(i)%key == self%kw%yhalflife_estimation) then
+                call get_value(table, self%kw%yhalflife_estimation, val_bool, &
+                    stat=stat, origin=origin)
+                call error_message(self%kw%yhalflife_estimation, 'boolean value', stat, &
+                    origin, context, error)
+                if (allocated(error)) return
+                input(:)%halflife_estimation = val_bool
+            endif
+        enddo
 
     end subroutine
 
