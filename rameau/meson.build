@@ -5,6 +5,7 @@ subdir('core')
 python_sources = [
   '__init__.py',
   '_typing.py',
+  'version.py',
 ]
 
 py.install_sources(

@@ -16,10 +16,11 @@
 #
 from rameau import core, utils
 from rameau.core import *
+from rameau.version import __version__
 
 __all__ = [
     "core",
-    "utils"
+    "utils",
 ]
 
 __all__.extend(core.__all__)
