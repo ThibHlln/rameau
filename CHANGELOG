@@ -1,8 +1,9 @@
 # Changelog
 
-## [unreleased]
+## [0.0.8] 2025-05-15
 
 # Fixed
+- Really estimates output correction halflife values in semi-distributed mode.
 - Fix minor bug in toml related to halflife_estimation key.
 - Fix 1e+20 values in snow column in budget if no snow data. Now to 0.
 
