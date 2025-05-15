@@ -142,7 +142,6 @@ class TestAreaTouques(unittest.TestCase):
         os.chdir(os.path.dirname(__file__))
 
 
-
 class TestForecastTouques(unittest.TestCase):
     def setUp(self):
         rep = os.path.join(os.path.dirname(__file__),
@@ -178,6 +177,24 @@ class TestForecastTouques(unittest.TestCase):
         obs = sim.get_input("riverobs", header_type="id")
         self.assertAlmostEqual(data.iloc[0, 0], obs.loc[edate, 1], places=2)
         self.assertEqual(data.iloc[0, 1], riv_ref.loc[edate, 2])
+
+    def test_halflife_estimation(self):
+        edate = datetime.datetime(1996, 1, 1)
+        model = rm.Model.from_toml("touques.toml")
+        model.simulation_settings.starting_date = datetime.datetime(1995, 12, 1)
+        model.simulation_settings.spinup_settings.cycles = 0
+        for wat in model.tree.watersheds:
+            wat.forecast_correction.river.halflife_estimation = True
+            wat.forecast_correction.groundwater.halflife_estimation = True
+        sim = model.run_forecast(
+            emission_date=edate,
+            scope=datetime.timedelta(days=2),
+            correction='halflife',
+            year_members=[2000]
+        )
+        for wat in sim.tree.watersheds:
+            self.assertNotEqual(wat.forecast_correction.river.halflife, 0)
+            self.assertNotEqual(wat.forecast_correction.groundwater.halflife, 0)
 
     def tearDown(self):
         os.chdir(os.path.dirname(__file__))
