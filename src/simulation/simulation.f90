@@ -429,7 +429,7 @@ contains
         pet = self%inputc%pet%data(istep, ibas) * &
             (1 + watersheds(ibas)%correction%pet%value * 0.01)
         temp = 0.
-        snow = 1e+20
+        snow = 1e20
 
         if (allocated(self%inputc%temperature%data)) then
             temp = self%inputc%temperature%data(istep, ibas)
@@ -451,6 +451,7 @@ contains
                 rain_soil = soil_melt_snow + rainfall
             endif
         else
+            snow = 0.0
             runoff_snow = 0.0
             melt_snow = 0.0
             pet_soil = pet

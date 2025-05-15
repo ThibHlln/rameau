@@ -214,6 +214,10 @@ class TestSimulationSelleMorvillers(unittest.TestCase):
         cls.model = rm.Model.from_toml("selle_morvillers.toml")
         cls.sim = cls.model.run_simulation()
 
+    def test_get_budget(self):
+        data = self.sim.get_budget()
+        self.assertTrue(all(data.xs(level=1, key="snowfall", axis=1) == 0))
+
     def test_scores_riverflow(self):
         scores = self.sim.get_metrics(header_type="id")
         self.assertGreater(scores.loc['nse', 1], 0.5) # type: ignore
