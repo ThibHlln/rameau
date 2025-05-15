@@ -288,7 +288,7 @@ contains
 
     subroutine run_forecast(self, sim, error, fcast)
         class(model), intent(inout) :: self
-        class(simulation), intent(out) :: sim
+        class(simulation), intent(inout) :: sim
         type(toml_error), allocatable, intent(out) :: error
         type(forecast_settings), intent(in), optional :: fcast
 

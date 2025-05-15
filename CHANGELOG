@@ -1,5 +1,11 @@
 # Changelog
 
+## [unreleased]
+
+# Fixed
+- Fix minor bug in toml related to halflife_estimation key.
+- Fix 1e+20 values in snow column in budget if no snow data. Now to 0.
+
 ## [0.0.7] 2025-05-15
 
 # Added

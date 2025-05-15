@@ -1341,7 +1341,6 @@ contains
             b%forecast%river%halflife, switch &
         )
 
-
         keys3(3) = self%kw%yhalflife_estimation
         call write_value( &
             child, trim(label), keys3, &
@@ -1739,7 +1738,9 @@ contains
         call create_arrays(self%watershed_tree%nwatershed, rfields, abas%gw%obslim)
 
         abas%forecast%groundwater%halflife = maxcount(b%forecast%groundwater%halflife)
+        abas%forecast%groundwater%halflife_estimation = maxcount(b%forecast%groundwater%halflife_estimation)
         abas%forecast%river%halflife = maxcount(b%forecast%river%halflife)
+        abas%forecast%river%halflife_estimation = maxcount(b%forecast%river%halflife_estimation)
 
         abas%forecast%variable = maxcount(b%forecast%variable)
 
