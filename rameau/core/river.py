@@ -24,9 +24,9 @@ from rameau.core._descriptor import _FloatDescriptor
 
 from rameau.core.parameter import Parameter
 from rameau.core._abstract_wrapper import AbstractWrapper
-from rameau.core._utils import wrap_property, _build_parameter
+from rameau.core._utils import  _build_parameter
 from rameau.core._descriptor import (
-    _FloatDescriptor, _DerivedTypeDecriptor, _VectorDescriptor
+    _FloatDescriptor, _DerivedTypeDecriptor
 )
 
 from typing import Union

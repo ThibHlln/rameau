@@ -55,8 +55,8 @@ module mod_model
         type(toml_error), allocatable :: error
     contains
         procedure :: limit_observations
-        procedure :: load_from_toml => model_load_from_toml
-        procedure :: model_load_from_toml
+        procedure :: load_from_toml => from_toml
+        procedure, private :: from_toml
         procedure :: create_simulation
         procedure :: run_simulation
         procedure :: run_optimization
@@ -139,7 +139,7 @@ contains
         endif
     end subroutine
 
-    subroutine model_load_from_toml(self, file_toml, error)
+    subroutine from_toml(self, file_toml, error)
         class(model), intent(inout) :: self
         character(len=*), intent(in) :: file_toml
         type(toml_error), allocatable, intent(out) :: error

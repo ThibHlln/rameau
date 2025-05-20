@@ -14,7 +14,7 @@
 ! You should have received a copy of the GNU General Public License along with
 ! Rameau. If not, see <https://www.gnu.org/licenses/>.
 !
-module wrapper_base
+module wrapper_ftopy
     use iso_c_binding
 
     use datetime_module

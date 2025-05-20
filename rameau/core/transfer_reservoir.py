@@ -32,7 +32,7 @@ from rameau.core._descriptor import (
 )
 
 from rameau._typing import ParameterType
-from rameau.core._utils import _build_parameter, _build_type, wrap_property
+from rameau.core._utils import _build_parameter, _build_type
 
 class TransferReservoir(AbstractWrapper):
     """Transfer reservoir.

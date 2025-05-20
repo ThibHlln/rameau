@@ -15,7 +15,7 @@ PARTICULAR PURPOSE. See the GNU General Public License for more details.
 You should have received a copy of the GNU General Public License along with
 Rameau. If not, see <https://www.gnu.org/licenses/>.
 */
-#include "base.h"
+#include "wrapper_ftopy.h"
 #include <type_traits>
 #include <memory>
 
@@ -179,7 +179,14 @@ template <typename T> vector<T*> AbstractObject::getVectorDerivedType(int val_id
     return val;
 }
 
-void init_abstract_object(nb::module_ &m) {
+void _main(std::string s) {
+    char *v = s.data();
+    main_run_main(v);
+}
+
+NB_MODULE(cwrapper, m) {
+    nb::set_leak_warnings(false);
+    m.def("_main", &_main, "s"_a = "");
     nb::class_<AbstractObject>(m, "AbstractObject")
         .def("getFloat", &AbstractObject::getScalar<float>)
         .def("setFloat", &AbstractObject::setScalar<float>)

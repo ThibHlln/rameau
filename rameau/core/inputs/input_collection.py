@@ -29,7 +29,7 @@ from rameau.wrapper import CInputCollection
 from rameau.core import FilePaths
 from rameau.core.inputs import Input, InputFormat
 from rameau.core._abstract_wrapper import AbstractWrapper
-from rameau.core._utils import _build_type, wrap_property
+from rameau.core._utils import _build_type
 from rameau.core._descriptor import _DerivedTypeDecriptor
 
 InputType = Optional[Union[np.ndarray, Input, pd.DataFrame]]

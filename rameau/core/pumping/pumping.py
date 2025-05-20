@@ -26,7 +26,7 @@ from rameau.core.pumping import PumpingReservoir
 from rameau.core._abstract_wrapper import AbstractWrapper
 from rameau.core._descriptor import _DerivedTypeDecriptor
 
-from rameau.core._utils import _build_type, wrap_property
+from rameau.core._utils import _build_type
 
 class Pumping(AbstractWrapper):
     """Pumping parameters.

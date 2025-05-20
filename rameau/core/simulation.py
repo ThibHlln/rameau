@@ -19,7 +19,7 @@
 Rameau simulations
 """
 import os
-from typing import Literal, List, Optional, Any
+from typing import Literal, List, Optional 
 from collections import defaultdict
 import pandas as pd
 import numpy as np

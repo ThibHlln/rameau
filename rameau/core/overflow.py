@@ -26,7 +26,7 @@ from rameau.core import Parameter
 from rameau.core._abstract_wrapper import AbstractWrapper
 
 from rameau._typing import ParameterType
-from rameau.core._utils import _build_parameter, wrap_property, _check_literal
+from rameau.core._utils import _build_parameter,  _check_literal
 from rameau.core._descriptor import _DerivedTypeDecriptor, _StrDescriptor
 
 class OverflowParameters(AbstractWrapper):

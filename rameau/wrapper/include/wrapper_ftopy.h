@@ -27,6 +27,7 @@ Rameau. If not, see <https://www.gnu.org/licenses/>.
 #include <nanobind/stl/tuple.h>
 #include <nanobind/stl/unique_ptr.h>
 #include <nanobind/ndarray.h>
+#include "wrapper_sub_flopy.h"
 
 using namespace std;
 using namespace std::chrono;
@@ -38,6 +39,7 @@ using datetime = map<std::string, int>;
 using ndarray_2d_int = nb::ndarray<nb::numpy, int, nb::ndim<2>>;
 using ndarray_2d_float = nb::ndarray<nb::numpy, float, nb::ndim<2>>;
 
+extern "C" void main_run_main(char *file_toml);
 extern "C" void wrapper_alloc(void *ptr, int *id_object);
 extern "C" void wrapper_dealloc(void *ptr, int *id_object);
 extern "C" void wrapper_set_float(void *ptr, int *id_object, float* val, int *val_id);
@@ -64,6 +66,7 @@ extern "C" void wrapper_set_array_float(void *ptr, int *id_object, int *val_len,
 extern "C" void wrapper_get_array_float(void *ptr, int *id_object, int *val_len, float* val, int *val_id);
 extern "C" void wrapper_get_array_size_float(void *ptr, int *id_object, int *val_len, int *val_id);
 
+void _main(std::string s);
 
 seconds int_to_duration(int total_seconds);
 int duration_to_int(seconds dt);

@@ -28,7 +28,7 @@ from rameau.core._abstract_wrapper import AbstractWrapper
 from rameau.core._descriptor import _FloatDescriptor, _DerivedTypeDecriptor
 
 from rameau._typing import ParameterType
-from rameau.core._utils import _build_type, wrap_property, _build_parameter
+from rameau.core._utils import _build_type,  _build_parameter
 
 class SnowReservoir(AbstractWrapper):
     """Snow reservoir.
