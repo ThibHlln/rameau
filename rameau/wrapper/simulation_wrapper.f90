@@ -22,7 +22,6 @@ module wrapper_simulation
     use mod_utils_strings
     use mod_output_collection
     use mod_forecast_output_collection
-    use mod_tree
     use mod_forecast_settings
     use mod_optimization_settings
     use mod_simulation_settings
@@ -38,88 +37,6 @@ module wrapper_simulation
     public
 
 contains
-  
-    subroutine simulation_allocate_pointer(var, id, p)
-        type(ptr_sim), pointer, intent(in) :: var
-        integer(c_int), intent(in) :: id
-        class(*), pointer, intent(inout) :: p
-
-        if (id == 0) then
-            allocate(input_collection :: p)
-        else if (id == 1) then
-            allocate(simulation_settings :: p)
-        else if (id == 2) then
-            allocate(output_settings :: p)
-        else if (id == 3) then
-            select type (sim => var%ptr)
-            type is (forecast_simulation)
-                allocate(forecast_settings :: p)
-            end select
-        else if (id == 4) then
-            select type (sim => var%ptr)
-            class is (opti_simulation)
-                allocate(optimization_settings :: p)
-            end select
-        else if (id == 5) then
-            allocate(output_collection :: p)
-        else if (id == 6) then
-            select type (sim => var%ptr)
-            type is (forecast_simulation)
-                allocate(forecast_output_collection :: p)
-            end select
-        else if (id == 7) then
-            allocate(tree :: p)
-        endif
-    end subroutine
-
-    subroutine simulation_get_pointer(ptr, ptr1, id) bind(c)
-        type(c_ptr), intent(in) :: ptr
-        type(c_ptr), intent(out) :: ptr1
-        integer(c_int), intent(in) :: id
-
-        type(ptr_sim), pointer :: var
-        class(*), pointer :: p
-
-        call c_f_pointer(ptr, var)
-
-        call simulation_allocate_pointer(var, id, p)
-
-        select type(p)
-        type is (optimization_settings)
-            select type (sim => var%ptr)
-            class is (opti_simulation)
-                p => sim%opt
-                ptr1 = c_loc(p)
-            end select
-        type is (simulation_settings)
-            p => var%ptr%sim_opts
-            ptr1 = c_loc(p)
-        type is (forecast_settings)
-            select type (sim => var%ptr)
-            type is (forecast_simulation)
-                p => sim%fcast
-                ptr1 = c_loc(p)
-            end select
-        type is (output_settings)
-            p => var%ptr%output_opts
-            ptr1 = c_loc(p)
-        type is (tree)
-            p => var%ptr%watershed_tree
-            ptr1 = c_loc(p)
-        type is (input_collection)
-            p => var%ptr%inputc
-            ptr1 = c_loc(p)
-        type is (output_collection)
-            p => var%ptr%outputc
-            ptr1 = c_loc(p)
-        type is (forecast_output_collection)
-            select type (sim => var%ptr)
-            type is (forecast_simulation)
-                p => sim%fcast_outputc
-                ptr1 = c_loc(p)
-            end select
-        end select
-    end subroutine
 
     subroutine simulation_run(ptr, istart, iend, update_parameter) bind(c)
         type(c_ptr), intent(in) :: ptr
@@ -294,21 +211,5 @@ contains
         type is (forecast_simulation)
             call sim%write_forecast_simulation_outputs(dir1, sim%error)
         end select
-    end subroutine
-
-    subroutine simulation_get_error(ptr, ptr1) bind(c)
-        type(c_ptr), intent(in) :: ptr
-        type(c_ptr), intent(out) :: ptr1
-
-        type(ptr_sim), pointer :: var
-        type(toml_error), pointer :: var1
-
-        call c_f_pointer(ptr, var)
-        if (.not. allocated(var%ptr%error)) then
-            allocate(var%ptr%error)
-            var%ptr%error%stat = 0.0
-        endif
-        var1 => var%ptr%error
-        ptr1 = c_loc(var1)
     end subroutine
 end module

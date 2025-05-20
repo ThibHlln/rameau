@@ -70,9 +70,9 @@ class _IntDescriptor(_AbstractDescriptor):
     def __set__(self, instance, value) -> None:
         instance._m.setInt(value, self._id)
 
-class _DerivedTypeDecriptor(_AbstractDescriptor):
+class _GetDerivedTypeDecriptor(_AbstractDescriptor):
     """
-    Derived type descriptor.
+    Read only derived type descriptor
     """
     def __init__(self, id, obj, doc=None) -> None:
         super().__init__(id, obj, doc=doc)
@@ -83,7 +83,11 @@ class _DerivedTypeDecriptor(_AbstractDescriptor):
         meth = getattr(instance._m, f"get{self._obj.__name__}")
         b._m = meth(self._id)
         return b
-    
+
+class _DerivedTypeDecriptor(_GetDerivedTypeDecriptor):
+    """
+    Derived type descriptor.
+    """
     def __set__(self, instance, value):
         meth = getattr(instance._m, f"set{self._obj.__name__}")
         meth(value._m, self._id)

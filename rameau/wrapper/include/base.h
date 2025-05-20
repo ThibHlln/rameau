@@ -24,6 +24,8 @@ Rameau. If not, see <https://www.gnu.org/licenses/>.
 #include <nanobind/stl/string.h>
 #include <nanobind/stl/vector.h>
 #include <nanobind/stl/chrono.h>
+#include <nanobind/stl/tuple.h>
+#include <nanobind/stl/unique_ptr.h>
 #include <nanobind/ndarray.h>
 
 using namespace std;
@@ -85,6 +87,7 @@ class AbstractObject {
         void set2DArray(ndarray_2d_float &val, int val_id);
         ndarray_2d_float get2DArray(int val_id);
 };
+
 
 class CParameter : public AbstractObject {
     static const int id_object = 3;
@@ -325,5 +328,53 @@ class COutputCollection : public AbstractObject{
     static const int id_object = 40;
     public:
         COutputCollection(bool alloc=true) : AbstractObject(id_object, alloc) {};
+};
+
+class CSimulation : public AbstractObject {
+    static const int id_object = 0;
+    public:
+        CSimulation(bool alloc=true) : AbstractObject(id_object, alloc) {};
+        CSimulation(int id_object2, bool alloc=true) : AbstractObject(id_object2, alloc) {};
+        template <typename T> T getPointer(int d);
+        void run(int istart, int iend, bool update_param);
+        void watertable_simulation(int istep);
+        std::unique_ptr<CStatesCollection> getStates(int istep);
+        void setStates(CStatesCollection &v, int istep, bool only_levels);
+        ndarray_2d_float getFlowLocal();
+        CTomlError to_toml(std::string &v, COptimizationSettings &os, CForecastSettings &fs);
+        CTomlError write_outputs(
+            std::string &v,
+            COptimizationSettings &os,
+            CForecastSettings &fs,
+            COutputSettings &ss
+        );
+};
+
+class COptiSimulation : public CSimulation {
+    static const int id_object = 1;
+    public:
+        COptiSimulation(bool alloc=true) : CSimulation(id_object, alloc) {};
+        COptiSimulation(int id_object2, bool alloc=true) : CSimulation(id_object2, alloc) {};
+};
+
+class CForecastSimulation : public COptiSimulation {
+    static const int id_object = 2;
+    public:
+        CForecastSimulation(bool alloc=true) : COptiSimulation(id_object, alloc) {};
+};
+
+class CModel : public AbstractObject{
+    static const int id_object = 41;
+    public:
+        CModel(bool alloc=true) : AbstractObject(id_object, alloc) {};
+        tuple<CSimulation*, CTomlError*> create_simulation(CSimulationSettings &v);
+        tuple<CSimulation*, CTomlError*> run_simulation(CSimulationSettings &v);
+        tuple<COptiSimulation*, CTomlError*> run_optimization(COptimizationSettings &v);
+        tuple<CForecastSimulation*, CTomlError*> run_forecast(CForecastSettings &v);
+        void setDefaultInitStates();
+        CTomlError setInputs(CInputCollection &v);
+        CInputCollection getInputs();
+        CTomlError to_toml(std::string &v, CTree &t);
+        CTomlError from_toml(std::string &v);
 };
 #endif

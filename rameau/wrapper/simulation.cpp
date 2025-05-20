@@ -15,14 +15,8 @@ PARTICULAR PURPOSE. See the GNU General Public License for more details.
 You should have received a copy of the GNU General Public License along with
 Rameau. If not, see <https://www.gnu.org/licenses/>.
 */
-#include <nanobind/nanobind.h>
-#include <nanobind/stl/unique_ptr.h>
-#include "simulation.h"
+#include "base.h"
 
-namespace nb = nanobind;
-using namespace nb::literals;
-
-extern "C" void simulation_get_pointer(void *ptr, void *ptr1, int *d);
 extern "C" void simulation_run(void *ptr, int* istart, int *iend, bool *update_param);
 extern "C" void simulation_watertable_simulation(void *ptr, int* istep);
 extern "C" void simulation_get_states(void *ptr, void *ptr1, int *istep);
@@ -37,13 +31,6 @@ extern "C" void simulation_write_outputs(
     void *ptr, char *dir, int *len1,
     void *ptr_opt, void *ptr_for, void *ptr_output
 );
-extern "C" void simulation_get_error(void *ptr, void *ptr1);
-
-template <typename T> T CSimulation::getPointer(int id_object) {
-    T v(false);
-    simulation_get_pointer(&_ptr, &v._ptr, &id_object);
-    return v;
-}
 
 std::unique_ptr<CStatesCollection> CSimulation::getStates(int istep) {
     auto v = std::make_unique<CStatesCollection>(true);
@@ -85,7 +72,8 @@ CTomlError CSimulation::to_toml(
     int d = v.size();
     simulation_dump_to_toml(&_ptr, v.data(), &d, &os._ptr, &fs._ptr);
     CTomlError e(false);
-    simulation_get_error(&_ptr, &e._ptr);
+    int val_id = 0;
+    wrapper_get_derived_type(&_ptr, &_id_object, &e._ptr, &e._id_object, &val_id);
     return e;
 }
 
@@ -100,7 +88,8 @@ CTomlError CSimulation::write_outputs(
         &_ptr, v.data(), &d, &os._ptr, &fs._ptr, &ss._ptr
     );
     CTomlError e(false);
-    simulation_get_error(&_ptr, &e._ptr);
+    int val_id = 0;
+    wrapper_get_derived_type(&_ptr, &_id_object, &e._ptr, &e._id_object, &val_id);
     return e;
 }
 

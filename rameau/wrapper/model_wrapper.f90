@@ -20,8 +20,6 @@ module wrapper_model
 
     use mod_model, only : model
     use mod_input_collection, only : input_collection
-    use mod_output_collection, only : output_collection
-    use mod_tree, only: tree
     use mod_simulation
     use mod_opti_simulation
     use mod_forecast_simulation
@@ -32,10 +30,11 @@ module wrapper_model
     use mod_states_collection
     use mod_simulation_settings
     use mod_output_settings
+    use mod_tree
 
     use mod_toml_utils
 
-    use wrapper_simulation, only: ptr_sim
+    use wrapper_base, only: ptr_sim
 
     implicit none
 
@@ -43,136 +42,6 @@ module wrapper_model
 
 contains
   
-    subroutine model_alloc(ptr) bind(c)
-        type(c_ptr), intent(out) :: ptr
-
-        type(model), pointer :: var
-
-        allocate(var)
-
-        ptr = c_loc(var)
-    end subroutine
-  
-    subroutine model_dealloc(ptr) bind(c)
-        type(c_ptr), intent(in) :: ptr
-
-        type(model), pointer :: var
-
-        call c_f_pointer(ptr, var)
-        deallocate(var)
-    end subroutine
-
-    subroutine model_allocate_pointer(id, p)
-        integer(c_int), intent(in) :: id
-        class(*), pointer, intent(inout) :: p
-
-        if (id == 0) then
-            allocate(optimization_settings :: p)
-        else if (id == 1) then
-            allocate(simulation_settings :: p)
-        else if (id == 2) then
-            allocate(forecast_settings :: p)
-        else if (id == 3) then
-            allocate(output_settings :: p)
-        else if (id == 4) then
-            allocate(tree :: p)
-        else if (id == 5) then
-            allocate(states_collection :: p)
-        else if (id == 6) then
-            allocate(input_collection :: p)
-        endif
-    end subroutine
-
-    subroutine model_get_pointer(ptr, ptr1, id) bind(c)
-        type(c_ptr), intent(in) :: ptr
-        type(c_ptr), intent(out) :: ptr1
-        integer(c_int), intent(in) :: id
-
-        type(model), pointer :: var
-        class(*), pointer :: p
-
-        call c_f_pointer(ptr, var)
-
-        call model_allocate_pointer(id, p)
-
-        select type(p)
-        type is (optimization_settings)
-            p => var%opti_opts
-            ptr1 = c_loc(p)
-        type is (simulation_settings)
-            p => var%sim_opts
-            ptr1 = c_loc(p)
-        type is (forecast_settings)
-            p => var%fcast_opts
-            ptr1 = c_loc(p)
-        type is (output_settings)
-            p => var%output_opts
-            ptr1 = c_loc(p)
-        type is (tree)
-            p => var%watershed_tree
-            ptr1 = c_loc(p)
-        type is (states_collection)
-            p => var%init_statesc
-            ptr1 = c_loc(p)
-        type is (input_collection)
-            p => var%inputc
-            ptr1 = c_loc(p)
-        end select
-
-    end subroutine
-
-    subroutine model_set_pointer(ptr, ptr1, id) bind(c)
-        type(c_ptr), intent(in) :: ptr
-        type(c_ptr), intent(in) :: ptr1
-        integer(c_int), intent(in) :: id
-
-        type(model), pointer :: var
-        class(*), pointer :: p
-
-        call c_f_pointer(ptr, var)
-
-        call model_allocate_pointer(id, p)
-
-        select type(p)
-        type is (optimization_settings)
-            call c_f_pointer(ptr1, p)
-            var%opti_opts = p
-        type is (simulation_settings)
-            call c_f_pointer(ptr1, p)
-            var%sim_opts = p
-        type is (forecast_settings)
-            call c_f_pointer(ptr1, p)
-            var%fcast_opts = p
-        type is (output_settings)
-            call c_f_pointer(ptr1, p)
-            var%output_opts = p
-        type is (tree)
-            call c_f_pointer(ptr1, p)
-            var%watershed_tree = p
-        type is (states_collection)
-            call c_f_pointer(ptr1, p)
-            var%init_statesc = p
-        type is (input_collection)
-            call c_f_pointer(ptr1, p)
-
-            if (.not. allocated(p%snow)) then
-                allocate(input::p%snow)
-            endif
-
-            if (.not. allocated(p%temperature)) then
-                allocate(input::p%temperature)
-            endif
-
-            var%inputc = p
-
-            call var%inputc%check_required_field(var%error)
-            if (allocated(var%error)) return
-
-            call var%inputc%check_meteo_size(var%error)
-            if (allocated(var%error)) return
-        end select
-    end subroutine
-
     subroutine model_create_simulation(ptr, ptr1, ptr2) bind(c)
         type(c_ptr), intent(in) :: ptr
         type(c_ptr), intent(in) :: ptr1
@@ -294,21 +163,5 @@ contains
         call c_f_pointer(ptr, var)
         call copy_string_ctof(file_toml, file_toml1)
         call var%load_from_toml(file_toml1, var%error)
-    end subroutine
-
-    subroutine model_get_error(ptr, ptr1) bind(c)
-        type(c_ptr), intent(in) :: ptr
-        type(c_ptr), intent(out) :: ptr1
-
-        type(model), pointer :: var
-        type(toml_error), pointer :: var1
-
-        call c_f_pointer(ptr, var)
-        if (.not. allocated(var%error)) then
-            allocate(var%error)
-            var%error%stat = 0.0
-        endif
-        var1 => var%error
-        ptr1 = c_loc(var1)
     end subroutine
 end module

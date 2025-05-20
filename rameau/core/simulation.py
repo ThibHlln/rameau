@@ -23,7 +23,6 @@ from typing import Literal, List, Optional, Any
 from collections import defaultdict
 import pandas as pd
 import numpy as np
-from rameau.core.inputs.input import Input
 
 from rameau.wrapper import (
     CSimulation, COptiSimulation, CForecastSimulation # type: ignore
@@ -39,20 +38,8 @@ from rameau.core.states import StatesCollection
 from rameau.core.inputs import InputCollection
 
 from rameau.core._utils import wrap_property, _check_literal, _get_datetime
+from rameau.core._descriptor import _GetDerivedTypeDecriptor
 
-class _PointerDescriptor():
-    """
-    Pointer descriptor.
-    """
-    def __init__(self, id, obj):
-        self._id = id
-        self._obj = obj
-
-    def __get__(self, instance, type=None) -> Any:
-        b = self._obj.__new__(self._obj)
-        meth = getattr(instance._m, f"getPointer{self._id}")
-        b._m = meth(self._id)
-        return b
 
 class Simulation():
     """rameau simulations."""
@@ -101,17 +88,17 @@ class Simulation():
             'groundwater_state': 4,
         }
     }
-    _inputs: InputCollection = _PointerDescriptor(
+    _inputs: InputCollection = _GetDerivedTypeDecriptor(
         0, InputCollection
     ) # type: ignore
-    simulation_settings: SimulationSettings = _PointerDescriptor(
-        1, SimulationSettings
+    simulation_settings: SimulationSettings = _GetDerivedTypeDecriptor(
+        0, SimulationSettings
     ) # type: ignore
-    output_settings: OutputSettings = _PointerDescriptor(
-        2, OutputSettings
+    output_settings: OutputSettings = _GetDerivedTypeDecriptor(
+        0, OutputSettings
     ) # type: ignore
-    tree: Tree = _PointerDescriptor(
-        7, Tree
+    tree: Tree = _GetDerivedTypeDecriptor(
+        0, Tree
     ) # type: ignore
 
     def __init__(self) -> None: 
@@ -514,7 +501,7 @@ class Simulation():
 class OptiSimulation(Simulation):
     """rameau optimization simulation."""
     _c_class = COptiSimulation
-    optimization_settings : OptimizationSettings = _PointerDescriptor(
+    optimization_settings : OptimizationSettings = _GetDerivedTypeDecriptor(
         4, OptimizationSettings
     ) # type: ignore
 
@@ -573,7 +560,7 @@ class ForecastSimulation(OptiSimulation):
             'watertable': 1,
         }
     }
-    forecast_settings: ForecastSettings = _PointerDescriptor(
+    forecast_settings: ForecastSettings = _GetDerivedTypeDecriptor(
         3, ForecastSettings
     ) # type: ignore
 

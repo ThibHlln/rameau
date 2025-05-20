@@ -58,6 +58,7 @@ module wrapper_base
     use mod_input_collection, only: input_collection
     use mod_forecast_output_collection, only: forecast_output_collection
     use mod_output_collection, only: output_collection
+    use mod_model, only: model
 
     use mod_utils_strings
 
@@ -172,6 +173,8 @@ contains
             allocate(forecast_output_collection::ptr)
         case(40)
             allocate(output_collection::ptr)
+        case(41)
+            allocate(model::ptr)
         end select
     end subroutine
   
@@ -263,6 +266,8 @@ contains
             ptr = c_loc(var)
         type is (output_collection)
             ptr = c_loc(var)
+        type is (model)
+            ptr = c_loc(var)
         end select
     end subroutine
 
@@ -351,6 +356,8 @@ contains
         type is (forecast_output_collection)
             call c_f_pointer(ptr, var)
         type is (output_collection)
+            call c_f_pointer(ptr, var)
+        type is (model)
             call c_f_pointer(ptr, var)
         end select
         deallocate(var)
@@ -1299,6 +1306,45 @@ contains
                     var%filenames = var_val
                 end select
             end select
+        type is (model)
+            call c_f_pointer(ptr, var)
+            select type(var_val)
+            type is (tree)
+                call c_f_pointer(val, var_val)
+                var%watershed_tree = var_val
+            type is (input_collection)
+                call c_f_pointer(val, var_val)
+                if (.not. allocated(var_val%snow)) then
+                    allocate(input::var_val%snow)
+                endif
+
+                if (.not. allocated(var_val%temperature)) then
+                    allocate(input::var_val%temperature)
+                endif
+
+                var%inputc = var_val
+
+                call var%inputc%check_required_field(var%error)
+                if (allocated(var%error)) return
+
+                call var%inputc%check_meteo_size(var%error)
+                if (allocated(var%error)) return
+            type is (optimization_settings)
+                call c_f_pointer(val, var_val)
+                var%opti_opts = var_val
+            type is (simulation_settings)
+                call c_f_pointer(val, var_val)
+                var%sim_opts = var_val
+            type is (forecast_settings)
+                call c_f_pointer(val, var_val)
+                var%fcast_opts = var_val
+            type is (output_settings)
+                call c_f_pointer(val, var_val)
+                var%output_opts = var_val
+            type is (states_collection)
+                call c_f_pointer(val, var_val)
+                var%init_statesc = var_val
+            end select
         end select
     end subroutine
 
@@ -1767,6 +1813,82 @@ contains
                 case(0)
                     var_val => var%final_states
                 end select
+                val = c_loc(var_val)
+            end select
+        type is (model)
+            call c_f_pointer(ptr, var)
+            select type(var_val)
+            type is (optimization_settings)
+                var_val => var%opti_opts
+                val = c_loc(var_val)
+            type is (simulation_settings)
+                var_val => var%sim_opts
+                val = c_loc(var_val)
+            type is (forecast_settings)
+                var_val => var%fcast_opts
+                val = c_loc(var_val)
+            type is (output_settings)
+                var_val => var%output_opts
+                val = c_loc(var_val)
+            type is (tree)
+                var_val => var%watershed_tree
+                val = c_loc(var_val)
+            type is (states_collection)
+                var_val => var%init_statesc
+                val = c_loc(var_val)
+            type is (input_collection)
+                var_val => var%inputc
+                val = c_loc(var_val)
+            type is (toml_error)
+                if (.not. allocated(var%error)) then
+                    allocate(var%error)
+                    var%error%stat = 0.0
+                endif
+                var_val => var%error
+                val = c_loc(var_val)
+            end select
+        type is (ptr_sim)
+            call c_f_pointer(ptr, var)
+            select type(var_val)
+            type is (optimization_settings)
+                select type (sim => var%ptr)
+                class is (opti_simulation)
+                    var_val => sim%opt
+                    val = c_loc(var_val)
+                end select
+            type is (simulation_settings)
+                var_val => var%ptr%sim_opts
+                val = c_loc(var_val)
+            type is (forecast_settings)
+                select type (sim => var%ptr)
+                type is (forecast_simulation)
+                    var_val => sim%fcast
+                    val = c_loc(var_val)
+                end select
+            type is (output_settings)
+                var_val => var%ptr%output_opts
+                val = c_loc(var_val)
+            type is (tree)
+                var_val => var%ptr%watershed_tree
+                val = c_loc(var_val)
+            type is (input_collection)
+                var_val => var%ptr%inputc
+                val = c_loc(var_val)
+            type is (output_collection)
+                var_val => var%ptr%outputc
+                val = c_loc(var_val)
+            type is (forecast_output_collection)
+                select type (sim => var%ptr)
+                type is (forecast_simulation)
+                    var_val => sim%fcast_outputc
+                    val = c_loc(var_val)
+                end select
+            type is (toml_error)
+                if (.not. allocated(var%ptr%error)) then
+                    allocate(var%ptr%error)
+                    var%ptr%error%stat = 0.0
+                endif
+                var_val => var%ptr%error
                 val = c_loc(var_val)
             end select
         end select

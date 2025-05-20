@@ -47,6 +47,7 @@ from rameau.core.simulation import (
 from rameau.core._utils import _check_literal
 from rameau.core._abstract_wrapper import AbstractWrapper
 from rameau.core._utils import _build_type, wrap_property
+from rameau.core._descriptor import _DerivedTypeDecriptor
 
 from rameau._typing import MethodType, TransformationType, ObjFunctionType
 
@@ -143,6 +144,24 @@ class Model(AbstractWrapper):
         "output_settings"
     )
     _c_class = CModel
+    tree: Tree = _DerivedTypeDecriptor(
+        0, Tree, "Watershed connection tree of the model."
+    ) #type: ignore
+    simulation_settings: SimulationSettings = _DerivedTypeDecriptor(
+        0, SimulationSettings, "Settings related to a simulation run."
+    ) #type: ignore
+    optimization_settings: OptimizationSettings = _DerivedTypeDecriptor(
+        0, OptimizationSettings, "Settings related to an optimization run."
+    ) #type: ignore
+    forecast_settings: ForecastSettings = _DerivedTypeDecriptor(
+        0, ForecastSettings, "Settings related to an forecast run."
+    ) #type: ignore
+    output_settings: OutputSettings = _DerivedTypeDecriptor(
+        0, OutputSettings, "Settings related to simulation outputs."
+    ) #type: ignore
+    init_states: StatesCollection = _DerivedTypeDecriptor(
+        0, StatesCollection, "Model initial states."
+    ) #type: ignore
 
     def __init__(
         self,
@@ -532,21 +551,6 @@ class Model(AbstractWrapper):
         return df
 
     @property
-    @wrap_property(Tree)
-    def tree(self) -> Tree:
-        """Watershed connection tree of the model.
-
-        Returns
-        -------
-        `Tree`
-        """
-        return self._m.getTree()
-    
-    @tree.setter
-    def tree(self, v: Tree) -> None:
-        self._m.setTree(v._m)
-
-    @property
     @wrap_property(InputCollection)
     def inputs(self) -> InputCollection:
         """Model input data.
@@ -562,78 +566,3 @@ class Model(AbstractWrapper):
         e = self._m.setInputs(v._m)
         if e.getInt(0) != 0:
             raise RuntimeError(e.getString(0))
-
-    @property
-    @wrap_property(StatesCollection)
-    def init_states(self) -> StatesCollection:
-        """Model initial states.
-
-        Returns
-        -------
-        `StatesCollection`
-        """
-        return self._m.getInitStates()
-    
-    @init_states.setter
-    def init_states(self, v: StatesCollection) -> None:
-        self._m.setInitStates(v._m)
-
-    @property
-    @wrap_property(SimulationSettings)
-    def simulation_settings(self) -> SimulationSettings:
-        """Settings related to a simulation run.
-
-        Returns
-        -------
-        `SimulationSettings`
-        """
-        return self._m.getSimulationSettings()
-    
-    @simulation_settings.setter
-    def simulation_settings(self, v: SimulationSettings) -> None:
-        self._m.setSimulationSettings(v._m)
-
-    @property
-    @wrap_property(OptimizationSettings)
-    def optimization_settings(self) -> OptimizationSettings:
-        """Settings related to an optimisation run.
-
-        Returns
-        -------
-        `OptimizationSettings`
-        """
-        return self._m.getOptimizationSettings()
-    
-    @optimization_settings.setter
-    def optimization_settings(self, v: OptimizationSettings) -> None:
-        self._m.setOptimizationSettings(v._m)
-
-    @property
-    @wrap_property(ForecastSettings)
-    def forecast_settings(self) -> ForecastSettings:
-        """Settings related to a forecast run.
-
-        Returns
-        -------
-        `ForecastSettings`
-        """
-        return self._m.getForecastSettings()
-    
-    @forecast_settings.setter
-    def forecast_settings(self, v: ForecastSettings) -> None:
-        self._m.setForecastSettings(v._m)
-
-    @property
-    @wrap_property(OutputSettings)
-    def output_settings(self) -> OutputSettings:
-        """Settings related to simulation outputs.
-
-        Returns
-        -------
-        `OutputSettings`
-        """
-        return self._m.getOutputSettings()
-    
-    @output_settings.setter
-    def output_settings(self, v: OutputSettings) -> None:
-        self._m.setOutputSettings(v._m)
