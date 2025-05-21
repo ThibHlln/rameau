@@ -249,7 +249,7 @@ contains
         enddo
         
         if (.not. allocated(time_fmt)) then
-            write(message, *) 'Error in parsing dates in input file.'
+            write(message, *) 'Input file row starting by ', buffer_date, 'not recognized.'
             call make_error(error, trim(message))
             return
         endif
