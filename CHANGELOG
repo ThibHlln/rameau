@@ -5,6 +5,10 @@
 # Changed
 - Refactor fortran to python wrappers
 
+# Fixed
+- Fix errors in digits when writing low values in toml
+- Fix errors in writing watershed names in toml
+
 ## [0.0.8] 2025-05-15
 
 # Fixed

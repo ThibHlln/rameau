@@ -126,7 +126,6 @@ method = "all"
 river_objective_function = "nse"
 verbose = false
 [watershed.all]
-name = ""
 is_confluence = false
 meteo.weights = [ 1.00000 ]
 forecast.river.halflife = 0.00000
@@ -145,10 +144,10 @@ river.propagation_time = { value = 0.00000, lower = 0.00000, upper = 45.00000, o
 thornthwaite.capacity = { value = 0.30000, lower = 0.10000, upper = 0.30000, opti = false, sameas = 0 }
 progressive.pet_decrease = false
 progressive.capacity = { value = 150.00000, lower = 0.00000, upper = 650.00000, opti = false, sameas = 0 }
-transfer.runsee = { value = 100.00000, lower = 1.00000, upper = 9.9990000000000000E+3, opti = false, sameas = 0 }
+transfer.runsee = { value = 100.00000, lower = 1.00000, upper = 9.99900E+3, opti = false, sameas = 0 }
 transfer.halflife = { value = 0.20000, lower = 0.10000, upper = 0.30000, opti = true, sameas = 0 }
 transfer.overflow.loss = "no"
-transfer.overflow.threshold = { value = 0.00000, lower = 0.00000, upper = 9.9990000000000000E+3, opti = false, sameas = 0 }
+transfer.overflow.threshold = { value = 0.00000, lower = 0.00000, upper = 9.99900E+3, opti = false, sameas = 0 }
 transfer.overflow.halflife = { value = 0.00000, lower = 0.00100, upper = 20.00000, opti = false, sameas = 0 }
 groundwater.weight = 0.00000
 groundwater.obslim = [ 0.00000, 0.00000 ]
@@ -159,7 +158,7 @@ groundwater.storage.coefficient = { value = 0.20000, lower = 0.10000, upper = 0.
 groundwater.1.halflife_baseflow = { value = 0.30000, lower = 0.10000, upper = 0.30000, opti = false, sameas = 0 }
 groundwater.1.halflife_drainage = { value = 0.00000, lower = 0.05000, upper = 50.00000, opti = false, sameas = 0 }
 groundwater.1.exchanges = { value = 0.00000, lower = -20.00000, upper = 20.00000, opti = false, sameas = 0 }
-groundwater.1.overflow.threshold = { value = 0.00000, lower = 0.00000, upper = 9.9990000000000000E+3, opti = false, sameas = 0 }
+groundwater.1.overflow.threshold = { value = 0.00000, lower = 0.00000, upper = 9.99900E+3, opti = false, sameas = 0 }
 groundwater.1.overflow.halflife = { value = 0.00000, lower = 0.00100, upper = 20.00000, opti = false, sameas = 0 }
 snow.correction.temperature = { value = 0.00000, lower = -20.00000, upper = 20.00000, opti = false, sameas = 0 }
 snow.correction.pet = { value = 0.00000, lower = -20.00000, upper = 20.00000, opti = false, sameas = 0 }
@@ -175,9 +174,11 @@ pumping.groundwater.coefficient = { value = 1.00000, opti = false }
 pumping.groundwater.halflife_rise = { value = 0.00000, lower = 0.05000, upper = 10.00000, opti = false, sameas = 0 }
 pumping.groundwater.halflife_fall = { value = 0.00000, lower = 0.05000, upper = 15.00000, opti = false, sameas = 0 }
 [watershed.1]
+name = "Watershed 1"
 meteo.columns = [ 1 ]
 river.area = { value = 0.10000 }
 [watershed.2]
+name = "Watershed 2"
 meteo.columns = [ 2 ]
 river.area = { value = 0.20000 }
 """

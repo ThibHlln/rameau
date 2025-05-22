@@ -245,11 +245,19 @@ pure function to_string_r8(val) result(string)
       string = "nan"
    else
       if (abs(val) >= 1.0e+100_rk) then
-         write(buffer, '(es24.16e3)') val
+         write(buffer, '(es24.5e3)') val
+      else if (abs(val) == 0) then
+         write(buffer, '(f24.5)') val
       else if (abs(val) >= 1.0e+10_rk) then
-         write(buffer, '(es24.16e2)') val
+         write(buffer, '(es24.5e2)') val
       else if (abs(val) >= 1.0e+3_rk) then
-         write(buffer, '(es24.16e1)') val
+         write(buffer, '(es24.5e1)') val
+      else if (abs(val) <= 1.0e-3_rk) then
+         write(buffer, '(es24.5e1)') val
+      else if (abs(val) <= 1.0e-10_rk) then
+         write(buffer, '(es24.5e2)') val
+      else if (abs(val) <= 1.0e-100_rk) then
+         write(buffer, '(es24.5e2)') val
       else
          write(buffer, '(f24.5)') val
       end if
