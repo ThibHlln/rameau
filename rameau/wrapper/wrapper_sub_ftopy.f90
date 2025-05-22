@@ -308,7 +308,7 @@ contains
 
     ! Groundwater reservoir
     subroutine groundwater_reservoir_transfer(ptr, seepage, deltat, &
-            baseflow, drainage, gw_overflow, exchanges) bind(c)
+            baseflow, drainage, gw_overflow, exchanges, unmet_pump) bind(c)
         type(c_ptr), intent(in) :: ptr
         real(c_float), intent(in) :: seepage
         integer(c_int), intent(in) :: deltat
@@ -316,6 +316,7 @@ contains
         real(c_float), intent(out) :: drainage
         real(c_float), intent(out) :: gw_overflow
         real(c_float), intent(out) :: exchanges
+        real(c_float), intent(out) :: unmet_pump
 
         type(groundwater_reservoir), pointer :: var
         real :: flow
@@ -324,7 +325,7 @@ contains
         call c_f_pointer(ptr, var)
         call var%halflife%init(deltat)
         call var%overflow%halflife%init(deltat)
-        call var%drain(seepage, flow, gw_overflow, h)
+        call var%drain(seepage, flow, gw_overflow, h, unmet_pump)
         call var%get_baseflow(flow, baseflow)
         call var%get_drainage(flow, drainage)
         call var%ext_drain(baseflow, exchanges)

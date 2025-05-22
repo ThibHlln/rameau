@@ -289,18 +289,25 @@ CTomlError CInputCollection::from_files() {
 
 // Groundwater reservoir
 
+extern "C" void groundwater_reservoir_transfer(void *ptr, float *seepage,
+    int *deltat, float *baseflow, float *drainage,
+    float *gw_overflow, float *exchanges, float *unmet_pump
+);
+
 nb::dict CGroundwaterReservoir::transfer(float seepage, int deltat) {
     float baseflow;
     float drainage;
     float gw_overflow;
     float exchanges;
+    float unmet_pump;
     nb::dict res;
     groundwater_reservoir_transfer(&_ptr, &seepage, &deltat,
-        &baseflow, &drainage, &gw_overflow, &exchanges);
+        &baseflow, &drainage, &gw_overflow, &exchanges, &unmet_pump);
     res["baseflow"] = baseflow;
     res["drainage"] = drainage;
     res["overflow"] = gw_overflow;
     res["exchanges"] = exchanges;
+    res["unmet_pump"] = unmet_pump;
     return res;
 }
 

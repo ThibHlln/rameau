@@ -43,12 +43,13 @@ module mod_groundwater_reservoir
 
 contains
 
-    subroutine drain(self, seepage, flow, overfl, gw_state)
+    subroutine drain(self, seepage, flow, overfl, gw_state, unmet_pump)
         class(groundwater_reservoir), intent(inout) :: self
         real, intent(in) :: seepage
         real, intent(out) :: flow
         real, intent(out) :: overfl
         real, intent(out) :: gw_state
+        real, intent(out) :: unmet_pump
 
         real :: h0
 
@@ -56,6 +57,8 @@ contains
             rt => self%overflow%halflife%value)
 
         h0 = self%h + seepage
+        unmet_pump = min(0.0, h0)
+        h0 = max(0.0, h0)
         overfl = 0.
 
         flow = min(h0 / self%halflife%value, h0)

@@ -63,8 +63,10 @@ extern "C" void model_set_default_init_states(void *ptr);
 
 extern "C" void input_collection_read_data_from_files(void *ptr);
 
-extern "C" void groundwater_reservoir_transfer(void *ptr, float *seepage, int *deltat, 
-    float *baseflow, float *drainage, float *gw_overflow, float *exchanges);
+extern "C" void groundwater_reservoir_transfer(void *ptr, float *seepage,
+    int *deltat, float *baseflow, float *drainage,
+    float *gw_overflow, float *exchanges, float *unmet_pump
+);
 
 extern "C" void datetime_get_datetime(void *ptr, int *year,
         int *month, int *day, int *hour,

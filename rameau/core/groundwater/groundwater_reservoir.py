@@ -94,7 +94,6 @@ class GroundwaterReservoir(AbstractWrapper):
         ----------
         seepage : `float`
             Seepage (mm).
-        
         deltat : `float`, optional
             Time step duration (s).
 
@@ -109,5 +108,7 @@ class GroundwaterReservoir(AbstractWrapper):
                 Drainage potentially flowing towards deeper groundwater reservoirs (mm).
             ``'overflow'``
                 Overflow (mm).
+            ``'unmet_pump'``
+                Unsatisfied pumping (mm).
         """
         return self._m.transfer(seepage, int(deltat))

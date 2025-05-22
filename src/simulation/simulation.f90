@@ -499,8 +499,12 @@ contains
         integer, intent(in) :: ibas
 
         real :: seepage_gw
+        real :: pump_gw
+        real :: pump_gw_unmet
         real :: flow
         integer :: i
+
+        pump_gw_unmet = 0.
 
         associate(bas => self%watershed_tree%watersheds(ibas), &
             oc => self%outputc)
@@ -516,10 +520,19 @@ contains
                 seepage_gw = seepage_gw + oc%runoff_overflow%data(istep, ibas)
             endif
             do i = 1, size(bas%gw%res)
+                pump_gw = 0.0
+                if (i == bas%gw%observed_reservoir) then
+                    if (allocated(self%inputc%groundwaterpumping%data)) then
+                        pump_gw = self%inputc%groundwaterpumping%data(istep, ibas) &
+                            / (bas%river%area_corr * 1e+3) * self%deltat
+                    endif
+                endif
+                seepage_gw = seepage_gw + pump_gw
                 call bas%gw%res(i)%drain( &
                     seepage_gw, flow, &
                     oc%gw_overflow(i)%data(istep, ibas), &
-                    oc%gw_state(i)%data(istep, ibas) &
+                    oc%gw_state(i)%data(istep, ibas), &
+                    pump_gw_unmet &
                 )
                 call bas%gw%res(i)%get_baseflow(flow, oc%baseflow(i)%data(istep, ibas))
                 call bas%gw%res(i)%get_drainage(flow, oc%drainage(i)%data(istep, ibas))
@@ -529,6 +542,9 @@ contains
                 )
                 seepage_gw = oc%drainage(i)%data(istep, ibas)
                 oc%gw_state(i)%data(istep, ibas) = bas%gw%res(i)%h 
+                if (i == bas%gw%observed_reservoir) then
+                    oc%gw_unmet_pump%data(istep, ibas) = pump_gw_unmet
+                endif
             enddo
         else
             oc%runoff%data(istep, ibas) = oc%total_runoff%data(istep, ibas)
