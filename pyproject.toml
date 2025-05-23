@@ -33,7 +33,7 @@ classifiers = [
 ]
 
 [project.scripts]
-rameau = 'rameau.wrapper:_main'
+rameau-cli = 'rameau.core._main:_run_main'
 
 [project.urls]
 documentation = 'https://rameau.readthedocs.io/'
