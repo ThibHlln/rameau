@@ -8,6 +8,8 @@
 # Fixed
 - Fix errors in digits when writing low values in toml
 - Fix errors in writing watershed names in toml
+- Fix rameau cli in python package and change the name of the executable to rameau-cli
+- Now groundwater.observed_reservoir is written in the output toml.
 
 ## [0.0.8] 2025-05-15
 

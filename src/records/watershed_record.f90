@@ -1795,6 +1795,7 @@ contains
         abas%transfer%overflow%threshold = maxcount(b%transfer%overflow%threshold)
         abas%transfer%overflow%halflife%time = maxcount(b%transfer%overflow%halflife%time)
 
+        abas%gw%observed_reservoir = maxcount(b%gw%observed_reservoir)
         abas%gw%weight = maxcount(b%gw%weight)
         abas%gw%base_level = maxcount(b%gw%base_level)
         abas%gw%storage%regression = maxcount(b%gw%storage%regression)
