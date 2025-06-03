@@ -6,7 +6,7 @@
 
 |rameau| is a Python package dedicated to the modelling of river flows and/or
 groundwater levels in watersheds of various scales. It relies on a lumped or
-semi-distributed model for the simulation the main components of the surface
+semi-distributed model for the simulation of the main components of the surface
 water budget in a single watershed or a cluster of watersheds. It is based on
 the `Gardenia <https://gardenia.brgm.fr>`_ :cite:p:`2014:thiery_gardenia` and
 `Eros <https://eros.brgm.fr>`_ :cite:p:`2018:thiery_logiciel` softwares that

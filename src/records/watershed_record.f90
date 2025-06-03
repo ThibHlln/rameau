@@ -201,7 +201,7 @@ contains
         call error_message(self%kw%yname, 'string value', stat, origin, context, error)
         if (allocated(error)) return
         do i = 1, size(input)
-            if (name == "") then
+            if (trim(name) == "") then
                 write(buffer, '("Watershed", X, I0)') input(i)%id_watershed
                 input(i)%name = trim(buffer)
             else
@@ -1319,7 +1319,9 @@ contains
         allocate(names(self%watershed_tree%nwatershed))
 
         keys1(1) = self%kw%yname
-        names = [(b(j)%name, j = 1, self%watershed_tree%nwatershed)]
+        do j = 1, self%watershed_tree%nwatershed
+            names(j) = b(j)%name
+        enddo
         call write_value( &
             child, trim(label), keys1,&
             rbas%name, names, switch &
@@ -1714,7 +1716,16 @@ contains
         type(real_wrap_field), allocatable :: rfields(:)
         type(int_wrap_field), allocatable :: ifields(:)
 
+        character(len=2048), allocatable :: names(:)
+    
+        allocate(names(self%watershed_tree%nwatershed))
+
         associate(b => self%watershed_tree%watersheds)
+
+        do j = 1, self%watershed_tree%nwatershed
+            names(j) = b(j)%name
+        enddo
+        abas%name = trim(maxcount(names))
 
         allocate(rfields(self%watershed_tree%nwatershed))
         allocate(ifields(self%watershed_tree%nwatershed))
@@ -1784,6 +1795,7 @@ contains
         abas%transfer%overflow%threshold = maxcount(b%transfer%overflow%threshold)
         abas%transfer%overflow%halflife%time = maxcount(b%transfer%overflow%halflife%time)
 
+        abas%gw%observed_reservoir = maxcount(b%gw%observed_reservoir)
         abas%gw%weight = maxcount(b%gw%weight)
         abas%gw%base_level = maxcount(b%gw%base_level)
         abas%gw%storage%regression = maxcount(b%gw%storage%regression)

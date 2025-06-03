@@ -26,7 +26,8 @@ Lumped models take as inputs meteorological data (rainfall, |PET|, snowfall,
 temperature) as water levels in mm. The model performs a water balance in
 mm between the inputs and the outputs (flows or |AET|) at each computational
 time step. Reservoir output flows are converted in |m3/s| to simulate
-the river flow at the outlet of the simulated watershed.
+the river flow at the outlet of the simulated watershed. Eventually groundwater
+reservoir level in mm is converted in m to simulate a groundwater level.
 
 The calculation involves two functions traditionally known as the production
 function and the transfer function.
@@ -42,7 +43,7 @@ transfer function occurs in the transfer and groundwater reservoir(s).
 How to build a model
 ====================
 
-Model can be built either through a :ref:`tomlfile` or by using the API.
+Model can be built either through a :ref:`tomlfile` or by using the Python API.
 
 Building a model relies on several steps. First, :ref:`input-data` must be
 provided. Then, the user defines the cluster of :ref:`watersheds <watersheds>`
@@ -74,7 +75,7 @@ to the as an argument to run the model:
 
 .. code-block:: bash
 
-    ./rameau my_model.toml
+    rameau-cli my_model.toml
 
 For performing a single simulation, optimisation and forecast mode needs to be
 deactivated by setting the ``maxit`` key to zero and the ``forecast`` key to
@@ -98,5 +99,5 @@ depending on the simulation name. Outputs depend on the operating mode.
 Using |rameau| through the Python API
 -------------------------------------
 
-A Model can be created through the Python API from scratch of by using a TOML
+A Model can be created through the Python API from scratch or by using a TOML
 file.
