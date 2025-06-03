@@ -52,9 +52,9 @@ data. If only one date is provided, the default time step is one day.
 Providing input data
 ====================
 
-In |rameau|, input data are either provided through the API (see
-`InputCollection.from_files`) or through text files. The format of these
-files is described below.
+In |rameau|, input data are either provided through the Python API (see
+`InputCollection`) or through text files. The format of these files is described
+below.
 
 Input data text format
 ----------------------
@@ -113,9 +113,9 @@ table of the TOML configuration file:
     time_step = { days = 1 }
 
 If not provided, the default starting date is 1900-01-01 and the default time
-step is one day. These information can also be provided using the API with the
-`input_format` keyword when instantiating an `InputCollection` object through
-the `InputCollection.from_csv` method.
+step is one day. These information can also be provided using the Python API
+with the `input_format` keyword when instantiating an `InputCollection` object through
+the `InputCollection.from_files` method. See also `InputFormat`.
 
 Column numbering starts from 1 and can be used to assign the data to the
 watershed with the ``meteo.columns`` key in the TOML configuration file in 

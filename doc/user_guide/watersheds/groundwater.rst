@@ -159,9 +159,9 @@ Calculating baseflow and drainage
 .. math::
     :label: eq:H_g
 
-    \frac{dH}{dt} & = -u_b -u_d \\
-    u_b & = \frac{H}{\tau_b} \\
-    u_d & = \frac{H}{\tau_d}
+    \frac{dH_g}{dt} & = -u_b -u_d \\
+    u_b & = \frac{H_g}{\tau_b} \\
+    u_d & = \frac{H_g}{\tau_d}
 
 with :math:`u_b` (|mm/s|) the instantaneous baseflow flowing towards the river
 and :math:`u_d` (|mm/s|) the instantaneous drainage eventually flowing towards
@@ -193,7 +193,7 @@ Equation :eq:`eq:H_g` can be rewritten as follows:
 .. math::
     :label: eq:H_g2
 
-    \frac{dH}{dt} & = -\frac{H}{\tau_g} \\
+    \frac{dH_g}{dt} & = -\frac{H_g}{\tau_g} \\
     \tau_g        & = \frac{\tau_b\tau_d}{\tau_d + \tau_d}
 
 The analytical solution of equation :eq:`eq:H_g2` is:
@@ -228,14 +228,14 @@ Similarly:
     q_d = H_0\frac{\tau_d}{T_g}
 
 Overflow |qto| (mm) may occur if :math:`H_o > 0`. In this case, if
-:math:`H(\Delta t) > H_o`, overflow occurs according to a linear exponential
-drainage of half-life time |tTO| (|timestep|) and :math:`H(\Delta t)` is updated
+:math:`H_g(\Delta t) > H_o`, overflow occurs according to a linear exponential
+drainage of half-life time |tTO| (|timestep|) and :math:`H_g(\Delta t)` is updated
 consequently:
 
 .. math::
 
-    q_o         & = \frac{H(\Delta t) - H_o}{T_o} \\
-    H(\Delta t) & = \max \left ( H(\Delta t) - q_o, 0. \right )
+    q_o         & = \frac{H_g(\Delta t) - H_o}{T_o} \\
+    H_g(\Delta t) & = \max \left ( H_g(\Delta t) - q_o, 0. \right )
 
 with 
 
@@ -248,7 +248,7 @@ added or removed from baseflow:
 
 .. math::
 
-    q_x = \max (0.1\alpha_bq_b, -q_b)
+    q_x = \max (0.01\alpha_bq_b, -q_b)
 
 Calculating groundwater level
 =============================

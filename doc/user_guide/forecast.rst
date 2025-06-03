@@ -50,16 +50,16 @@ Each year of the past climatology corresponds to a member. The years to consider
 to form the forecast ensemble members are provided through the ``year_members``
 key. If not provided, all years in record are considered.
 
-For example, we consider a 30-day forecast issued on 2009-01-01. Inputs
-provide meteorological data from 2000-01-01 to 2009-12-31. Therefore, the
-forecast ensemble will consists in 10 simulations all starting from
-2009-01-02 using the following meteorological inputs: 
+For example, we consider a 30-day forecast (hindcast) issued on 2009-01-01.
+Inputs provide meteorological data from 2000-01-01 to 2009-12-31. Therefore, the
+forecast ensemble will consists in 10 simulations all starting from 2009-01-02
+using the following meteorological inputs: 
 
 * 1\ :sup:`st` member: from 2000-01-02 to 2000-01-31
 * 2\ :sup:`nd` member: from 2001-01-02 to 2001-01-31
 * ...
 * ...
-* 10\ :sup:`th` member: from 2009-01-02 to 2009
+* 10\ :sup:`th` member: from 2009-01-02 to 2009-01-31
 
 We could have also used the ``year_members`` key for selecting specific
 years, for example 2000 and 2001 to have a 2-members ensemble forecast.
@@ -169,7 +169,7 @@ Default values are false.
     forecast.groundwater.halflife_estimation = false
 
 Note that these parameters are taken into account only if the key ``correction``
-is set to ``halflife`` in the `forecast settings <:ref:_forecast_settings>`_.
+is set to 'halflife' in the `forecast settings <:ref:_forecast_settings>`_.
 
 A full example
 ==============
