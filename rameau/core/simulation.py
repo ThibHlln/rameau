@@ -81,6 +81,7 @@ class Simulation():
             'seepage': 14,
             'height_soil': 15,
             'riverflow_local': 16,
+            'gw_unmet_pumping': 17,
             'baseflow': 0,
             'drainage': 1,
             'exchanges_flow': 2,

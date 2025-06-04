@@ -57,7 +57,7 @@ contains
             rt => self%overflow%halflife%value)
 
         h0 = self%h + seepage
-        unmet_pump = min(0.0, h0)
+        unmet_pump = abs(min(0.0, h0))
         h0 = max(0.0, h0)
         overfl = 0.
 

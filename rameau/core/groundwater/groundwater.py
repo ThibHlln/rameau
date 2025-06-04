@@ -34,6 +34,7 @@ from rameau.core._descriptor import (
     _DerivedTypeDecriptor,
     _FloatDescriptor,
     _IntDescriptor,
+    _BoolDescriptor,
     _VectorDescriptor,
     _VectorDerivedTypeDescriptor
 )
@@ -64,6 +65,13 @@ class GroundwaterParameters(AbstractWrapper):
         Reservoir index for which reservoir level in mm will be converted
         to piezometer head in m NGF. Index starts from 1 from the upper
         to the deeper groundwater reservoir.
+
+    direct_reservoir_pumping: `bool`, optional
+        If True, groundwater pumping provided in the model inputs in m3/s
+        are directly converted in mm and withdrawn from the groundwater
+        reserved corresponding to the observed_reservoir index. The
+        conversion from m3/s to mm is done using the watershed drainage
+        area (see `RiverParameters.area`).
     
     Returns
     -------
@@ -71,7 +79,7 @@ class GroundwaterParameters(AbstractWrapper):
     """
     _computed_attributes = (
         "storage", "base_level", "weight", "obslim",
-        "observed_reservoir", "reservoirs"
+        "observed_reservoir", "direct_reservoir_pumping", "reservoirs"
     )
     _c_class = CGroundwater
 
@@ -83,6 +91,7 @@ class GroundwaterParameters(AbstractWrapper):
     weight: float = _FloatDescriptor(0)  #type: ignore
     obslim: list[float] = _VectorDescriptor(0, float) #type: ignore
     observed_reservoir: int = _IntDescriptor(0) #type: ignore
+    direct_reservoir_pumping: int = _BoolDescriptor(0) #type: ignore
 
     def __init__(
         self,
@@ -92,6 +101,7 @@ class GroundwaterParameters(AbstractWrapper):
         weight: float = 0.0,
         obslim: list = [0.0, 0.0],
         observed_reservoir: int = 1,
+        direct_reservoir_pumping: bool = False
     ) -> None: 
         self._init_c()
 
@@ -103,6 +113,7 @@ class GroundwaterParameters(AbstractWrapper):
         self.weight = weight
         self.obslim = obslim
         self.observed_reservoir = observed_reservoir
+        self.direct_reservoir_pumping = direct_reservoir_pumping
 
         if reservoirs is None:
             reservoirs = [GroundwaterReservoir()]

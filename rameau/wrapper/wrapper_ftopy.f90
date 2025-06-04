@@ -833,6 +833,12 @@ contains
             case(0)
                 var%halflife_estimation = val
             end select
+        type is (groundwater)
+            call c_f_pointer(ptr, var)
+            select case(val_id)
+            case(0)
+                var%direct_pumping = val
+            end select
         end select
     end subroutine
 
@@ -909,6 +915,12 @@ contains
             select case(val_id)
             case(0)
                 val = var%halflife_estimation
+            end select
+        type is (groundwater)
+            call c_f_pointer(ptr, var)
+            select case(val_id)
+            case(0)
+                val = var%direct_pumping
             end select
         end select
     end subroutine
@@ -1806,6 +1818,8 @@ contains
                     var_val => var%riverflow_local
                 case(17)
                     var_val => var%riverpump_deficit
+                case(18)
+                    var_val => var%gw_unmet_pump
                 end select
                 val = c_loc(var_val)
             type is (states_collection)

@@ -112,6 +112,7 @@ module mod_keywords
         character(:), allocatable :: yweights
         character(:), allocatable :: yzones
         character(:), allocatable :: yhalflife_estimation
+        character(:), allocatable :: ydirect_pumping
         character(200), allocatable :: keys(:)
         integer :: count
     contains
@@ -230,6 +231,7 @@ contains
         call self%set_key(self%yweights, 'weights')
         call self%set_key(self%yzones, 'columns')
         call self%set_key(self%yall, 'all')
+        call self%set_key(self%ydirect_pumping, 'direct_reservoir_pumping')
         call self%set_key(self%yhalflife_estimation, 'halflife_estimation')
     end subroutine
 

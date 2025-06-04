@@ -521,10 +521,10 @@ contains
             endif
             do i = 1, size(bas%gw%res)
                 pump_gw = 0.0
-                if (i == bas%gw%observed_reservoir) then
+                if (bas%gw%direct_pumping .and. (i == bas%gw%observed_reservoir)) then
                     if (allocated(self%inputc%groundwaterpumping%data)) then
-                        pump_gw = self%inputc%groundwaterpumping%data(istep, ibas) &
-                            / (bas%river%area_corr * 1e+3) * self%deltat
+                        pump_gw = self%inputc%groundwaterpumping%data(istep, ibas) * 1e-3 * self%deltat &
+                            / bas%river%area_corr
                     endif
                 endif
                 seepage_gw = seepage_gw + pump_gw

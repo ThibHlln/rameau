@@ -77,17 +77,19 @@ parameters:
 If |A| is determined by regression, the correction factor for the drainage area
 is automatically set to zero and not optimised in the model.
 
+.. _regression_gwlevel:
+
 Regression for groundwater level
 --------------------------------
 
 Similarly, storage coefficient |S|, base level |Hb| and the
-pumping groundwater coefficient :math:`C_p^g` can be estimated using 
+pumping groundwater coefficient |Cpg| can be estimated using 
 a similar ridge regression procedure:
 
 .. math::
   :label: eq:reg_hground
 
-  H = \frac{10}{S}H_g + C_p^hQ_p^g + H_b
+  H = \frac{0.1}{S}H_g + C_p^gQ_p^g + H_b
 
 If no pumping data are provided, Equation :eq:`eq:reg_hground` is
 solved by linear regression.
@@ -101,6 +103,9 @@ set the key ``opti`` to true for theses parameters:
     groundwater.base_level = { value = 100.0, opti = true }
     groundwater.storage.coefficient = { value = 100.0, lower = 0.10000, upper = 80.00000, opti = true, sameas = 0 }
     pumping.groundwater.coefficient = { value = 1.00000, opti = true }
+
+See :ref:`groundwater_parameters` and :ref:`pumping_parameters` for more details
+on theses parameters.
 
 .. _optimization_settings:
 
@@ -221,18 +226,6 @@ value both for groundwater and river is [0.0, 0.0], i.e. no bounds.
     [watershed.1]
     groundwater.obslim = [ 250.00000, 500.00000 ]
     river.obslim = [ 1.00000, 500.00000 ]
-
-Observed groundwater reservoir
-------------------------------
-
-Groundwater reservoir number corresponding to the observed groundwater level
-time series. Default value is 1 (first groundwater reservoir corresponding to
-an unconfined aquifer).
-
-.. code-block:: toml
-
-    [watershed.1]
-    groundwater.observed_reservoir = 1
 
 Storage coefficient estimation method
 -------------------------------------

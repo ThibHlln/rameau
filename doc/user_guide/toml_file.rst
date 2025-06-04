@@ -156,6 +156,8 @@ A full example with dummy values is provided below:
     groundwater.obslim = [ 0.00000, 0.00000 ]
     # Groundwater reservoir number for which observed groundwater level correspond
     groundwater.observed_reservoir = 1
+    # Direct pumping in the groundwater reservoir with observed_reservoir index
+    groundwater.direct_reservoir_pumping = false
     # Base level of simulated groundwater level
     groundwater.base_level = { opti = true }
     # If true, optimization of the storage coefficient by regression

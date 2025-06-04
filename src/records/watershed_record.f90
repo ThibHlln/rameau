@@ -616,6 +616,7 @@ contains
         integer :: m
         real :: val
         integer :: val_int
+        logical :: val_bool
         character(len=1024) :: message
         integer, allocatable :: nums(:)
         character(len=1000) :: str
@@ -633,7 +634,7 @@ contains
                 call error_message(self%kw%yweight, 'real value', stat, &
                     origin, context, error)
                 if (allocated(error)) return
-                input(:)%gw%weight = val
+                input%gw%weight = val
             endif
             if (list(i)%key == self%kw%ywatertable) then
                 call get_value(table, self%kw%ywatertable, val_int, &
@@ -641,7 +642,15 @@ contains
                 call error_message(self%kw%ywatertable, 'integer value', stat, &
                     origin, context, error)
                 if (allocated(error)) return
-                input(:)%gw%observed_reservoir = val_int
+                input%gw%observed_reservoir = val_int
+            endif
+            if (list(i)%key == self%kw%ydirect_pumping) then
+                call get_value(table, self%kw%ydirect_pumping, val_bool, &
+                    stat=stat, origin=origin)
+                call error_message(self%kw%ydirect_pumping, 'boolean value', stat, &
+                    origin, context, error)
+                if (allocated(error)) return
+                input%gw%direct_pumping = val_bool
             endif
         enddo
 
@@ -1545,6 +1554,13 @@ contains
             b%gw%observed_reservoir, switch &
         )
 
+        keys2(2) = self%kw%ydirect_pumping
+        call write_value( &
+            child,  trim(label), keys2, &
+            rbas%gw%direct_pumping, &
+            b%gw%direct_pumping, switch &
+        )
+
         keys3(1) = self%kw%ygroundwater
         keys3(2) = self%kw%ystorage
         keys3(3) = self%kw%yregression
@@ -1796,6 +1812,7 @@ contains
         abas%transfer%overflow%halflife%time = maxcount(b%transfer%overflow%halflife%time)
 
         abas%gw%observed_reservoir = maxcount(b%gw%observed_reservoir)
+        abas%gw%direct_pumping = maxcount(b%gw%direct_pumping)
         abas%gw%weight = maxcount(b%gw%weight)
         abas%gw%base_level = maxcount(b%gw%base_level)
         abas%gw%storage%regression = maxcount(b%gw%storage%regression)

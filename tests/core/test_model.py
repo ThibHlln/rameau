@@ -152,6 +152,7 @@ transfer.overflow.halflife = { value = 0.00000, lower = 0.00100, upper = 20.0000
 groundwater.weight = 0.00000
 groundwater.obslim = [ 0.00000, 0.00000 ]
 groundwater.observed_reservoir = 2
+groundwater.direct_reservoir_pumping = false
 groundwater.base_level = { value = 0.00000, opti = false }
 groundwater.storage.regression = false
 groundwater.storage.coefficient = { value = 0.20000, lower = 0.10000, upper = 0.30000, opti = true, sameas = 0 }
@@ -401,7 +402,7 @@ class TestSimulation(unittest.TestCase):
         sim = self.model.run_simulation()
         data = sim.get_budget()
         self.assertIsInstance(data, pd.DataFrame)
-        self.assertEqual(data.shape, (3, 25 * 2))
+        self.assertEqual(data.shape, (3, 26 * 2))
 
     def test_get_metrics_riverflow(self):
         sim = self.model.run_simulation()

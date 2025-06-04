@@ -21,6 +21,7 @@ module mod_groundwater
 
     type :: groundwater
         integer :: observed_reservoir = 1
+        logical :: direct_pumping = .false.
         real :: weight = 0.
         real, allocatable :: obslim(:)
         type(parameter) :: base_level = parameter( &

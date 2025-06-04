@@ -32,6 +32,7 @@ class TestGroundwaterParameters(unittest.TestCase):
             "weight": 2,
             "obslim": [0.8, 1.2],
             "observed_reservoir": 2,
+            "direct_reservoir_pumping": True,
             "reservoirs":[reservoir, reservoir]
         }
 
@@ -46,6 +47,7 @@ class TestGroundwaterParameters(unittest.TestCase):
             "weight": float,
             "obslim": list,
             "observed_reservoir": int,
+            "direct_reservoir_pumping": bool,
             "reservoirs":list
         }
         for key in GroundwaterParameters._computed_attributes:
