@@ -1,5 +1,10 @@
 # Changelog
 
+## [unreleased]
+
+# Fixed
+- Apply halflife correction to last time step of forecast
+
 ## [0.0.8] 2025-05-15
 
 # Fixed

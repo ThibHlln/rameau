@@ -85,6 +85,7 @@ contains
         call inputc%set_deltat(error)
         if (allocated(error)) return
 
+        ! Init forecast correction value
         call self%fcast%init(inputc%rainfall%dates, inputc%deltat, error)
         if (allocated(error)) return
     
@@ -103,6 +104,7 @@ contains
             )
             return
         endif
+
         ! If necessary, add no rain
         if (allocated(self%year_members)) deallocate(self%year_members)
         allocate(self%year_members(size(self%fcast%year_members)))
@@ -313,7 +315,6 @@ contains
             nmembers, &
             self%fcast%dates%date &
         )
-
 
         associate(oc => self%outputc)
 
@@ -538,15 +539,16 @@ contains
             coeff2 = coeff
             where(data_obs%data(self%fcast%iemission, :) /= data_obs%nodata) &
                 error = data_sim(i)%data(1, :) - data_obs%data(self%fcast%iemission, :)
+            ! First record corresponds to the emission date
             where(hl /= 0.0) data_sim(i)%data(1, :) = data_sim(i)%data(1, :) - error 
-            do j = 2, self%fcast%ntimestep
+            ! Then loop over all time steps until lead time.
+            do j = 2, self%fcast%ntimestep + 1
                 data_sim(i)%data(j, :) = data_sim(i)%data(j, :) - error * coeff2
                 coeff2 = coeff2 * coeff
                 if (all(coeff2 == 0.0)) then
                     exit
                 endif
             end do
-            data_sim(i)%data = max(data_sim(i)%data, 0.)
         end do
     end subroutine
 
