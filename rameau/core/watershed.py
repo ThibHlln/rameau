@@ -19,6 +19,8 @@ Watershed.
 """
 from typing import Union, Optional
 
+from rameau.core import forecast
+from rameau.core.pumping.pumping_reservoir import PumpingReservoir
 from rameau.wrapper import CWatershed
 
 from rameau.core import (
@@ -31,15 +33,13 @@ from rameau.core.pumping import Pumping
 from rameau.core.groundwater import GroundwaterParameters
 from rameau.core.forecast import ForecastCorrection
 from rameau.core._abstract_wrapper import AbstractWrapper
-from rameau.core._utils import _build_type, wrap_property
-
-class _IntDescriptor():
-    """Integer descriptor."""
-    def __init__(self, id):
-        self._id = id
-
-    def __get__(self, instance, type=None) -> float:
-        return instance._m.getInt(self._id)
+from rameau.core._utils import _build_type
+from rameau.core._descriptor import (
+    _DerivedTypeDecriptor,
+    _BoolDescriptor,
+    _StrDescriptor,
+    _IntDescriptor
+)
 
 class Watershed(AbstractWrapper):
     """Watershed.
@@ -99,24 +99,56 @@ class Watershed(AbstractWrapper):
         "meteo", "forecast_correction"
     )
     _c_class = CWatershed
-    id: int = _IntDescriptor(0)
-    strahler_order: int = _IntDescriptor(1)
+    id: int = _IntDescriptor(0) #type: ignore
+    strahler_order: int = _IntDescriptor(1) #type: ignore
+    name: str = _StrDescriptor(0) #type: ignore
+    forecast_correction: ForecastCorrection = _DerivedTypeDecriptor(
+        0, ForecastCorrection
+    ) #type: ignore
+    river: RiverParameters = _DerivedTypeDecriptor(
+        0, RiverParameters
+    ) #type: ignore
+    correction: CorrectionParameters = _DerivedTypeDecriptor(
+        0, CorrectionParameters
+    ) #type: ignore
+    thornthwaite_reservoir: ThornthwaiteReservoir = _DerivedTypeDecriptor(
+        0, ThornthwaiteReservoir
+    ) #type: ignore
+    progressive_reservoir: ProgressiveReservoir = _DerivedTypeDecriptor(
+        0, ProgressiveReservoir
+    ) #type: ignore
+    transfer_reservoir: TransferReservoir = _DerivedTypeDecriptor(
+        0, TransferReservoir
+    ) #type: ignore
+    snow_reservoir: SnowReservoir = _DerivedTypeDecriptor(
+        0, SnowReservoir
+    ) #type: ignore
+    pumping: Pumping = _DerivedTypeDecriptor(
+        0, Pumping
+    ) #type: ignore
+    groundwater: GroundwaterParameters = _DerivedTypeDecriptor(
+        0, GroundwaterParameters
+    ) #type: ignore
+    meteo: Meteo = _DerivedTypeDecriptor(
+        0, Meteo
+    ) #type: ignore
+    is_confluence: bool = _BoolDescriptor(0) #type: ignore
 
     def __init__(
-            self,
-            name: str = '',
-            correction: Optional[Union[dict, CorrectionParameters]] = None,
-            thornthwaite_reservoir: Optional[Union[dict, ThornthwaiteReservoir]] = None,
-            progressive_reservoir: Optional[Union[dict, ProgressiveReservoir]] = None,
-            transfer_reservoir: Optional[Union[dict, TransferReservoir]] = None,
-            snow_reservoir: Optional[Union[dict, SnowReservoir]] = None,
-            river: Optional[Union[dict, RiverParameters]] = None,
-            groundwater: Optional[Union[dict, GroundwaterParameters]] = None,
-            pumping: Optional[Union[dict, Pumping]] = None,
-            meteo: Optional[Union[dict, Meteo]] = None,
-            forecast_correction: Optional[Union[dict, ForecastCorrection]] = None,
-            is_confluence: bool = False,
-        ) -> None: 
+        self,
+        name: str = '',
+        correction: Optional[Union[dict, CorrectionParameters]] = None,
+        thornthwaite_reservoir: Optional[Union[dict, ThornthwaiteReservoir]] = None,
+        progressive_reservoir: Optional[Union[dict, ProgressiveReservoir]] = None,
+        transfer_reservoir: Optional[Union[dict, TransferReservoir]] = None,
+        snow_reservoir: Optional[Union[dict, SnowReservoir]] = None,
+        river: Optional[Union[dict, RiverParameters]] = None,
+        groundwater: Optional[Union[dict, GroundwaterParameters]] = None,
+        pumping: Optional[Union[dict, Pumping]] = None,
+        meteo: Optional[Union[dict, Meteo]] = None,
+        forecast_correction: Optional[Union[dict, ForecastCorrection]] = None,
+        is_confluence: bool = False,
+    ) -> None: 
         self._init_c()
 
         self.name = name
@@ -162,109 +194,3 @@ class Watershed(AbstractWrapper):
             )
         else:
             self.forecast_correction = ForecastCorrection()
-    
-    @property
-    def name(self) -> str:
-        return self._m.getName()
-
-    @name.setter
-    def name(self, v: str) -> None:
-        self._m.setName(v)
-
-    @property
-    @wrap_property(RiverParameters)
-    def river(self) -> RiverParameters:
-        return self._m.getRiver()
-
-    @river.setter
-    def river(self, v: RiverParameters) -> None:
-        self._m.setRiver(v._m)
-
-    @property
-    @wrap_property(CorrectionParameters)
-    def correction(self) -> CorrectionParameters:
-        return self._m.getCorrection()
-
-    @correction.setter
-    def correction(self, v: CorrectionParameters) -> None:
-        self._m.setCorrection(v._m)
-
-    @property
-    @wrap_property(ThornthwaiteReservoir)
-    def thornthwaite_reservoir(self) -> ThornthwaiteReservoir:
-        return self._m.getThornthwaiteReservoir()
-
-    @thornthwaite_reservoir.setter
-    def thornthwaite_reservoir(self, v: ThornthwaiteReservoir) -> None:
-        self._m.setThornthwaiteReservoir(v._m)
-
-    @property
-    @wrap_property(ProgressiveReservoir)
-    def progressive_reservoir(self) -> ProgressiveReservoir:
-        return self._m.getProgressiveReservoir()
-
-    @progressive_reservoir.setter
-    def progressive_reservoir(self, v: ProgressiveReservoir) -> None:
-        self._m.setProgressiveReservoir(v._m)
-
-    @property
-    @wrap_property(TransferReservoir)
-    def transfer_reservoir(self) -> TransferReservoir:
-        return self._m.getTransferReservoir()
-
-    @transfer_reservoir.setter
-    def transfer_reservoir(self, v: TransferReservoir) -> None:
-        self._m.setTransferReservoir(v._m)
-
-    @property
-    @wrap_property(SnowReservoir)
-    def snow_reservoir(self) -> SnowReservoir:
-        return self._m.getSnowReservoir()
-
-    @snow_reservoir.setter
-    def snow_reservoir(self, v: SnowReservoir) -> None:
-        self._m.setSnowReservoir(v._m)
-
-    @property
-    @wrap_property(Pumping)
-    def pumping(self) -> Pumping:
-        return self._m.getPumping()
-
-    @pumping.setter
-    def pumping(self, v: Pumping) -> None:
-        self._m.setPumping(v._m)
-
-    @property
-    @wrap_property(GroundwaterParameters)
-    def groundwater(self) -> GroundwaterParameters:
-        return self._m.getGroundwater()
-
-    @groundwater.setter
-    def groundwater(self, v: GroundwaterParameters) -> None:
-        self._m.setGroundwater(v._m)
-
-    @property
-    @wrap_property(Meteo)
-    def meteo(self) -> Meteo:
-        return self._m.getMeteo()
-
-    @meteo.setter
-    def meteo(self, v: Meteo) -> None:
-        self._m.setMeteo(v._m)
-
-    @property
-    @wrap_property(ForecastCorrection)
-    def forecast_correction(self) -> ForecastCorrection:
-        return self._m.getForecastCorrection()
-
-    @forecast_correction.setter
-    def forecast_correction(self, v: ForecastCorrection) -> None:
-        self._m.setForecastCorrection(v._m)
-
-    @property
-    def is_confluence(self) -> bool:
-        return self._m.getIsConfluence()
-
-    @is_confluence.setter
-    def is_confluence(self, v: bool) -> None:
-        self._m.setIsConfluence(v)

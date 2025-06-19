@@ -105,8 +105,8 @@ two types of reservoir draining:
 
 .. math::
 
-    u_r &= \frac{H_T^2}{\tau H_R} \\
-    u_s &= \frac{H_T}{\tau}
+    u_r &= \frac{H_t^2}{\tau H_r} \\
+    u_s &= \frac{H_t}{\tau}
 
 :math:`\tau` (s) is a time constant defining the exponential decay of |HT|.
 :math:`\tau` is related to |tT| through the relationship:
@@ -120,7 +120,7 @@ two types of reservoir draining:
 .. math::
     :label: eq:H
 
-    \frac{dH_T}{dt} = -u_r -u_s
+    \frac{dH_t}{dt} = -u_r -u_s
 
 In |rameau|, the transfer reservoir is fed at the beginning of each
 time step of duration |Deltat| by a sudden inflow of effective
@@ -130,7 +130,7 @@ Dirac. :math:`H_0` is the value of |HT| at the beginning of the time step
 
 .. math::
 
-    H_0 = H_0 + R_e
+    H_0 = H_0 + R_E
 
 Overflow |qto| (mm) may occur if |HO| > 0. In this case, if :math:`H_0 > H_o`,
 overflow occurs according to a linear exponential draining of half-life time
@@ -151,8 +151,8 @@ The analytical solution of the equation :eq:`eq:H` is:
 
 .. math::
 
-    H_T(t) & = \frac{CH_R\exp \left (\frac{-t}{\tau} \right )}{1 - C\exp \left (\frac{-t}{\tau} \right )} \\
-         C & = \frac{1}{1 + \frac{H_R}{H_0}}.
+    H_t(t) & = \frac{CH_r\exp \left (\frac{-t}{\tau} \right )}{1 - C\exp \left (\frac{-t}{\tau} \right )} \\
+         C & = \frac{1}{1 + \frac{H_r}{H_0}}.
 
 Integrating :math:`u_s` between :math:`t` and :math:`t + \Delta t` gives the 
 seepage flowing during the time step |qs| (mm):

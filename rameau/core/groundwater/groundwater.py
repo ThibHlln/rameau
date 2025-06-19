@@ -29,7 +29,15 @@ from rameau.core.groundwater import StorageParameters, GroundwaterReservoir
 from rameau.core._abstract_wrapper import AbstractWrapper
 
 from rameau._typing import ParameterType
-from rameau.core._utils import _build_type, wrap_property, _build_parameter
+from rameau.core._utils import _build_type, _build_parameter
+from rameau.core._descriptor import (
+    _DerivedTypeDecriptor,
+    _FloatDescriptor,
+    _IntDescriptor,
+    _BoolDescriptor,
+    _VectorDescriptor,
+    _VectorDerivedTypeDescriptor
+)
 
 class GroundwaterParameters(AbstractWrapper):
     """Groundwater parameters.
@@ -57,6 +65,13 @@ class GroundwaterParameters(AbstractWrapper):
         Reservoir index for which reservoir level in mm will be converted
         to piezometer head in m NGF. Index starts from 1 from the upper
         to the deeper groundwater reservoir.
+
+    direct_reservoir_pumping: `bool`, optional
+        If True, groundwater pumping provided in the model inputs in m3/s
+        are directly converted in mm and withdrawn from the groundwater
+        reserved corresponding to the observed_reservoir index. The
+        conversion from m3/s to mm is done using the watershed drainage
+        area (see `RiverParameters.area`).
     
     Returns
     -------
@@ -64,19 +79,30 @@ class GroundwaterParameters(AbstractWrapper):
     """
     _computed_attributes = (
         "storage", "base_level", "weight", "obslim",
-        "observed_reservoir", "reservoirs"
+        "observed_reservoir", "direct_reservoir_pumping", "reservoirs"
     )
     _c_class = CGroundwater
 
+    reservoirs: list[GroundwaterReservoir] = _VectorDerivedTypeDescriptor(
+        0, GroundwaterReservoir
+    ) #type: ignore
+    storage: StorageParameters = _DerivedTypeDecriptor(0, StorageParameters) #type: ignore
+    base_level: Parameter = _DerivedTypeDecriptor(0, Parameter) #type: ignore
+    weight: float = _FloatDescriptor(0)  #type: ignore
+    obslim: list[float] = _VectorDescriptor(0, float) #type: ignore
+    observed_reservoir: int = _IntDescriptor(0) #type: ignore
+    direct_reservoir_pumping: int = _BoolDescriptor(0) #type: ignore
+
     def __init__(
-            self,
-            reservoirs: list[GroundwaterReservoir] = None,
-            storage:  Optional[Union[dict, StorageParameters]]= None,
-            base_level: ParameterType = None,
-            weight: float = 0.0,
-            obslim: list = [0.0, 0.0],
-            observed_reservoir: int = 1,
-        ) -> None: 
+        self,
+        reservoirs: Optional[list[GroundwaterReservoir]] = None,
+        storage:  Optional[Union[dict, StorageParameters]]= None,
+        base_level: ParameterType = None,
+        weight: float = 0.0,
+        obslim: list = [0.0, 0.0],
+        observed_reservoir: int = 1,
+        direct_reservoir_pumping: bool = False
+    ) -> None: 
         self._init_c()
 
         if storage is not None:
@@ -87,6 +113,7 @@ class GroundwaterParameters(AbstractWrapper):
         self.weight = weight
         self.obslim = obslim
         self.observed_reservoir = observed_reservoir
+        self.direct_reservoir_pumping = direct_reservoir_pumping
 
         if reservoirs is None:
             reservoirs = [GroundwaterReservoir()]
@@ -109,58 +136,3 @@ class GroundwaterParameters(AbstractWrapper):
                 tmp.append(res)
 
         self.reservoirs = tmp
-    
-    @property
-    @wrap_property(StorageParameters)
-    def storage(self) -> StorageParameters:
-        return self._m.getStorage()
-
-    @storage.setter
-    def storage(self, v: StorageParameters) -> None:
-        self._m.setStorage(v._m)
-
-    @property
-    @wrap_property(Parameter)
-    def base_level(self) -> Parameter:
-        return self._m.getBaseLevel()
-
-    @base_level.setter
-    def base_level(self, v: Parameter) -> None:
-        self._m.setBaseLevel(v._m)
-    
-    @property
-    def reservoirs(self) -> list[GroundwaterReservoir]:
-        return [self._ctopy_res(res) for res in self._m.getReservoirs()]
-
-    @wrap_property(GroundwaterReservoir)
-    def _ctopy_res(self, __reservoir):
-        return __reservoir
-    
-    @reservoirs.setter
-    def reservoirs(self, v: list[GroundwaterReservoir]) -> None:
-        self._m.setReservoirs([vv._m for vv in v])
-
-    @property
-    def weight(self) -> float:
-        return self._m.getWeight()
-
-    @weight.setter
-    def weight(self, v: float) -> None:
-        self._m.setWeight(v)
-
-    @property
-    def observed_reservoir(self) -> int:
-        return self._m.getObservedReservoir()
-
-    @observed_reservoir.setter
-    def observed_reservoir(self, v: int) -> None:
-        self._m.setObservedReservoir(v)
-
-    @property
-    def obslim(self) -> list[float]:
-        return self._m.getObslim()
-
-    @obslim.setter
-    def obslim(self, v: list) -> None:
-        if v:
-            self._m.setObslim(v)

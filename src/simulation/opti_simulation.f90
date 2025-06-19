@@ -20,7 +20,7 @@ module mod_opti_simulation
     use mod_optimization_settings
     use mod_states
     use mod_my_date
-    use serde_error
+    use tomlf_error, only : toml_error, make_error
     use stdlib_sorting, only : sort_index, int_size
 
     use mod_pumping_reservoir
@@ -111,7 +111,7 @@ contains
         type(simulation_settings), intent(in) :: sim_opts
         type(tree), intent(in) :: watershed_tree
         type(output_settings), intent(in) :: output_opts
-        type(error_type), allocatable, intent(out) :: error
+        type(toml_error), allocatable, intent(out) :: error
 
         integer :: i, j
         real, allocatable :: tmp(:)
@@ -133,12 +133,12 @@ contains
         if (self%iopti_start < 0) then
             self%iopti_start = self%sim_opts%istarting_date
         else if (self%iopti_start < self%sim_opts%istarting_date) then
-            call fatal_error(error, &
+            call make_error(error, &
                 'Optimization starting date older than simulation starting date' &
             )
             return
         else if (self%iopti_start == 0) then
-            call fatal_error(error, &
+            call make_error(error, &
                 'Optimization starting date not included in time steps.' &
             )
             return
@@ -150,12 +150,12 @@ contains
         if (self%iopti_end < 0) then
             self%iopti_end = self%ntimestep
         else if (self%iopti_end < self%iopti_start) then
-            call fatal_error(error, &
+            call make_error(error, &
                 'Optimization ending date older than optimization starting date' &
             )
             return
         else if (self%iopti_end == 0) then
-            call fatal_error(error, &
+            call make_error(error, &
                 'Optimization ending date not included in time steps.' &
             )
             return
@@ -196,7 +196,7 @@ contains
         ! Check data
         if ((.not.allocated(self%inputc%groundwaterobs%data)) .and. &
             (.not. allocated(self%inputc%riverobs%data))) then
-            call fatal_error(error, "Observations needed for optimization.")
+            call make_error(error, "Observations needed for optimization.")
             return
         endif
 
@@ -205,14 +205,14 @@ contains
         tmp = watersheds%river%weight
         if (any(tmp /= 0.) .and. &
             (.not. allocated(self%inputc%riverobs%data))) then
-            call fatal_error(error, "River observations needed for optimization.")
+            call make_error(error, "River observations needed for optimization.")
             return
         endif
 
         tmp = watersheds%gw%weight
         if (any(tmp /= 0.) .and. &
             (.not. allocated(self%inputc%groundwaterobs%data))) then
-            call fatal_error(error, "Groundwater observations needed for optimization.")
+            call make_error(error, "Groundwater observations needed for optimization.")
             return
         endif
 
@@ -407,7 +407,7 @@ contains
     subroutine update_mask(self, mask, error)
         class(opti_simulation), intent(inout) :: self
         logical, intent(inout) :: mask(:)
-        type(error_type), allocatable, intent(out) :: error
+        type(toml_error), allocatable, intent(out) :: error
 
         integer :: i
         integer :: id_bas, itmp
@@ -439,7 +439,7 @@ contains
         enddo
 
         if ((nriv == 0) .and. (ngw == 0)) then
-            call fatal_error(error, &
+            call make_error(error, &
                 'No watersheds to optimize.' &
             )
             return
@@ -490,7 +490,7 @@ contains
 
         self%n = count(self%param%par%opti)
         if (self%n == 0) then
-            call fatal_error(error, &
+            call make_error(error, &
                 'No parameters to optimize.' &
             )
             return
@@ -541,7 +541,7 @@ contains
         integer, allocatable, intent(in) :: indexes(:)
         real, intent(in) :: weights(:)
         type(input), intent(in) :: obs
-        type(error_type), allocatable, intent(out) :: error
+        type(toml_error), allocatable, intent(out) :: error
 
         integer :: i
         integer :: nriv
@@ -572,7 +572,7 @@ contains
                     write(yywatershed, '(X, I0)') indexes(i)
                     message = message // trim(yywatershed)
                 enddo
-                call fatal_error(error, trim(message))
+                call make_error(error, trim(message))
                 return
             endif
 
@@ -589,7 +589,7 @@ contains
                 message = 'Observations unavailable for optimization of watershed :'
                 write(yywatershed, '(X, I0)') indexes(i)
                 message = message // trim(yywatershed)
-                call fatal_error(error, trim(message))
+                call make_error(error, trim(message))
                 return
             endif
         endif
@@ -875,7 +875,7 @@ contains
         class(opti_simulation), intent(inout) :: self
         type(parameter), intent(in) :: par
         integer, intent(in) :: ires
-        type(error_type), allocatable, intent(out) :: error
+        type(toml_error), allocatable, intent(out) :: error
 
         integer :: i
         integer :: id
@@ -885,7 +885,7 @@ contains
             do i = 1, self%watershed_tree%nwatershed
                 if (self%watershed_tree%watersheds(i)%id_watershed == id) then
                     if (ires > size(self%watershed_tree%watersheds(i)%gw%res)) then
-                        call fatal_error( &
+                        call make_error( &
                             error, &
                             "Error in sameas option for groundwater" &
                         )
@@ -1402,7 +1402,7 @@ contains
 
     subroutine optimize(self, error)
         class(opti_simulation), intent(inout) :: self
-        type(error_type), allocatable, intent(out) :: error
+        type(toml_error), allocatable, intent(out) :: error
 
         logical, allocatable :: mask(:)
         integer :: i

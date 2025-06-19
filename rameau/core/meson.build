@@ -9,6 +9,8 @@ subdir('states')
 python_sources = [
   '__init__.py',
   '_abstract_wrapper.py',
+  '_descriptor.py',
+  '_main.py',
   '_utils.py',
   'watershed.py',
   'correction.py',

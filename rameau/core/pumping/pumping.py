@@ -24,8 +24,9 @@ from rameau.wrapper import CPumping
 
 from rameau.core.pumping import PumpingReservoir
 from rameau.core._abstract_wrapper import AbstractWrapper
+from rameau.core._descriptor import _DerivedTypeDecriptor
 
-from rameau.core._utils import _build_type, wrap_property
+from rameau.core._utils import _build_type
 
 class Pumping(AbstractWrapper):
     """Pumping parameters.
@@ -40,33 +41,17 @@ class Pumping(AbstractWrapper):
 
     _computed_attributes = ("river", "groundwater")
     _c_class = CPumping
+    groundwater: PumpingReservoir = _DerivedTypeDecriptor(0, PumpingReservoir) #type: ignore
+    river: PumpingReservoir = _DerivedTypeDecriptor(1, PumpingReservoir) #type: ignore
 
     def __init__(
-            self,
-            river: Optional[Union[dict, PumpingReservoir]] = None,
-            groundwater: Optional[Union[dict, PumpingReservoir]] = None,
-        ) -> None: 
+        self,
+        river: Optional[Union[dict, PumpingReservoir]] = None,
+        groundwater: Optional[Union[dict, PumpingReservoir]] = None,
+    ) -> None: 
         self._init_c()
 
         if river is not None:
             self.river = _build_type(river, PumpingReservoir)
         if groundwater is not None:
             self.groundwater = _build_type(groundwater, PumpingReservoir)
-    
-    @property
-    @wrap_property(PumpingReservoir)
-    def river(self) -> PumpingReservoir:
-        return self._m.getRiver()
-
-    @river.setter
-    def river(self, v: PumpingReservoir) -> None:
-        self._m.setRiver(v._m)
-
-    @property
-    @wrap_property(PumpingReservoir)
-    def groundwater(self) -> PumpingReservoir:
-        return self._m.getGroundwater()
-
-    @groundwater.setter
-    def groundwater(self, v: PumpingReservoir) -> None:
-        self._m.setGroundwater(v._m)

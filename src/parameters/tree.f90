@@ -15,7 +15,7 @@
 ! Rameau. If not, see <https://www.gnu.org/licenses/>.
 !
 module mod_tree
-    use serde_error
+    use tomlf_error, only : toml_error, make_error
 
     use mod_io
     use mod_watershed
@@ -66,7 +66,7 @@ contains
     subroutine config_tree_from_file(self, file, error)
         class(tree), intent(inout) :: self
         character(len=*), intent(in) :: file
-        type(error_type), allocatable, intent(out) :: error
+        type(toml_error), allocatable, intent(out) :: error
 
         call get_nwatershed_from_file(file, self%nwatershed, error)
         if (allocated(error)) return
@@ -81,7 +81,7 @@ contains
     subroutine get_nwatershed_from_file(file, nwatershed, error)
         character(len=*), intent(in) :: file
         integer, intent(out) :: nwatershed
-        type(error_type), allocatable, intent(out) :: error
+        type(toml_error), allocatable, intent(out) :: error
 
         call count_lines(file, nwatershed, 1, error)
         if (allocated(error)) return
@@ -364,7 +364,7 @@ contains
     subroutine read_tree_from_file(self, file, error)
         class(tree), intent(inout) :: self
         character(len=*), intent(in) :: file
-        type(error_type), allocatable, intent(out) :: error
+        type(toml_error), allocatable, intent(out) :: error
 
         integer :: ierr
         integer :: i
@@ -389,11 +389,11 @@ contains
             if (ierr > 0) then
                 write(message, *) 'Error in reading "', &
                     trim(file), " line ", i + 1
-                call fatal_error(error, trim(message))
+                call make_error(error, trim(message))
                 return
             else if (ierr < 0) then
                 write(message, *) 'End of file "', file, " encountered"
-                call fatal_error(error, trim(message))
+                call make_error(error, trim(message))
                 return
             endif
             read(buffer, *) id_watershed(i), id_downstream(i)

@@ -2,7 +2,7 @@
 project(
     'rameau',
     ['fortran', 'c', 'cpp'],
-    version : '0.0.7',
+    version : run_command('python', 'find_version.py').stdout().strip(),
     default_options : [
         'buildtype=release',
         'b_vscrt=static_from_buildtype',

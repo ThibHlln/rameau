@@ -29,29 +29,10 @@ from rameau.wrapper import CInputCollection
 from rameau.core import FilePaths
 from rameau.core.inputs import Input, InputFormat
 from rameau.core._abstract_wrapper import AbstractWrapper
-from rameau.core._utils import _build_type, wrap_property
+from rameau.core._utils import _build_type
+from rameau.core._descriptor import _DerivedTypeDecriptor
 
 InputType = Optional[Union[np.ndarray, Input, pd.DataFrame]]
-
-class _InputDescriptor():
-    """Input descriptor
-    """
-    def __init__(self, id, doc):
-        self._id = id
-        self.__doc__ = f"""{doc}
-
-            Returns
-            -------
-            `Input`
-            """
-
-    @wrap_property(Input)
-    def __get__(self, instance, type=None) -> Input:
-        return instance._m.getInput(self._id)
-    
-    def __set__(self, instance, value) -> None:
-        if np.size(value.data) != 0:
-            instance._m.setInput(value._m, self._id)
 
 class InputCollection(AbstractWrapper):
     """Collection of `Input` representing either meteorological, observations,
@@ -113,43 +94,50 @@ class InputCollection(AbstractWrapper):
         "file_paths", "input_format"
     )
     _c_class = CInputCollection
-    rainfall: Input = _InputDescriptor(
-        0, "Rainfall time series (mm)."
-    )
-    pet: Input = _InputDescriptor(
-        1, "|PET| time series (mm)."
-    )
-    temperature: Input = _InputDescriptor(
-        2, "Temperature time series (°C)"
-    )
-    snow: Input = _InputDescriptor(
-        3, "Snow time series (mm)"
-    )
-    riverobs: Input = _InputDescriptor(
-        4, "Observed river flow time series (m3/s)"
-    )
-    groundwaterobs: Input = _InputDescriptor(
-        5, "Observed groundwater level time series (m)"
-    )
-    riverpumping: Input = _InputDescriptor(
-        6, "River pumping time series (m3/s)"
-    )
-    groundwaterpumping: Input = _InputDescriptor(
-        7, "Groundwater pumping time series (m3/s)"
-    )
+    rainfall: Input = _DerivedTypeDecriptor(
+        0, Input, "Rainfall time series (mm)."
+    ) #type: ignore
+    pet: Input = _DerivedTypeDecriptor(
+        1, Input, "|PET| time series (mm)."
+    ) #type: ignore
+    temperature: Input = _DerivedTypeDecriptor(
+        2, Input, "Temperature time series (°C)"
+    ) #type: ignore
+    snow: Input = _DerivedTypeDecriptor(
+        3, Input, "Snow time series (mm)"
+    ) #type: ignore
+    riverobs: Input = _DerivedTypeDecriptor(
+        4, Input, "Observed river flow time series (m3/s)"
+    ) #type: ignore
+    groundwaterobs: Input = _DerivedTypeDecriptor(
+        5, Input, "Observed groundwater level time series (m)"
+    ) #type: ignore
+    riverpumping: Input = _DerivedTypeDecriptor(
+        6, Input, "River pumping time series (m3/s)"
+    ) #type: ignore
+    groundwaterpumping: Input = _DerivedTypeDecriptor(
+        7, Input, "Groundwater pumping time series (m3/s)"
+    ) #type: ignore
+    input_format: InputFormat = _DerivedTypeDecriptor(
+        0, InputFormat, "Input data file format."
+    ) #type: ignore
+    file_paths: FilePaths = _DerivedTypeDecriptor(
+        0, FilePaths, "Input data file paths"
+    ) #type: ignore
+    
 
     def __init__(
-            self,
-            rainfall: InputType,
-            pet: InputType,
-            snow: InputType = None,
-            temperature: InputType = None,
-            riverobs: InputType = None,
-            riverpumping: InputType = None,
-            groundwaterobs: InputType = None,
-            groundwaterpumping: InputType = None,
-            dates: Optional[pd.DatetimeIndex] = None,
-        ) -> None: 
+        self,
+        rainfall: InputType,
+        pet: InputType,
+        snow: InputType = None,
+        temperature: InputType = None,
+        riverobs: InputType = None,
+        riverpumping: InputType = None,
+        groundwaterobs: InputType = None,
+        groundwaterpumping: InputType = None,
+        dates: Optional[pd.DatetimeIndex] = None,
+    ) -> None: 
         self._init_c()
 
         self.rainfall = self._build_input(rainfall, dates)
@@ -196,16 +184,16 @@ class InputCollection(AbstractWrapper):
 
     @staticmethod
     def from_files(
-            rainfall: str,
-            pet: str,
-            temperature: str = '',
-            snow: str = '',
-            riverobs: str = '',
-            riverpumping: str = '',
-            groundwaterobs: str = '',
-            groundwaterpumping: str = '',
-            input_format: Optional[Union[dict, InputFormat]] = None
-        ) -> InputCollection:
+        rainfall: str,
+        pet: str,
+        temperature: str = '',
+        snow: str = '',
+        riverobs: str = '',
+        riverpumping: str = '',
+        groundwaterobs: str = '',
+        groundwaterpumping: str = '',
+        input_format: Optional[Union[dict, InputFormat]] = None
+    ) -> InputCollection:
         """Create InputCollection from CSV files.
 
         Parameters
@@ -260,36 +248,6 @@ class InputCollection(AbstractWrapper):
             ic.input_format = input_format
         
         e = ic._m.from_files()
-        if e.getStat() != 0:
-            raise RuntimeError(e.getMessage())
+        if e.getInt(0) != 0:
+            raise RuntimeError(e.getString(0))
         return ic
-    
-    @property
-    @wrap_property(InputFormat)
-    def input_format(self) -> InputFormat:
-        """Input data file format.
-
-        Returns
-        -------
-        `InputFormat`
-        """
-        return self._m.getInputFormat()
-
-    @input_format.setter
-    def input_format(self, v: InputFormat) -> None:
-        self._m.setInputFormat(v._m)
-
-    @property
-    @wrap_property(FilePaths)
-    def file_paths(self) -> FilePaths:
-        """Input data file paths.
-
-        Returns
-        -------
-         `FilePaths`
-        """
-        return self._m.getFiles()
-
-    @file_paths.setter
-    def file_paths(self, v: FilePaths) -> None:
-        self._m.setFiles(v._m)

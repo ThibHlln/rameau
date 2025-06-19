@@ -23,7 +23,7 @@ program main
     integer :: ierr = 0
 
     character(len=1024) :: file_toml
-    type(error_type), allocatable, target :: error
+    type(toml_error), allocatable, target :: error
 
     call get_command_argument(1, file_toml, ilength, ierr)
     if (ierr == 0) then

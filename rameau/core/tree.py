@@ -205,7 +205,7 @@ class Tree(AbstractWrapper):
         -------
         `list`
         """
-        return [self._ctopy_bas(bas) for bas in self._m.getWatersheds()]
+        return [self._ctopy_bas(bas) for bas in self._m.getVectorWatershed(0)]
 
     @wrap_property(Watershed)
     def _ctopy_bas(self, __watershed):
@@ -227,5 +227,8 @@ class Tree(AbstractWrapper):
         watersheds2 = [
             Watershed(**b) if isinstance(b, dict) else b for b in watersheds
         ]
-        self._m.setWatersheds([b._m for b in watersheds2])
+        for i, wat in enumerate(watersheds2):
+            if not wat.name.strip():
+                wat.name = f"Watershed {i+1}"
+        self._m.setVectorWatershed([b._m for b in watersheds2], 0)
     

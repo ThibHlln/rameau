@@ -15,6 +15,7 @@
 ! Rameau. If not, see <https://www.gnu.org/licenses/>.
 !
 module mod_simulation
+    use tomlf_error, only : toml_error, make_error
     use mod_input
     use mod_tree
     use mod_output_collection
@@ -48,7 +49,7 @@ module mod_simulation
         logical, allocatable :: mask(:)
         logical, allocatable :: done(:)
         integer :: iend
-        type(error_type), allocatable :: error
+        type(toml_error), allocatable :: error
         procedure(abstract_local_run), pointer :: local_run
     contains
         procedure :: init_simulation
@@ -102,7 +103,7 @@ contains
         type(simulation_settings), intent(in) :: sim_opts
         type(tree), intent(in) :: watershed_tree
         type(output_settings), intent(in) :: output_opts
-        type(error_type), allocatable, intent(out) :: error
+        type(toml_error), allocatable, intent(out) :: error
 
         self%sim_opts = sim_opts
         self%inputc = inputc
@@ -428,7 +429,7 @@ contains
         pet = self%inputc%pet%data(istep, ibas) * &
             (1 + watersheds(ibas)%correction%pet%value * 0.01)
         temp = 0.
-        snow = 1e+20
+        snow = 1e20
 
         if (allocated(self%inputc%temperature%data)) then
             temp = self%inputc%temperature%data(istep, ibas)
@@ -450,6 +451,7 @@ contains
                 rain_soil = soil_melt_snow + rainfall
             endif
         else
+            snow = 0.0
             runoff_snow = 0.0
             melt_snow = 0.0
             pet_soil = pet
@@ -497,8 +499,12 @@ contains
         integer, intent(in) :: ibas
 
         real :: seepage_gw
+        real :: pump_gw
+        real :: pump_gw_unmet
         real :: flow
         integer :: i
+
+        pump_gw_unmet = 0.
 
         associate(bas => self%watershed_tree%watersheds(ibas), &
             oc => self%outputc)
@@ -514,10 +520,19 @@ contains
                 seepage_gw = seepage_gw + oc%runoff_overflow%data(istep, ibas)
             endif
             do i = 1, size(bas%gw%res)
+                pump_gw = 0.0
+                if (bas%gw%direct_pumping .and. (i == bas%gw%observed_reservoir)) then
+                    if (allocated(self%inputc%groundwaterpumping%data)) then
+                        pump_gw = self%inputc%groundwaterpumping%data(istep, ibas) * 1e-3 * self%deltat &
+                            / bas%river%area_corr
+                    endif
+                endif
+                seepage_gw = seepage_gw + pump_gw
                 call bas%gw%res(i)%drain( &
                     seepage_gw, flow, &
                     oc%gw_overflow(i)%data(istep, ibas), &
-                    oc%gw_state(i)%data(istep, ibas) &
+                    oc%gw_state(i)%data(istep, ibas), &
+                    pump_gw_unmet &
                 )
                 call bas%gw%res(i)%get_baseflow(flow, oc%baseflow(i)%data(istep, ibas))
                 call bas%gw%res(i)%get_drainage(flow, oc%drainage(i)%data(istep, ibas))
@@ -527,6 +542,9 @@ contains
                 )
                 seepage_gw = oc%drainage(i)%data(istep, ibas)
                 oc%gw_state(i)%data(istep, ibas) = bas%gw%res(i)%h 
+                if (i == bas%gw%observed_reservoir) then
+                    oc%gw_unmet_pump%data(istep, ibas) = pump_gw_unmet
+                endif
             enddo
         else
             oc%runoff%data(istep, ibas) = oc%total_runoff%data(istep, ibas)
@@ -889,12 +907,12 @@ contains
 
     subroutine check_size_states_collection(self, error)
         class(simulation), intent(inout) :: self
-        type(error_type), allocatable, intent(out) :: error
+        type(toml_error), allocatable, intent(out) :: error
 
         integer :: i
 
         if (size(self%init_states%states) /= self%watershed_tree%nwatershed) then
-            call fatal_error( &
+            call make_error( &
                 error, &
                 "Inconsistent number of watersheds in states" &
             )
@@ -906,7 +924,7 @@ contains
                 size(self%init_states%states(i)%h_groundwater) /= &
                 self%watershed_tree%ngw_reservoir &
             ) then
-                call fatal_error( &
+                call make_error( &
                     error, &
                     "Groundwater reservoirs number mismatch in the model states" &
                 )
@@ -916,13 +934,18 @@ contains
     end subroutine
 
     subroutine write_simulation_outputs( &
-        self, dir, opti_opts, fcast_opts, error, output_opts &
+        self, &
+        dir, &
+        opti_opts, &
+        fcast_opts, &
+        error, &
+        output_opts &
     )
         class(simulation), intent(inout) :: self
         character(len=*), intent(in) :: dir
         type(optimization_settings), intent(in) :: opti_opts
         type(forecast_settings), intent(in) :: fcast_opts
-        type(error_type), allocatable, intent(out) :: error
+        type(toml_error), allocatable, intent(out) :: error
         type(output_settings), intent(in), optional :: output_opts
 
         character(len=:), allocatable :: name
@@ -976,8 +999,10 @@ contains
                 name, self%inputc%filenames, &
                 self%inputc%fmt, output_opts2, &
                 self%sim_opts, opti_opts, &
-                fcast_opts, self%watershed_tree &
+                fcast_opts, self%watershed_tree, &
+                error &
             )
+            if (allocated(error)) return
         endif
     end subroutine
 end module mod_simulation

@@ -1,15 +1,41 @@
 # Changelog
 
-## [unreleased] 
+## [unreleased]
+
+# Add
+- Add a new keyword "direct_reservoir_pumping" for applying groundwater pumping 
+  directly in the groundwater reservoir. Should be used with a correct drainage area value.
+
+# Changed
+- Refactor fortran to python wrappers
+
+# Fixed
+- Apply halflife correction to last time step of forecast
+- Fix errors in digits when writing low values in toml
+- Fix errors in writing watershed names in toml
+- Fix rameau cli in python package and change the name of the executable to rameau-cli
+- Now groundwater.observed_reservoir is written in the output toml.
+
+## [0.0.8] 2025-05-15
+
+# Fixed
+- Really estimates output correction halflife values in semi-distributed mode.
+- Fix minor bug in toml related to halflife_estimation key.
+- Fix 1e+20 values in snow column in budget if no snow data. Now to 0.
+
+## [0.0.7] 2025-05-15
 
 # Added
 - Add a to_toml method to Simulation objects
 - Add a write_output method to Simulation objects
 - Add output settings to Model and Simulation objects
+- Add forecast output correction halflife value estimation from Gardenia
 
 # Changed
+- Move error_type class to toml_error class in fortran
+- Move toml-f version from 0.3.1 to 0.4.2
 - No more tests included in package
-- CICD now in gitlab-brgm
+- CICD now in gitlab-brgm - in progress
 - Better cli script provided in the wheels
 
 # Fixed

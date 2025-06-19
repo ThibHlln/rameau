@@ -23,6 +23,11 @@ from rameau.wrapper import CInputFormat
 
 from rameau.core._abstract_wrapper import AbstractWrapper
 from rameau.core._utils import _set_datetime, _get_datetime
+from rameau.core._descriptor import (
+    _DatetimeDescriptor,
+    _BoolDescriptor,
+    _TimedeltaDescriptor
+)
 
 class InputFormat(AbstractWrapper):
     """Input format.
@@ -53,6 +58,13 @@ class InputFormat(AbstractWrapper):
 
     _computed_attributes = "meteo_files", "starting_date", "time_step"
     _c_class = CInputFormat
+    meteo_files: bool = _BoolDescriptor(0, "Switch the text file format of the meteo input data.") #type: ignore
+    starting_date: datetime.datetime = _DatetimeDescriptor(
+        0, "Starting date of the input data text files."
+    ) #type: ignore
+    time_step: datetime.timedelta = _TimedeltaDescriptor(
+        0, "Time step of the input data text files."
+    ) #type: ignore
 
     def __init__(
             self,
@@ -65,47 +77,3 @@ class InputFormat(AbstractWrapper):
         self.meteo_files = meteo_files
         self.starting_date = starting_date
         self.time_step = time_step
-
-    @property
-    @_get_datetime
-    def starting_date(self) -> datetime.datetime:
-        """Starting date of the input data text files.
-
-        Returns
-        -------
-        `datetime.datetime`
-        """
-        return self._m.getStartingDate()
-
-    @starting_date.setter
-    @_set_datetime
-    def starting_date(self, v: datetime.datetime) -> None:
-        self._m.setStartingDate(v)
-
-    @property
-    def time_step(self) -> datetime.timedelta:
-        """Time step of the input data text files.
-
-        Returns
-        -------
-        `datetime.timedelta`
-        """
-        return self._m.getTimeStep()
-
-    @time_step.setter
-    def time_step(self, v: datetime.timedelta) -> None:
-        self._m.setTimeStep(v)
-
-    @property
-    def meteo_files(self) -> bool:
-        """Switch the text file format of the meteo input data.
-
-        Returns
-        -------
-        `bool`
-        """
-        return self._m.getMeteoFiles()
-
-    @meteo_files.setter
-    def meteo_files(self, v) -> None:
-        self._m.setMeteoFiles(v)

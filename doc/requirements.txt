@@ -4,7 +4,7 @@ sphinxcontrib-bibtex==2.6.3
 myst_nb==1.1.2
 sphinx_design==0.6.1
 meson-python
-meson
+meson==1.7.2
 pandas>=2.0.0
 matplotlib
 fypp

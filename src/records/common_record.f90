@@ -17,7 +17,7 @@
 module mod_common_record
     use stdlib_kinds, only : i8 => int64
     use serde_class, only : serde_record
-    use serde_error
+    use tomlf_error, only : toml_error, make_error
     use tomlf
     use datetime_compat
     use datetime_module
@@ -78,7 +78,7 @@ contains
     subroutine load_from_toml(self, table, context, error)
         class(common_record), intent(inout) :: self
         type(toml_table), intent(inout) :: table
-        type(error_type), allocatable, intent(out) :: error
+        type(toml_error), allocatable, intent(out) :: error
         type(toml_context), intent(out) :: context
 
         type(toml_table), pointer :: child
@@ -158,7 +158,7 @@ contains
     subroutine read_time_step(self, context, error, pinput, table)
         class(common_record), intent(inout) :: self
         type(toml_context), intent(out) :: context
-        type(error_type), allocatable, intent(out) :: error
+        type(toml_error), allocatable, intent(out) :: error
         type(timedelta), intent(out) :: pinput
         type(toml_table), intent(inout) :: table
 
@@ -198,7 +198,7 @@ contains
     subroutine read_forecast(self, context, error, pinput, table)
         class(common_record), intent(inout) :: self
         type(toml_context), intent(out) :: context
-        type(error_type), allocatable, intent(out) :: error
+        type(toml_error), allocatable, intent(out) :: error
         type(forecast_settings), intent(out) :: pinput
         type(toml_table), intent(inout) :: table
 
@@ -289,7 +289,7 @@ contains
         type(toml_context), intent(out) :: context
         integer, allocatable, intent(out) :: pinput(:)
         type(toml_array), pointer, intent(inout) :: array
-        type(error_type), allocatable, intent(out) :: error
+        type(toml_error), allocatable, intent(out) :: error
 
         integer :: stat, origin
 
@@ -299,7 +299,7 @@ contains
         if (allocated(error)) return
 
         if (size(pinput) == 0) then
-            call fatal_error(error, context%report( &
+            call make_error(error, context%report( &
                 "Array ", origin, " size should be at least 1."))
             return
         endif
@@ -310,7 +310,7 @@ contains
         type(toml_context), intent(out) :: context
         type(forecast_settings), intent(inout) :: pinput
         type(toml_array), pointer, intent(inout) :: array
-        type(error_type), allocatable, intent(out) :: error
+        type(toml_error), allocatable, intent(out) :: error
 
         integer :: stat, origin
 
@@ -330,7 +330,7 @@ contains
         type(toml_context), intent(out) :: context
         integer, allocatable, intent(out) :: pinput(:)
         type(toml_array), pointer, intent(inout) :: array
-        type(error_type), allocatable, intent(out) :: error
+        type(toml_error), allocatable, intent(out) :: error
 
         integer :: stat, origin
 
@@ -340,7 +340,7 @@ contains
         if (allocated(error)) return
 
         if (size(pinput) == 0) then
-            call fatal_error(error, context%report( &
+            call make_error(error, context%report( &
                 "Array ", origin, " size should be at least 1."))
             return
         endif
@@ -349,7 +349,7 @@ contains
     subroutine read_year_members_table(self, context, error, pinput, table)
         class(common_record), intent(inout) :: self
         type(toml_context), intent(out) :: context
-        type(error_type), allocatable, intent(out) :: error
+        type(toml_error), allocatable, intent(out) :: error
         type(forecast_settings), intent(inout) :: pinput
         type(toml_table), intent(inout) :: table
 
@@ -394,7 +394,7 @@ contains
     subroutine read_input_format(self, context, error, pinput, table)
         class(common_record), intent(inout) :: self
         type(toml_context), intent(out) :: context
-        type(error_type), allocatable, intent(out) :: error
+        type(toml_error), allocatable, intent(out) :: error
         type(input_format), intent(out) :: pinput
         type(toml_table), intent(inout) :: table
 
@@ -429,7 +429,7 @@ contains
     subroutine read_output_settings(self, context, error, pinput, table)
         class(common_record), intent(inout) :: self
         type(toml_context), intent(out) :: context
-        type(error_type), allocatable, intent(out) :: error
+        type(toml_error), allocatable, intent(out) :: error
         type(output_settings), intent(out) :: pinput
         type(toml_table), intent(inout) :: table
 
@@ -469,7 +469,7 @@ contains
     subroutine read_files(self, context, error, pinput, table)
         class(common_record), intent(inout) :: self
         type(toml_context), intent(out) :: context
-        type(error_type), allocatable, intent(out) :: error
+        type(toml_error), allocatable, intent(out) :: error
         type(files), intent(out) :: pinput
         type(toml_table), intent(inout) :: table
 
@@ -537,7 +537,7 @@ contains
     subroutine read_spinup(self, context, error, pinput, table)
         class(common_record), intent(inout) :: self
         type(toml_context), intent(out) :: context
-        type(error_type), allocatable, intent(out) :: error
+        type(toml_error), allocatable, intent(out) :: error
         type(spinup_settings), intent(out) :: pinput
         type(toml_table), intent(inout) :: table
 
@@ -567,7 +567,7 @@ contains
     subroutine read_optimization(self, context, error, pinput, table)
         class(common_record), intent(inout) :: self
         type(toml_context), intent(out) :: context
-        type(error_type), allocatable, intent(out) :: error
+        type(toml_error), allocatable, intent(out) :: error
         type(optimization_settings), intent(out) :: pinput
         type(toml_table), intent(inout) :: table
 
@@ -618,7 +618,7 @@ contains
             (pinput%objective_function /= 'kge_2012')) then
             write(fmt, *)"Objective function ", &
                 pinput%objective_function," is not available."
-            call fatal_error(error, trim(fmt))
+            call make_error(error, trim(fmt))
             return
         endif
 
@@ -641,9 +641,10 @@ contains
 
     end subroutine
 
-    subroutine dump_to_toml(self, table)
+    subroutine dump_to_toml(self, table, error)
         class(common_record), intent(inout) :: self
         type(toml_table), intent(inout) :: table
+        type(toml_error), allocatable, intent(out) :: error
 
         call set_value(table, self%kw%yname, trim(self%name))
 
@@ -709,7 +710,9 @@ contains
             pinput%objective_function)
 
         if (allocated(pinput%selected_watersheds)) then
-            call self%write_selected_watersheds(child, pinput%selected_watersheds)
+            if (size(pinput%selected_watersheds) > 0) then
+                call self%write_selected_watersheds(child, pinput%selected_watersheds)
+            endif
         endif
 
         call set_value(child, self%kw%yverbose, pinput%verbose)
@@ -739,7 +742,7 @@ contains
         endif
 
         if (allocated(pinput%year_members)) then
-           call self%write_year_members(child, pinput%year_members)
+            call self%write_year_members(child, pinput%year_members)
         endif
 
         call set_value(child, self%kw%ycorrection, pinput%correction)

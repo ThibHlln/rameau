@@ -18,6 +18,7 @@
 Transfer reservoir.
 """
 
+from ast import Param
 from typing import Union, Optional
 
 from rameau.wrapper import CTransferReservoir
@@ -25,9 +26,13 @@ from rameau.wrapper import CTransferReservoir
 from rameau.core.parameter import Parameter
 from rameau.core import OverflowParameters
 from rameau.core._abstract_wrapper import AbstractWrapper
+from rameau.core._descriptor import (
+    _FloatDescriptor,
+    _DerivedTypeDecriptor
+)
 
 from rameau._typing import ParameterType
-from rameau.core._utils import _build_parameter, _build_type, wrap_property
+from rameau.core._utils import _build_parameter, _build_type
 
 class TransferReservoir(AbstractWrapper):
     """Transfer reservoir.
@@ -70,6 +75,20 @@ class TransferReservoir(AbstractWrapper):
 
     _computed_attributes = "halflife", "runsee", "overflow", "h"
     _c_class = CTransferReservoir
+    h: float = _FloatDescriptor(0, "Transfer reservoir water level (mm).") #type: ignore
+    runsee: Parameter = _DerivedTypeDecriptor(
+        0, Parameter,
+        "Water level value defining the partition between surface "
+        "runoff and seepage (mm)."
+    ) #type: ignore
+    halflife: Parameter = _DerivedTypeDecriptor(
+        1, Parameter,
+        "Half-life characterizing the exponential decay of the transfer "
+        "reservoir water level (month)."
+    ) #type: ignore
+    overflow: OverflowParameters = _DerivedTypeDecriptor(
+        0, OverflowParameters, "Overflow parameters"
+    ) #type: ignore
 
     def __init__(
         self,
@@ -89,72 +108,11 @@ class TransferReservoir(AbstractWrapper):
         
         self.h = h
     
-    @property
-    @wrap_property(Parameter)
-    def halflife(self) -> Parameter:
-        """Half-life characterizing the exponential decay of the transfer
-        reservoir water level (month).
-
-        Returns
-        -------
-        `Parameter`
-        """
-        return self._m.getHalflife()
-
-    @halflife.setter
-    def halflife(self, v: Parameter) -> None:
-        self._m.setHalflife(v._m)
-
-    @property
-    @wrap_property(Parameter)
-    def runsee(self) -> Parameter:
-        """Water level value defining the partition between surface
-        runoff and seepage (mm).
-
-        Returns
-        -------
-        `Parameter`
-        """
-        return self._m.getRunsee()
-
-    @runsee.setter
-    def runsee(self, v: Parameter) -> None:
-        self._m.setRunsee(v._m)
-
-    @property
-    @wrap_property(OverflowParameters)
-    def overflow(self) -> OverflowParameters:
-        """Overflow parameters.
-        
-        Returns
-        -------
-        `OverflowParameters`
-        """
-        return self._m.getOverflow()
-
-    @overflow.setter
-    def overflow(self, v) -> None:
-        self._m.setOverflow(v._m)
-
-    @property
-    def h(self) -> float:
-        """Transfer reservoir water level (mm).
-
-        Returns
-        -------
-        `float`
-        """
-        return self._m.getH()
-
-    @h.setter
-    def h(self, v: float) -> None:
-        self._m.setH(v)
-
     def transfer(
-            self,
-            effective_rainfall: float,
-            deltat: float = 86400.
-        ) -> dict:
+        self,
+        effective_rainfall: float,
+        deltat: float = 86400.
+    ) -> dict:
         r"""Transfer function.
 
         Parameters

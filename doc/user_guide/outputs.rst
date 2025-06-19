@@ -4,7 +4,7 @@
 Outputs
 =======
 
-Using the cli, outputs from a simulation are saved in a folder named after the
+Outputs from a simulation are saved in a folder named after the
 simulation name. The folder content depends on the type of run: single
 simulation, calibration, or forecast.
 

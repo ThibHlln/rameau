@@ -18,13 +18,18 @@
 Parameters for calculating and/or optimizing river flow in :math:`m^3.s^{-1}`.
 """
 from __future__ import annotations
+import collections.abc
 from rameau.wrapper import CRiver
-from rameau.core._utils import _FloatDescriptor 
+from rameau.core._descriptor import _FloatDescriptor 
 
 from rameau.core.parameter import Parameter
 from rameau.core._abstract_wrapper import AbstractWrapper
-from rameau.core._utils import _build_type, wrap_property, _build_parameter
+from rameau.core._utils import  _build_parameter
+from rameau.core._descriptor import (
+    _FloatDescriptor, _DerivedTypeDecriptor
+)
 
+from typing import Union
 from rameau._typing import ParameterType
 
 
@@ -63,9 +68,13 @@ class RiverParameters(AbstractWrapper):
         "propagation_time", "weight", "obslim"
     )
     _c_class = CRiver
-    area_corr: float = _FloatDescriptor(0)
-    area_cum: float = _FloatDescriptor(1)
-    weight: float = _FloatDescriptor(2)
+    area_corr: float = _FloatDescriptor(0) #type: ignore
+    area_cum: float = _FloatDescriptor(1) #type: ignore
+    weight: float = _FloatDescriptor(2) #type: ignore
+    area: Parameter = _DerivedTypeDecriptor(0, Parameter) #type: ignore
+    minimum_riverflow: Parameter = _DerivedTypeDecriptor(1, Parameter) #type: ignore
+    concentration_time: Parameter = _DerivedTypeDecriptor(2, Parameter) #type: ignore
+    propagation_time: Parameter = _DerivedTypeDecriptor(3, Parameter) #type: ignore
 
     def __init__(
         self,
@@ -74,7 +83,7 @@ class RiverParameters(AbstractWrapper):
         concentration_time: ParameterType = None,
         propagation_time: ParameterType = None,
         weight: float = 1.0,
-        obslim: list = [0.0, 0.0]
+        obslim: Union[list, tuple] = [0.0, 0.0]
     ) -> None: 
         self._init_c()
 
@@ -88,48 +97,15 @@ class RiverParameters(AbstractWrapper):
             self.propagation_time = _build_parameter(propagation_time)
         
         self.obslim = obslim
-        self.weight = float(weight)
-    
-    @property
-    @wrap_property(Parameter)
-    def area(self) -> Parameter:
-        return self._m.getArea()
-
-    @area.setter
-    def area(self, v: Parameter) -> None:
-        self._m.setArea(v._m)
-
-    @property
-    @wrap_property(Parameter)
-    def concentration_time(self) -> Parameter:
-        return self._m.getConcentrationTime()
-
-    @concentration_time.setter
-    def concentration_time(self, v: Parameter) -> None:
-        self._m.setConcentrationTime(v._m)
-
-    @property
-    @wrap_property(Parameter)
-    def minimum_riverflow(self) -> Parameter:
-        return self._m.getMinimumRiverflow()
-
-    @minimum_riverflow.setter
-    def minimum_riverflow(self, v: Parameter) -> None:
-        self._m.setMinimumRiverflow(v._m)
-
-    @property
-    @wrap_property(Parameter)
-    def propagation_time(self) -> Parameter:
-        return self._m.getPropagationTime()
-
-    @propagation_time.setter
-    def propagation_time(self, v: Parameter) -> None:
-        self._m.setPropagationTime(v._m)
+        self.weight = weight
 
     @property
     def obslim(self) -> list:
-        return self._m.getObslim()
+        return self._m.getVectorFloat(0)
 
     @obslim.setter
-    def obslim(self, v: list) -> None:
-        self._m.setObslim(v)
+    def obslim(self, v: Union[list, tuple]) -> None:
+        if isinstance(v, collections.abc.Sequence) and len(v) != 2:
+            raise ValueError("Must be of size 2")
+
+        self._m.setVectorFloat(v, 0)

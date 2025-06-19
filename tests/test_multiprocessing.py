@@ -36,25 +36,29 @@ def task(date, model: rm.Model):
 class TestParallel(unittest.TestCase):
     def setUp(self):
         inputs = rm.inputs.InputCollection(
-            rainfall=np.random.random((900, 2)),
-            pet=np.random.random((900, 2)),
-            dates = pd.date_range(start="2000-1-1", periods=900)
+            rainfall=np.ones((50, 2))*10,
+            pet=np.ones((50, 2))*8,
+            dates = pd.date_range(start="2000-1-1", periods=50)
         )
         tree = rm.Tree(
-            watersheds=[rm.Watershed(), rm.Watershed()],
+            watersheds=[rm.Watershed(
+                river=rm.RiverParameters(area={'value':500})
+            ), rm.Watershed(
+                river=rm.RiverParameters(area={'value':500})
+            )],
             connection={1:2, 2:0}
         )
         self.model = rm.Model(tree, inputs)
 
     def test_multiprocessing_run_forecast(self):
         import multiprocessing
-        dates = pd.date_range("2000-1-1", "2000-1-2")
+        dates = pd.date_range("2000-2-1", "2000-2-2")
         refs = [task(date, self.model) for date in dates]
         results = []
-        with multiprocessing.Pool(4) as pool:
+        with multiprocessing.Pool(2) as pool:
             for result in pool.map(partial(task, model=self.model), dates):
                 results.append(result)
-        np.testing.assert_almost_equal(refs, results)
+        np.testing.assert_almost_equal(results, refs)
 
     #def test_joblib_run_forecast(self):
     #    from joblib import Parallel, delayed

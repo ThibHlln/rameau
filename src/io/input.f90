@@ -18,7 +18,7 @@ module mod_input
     use stdlib_kinds, only: i8 => int64
     use datetime_module
 
-    use serde_error
+    use tomlf_error, only : toml_error, make_error
     use mod_abstract_input_output
     use mod_io
     use mod_my_date, only: my_date
@@ -126,7 +126,7 @@ contains
     subroutine allocate_from_file(self, file, error)
         class(input), intent(inout) :: self
         character(len=*), intent(in) :: file
-        type(error_type), allocatable, intent(out) :: error
+        type(toml_error), allocatable, intent(out) :: error
 
         integer :: ntimestep
         integer :: nwatershed
@@ -149,7 +149,7 @@ contains
     subroutine check_present_date(file, present, error)
         character(len=*), intent(in) :: file
         integer, intent(out) :: present
-        type(error_type), allocatable, intent(out) :: error
+        type(toml_error), allocatable, intent(out) :: error
 
         character(len=1024) :: buffer
         character(len=19) :: buffer_date
@@ -185,7 +185,7 @@ contains
     subroutine read_one_file(self, file, error)
         class(input), intent(inout) :: self
         character(len=*), intent(in) :: file
-        type(error_type), allocatable, intent(out) :: error
+        type(toml_error), allocatable, intent(out) :: error
 
         integer :: i
         integer :: ierr
@@ -216,7 +216,7 @@ contains
             read(buffer(ival:), *, iostat=ierr) self%data(i, :)
             if (ierr /= 0) then
                 write(message, *) 'Error in reading the file "', trim(file), '".'
-                call fatal_error(error, trim(message))
+                call make_error(error, trim(message))
                 return
             endif
         enddo
@@ -228,7 +228,7 @@ contains
         character(len=*), intent(in) :: buffer
         integer, intent(in) :: iline
         integer, intent(out) :: ival
-        type(error_type), allocatable, intent(out) :: error
+        type(toml_error), allocatable, intent(out) :: error
 
         integer :: islash(4)
         character(len=:), allocatable :: time_fmt
@@ -249,8 +249,8 @@ contains
         enddo
         
         if (.not. allocated(time_fmt)) then
-            write(message, *) 'Error in parsing dates in input file.'
-            call fatal_error(error, trim(message))
+            write(message, *) 'Input file row starting by ', buffer_date, 'not recognized.'
+            call make_error(error, trim(message))
             return
         endif
 

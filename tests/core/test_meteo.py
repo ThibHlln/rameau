@@ -29,18 +29,13 @@ class TestMeteo(unittest.TestCase):
             "columns":list,
             "weights":list
         }
-        foo = Meteo(**{key:self.refs[key] for key in instances})
+        foo = Meteo(**self.refs)
         for key in Meteo._computed_attributes:
             with self.subTest(key):
                 self.assertIsInstance(getattr(foo, key), instances[key])
     
     def test_properties_values(self):
-        foo = Meteo(
-            **{
-                key:self.refs[key]
-                for key in Meteo._computed_attributes
-            }
-        )
+        foo = Meteo(**self.refs)
         for key, value in foo.items():
             if type(value) is list:
                 for i in range(len(value)):
@@ -58,12 +53,7 @@ class TestMeteo(unittest.TestCase):
     
     def test_pickle(self):
         import pickle
-        foo = Meteo(
-            **{
-                key:self.refs[key]
-                for key in Meteo._computed_attributes
-            }
-        )
+        foo = Meteo(**self.refs)
         foo_data = pickle.dumps(foo)
         foo_new = pickle.loads(foo_data)
         self.assertEqual(foo, foo_new)

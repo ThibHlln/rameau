@@ -26,7 +26,8 @@ from rameau.core import Parameter
 from rameau.core._abstract_wrapper import AbstractWrapper
 
 from rameau._typing import ParameterType
-from rameau.core._utils import _build_parameter, wrap_property, _check_literal
+from rameau.core._utils import _build_parameter,  _check_literal
+from rameau.core._descriptor import _DerivedTypeDecriptor, _StrDescriptor
 
 class OverflowParameters(AbstractWrapper):
     """Overflow parameters.
@@ -60,6 +61,17 @@ class OverflowParameters(AbstractWrapper):
 
     _computed_attributes = "halflife", "threshold", "loss"
     _c_class = COverflow
+    threshold: Parameter = _DerivedTypeDecriptor(
+        0, Parameter,
+        doc="Overflow threshold (mm)."
+     ) # type: ignore
+    halflife: Parameter = _DerivedTypeDecriptor(
+        1, Parameter,
+        doc="Half-life parameter (time step)."
+     ) # type: ignore
+    loss: str = _StrDescriptor(
+        0, doc="Fate of overflow (only for transfer reservoir)."
+     ) # type: ignore
 
     def __init__(
         self,
@@ -76,47 +88,3 @@ class OverflowParameters(AbstractWrapper):
         
         _check_literal(loss, ["no", "groundwater", "loss"])
         self.loss = loss
-    
-    @property
-    @wrap_property(Parameter)
-    def halflife(self) -> Parameter:
-        """Half-life parameter (time step).
-
-        Returns
-        -------
-        `Parameter`
-        """
-        return self._m.getHalflife()
-
-    @halflife.setter
-    def halflife(self, v: Parameter) -> None:
-        self._m.setHalflife(v._m)
-
-    @property
-    @wrap_property(Parameter)
-    def threshold(self) -> Parameter:
-        """Overflow threshold (mm).
-
-        Returns
-        -------
-        `Parameter`
-        """
-        return self._m.getThreshold()
-
-    @threshold.setter
-    def threshold(self, v: Parameter) -> None:
-        self._m.setThreshold(v._m)
-
-    @property
-    def loss(self) -> str:
-        """Fate of overflow (only for transfer reservoir).
-
-        Returns
-        -------
-        `str`
-        """
-        return self._m.getLoss()
-
-    @loss.setter
-    def loss(self, v: str) -> None:
-        self._m.setLoss(v)

@@ -15,7 +15,7 @@
 ! Rameau. If not, see <https://www.gnu.org/licenses/>.
 !
 module mod_main
-    use serde_error, only : error_type
+    use tomlf_error, only : toml_error
 
     use mod_keywords
     use mod_simulation
@@ -42,7 +42,7 @@ contains
 
     subroutine run_main(file_toml, error)
         character(len=*), intent(in) :: file_toml
-        type(error_type), allocatable, intent(out) :: error
+        type(toml_error), allocatable, intent(out) :: error
 
         type(model), allocatable :: my_model
         class(simulation), allocatable :: my_sim
@@ -76,6 +76,9 @@ contains
         select type(my_sim)
         type is (forecast_simulation)
             call my_model%run_forecast(my_sim, error)
+            if (my_model%opti_opts%maxit == 0) then
+                my_sim%opt = my_model%opti_opts
+            endif
             if (allocated(error)) return
         end select
 

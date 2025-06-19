@@ -19,7 +19,7 @@ Output settings.
 """
 
 from rameau.wrapper import COutputSettings
-from rameau.core._utils import _BoolDescriptor
+from rameau.core._descriptor import _BoolDescriptor
 
 from rameau.core._abstract_wrapper import AbstractWrapper
 
@@ -53,11 +53,11 @@ class OutputSettings(AbstractWrapper):
 
     _computed_attributes = "budget", "metrics", "parameters", "states", "toml"
     _c_class = COutputSettings
-    budget: bool = _BoolDescriptor(0)
-    metrics: bool = _BoolDescriptor(1)
-    parameters: bool = _BoolDescriptor(2)
-    states: bool = _BoolDescriptor(3)
-    toml: bool = _BoolDescriptor(4)
+    budget: bool = _BoolDescriptor(0) # type: ignore
+    metrics: bool = _BoolDescriptor(1) # type: ignore
+    parameters: bool = _BoolDescriptor(2) # type: ignore
+    states: bool = _BoolDescriptor(3) # type: ignore
+    toml: bool = _BoolDescriptor(4) # type: ignore
 
     def __init__(
             self,

@@ -28,7 +28,8 @@ from rameau.wrapper import CStatesCollection
 from rameau.core.states import States
 from rameau.core._abstract_wrapper import AbstractWrapper
 
-from rameau.core._utils import wrap_property, _raise_type_error
+from rameau.core._utils import _raise_type_error
+from rameau.core._descriptor import _VectorDerivedTypeDescriptor
 
 class StatesCollection(AbstractWrapper):
     """States collection.
@@ -45,11 +46,14 @@ class StatesCollection(AbstractWrapper):
 
     _computed_attributes = "states",
     _c_class = CStatesCollection
+    states: list = _VectorDerivedTypeDescriptor(
+        0, States
+    ) #type: ignore
 
     def __init__(
-            self,
-            states: list[Union[States, dict]],
-        ) -> None: 
+        self,
+        states: list[Union[States, dict]],
+    ) -> None: 
         self._init_c()
 
         if not bool(states):
@@ -77,8 +81,8 @@ class StatesCollection(AbstractWrapper):
         sc = StatesCollection.__new__(StatesCollection)
         sc._m = CStatesCollection()
         err = sc._m.from_file(path)
-        if err.getStat() != 0:
-            raise RuntimeError(err.getMessage())
+        if err.getInt(0) != 0:
+            raise RuntimeError(err.getString(0))
         return sc
     
     def to_file(
@@ -109,22 +113,3 @@ class StatesCollection(AbstractWrapper):
                     f"Length mismatch: passed index has {a} elements, StatesCollection has {b} elements"
                 )
         self._m.to_file(path, index)
-    
-    @property
-    def states(self) -> list[States]:
-        """Stored `States` in the `StatesCollection`.
-
-        Returns
-        -------
-        `list`
-        """
-        return [self._ctopy_sta(sta) for sta in self._m.getStates()]
-
-    def _ctopy_sta(self, __states):
-        b = States.__new__(States)
-        b._m = __states
-        return b
-    
-    @states.setter
-    def states(self, v: list) -> None:
-        self._m.setStates([vv._m for vv in v])

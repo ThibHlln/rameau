@@ -18,10 +18,9 @@ module mod_forecast_parameter
     use mod_my_date
     use stdlib_kinds, only: i8 => int64
 
-    integer(kind=i8), private :: ii
-
     type :: forecast_parameter
         real :: halflife = 0.
+        logical :: halflife_estimation = .false.
     end type
 
 end module

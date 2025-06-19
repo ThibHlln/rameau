@@ -11,9 +11,9 @@ calculate the effective rainfall |RE| (mm), the |AET| |EA| (mm) and the |UPET|
 |EU| (mm) of the watershed. |HS| (mm) is the water level reservoir (soil
 moisture storage).
 
-In |rameau|, there are actually two approaches to compute |HS|: the
-Thornthwaite approach :cite:p:`1948:thornthwaite_approach` and the GR3
-approach :cite:p:`1989:edijatno_model`.
+In |rameau|, there are actually two methods to compute |HS|: the
+Thornthwaite method :cite:p:`1948:thornthwaite_approach` and the GR3
+method :cite:p:`1989:edijatno_model`.
 
 .. _soil_reservoir_parameters:
 
@@ -71,14 +71,14 @@ If |R| > |EP|, then
 
     E_A & = E_P \\
     E_U & = 0 \\
-    H_S & = H_S + R - E_P
+    H_s & = H_s + R - E_P
 
 Then, if |HS| > |CT| then
 
 .. math::
 
-    R_E & = H_S - C_T \\
-    H_S & = C_T
+    R_E & = H_s - C_t \\
+    H_s & = C_t
 
 else
 
@@ -90,8 +90,8 @@ Conversely, if |EP| > |R| then
 
 .. math::
 
-    E_A & = \min(R + H_S, E_P) \\
-    H_S & = \max(0, H_S - R + E_P) \\
+    E_A & = \min(R + H_s, E_P) \\
+    H_s & = \max(0, H_s - R + E_P) \\
     E_U & = \max(0, E_P - E_A) \\
     R_E & = 0.
 
@@ -104,15 +104,15 @@ follows:
 
 .. math::
 
-    R_E = \left ( \frac{H_S}{C_G} \right )^2 R'
+    R_E = \left ( \frac{H_s}{C_g} \right )^2 R'
 
-The complement to 1 of :math:`(1 - \left ( \frac{H_S}{C_G})^2 \right )R'`
+The complement to 1 of :math:`(1 - \left ( \frac{H_s}{C_g})^2 \right )R'`
 will contribute to varying |HS|. For an elementary amount of rainfall
 :math:`dR'` :cite:p:`1995:makhlouf_relation`:
 
 .. math::
 
-    dS = \left ( 1 - \left ( \frac{H_S}{C_G} \right )^2 \right )dR'.
+    dS = \left ( 1 - \left ( \frac{H_s}{C_g} \right )^2 \right )dR'.
 
 By integrating this equation over the time step:
 

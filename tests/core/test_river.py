@@ -44,9 +44,9 @@ class TestRiverParameters(unittest.TestCase):
             "weight": float,
             "obslim": list,
         }
+        foo = RiverParameters(**self.refs)
         for key in RiverParameters._computed_attributes:
             with self.subTest(key):
-                foo = RiverParameters(**{key:self.refs[key]})
                 self.assertIsInstance(getattr(foo, key), instances[key])
     
     def test_properties_values(self):
@@ -74,6 +74,9 @@ class TestRiverParameters(unittest.TestCase):
         self.assertEqual(foo, foo_new)
 
     def test_bad_obslim(self):
-        with self.assertRaises(TypeError):
+        with self.assertRaises(ValueError):
             RiverParameters(obslim=[0.0, 0.0, 0.0])
+        river = RiverParameters()
+        with self.assertRaises(ValueError):
+            river.obslim = [0.0, 0.0, 0.0]
 

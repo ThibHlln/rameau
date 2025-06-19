@@ -41,7 +41,7 @@ def _parse_file(filepath, extension, version):
         os.path.join(
             os.path.dirname(__file__),
             "gardenia_converters",
-            f"gardenia+{extension}+v{version}-to-v9.csv"
+            f"gardenia+{extension}+v{version}-to-rameau.csv"
         ),
         delimiter='\t', encoding='cp1252', keep_default_na=False,
         header=0, skiprows=[1, 2]
@@ -54,7 +54,7 @@ def _parse_file(filepath, extension, version):
     for i, row in df.iterrows():
         # assign TOML endpoint(s) directly matching RGA/GAR value(s)
         if row['eval']:
-            key_paths = row['v9'].split(',')
+            key_paths = row['rameau'].split(',')
             indices = row['index'].split(',')
             evaluations = row['eval'].split('#')
 

@@ -19,7 +19,7 @@
 Rameau simulations
 """
 import os
-from typing import Literal, List, Optional
+from typing import Literal, List, Optional 
 from collections import defaultdict
 import pandas as pd
 import numpy as np
@@ -38,29 +38,32 @@ from rameau.core.states import StatesCollection
 from rameau.core.inputs import InputCollection
 
 from rameau.core._utils import wrap_property, _check_literal, _get_datetime
+from rameau.core._descriptor import _GetDerivedTypeDecriptor
+
 
 class Simulation():
     """rameau simulations."""
     _c_class = CSimulation
     _metrics_riv_keys_meths = {
-        "nse": "getNSE",
-        "kge": "getKGE",
-        "kge_2012": "getKGE_2012",
-        "nse_sqrt": "getNSESqrt",
-        "kge_sqrt": "getKGESqrt",
-        "kge_2012_sqrt": "getKGE_2012Sqrt",
-        "nse_log": "getNSELog",
-        "kge_log": "getKGELog",
-        "kge_2012_log": "getKGE_2012Log",
-        "ratio": "getRatio",
+        "nse": 0,
+        "kge": 1,
+        "kge_2012": 2,
+        "nse_sqrt": 3,
+        "kge_sqrt": 4,
+        "kge_2012_sqrt": 5,
+        "nse_log": 6,
+        "kge_log": 7,
+        "kge_2012_log": 8,
+        "ratio": 9,
     }
     _metrics_gw_keys_meths = {
-        "nse": "getNSE",
+        "nse": 0,
     }
     _variables_ids = {
         'output': {
             'riverflow': 0,
             'watertable': 1,
+            'riverpump_deficit': 17,
         },
         'budget': {
             'rainfall': 2,
@@ -77,14 +80,27 @@ class Simulation():
             'runoff_overflow': 13,
             'seepage': 14,
             'height_soil': 15,
-            'baseflow': 16,
-            'drainage': 17,
-            'exchanges_flow': 18,
-            'groundwater_overflow': 19,
-            'groundwater_state': 20,
-            'riverflow_local': 21,
+            'riverflow_local': 16,
+            'gw_unmet_pumping': 18,
+            'baseflow': 0,
+            'drainage': 1,
+            'exchanges_flow': 2,
+            'groundwater_overflow': 3,
+            'groundwater_state': 4,
         }
     }
+    _inputs: InputCollection = _GetDerivedTypeDecriptor(
+        0, InputCollection
+    ) # type: ignore
+    simulation_settings: SimulationSettings = _GetDerivedTypeDecriptor(
+        0, SimulationSettings
+    ) # type: ignore
+    output_settings: OutputSettings = _GetDerivedTypeDecriptor(
+        0, OutputSettings
+    ) # type: ignore
+    tree: Tree = _GetDerivedTypeDecriptor(
+        0, Tree
+    ) # type: ignore
 
     def __init__(self) -> None: 
         self._m = self._c_class()
@@ -142,7 +158,7 @@ class Simulation():
             index = self._set_columns(header_type)
             for i in range(len(self.tree.connection)):
                 for key, value in columns.items():
-                    data[key].append(getattr(scores[i], value)())
+                    data[key].append(scores[i].getFloat(value))
             df = pd.DataFrame(data, index=index).T
             df.index.name = "metrics"
             df.columns.name = "watersheds"
@@ -222,11 +238,6 @@ class Simulation():
             getattr(self._inputs, variable), header_type, True
         )
 
-    @property
-    @wrap_property(InputCollection)
-    def _inputs(self):
-        return self._m.getInputs()
-
     def get_output(
         self,
         variable: Literal["riverflow", "watertable"] = 'riverflow',
@@ -256,7 +267,7 @@ class Simulation():
         id_ = self._variables_ids['output'][variable]
 
         return self._output_to_dataframe(
-            self._m.getOutputs().getVariable(id_, 1).getData(), header_type
+            self._m.getOutputs().getVariable(id_).getData(), header_type
         )
 
     def get_budget(
@@ -297,33 +308,49 @@ class Simulation():
 
         # gather budget variables into a single dataframe
         for variable, id_ in variables2.items():
-            def get_variable(var, res):
-                d = self._output_to_dataframe(
-                    self._m.getOutputs().getVariable(id_, res).getData(),
-                    header_type
-                )
-                # turn variable dataframe columns into multiindex
-                d = pd.concat(
-                    [d], keys=[var], names=['variables'], axis=1
-                )
-                return d
-
             if variable in [
                     'baseflow', 'drainage', 'exchanges_flow',
                     'groundwater_overflow', 'groundwater_state'
             ]:
-                for k in range(1, n_gw_res + 1):
+                for k in range(0, n_gw_res):
                     df = pd.concat(
-                        [df, get_variable(f'{variable}#{k}', k)],
+                        [
+                            df,
+                            self._get_vector_variable(
+                                f'{variable}#{k}', k, id_, header_type
+                            )
+                        ],
                         axis=1
                     )
             else:
                 df = pd.concat(
-                    [df, get_variable(variable, 1)],
+                    [df, self._get_variable(variable, id_, header_type)],
                     axis=1
                 )
 
         return df.reorder_levels(['watersheds', 'variables'], axis=1)
+
+    def _get_variable(self, var, id_, header_type):
+        d = self._output_to_dataframe(
+            self._m.getOutputs().getVariable(id_).getData(),
+            header_type
+        )
+        # turn variable dataframe columns into multiindex
+        d = pd.concat(
+            [d], keys=[var], names=['variables'], axis=1
+        )
+        return d
+
+    def _get_vector_variable(self, var, res, id_, header_type):
+        d = self._output_to_dataframe(
+            self._m.getOutputs().getVectorVariable(id_)[res].getData(),
+            header_type
+        )
+        # turn variable dataframe columns into multiindex
+        d = pd.concat(
+            [d], keys=[var], names=['variables'], axis=1
+        )
+        return d
 
     def get_metrics(
         self,
@@ -412,24 +439,9 @@ class Simulation():
         self._m.setStates(states._m, timestep, only_levels)
 
     @property
-    @wrap_property(Tree)
-    def tree(self) -> Tree:
-        return self._m.getTree()
-
-    @property
     @wrap_property(StatesCollection)
     def final_states(self) -> StatesCollection:
         return self._m.getOutputs().getFinalStates()
-
-    @property
-    @wrap_property(SimulationSettings)
-    def simulation_settings(self) -> SimulationSettings:
-        return self._m.getSimulationSettings()
-
-    @property
-    @wrap_property(OutputSettings)
-    def output_settings(self) -> OutputSettings:
-        return self._m.getOutputSettings()
 
     def to_toml(self, path: str) -> None:
         """
@@ -440,11 +452,13 @@ class Simulation():
         path: `str`
             TOML file path.
         """
-        self._m.to_toml(
+        err = self._m.to_toml(
             path,
             self._optimization_settings._m,
             self._forecast_settings._m
         )
+        if err.getInt(0) != 0:
+            raise RuntimeError(err.getString(0))
     
     def _prepare_write_output(self, path, kwargs):
         path = f"{path}/outputs-{self.simulation_settings.name}"
@@ -482,12 +496,15 @@ class Simulation():
             self._forecast_settings._m,
             output_opt._m
         )
-        if err.getStat() != 0:
-            raise RuntimeError(err.getMessage())
+        if err.getInt(0) != 0:
+            raise RuntimeError(err.getString(0))
 
 class OptiSimulation(Simulation):
     """rameau optimization simulation."""
     _c_class = COptiSimulation
+    optimization_settings : OptimizationSettings = _GetDerivedTypeDecriptor(
+        4, OptimizationSettings
+    ) # type: ignore
 
     def __init__(self) -> None: 
         super().__init__()
@@ -531,13 +548,8 @@ class OptiSimulation(Simulation):
             self._forecast_settings._m,
             output_opt._m
         )
-        if err.getStat() != 0:
-            raise RuntimeError(err.getMessage())
-
-    @property
-    @wrap_property(OptimizationSettings)
-    def optimization_settings(self) -> OptimizationSettings:
-        return self._m.getOptimizationSettings()
+        if err.getInt(0) != 0:
+            raise RuntimeError(err.getString(0))
 
 class ForecastSimulation(OptiSimulation):
     """rameau forecast simulation."""
@@ -549,14 +561,13 @@ class ForecastSimulation(OptiSimulation):
             'watertable': 1,
         }
     }
+    forecast_settings: ForecastSettings = _GetDerivedTypeDecriptor(
+        3, ForecastSettings
+    ) # type: ignore
+
 
     def __init__(self) -> None: 
         self._m = CForecastSimulation()
-
-    @property
-    @wrap_property(ForecastSettings)
-    def forecast_settings(self) -> ForecastSettings:
-        return self._m.getForecastSettings()
 
     def get_forecast_output(
         self,
@@ -613,7 +624,7 @@ class ForecastSimulation(OptiSimulation):
 
         data = self._output_to_dataframe(
             self._m.getOutputs()
-                .getVariable(self._variables_ids['output'][variable], 1)
+                .getVariable(self._variables_ids['output'][variable])
                 .getData(),
             header_type
         )
@@ -637,5 +648,5 @@ class ForecastSimulation(OptiSimulation):
             self.forecast_settings._m,
             self.output_settings._m
         )
-        if err.getStat() != 0:
-            raise RuntimeError(err.getMessage())
+        if err.getInt(0) != 0:
+            raise RuntimeError(err.getString(0))

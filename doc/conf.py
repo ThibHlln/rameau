@@ -8,15 +8,14 @@
 
 # -- Project information -----------------------------------------------------
 # https://www.sphinx-doc.org/en/master/usage/configuration.html#project-information
-
 import sys
-sys.path.insert(0, "/home/vergnes/rameau/build-install/usr/lib/python3/dist-packages/")
-
+sys.path.insert(0, "/home/vergnes/rameau/build-install/usr/lib/python3/dist-packages")
+import rameau as rm
 project = 'rameau'
 copyright = '2025, BRGM'
 author = 'J.-P. Vergnes, T. Hallouin'
-release = '0.0.6'
-version = '0.0.6'
+release = rm.__version__
+version = rm.__version__
 
 # -- General configuration ---------------------------------------------------
 # https://www.sphinx-doc.org/en/master/usage/configuration.html#general-configuration

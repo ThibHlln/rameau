@@ -19,7 +19,7 @@ module mod_simulation_settings
     use datetime_module
     use mod_spinup_settings
     use mod_output_settings
-    use serde_error
+    use tomlf_error, only : toml_error, make_error
     use mod_my_date
 
     implicit none
@@ -52,13 +52,13 @@ contains
     subroutine config_simulation_settings(self, dates, error)
         class(simulation_settings), intent(inout) :: self
         integer(i8), intent(in) :: dates(:)
-        type(error_type), allocatable, intent(out) :: error
+        type(toml_error), allocatable, intent(out) :: error
 
         ! Check consistency of starting_date
         if (self%starting_date%date_sec /= huge(ii)) then
             self%istarting_date = findloc(dates, self%starting_date%date_sec, dim=1)
             if (self%istarting_date == 0) then
-                call fatal_error( &
+                call make_error( &
                     error, "Starting date not in input dates" &
                 )
                 return

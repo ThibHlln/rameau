@@ -58,6 +58,11 @@
 .. Maximum snow retention (%)
 .. |rm| replace:: :math:`r_m`
 
+.. Pumping river coefficient (-)
+.. |Cpr| replace:: :math:`C_p^r`
+.. Pumping groundwater coefficient (-)
+.. |Cpg| replace:: :math:`C_p^g`
+
 .. Rainfall (mm)
 .. |R| replace:: :math:`R`
 .. PET (mm)

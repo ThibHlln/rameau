@@ -27,6 +27,7 @@ import pandas as pd
 from rameau.wrapper import CInput, CDatetime_f
 from rameau.core._abstract_wrapper import AbstractWrapper
 from rameau.core._utils import _get_datetime
+from rameau.core._descriptor import _FloatDescriptor
 
 class Input(AbstractWrapper):
     """Input wrapping data time series as a two-dimensional numpy array
@@ -52,13 +53,14 @@ class Input(AbstractWrapper):
     """
     _computed_attributes = "data", "dates", "nodata"
     _c_class = CInput
+    nodata: float = _FloatDescriptor(0, "Missing data value.") #type: ignore
 
     def __init__(
-            self,
-            data: Union[np.ndarray[float], np.ndarray[float, float]],
-            dates: Optional[pd.DatetimeIndex] = None,
-            nodata: float = 1e+20
-        ) -> None: 
+        self,
+        data: Union[np.ndarray[float], np.ndarray[float, float]],
+        dates: Optional[pd.DatetimeIndex] = None,
+        nodata: float = 1e+20
+    ) -> None: 
         self._init_c()
 
         self.nodata = float(nodata)
@@ -77,20 +79,6 @@ class Input(AbstractWrapper):
             raise ValueError("Incoherent shapes between dates and data.")
 
         self.dates = dates
-    
-    @property
-    def nodata(self) -> float:
-        """Missing data value.
-
-        Returns
-        -------
-        `float`
-        """
-        return self._m.getNodata()
-
-    @nodata.setter
-    def nodata(self, v: float) -> None:
-        self._m.setNodata(v)
 
     @property
     def dates(self) -> pd.DatetimeIndex:
@@ -101,7 +89,7 @@ class Input(AbstractWrapper):
         `float`
         """
         dates = []
-        for date_f in self._m.getDates():
+        for date_f in self._m.getVectorDates(0):
             dates.append(self._get_date(date_f.getDatetime()))
         return pd.DatetimeIndex(dates)
     
@@ -116,7 +104,7 @@ class Input(AbstractWrapper):
             a = CDatetime_f()
             a.setDatetime(self._set_dict_date(date))
             dates.append(a)
-        self._m.setDates(dates)
+        self._m.setVectorDates(dates, 0)
 
     def _set_dict_date(self, v):
         return {

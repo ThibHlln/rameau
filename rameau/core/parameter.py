@@ -20,6 +20,9 @@ Physical parameter.
 
 from rameau.wrapper import CParameter
 
+from rameau.core._descriptor import (
+    _FloatDescriptor, _IntDescriptor, _BoolDescriptor
+)
 from rameau.core._abstract_wrapper import AbstractWrapper
 
 class Parameter(AbstractWrapper):
@@ -58,6 +61,11 @@ class Parameter(AbstractWrapper):
 
     _computed_attributes = 'value', 'opti', 'lower', 'upper', 'sameas'
     _c_class = CParameter
+    value: float = _FloatDescriptor(0) # type: ignore
+    lower: float = _FloatDescriptor(1) # type: ignore
+    upper: float = _FloatDescriptor(2) # type: ignore
+    sameas: int = _IntDescriptor(0) # type: ignore
+    opti: bool = _BoolDescriptor(0) # type: ignore
 
     def __init__(
         self,
@@ -73,43 +81,3 @@ class Parameter(AbstractWrapper):
         self.lower = lower
         self.upper = upper
         self.sameas = sameas
-    
-    @property
-    def value(self) -> float:
-        return self._m.value
-    
-    @value.setter
-    def value(self, v: float):
-        self._m.value = float(v)
-
-    @property
-    def lower(self) -> float:
-        return self._m.lower
-    
-    @lower.setter
-    def lower(self, v) -> None:
-        self._m.lower = float(v)
-
-    @property
-    def upper(self) -> float:
-        return self._m.upper
-    
-    @upper.setter
-    def upper(self, v) -> None:
-        self._m.upper = float(v)
-
-    @property
-    def opti(self) -> bool:
-        return self._m.opti
-    
-    @opti.setter
-    def opti(self, v) -> None:
-        self._m.opti = v
-
-    @property
-    def sameas(self) -> int:
-        return self._m.sameas
-    
-    @sameas.setter
-    def sameas(self, v) -> None:
-        self._m.sameas = int(v)

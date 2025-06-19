@@ -15,8 +15,8 @@
 ! Rameau. If not, see <https://www.gnu.org/licenses/>.
 !
 module mod_input_collection
-    use stdlib_kinds, only: i4 => int32, i8 => int64
-    use serde_error
+    use stdlib_kinds, only : i4 => int32, i8 => int64
+    use tomlf_error, only : toml_error, make_error
     use mod_tree
     use mod_input
     use mod_files
@@ -38,7 +38,7 @@ module mod_input_collection
         type(input) :: groundwaterobs
         type(input) :: groundwaterpumping
         integer :: deltat
-        type(error_type), allocatable :: error
+        type(toml_error), allocatable :: error
     contains
         procedure :: init => init_input_collection
         procedure, private :: allocate_meteo_input
@@ -224,7 +224,7 @@ contains
     subroutine read_meteo_from_files(self, filenames, error)
         class(input_collection), intent(inout) :: self
         type(files), intent(in) :: filenames
-        type(error_type), allocatable, intent(out) :: error
+        type(toml_error), allocatable, intent(out) :: error
         
         if (trim(filenames%rainfall) /= "") then
             call self%read_input_from_file( &
@@ -257,22 +257,22 @@ contains
 
     subroutine check_required_field(self, error)
         class(input_collection), intent(inout) :: self
-        type(error_type), allocatable, intent(out) :: error
+        type(toml_error), allocatable, intent(out) :: error
 
         if (.not. allocated(self%rainfall%data)) then
-            call fatal_error(error, "Rainfall required.")
+            call make_error(error, "Rainfall required.")
             return
         endif
 
         if (.not. allocated(self%pet%data)) then
-            call fatal_error(error, "PET required.")
+            call make_error(error, "PET required.")
             return
         endif
     end subroutine
 
     subroutine check_meteo_size(self, error)
         class(input_collection), intent(inout) :: self
-        type(error_type), allocatable, intent(out) :: error
+        type(toml_error), allocatable, intent(out) :: error
 
         if (allocated(self%pet)) then
             if (allocated(self%pet%data)) then
@@ -283,15 +283,23 @@ contains
 
         if (allocated(self%snow)) then
             if (allocated(self%snow%data)) then
-                call self%check_size(self%snow, error)
-                if (allocated(error)) return
+                if (size(self%snow%data) == 0) then
+                    deallocate(self%snow%data)
+                else
+                    call self%check_size(self%snow, error)
+                    if (allocated(error)) return
+                endif
             endif
         endif
 
         if (allocated(self%temperature)) then
             if (allocated(self%temperature%data)) then
-                call self%check_size(self%temperature, error)
-                if (allocated(error)) return
+                if (size(self%temperature%data) == 0) then
+                    deallocate(self%temperature%data)
+                else
+                    call self%check_size(self%temperature, error)
+                    if (allocated(error)) return
+                endif
             endif
         endif
     end subroutine
@@ -302,32 +310,48 @@ contains
         type(input) :: field
 
         if (allocated(self%riverobs%data)) then
-            call self%adjust_size(self%riverobs, field)
-            self%riverobs = field
+            if (size(self%riverobs%data) == 0) then
+                deallocate(self%riverobs%data)
+            else
+                call self%adjust_size(self%riverobs, field)
+                self%riverobs = field
+            endif
         endif
 
         if (allocated(self%riverpumping%data)) then
-            call self%adjust_size(self%riverpumping, field)
-            where(field%data == field%nodata) field%data = 0.0
-            self%riverpumping = field
+            if (size(self%riverpumping%data) == 0) then
+                deallocate(self%riverpumping%data)
+            else
+                call self%adjust_size(self%riverpumping, field)
+                where(field%data == field%nodata) field%data = 0.0
+                self%riverpumping = field
+            endif
         endif
 
         if (allocated(self%groundwaterobs%data)) then
-            call self%adjust_size(self%groundwaterobs, field)
-            self%groundwaterobs = field
+            if (size(self%groundwaterobs%data) == 0) then
+                deallocate(self%groundwaterobs%data)
+            else
+                call self%adjust_size(self%groundwaterobs, field)
+                self%groundwaterobs = field
+            endif
         endif
 
         if (allocated(self%groundwaterpumping%data)) then
-            call self%adjust_size(self%groundwaterpumping, field)
-            where(field%data == field%nodata) field%data = 0.0
-            self%groundwaterpumping = field
+            if (size(self%groundwaterpumping%data) == 0) then
+                deallocate(self%groundwaterpumping%data)
+            else
+                call self%adjust_size(self%groundwaterpumping, field)
+                where(field%data == field%nodata) field%data = 0.0
+                self%groundwaterpumping = field
+            endif
         endif
     end subroutine
 
     subroutine read_observation_from_files(self, filenames, error)
         class(input_collection), intent(inout) :: self
         type(files), intent(in) :: filenames
-        type(error_type), allocatable, intent(out) :: error
+        type(toml_error), allocatable, intent(out) :: error
 
         if (trim(filenames%riverobs) /= "") then
             call self%read_input_from_file( &
@@ -364,7 +388,7 @@ contains
         class(input_collection), intent(inout) :: self
         class(input), intent(inout) :: myinput
         character(len=*), intent(in) :: file
-        type(error_type), allocatable, intent(out) :: error
+        type(toml_error), allocatable, intent(out) :: error
 
         call myinput%init( &
             self%fmt%starting_date, &
@@ -378,7 +402,7 @@ contains
 
     subroutine set_deltat(self, error)
         class(input_collection), intent(inout) :: self
-        type(error_type), allocatable, intent(out) :: error
+        type(toml_error), allocatable, intent(out) :: error
 
         integer :: ntimestep
         integer(kind=i8), allocatable :: d(:)
@@ -396,7 +420,7 @@ contains
         endif
 
         if (.not. all(self%deltat == d)) then
-            call fatal_error(error, ("Variable timesteps not allowed."))
+            call make_error(error, ("Variable timesteps not allowed."))
             return
         endif
     end subroutine
@@ -447,7 +471,7 @@ contains
     subroutine check_size(self, field, error)
         class(input_collection), intent(inout) :: self
         class(input), intent(in) :: field
-        type(error_type), allocatable, intent(out) :: error
+        type(toml_error), allocatable, intent(out) :: error
 
         logical, allocatable :: mask(:)
         character(len=256) :: label
@@ -457,14 +481,14 @@ contains
         write(label, *) 'Inconsistent dates between meteorological inputs.'
 
         if (size(self%rainfall%dates) /= size(field%dates)) then
-            call fatal_error(error, trim(label))
+            call make_error(error, trim(label))
             return
         endif
 
         mask(:) = .false.
         where(self%rainfall%dates%date_sec /= field%dates%date_sec) mask = .true.
         if (any(mask)) then
-            call fatal_error(error, trim(label))
+            call make_error(error, trim(label))
             return
         endif
     end subroutine
@@ -472,7 +496,7 @@ contains
     subroutine apply_meteo_weights(self, watershed_tree, error)
         class(input_collection), intent(inout) :: self
         type(tree), intent(in) :: watershed_tree
-        type(error_type), allocatable, intent(out) :: error
+        type(toml_error), allocatable, intent(out) :: error
 
         type(input) :: my_input
         
@@ -519,7 +543,7 @@ contains
         real, intent(in) :: arr(:, :)
         type(tree), intent(in) :: watershed_tree
         type(input), intent(inout) :: my_input
-        type(error_type), allocatable, intent(out) :: error
+        type(toml_error), allocatable, intent(out) :: error
 
         real, allocatable :: arr_corr(:)
         integer :: i, j
@@ -535,13 +559,12 @@ contains
                     (maxval(watershed_tree%watersheds(j)%meteo%zones) > size(arr, dim=2)) .or. &
                     (minval(watershed_tree%watersheds(j)%meteo%zones) < 1)) then
                         write(message, "(A, I0)") "Error in meteo.columns for watershed ", j
-                        print*, watershed_tree%watersheds(j)%meteo%zones
-                        call fatal_error(error, trim(message))
+                        call make_error(error, trim(message))
                         return
                 endif
                 if (size(watershed_tree%watersheds(j)%meteo%weights) /= size(watershed_tree%watersheds(j)%meteo%zones)) then
                         write(message, "(A, I0)") "Error in meteo.weights for watershed ", j
-                        call fatal_error(error, trim(message))
+                        call make_error(error, trim(message))
                         return
                 endif
                 arr_corr(j) = sum(arr(i, watershed_tree%watersheds(j)%meteo%zones) * &

@@ -52,11 +52,11 @@ module mod_model
         type(forecast_settings) :: fcast_opts
         type(optimization_settings) :: opti_opts
         type(output_settings) :: output_opts
-        type(error_type), allocatable :: error
+        type(toml_error), allocatable :: error
     contains
         procedure :: limit_observations
-        procedure :: load_from_toml => model_load_from_toml
-        procedure :: model_load_from_toml
+        procedure :: load_from_toml => from_toml
+        procedure, private :: from_toml
         procedure :: create_simulation
         procedure :: run_simulation
         procedure :: run_optimization
@@ -70,7 +70,7 @@ contains
         type(toml_context), intent(inout) :: context
         type(common_record), intent(inout) :: com
         type(watershed_record), intent(inout) :: bas
-        type(error_type), allocatable, intent(out) :: error
+        type(toml_error), allocatable, intent(out) :: error
 
         call com%check_table(trim(file_toml), error)
         if (allocated(error)) return
@@ -139,10 +139,10 @@ contains
         endif
     end subroutine
 
-    subroutine model_load_from_toml(self, file_toml, error)
+    subroutine from_toml(self, file_toml, error)
         class(model), intent(inout) :: self
         character(len=*), intent(in) :: file_toml
-        type(error_type), allocatable, intent(out) :: error
+        type(toml_error), allocatable, intent(out) :: error
 
         type(common_record) :: com
         type(watershed_record) :: bas
@@ -212,7 +212,7 @@ contains
     subroutine create_simulation(self, sim, error, sim_opt)
         class(model), intent(inout) :: self
         class(simulation), intent(out) :: sim
-        type(error_type), allocatable, intent(out) :: error
+        type(toml_error), allocatable, intent(out) :: error
         type(simulation_settings), intent(in), optional :: sim_opt
 
         type(simulation_settings) :: sim_opt2
@@ -234,7 +234,7 @@ contains
     subroutine run_simulation(self, sim, error, sim_opt)
         class(model), intent(inout) :: self
         class(simulation), intent(out) :: sim
-        type(error_type), allocatable, intent(out) :: error
+        type(toml_error), allocatable, intent(out) :: error
         type(simulation_settings), intent(in), optional :: sim_opt
 
         type(simulation_settings) :: sim_opt2
@@ -260,7 +260,7 @@ contains
         !! (Rosenbrock, 1960)
         class(model), intent(inout) :: self
         class(simulation), intent(out) :: sim
-        type(error_type), allocatable, intent(out) :: error
+        type(toml_error), allocatable, intent(out) :: error
         type(optimization_settings), intent(in), optional :: opt
 
         type(optimization_settings) :: opt2
@@ -288,12 +288,14 @@ contains
 
     subroutine run_forecast(self, sim, error, fcast)
         class(model), intent(inout) :: self
-        class(simulation), intent(out) :: sim
-        type(error_type), allocatable, intent(out) :: error
+        class(simulation), intent(inout) :: sim
+        type(toml_error), allocatable, intent(out) :: error
         type(forecast_settings), intent(in), optional :: fcast
 
         type(forecast_settings) :: fcast2
         type(states_collection) :: statesc
+
+        real, allocatable :: val(:, :)
 
         if (present(fcast)) then
             fcast2 = fcast ! provided
@@ -311,11 +313,30 @@ contains
             )
             if (allocated(error)) return
 
+            ! If optimization of halflife parameter
+            associate(w => sim%watershed_tree%watersheds)
+            if ( &
+                (any(w%forecast%river%halflife_estimation) .or. &
+                any(w%forecast%groundwater%halflife_estimation)) &
+                .and. (sim%fcast%correction == 'halflife') &
+            ) then
+                ! Size 2 for 2nd dimension for river flows and groundwater levels
+                allocate(val(sim%watershed_tree%nwatershed, 2))
+                call sim%main_optim(val, error)
+                if (allocated(error)) return
+
+                where(w%forecast%river%halflife_estimation) &
+                    w%forecast%river%halflife = val(:, 1)
+                where(w%forecast%groundwater%halflife_estimation) &
+                    w%forecast%groundwater%halflife = val(:, 2)
+            end if
+            end associate
+
+            ! Resume forecast
             call sim%get_emission_states(statesc)
             call sim%emit_ensemble_forecast(statesc)
             call sim%output_correction()
         end select
     end subroutine
-
 end module
 

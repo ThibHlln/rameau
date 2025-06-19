@@ -24,7 +24,8 @@ from rameau.wrapper import CForecastCorrection
 
 from rameau.core.forecast import ForecastParameter
 from rameau.core._abstract_wrapper import AbstractWrapper
-from rameau.core._utils import _build_type, wrap_property
+from rameau.core._utils import _build_type
+from rameau.core._descriptor import _DerivedTypeDecriptor
 
 class ForecastCorrection(AbstractWrapper):
     """Parameters for assimilation schemes or output correction methods
@@ -46,6 +47,14 @@ class ForecastCorrection(AbstractWrapper):
 
     _computed_attributes = 'river', 'groundwater'
     _c_class = CForecastCorrection
+    river: ForecastParameter = _DerivedTypeDecriptor(
+        0, ForecastParameter,
+        doc="Forecast correction parameters for river flows."
+    ) # type: ignore
+    groundwater: ForecastParameter = _DerivedTypeDecriptor(
+        1, ForecastParameter,
+        doc="Forecast correction parameters for groundwater levels."
+    ) # type: ignore
 
     def __init__(
             self,
@@ -62,37 +71,3 @@ class ForecastCorrection(AbstractWrapper):
             self.groundwater = _build_type(groundwater, ForecastParameter)
         else:
             self.groundwater = ForecastParameter()
-        
-    @property
-    @wrap_property(ForecastParameter)
-    def river(self) -> ForecastParameter:
-        """Forecast correction parameters for river flows.
-
-        Returns
-        -------
-        `ForecastParameter`
-        """
-        return self._m.getRiver()
-
-    @river.setter
-    def river(self, v: ForecastParameter) -> None:
-        self._m.setRiver(v._m)
-    
-    @property
-    @wrap_property(ForecastParameter)
-    def groundwater(self) -> ForecastParameter:
-        """Forecast correction parameters for groundwater levels.
-
-        Returns
-        -------
-        `ForecastParameter`
-        """
-        return self._m.getGroundwater()
-
-    @groundwater.setter
-    def groundwater(self, v: ForecastParameter) -> None:
-        self._m.setGroundwater(v._m)
-
-
-
-    

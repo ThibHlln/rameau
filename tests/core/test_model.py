@@ -126,11 +126,12 @@ method = "all"
 river_objective_function = "nse"
 verbose = false
 [watershed.all]
-name = ""
 is_confluence = false
 meteo.weights = [ 1.00000 ]
 forecast.river.halflife = 0.00000
+forecast.river.halflife_estimation = false
 forecast.groundwater.halflife = 0.00000
+forecast.groundwater.halflife_estimation = false
 correction.area = { value = 1.00000, lower = 0.00100, upper = 7.00000, opti = false, sameas = 0 }
 correction.rainfall = { value = 0.00000, lower = -10.00000, upper = 10.00000, opti = false, sameas = 0 }
 correction.pet = { value = 0.00000, lower = -15.00000, upper = 15.00000, opti = false, sameas = 0 }
@@ -143,22 +144,28 @@ river.propagation_time = { value = 0.00000, lower = 0.00000, upper = 45.00000, o
 thornthwaite.capacity = { value = 0.30000, lower = 0.10000, upper = 0.30000, opti = false, sameas = 0 }
 progressive.pet_decrease = false
 progressive.capacity = { value = 150.00000, lower = 0.00000, upper = 650.00000, opti = false, sameas = 0 }
-transfer.runsee = { value = 100.00000, lower = 1.00000, upper = 9.9990000000000000E+3, opti = false, sameas = 0 }
+transfer.runsee = { value = 100.00000, lower = 1.00000, upper = 9.99900E+3, opti = false, sameas = 0 }
 transfer.halflife = { value = 0.20000, lower = 0.10000, upper = 0.30000, opti = true, sameas = 0 }
 transfer.overflow.loss = "no"
-transfer.overflow.threshold = { value = 0.00000, lower = 0.00000, upper = 9.9990000000000000E+3, opti = false, sameas = 0 }
+transfer.overflow.threshold = { value = 0.00000, lower = 0.00000, upper = 9.99900E+3, opti = false, sameas = 0 }
 transfer.overflow.halflife = { value = 0.00000, lower = 0.00100, upper = 20.00000, opti = false, sameas = 0 }
 groundwater.weight = 0.00000
 groundwater.obslim = [ 0.00000, 0.00000 ]
-groundwater.observed_reservoir = 1
+groundwater.observed_reservoir = 2
+groundwater.direct_reservoir_pumping = false
 groundwater.base_level = { value = 0.00000, opti = false }
 groundwater.storage.regression = false
 groundwater.storage.coefficient = { value = 0.20000, lower = 0.10000, upper = 0.30000, opti = true, sameas = 0 }
 groundwater.1.halflife_baseflow = { value = 0.30000, lower = 0.10000, upper = 0.30000, opti = false, sameas = 0 }
 groundwater.1.halflife_drainage = { value = 0.00000, lower = 0.05000, upper = 50.00000, opti = false, sameas = 0 }
 groundwater.1.exchanges = { value = 0.00000, lower = -20.00000, upper = 20.00000, opti = false, sameas = 0 }
-groundwater.1.overflow.threshold = { value = 0.00000, lower = 0.00000, upper = 9.9990000000000000E+3, opti = false, sameas = 0 }
+groundwater.1.overflow.threshold = { value = 0.00000, lower = 0.00000, upper = 9.99900E+3, opti = false, sameas = 0 }
 groundwater.1.overflow.halflife = { value = 0.00000, lower = 0.00100, upper = 20.00000, opti = false, sameas = 0 }
+groundwater.2.halflife_baseflow = { value = 0.30000, lower = 0.10000, upper = 0.30000, opti = false, sameas = 0 }
+groundwater.2.halflife_drainage = { value = 0.00000, lower = 0.05000, upper = 50.00000, opti = false, sameas = 0 }
+groundwater.2.exchanges = { value = 0.00000, lower = -20.00000, upper = 20.00000, opti = false, sameas = 0 }
+groundwater.2.overflow.threshold = { value = 0.00000, lower = 0.00000, upper = 9.99900E+3, opti = false, sameas = 0 }
+groundwater.2.overflow.halflife = { value = 0.00000, lower = 0.00100, upper = 20.00000, opti = false, sameas = 0 }
 snow.correction.temperature = { value = 0.00000, lower = -20.00000, upper = 20.00000, opti = false, sameas = 0 }
 snow.correction.pet = { value = 0.00000, lower = -20.00000, upper = 20.00000, opti = false, sameas = 0 }
 snow.correction.rainfall = { value = 0.00000, lower = 0.00100, upper = 20.00000, opti = false, sameas = 0 }
@@ -173,9 +180,11 @@ pumping.groundwater.coefficient = { value = 1.00000, opti = false }
 pumping.groundwater.halflife_rise = { value = 0.00000, lower = 0.05000, upper = 10.00000, opti = false, sameas = 0 }
 pumping.groundwater.halflife_fall = { value = 0.00000, lower = 0.05000, upper = 15.00000, opti = false, sameas = 0 }
 [watershed.1]
+name = "Watershed 1"
 meteo.columns = [ 1 ]
 river.area = { value = 0.10000 }
 [watershed.2]
+name = "Watershed 2"
 meteo.columns = [ 2 ]
 river.area = { value = 0.20000 }
 """
@@ -327,8 +336,12 @@ class TestSimulation(unittest.TestCase):
             "thornthwaite_reservoir": ThornthwaiteReservoir(capacity=cls.ref2),
             "transfer_reservoir": TransferReservoir(halflife=cls.ref),
             "groundwater": GroundwaterParameters(
-                reservoirs=[GroundwaterReservoir(halflife_baseflow=cls.ref2)],
-                storage=StorageParameters(coefficient=cls.ref)
+                reservoirs=[
+                    GroundwaterReservoir(halflife_baseflow=cls.ref2),
+                    GroundwaterReservoir(halflife_baseflow=cls.ref2)
+                ],
+                storage=StorageParameters(coefficient=cls.ref),
+                observed_reservoir=2
             ),
         }
         watershed1 = Watershed(**watershed_keys)
@@ -389,7 +402,7 @@ class TestSimulation(unittest.TestCase):
         sim = self.model.run_simulation()
         data = sim.get_budget()
         self.assertIsInstance(data, pd.DataFrame)
-        self.assertEqual(data.shape, (3, 20 * 2))
+        self.assertEqual(data.shape, (3, 26 * 2))
 
     def test_get_metrics_riverflow(self):
         sim = self.model.run_simulation()

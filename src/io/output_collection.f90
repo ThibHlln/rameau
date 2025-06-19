@@ -15,7 +15,7 @@
 ! Rameau. If not, see <https://www.gnu.org/licenses/>.
 !
 module mod_output_collection
-    use serde_error
+    use tomlf_error, only : toml_error
 
     use datetime_module
 
@@ -48,6 +48,7 @@ module mod_output_collection
         type(output) :: runoff
         type(output) :: runoff_overflow
         type(output) :: seepage
+        type(output) :: gw_unmet_pump
         type(output) :: h_soil
 
         type(output) :: riverflow_local
@@ -109,6 +110,7 @@ contains
         call self%runoff%init(ntimestep,nwatershed)
         call self%runoff_overflow%init(ntimestep, nwatershed)
         call self%seepage%init(ntimestep, nwatershed)
+        call self%gw_unmet_pump%init(ntimestep, nwatershed)
         call self%h_soil%init(ntimestep, nwatershed)
 
         call self%riverflow%init(ntimestep, nwatershed)
@@ -176,6 +178,7 @@ contains
         self%runoff%data = 0.0
         self%runoff_overflow%data = 0.0
         self%seepage%data = 0.0
+        self%gw_unmet_pump%data = 0.0
         self%h_soil%data = 0.0
 
         self%riverflow%data = 0.0
@@ -455,7 +458,7 @@ contains
         character(len=64) :: fmt
         real, allocatable :: record(:)
 
-        n = 13
+        n = 14
         ngw = 5
         allocate(header(n + 1 + ngw * watershed_tree%ngw_reservoir))
         allocate(record(n + ngw * watershed_tree%ngw_reservoir))
@@ -481,6 +484,7 @@ contains
         header(12) = "Soil_overflow"
         header(13) = "Soil_seepage"
         header(14) = "H_soil"
+        header(15) = "GW_unmet_pump"
         do i = 1, watershed_tree%ngw_reservoir
             do j = 1, ngw
                 write(header(1 + n +  (i - 1) * ngw + j), "(A, I0)") trim(gw_header(j)), i
@@ -514,6 +518,7 @@ contains
                 record(11) = self%runoff_overflow%data(j, i)
                 record(12) = self%seepage%data(j, i)
                 record(13) = self%h_soil%data(j, i)
+                record(14) = self%gw_unmet_pump%data(j, i)
                 do k = 1, watershed_tree%ngw_reservoir
                     record(n + (k - 1) * ngw + 1) = self%baseflow(k)%data(j, i)
                     record(n + (k - 1) * ngw + 2) = self%drainage(k)%data(j, i)

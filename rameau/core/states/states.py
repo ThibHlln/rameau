@@ -20,7 +20,7 @@ Model states.
 
 from __future__ import annotations
 from rameau.wrapper import CStates
-from rameau.core._utils import _FloatDescriptor
+from rameau.core._descriptor import _FloatDescriptor, _VectorDescriptor
 
 from rameau.core._abstract_wrapper import AbstractWrapper
 
@@ -79,15 +79,18 @@ class States(AbstractWrapper):
         "q_local", "q_outlet"
     )
     _c_class = CStates
-    h_thornthwaite: float = _FloatDescriptor(0)
-    h_progressive: float  = _FloatDescriptor(1)
-    h_transfer: float  = _FloatDescriptor(2)
-    h_snow: float  = _FloatDescriptor(3)
-    r_snow: float  = _FloatDescriptor(4)
-    h_pump_riv: float  = _FloatDescriptor(5)
-    h_pump_gw: float  = _FloatDescriptor(6)
-    gm_pump_riv: float  = _FloatDescriptor(7)
-    gm_pump_gw: float  = _FloatDescriptor(8)
+    h_thornthwaite: float = _FloatDescriptor(0) #type: ignore
+    h_progressive: float  = _FloatDescriptor(1) #type: ignore
+    h_transfer: float  = _FloatDescriptor(2) #type: ignore
+    h_snow: float  = _FloatDescriptor(3) #type: ignore
+    r_snow: float  = _FloatDescriptor(4) #type: ignore
+    h_pump_riv: float  = _FloatDescriptor(5) #type: ignore
+    h_pump_gw: float  = _FloatDescriptor(6) #type: ignore
+    gm_pump_riv: float  = _FloatDescriptor(7) #type: ignore
+    gm_pump_gw: float  = _FloatDescriptor(8) #type: ignore
+    h_groundwater: list[float] = _VectorDescriptor(0, float) #type: ignore
+    q_local: list[float] = _VectorDescriptor(1, float) #type: ignore
+    q_outlet: list[float] = _VectorDescriptor(2, float) #type: ignore
 
     def __init__(
             self,
@@ -118,34 +121,3 @@ class States(AbstractWrapper):
         self.h_groundwater = h_groundwater
         self.q_local = q_local
         self.q_outlet = q_outlet
-    
-    @property
-    def h_groundwater(self) -> list[float]:
-        return self._m.getArray(0)
-
-    @h_groundwater.setter
-    def h_groundwater(self, v: list[float]) -> None:
-        if v:
-            self._m.setArray(v, 0)
-
-    @property
-    def q_local(self) -> list[float]:
-        return self._m.getArray(1)
-
-    @q_local.setter
-    def q_local(self, v: list[float]) -> None:
-        if v:
-            if len(v) < 2:
-                v = [0 for i in range(2 - len(v))] + v
-            self._m.setArray(v, 1)
-
-    @property
-    def q_outlet(self) -> list[float]:
-        return self._m.getArray(2)
-
-    @q_outlet.setter
-    def q_outlet(self, v: list[float]) -> None:
-        if v:
-            if len(v) < 2:
-                v = [0 for i in range(2 - len(v))] + v
-            self._m.setArray(v, 2)

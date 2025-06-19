@@ -24,8 +24,13 @@ import datetime
 from rameau.wrapper import CSimulationSettings
 
 from rameau.core._abstract_wrapper import AbstractWrapper
-from rameau.core._utils import _build_type, wrap_property, _get_datetime, _set_datetime
+from rameau.core._utils import _build_type
 from rameau.core.settings import SpinupSettings
+from rameau.core._descriptor import (
+    _DatetimeDescriptor,
+    _StrDescriptor,
+    _DerivedTypeDecriptor
+)
 
 class SimulationSettings(AbstractWrapper):
     """Simulation settings.
@@ -52,13 +57,21 @@ class SimulationSettings(AbstractWrapper):
 
     _computed_attributes = "name", "starting_date", "spinup_settings"
     _c_class = CSimulationSettings
+    name: str = _StrDescriptor(0, "Name of the simulation") #type: ignore
+    starting_date: datetime.datetime = _DatetimeDescriptor(
+        0, "Starting date of the simulation"
+    ) #type: ignore
+    spinup_settings: SpinupSettings = _DerivedTypeDecriptor(
+        0, SpinupSettings,
+        "Spinup settings of the simulation. See `SpinupSettings` for details."
+    ) #type: ignore
 
     def __init__(
-            self,
-            name: str = 'simulation',
-            starting_date: Optional[datetime.datetime] = None,
-            spinup_settings: Optional[Union[dict, SpinupSettings]] = None,
-        ) -> None: 
+        self,
+        name: str = 'simulation',
+        starting_date: Optional[datetime.datetime] = None,
+        spinup_settings: Optional[Union[dict, SpinupSettings]] = None,
+    ) -> None: 
         self._init_c()
 
         self.name = name
@@ -72,48 +85,3 @@ class SimulationSettings(AbstractWrapper):
             self.spinup_settings = _build_type(spinup_settings, SpinupSettings)
         else:
             self.spinup_settings = SpinupSettings()
-
-    @property
-    @_get_datetime
-    def starting_date(self) -> datetime.datetime:
-        """Starting date of the simulation.
-
-        Returns
-        -------
-        `datetime.datetime`
-        """
-        return self._m.getStartingDate()
-
-    @starting_date.setter
-    @_set_datetime
-    def starting_date(self, v: datetime.datetime) -> None:
-        self._m.setStartingDate(v)
-
-    @property
-    def name(self) -> str:
-        """Name of the simulation.
-
-        Returns
-        -------
-        `str`
-        """
-        return self._m.getName()
-
-    @name.setter
-    def name(self, v: str) -> None:
-        self._m.setName(v)
-
-    @property
-    @wrap_property(SpinupSettings)
-    def spinup_settings(self) -> SpinupSettings:
-        """Spinup settings of the simulation. See `SpinupSettings` for details.
-
-        Returns
-        -------
-        `SpinupSettings`
-        """
-        return self._m.getSpinupSettings()
-
-    @spinup_settings.setter
-    def spinup_settings(self, v: SpinupSettings) -> None:
-        self._m.setSpinupSettings(v._m)

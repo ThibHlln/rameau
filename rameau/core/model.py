@@ -47,15 +47,18 @@ from rameau.core.simulation import (
 from rameau.core._utils import _check_literal
 from rameau.core._abstract_wrapper import AbstractWrapper
 from rameau.core._utils import _build_type, wrap_property
+from rameau.core._descriptor import _DerivedTypeDecriptor
 
 from rameau._typing import MethodType, TransformationType, ObjFunctionType
 
+from copy import copy
+
 def overload_sim(method):
     @functools.wraps(method)
-    def factory(self):
-        sim = method(self)
-        sim._optimization_settings = self.optimization_settings
-        sim._forecast_settings = self.forecast_settings
+    def factory(self, *args, **kwargs):
+        sim = method(self, *args, **kwargs)
+        sim._optimization_settings = copy(self.optimization_settings)
+        sim._forecast_settings = copy(self.forecast_settings)
         return sim
     return factory
 
@@ -63,7 +66,7 @@ def overload_opti_sim(method):
     @functools.wraps(method)
     def factory(self, *args, **kwargs):
         sim = method(self, *args, **kwargs)
-        sim._forecast_settings = self.forecast_settings
+        sim._forecast_settings = copy(self.forecast_settings)
         return sim
     return factory
 
@@ -71,7 +74,7 @@ def overload_forecast_sim(method):
     @functools.wraps(method)
     def factory(self, *args, **kwargs):
         sim = method(self, *args, **kwargs)
-        sim._optimization_settings = self.optimization_settings
+        sim._optimization_settings = copy(self.optimization_settings)
         return sim
     return factory
 
@@ -141,6 +144,24 @@ class Model(AbstractWrapper):
         "output_settings"
     )
     _c_class = CModel
+    tree: Tree = _DerivedTypeDecriptor(
+        0, Tree, "Watershed connection tree of the model."
+    ) #type: ignore
+    simulation_settings: SimulationSettings = _DerivedTypeDecriptor(
+        0, SimulationSettings, "Settings related to a simulation run."
+    ) #type: ignore
+    optimization_settings: OptimizationSettings = _DerivedTypeDecriptor(
+        0, OptimizationSettings, "Settings related to an optimization run."
+    ) #type: ignore
+    forecast_settings: ForecastSettings = _DerivedTypeDecriptor(
+        0, ForecastSettings, "Settings related to an forecast run."
+    ) #type: ignore
+    output_settings: OutputSettings = _DerivedTypeDecriptor(
+        0, OutputSettings, "Settings related to simulation outputs."
+    ) #type: ignore
+    init_states: StatesCollection = _DerivedTypeDecriptor(
+        0, StatesCollection, "Model initial states."
+    ) #type: ignore
 
     def __init__(
         self,
@@ -213,8 +234,8 @@ class Model(AbstractWrapper):
                 kwargs2[key] = getattr(self.simulation_settings, key)
         opt = SimulationSettings(**kwargs2)
         sim, err = self._m.create_simulation(opt._m)
-        if err.getStat() != 0:
-            raise RuntimeError(err.getMessage())
+        if err.getInt(0) != 0:
+            raise RuntimeError(err.getString(0))
         return sim
     
     @overload_sim
@@ -258,8 +279,8 @@ class Model(AbstractWrapper):
                 kwargs[key] = getattr(self.simulation_settings, key)
         opt = SimulationSettings(**kwargs)
         sim, err = self._m.run_simulation(opt._m)
-        if err.getStat() != 0:
-            raise RuntimeError(err.getMessage())
+        if err.getInt(0) != 0:
+            raise RuntimeError(err.getString(0))
         return sim
 
     @overload_opti_sim
@@ -269,9 +290,9 @@ class Model(AbstractWrapper):
         maxit: Optional[int] = None,
         starting_date: Optional[datetime.datetime] = None,
         ending_date: Optional[datetime.datetime] = None,
-        method: MethodType = None,
-        transformation: TransformationType = None,
-        river_objective_function: ObjFunctionType = None,
+        method: Optional[MethodType] = None,
+        transformation: Optional[TransformationType] = None,
+        river_objective_function: Optional[ObjFunctionType] = None,
         selected_watersheds: Optional[list[int]] = None,
         verbose = None
     ) -> OptiSimulation:
@@ -333,13 +354,15 @@ class Model(AbstractWrapper):
             if value is not None:
                 kwargs[key] = value
             else:
-                kwargs[key] = getattr(self.optimization_settings, key)
+                val = getattr(self.optimization_settings, key)
+                if not (key == 'selected_watersheds' and val == []):
+                    kwargs[key] = val
         opt = OptimizationSettings(**kwargs)
         
         if opt.maxit > 0:
             sim, err = self._m.run_optimization(opt._m)
-            if err.getStat() != 0:
-                raise RuntimeError(err.getMessage())
+            if err.getInt(0) != 0:
+                raise RuntimeError(err.getString(0))
             return sim
         else:
             raise RuntimeError("0 iterations defined (maxit=0).")
@@ -350,11 +373,11 @@ class Model(AbstractWrapper):
         self,
         emission_date: Optional[datetime.datetime] = None,
         scope: Optional[datetime.timedelta] = None,
-        year_members: Optional[list[int]] = None,
-        correction: Optional[Literal["no", "halflife", "enkf"]] = None,
+        year_members: Optional[Union[list[int], tuple[int]]] = None,
+        correction: Optional[Literal["no", "halflife"]] = None,
         pumping_date: Optional[datetime.datetime] = None,
         quantiles_output: Optional[bool] = None,
-        quantiles: Optional[list[int]] = None,
+        quantiles: Optional[Union[list[int], tuple[int]]] = None,
         norain: Optional[bool] = None
     ) -> ForecastSimulation:
         """Start a forecast run.
@@ -412,11 +435,13 @@ class Model(AbstractWrapper):
             if value is not None:
                 kwargs[key] = value
             else:
-                kwargs[key] = getattr(self.forecast_settings, key)
+                val = getattr(self.forecast_settings, key)
+                if not (key == 'year_members' and val == []):
+                    kwargs[key] = val
         fcast = ForecastSettings(**kwargs)
         sim, err = self._m.run_forecast(fcast._m)
-        if err.getStat() != 0:
-            raise RuntimeError(err.getMessage())
+        if err.getInt(0) != 0:
+            raise RuntimeError(err.getString(0))
         return sim
 
     def get_input(
@@ -484,8 +509,8 @@ class Model(AbstractWrapper):
         model = cls.__new__(cls)
         model._m = CModel()
         err = model._m.from_toml(path)
-        if err.getStat() != 0:
-            raise RuntimeError(err.getMessage())
+        if err.getInt(0) != 0:
+            raise RuntimeError(err.getString(0))
         return model
 
     def to_toml(
@@ -507,7 +532,9 @@ class Model(AbstractWrapper):
         """
         if tree is None:
             tree = self.tree
-        self._m.to_toml(path, tree._m)
+        err = self._m.to_toml(path, tree._m)
+        if err.getInt(0) != 0:
+            raise RuntimeError(err.getString(0))
 
     def _input_to_dataframe(self, data, nan_nodata=False):
         d = data.data
@@ -524,21 +551,6 @@ class Model(AbstractWrapper):
         return df
 
     @property
-    @wrap_property(Tree)
-    def tree(self) -> Tree:
-        """Watershed connection tree of the model.
-
-        Returns
-        -------
-        `Tree`
-        """
-        return self._m.getTree()
-    
-    @tree.setter
-    def tree(self, v: Tree) -> None:
-        self._m.setTree(v._m)
-
-    @property
     @wrap_property(InputCollection)
     def inputs(self) -> InputCollection:
         """Model input data.
@@ -552,80 +564,5 @@ class Model(AbstractWrapper):
     @inputs.setter
     def inputs(self, v: InputCollection) -> None:
         e = self._m.setInputs(v._m)
-        if e.getStat() != 0:
-            raise RuntimeError(e.getMessage())
-
-    @property
-    @wrap_property(StatesCollection)
-    def init_states(self) -> StatesCollection:
-        """Model initial states.
-
-        Returns
-        -------
-        `StatesCollection`
-        """
-        return self._m.getInitStates()
-    
-    @init_states.setter
-    def init_states(self, v: StatesCollection) -> None:
-        self._m.setInitStates(v._m)
-
-    @property
-    @wrap_property(SimulationSettings)
-    def simulation_settings(self) -> SimulationSettings:
-        """Settings related to a simulation run.
-
-        Returns
-        -------
-        `SimulationSettings`
-        """
-        return self._m.getSimulationSettings()
-    
-    @simulation_settings.setter
-    def simulation_settings(self, v: SimulationSettings) -> None:
-        self._m.setSimulationSettings(v._m)
-
-    @property
-    @wrap_property(OptimizationSettings)
-    def optimization_settings(self) -> OptimizationSettings:
-        """Settings related to an optimisation run.
-
-        Returns
-        -------
-        `OptimizationSettings`
-        """
-        return self._m.getOptimizationSettings()
-    
-    @optimization_settings.setter
-    def optimization_settings(self, v: OptimizationSettings) -> None:
-        self._m.setOptimizationSettings(v._m)
-
-    @property
-    @wrap_property(ForecastSettings)
-    def forecast_settings(self) -> ForecastSettings:
-        """Settings related to a forecast run.
-
-        Returns
-        -------
-        `ForecastSettings`
-        """
-        return self._m.getForecastSettings()
-    
-    @forecast_settings.setter
-    def forecast_settings(self, v: ForecastSettings) -> None:
-        self._m.setForecastSettings(v._m)
-
-    @property
-    @wrap_property(OutputSettings)
-    def output_settings(self) -> OutputSettings:
-        """Settings related to simulation outputs.
-
-        Returns
-        -------
-        `OutputSettings`
-        """
-        return self._m.getOutputSettings()
-    
-    @output_settings.setter
-    def output_settings(self, v: OutputSettings) -> None:
-        self._m.setOutputSettings(v._m)
+        if e.getInt(0) != 0:
+            raise RuntimeError(e.getString(0))

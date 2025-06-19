@@ -49,22 +49,22 @@ contains
 
         allocate(arr_sizes(nwatershed))
 
-        arr_sizes(:) = 0
+        arr_sizes = 0
         do i = 1, nwatershed
             if (allocated(fields(i)%field)) then
                 arr_sizes(i) = size(fields(i)%field)
             endif
         enddo
-        if ((arr_sizes(1) /= 0.0) .and. (all(arr_sizes(:) == arr_sizes(1)))) then
+        if ((arr_sizes(1) /= 0.0) .and. (all(arr_sizes == arr_sizes(1)))) then
             ! Enter condition means all fields are allocated 
             ! since arr_sizes(:) /= 0.0
             allocate(values2(nwatershed, arr_sizes(1)))
             allocate(values3(nwatershed, arr_sizes(1)))
-            values2(:, :) = 0.0
-            values3(:, :) = 0.0
+            values2 = 0.0
+            values3 = 0.0
             do i = 1, nwatershed
-                values2(i, :) = fields(1)%field(:)
-                values3(i, :) = fields(i)%field(:)
+                values2(i, :) = fields(1)%field
+                values3(i, :) = fields(i)%field
             enddo
             if (all(values2 == values3)) then
                 ! Same list for all watersheds
@@ -89,22 +89,22 @@ contains
 
         allocate(arr_sizes(nwatershed))
 
-        arr_sizes(:) = 0
+        arr_sizes = 0
         do i = 1, nwatershed
             if (allocated(fields(i)%field)) then
                 arr_sizes(i) = size(fields(i)%field)
             endif
         enddo
-        if ((arr_sizes(1) /= 0.0) .and. (all(arr_sizes(:) == arr_sizes(1)))) then
+        if ((arr_sizes(1) /= 0.0) .and. (all(arr_sizes == arr_sizes(1)))) then
             ! Enter condition means all fields are allocated 
             ! since arr_sizes(:) /= 0.0
             allocate(values2(nwatershed, arr_sizes(1)))
             allocate(values3(nwatershed, arr_sizes(1)))
-            values2(:, :) = 0.0
-            values3(:, :) = 0.0
+            values2 = 0.0
+            values3 = 0.0
             do i = 1, nwatershed
-                values2(i, :) = fields(1)%field(:)
-                values3(i, :) = fields(i)%field(:)
+                values2(i, :) = fields(1)%field
+                values3(i, :) = fields(i)%field
             enddo
             if (all(values2 == values3)) then
                 ! Same list for all watersheds

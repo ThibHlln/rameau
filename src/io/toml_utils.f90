@@ -26,6 +26,7 @@ module mod_toml_utils
 
     use mod_common_record
     use mod_watershed_record
+    use tomlf_error, only: toml_error
 
     use mod_keywords
 
@@ -41,7 +42,8 @@ contains
         sim_opts, &
         opt_opts, &
         fcast_opts, &
-        watershed_tree &
+        watershed_tree, &
+        error &
     )
         character(len=*), intent(in) :: file_toml
         type(files), intent(in) :: filenames
@@ -51,6 +53,7 @@ contains
         type(optimization_settings), intent(in) :: opt_opts
         type(forecast_settings), intent(in) :: fcast_opts
         type(tree), intent(in) :: watershed_tree
+        type(toml_error), allocatable, intent(out) :: error
 
         type(common_record) :: com
         type(watershed_record) :: bas
@@ -73,20 +76,24 @@ contains
         bas%watershed_tree = watershed_tree
         bas%kw = kw
 
-        call dump_bas_and_com(file_toml, com, bas)
+        call dump_bas_and_com(file_toml, com, bas, error)
+        if (allocated(error)) return
     end subroutine
 
-    subroutine dump_bas_and_com(file_toml, com, bas)
+    subroutine dump_bas_and_com(file_toml, com, bas, error)
         character(len=*), intent(in) :: file_toml
 
         type(common_record), intent(inout) :: com
         type(watershed_record), intent(inout) :: bas
+        type(toml_error), allocatable, intent(inout) :: error
 
         integer :: iul
 
         open(file=trim(file_toml), action='write', newunit=iul)
-        call com%dump(iul)
-        call bas%dump_watershed(iul)
+        call com%dump(iul, error)
+        if (allocated(error)) return
+        call bas%dump(iul, error)
+        if (allocated(error)) return
         close(iul)
     end subroutine
 end module
