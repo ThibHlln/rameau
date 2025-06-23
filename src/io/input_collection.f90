@@ -411,15 +411,20 @@ contains
 
         if (ntimestep > 1) then
             allocate(d(ntimestep - 1))
-            d = self%rainfall%dates(2:)%date_sec - self%rainfall%dates(:ntimestep-1)%date_sec
-            self%deltat = int(d(ntimestep - 1), kind=i4)
+            if (self%fmt%tstep%delta_sec == 0) then
+                d = self%rainfall%dates(2:)%date_sec - self%rainfall%dates(:ntimestep-1)%date_sec
+                self%deltat = int(d(ntimestep - 1), kind=i4)
+            else
+                ! Force reading time step in input format
+                self%deltat = self%fmt%tstep%delta_sec
+            endif
         else
             self%deltat = 86400
             print '(a, a)', 'Warning: single date in the data, time step set', &
                 ' to one day (default value). Be sure your data are in mm/day.'
         endif
 
-        if (.not. all(self%deltat == d)) then
+        if ((.not. all(self%deltat == d)) .and. (self%fmt%tstep%delta_sec > 0)) then
             call make_error(error, ("Variable timesteps not allowed."))
             return
         endif

@@ -20,11 +20,9 @@ module mod_my_timedelta
 
     implicit none
 
-    integer, private :: ii
-
     type :: my_timedelta
         type(timedelta) :: delta
-        integer :: delta_sec = huge(ii)
+        integer :: delta_sec = 0
     contains
         procedure :: init => init_from_timedelta
         procedure :: init_from_sec => init_from_sec_timedelta

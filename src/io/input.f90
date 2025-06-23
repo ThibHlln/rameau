@@ -28,7 +28,7 @@ module mod_input
 
     private
 
-    type :: separator
+    type :: separator ! Describe separator for reading date
         character(len=1) :: sep
         character(len=17) :: fmt
         integer :: pos(2)
@@ -114,7 +114,7 @@ contains
         type(my_date), intent(in) :: start
         integer, intent(in) :: delta
 
-
+        ! If date not initialized, default to 1900-01-01
         if (start%date_sec /= huge(ii)) then
             self%start = start
         else
@@ -135,12 +135,14 @@ contains
         call count_lines(file, ntimestep, 1, error)
         if (allocated(error)) return
 
+        ! Number of columns is number of watersheds
         call count_columns(file, nwatershed, 1, error)
         if (allocated(error)) return
 
         call check_present_date(file, present, error)
         if (allocated(error)) return
 
+        ! If dates column present, number of watersheds minus 1 column
         nwatershed = nwatershed - present
 
         call self%allocate_from_integer(ntimestep, nwatershed)
@@ -165,6 +167,7 @@ contains
         read (iul, "(A)") buffer ! read the first line of data
         buffer_date = trim(buffer)
 
+        ! present = 1 if year-month-day
         do i = 1, 2
             islash(1) = index(buffer_date, seps(i)%sep)
             islash(2) = index(buffer_date(sum(islash(:1))+1:), seps(i)%sep)
@@ -174,6 +177,7 @@ contains
             endif
         enddo
 
+        ! present = 2 if 00:00:00.000
         islash(3) = index(buffer_date(sum(islash(:2))+1:), ":")
         if (islash(3) /= 0) then
             present = present + 1
@@ -198,6 +202,12 @@ contains
 
         call check_present_date(file, present, error)
         if (allocated(error)) return
+
+        if ((present == 0) .and. (self%start%date_sec == huge(ii))) then
+            write(message, *) 'No defined time step for reading "', trim(file), '".'
+            call make_error(error, trim(message))
+            return
+        endif
 
         call open_file(file, iul, 1, error)
         if (allocated(error)) return

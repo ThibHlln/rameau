@@ -15,56 +15,10 @@
 # Rameau. If not, see <https://www.gnu.org/licenses/>.
 #
 import unittest
-from unittest.mock import patch
-from rameau.utils import ErosReader, create_model_from_eros
+from rameau.utils import ErosReader
 import os
 import datetime
 import rameau.core as rm
-import numpy as np
-
-#def fake_read_arbros(*args, **kwargs):
-#    ref_con = {
-#        1:2, 2:3, 3:4, 4:6, 5:6, 6:8, 7:8, 8:9,
-#        9:11, 10:11, 11:0
-#    }
-#    ref_name = {
-#        1:"Marnay",
-#        2:"Mussey",
-#        3:"Chamouilley",
-#        4:"St_Dizier",
-#        5:"Blaise_Louvem",
-#        6:"Compl_Frignic",
-#        7:"Saulx_Vitry",
-#        8:"Compl_Chalons",
-#        9:"Compl_Ferté",
-#        10:"Grand_Morin",
-#        11:"Compl_Gournay"
-#    }
-#    ref_is_confl = {i:0 for i in range(1, 12)}
-#    return ref_con, ref_name, ref_is_confl
-#
-#def fake_from_files(*args, **kwargs):
-#    inputs = rm.InputControl(
-#        rainfall = np.arange(11),
-#        pet = np.arange(11)
-#    )
-#    return inputs
-#
-#def fake_read_parameter(*args, **kwargs):
-#    watersheds = [rm.Watershed(), rm.Watershed()]
-#    opt = rm.Optimization()
-#    input_fmt = rm.InputFormat()
-#    return opt, input_fmt, watersheds
-#
-#class TestConvertEros(unittest.TestCase):
-#    @patch.object(ErosReader, 'read_arbros', fake_read_arbros)
-#    @patch.object(ErosReader, 'read_parameter', fake_read_parameter)
-#    @patch.object(rm.InputControl, 'from_files', fake_from_files)
-#    def test_is_instance(self):
-#        eros_file = os.path.join(os.path.dirname(__file__),
-#            "helpers/data/eros_marne_v73a.eros")
-#        model = create_model_from_eros(eros_file)
-#        self.assertIsInstance(model, rm.Model)
 
 class TestErosReader(unittest.TestCase):
     def test_is_instance(self):
@@ -133,7 +87,7 @@ class TestErosReader(unittest.TestCase):
             starting_date=datetime.datetime(1985, 1, 1),
             transformation='log'
         )
-        ref_fmt = rm.inputs.InputFormat()
+        ref_fmt = rm.inputs.InputFormat(time_step=datetime.timedelta(days=1))
         ref_sim_opt = rm.settings.SimulationSettings(
             starting_date=datetime.datetime(1985, 1, 1),
             spinup_settings=rm.settings.SpinupSettings(
@@ -167,7 +121,7 @@ class TestErosReader(unittest.TestCase):
             starting_date=datetime.datetime(1985, 1, 1),
             transformation='log'
         )
-        ref_fmt = rm.inputs.InputFormat()
+        ref_fmt = rm.inputs.InputFormat(time_step=datetime.timedelta(days=1))
         ref_sim_opt = rm.settings.SimulationSettings(
             starting_date=datetime.datetime(1985, 1, 1),
             spinup_settings=rm.settings.SpinupSettings(

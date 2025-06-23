@@ -54,6 +54,10 @@ class TestInputFormat(unittest.TestCase):
             with self.subTest(key):
                 with self.assertRaises(TypeError):
                     InputFormat(**{key:DummyType()})
+
+    def test_default_timestep(self):
+        foo = InputFormat()
+        self.assertEqual(foo.time_step, datetime.timedelta(0))
     
     def test_default_starting_date(self):
         foo = InputFormat()

@@ -67,11 +67,11 @@ class InputFormat(AbstractWrapper):
     ) #type: ignore
 
     def __init__(
-            self,
-            meteo_files: bool = False,
-            starting_date: datetime.datetime = datetime.datetime(1900, 1, 1),
-            time_step: datetime.timedelta = datetime.timedelta(days=1)
-        ) -> None: 
+        self,
+        meteo_files: bool = False,
+        starting_date: datetime.datetime = datetime.datetime(1900, 1, 1),
+        time_step: datetime.timedelta = datetime.timedelta(days=0)
+    ) -> None: 
         self._init_c()
 
         self.meteo_files = meteo_files

@@ -190,9 +190,6 @@ contains
         if (allocated(error)) return
 
         pinput = timedelta(days, hours, minutes, seconds, 0)
-        if (pinput%total_seconds() == 0) then
-            pinput = timedelta(1, 0, 0, 0, 0)
-        endif
     end subroutine
 
     subroutine read_forecast(self, context, error, pinput, table)
@@ -236,6 +233,9 @@ contains
         if (allocated(error)) return
 
         call self%read_time_step(context, error, delta, child)
+        if (delta%total_seconds() == 0) then
+            delta = timedelta(1, 0, 0, 0, 0)
+        endif
         call pinput%scope%init(delta)
         if (allocated(error)) return
 
@@ -422,7 +422,9 @@ contains
         if (allocated(error)) return
 
         call self%read_time_step(context, error, delta, child)
-        call pinput%tstep%init(delta)
+        if (delta%total_seconds() > 0.0) then
+            call pinput%tstep%init(delta)
+        endif
         if (allocated(error)) return
     end subroutine
 
@@ -737,9 +739,7 @@ contains
             call set_value(child, self%kw%ypumping_date, pinput%pumping_date%date)
         endif
 
-        if (pinput%scope%delta_sec /= 86400) then
-            call self%write_time_step(child, pinput%scope%delta, self%kw%yscope)
-        endif
+        call self%write_time_step(child, pinput%scope%delta, self%kw%yscope)
 
         if (allocated(pinput%year_members)) then
             call self%write_year_members(child, pinput%year_members)
@@ -766,9 +766,7 @@ contains
             call set_value(child, self%kw%ystarting_date, pinput%starting_date%date)
         endif
 
-        if (pinput%tstep%delta_sec /= 86400.) then
-            call self%write_time_step(child, pinput%tstep%delta, self%kw%ystep)
-        endif
+        call self%write_time_step(child, pinput%tstep%delta, self%kw%ytstep)
     end subroutine
 
     subroutine write_output_settings(self, table, pinput)
@@ -816,10 +814,10 @@ contains
 
         type(toml_table), pointer :: child
 
-        if (pinput%total_seconds() > 0) then
-            call get_value(table, ylabel, child)
-            child%inline = .true.
+        call get_value(table, ylabel, child)
+        child%inline = .true.
 
+        if (pinput%total_seconds() > 0) then
             if (pinput%getDays() > 0) then
                 call set_value(child, self%kw%ydays, pinput%getDays())
             endif
@@ -832,6 +830,8 @@ contains
             if (pinput%getSeconds() > 0) then
                 call set_value(child, self%kw%yseconds, pinput%getSeconds())
             endif
+        else
+            call set_value(child, self%kw%yseconds, pinput%getSeconds())
         endif
 
     end subroutine

@@ -19,7 +19,8 @@ Input.
 """
 
 from __future__ import annotations
-from typing import Optional, Union
+from typing import Optional
+import datetime
 
 import numpy as np
 import pandas as pd
@@ -57,7 +58,7 @@ class Input(AbstractWrapper):
 
     def __init__(
         self,
-        data: Union[np.ndarray[float], np.ndarray[float, float]],
+        data: np.ndarray,
         dates: Optional[pd.DatetimeIndex] = None,
         nodata: float = 1e+20
     ) -> None: 
@@ -94,7 +95,7 @@ class Input(AbstractWrapper):
         return pd.DatetimeIndex(dates)
     
     @_get_datetime
-    def _get_date(self, date):
+    def _get_date(self, date) -> datetime.datetime:
         return date
 
     @dates.setter

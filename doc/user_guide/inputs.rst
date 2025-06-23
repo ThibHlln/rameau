@@ -49,6 +49,15 @@ Time step
 The model time step is inferred from the date frequency of the meteorological
 data. If only one date is provided, the default time step is one day.
 
+If the ``time_step`` key is provided in the ``[input_format]`` table, this value
+overrides the inferred date frequency of the meteorological data.
+
+.. code-block:: toml
+
+    [input_format]
+    # Overrides the eventually inferred time step from rainfall data
+    time_step = { days = 10 }
+
 Providing input data
 ====================
 
