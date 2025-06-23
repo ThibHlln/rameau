@@ -1,0 +1,33 @@
+name = "simulation"
+starting_date = 1976-01-05 00:00:00.000
+[files]
+pet = "pet.csv"
+rainfall = "rainfall.csv"
+riverobs = "riverflow.csv"
+groundwaterobs = "groundwaterlevel.csv"
+states = ""
+[input_format]
+time_step = { days = 10 }
+[spinup]
+starting_date = 1969-01-05 00:00:00.000
+ending_date = 1975-12-25 00:00:00.000
+cycles = 1
+[optimization]
+maxit = 500
+starting_date = 1976-01-05 00:00:00.000
+ending_date = 2008-07-25 00:00:00.000
+transformation = "square root"
+[watershed.all]
+name = "Huitrelle"
+river.area = { value = 160.00000, opti = false }
+river.concentration_time = { value = 0.00000, lower = 0.00000, upper = 10.00000, opti = true, sameas = 0 }
+progressive.capacity = { value = 250.00000, lower = 0.00000, upper = 650.00000, opti = true, sameas = 0 }
+transfer.runsee = { value = 20.00000, lower = 1.00000, upper = 3.00000E+3, opti = true, sameas = 0 }
+transfer.halflife = { value = 4.00000, lower = 0.05000, upper = 10.00000, opti = true, sameas = 0 }
+groundwater.weight = 1
+groundwater.base_level = { value = 0.00000, opti = true }
+groundwater.storage.regression = true
+groundwater.storage.coefficient = { value = 1.00000, lower = 0.02000, upper = 50.00000, opti = true, sameas = 0 }
+groundwater.1.halflife_baseflow = { value = 2.00000, lower = 0.05000, upper = 15.00000, opti = true, sameas = 0 }
+groundwater.1.overflow.threshold = { value = 12.30000, lower = 0.00000, upper = 500.00000, opti = true, sameas = 0 }
+groundwater.1.overflow.halflife = { value = 0.20000, lower = 0.05000, upper = 15.00000, opti = true, sameas = 0 }

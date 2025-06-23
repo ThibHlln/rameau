@@ -1,23 +1,26 @@
+starting_date = 1989-01-01
 [files]
-pet = "pet.prn"
-rainfall = "rainfall.prn"
-riverobs = "streamflow.prn"
-groundwaterobs = "groundwaterlevel.prn"
+pet = "pet.csv"
+rainfall = "rainfall.csv"
+riverobs = "riverflow.csv"
+groundwaterobs = "groundwaterlevel.csv"
 [optimization]
 maxit = 200
 starting_date = 1989-01-01
 river_objective_function = "nse"
+[spinup]
+starting_date = 1985-01-01
+ending_date = 1988-12-31
+cycles = 3
 [watershed.all]
 name = "Selle at Plachy"
 river.weight = 5
 river.area = {value=524, opti=false}
 progressive.capacity = {value=180, opti=true, lower=0, upper=650}
 transfer.runsee = {value=600, opti=true, sameas=0, lower=5, upper=9999}
-transfer.halflife = {value=5, opti=true, sameas=0, lower=0.15, upper=50}
-groundwater.observed_reservoir = 1
+transfer.halflife = {value=5, opti=true, sameas=0, lower=0.15, upper=25}
 groundwater.weight = 2
 groundwater.base_level = {value=125, opti=true}
 groundwater.storage.regression = true
 groundwater.storage.coefficient = {value=1, opti=true, lower=0.02, upper=50}
-groundwater.1.exchanges = {value=0, opti=false, sameas=0, lower=-50, upper=50}
-groundwater.1.halflife_baseflow = {value=20, opti=true, sameas=0, lower=0.1, upper=70}
+groundwater.1.halflife_baseflow = {value=20, opti=true, sameas=0, lower=6, upper=70}

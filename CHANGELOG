@@ -5,6 +5,7 @@
 # Add
 - Add a new keyword "direct_reservoir_pumping" for applying groundwater pumping 
   directly in the groundwater reservoir. Should be used with a correct drainage area value.
+- Improve documentation and add test cases
 
 # Changed
 - Refactor fortran to python wrappers

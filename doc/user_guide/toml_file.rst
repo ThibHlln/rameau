@@ -147,7 +147,7 @@ A full example with dummy values is provided below:
     # Fate of the transfer reservoir overflow
     transfer.overflow.loss = "no" # "groundwater" "loss"
     # Transfer reservoir overflow threshold (mm)
-    transfer.overflow.threshold = { value = 0.00000, lower = 0.00000, upper = 9.99900+3, opti = false, sameas = 0 }
+    transfer.overflow.threshold = { value = 0.00000, lower = 0.00000, upper = 9.99900E+3, opti = false, sameas = 0 }
     # Transfer reservoir overflow halflife time (time step)
     transfer.overflow.halflife = { value = 0.00000, lower = 0.00100, upper = 20.00000, opti = false, sameas = 0 }
     # Weight assign to this watershed for optimizing groundwater level in the multi-objective function
