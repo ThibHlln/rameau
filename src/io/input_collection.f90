@@ -424,7 +424,7 @@ contains
                 ' to one day (default value). Be sure your data are in mm/day.'
         endif
 
-        if ((.not. all(self%deltat == d)) .and. (self%fmt%tstep%delta_sec > 0)) then
+        if ((.not. all(self%deltat == d)) .and. (self%fmt%tstep%delta_sec == 0)) then
             call make_error(error, ("Variable timesteps not allowed."))
             return
         endif

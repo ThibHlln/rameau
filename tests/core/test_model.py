@@ -128,6 +128,7 @@ river_objective_function = "nse"
 verbose = false
 [watershed.all]
 is_confluence = false
+unit_time_step = false
 meteo.weights = [ 1.00000 ]
 forecast.river.halflife = 0.00000
 forecast.river.halflife_estimation = false

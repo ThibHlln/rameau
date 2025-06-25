@@ -216,6 +216,13 @@ contains
             input(i)%is_confluence = b
         enddo
 
+        call get_value(table, self%kw%yunit_tstep, b, .false., stat=stat, origin=origin)
+        call error_message(self%kw%yunit_tstep, 'boolean value', stat, origin, context, error)
+        if (allocated(error)) return
+        do i = 1, size(input)
+            input(i)%unit_time_step = b
+        enddo
+
         call get_value(table, self%kw%yforecast, child, stat=stat, origin=origin, requested=.false.)
         call error_message(self%kw%yforecast, 'table', stat, origin, context, error)
         if (allocated(error)) return
@@ -1343,6 +1350,13 @@ contains
             b%is_confluence, switch &
         )
 
+        keys1(1) = self%kw%yunit_tstep
+        call write_value( &
+            child,  trim(label), keys1, &
+            rbas%unit_time_step, &
+            b%unit_time_step, switch &
+        )
+
         keys2(1) = self%kw%ymeteo
         keys2(2) = self%kw%yzones
         if (allocated(rbas%meteo%zones)) then
@@ -1782,6 +1796,9 @@ contains
             endif
         enddo
         call create_arrays(self%watershed_tree%nwatershed, rfields, abas%gw%obslim)
+
+        abas%is_confluence = maxcount(b%is_confluence)
+        abas%unit_time_step = maxcount(b%unit_time_step)
 
         abas%forecast%groundwater%halflife = maxcount(b%forecast%groundwater%halflife)
         abas%forecast%groundwater%halflife_estimation = maxcount(b%forecast%groundwater%halflife_estimation)

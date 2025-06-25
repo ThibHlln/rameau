@@ -32,6 +32,7 @@ class TestWatershed(unittest.TestCase):
         self.refs= {
             "name":"foé",
             "is_confluence":True,
+            "unit_time_step":True,
             "river":RiverParameters(
                 area=ref, concentration_time=ref
             ),
@@ -82,6 +83,7 @@ class TestWatershed(unittest.TestCase):
         instances = {
             "name":str,
             "is_confluence":bool,
+            "unit_time_step":bool,
             "river":RiverParameters,
             "correction":CorrectionParameters,
             "thornthwaite_reservoir":ThornthwaiteReservoir,
@@ -99,12 +101,7 @@ class TestWatershed(unittest.TestCase):
                 self.assertIsInstance(getattr(foo, key), instances[key])
 
     def test_properties_values(self):
-        foo = Watershed(
-            **{
-                key:self.refs[key]
-                for key in Watershed._computed_attributes
-            }
-        )
+        foo = Watershed(**self.refs)
         for key, value in foo.items():
             with self.subTest(key):
                 self.assertEqual(value, self.refs[key])
@@ -119,12 +116,7 @@ class TestWatershed(unittest.TestCase):
 
     def test_pickle(self):
         import pickle
-        foo = Watershed(
-            **{
-                key:self.refs[key]
-                for key in Watershed._computed_attributes
-            }
-        )
+        foo = Watershed(**self.refs)
         foo_data = pickle.dumps(foo)
         foo_new = pickle.loads(foo_data)
         self.assertEqual(foo, foo_new)

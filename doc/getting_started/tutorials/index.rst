@@ -10,3 +10,4 @@ Getting started tutorials
    selle_morvillers/selle_morvillers2
    durance/durance
    huitrelle_sompuis/huitrelle_sompuis
+   patate_reunion/patate_reunion

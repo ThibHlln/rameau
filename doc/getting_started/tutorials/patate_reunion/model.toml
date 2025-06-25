@@ -1,0 +1,18 @@
+[files]
+pet = "pet.csv"
+rainfall = "rainfall.csv"
+riverobs = "riverflow.csv"
+[optimization]
+maxit = 450
+[watershed.all]
+name = "Patate à Durand"
+unit_time_step = true
+river.area = { value = 10.00000, opti = false }
+river.concentration_time = { value = 0.00000, lower = 0.00000, upper = 10.00000, opti = true, sameas = 0 }
+progressive.capacity = { value = 200.00000, lower = 0.00000, upper = 650.00000, opti = true, sameas = 0 }
+transfer.runsee = { value = 50.00000, lower = 1.00000, upper = 8.00000E+3, opti = true, sameas = 0 }
+transfer.halflife = { value = 5.00000, lower = 0.05000, upper = 6.00000, opti = true, sameas = 0 }
+groundwater.1.halflife_baseflow = { value = 10.00000, lower = 3.00000, upper = 15.00000, opti = true, sameas = 0 }
+groundwater.1.halflife_drainage = { value = 6.00000, lower = 1.00000, upper = 100.00000, opti = true, sameas = 0 }
+groundwater.1.exchanges = { value = 0.00000, lower = -85.00000, upper = 60.00000, opti = true, sameas = 0 }
+groundwater.2.halflife_baseflow = { value = 25.00000, lower = 0.15000, upper = 50.00000, opti = true, sameas = 0 }

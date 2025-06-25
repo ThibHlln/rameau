@@ -84,15 +84,19 @@ class Watershed(AbstractWrapper):
         Forecast corrections. See `ForecastCorrection` for details.
 
     is_confluence: bool, optional
-        True if the watershed is a confluence.
+        True if the watershed is a confluence. Default to False.
     
+    unit_time_step: bool, optional
+        True for switching halflife time unit to time step instead of month.
+        Default to False.
+
     Returns
     -------
     `Watershed`
     """
 
     _computed_attributes = (
-        "name", "is_confluence", "river",
+        "name", "is_confluence", "unit_time_step", "river",
         "correction", "thornthwaite_reservoir",
         "progressive_reservoir", "transfer_reservoir",
         "snow_reservoir", "pumping", "groundwater",
@@ -133,6 +137,7 @@ class Watershed(AbstractWrapper):
         0, Meteo
     ) #type: ignore
     is_confluence: bool = _BoolDescriptor(0) #type: ignore
+    unit_time_step: bool = _BoolDescriptor(1) #type: ignore
 
     def __init__(
         self,
@@ -148,11 +153,13 @@ class Watershed(AbstractWrapper):
         meteo: Optional[Union[dict, Meteo]] = None,
         forecast_correction: Optional[Union[dict, ForecastCorrection]] = None,
         is_confluence: bool = False,
+        unit_time_step: bool = False,
     ) -> None: 
         self._init_c()
 
         self.name = name
         self.is_confluence = is_confluence
+        self.unit_time_step = unit_time_step
 
         if river is not None:
             self.river = _build_type(river, RiverParameters)

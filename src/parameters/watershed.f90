@@ -44,6 +44,8 @@ module mod_watershed
         logical :: is_source = .false.
         logical :: is_confluence = .false.
         
+        logical :: unit_time_step = .false.
+        
         type(meteo) :: meteo
         type(forecast_correction) :: forecast
 

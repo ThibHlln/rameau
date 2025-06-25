@@ -32,10 +32,10 @@ module mod_gw_halflife
 
 contains
 
-    subroutine init_gw_halflife(self, deltat, unit)
+    subroutine init_gw_halflife(self, deltat, is_timestep)
         class(gw_halflife), intent(inout) :: self
         integer, intent(in) :: deltat
-        character(len=*), optional, intent(in) :: unit
+        logical, intent(in) :: is_timestep
 
         if ((self%tdrain%value > 0) .and. (self%tbaseflow%value) > 0.) then
             self%time%value = self%tdrain%value * self%tbaseflow%value / (self%tdrain%value + self%tbaseflow%value)
@@ -45,6 +45,6 @@ contains
             self%time%value = self%tbaseflow%value
         endif
 
-        call self%init_halflife(deltat, unit)
+        call self%init_halflife(deltat, is_timestep)
     end subroutine init_gw_halflife
 end module mod_gw_halflife

@@ -108,6 +108,8 @@ A full example with dummy values is provided below:
     [watershed.all]
     # If true, the watershed is a confluence.
     is_confluence = false
+    # If true, all halflife time value are provided in time step unit.
+    unit_time_step = false
     # Halflife value of the output correction method for river flow (time step)
     forecast.river.halflife = 0.00000 
     # If True, estimate the halflife value of the output correction method for river flow

@@ -509,16 +509,22 @@ contains
         call self%init_river_delay_time()
 
         do i = 1, self%nwatershed
-            call w(i)%pumping%river%halflife_fall%init(deltat)
-            call w(i)%pumping%river%halflife_rise%init(deltat)
-            call w(i)%pumping%gw%halflife_fall%init(deltat)
-            call w(i)%pumping%gw%halflife_rise%init(deltat)
-            call w(i)%transfer%halflife%init(deltat)
-            call w(i)%transfer%overflow%halflife%init(deltat, "nomonth")
+            call w(i)%pumping%river%halflife_fall%init( &
+                deltat, w(i)%unit_time_step &
+            )
+            call w(i)%pumping%river%halflife_rise%init( &
+                deltat, w(i)%unit_time_step &
+            )
+            call w(i)%pumping%gw%halflife_fall%init(deltat, w(i)%unit_time_step)
+            call w(i)%pumping%gw%halflife_rise%init(deltat, w(i)%unit_time_step)
+            call w(i)%transfer%halflife%init(deltat, w(i)%unit_time_step)
+            call w(i)%transfer%overflow%halflife%init(deltat, .true.)
             call w(i)%snow%init(deltat)
             do j = 1, size(self%watersheds(i)%gw%res)
-                call w(i)%gw%res(j)%halflife%init(deltat)
-                call w(i)%gw%res(j)%overflow%halflife%init(deltat)
+                call w(i)%gw%res(j)%halflife%init(deltat, w(i)%unit_time_step)
+                call w(i)%gw%res(j)%overflow%halflife%init( &
+                    deltat, w(i)%unit_time_step &
+                )
             enddo
         enddo
 

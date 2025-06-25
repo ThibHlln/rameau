@@ -29,25 +29,21 @@ module mod_halflife
 
 contains
 
-    subroutine init_halflife(self, deltat, unit)
+    subroutine init_halflife(self, deltat, is_timestep)
         class(halflife), intent(inout) :: self
         integer, intent(in) :: deltat
-        character(len=*), optional, intent(in) :: unit
+        logical, intent(in) :: is_timestep
 
-        character(len=:), allocatable :: punit
         real :: val
 
-        punit = "month"
-        if (present(unit)) punit = unit
-
-        if (punit == "month") then
+        if (.not. is_timestep) then
             val = self%time%value * 30.4375 * 86400.  ! Months to seconds
         else
             val = self%time%value ! Given in time steps
         endif
 
         if (val > 0.) then
-            if (punit == "month") then
+            if (.not. is_timestep) then
                 self%value = 1. / (1. - exp(-xlog2 * deltat / val))
             else
                 self%value = 1. / (1. - exp(-xlog2 / val))

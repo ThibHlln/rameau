@@ -203,8 +203,8 @@ contains
 
         type(transfer_reservoir), pointer :: var
         call c_f_pointer(ptr, var)
-        call var%halflife%init(deltat)
-        call var%overflow%halflife%init(deltat, "nomonth")
+        call var%halflife%init(deltat, .false.)
+        call var%overflow%halflife%init(deltat, .true.)
         call var%transf(total_runoff, runoff, seepage, overfl)
     end subroutine
 
@@ -323,8 +323,8 @@ contains
         real :: h
 
         call c_f_pointer(ptr, var)
-        call var%halflife%init(deltat)
-        call var%overflow%halflife%init(deltat)
+        call var%halflife%init(deltat, .false.)
+        call var%overflow%halflife%init(deltat, .false.)
         call var%drain(seepage, flow, gw_overflow, h, unmet_pump)
         call var%get_baseflow(flow, baseflow)
         call var%get_drainage(flow, drainage)

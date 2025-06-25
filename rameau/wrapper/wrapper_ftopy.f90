@@ -826,6 +826,8 @@ contains
             select case(val_id)
             case(0)
                 var%is_confluence = val
+            case(1)
+                var%unit_time_step = val
             end select
         type is (forecast_parameter)
             call c_f_pointer(ptr, var)
@@ -909,6 +911,8 @@ contains
             select case(val_id)
             case(0)
                 val = var%is_confluence
+            case(1)
+                val = var%unit_time_step
             end select
         type is (forecast_parameter)
             call c_f_pointer(ptr, var)

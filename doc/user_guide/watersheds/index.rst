@@ -99,6 +99,17 @@ where no computation occurs.
     [watershed.1]
     is_confluence = false # Default to false
 
+Unit_time_step
+--------------
+
+``unit_time_step`` is a boolean key specifying whether all halflife time
+parameter values are specified in time step unit or in month
+
+.. code-block:: toml
+
+    [watershed.1]
+    unit_time_step = false # Default to false
+
 Watershed parameters
 ====================
 
