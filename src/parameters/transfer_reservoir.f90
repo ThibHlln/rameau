@@ -65,8 +65,13 @@ contains
             endif
         endif
 
+        ! If t = 1, the whole flows = seepage
         self%h = h0 * (t - 1) / (t  + h0 / r)
-        seepage = r * log(1 + h0 / (r * t))
+        if (t > 1.0) then
+            seepage = r * log(1 + h0 / (r * t))
+        else
+            seepage = total_runoff
+        endif
         runoff = max(h0 - self%h - seepage, 0.)
         seepage = (h0 - self%h) - runoff
 
