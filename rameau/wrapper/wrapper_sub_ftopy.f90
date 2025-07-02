@@ -27,6 +27,7 @@ module wrapper_sub_ftopy
     use mod_states_collection, only: states_collection
     use mod_snow_reservoir, only: snow_reservoir
     use mod_edijatno_reservoir, only: edijatno_reservoir
+    use mod_pumping_reservoir, only: pumping_reservoir
     use mod_groundwater_reservoir, only: groundwater_reservoir
     use mod_input_collection, only: input_collection
     use mod_simulation, only: simulation
@@ -39,7 +40,7 @@ module wrapper_sub_ftopy
     use mod_simulation_settings, only: simulation_settings
     use mod_output_settings, only: output_settings
     use mod_model, only: model
-    use mod_files, only:  files
+    use mod_files, only: files
 
     use mod_toml_utils
     use mod_io, only: create_directory
@@ -304,6 +305,17 @@ contains
         type(edijatno_reservoir), pointer :: var
         call c_f_pointer(ptr, var)
         call var%production(rain, pet, runoff, aet, upet)
+    end subroutine
+
+    ! Pumping reservoir
+    subroutine pumping_reservoir_budget(ptr, flow_in, flow_out) bind(c)
+        type(c_ptr), intent(in) :: ptr
+        real(c_float), intent(in) :: flow_in
+        real(c_float), intent(out) :: flow_out
+
+        type(pumping_reservoir), pointer :: var
+        call c_f_pointer(ptr, var)
+        call var%pumping_budget(flow_in, flow_out)
     end subroutine
 
     ! Groundwater reservoir

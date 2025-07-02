@@ -53,6 +53,8 @@ extern "C" void simulation_write_outputs(
 
 extern "C" void edijatno_reservoir_production(void *ptr, float *rain, float *pet, float *runoff, float *aet, float *upet);
 
+extern "C" void pumping_reservoir_budget(void *ptr, float *flow_in, float *flow_out);
+
 extern "C" void model_create_simulation(void *ptr, void *ptr1, void *ptr2);
 extern "C" void model_run_simulation(void *ptr, void *ptr1, void *ptr2);
 extern "C" void model_run_optimization(void *ptr, void *ptr1, void *ptr2);

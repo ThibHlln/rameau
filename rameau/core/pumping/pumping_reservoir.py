@@ -66,3 +66,21 @@ class PumpingReservoir(AbstractWrapper):
             self.halflife_fall = _build_parameter(halflife_fall)
         if halflife_rise is not None:
             self.halflife_rise = _build_parameter(halflife_rise)
+
+    def budget(self, flow_in:float) -> dict:
+        r"""Pumping reservoir budget.
+
+        Parameters
+        ----------
+        flow_in : `float`
+            Input flow of the reservoir.
+
+        Returns
+        -------
+        `dict`
+            Output fluxes with keys:
+
+            ``'flow_out'``
+                Output flow.
+        """
+        return self._m.budget(flow_in)

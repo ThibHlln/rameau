@@ -202,6 +202,16 @@ nb::dict CProgressiveReservoir::production(float rain, float pet) {
     return res;
 }
 
+// Pumping reservoir
+
+nb::dict CPumpingReservoir::budget(float flow_in) {
+    float flow_out;
+    nb::dict res;
+    pumping_reservoir_budget(&_ptr, &flow_in, &flow_out);
+    res["flow_out"] = flow_out;
+    return res;
+}
+
 // Model
 
 CTomlError CModel::setInputs(CInputCollection &v) {

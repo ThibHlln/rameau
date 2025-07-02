@@ -7,6 +7,7 @@
   directly in the groundwater reservoir. Should be used with a correct drainage area value.
 - Improve documentation and add test cases
 - Add a new keyword "unit_time_step" to provide halflife time value in time step rather than in month
+- Add a budget method to pumping reservoir
 
 # Changed
 - Refactor fortran to python wrappers

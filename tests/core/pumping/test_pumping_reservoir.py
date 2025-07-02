@@ -20,8 +20,9 @@ from rameau.core.pumping import PumpingReservoir
 from rameau.core import Parameter
 
 class TestPumpingReservoir(unittest.TestCase):
-    def setUp(self):
-        self.ref = dict(value=0.3, lower=0.1, upper=0.5, opti=True, sameas=1)
+    @classmethod
+    def setUpClass(cls):
+        cls.ref = dict(value=0.3, lower=0.1, upper=0.5, opti=True, sameas=1)
 
     def test_is_instance(self):
         foo = PumpingReservoir()
@@ -51,7 +52,7 @@ class TestPumpingReservoir(unittest.TestCase):
         for key in PumpingReservoir._computed_attributes:
             with self.subTest(key):
                 with self.assertRaises(TypeError):
-                    PumpingReservoir(**{key:DummyType()})
+                    PumpingReservoir({key:DummyType()})
     
     def test_pickle(self):
         import pickle
@@ -64,3 +65,15 @@ class TestPumpingReservoir(unittest.TestCase):
         foo_data = pickle.dumps(foo)
         foo_new = pickle.loads(foo_data)
         self.assertEqual(foo, foo_new)
+    
+    def test_budget(self):
+        foo = PumpingReservoir(
+            **{
+                key:self.ref
+                for key in PumpingReservoir._computed_attributes
+            }
+        )
+        res = foo.budget(10)
+        for key, val in res.items():
+            with self.subTest(key):
+                self.assertIsInstance(val, float)
