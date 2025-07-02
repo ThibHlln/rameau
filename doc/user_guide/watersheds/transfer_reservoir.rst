@@ -113,7 +113,7 @@ two types of reservoir draining:
 
 .. math::
 
-    \tau = (30.41 \cdot 86400)\frac{t^{1/2}_t}{\ln(2)}.
+    \tau = (30.41 \cdot 86400)\frac{t_{1/2}^t}{\ln(2)}.
 
 |HT| decreases over a time step according to the following equation:
 
@@ -145,7 +145,7 @@ with
 
 .. math::
 
-    T_o = \frac{1}{1 - \exp \left(-\frac{\ln2}{t^{1/2}_o} \right)}.
+    T_o = \frac{1}{1 - \exp \left(-\frac{\ln2}{t_{1/2}^o} \right)}.
 
 The analytical solution of the equation :eq:`eq:H` is:
 
