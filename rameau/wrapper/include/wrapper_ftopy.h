@@ -238,6 +238,7 @@ class CPumpingReservoir : public AbstractObject {
     static const int id_object = 26;
     public:
         CPumpingReservoir(bool alloc=true) : AbstractObject(id_object, alloc) {};
+        nb::dict budget(float flow_in);
 };
 
 class CPumping : public AbstractObject {

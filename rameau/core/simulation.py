@@ -38,7 +38,7 @@ from rameau.core.states import StatesCollection
 from rameau.core.inputs import InputCollection
 
 from rameau.core._utils import wrap_property, _check_literal, _get_datetime
-from rameau.core._descriptor import _GetDerivedTypeDecriptor
+from rameau.core._descriptor import _GetDerivedTypeDecriptor, _IntDescriptor
 
 
 class Simulation():
@@ -101,6 +101,7 @@ class Simulation():
     tree: Tree = _GetDerivedTypeDecriptor(
         0, Tree
     ) # type: ignore
+    _ntimestep: int = _IntDescriptor(0) #type: ignore
 
     def __init__(self) -> None: 
         self._m = self._c_class()
@@ -399,6 +400,10 @@ class Simulation():
         update_param: `bool`.
             Reinitialise the simulation parameters
         """
+        if start > end:
+            raise ValueError("Starting time step greater than ending timestep")
+        if end > self._ntimestep:
+            raise ValueError("Ending timestep exceed the total number of timestep")
         self._m.run(start, end, update_param)
     
     @wrap_property(StatesCollection)

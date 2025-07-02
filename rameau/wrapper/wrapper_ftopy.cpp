@@ -321,7 +321,8 @@ NB_MODULE(cwrapper, m) {
     nb::class_<CStates, AbstractObject>(m, "CStates")
         .def(nb::init<bool>(), "alloc"_a = true);
     nb::class_<CPumpingReservoir, AbstractObject>(m, "CPumpingReservoir")
-        .def(nb::init<bool>(), "alloc"_a = true);
+        .def(nb::init<bool>(), "alloc"_a = true)
+        .def("budget", &CPumpingReservoir::budget);
     nb::class_<CPumping, AbstractObject>(m, "CPumping")
         .def(nb::init<bool>(), "alloc"_a = true);
     nb::class_<CThornthwaiteReservoir, AbstractObject>(m, "CThornthwaiteReservoir")
