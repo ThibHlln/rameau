@@ -203,10 +203,12 @@ contains
         call check_present_date(file, present, error)
         if (allocated(error)) return
 
-        if ((present == 0) .and. (self%start%date_sec == huge(ii))) then
-            write(message, *) 'No defined time step for reading "', trim(file), '".'
-            call make_error(error, trim(message))
-            return
+        if ((present == 0)) then
+            if (self%start%date_sec == huge(ii) .or. (self%delta == 0)) then
+                write(message, *) 'No defined time step for reading "', trim(file), '".'
+                call make_error(error, trim(message))
+                return
+            endif
         endif
 
         call open_file(file, iul, 1, error)
