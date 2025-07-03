@@ -135,6 +135,24 @@ class TestFromFilesInputCollection(unittest.TestCase):
         cls.data = np.array([[1.2, 4], [2.2, 5], [3, 6.3]])
         cls.dates = pd.date_range("2000-1-1", "2000-1-3")
 
+    def test_bad_input_format(self):
+        with tempfile.TemporaryDirectory() as tmpdirname:
+            fname = tmpdirname + '/foo'
+            data = Input(
+                data=self.data,
+                dates=self.dates
+            )
+            with open(fname , 'w') as f:
+                f.write("Header\n")
+                np.savetxt(f, data.data)
+            with self.assertRaises(RuntimeError):
+                _ = InputCollection.from_files(
+                    rainfall=fname, pet=fname,
+                    input_format=InputFormat(
+                        starting_date=datetime.datetime(2000, 1, 1)
+                    )
+                )
+            
     def test_from_files(self):
         with tempfile.TemporaryDirectory() as tmpdirname:
             fname = tmpdirname + '/foo'
@@ -148,11 +166,12 @@ class TestFromFilesInputCollection(unittest.TestCase):
             foo = InputCollection.from_files(
                 rainfall=fname, pet=fname,
                 input_format=InputFormat(
-                    starting_date=datetime.datetime(2000, 1, 1)
+                    starting_date=datetime.datetime(2000, 1, 1),
+                    time_step=datetime.timedelta(1)
                 )
             )
             np.testing.assert_almost_equal(data.data, foo.rainfall.data, decimal=6)
-
+    
     def test_format_1(self):
         fmt = [
             "%d/%m/%Y",

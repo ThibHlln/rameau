@@ -1,21 +1,21 @@
-# Changelog
+# Release notes
 
 ## [unreleased]
 
-# Add
+### Added
 - Add a new keyword "direct_reservoir_pumping" for applying groundwater pumping 
-  directly in the groundwater reservoir. Should be used with a correct drainage area value.
+directly in the groundwater reservoir. Should be used with a correct drainage area value.
 - Improve documentation and add test cases
 - Add a new keyword "unit_time_step" to provide halflife time value in time step rather than in month
 - Add a budget method to pumping reservoir
 
-# Changed
+### Changed
 - Refactor fortran to python wrappers
 - Default value for time step in input_fomat is 0 seconds. If > 0 , it will
-  overwrite the time step value deduced from the rainfal time series.
+overwrite the time step value deduced from the rainfal time series.
 - Now if halflife = 0 in transfer reservoir, the whole flow is seepage and runoff = 0
 
-# Fixed
+### Fixed
 - Apply halflife correction to last time step of forecast
 - Fix errors in digits when writing low values in toml
 - Fix errors in writing watershed names in toml
@@ -25,50 +25,50 @@
 
 ## [0.0.8] 2025-05-15
 
-# Fixed
+### Fixed
 - Really estimates output correction halflife values in semi-distributed mode.
 - Fix minor bug in toml related to halflife_estimation key.
 - Fix 1e+20 values in snow column in budget if no snow data. Now to 0.
 
 ## [0.0.7] 2025-05-15
 
-# Added
+### Added
 - Add a to_toml method to Simulation objects
 - Add a write_output method to Simulation objects
 - Add output settings to Model and Simulation objects
 - Add forecast output correction halflife value estimation from Gardenia
 
-# Changed
+### Changed
 - Move error_type class to toml_error class in fortran
 - Move toml-f version from 0.3.1 to 0.4.2
 - No more tests included in package
 - CICD now in gitlab-brgm - in progress
 - Better cli script provided in the wheels
 
-# Fixed
+### Fixed
 - Fix errors when reading hours and minutes in input files
 
 ## [0.0.6] 2025-03-17
 
-# Added
+### Added
 - First complete release in pypi
 
 ## [0.0.5] 2025-03-15
 
-# Added
+### Added
 - Now throw an error if a toml key doesn't exist in the model
 - Add a CONTRIBUTING file
 - New ``update_param``keyword in run simulation method
 - New ``riverpumpingdeficit`` output field
 
-# Changed
+### Changed
 - Modify README
 - Adapt the code to be compatible with the GPL license
 - Drastically improve documentation
 - Pass nanobind to 2.4.0 available on meson WrapDB
 - Nodata values in watertable csv file
 
-# Fixed
+### Fixed
 - Fix minor bug in production method of progressive reservoir
 - Fix bug when delaying river flow
 - Fix problem when writing unbounded parameter in toml
@@ -78,11 +78,11 @@
 
 ## [0.0.4] - 2024-12-19
 
-# Added
+### Added
 - New ``variables`` keywords in get_budget simulation method
 - New ``only_level`` keywords in set_states simulation method
 
-# Changed
+### Changed
 - Package renamed to "rameau"
 - API datetime return None by default
 - Change starting_date input format to 1900-01-01 by default
@@ -90,12 +90,12 @@
 - Move forecast emission dates value in forecast outputs
 - No correction when halflife=0 for a specific watershed
 
-# Fixed
+### Fixed
 - Fix big bug with leapyear when issuing a forecast...
 
 ## [0.0.3] - 2024-10-02
 
-# Added
+### Added
 - Sphinx documentation
 - Add a get_budget method to simulation
 - Add historical riverflow in states
@@ -108,13 +108,13 @@
 - Add get_input method to Simulation that return weighted average of input
 collection related to meteo zones and weights
 
-# Changed
+### Changed
 - get_input method in model return unmodified input collection
 - Remove useless csv_file in gardenia parser
 - Refactoring of some Fortran/C++ wrappers
 - Refactor internal fortran forecast and optimization settings
 
-# Fixed
+### Fixed
 - Fix various leak memories
 - Default time step to one day if single date in meteorological data
 - Fix possible incorrect observation in forecast halflife correction
@@ -123,12 +123,12 @@ collection related to meteo zones and weights
 
 ## [0.0.2] - 2024-07-03
 
-# Added
+### Added
 - Add support for international format date in input files
 - Add an help to the executable version
 - Add a Gardenia parser for version 8.8.*
 
-# Changed
+### Changed
 - Remove unused keys in regression parameters when writing to toml
 - Optional csv file for tree in toml file when only one watershed is required
 - Blank space interpreted as empty string in toml file paths
@@ -137,7 +137,7 @@ collection related to meteo zones and weights
 - Multiply storage coefficient by 10 during optimization by Rosenbrock (from gardenia 8.8)
 - Improve the conversion from eros v7.3
 
-# Fixed
+### Fixed
 - Confluence basin taken into account in the simulation
 - Fix runtime error when writing files with executable
 - Fix static linking with gcc for windows executable

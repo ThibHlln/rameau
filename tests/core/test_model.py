@@ -65,6 +65,8 @@ starting_date = 1989-01-01
 river_objective_function = "nse"
 [forecast]
 scope = { days = 6 }
+[input_format]
+time_step = {days = 1}
 [watershed.all]
 river.weight = 5
 river.area = {value=524, opti=false}
@@ -636,7 +638,7 @@ class TestModelFromToml(unittest.TestCase):
         )
         self.data = np.random.random((5000, 1))
         inputs = InputCollection(
-            rainfall=self.data, pet=self.data
+            rainfall=self.data, pet=self.data,
         )
         inputs.file_paths = FilePaths(
             rainfall='rainfall', pet='pet', tree='tree'

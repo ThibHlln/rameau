@@ -103,7 +103,11 @@ Unit_time_step
 --------------
 
 ``unit_time_step`` is a boolean key specifying whether all halflife time
-parameter values are specified in time step unit or in month
+parameter values are specified in time step unit or in month unit. If false,
+halflife time values are specified in month unit. To see a direct application
+of this parameter, see :ref:`_patate_reunion`.
+
+Default value is false.
 
 .. code-block:: toml
 

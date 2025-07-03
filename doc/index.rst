@@ -51,3 +51,4 @@ were developed at the `French Geological Survey <https://brgm.fr>`_.
    user_guide/index
    api
    bibliography
+   changelog
