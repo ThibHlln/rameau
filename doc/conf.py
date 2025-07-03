@@ -8,8 +8,6 @@
 
 # -- Project information -----------------------------------------------------
 # https://www.sphinx-doc.org/en/master/usage/configuration.html#project-information
-import sys
-sys.path.insert(0, "/home/vergnes/rameau/build-install/usr/lib/python3/dist-packages")
 import rameau as rm
 project = 'rameau'
 copyright = '2025, BRGM'
