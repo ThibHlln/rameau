@@ -54,7 +54,6 @@ module mod_model
         type(output_settings) :: output_opts
         type(toml_error), allocatable :: error
     contains
-        procedure :: limit_observations
         procedure :: load_from_toml => from_toml
         procedure, private :: from_toml
         procedure :: create_simulation
@@ -97,46 +96,6 @@ contains
 
         call bas%watershed_tree%set_default_meteo()
         call bas%watershed_tree%set_default_obslim()
-    end subroutine
-
-    subroutine limit_observations(self)
-        class(model), intent(inout) :: self
-
-        integer :: i 
-
-        if (allocated(self%inputc%riverobs%data)) then
-            associate(obs => self%inputc%riverobs%data)
-            do i = 1, self%watershed_tree%nwatershed
-                if (allocated(self%watershed_tree%watersheds(i)%river%obslim)) then
-                    associate (ol => self%watershed_tree%watersheds(i)%river%obslim)
-                    if (ol(2) - ol(1) >= 1e-6) then
-                        where(obs(:, i) /= self%inputc%riverobs%nodata)
-                            where(obs(:, i) < ol(1)) obs(:, i) = self%inputc%riverobs%nodata
-                            where(obs(:, i) > ol(2)) obs(:, i) = self%inputc%riverobs%nodata
-                        end where
-                    endif
-                    end associate
-                endif
-            enddo
-            end associate
-        endif
-
-        if (allocated(self%inputc%groundwaterobs%data)) then
-            associate(obs => self%inputc%groundwaterobs%data)
-            do i = 1, self%watershed_tree%nwatershed
-                if (allocated(self%watershed_tree%watersheds(i)%gw%obslim)) then
-                    associate(ol => self%watershed_tree%watersheds(i)%gw%obslim)
-                    if (ol(2) - ol(1) >= 1e-6) then
-                        where(obs(:, i) /= self%inputc%groundwaterobs%nodata)
-                            where(obs(:, i) < ol(1)) obs(:, i) = self%inputc%groundwaterobs%nodata
-                            where(obs(:, i) > ol(2)) obs(:, i) = self%inputc%groundwaterobs%nodata
-                        end where
-                    endif
-                    end associate
-                endif
-            enddo
-            end associate
-        endif
     end subroutine
 
     subroutine from_toml(self, file_toml, error)
@@ -195,9 +154,6 @@ contains
             )
             call self%init_statesc%set_default_states()
         endif
-
-        ! If any, frame the observation values
-        call self%limit_observations()
 
         self%opti_opts = com%opt
         self%fcast_opts = com%forecast

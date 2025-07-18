@@ -56,6 +56,7 @@ module mod_simulation
         procedure :: init_parameters
         procedure :: allocate_flows
         procedure :: convert_to_model_obs
+        procedure, private :: limit_observations
         procedure :: apply_spinup
         procedure :: local_riverflow_sum
         procedure :: super_run
@@ -121,6 +122,9 @@ contains
         call self%inputc%set_deltat(error)
         if (allocated(error)) return
         call self%inputc%adjust_observation_size()
+
+        ! If any, frame the observation values
+        call self%limit_observations()
 
         ! Init output collection
         call self%outputc%init( &
@@ -249,6 +253,47 @@ contains
         call self%allocate_flows(self%flow_local, self%watershed_tree%nmax_conc)
         call self%allocate_flows(self%flow, self%watershed_tree%nmax_prop)
     end subroutine
+
+    subroutine limit_observations(self)
+        class(simulation), intent(inout) :: self
+
+        integer :: i 
+
+        if (allocated(self%inputc%riverobs%data)) then
+            associate(obs => self%inputc%riverobs%data)
+            do i = 1, self%watershed_tree%nwatershed
+                if (allocated(self%watershed_tree%watersheds(i)%river%obslim)) then
+                    associate (ol => self%watershed_tree%watersheds(i)%river%obslim)
+                    if (ol(2) - ol(1) >= 1e-6) then
+                        where(obs(:, i) /= self%inputc%riverobs%nodata)
+                            where(obs(:, i) < ol(1)) obs(:, i) = self%inputc%riverobs%nodata
+                            where(obs(:, i) > ol(2)) obs(:, i) = self%inputc%riverobs%nodata
+                        end where
+                    endif
+                    end associate
+                endif
+            enddo
+            end associate
+        endif
+
+        if (allocated(self%inputc%groundwaterobs%data)) then
+            associate(obs => self%inputc%groundwaterobs%data)
+            do i = 1, self%watershed_tree%nwatershed
+                if (allocated(self%watershed_tree%watersheds(i)%gw%obslim)) then
+                    associate(ol => self%watershed_tree%watersheds(i)%gw%obslim)
+                    if (ol(2) - ol(1) >= 1e-6) then
+                        where(obs(:, i) /= self%inputc%groundwaterobs%nodata)
+                            where(obs(:, i) < ol(1)) obs(:, i) = self%inputc%groundwaterobs%nodata
+                            where(obs(:, i) > ol(2)) obs(:, i) = self%inputc%groundwaterobs%nodata
+                        end where
+                    endif
+                    end associate
+                endif
+            enddo
+            end associate
+        endif
+    end subroutine
+
 
     subroutine local_riverflow_sum(self, i, j, flow)
         class(simulation), intent(inout) :: self
