@@ -244,7 +244,7 @@ class Model(AbstractWrapper):
         self,
         name: Optional[str] = None,
         starting_date: Optional[datetime.datetime] = None,
-        spinup_settings: Optional[SpinupSettings] = None
+        spinup_settings: Optional[Union[SpinupSettings, dict]] = None
     ) -> Simulation:
         """Start a simulation run.
 

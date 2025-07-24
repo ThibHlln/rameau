@@ -184,6 +184,7 @@ contains
             sim_opt2, self%inputc, self%init_statesc, &
             self%watershed_tree, self%output_opts, error &
         )
+        if (allocated(error)) return
         ! Force all the states to be set to 0.
         call sim%set_states(self%init_statesc, 0)
         if (allocated(error)) return

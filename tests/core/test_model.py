@@ -14,6 +14,7 @@
 # You should have received a copy of the GNU General Public License along with
 # Rameau. If not, see <https://www.gnu.org/licenses/>.
 #
+from tracemalloc import start
 import unittest
 
 import os
@@ -300,6 +301,31 @@ class TestModel(unittest.TestCase):
                 foo["inputs"][key].data, foo_new["inputs"][key].data)
             pd.testing.assert_index_equal(
                 foo["inputs"][key].dates, foo_new["inputs"][key].dates)
+
+    def test_bad_starting_date(self):
+        model = Model(**self.refs)
+        with self.assertRaises(RuntimeError):
+            _ = model.run_simulation(starting_date=datetime.datetime(1999, 1, 1))
+
+    def test_bad_spinup_starting_date(self):
+        model = Model(**self.refs)
+        with self.assertRaises(RuntimeError):
+            _ = model.run_simulation(
+                spinup_settings={
+                    "cycles":1,
+                    "starting_date":datetime.datetime(1999, 1, 1)
+                }
+            )
+
+    def test_bad_spinup_ending_date(self):
+        model = Model(**self.refs)
+        with self.assertRaises(RuntimeError):
+            _ = model.run_simulation(
+                spinup_settings={
+                    "cycles":1,
+                    "ending_date":datetime.datetime(1999, 1, 1)
+                }
+            )
     
     def test_run_simulation(self):
         model = Model(**self.refs)
@@ -446,6 +472,17 @@ class TestSimulation(unittest.TestCase):
             ending_date=datetime.datetime(2000, 1, 2)
         )
         self.assertIsInstance(sim, Simulation)
+
+    def test_bad_opti_starting_date(self):
+        with self.assertRaises(RuntimeError):
+            _ = self.model.run_optimization(
+                starting_date=datetime.datetime(1999, 1, 1)
+            )
+    def test_bad_opti_ending_date(self):
+        with self.assertRaises(RuntimeError):
+            _ = self.model.run_optimization(
+                starting_date=datetime.datetime(1999, 1, 1)
+            )
 
     def test_run_forecast(self):
         sim = self.model.run_forecast(
