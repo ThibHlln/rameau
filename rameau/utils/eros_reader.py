@@ -19,11 +19,26 @@ import re
 import string
 from warnings import warn
 
+import numpy as np
 import pandas as pd
 
 import rameau.core as rm
 
 def create_model_from_eros(path, encoding='latin-1'):
+    """ Create a Rameau model from an Eros project file (v7.3)
+
+    Parameters
+    ----------
+    path : str or Path
+        Path to the Eros project file.
+    encoding : str, optional
+        encoding of the eros file, by default 'latin-1'
+
+    Returns
+    -------
+    rameau.core.Model
+        A Rameau model object containing the parsed data from the Eros project file.
+    """
     eros = ErosReader()
     files = eros.read_project(path, encoding=encoding)
     df = eros.read_arbros(files["arbros"], encoding=encoding)
@@ -44,6 +59,7 @@ def create_model_from_eros(path, encoding='latin-1'):
     opt_opts, sim_opts, input_format, watersheds = eros.read_parameter(
         files["ros"], gw_pump, riv_pump, encoding=encoding
     )
+    
     inputs = rm.inputs.InputCollection.from_files(
         rainfall=files2.rainfall,
         pet=files2.pet,
@@ -58,16 +74,32 @@ def create_model_from_eros(path, encoding='latin-1'):
         watersheds[key - 1].is_confluence = bool(value)
     for key, value in name.items():
         watersheds[key - 1].name = value
+    
     tree = rm.Tree(
         watersheds=watersheds,
         connection=con
     )
+
+    # only after watersheds id is init in tree, parse meteo weight 
+    if files.get("meteo_weights", '') != '':
+        meteo_weights = eros.parse_meteo_weight(
+            files["meteo_weights"],
+            basin_id=df['Num_Ord'].to_list() if 'Num_Ord' in df.columns else None
+        )
+        for i in range(len(watersheds)):
+            weight = meteo_weights.get(f'watershed.{tree.watersheds[i].id}')
+            if weight is None:
+                continue
+            tree.watersheds[i].meteo.columns = weight.get('meteo.columns', [1])
+            tree.watersheds[i].meteo.weights = weight.get('meteo.weights', [1.0])
+
     model = rm.Model(
         tree=tree,
         inputs=inputs,
         simulation_settings=sim_opts,
         optimization_settings=opt_opts
     )
+
     return model
 
 def scan_version_proj(line):
@@ -176,7 +208,7 @@ class ErosReader():
             f.readline() # Minéralisation du sol
             f.readline() # Concentration en NO3 dans les rivières
             f.readline() # Concentration en NO3 dans les nappes
-            mailles = f.readline() # Mailles mmétéo
+            files['meteo_weights'] = f.readline().split('=')[0].strip()  # Mailles mmétéo et pondération
             f.readline() # Etats initiaux
             f.readline() # Pourcentages de Cultures
         return files
@@ -627,5 +659,49 @@ class ErosReader():
         simulation_settings["spinup_settings"] = rm.settings.SpinupSettings(**spinup_settings)
         simulation_settings = rm.settings.SimulationSettings(**simulation_settings)
         return optimization, simulation_settings, input_format, watersheds
+        
+    @staticmethod
+    def parse_meteo_weight(fname, basin_id=None):
+        """ Parse a meteorological weight file and return a dictionary
+        with watershed names as keys and their corresponding meteorological
+        columns and weights as values.
+
+        Parameters
+        ----------
+        fname : str
+            Path to the meteorological weight file.
+        
+        basin_id : list or None, optional
+            List of basin IDs to create output keys. If None, use a range from 1 to N,
+            N being the number of basin found in weight file.
+
+        Returns
+        -------
+        dict
+            A dictionary where keys are watershed names and values are dictionaries
+            containing 'meteo.columns' and 'meteo.weights' as keys with their respective
+            values as lists of integers and floats, respectively.
+        """
+
+        with open(fname, 'r', encoding='ISO-8859-1') as f:
+            lines = f.readlines()
+        
+        idx_grp = [i for i, line in enumerate(lines) if re.match(r'^Num(?:éro)?_Maille.*', line.strip())]
+        idx_grp.append(len(lines))  # Add the end of the file as a split point
+        
+        meteo_weight = {}
+        for i in range(len(idx_grp) - 1):
+            start = idx_grp[i] + 1
+            end = idx_grp[i + 1]
+            group_lines = lines[start:end]
+            group_data = [line.strip().split() for line in group_lines if line.strip()]
+            group_data = np.array(group_data, dtype=float)
             
+            watershed_id = basin_id[i] if basin_id is not None else i + 1
+            meteo_weight['watershed.{}'.format(watershed_id)] = {
+                'meteo.columns': group_data[:, 0].astype(int).tolist(),
+                'meteo.weights': group_data[:, 1].astype(float).tolist()
+            }
+        
+        return meteo_weight
     

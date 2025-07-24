@@ -1,0 +1,20 @@
+Mailles Météo des bassins Bassin de la Lawe
+7  = Nombre total de Zones SAFRAN 9892
+<Num_BV> 1 # TOTO
+ Numéro_Maille  Pourcentage Bassin n° 1
+ 3 8.8
+ 5 18
+ 6 73.2
+ Num_Maille_Météo Superficie (km2) Bassin n°2
+ 1  40
+ 7  60
+ 12 1475
+ 13 1989
+ 15 120
+ 18 400.6
+ 19 1431
+ Numéro_Maille  Pourcentage Bassin n° 3 : E366601001
+ 1 21.2
+ 3 15.4
+ 4 61.7
+ 7 1.7

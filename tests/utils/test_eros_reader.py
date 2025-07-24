@@ -74,6 +74,30 @@ class TestErosReader(unittest.TestCase):
             [con, name, is_c]
         ):
             self.assertEqual(ref, d)
+    
+    def test_read_meteo_weights(self):
+        eros = ErosReader()
+        weights_file = os.path.join(
+            os.path.dirname(__file__),
+            "data/data/fake_meteo_weights.txt"
+        )
+        ref_weights = {
+            'watershed.1': {
+                'meteo.columns': [3, 5, 6],
+                'meteo.weights': [8.8, 18.0, 73.2]
+            },
+            'watershed.2': {
+                'meteo.columns': [1, 7, 12, 13, 15, 18, 19],
+                'meteo.weights': [40.0, 60.0, 1475.0, 1989.0, 120.0, 400.6, 1431.0]
+            },
+            'watershed.3': {
+                'meteo.columns': [1, 3, 4, 7],
+                'meteo.weights': [21.2, 15.4, 61.7, 1.7]
+            }
+        }
+        
+        dic_weights = eros.parse_meteo_weight(weights_file)
+        self.assertEqual(ref_weights, dic_weights)
 
     def test_read_ros_v73c(self):
         eros = ErosReader()
