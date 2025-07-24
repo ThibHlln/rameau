@@ -365,7 +365,11 @@ class ErosReader():
             f.readline() # Sauvegarde des composantes de débit
             f.readline() # Bassins versants tous indépendants
             f.readline() # Sauvegarde des débits locaux
-            input_format["meteo_files"] = left_bool_equal(f.readline())
+            meteo_files = int(f.readline().split("=")[0])
+            if meteo_files in [0, 2]:
+                input_format["meteo_files"] = False
+            else:
+                input_format["meteo_files"] = True
             f.readline() # Sauvegarde de la météo pondérée
             f.readline() # Couplage avec le coupleur openpalm
             f.readline() # Restart à partir des états de réservoirs
