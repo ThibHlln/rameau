@@ -244,7 +244,7 @@ class TestSimulationSelleMorvillers(unittest.TestCase):
         shutil.rmtree(cls.tmpdirname, ignore_errors=True)
         os.chdir(os.path.dirname(__file__))
     
-class TestAreaSelleMorvillers(unittest.TestCase):
+class TestParamSelleMorvillers(unittest.TestCase):
     def setUp(self):
         rep = os.path.join(os.path.dirname(__file__),
             'data')
@@ -265,8 +265,19 @@ class TestAreaSelleMorvillers(unittest.TestCase):
         self.assertEqual(r.area_corr, r.area.value * 0.5)
         self.assertEqual(r.area_cum, r.area.value * 0.5)
 
+    def test_exchange_riverflow(self):
+        model = rm.Model.from_toml("selle_morvillers.toml")
+        sim1 = model.run_simulation()
+        model.tree.watersheds[0].river.exchange_riverflow.value = 6.0
+        sim2 = model.run_simulation()
+        values1 = sim1.get_output()
+        values2 = sim2.get_output()
+        diff = (values2-values1).round(5)
+        self.assertTrue((diff == 6.0).all().all())
+
     def tearDown(self):
         os.chdir(os.path.dirname(__file__))
+
 
 class TestForecastSelleMorvillers(unittest.TestCase):
     @classmethod

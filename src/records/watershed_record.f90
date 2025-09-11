@@ -561,7 +561,7 @@ contains
         if (allocated(error)) return
 
         if (associated(child)) then
-            call self%read_parameter(context, error, input%river%minimum_riverflow, child)
+            call self%read_parameter(context, error, input%river%exchange_riverflow, child)
             if (allocated(error)) return
         end if
 
@@ -1457,8 +1457,8 @@ contains
         keys2(2)= self%kw%yminimum
         call write_value( &
             child,  trim(label), keys2, &
-            rbas%river%minimum_riverflow, &
-            b%river%minimum_riverflow, switch &
+            rbas%river%exchange_riverflow, &
+            b%river%exchange_riverflow, switch &
         )
 
         keys2(2)= self%kw%yconc
@@ -1813,7 +1813,7 @@ contains
 
         abas%river%weight = maxcount(b%river%weight)
         abas%river%area = maxcount(b%river%area)
-        abas%river%minimum_riverflow = maxcount(b%river%minimum_riverflow)
+        abas%river%exchange_riverflow = maxcount(b%river%exchange_riverflow)
         abas%river%concentration%time = maxcount(b%river%concentration%time)
         abas%river%propagation%time = maxcount(b%river%propagation%time)
 

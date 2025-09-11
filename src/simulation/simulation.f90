@@ -618,6 +618,8 @@ contains
 
         associate(watershed => self%watershed_tree%watersheds(ibas))
 
+        flow = watershed%river%exchange_riverflow%value + flow
+
         if (allocated(self%inputc%riverpumping%data)) then
             call watershed%pumping%river%pumping_budget( &
                 self%inputc%riverpumping%data(istep, ibas), pump &
@@ -625,17 +627,13 @@ contains
             flow = flow + &
                 watershed%pumping%river%coefficient%value * pump
             self%outputc%riverpump_deficit%data(istep, ibas) = 0.0
-            if (flow < 0.0) then
-                self%outputc%riverpump_deficit%data(istep, ibas) = - flow
-                flow = max(flow, 0.0)
-            endif
         endif
 
-        if (flow < watershed%river%minimum_riverflow%value) then
-            flow = watershed%river%minimum_riverflow%value
+        if (flow < 0.0) then
+            self%outputc%riverpump_deficit%data(istep, ibas) = - flow
+            flow = max(flow, 0.0)
         endif
 
-        flow = max(flow, 0.0)
         end associate
     end subroutine
 

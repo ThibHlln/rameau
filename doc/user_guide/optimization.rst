@@ -59,11 +59,11 @@ regression procedure:
 .. math::
   :label: eq:reg_rivflow
 
-  Q_o = Aq_w + C_p^rQ_p + Q_m
+  Q_o = Aq_w + C_p^rQ_p + Q_e
 
 If no pumping data are provided, Equation :eq:`eq:reg_rivflow` is solved by
 linear regression. The result of the regression gives access to |A|,
-:math:`C_p^r` and |Qm|. To enable the estimation of these variables
+:math:`C_p^r` and |Qe|. To enable the estimation of these variables
 by regression, the user needs to set the key ``opti`` to true for theses
 parameters:
 
@@ -71,7 +71,7 @@ parameters:
 
     [watershed.1]
     river.area = { value = 100.0, opti = true }
-    river.minimum_riverflow = { value = 0.00000, opti = true }
+    river.exchange_riverflow = { value = 0.00000, opti = true }
     pumping.river.coefficient = { value = 1.00000, opti = true }
 
 If |A| is determined by regression, the correction factor for the drainage area

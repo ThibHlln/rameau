@@ -24,7 +24,7 @@ class TestRiverParameters(unittest.TestCase):
         ref = Parameter(value=0.3, lower=0.1, upper=0.5, opti=True, sameas=1)
         self.refs = {
             "area":ref, 
-            "minimum_riverflow": ref,
+            "exchange_riverflow": ref,
             "concentration_time": ref,
             "propagation_time": ref,
             "weight": 2,
@@ -38,7 +38,7 @@ class TestRiverParameters(unittest.TestCase):
     def test_properties_instances(self):
         instances = {
             "area":Parameter, 
-            "minimum_riverflow": Parameter,
+            "exchange_riverflow": Parameter,
             "concentration_time": Parameter,
             "propagation_time": Parameter,
             "weight": float,

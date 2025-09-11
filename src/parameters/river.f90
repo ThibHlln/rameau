@@ -21,7 +21,7 @@ module mod_river
     type :: river
         real, allocatable :: obslim(:)
         type(parameter) :: area = parameter(value=1, opti=.false., bounds=.false.)
-        type(parameter) :: minimum_riverflow = parameter(value=0, opti=.false., bounds=.false.)
+        type(parameter) :: exchange_riverflow = parameter(value=0, opti=.false., bounds=.false.)
 
         type(delay_flow) :: concentration = delay_flow( &
             time = parameter( &

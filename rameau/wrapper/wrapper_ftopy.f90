@@ -1068,8 +1068,8 @@ contains
                     var%area = var_val
                     var%area%bounds = .false.
                 case(1)
-                    var%minimum_riverflow = var_val
-                    var%minimum_riverflow%bounds = .false.
+                    var%exchange_riverflow = var_val
+                    var%exchange_riverflow%bounds = .false.
                 case(2)
                     var%concentration%time = var_val
                 case(3)
@@ -1514,7 +1514,7 @@ contains
                 case(0)
                     var_val => var%area
                 case(1)
-                    var_val => var%minimum_riverflow
+                    var_val => var%exchange_riverflow
                 case(2)
                     var_val => var%concentration%time
                 case(3)

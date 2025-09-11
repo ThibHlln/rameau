@@ -143,7 +143,7 @@ correction.pet = { value = 0.00000, lower = -15.00000, upper = 15.00000, opti = 
 river.weight = 1.00000
 river.obslim = [ 0.00000, 0.00000 ]
 river.area = { opti = false }
-river.minimum_riverflow = { value = 0.00000, opti = false }
+river.exchange_riverflow = { value = 0.00000, opti = false }
 river.concentration_time = { value = 0.00000, lower = 0.00000, upper = 10.00000, opti = false, sameas = 0 }
 river.propagation_time = { value = 0.00000, lower = 0.00000, upper = 45.00000, opti = false, sameas = 0 }
 thornthwaite.capacity = { value = 0.30000, lower = 0.10000, upper = 0.30000, opti = false, sameas = 0 }

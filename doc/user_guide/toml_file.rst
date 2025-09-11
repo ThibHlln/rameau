@@ -130,8 +130,8 @@ A full example with dummy values is provided below:
     river.obslim = [ 0.00000, 0.00000 ]
     # Drainage area of the watershed (km²)
     river.area = { opti = false }
-    # Minimum river flow in the river (m3/s)
-    river.minimum_riverflow = { value = 0.00000, opti = false }
+    # Exchange river flow (m3/s)
+    river.exchange_riverflow = { value = 0.00000, opti = false }
     # Concentration time of the watershed (time step)
     river.concentration_time = { lower = 0.00000, upper = 10.00000, opti = true, sameas = 0 }
     # Propagation time of the watershed (time step)

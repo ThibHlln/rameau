@@ -42,7 +42,7 @@ class RiverParameters(AbstractWrapper):
     area : `dict` or `Parameter`, optional
         Watershed area (:math:`km^2`).
 
-    minimum_riverflow : `dict` or `Parameter`, optional
+    exchange_riverflow : `dict` or `Parameter`, optional
         Minimum river flow always imposed in the river (:math:`m^3.s^{-1}`).
 
     concentration_time : `dict` or `Parameter`, optional
@@ -64,7 +64,7 @@ class RiverParameters(AbstractWrapper):
     """
 
     _computed_attributes = (
-        "area", "minimum_riverflow", "concentration_time",
+        "area", "exchange_riverflow", "concentration_time",
         "propagation_time", "weight", "obslim"
     )
     _c_class = CRiver
@@ -72,14 +72,14 @@ class RiverParameters(AbstractWrapper):
     area_cum: float = _FloatDescriptor(1) #type: ignore
     weight: float = _FloatDescriptor(2) #type: ignore
     area: Parameter = _DerivedTypeDecriptor(0, Parameter) #type: ignore
-    minimum_riverflow: Parameter = _DerivedTypeDecriptor(1, Parameter) #type: ignore
+    exchange_riverflow: Parameter = _DerivedTypeDecriptor(1, Parameter) #type: ignore
     concentration_time: Parameter = _DerivedTypeDecriptor(2, Parameter) #type: ignore
     propagation_time: Parameter = _DerivedTypeDecriptor(3, Parameter) #type: ignore
 
     def __init__(
         self,
         area: ParameterType = None,
-        minimum_riverflow: ParameterType = None,
+        exchange_riverflow: ParameterType = None,
         concentration_time: ParameterType = None,
         propagation_time: ParameterType = None,
         weight: float = 1.0,
@@ -89,8 +89,8 @@ class RiverParameters(AbstractWrapper):
 
         if area is not None:
             self.area = _build_parameter(area)
-        if minimum_riverflow is not None:
-            self.minimum_riverflow = _build_parameter(minimum_riverflow)
+        if exchange_riverflow is not None:
+            self.exchange_riverflow = _build_parameter(exchange_riverflow)
         if concentration_time is not None:
             self.concentration_time = _build_parameter(concentration_time)
         if propagation_time is not None:

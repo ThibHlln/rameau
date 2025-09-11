@@ -617,7 +617,7 @@ class ErosReader():
                 )
                 river = rm.RiverParameters(
                     area=area,
-                    minimum_riverflow=minimum,
+                    exchange_riverflow=minimum,
                     concentration_time=concentration,
                     propagation_time=propagation,
                     weight=weight_riv

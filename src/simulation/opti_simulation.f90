@@ -335,7 +335,7 @@ contains
             self%reg_opti_save((ibas - 1) * 6 + 1) = w(ibas)%gw%base_level%opti
             self%reg_opti_save((ibas - 1) * 6 + 2) = w(ibas)%gw%storage%opti_regression
             self%reg_opti_save((ibas - 1) * 6 + 3) = w(ibas)%river%area%opti
-            self%reg_opti_save((ibas - 1) * 6 + 4) = w(ibas)%river%minimum_riverflow%opti
+            self%reg_opti_save((ibas - 1) * 6 + 4) = w(ibas)%river%exchange_riverflow%opti
             self%reg_opti_save((ibas - 1) * 6 + 5) = w(ibas)%pumping%gw%coefficient%opti
             self%reg_opti_save((ibas - 1) * 6 + 6) = w(ibas)%pumping%river%coefficient%opti
             self%param(i)%id_watershed = 0
@@ -482,7 +482,7 @@ contains
                 watersheds(i)%gw%base_level%opti = .false.
                 watersheds(i)%gw%storage%opti_regression = .false.
                 watersheds(i)%river%area%opti = .false.
-                watersheds(i)%river%minimum_riverflow%opti = .false.
+                watersheds(i)%river%exchange_riverflow%opti = .false.
                 watersheds(i)%pumping%gw%coefficient%opti = .false.
                 watersheds(i)%pumping%river%coefficient%opti = .false.
             endif
@@ -1027,7 +1027,7 @@ contains
             bas(i)%gw%base_level%opti = self%reg_opti_save((i - 1) * ntotal_reg + 1)
             bas(i)%gw%storage%opti_regression = self%reg_opti_save((i - 1) * ntotal_reg + 2)
             bas(i)%river%area%opti = self%reg_opti_save((i - 1) * ntotal_reg + 3)
-            bas(i)%river%minimum_riverflow%opti = self%reg_opti_save((i - 1) * ntotal_reg + 4)
+            bas(i)%river%exchange_riverflow%opti = self%reg_opti_save((i - 1) * ntotal_reg + 4)
             bas(i)%pumping%gw%coefficient%opti = self%reg_opti_save((i - 1) * ntotal_reg + 5)
             bas(i)%pumping%river%coefficient%opti = self%reg_opti_save((i - 1) * ntotal_reg + 6)
         enddo
@@ -1176,7 +1176,7 @@ contains
             n = n + 1
             ipos_pump_coef = n
         endif
-        if (watershed%river%minimum_riverflow%opti) then
+        if (watershed%river%exchange_riverflow%opti) then
             n = n + 1
             ipos_min_flow = n
         endif
@@ -1237,7 +1237,7 @@ contains
         if (ipos_min_flow > 0) then
             ridge%x(ipos_min_flow)%value = [(1, i=1, m)]
         else
-            ridge%y%value = ridge%y%value - watershed%river%minimum_riverflow%value
+            ridge%y%value = ridge%y%value - watershed%river%exchange_riverflow%value
         endif
 
         if ((ipos_area == 0) .and. (ipos_pump_coef == 0) .and. (ipos_min_flow > 0)) then
@@ -1258,8 +1258,8 @@ contains
         if (watershed%river%area%opti) then
             watershed%river%area%value = ridge%s(ipos_area)  * 1e-3 * real(dt) ! m3/mm to km2
         endif
-        if (watershed%river%minimum_riverflow%opti) then
-            watershed%river%minimum_riverflow%value = max(ridge%s(ipos_min_flow), 0.)
+        if (watershed%river%exchange_riverflow%opti) then
+            watershed%river%exchange_riverflow%value = max(ridge%s(ipos_min_flow), 0.)
         endif
         if (watershed%pumping%river%coefficient%opti) then
             watershed%pumping%river%coefficient%value = ridge%s(ipos_pump_coef)

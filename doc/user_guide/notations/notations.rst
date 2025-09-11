@@ -11,7 +11,7 @@
 .. Drainage area (km2)
 .. |A| replace:: :math:`A`
 .. Minimum river flow (m3s)
-.. |Qm| replace:: :math:`Q_m`
+.. |Qe| replace:: :math:`Q_e`
 .. Concentration time (time step)
 .. |tc| replace:: :math:`t_c`
 .. Propagation time (time step)

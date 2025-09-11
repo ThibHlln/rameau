@@ -40,7 +40,7 @@ groundwater.observed_reservoir = 2
 transfer.overflow.loss = "no"
 progressive.pet_decrease = false
 groundwater.storage.regression = false
-river.minimum_riverflow = { value = 0.0, opti = false }
+river.exchange_riverflow = { value = 0.0, opti = false }
 river.area = { value = 375.5, opti = false }
 groundwater.base_level = { value = 191.55845, opti = true }
 correction.rainfall = { value = 0.0, opti = false, lower = -10.0, upper = 10.0 }

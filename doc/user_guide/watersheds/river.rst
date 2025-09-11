@@ -34,21 +34,22 @@ Default value to 1.0.
     |A| can also been modified through the use of the correction factor |FA| (-).
     In this case, |A| will not be optimised.
 
-Minimum river flow
-------------------
+Exchange river flow
+-------------------
 
-The minimum river flow |Qm| (|m3/s|) is the minimum value of the total flow
-calculated at the sub-watershed outlet. |Qm| may correspond to an in-stream flow
-introduced into the watercourse by dam releases, or guaranteed by a reduction in
-river pumping. Can be optimised through :ref:`regression
-<optimization_parameters>`.
+The exchange river flow |Qe| (|m3/s|) is a constant value that is always added
+to the simulated river flow. |Qe| should be equal to 0.0 except in some
+particular cases: watershed leak, constant water export or import from a
+channel, withdrawal.
+
+Can be optimised through :ref:`regression <optimization_parameters>`.
 
 Default value is 0.0.
 
 .. code-block:: toml
 
     [watershed.1]
-    river.minimum_riverflow = { value = 0.0, opti = false }
+    river.exchange_riverflow = { value = 0.0, opti = false }
 
 Concentration time
 ------------------
@@ -85,7 +86,7 @@ The total river flow |Q| at time :math:`t` at the outlet of the watershed is
 
 .. math::
 
-    Q(t) = \max \left (F_{A}A\frac{q_l(t - t_c)}{86.4} + \sum_{j=1}^{n}Q_j(t-t_p) + Q_p, Q_m \right )
+    Q(t) = \max \left (F_{A}A\frac{q_l(t - t_c)}{86.4} + \sum_{j=1}^{n}Q_j(t-t_p) + Q_p, Q_e \right )
 
 with |ql| (mm) the local simulated river flow related to the rainfall
 reaching the elementary drainage area of the watershed and |Qp|

@@ -179,7 +179,7 @@ contains
         call self%set_key(self%ymeteo, 'meteo')
         call self%set_key(self%ymeteo_files, 'meteo_files')
         call self%set_key(self%ymin, 'lower')
-        call self%set_key(self%yminimum, 'minimum_riverflow')
+        call self%set_key(self%yminimum, 'exchange_riverflow')
         call self%set_key(self%yminutes, 'minutes')
         call self%set_key(self%yname, 'name')
         call self%set_key(self%ynorain, 'norain')
