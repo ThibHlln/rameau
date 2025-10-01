@@ -152,42 +152,46 @@ contains
         type(input), intent(inout) :: res
 
         integer :: n
-        integer :: nt2
-        integer :: nr
         type(input) :: tmp
 
-        nt2 = size(t2field%dates)
-        nr = size(t1rainfall%dates)
-        n = size(t1field%dates) - nr
-        if (n == 0) then
-            res = t1field + t2field
-        else if (n < nt2) then
-            allocate(tmp%data(nr + nt2, size(t1field%data, dim=2)))
-            allocate(tmp%dates(nr + nt2))
-            tmp%nodata = t1field%nodata
-            tmp%data = tmp%nodata
+        associate( &
+            nt2 => size(t2field%dates), &
+            nr => size(t1rainfall%dates) &
+        )
+            n = size(t1field%dates) - nr
+            ! Same dates for rainfall and first field
+            if (n == 0) then
+                res = t1field + t2field
+            ! size(rainfall) + nt2 > size(tifield%dates)
+            else if (n < nt2) then
+                allocate(tmp%data(nr + nt2, size(t1field%data, dim=2)))
+                allocate(tmp%dates(nr + nt2))
+                tmp%nodata = t1field%nodata
+                tmp%data = tmp%nodata
 
-            tmp%data(1:nr + n, :) = t1field%data(1:nr + n, :)
-            tmp%data(nr + n + 1:, :) = t2field%data(n + 1:, :)
+                tmp%data(1:nr + n, :) = t1field%data(1:nr + n, :)
+                tmp%data(nr + n + 1:, :) = t2field%data(n + 1:, :)
 
-            tmp%dates(1:nr + n) = t1field%dates(1:nr + n)
-            tmp%dates(nr + n + 1:) = t2field%dates(n + 1:)
+                tmp%dates(1:nr + n) = t1field%dates(1:nr + n)
+                tmp%dates(nr + n + 1:) = t2field%dates(n + 1:)
 
-            tmp%ntimestep = size(tmp%dates)
-            tmp%nwatershed = t1field%nwatershed
-            res = tmp
-        else if (n > nt2) then
-            allocate(tmp%data(nr + nt2, size(t1field%data, dim=2)))
-            allocate(tmp%dates(nr + nt2))
-            tmp%nodata = t1field%nodata
-            tmp%data = t1field%data(:nr + nt2, :)
-            tmp%dates = t1field%dates(:nr + nt2)
-            tmp%ntimestep = size(tmp%dates)
-            tmp%nwatershed = t1field%nwatershed
-            res = tmp
-        else
-            res = t1field
-        endif
+                tmp%ntimestep = size(tmp%dates)
+                tmp%nwatershed = t1field%nwatershed
+                res = tmp
+            ! size(rainfall) + nt2 < size(tifield%dates)
+            else if (n > nt2) then
+                allocate(tmp%data(nr + nt2, size(t1field%data, dim=2)))
+                allocate(tmp%dates(nr + nt2))
+                tmp%nodata = t1field%nodata
+                tmp%data = t1field%data(:nr + nt2, :)
+                tmp%dates = t1field%dates(:nr + nt2)
+                tmp%ntimestep = size(tmp%dates)
+                tmp%nwatershed = t1field%nwatershed
+                res = tmp
+            else
+                res = t1field
+            endif
+        end associate
     end subroutine
 
     subroutine init_input_collection(self, input_fmt)
@@ -431,6 +435,9 @@ contains
     end subroutine
 
     subroutine adjust_size(self, field, adjust_field)
+        ! Adjust the size of field in order to take into
+        ! account data that could extend beyond the
+        ! rainfall date end.
         class(input_collection), intent(inout) :: self
         class(input), intent(in) :: field
         type(input), intent(out) :: adjust_field

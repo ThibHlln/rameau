@@ -234,8 +234,10 @@ contains
         endif
 
         end associate
-        ! When adding, adjust size of observations to be the same
-        ! as rainfall.
+
+        ! When adding, adjust observations size to be the same
+        ! as rainfall. Adjust observed (pumping, river flow, gw levels) data to
+        ! be consistent with the forecast lead time
         inputc = inputc + inputc2
     end subroutine
 
