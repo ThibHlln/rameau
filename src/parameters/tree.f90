@@ -21,6 +21,7 @@ module mod_tree
     use mod_watershed
     use mod_states_collection
     use mod_c_interface, only: c_setlocale
+    use mod_tree_sizes
 
     implicit none
 
@@ -28,9 +29,7 @@ module mod_tree
         integer :: nwatershed
         integer :: nconfl
         type(watershed), allocatable :: watersheds(:)
-        integer :: ngw_reservoir
-        integer :: nmax_conc
-        integer :: nmax_prop
+        type(tree_sizes) :: tsizes
         integer :: ntab
     contains
         procedure :: read_tree_from_file
@@ -314,17 +313,24 @@ contains
         class(tree), intent(inout) :: self
 
         integer :: i
+        integer :: ngw, ninf, nconc, nprop
 
-        self%ngw_reservoir = 0
+        ngw = 0
+        ninf = 0
 
         do i = 1, self%nwatershed
-            if (self%ngw_reservoir < size(self%watersheds(i)%gw%res)) then
-                self%ngw_reservoir = size(self%watersheds(i)%gw%res)
+            if (ngw < size(self%watersheds(i)%gw%res)) then
+                ngw = size(self%watersheds(i)%gw%res)
+            endif
+            if (ninf < size(self%watersheds(i)%pumping%gw)) then
+                ninf = size(self%watersheds(i)%pumping%gw)
             endif
         enddo
 
-        self%nmax_conc = max(maxval(self%watersheds%river%concentration%iceiling), 2)
-        self%nmax_prop = max(maxval(self%watersheds%river%propagation%iceiling), 2)
+        nconc = max(maxval(self%watersheds%river%concentration%iceiling), 2)
+        nprop = max(maxval(self%watersheds%river%propagation%iceiling), 2)
+
+        call self%tsizes%init(ngw, nconc, nprop, ninf)
     end subroutine
 
     subroutine set_default_obslim(self)

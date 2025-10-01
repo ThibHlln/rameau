@@ -19,6 +19,6 @@ module mod_pumping
 
     type :: pumping
         type(pumping_reservoir) :: river
-        type(pumping_reservoir) :: gw
+        type(pumping_reservoir), allocatable :: gw(:)
     end type
 end module mod_pumping

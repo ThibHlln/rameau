@@ -90,7 +90,7 @@ contains
 
         call c_setlocale()
 
-        nwatershed = watershed_tree%nwatershed
+        nwatershed = watershed_tree%tsizes%nwatershed
 
         if (allocated(self%dates)) deallocate(self%dates)
         allocate(self%dates(size(dates)))
@@ -126,12 +126,12 @@ contains
         if (allocated(self%exchanges_flow)) deallocate(self%exchanges_flow)
         if (allocated(self%drainage)) deallocate(self%drainage)
         if (allocated(self%gw_overflow)) deallocate(self%gw_overflow)
-        allocate(self%gw_state(watershed_tree%ngw_reservoir))
-        allocate(self%baseflow(watershed_tree%ngw_reservoir))
-        allocate(self%exchanges_flow(watershed_tree%ngw_reservoir))
-        allocate(self%drainage(watershed_tree%ngw_reservoir))
-        allocate(self%gw_overflow(watershed_tree%ngw_reservoir))
-        do i = 1, watershed_tree%ngw_reservoir
+        allocate(self%gw_state(watershed_tree%tsizes%ngw_reservoir))
+        allocate(self%baseflow(watershed_tree%tsizes%ngw_reservoir))
+        allocate(self%exchanges_flow(watershed_tree%tsizes%ngw_reservoir))
+        allocate(self%drainage(watershed_tree%tsizes%ngw_reservoir))
+        allocate(self%gw_overflow(watershed_tree%tsizes%ngw_reservoir))
+        do i = 1, watershed_tree%tsizes%ngw_reservoir
             call self%gw_state(i)%init(ntimestep, nwatershed)
             call self%baseflow(i)%init(ntimestep, nwatershed)
             call self%exchanges_flow(i)%init(ntimestep, nwatershed)
@@ -152,10 +152,7 @@ contains
         allocate(self%metrics_opti_river(nwatershed))
 
         call self%final_states%allocate_states( &
-            nwatershed, &
-            watershed_tree%ngw_reservoir, &
-            watershed_tree%nmax_conc, &
-            watershed_tree%nmax_prop &
+            nwatershed, watershed_tree%tsizes &
         )
     end subroutine 
 
@@ -208,8 +205,8 @@ contains
         character(len=64) :: fmt
 
         n = 23
-        allocate(header(n + 2 + 5 * watershed_tree%ngw_reservoir))
-        allocate(record(n + 5 * watershed_tree%ngw_reservoir))
+        allocate(header(n + 2 + 5 * watershed_tree%tsizes%ngw_reservoir))
+        allocate(record(n + 5 * watershed_tree%tsizes%ngw_reservoir))
 
         record(:) = 0.0
 
@@ -249,7 +246,7 @@ contains
             "Gw_overflow. " &
         ]
 
-        do i = 1, watershed_tree%ngw_reservoir
+        do i = 1, watershed_tree%tsizes%ngw_reservoir
             do j = 1, size(gw_header)
                 write(header(n + 2 + 5 * (i-1) + j), "(A, I0)") trim(gw_header(j)), i
             enddo
@@ -265,7 +262,7 @@ contains
             '";"', '";"', size(record) - 1, '";"'
 
         associate(bas => watershed_tree%watersheds)
-        do i = 1, watershed_tree%nwatershed
+        do i = 1, watershed_tree%tsizes%nwatershed
             record(1) = bas(i)%correction%rainfall%value
             record(2) = bas(i)%correction%pet%value
             record(3) = bas(i)%correction%area%value
@@ -289,7 +286,7 @@ contains
             record(21) = bas(i)%pumping%gw%halflife_rise%time%value
             record(22) = bas(i)%pumping%gw%halflife_fall%time%value
             record(23) = bas(i)%gw%storage%coefficient%value
-            do j = 1, watershed_tree%ngw_reservoir
+            do j = 1, watershed_tree%tsizes%ngw_reservoir
                 if (j <= size(bas(i)%gw%res)) then
                     record(n + 5 * (j-1) + 1) = bas(i)%gw%res(j)%halflife%tdrain%value
                     record(n + 5 * (j-1) + 2) = bas(i)%gw%res(j)%halflife%tbaseflow%value
@@ -372,7 +369,7 @@ contains
                 '";"', '";"', n - 1, '";"'
         endif
 
-        do i = 1, watershed_tree%nwatershed
+        do i = 1, watershed_tree%tsizes%nwatershed
             metrics(1) = crit(i)%nse
             select type(crit)
             class is (metrics_riverflow)
@@ -460,8 +457,8 @@ contains
 
         n = 14
         ngw = 5
-        allocate(header(n + 1 + ngw * watershed_tree%ngw_reservoir))
-        allocate(record(n + ngw * watershed_tree%ngw_reservoir))
+        allocate(header(n + 1 + ngw * watershed_tree%tsizes%ngw_reservoir))
+        allocate(record(n + ngw * watershed_tree%tsizes%ngw_reservoir))
 
         gw_header(1) = "Gw_baseflow."
         gw_header(2) = "Gw_drainage."
@@ -485,13 +482,13 @@ contains
         header(13) = "Soil_seepage"
         header(14) = "H_soil"
         header(15) = "GW_unmet_pump"
-        do i = 1, watershed_tree%ngw_reservoir
+        do i = 1, watershed_tree%tsizes%ngw_reservoir
             do j = 1, ngw
                 write(header(1 + n +  (i - 1) * ngw + j), "(A, I0)") trim(gw_header(j)), i
             enddo
         enddo
 
-        do i = 1, watershed_tree%nwatershed
+        do i = 1, watershed_tree%tsizes%nwatershed
             write(label, "(A, I0, A)") trim(dir)// &
                 "/watershed_", watershed_tree%watersheds(i)%id_watershed, ".csv"
 
@@ -519,7 +516,7 @@ contains
                 record(12) = self%seepage%data(j, i)
                 record(13) = self%h_soil%data(j, i)
                 record(14) = self%gw_unmet_pump%data(j, i)
-                do k = 1, watershed_tree%ngw_reservoir
+                do k = 1, watershed_tree%tsizes%ngw_reservoir
                     record(n + (k - 1) * ngw + 1) = self%baseflow(k)%data(j, i)
                     record(n + (k - 1) * ngw + 2) = self%drainage(k)%data(j, i)
                     record(n + (k - 1) * ngw + 3) = self%exchanges_flow(k)%data(j, i)

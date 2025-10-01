@@ -15,6 +15,10 @@
 ! Rameau. If not, see <https://www.gnu.org/licenses/>.
 !
 module mod_files
+    type :: array_string
+        character(len=:), allocatable :: txt
+    end type
+
     type :: files
         character(len=:), allocatable :: rainfall
         character(len=:), allocatable :: pet
@@ -26,5 +30,6 @@ module mod_files
         character(len=:), allocatable :: groundwaterobs
         character(len=:), allocatable :: groundwaterpumping
         character(len=:), allocatable :: states
+        type(array_string), allocatable :: groundwaterinfluence(:)
     end type
 end module mod_files

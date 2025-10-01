@@ -15,6 +15,8 @@
 ! Rameau. If not, see <https://www.gnu.org/licenses/>.
 !
 module mod_states
+    use mod_tree_sizes
+
     implicit none
 
     type :: states
@@ -25,9 +27,9 @@ module mod_states
         real :: r_snow
         real, allocatable :: h_groundwater(:)
         real :: h_pump_riv
-        real :: h_pump_gw
+        real, allocatable :: h_pump_gw(:)
         real :: gm_pump_riv
-        real :: gm_pump_gw
+        real, allocatable :: gm_pump_gw(:)
         real, allocatable :: q_local(:)
         real, allocatable :: q_outlet(:)
     contains
@@ -36,22 +38,28 @@ module mod_states
 
 contains
 
-    subroutine allocate(self, nres, nloc, nout)
+    subroutine allocate(self, tsizes) !nres, nloc, nout)
         class(states), intent(inout) :: self
-        integer, intent(in) :: nres
-        integer, intent(in) :: nloc
-        integer, intent(in) :: nout
+        type(tree_sizes), intent(in) :: tsizes
 
         if (allocated(self%h_groundwater)) deallocate(self%h_groundwater)
-        allocate(self%h_groundwater(nres))
+        allocate(self%h_groundwater(tsizes%ngw_reservoir))
         self%h_groundwater = 0.0
 
+        if (allocated(self%h_pump_gw)) deallocate(self%h_pump_gw)
+        allocate(self%h_pump_gw(tsizes%nmax_infl))
+        self%h_pump_gw = 0.0
+
+        if (allocated(self%gm_pump_gw)) deallocate(self%gm_pump_gw)
+        allocate(self%gm_pump_gw(tsizes%nmax_infl))
+        self%gm_pump_gw = 0.0
+
         if (allocated(self%q_local)) deallocate(self%q_local)
-        allocate(self%q_local(nloc))
+        allocate(self%q_local(tsizes%nmax_conc))
         self%q_local = 0.0
 
         if (allocated(self%q_outlet)) deallocate(self%q_outlet)
-        allocate(self%q_outlet(nout))
+        allocate(self%q_outlet(tsizes%nmax_prop))
         self%q_outlet = 0.0
     end subroutine
 end module mod_states

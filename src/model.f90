@@ -149,8 +149,8 @@ contains
             if (allocated(error)) return
         else
             call self%init_statesc%allocate_states( &
-                self%watershed_tree%nwatershed, self%watershed_tree%ngw_reservoir, &
-                self%watershed_tree%nmax_conc, self%watershed_tree%nmax_prop &
+                self%watershed_tree%nwatershed, &
+                self%watershed_tree%tsizes &
             )
             call self%init_statesc%set_default_states()
         endif

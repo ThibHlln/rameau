@@ -279,10 +279,7 @@ contains
 
         ! Run until emission date
         call final_states%allocate_states( &
-            self%watershed_tree%nwatershed, &
-            self%watershed_tree%ngw_reservoir, &
-            self%watershed_tree%nmax_conc, &
-            self%watershed_tree%nmax_prop &
+            self%watershed_tree%nwatershed, self%watershed_tree%tsizes &
         )
         if (self%fcast%iemission > 1) then
             call self%super_run(iend=self%fcast%iemission - 1)

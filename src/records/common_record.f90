@@ -21,6 +21,7 @@ module mod_common_record
     use tomlf
     use datetime_compat
     use datetime_module
+    use stdlib_sorting
 
     use mod_files
     use mod_input_format
@@ -61,6 +62,7 @@ module mod_common_record
         procedure, private :: read_files
         procedure, private :: read_spinup
         procedure, private :: read_optimization
+        procedure, private :: read_files_influence
         procedure, private :: write_spinup
         procedure, private :: write_optimization
         procedure, private :: write_forecast
@@ -474,6 +476,8 @@ contains
         type(toml_error), allocatable, intent(out) :: error
         type(files), intent(out) :: pinput
         type(toml_table), intent(inout) :: table
+        
+        type(toml_table), pointer :: child
 
         integer :: stat, origin
 
@@ -534,6 +538,77 @@ contains
         call error_message(self%kw%ystates, 'string value', stat, origin, &
             context, error)
         if (allocated(error)) return
+
+        call get_value(table, self%kw%ygwinfluence, child, requested=.false.,  &
+            stat=stat, origin=origin)
+        call error_message(self%kw%ygwinfluence, 'table', 
+            stat, origin, context, error)
+        if (allocated(error)) return
+
+        if (allocated(child)) then
+            call self%read_files_influence(context, error, pinput, child)
+            if (allocated(error)) return
+        endif
+    end subroutine
+
+    subroutine read_files_influence(self, context, error, input, table)
+        class(common_record), intent(inout) :: self
+        type(toml_context), intent(out) :: context
+        type(toml_error), allocatable, intent(out) :: error
+        type(files), intent(inout) :: input
+        type(toml_table), intent(inout) :: table
+
+        integer :: stat, origin
+        integer :: i
+        integer :: m, n
+        integer, allocatable :: nums(:)
+        character(len=1000) :: str
+
+        m = 0
+        n = 0
+
+        call table%get_keys(list)
+
+        ! Get the size of groundwaterinfluence
+        do i = 1, size(list)
+            read(list(i)%key, *, iostat=stat) m
+            if (stat == 0) then
+                n = n + 1
+            endif
+        enddo
+
+        ! If size of influence greather than 0
+        if (n > 0) then
+            allocate(input%groundwaterinfluence(n))
+            allocate(nums(n))
+            n=0
+            ! Get the integer values
+            do i = 1, size(list)
+                read(list(i)%key, *, iostat=stat) m
+                if (stat == 0) then
+                    n = n + 1
+                    nums(n) = m
+                endif
+            enddo
+
+            ! Order the integer values
+            call ord_sort(nums)
+            do i = 1, size(nums)
+                ! Sould be sequence of order 1 starting from 1
+                if (i /= nums(i)) then
+                    call make_error(error, &
+                        "Error in the numeration of groundwaterinfluence file names")
+                    return
+                endif
+                write(str, '(I0)') nums(i)
+                call get_value(table, trim(str), &
+                    input%groundwaterinfluence(i)%txt, '', &
+                    stat=stat, origin=origin)
+                call error_message(trim(str), &
+                    'string value', stat, origin, context, error)
+                if (allocated(error)) return
+            enddo
+        endif
     end subroutine
 
     subroutine read_spinup(self, context, error, pinput, table)
@@ -790,7 +865,9 @@ contains
         type(toml_table), intent(inout) :: table
         type(files), intent(in) :: pinput
 
-        type(toml_table), pointer :: child
+        type(toml_table), pointer :: child, child2
+        character(len=1000) :: tmp
+        integer :: i
 
         call get_value(table, self%kw%yfiles, child)
 
@@ -804,6 +881,17 @@ contains
         call set_value(child, self%kw%ygwobs, pinput%groundwaterobs)
         call set_value(child, self%kw%ygwpumping, pinput%groundwaterpumping)
         call set_value(child, self%kw%ystates, pinput%states)
+
+        if (allocated(pinput%groundwaterinfluence)) then
+            if (size(pinput%groundwaterinfluence) > 0) then
+                call get_value(child, self%kw%ygwinfluence, child2)
+                do i = 1, size(pinput%groundwaterinfluence)
+                    write(tmp, "(I0)") i
+                    call set_value(child2, trim(tmp),
+                        pinput%groundwaterinfluence(i)%txt)
+                enddo
+            endif
+        endif
     end subroutine
 
     subroutine write_time_step(self, table, pinput, ylabel)

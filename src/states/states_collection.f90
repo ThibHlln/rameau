@@ -20,6 +20,7 @@ module mod_states_collection
     use mod_states
     use mod_io
     use mod_c_interface, only: c_setlocale
+    use mod_tree_sizes
 
     implicit none
     
@@ -48,7 +49,8 @@ contains
         integer :: i
         integer :: iul
         integer :: iostat
-        integer :: nwat, nres, nloc, nout, ncols
+        integer :: nwat, nres, nloc, nout, ninf, ncols
+        type(tree_sizes) :: tsize
 
         call c_setlocale()
 
@@ -59,10 +61,14 @@ contains
         nres = 0
         nloc = 0
         nout = 0
+        ninf = 1 ! 1 since h_pump_gw always allocated
         ncols = 0
         iostat = 0
         do while (iostat == 0)
             read(iul, '(A19, X)', advance='no', iostat=iostat) buffer
+            if (index(buffer, "h_infl_gw") /= 0) then
+                ninf = ninf + 1
+            endif
             if (index(buffer, "h_groundwater") /= 0) then
                 nres = nres + 1
             else if (index(buffer, "q_local") /= 0) then
@@ -88,25 +94,24 @@ contains
 
         close(iul)
 
-        call self%allocate_states(nwat, nres, nloc, nout)
+        call tsize%init(nres, nloc, nout, ninf)
+        call self%allocate_states(nwat, tsize)
 
         call self%set_states_from_file(tmp, error)
         if (allocated(error)) return
     end subroutine
 
-    subroutine allocate_states(self, nwatershed, ngw_res, nq_local, nq_outlet)
+    subroutine allocate_states(self, nwatershed, tsize)
         class(states_collection), intent(inout) :: self
+        type(tree_sizes), intent(in) :: tsize
         integer, intent(in) :: nwatershed
-        integer, intent(in) :: ngw_res
-        integer, intent(in) :: nq_local
-        integer, intent(in) :: nq_outlet
 
         integer :: i
 
         if (allocated(self%states)) deallocate(self%states)
         allocate(self%states(nwatershed))
         do i = 1, nwatershed
-            call self%states(i)%allocate(ngw_res, nq_local, nq_outlet)
+            call self%states(i)%allocate(tsize)
         enddo
         call self%set_default_states()
     end subroutine
@@ -117,11 +122,12 @@ contains
         type(toml_error), allocatable, intent(out) :: error
 
         integer :: i
-        integer :: n1, n2
-        integer :: nwat, nres, nloc, nout
+        integer :: n, n1, n2
+        integer :: nwat, nres, nloc, nout, ninf
 
         nwat = size(self%states)
         nres = size(self%states(1)%h_groundwater)
+        ninf = size(self%states(1)%h_pump_gw)
         nloc = size(self%states(1)%q_local)
         nout = size(self%states(1)%q_outlet)
         
@@ -131,11 +137,21 @@ contains
         self%states%h_snow = tmp(:, 5)
         self%states%r_snow = tmp(:, 6)
         self%states%h_pump_riv = tmp(:, 7)
-        self%states%h_pump_gw = tmp(:, 8)
-        self%states%gm_pump_riv = tmp(:, 9)
-        self%states%gm_pump_gw = tmp(:, 10)
         do i = 1, nwat
-            n1 = 11
+            n1 = 8
+            n2 = n1 + ninf - 1
+            self%states(i)%h_pump_gw = tmp(i, n1:n2)
+        enddo
+        n = n2 + 1
+        self%states%gm_pump_riv = tmp(:, n)
+        do i = 1, nwat
+            n1 = n + 1
+            n2 = n1 + ninf - 1
+            self%states(i)%gm_pump_gw = tmp(i, n1:n2)
+        enddo
+        n = n2
+        do i = 1, nwat
+            n1 = n + 1
             n2 = n1 + nres - 1
             self%states(i)%h_groundwater = tmp(i, n1:n2)
             n1 = n2 + 1
@@ -155,9 +171,9 @@ contains
         character(len=100), allocatable :: header(:)
         character(len=64) :: fmt
         integer :: i, j
-        integer :: nwatershed, ngw_res
-        integer :: nloc, nout
-        integer :: n, n1, n2
+        integer :: nwatershed
+        integer :: ngw_res, nloc, nout, ninf
+        integer :: n
         integer :: ierr, iul
         real, allocatable :: record(:)
 
@@ -165,16 +181,15 @@ contains
 
         open(action='write', file=trim(name), iostat=ierr, newunit=iul)
 
-        n = 9
+        n = 8
         nwatershed = size(self%states)
         ngw_res = maxval([(size(self%states(i)%h_groundwater), i=1, nwatershed)])
         nloc = maxval([(size(self%states(i)%q_local), i=1, nwatershed)])
         nout = maxval([(size(self%states(i)%q_outlet), i=1, nwatershed)])
-        n1 = n + ngw_res
-        n2 = n1 + nloc
+        ninf = maxval([(size(self%states(i)%h_pump_gw), i=1, nwatershed)])
 
-        allocate(header(n + 1 + ngw_res + nloc + nout))
-        allocate(record(n + ngw_res + nloc + nout))
+        allocate(header(n + 1 + ngw_res + nloc + nout + 2*ninf))
+        allocate(record(n + ngw_res + nloc + nout + 2*ninf))
 
         header(1) = "ID"
         header(2) = "h_thornthwaite"
@@ -184,19 +199,36 @@ contains
         header(6) = 'r_snow'
         header(7) = 'h_pump_riv'
         header(8) = 'h_pump_gw'
-        header(9) = 'gm_pump_riv'
-        header(10) = 'gm_pump_gw'
+        if (ninfl > 1) then
+            do i = 1, ninfl - 1
+                n = n + 1
+                write(header(n), '(A, I0)') 'h_infl_gw.', i
+            enddo
+        endif
+        n = n + 1
+        header(n) = 'gm_pump_riv'
+        n = n + 1
+        header(n) = 'gm_pump_gw'
+        if (ninfl > 1) then
+            do i = 1, ninfl - 1
+                n = n + 1
+                write(header(n), '(A, I0)') 'gm_infl_gw.', i
+            enddo
+        endif
 
         do i = 1, ngw_res
-            write(header(n + 1 + i), '(A, I0)') 'h_groundwater.', i
+            n = n +1
+            write(header(n), '(A, I0)') 'h_groundwater.', i
         enddo
 
         do i = 1, nloc
-            write(header(n1 + 1 + i), '(A, I0)') 'q_local.', i
+            n = n + 1
+            write(header(n), '(A, I0)') 'q_local.', i
         enddo
 
         do i = 1, nout
-            write(header(n2 + 1 + i), '(A, I0)') 'q_outlet.', i
+            n = n + 1
+            write(header(n), '(A, I0)') 'q_outlet.', i
         enddo
         
         write(fmt, '("(", I0, "(A19, ", A, "), A19)")') &
@@ -214,18 +246,46 @@ contains
             record(4) = self%states(i)%h_snow
             record(5) = self%states(i)%r_snow
             record(6) = self%states(i)%h_pump_riv
-            record(7) = self%states(i)%h_pump_gw
-            record(8) = self%states(i)%gm_pump_riv
-            record(9) = self%states(i)%gm_pump_gw
-            do j = 1, size(self%states(i)%h_groundwater)
-                record(n + j) = self%states(i)%h_groundwater(j)
+
+            n = 6
+            do j = 1, ninf + 1
+                n = n + 1
+                if (size(self%states(i)%h_pump_gw) <= j) then
+                    record(n) = self%states(i)%h_pump_gw(j)
+                endif
             enddo
-            do j = 1, size(self%states(i)%q_local)
-                record(n1 + j) = self%states(i)%q_local(j)
+
+            n = n + 1
+            record(n) = self%states(i)%gm_pump_riv
+
+            do j = 1, ninf + 1
+                n = n + 1
+                if (size(self%states(i)%gm_pump_gw) <= j) then
+                    record(n) = self%states(i)%gm_pump_gw(j)
+                endif
             enddo
-            do j = 1, size(self%states(i)%q_outlet)
-                record(n2 + j) = self%states(i)%q_outlet(j)
+
+            do j = 1, ngw_res
+                n = n + 1
+                if (size(self%states(i)%h_groundwater) <= j) then
+                    record(n) = self%states(i)%h_groundwater(j)
+                endif
             enddo
+
+            do j = 1, nloc
+                n = n + 1
+                if (size(self%states(i)%q_local) <= j) then
+                    record(n) = self%states(i)%q_local(j)
+                endif
+            enddo
+
+            do j = 1, nout
+                n = n + 1
+                if (size(self%states(i)%q_outlet) <= j) then
+                    record(n) = self%states(i)%q_outlet(j)
+                endif
+            enddo
+
             write(iul, trim(fmt)) ids(i), record
         enddo
 
@@ -245,11 +305,11 @@ contains
         self%states%h_snow = in_states%states%h_snow
         self%states%r_snow = in_states%states%r_snow
         self%states%h_pump_riv = in_states%states%h_pump_riv
-        self%states%h_pump_gw = in_states%states%h_pump_gw
         self%states%gm_pump_riv = in_states%states%gm_pump_riv
-        self%states%gm_pump_gw = in_states%states%gm_pump_gw
         do i = 1, size(self%states)
             associate(this => self%states(i), in_s => in_states%states(i))
+            call array_transfer(in_s%h_pump_gw, this%h_pump_gw)
+            call array_transfer(in_s%gm_pump_gw, this%gm_pump_gw)
             call array_transfer(in_s%h_groundwater, this%h_groundwater)
             call array_transfer(in_s%q_local, this%q_local)
             call array_transfer(in_s%q_outlet, this%q_outlet)
@@ -285,11 +345,11 @@ contains
         self%states%h_transfer = 0.0
         self%states%h_snow = 0.0
         self%states%r_snow = 0.0
-        self%states%h_pump_gw = 0.0
         self%states%h_pump_riv = 0.0
-        self%states%gm_pump_gw = 0.0
         self%states%gm_pump_riv = 0.0
         do i = 1, size(self%states)
+            self%states(i)%h_pump_gw = 0.0
+            self%states(i)%gm_pump_gw = 0.0
             self%states(i)%h_groundwater = 0.0
             self%states(i)%q_local = 0.0
             self%states(i)%q_outlet = 0.0

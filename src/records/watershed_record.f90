@@ -74,6 +74,8 @@ module mod_watershed_record
         procedure, private :: read_meteo
         procedure, private :: read_zones
         procedure, private :: read_weights
+        procedure, private :: read_influence
+        procedure, private :: read_influence_gw
         procedure, private :: read_pumping
         procedure, private :: read_pumping_river
         procedure, private :: read_correction
@@ -289,9 +291,22 @@ contains
             if (allocated(error)) return
         end if
 
+        ! Requested = .true. since read_influence needs to be 
+        ! done for initializing groundwater pumping size
+        call get_value(table, self%kw%yinfluence, child, &
+            stat=stat, origin=origin)
+        call error_message(self%kw%yinfluence, 'table', stat, origin, &
+            context, error)
+        if (allocated(error)) return
+
+        ! Order matters : first read optional GW influence and then pumping
+        call self%read_influence(context, error, input%pumping, child)
+        if (allocated(error)) return
+
         call get_value(table, self%kw%ypumping, child, requested=.false., &
             stat=stat, origin=origin)
-        call error_message(self%kw%ypumping, 'table', stat, origin, context, error)
+        call error_message(self%kw%ypumping, 'table', stat, origin, &
+            context, error)
         if (allocated(error)) return
 
         if (associated(child)) then
@@ -299,8 +314,12 @@ contains
             if (allocated(error)) return
         end if
 
-        call get_value(table, self%kw%ygroundwater, child, stat=stat, origin=origin)
-        call error_message(self%kw%ygroundwater, 'table', stat, origin, context, error)
+        ! Requested = .true. since read_groundwater needs to be 
+        ! done for initializing groundwater reservoir size.
+        call get_value(table, self%kw%ygroundwater, child, &
+            stat=stat, origin=origin)
+        call error_message(self%kw%ygroundwater, 'table', &
+            stat, origin, context, error)
         if (allocated(error)) return
 
         call self%read_groundwater(context, error, input, child)
@@ -760,7 +779,9 @@ contains
                 
                 if (associated(child)) then
                     do j = 1, size(input)
-                        call self%read_groundwater_reservoir(context, error, input(j)%gw%res(i:i), child)
+                        call self%read_groundwater_reservoir( &
+                            context, error, input(j)%gw%res(i:i), child &
+                        )
                         if (allocated(error)) return
                     enddo
                 end if
@@ -942,6 +963,112 @@ contains
         if (allocated(error)) return
     end subroutine read_weights
 
+    subroutine read_influence(self, context, error, input, table)
+        class(watershed_record), intent(inout) :: self
+        type(toml_context), intent(out) :: context
+        type(toml_error), allocatable, intent(out) :: error
+        type(pumping), intent(inout) :: input(:)
+        type(toml_table), intent(inout) :: table
+
+        type(toml_table) :: child
+        integer :: stat, origin
+        integer :: i
+
+        call get_value(table, self%kw%ygroundwater, child, &
+            stat=stat, origin=origin)
+        call error_message(self%kw%ygroundwater, 'table', stat, &
+            origin, context, error)
+        if (allocated(error)) return
+
+        call self%read_influence_gw(context, error, input, child)
+        if (allocated(error)) return
+    end subroutine
+
+    subroutine read_influence_gw(self, context, error, input, table)
+        class(watershed_record), intent(inout) :: self
+        type(toml_context), intent(out) :: context
+        type(toml_error), allocatable, intent(out) :: error
+        type(pumping), intent(inout) :: input(:)
+        type(toml_table), intent(inout) :: table
+
+        type(toml_table) :: child
+        type(toml_key), allocatable :: list(:)
+        integer :: stat, origin
+        integer :: n, m
+        integer :: i, j
+
+        integer, allocatable :: nums(:)
+        character(len=1000) :: str
+
+        call table%get_keys(list)
+
+        n = 0
+        m = 0
+
+        ! Count the number of influences
+        do i = 1, size(list)
+            read(list(i)%key, *, iostat=stat) m
+            if (stat == 0) then
+                n = n + 1
+            endif
+        enddo
+
+        ! If influences
+        if (n > 0) then
+            ! Size 1 + n : pumping + n influences
+            allocate(nums(n))
+            n = 0
+            do i = 1, size(list)
+                read(list(i)%key, *, iostat=stat) m
+                if (stat == 0) then
+                    n = n + 1
+                    nums(n) = m
+                endif
+            enddo
+
+            ! size(nums) = number of influences
+            call ord_sort(nums)
+            do i = 1, size(nums)
+                if (i /= nums(i)) then
+                    call make_error(error, &
+                        "Error in the numeration of influences")
+                    return
+                endif
+            enddo
+
+            ! Allocate GW influences
+            do i = 1, size(input)
+                ! n + 1 to account for pumping GW
+                allocate(input(i)%gw(size(nums) + 1))
+            enddo
+
+            ! Read parameters
+            do i = 1, size(nums)
+                write(str, '(I0)') nums(i)
+                call get_value(table, trim(str), child, requested=.false., &
+                    stat=stat, origin=origin)
+                call error_message(trim(str), 'table', stat, &
+                    origin, context, error)
+                if (allocated(error)) return
+                
+                if (associated(child)) then
+                    do j = 1, size(input)
+                        ! 1 + j to count pumping
+                        call self%read_pumping_river(
+                            context, error, input(j)%gw(i+1:i+1), child
+                        )
+                        if (allocated(error)) return
+                    enddo
+                end if
+            enddo
+        else
+            ! Size always to 1 for reading Gw pumping after
+            do i = 1, size(input)
+                allocate(input(i)%gw(1))
+            enddo
+        endif
+    end subroutine
+
     subroutine read_pumping(self, context, error, input, table)
         class(watershed_record), intent(inout) :: self
         type(toml_context), intent(out) :: context
@@ -971,10 +1098,12 @@ contains
         if (allocated(error)) return
 
         if (associated(child)) then
-            call self%read_pumping_river(context, error, input%gw, child)
+            ! First elements of GW corresponds to pumping
+            call self%read_pumping_river(context, error, input%gw(1), child)
             if (allocated(error)) return
         end if
     end subroutine read_pumping
+
 
     subroutine read_pumping_river(self, context, error, input, table)
         class(watershed_record), intent(inout) :: self
@@ -1713,24 +1842,55 @@ contains
         keys3(3) = self%kw%ycoefficient
         call write_value( &
             child,  trim(label), keys3, &
-            rbas%pumping%gw%coefficient, &
-            b%pumping%gw%coefficient, switch &
+            rbas%pumping%gw(1)%coefficient, &
+            b%pumping%gw(1)%coefficient, switch &
         )
 
         keys3(3) = self%kw%yrise
         call write_value( &
             child,  trim(label), keys3, &
-            rbas%pumping%gw%halflife_rise%time, &
-            b%pumping%gw%halflife_rise%time, switch &
+            rbas%pumping%gw(1)%halflife_rise%time, &
+            b%pumping%gw(1)%halflife_rise%time, switch &
         )
 
         keys3(3) = self%kw%yfall
         call write_value( &
             child,  trim(label), keys3, &
-            rbas%pumping%gw%halflife_fall%time, &
-            b%pumping%gw%halflife_fall%time, switch &
+            rbas%pumping%gw(1)%halflife_fall%time, &
+            b%pumping%gw(1)%halflife_fall%time, switch &
         )
 
+        if (size(rbas%pumping%gw) > 1) then
+            keys4(1) = self%kw%yinfluence
+            keys4(2) = self%kw%ygroundwater
+            do i = 2, size(rbas%pumping%gw)
+                write(tmp, "(I0)") i
+                ttime = [(b(j)%pumping%gw(i)%coefficient, &
+                    j = 1, self%watershed_tree%nwatershed)]
+                keys4(3) = trim(tmp)
+                keys4(4) = self%kw%ycoefficient
+                call write_value( &
+                    child,  trim(label), keys4,&
+                    rbas%pumping%gw(i)%coefficient, ttime, switch &
+                )
+
+                ttime = [(b(j)%pumping%gw(i)%halflife_rise%time, &
+                    j = 1, self%watershed_tree%nwatershed)]
+                keys4(4) = self%kw%yrise
+                call write_value( &
+                    child,  trim(label), keys4,&
+                    rbas%pumping%gw(i)%halflife_rise%time, ttime, switch &
+                )
+
+                ttime = [(b(j)%pumping%gw(i)%halflife_fall%time, &
+                    j = 1, self%watershed_tree%nwatershed)]
+                keys4(4) = self%kw%yfall
+                call write_value( &
+                    child,  trim(label), keys4,&
+                    rbas%pumping%gw(i)%halflife_fall%time, ttime, switch &
+                )
+            enddo
+        endif
         end associate
     end subroutine write_watershed
 
@@ -1837,8 +1997,8 @@ contains
 
         ! If watersheds have different number of gw reservoirs,
         ! "all" keeps the minimum number of gw reservoirs
-        nres = self%watershed_tree%ngw_reservoir
-        do i = 1, self%watershed_tree%ngw_reservoir
+        nres = self%watershed_tree%tsizes%ngw_reservoir
+        do i = 1, self%watershed_tree%tsizes%ngw_reservoir
             do j = 1, self%watershed_tree%nwatershed
                 if (i > size(b(j)%gw%res)) then
                     nres = i - 1
@@ -1875,10 +2035,28 @@ contains
         abas%pumping%river%halflife_rise%time = maxcount(b%pumping%river%halflife_rise%time)
         abas%pumping%river%halflife_fall%time = maxcount(b%pumping%river%halflife_fall%time)
 
-        abas%pumping%gw%coefficient = maxcount(b%pumping%gw%coefficient)
-        abas%pumping%gw%halflife_rise%time = maxcount(b%pumping%gw%halflife_rise%time)
-        abas%pumping%gw%halflife_fall%time = maxcount(b%pumping%gw%halflife_fall%time)
+        ! If watersheds have different number of gw influences
+        ! "all" keeps the minimum number of gw influences
+        nres = self%watershed_tree%tsizes%nmax_infl
+        do i = 1, self%watershed_tree%tsizes%nmax_infl
+            do j = 1, self%watershed_tree%nwatershed
+                if (i > size(b(j)%pumping%gw)) then
+                    nres = i - 1
+                    exit
+                endif
+            enddo
+        enddo
 
+        allocate(abas%pumping%gw(nres))
+
+        do i = 1, nres
+            ttime = [(b(j)%gw%res(i)%coefficient, j = 1, size(b))]
+            abas%pumping%gw(i)%coefficient = maxcount(ttime)
+            ttime = [(b(j)%pumping%gw(i)%halflife_rise%time, j = 1, size(b))]
+            abas%pumping%gw(i)%halflife_rise%time = maxcount(ttime)
+            ttime = [(b(j)%pumping%gw(i)%halflife_fall%time, j = 1, size(b))]
+            abas%pumping%gw(i)%halflife_fall%time = maxcount(ttime)
+        enddo
         end associate
     end subroutine
 

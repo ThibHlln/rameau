@@ -114,6 +114,8 @@ module mod_keywords
         character(:), allocatable :: yhalflife_estimation
         character(:), allocatable :: ydirect_pumping
         character(:), allocatable :: yunit_tstep
+        character(:), allocatable :: yinfluence
+        character(:), allocatable :: ygwinfluence
         character(200), allocatable :: keys(:)
         integer :: count
     contains
@@ -140,7 +142,7 @@ contains
 
         self%count = 0
         if (allocated(self%keys)) deallocate(self%keys)
-        allocate(self%keys(93))
+        allocate(self%keys(95))
 
         call self%set_key(self%yarea, 'area')
         call self%set_key(self%ybaseflow, 'halflife_baseflow')
@@ -235,6 +237,8 @@ contains
         call self%set_key(self%ydirect_pumping, 'direct_reservoir_pumping')
         call self%set_key(self%yhalflife_estimation, 'halflife_estimation')
         call self%set_key(self%yunit_tstep, 'unit_time_step')
+        call self%set_key(self%yinfluence, 'influence')
+        call self%set_key(self%ygwinfluence, 'groundwaterinfluence')
     end subroutine
 
     subroutine error_message(key, typ, stat, origin, context, error)

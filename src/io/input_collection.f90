@@ -37,6 +37,7 @@ module mod_input_collection
         type(input) :: riverpumping
         type(input) :: groundwaterobs
         type(input) :: groundwaterpumping
+        type(input), allocatable :: gwinfluence(:)
         integer :: deltat
         type(toml_error), allocatable :: error
     contains
@@ -350,12 +351,28 @@ contains
                 self%groundwaterpumping = field
             endif
         endif
+
+        if (allocated(self%gwinfluence)) then
+            do i = 1, size(self%gwinfluence)
+                if (allocated(self%gwinfluence(i)%data)) then
+                    if (size(self%gwinfluence(i)%data) == 0) then
+                        deallocate(self%gwinfluence(i)%data)
+                    else
+                        call self%adjust_size(self%gwinfluence(i), field)
+                        where(field%data == field%nodata) field%data = 0.0
+                        self%gwinfluence(i) = field
+                    endif
+                endif
+            enddo
+        endif
     end subroutine
 
     subroutine read_observation_from_files(self, filenames, error)
         class(input_collection), intent(inout) :: self
         type(files), intent(in) :: filenames
         type(toml_error), allocatable, intent(out) :: error
+
+        integer :: i
 
         if (trim(filenames%riverobs) /= "") then
             call self%read_input_from_file( &
@@ -385,6 +402,22 @@ contains
                 self%groundwaterpumping, filenames%groundwaterpumping, error &
             )
             if (allocated(error)) return
+        endif
+
+        if (allocated(filenames%groundwaterinfluence)) then
+            if (allocated(self%gwinfluence)) deallocate(self%gwinfluence)
+            associate(n => size(filenames%groundwaterinfluence))
+                allocate(self%gwinfluence(n))
+                do i = 1, n
+                    if (trim(filenames%groundwaterinfluence(i)) /= "") then
+                        call self%read_input_from_file( &
+                            self%groundwaterinfluence(i), &
+                            filenames%groundwaterinfluence(i), error &
+                        )
+                        if (allocated(error)) return
+                    endif
+                enddo
+            end associate
         endif
     end subroutine read_observation_from_files
 
