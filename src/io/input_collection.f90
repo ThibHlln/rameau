@@ -313,6 +313,7 @@ contains
         class(input_collection), intent(inout) :: self
 
         type(input) :: field
+        integer :: i
 
         if (allocated(self%riverobs%data)) then
             if (size(self%riverobs%data) == 0) then
@@ -409,10 +410,10 @@ contains
             associate(n => size(filenames%groundwaterinfluence))
                 allocate(self%gwinfluence(n))
                 do i = 1, n
-                    if (trim(filenames%groundwaterinfluence(i)) /= "") then
+                    if (trim(filenames%groundwaterinfluence(i)%txt) /= "") then
                         call self%read_input_from_file( &
-                            self%groundwaterinfluence(i), &
-                            filenames%groundwaterinfluence(i), error &
+                            self%gwinfluence(i), &
+                            filenames%groundwaterinfluence(i)%txt, error &
                         )
                         if (allocated(error)) return
                     endif
@@ -457,6 +458,8 @@ contains
             endif
         else
             self%deltat = 86400
+            allocate(d(1))
+            d = 86400
             print '(a, a)', 'Warning: single date in the data, time step set', &
                 ' to one day (default value). Be sure your data are in mm/day.'
         endif

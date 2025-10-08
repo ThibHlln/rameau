@@ -15,7 +15,7 @@
 ! Rameau. If not, see <https://www.gnu.org/licenses/>.
 !
 module mod_states_collection
-    use tomlf_error, only : toml_error
+    use tomlf_error, only : toml_error, make_error
 
     use mod_states
     use mod_io
@@ -49,7 +49,7 @@ contains
         integer :: i
         integer :: iul
         integer :: iostat
-        integer :: nwat, nres, nloc, nout, ninf, ncols
+        integer :: nwat, nres, nloc, nout, ninf, ninf2, ncols
         type(tree_sizes) :: tsize
 
         call c_setlocale()
@@ -61,13 +61,23 @@ contains
         nres = 0
         nloc = 0
         nout = 0
-        ninf = 1 ! 1 since h_pump_gw always allocated
+        ninf = 0 ! 1 since h_pump_gw always allocated
+        ninf2 = 0 ! 1 since h_pump_gw always allocated
         ncols = 0
         iostat = 0
         do while (iostat == 0)
             read(iul, '(A19, X)', advance='no', iostat=iostat) buffer
             if (index(buffer, "h_infl_gw") /= 0) then
                 ninf = ninf + 1
+            endif
+            if (index(buffer, "gm_infl_gw") /= 0) then
+                ninf2 = ninf2 + 1
+            endif
+            if (ninf /= ninf2) then
+                call make_error( &
+                    error, &
+                    "gm_infl_gw and h_infl_gw field sizes not equal in "//file &
+                )
             endif
             if (index(buffer, "h_groundwater") /= 0) then
                 nres = nres + 1
@@ -127,7 +137,11 @@ contains
 
         nwat = size(self%states)
         nres = size(self%states(1)%h_groundwater)
-        ninf = size(self%states(1)%h_pump_gw)
+        if (allocated(self%states(1)%h_infl_gw)) then
+            ninf = size(self%states(1)%h_infl_gw)
+        else
+            ninf = 0
+        endif
         nloc = size(self%states(1)%q_local)
         nout = size(self%states(1)%q_outlet)
         
@@ -137,19 +151,28 @@ contains
         self%states%h_snow = tmp(:, 5)
         self%states%r_snow = tmp(:, 6)
         self%states%h_pump_riv = tmp(:, 7)
-        do i = 1, nwat
-            n1 = 8
+        self%states%h_pump_gw = tmp(:, 8)
+        n = 8
+        if (ninf > 0) then
+            n1 = 9
             n2 = n1 + ninf - 1
-            self%states(i)%h_pump_gw = tmp(i, n1:n2)
-        enddo
-        n = n2 + 1
+            do i = 1, nwat
+                self%states(i)%h_infl_gw = tmp(i, n1:n2)
+            enddo
+            n = n2
+        endif
+        n = n + 1
         self%states%gm_pump_riv = tmp(:, n)
-        do i = 1, nwat
+        n = n + 1
+        self%states%gm_pump_gw = tmp(:, n)
+        if (ninf > 0) then
             n1 = n + 1
             n2 = n1 + ninf - 1
-            self%states(i)%gm_pump_gw = tmp(i, n1:n2)
-        enddo
-        n = n2
+            do i = 1, nwat
+                self%states(i)%gm_infl_gw = tmp(i, n1:n2)
+            enddo
+            n = n2
+        endif
         do i = 1, nwat
             n1 = n + 1
             n2 = n1 + nres - 1
@@ -181,12 +204,17 @@ contains
 
         open(action='write', file=trim(name), iostat=ierr, newunit=iul)
 
-        n = 8
+        ! n = number of scalar parameters
+        n = 9
         nwatershed = size(self%states)
         ngw_res = maxval([(size(self%states(i)%h_groundwater), i=1, nwatershed)])
         nloc = maxval([(size(self%states(i)%q_local), i=1, nwatershed)])
         nout = maxval([(size(self%states(i)%q_outlet), i=1, nwatershed)])
-        ninf = maxval([(size(self%states(i)%h_pump_gw), i=1, nwatershed)])
+        if (allocated(self%states(1)%h_infl_gw)) then
+            ninf = size(self%states(1)%h_infl_gw)
+        else
+            ninf = 0
+        endif
 
         allocate(header(n + 1 + ngw_res + nloc + nout + 2*ninf))
         allocate(record(n + ngw_res + nloc + nout + 2*ninf))
@@ -199,8 +227,9 @@ contains
         header(6) = 'r_snow'
         header(7) = 'h_pump_riv'
         header(8) = 'h_pump_gw'
-        if (ninfl > 1) then
-            do i = 1, ninfl - 1
+        n = 8
+        if (ninf > 0) then
+            do i = 1, ninf
                 n = n + 1
                 write(header(n), '(A, I0)') 'h_infl_gw.', i
             enddo
@@ -209,15 +238,15 @@ contains
         header(n) = 'gm_pump_riv'
         n = n + 1
         header(n) = 'gm_pump_gw'
-        if (ninfl > 1) then
-            do i = 1, ninfl - 1
+        if (ninf > 0) then
+            do i = 1, ninf
                 n = n + 1
                 write(header(n), '(A, I0)') 'gm_infl_gw.', i
             enddo
         endif
 
         do i = 1, ngw_res
-            n = n +1
+            n = n + 1
             write(header(n), '(A, I0)') 'h_groundwater.', i
         enddo
 
@@ -246,46 +275,46 @@ contains
             record(4) = self%states(i)%h_snow
             record(5) = self%states(i)%r_snow
             record(6) = self%states(i)%h_pump_riv
-
-            n = 6
-            do j = 1, ninf + 1
-                n = n + 1
-                if (size(self%states(i)%h_pump_gw) <= j) then
-                    record(n) = self%states(i)%h_pump_gw(j)
-                endif
-            enddo
-
+            record(7) = self%states(i)%h_pump_gw
+            n = 7
+            if (ninf > 0) then
+                do j = 1, ninf
+                    n = n + 1
+                    if (size(self%states(i)%h_infl_gw) <= j) then
+                        record(n) = self%states(i)%h_infl_gw(j)
+                    endif
+                enddo
+            endif
             n = n + 1
             record(n) = self%states(i)%gm_pump_riv
-
-            do j = 1, ninf + 1
-                n = n + 1
-                if (size(self%states(i)%gm_pump_gw) <= j) then
-                    record(n) = self%states(i)%gm_pump_gw(j)
-                endif
-            enddo
-
+            n = n + 1
+            record(n) = self%states(i)%gm_pump_gw
+            if (ninf > 0) then
+                do j = 1, ninf
+                    n = n + 1
+                    if (j <= size(self%states(i)%gm_infl_gw)) then
+                        record(n) = self%states(i)%gm_infl_gw(j)
+                    endif
+                enddo
+            endif
             do j = 1, ngw_res
                 n = n + 1
-                if (size(self%states(i)%h_groundwater) <= j) then
+                if (j <= size(self%states(i)%h_groundwater)) then
                     record(n) = self%states(i)%h_groundwater(j)
                 endif
             enddo
-
             do j = 1, nloc
                 n = n + 1
-                if (size(self%states(i)%q_local) <= j) then
+                if (j <= size(self%states(i)%q_local)) then
                     record(n) = self%states(i)%q_local(j)
                 endif
             enddo
-
             do j = 1, nout
                 n = n + 1
-                if (size(self%states(i)%q_outlet) <= j) then
+                if (j <= size(self%states(i)%q_outlet)) then
                     record(n) = self%states(i)%q_outlet(j)
                 endif
             enddo
-
             write(iul, trim(fmt)) ids(i), record
         enddo
 
@@ -305,11 +334,17 @@ contains
         self%states%h_snow = in_states%states%h_snow
         self%states%r_snow = in_states%states%r_snow
         self%states%h_pump_riv = in_states%states%h_pump_riv
+        self%states%h_pump_gw = in_states%states%h_pump_gw
         self%states%gm_pump_riv = in_states%states%gm_pump_riv
+        self%states%gm_pump_gw = in_states%states%gm_pump_gw
         do i = 1, size(self%states)
             associate(this => self%states(i), in_s => in_states%states(i))
-            call array_transfer(in_s%h_pump_gw, this%h_pump_gw)
-            call array_transfer(in_s%gm_pump_gw, this%gm_pump_gw)
+            if (allocated(this%h_infl_gw)) then
+                call array_transfer(in_s%h_infl_gw, this%h_infl_gw)
+            endif
+            if (allocated(this%gm_infl_gw)) then
+                call array_transfer(in_s%gm_infl_gw, this%gm_infl_gw)
+            endif
             call array_transfer(in_s%h_groundwater, this%h_groundwater)
             call array_transfer(in_s%q_local, this%q_local)
             call array_transfer(in_s%q_outlet, this%q_outlet)
@@ -346,10 +381,16 @@ contains
         self%states%h_snow = 0.0
         self%states%r_snow = 0.0
         self%states%h_pump_riv = 0.0
+        self%states%h_pump_gw = 0.0
         self%states%gm_pump_riv = 0.0
+        self%states%gm_pump_gw = 0.0
         do i = 1, size(self%states)
-            self%states(i)%h_pump_gw = 0.0
-            self%states(i)%gm_pump_gw = 0.0
+            if (allocated(self%states(i)%h_infl_gw)) then
+                self%states(i)%h_infl_gw = 0.0
+            endif
+            if (allocated(self%states(i)%gm_infl_gw)) then
+                self%states(i)%gm_infl_gw = 0.0
+            endif
             self%states(i)%h_groundwater = 0.0
             self%states(i)%q_local = 0.0
             self%states(i)%q_outlet = 0.0

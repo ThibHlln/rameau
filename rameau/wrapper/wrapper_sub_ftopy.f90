@@ -409,9 +409,7 @@ contains
         call c_f_pointer(ptr1, var1)
         call var1%allocate_states( &
             var%ptr%watershed_tree%nwatershed, &
-            var%ptr%watershed_tree%ngw_reservoir, &
-            var%ptr%watershed_tree%nmax_conc, &
-            var%ptr%watershed_tree%nmax_prop &
+            var%ptr%watershed_tree%tsizes &
         )
         call var%ptr%get_states(var1, istep)
     end subroutine
@@ -433,9 +431,7 @@ contains
         call c_f_pointer(ptr1, var1)
         call var2%allocate_states( &
             var%ptr%watershed_tree%nwatershed, &
-            var%ptr%watershed_tree%ngw_reservoir, &
-            var%ptr%watershed_tree%nmax_conc, &
-            var%ptr%watershed_tree%nmax_prop &
+            var%ptr%watershed_tree%tsizes &
         )
         call var2%set_from_another_states(var1)
         call var%ptr%set_states(var2, istep, logical(only_levels))
@@ -615,8 +611,8 @@ contains
 
         call c_f_pointer(ptr, var)
         call var%init_statesc%allocate_states( &
-            var%watershed_tree%nwatershed, var%watershed_tree%ngw_reservoir, &
-            var%watershed_tree%nmax_conc, var%watershed_tree%nmax_prop &
+            var%watershed_tree%nwatershed, &
+            var%watershed_tree%tsizes &
         )
     end subroutine
 

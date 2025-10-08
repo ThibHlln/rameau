@@ -145,11 +145,11 @@ contains
 
         ! Define array used for strahler computation
         if (allocated(self%mask)) deallocate(self%mask)
-        allocate(self%mask(self%watershed_tree%tsizes%nwatershed))
+        allocate(self%mask(self%watershed_tree%nwatershed))
         self%mask = .false.
         
         if (allocated(self%done)) deallocate(self%done)
-        allocate(self%done(self%watershed_tree%tsizes%nwatershed))
+        allocate(self%done(self%watershed_tree%nwatershed))
         self%done = .false.
 
         ! Initialisation of parameters
@@ -157,8 +157,7 @@ contains
 
         ! Init initial states
         call self%init_states%allocate_states( &
-            self%watershed_tree%tsizes%nwatershed, self%watershed_tree%tsizes%ngw_reservoir, &
-            self%watershed_tree%tsizes%nmax_conc, self%watershed_tree%tsizes%nmax_prop &
+            self%watershed_tree%nwatershed, self%watershed_tree%tsizes &
         )
         call self%check_size_states_collection(error)
         if (allocated(error)) return
@@ -179,7 +178,7 @@ contains
             deallocate(flow)
             allocate(flow( &
                 -nmax:self%ntimestep, &
-                self%watershed_tree%tsizes%nwatershed &
+                self%watershed_tree%nwatershed &
             ))
             flow = 0.0
             istart = max(lbound(tmp, 1), lbound(flow, 1))
@@ -188,7 +187,7 @@ contains
         else
             allocate(flow( &
                 -nmax:self%ntimestep, &
-                self%watershed_tree%tsizes%nwatershed &
+                self%watershed_tree%nwatershed &
             ))
             flow = 0.0
         endif
@@ -250,8 +249,10 @@ contains
         call self%watershed_tree%set_max_array_sizes() ! Needed if concentration/propagation time change
 
         ! Allocate flow_local and flow and init to zeros
-        call self%allocate_flows(self%flow_local, self%watershed_tree%tsizes%nmax_conc)
-        call self%allocate_flows(self%flow, self%watershed_tree%tsizes%nmax_prop)
+        call self%allocate_flows(self%flow_local, &
+            self%watershed_tree%tsizes%nmax_conc)
+        call self%allocate_flows(self%flow, &
+            self%watershed_tree%tsizes%nmax_prop)
     end subroutine
 
     subroutine limit_observations(self)
@@ -644,6 +645,7 @@ contains
 
         real :: pump
 
+        integer :: i
         integer :: wat_nres
 
         associate( &
@@ -655,8 +657,8 @@ contains
         wat_nres = size(watershed%gw%res)
         
         if ( &
-            (wat_nres > 0) .and. &
-            (nres >= 1) .and. &
+            (wat_nres > 0) .and. & ! Check if a reservoir exists
+            (nres >= 1) .and. & ! Check if the observed reservoir exists
             (nres <= wat_nres) .and. &
             (watershed%gw%storage%coefficient%value > 0.0) &
         ) then
@@ -675,6 +677,21 @@ contains
                 watershed%pumping%gw%coefficient%value * pump
         endif
 
+        if (allocated(self%inputc%gwinfluence)) then
+            do i = 1, size(self%inputc%gwinfluence)
+                if ( &
+                    allocated(self%inputc%gwinfluence(i)%data) .and. &
+                    size(watershed%influences%gw) <= i &
+                ) then
+                    call watershed%influences%gw(i)%pumping_budget( &
+                        self%inputc%gwinfluence(i)%data(istep, ibas), pump &
+                    )
+                    oc%watertable%data(istep, ibas) = oc%watertable%data(istep, ibas) + &
+                        watershed%influences%gw(i)%coefficient%value * pump
+                endif
+            enddo
+        endif
+
         end associate
     end subroutine 
 
@@ -689,7 +706,7 @@ contains
 
         associate( &
             watershed => self%watershed_tree%watersheds(ibas), &
-            nprop => self%watershed_tree%nmax_prop &
+            nprop => self%watershed_tree%tsizes%nmax_prop &
         )
 
         n = size(watershed%iupstream)
@@ -891,6 +908,14 @@ contains
                 statesc%states(i)%h_groundwater(j) = &
                     w(i)%gw%res(j)%h
             enddo
+            if (allocated(w(i)%influences%gw)) then
+                do j=1, size(w(i)%influences%gw)
+                    statesc%states(i)%h_infl_gw(j) = &
+                        w(i)%influences%gw(j)%h
+                    statesc%states(i)%gm_infl_gw(j) = &
+                        w(i)%influences%gw(j)%gm
+                enddo
+            endif
             statesc%states(i)%q_local = self%flow_local(istart1:iend, i)
             statesc%states(i)%q_outlet = self%flow(istart2:iend, i)
         enddo
@@ -923,14 +948,22 @@ contains
         w%edijatno%sw = statesc%states%h_edijatno
         w%transfer%h = statesc%states%h_transfer
         w%pumping%river%h = statesc%states%h_pump_riv
-        w%pumping%gw%h = statesc%states%h_pump_gw
         w%pumping%river%gm = statesc%states%gm_pump_riv
+        w%pumping%gw%h = statesc%states%h_pump_gw
         w%pumping%gw%gm = statesc%states%gm_pump_gw
         do i=1, self%watershed_tree%nwatershed
             do j=1, size(w(i)%gw%res)
                 w(i)%gw%res(j)%h = &
                     statesc%states(i)%h_groundwater(j)
             enddo
+            if (allocated(w(i)%influences%gw)) then
+                do j=1, size(w(i)%influences%gw)
+                    w(i)%influences%gw(j)%h = &
+                        statesc%states(i)%h_infl_gw(j)
+                    w(i)%influences%gw(j)%gm = &
+                        statesc%states(i)%gm_infl_gw(j)
+                enddo
+            endif
             if (update_flow) then
                 self%flow_local(istart1:iend, i) = statesc%states(i)%q_local
                 self%flow(istart2:iend, i) = statesc%states(i)%q_outlet
@@ -969,20 +1002,30 @@ contains
             ) then
                 call make_error( &
                     error, &
-                    "Groundwater reservoirs number mismatch in the model states." &
+                    "Inconsistent number of groundwater reservoirs in model states." &
                 )
                 return 
             endif
-            if ( &
-                size(self%init_states%states(i)%h_infl_gw) /= &
-                self%watershed_tree%tsizes%nmax_infl &
-            ) then
-                call make_error( &
-                    error, &
-                    "Groundwater influences number mismatch in the model states." &
-                )
-                return 
-            endif
+            associate(v => self%init_states%states(i)%h_infl_gw)
+                if (allocated(self%init_states%states(i)%h_infl_gw)) then
+                    if ((size(v) /= self%watershed_tree%tsizes%nmax_infl)) then
+                        call make_error( &
+                            error, &
+                            "Inconsistent number of influences in model states" &
+                        )
+                    endif
+                endif
+            end associate
+            associate(v => self%init_states%states(i)%gm_infl_gw)
+                if (allocated(self%init_states%states(i)%gm_infl_gw)) then
+                    if ((size(v) /= self%watershed_tree%tsizes%nmax_infl)) then
+                        call make_error( &
+                            error, &
+                            "Inconsistent number of influences in model states" &
+                        )
+                    endif
+                endif
+            end associate
         enddo
     end subroutine
 

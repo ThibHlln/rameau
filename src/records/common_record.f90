@@ -62,7 +62,6 @@ module mod_common_record
         procedure, private :: read_files
         procedure, private :: read_spinup
         procedure, private :: read_optimization
-        procedure, private :: read_files_influence
         procedure, private :: write_spinup
         procedure, private :: write_optimization
         procedure, private :: write_forecast
@@ -541,23 +540,23 @@ contains
 
         call get_value(table, self%kw%ygwinfluence, child, requested=.false.,  &
             stat=stat, origin=origin)
-        call error_message(self%kw%ygwinfluence, 'table', 
+        call error_message(self%kw%ygwinfluence, 'table', &
             stat, origin, context, error)
         if (allocated(error)) return
 
-        if (allocated(child)) then
-            call self%read_files_influence(context, error, pinput, child)
+        if (associated(child)) then
+            call read_files_influence(context, error, pinput, child)
             if (allocated(error)) return
         endif
     end subroutine
 
-    subroutine read_files_influence(self, context, error, input, table)
-        class(common_record), intent(inout) :: self
+    subroutine read_files_influence(context, error, input, table)
         type(toml_context), intent(out) :: context
         type(toml_error), allocatable, intent(out) :: error
         type(files), intent(inout) :: input
         type(toml_table), intent(inout) :: table
 
+        type(toml_key), allocatable :: list(:)
         integer :: stat, origin
         integer :: i
         integer :: m, n
@@ -887,7 +886,7 @@ contains
                 call get_value(child, self%kw%ygwinfluence, child2)
                 do i = 1, size(pinput%groundwaterinfluence)
                     write(tmp, "(I0)") i
-                    call set_value(child2, trim(tmp),
+                    call set_value(child2, trim(tmp), &
                         pinput%groundwaterinfluence(i)%txt)
                 enddo
             endif

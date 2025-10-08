@@ -17,6 +17,7 @@
 module mod_watershed
     use mod_correction
     use mod_pumping
+    use mod_influence
     use mod_thornthwaite_reservoir
     use mod_edijatno_reservoir
     use mod_transfer_reservoir
@@ -58,5 +59,6 @@ module mod_watershed
         type(transfer_reservoir) :: transfer
         type(snow_reservoir) :: snow
         type(pumping) :: pumping
+        type(influence) :: influences
     end type
 end module mod_watershed

@@ -171,7 +171,7 @@ contains
         )
 
         ! Check consitence of sameas option for groundwater reservoirs
-        do i = 1, self%watershed_tree%tsizes%nwatershed
+        do i = 1, self%watershed_tree%nwatershed
             if (.not. watersheds(i)%is_confluence) then
                 do j = 1, size(watersheds(i)%gw%res)
                     call self%check_groundwater_sameas( &
@@ -201,7 +201,7 @@ contains
         endif
 
         if (allocated(tmp)) deallocate(tmp)
-        allocate(tmp(self%watershed_tree%tsizes%nwatershed))
+        allocate(tmp(self%watershed_tree%nwatershed))
         tmp = watersheds%river%weight
         if (any(tmp /= 0.) .and. &
             (.not. allocated(self%inputc%riverobs%data))) then
@@ -217,7 +217,7 @@ contains
         endif
 
         ! Adjust opti values
-        do i = 1, self%watershed_tree%tsizes%nwatershed
+        do i = 1, self%watershed_tree%nwatershed
             if(watersheds(i)%gw%storage%regression .and. &
                 (watersheds(i)%gw%storage%coefficient%opti)) then
                 watersheds(i)%gw%storage%opti_regression = .true.
@@ -260,7 +260,7 @@ contains
 
         ! Watersheds mask to optimize
         if (allocated(self%mask_watershed)) deallocate(self%mask_watershed)
-        allocate(self%mask_watershed(self%watershed_tree%tsizes%nwatershed))
+        allocate(self%mask_watershed(self%watershed_tree%nwatershed))
         self%mask_watershed = .true.
 
         where(watersheds%is_confluence) self%mask_watershed = .false.
@@ -271,7 +271,7 @@ contains
         self%watershed_tree%watersheds%thornthwaite%sw_max = 0.0
         self%watershed_tree%watersheds%edijatno%sw_max = 0.0
         self%watershed_tree%watersheds%transfer%h_max = 0.0
-        do i = 1, self%watershed_tree%tsizes%nwatershed
+        do i = 1, self%watershed_tree%nwatershed
             do j = 1, size(self%watershed_tree%watersheds(i)%gw%res)
                 self%watershed_tree%watersheds(i)%gw%res(j)%h_max = 0.0
             enddo
@@ -279,9 +279,9 @@ contains
 
         ! Allocate watersheds id index sorted in reverse order
         ! Used in set_param_sameas_values
-        allocate(id_watersheds(self%watershed_tree%tsizes%nwatershed))
+        allocate(id_watersheds(self%watershed_tree%nwatershed))
         id_watersheds = self%watershed_tree%watersheds%id_watershed
-        allocate(self%id_sort(self%watershed_tree%tsizes%nwatershed))
+        allocate(self%id_sort(self%watershed_tree%nwatershed))
         self%id_sort = 0.0
 
         call sort_index(id_watersheds, self%id_sort, reverse=.true.)
@@ -301,7 +301,7 @@ contains
 
         associate(w => self%watershed_tree%watersheds)
 
-        n = self%watershed_tree%tsizes%nwatershed - self%watershed_tree%nconfl
+        n = self%watershed_tree%nwatershed - self%watershed_tree%nconfl
         allocate(npara(n))
         do i = 1, n
             npara(i) = ntotal_param
@@ -314,7 +314,7 @@ contains
         allocate(self%param(sum(npara)))
 
         if (allocated(self%reg_opti_save)) deallocate(self%reg_opti_save)
-        allocate(self%reg_opti_save(self%watershed_tree%tsizes%nwatershed * ntotal_reg))
+        allocate(self%reg_opti_save(self%watershed_tree%nwatershed * ntotal_reg))
 
         self%param%par = parameter()
         ! Transfer parameters from simulation to param.
@@ -331,7 +331,7 @@ contains
         i = 1
         ! Define param_id_watershed (id_watershed, indice of npara)
         ! It does not change for the rest of the simulation
-        do ibas = 1, self%watershed_tree%tsizes%nwatershed
+        do ibas = 1, self%watershed_tree%nwatershed
             self%reg_opti_save((ibas - 1) * 6 + 1) = w(ibas)%gw%base_level%opti
             self%reg_opti_save((ibas - 1) * 6 + 2) = w(ibas)%gw%storage%opti_regression
             self%reg_opti_save((ibas - 1) * 6 + 3) = w(ibas)%river%area%opti
@@ -381,7 +381,7 @@ contains
 
         allocate(mask(size(self%param)))
 
-        do i = 1, self%watershed_tree%tsizes%nwatershed
+        do i = 1, self%watershed_tree%nwatershed
             k = self%id_sort(i)
             if (.not. self%watershed_tree%watersheds(k)%is_confluence) then
                 id_bas = self%watershed_tree%watersheds(k)%id_watershed
@@ -423,7 +423,7 @@ contains
         nriv = 0
         ! Filter by selected watersheds to optimize
         if (allocated(self%opt%selected_watersheds)) then
-            do i = 1, self%watershed_tree%tsizes%nwatershed
+            do i = 1, self%watershed_tree%nwatershed
                 itmp = watersheds(i)%id_watershed
                 if (mask(i) .and. (all(self%opt%selected_watersheds /= itmp))) then
                     mask(i) = .false.
@@ -431,7 +431,7 @@ contains
             enddo
         endif
 
-        do i = 1, self%watershed_tree%tsizes%nwatershed
+        do i = 1, self%watershed_tree%nwatershed
             if (mask(i)) then
                 if (watersheds(i)%river%weight /= 0) nriv = nriv + 1
                 if (watersheds(i)%gw%weight /= 0) ngw = ngw + 1
@@ -475,7 +475,7 @@ contains
         call self%get_param()
 
         ! Set opti to false if mask_watershed is false.
-        do i = 1, self%watershed_tree%tsizes%nwatershed
+        do i = 1, self%watershed_tree%nwatershed
             if (.not. mask(i)) then
                 id_bas = watersheds(i)%id_watershed
                 where(self%param%id_watershed == id_bas) self%param%par%opti = .false.
@@ -523,7 +523,7 @@ contains
         if (n > 0 ) then
             allocate(indexes(n))
             m = 0
-            do i = 1, self%watershed_tree%tsizes%nwatershed
+            do i = 1, self%watershed_tree%nwatershed
                 if (mask(i)) then
                     if (weights(i) /= 0) then
                         m = m + 1
@@ -610,7 +610,7 @@ contains
         )
 
         itmp = 0
-        do i = 1, self%watershed_tree%tsizes%nwatershed
+        do i = 1, self%watershed_tree%nwatershed
             nres = size(self%watershed_tree%watersheds(i)%gw%res)
             if (self%mask_watershed(i)) then
                 param(itmp + 1) = w(i)%correction%rainfall
@@ -670,7 +670,7 @@ contains
         )
 
         itmp = 0
-        do i = 1, self%watershed_tree%tsizes%nwatershed
+        do i = 1, self%watershed_tree%nwatershed
             nres = size(self%watershed_tree%watersheds(i)%gw%res)
             if (self%mask_watershed(i)) then
                 w(i)%correction%rainfall = param(itmp + 1) 
@@ -788,10 +788,8 @@ contains
         ! Init states
         if (iter > 0) then
             call init_states%allocate_states( &
-                self%watershed_tree%tsizes%nwatershed, &
-                self%watershed_tree%tsizes%ngw_reservoir, &
-                self%watershed_tree%tsizes%nmax_conc, &
-                self%watershed_tree%tsizes%nmax_prop &
+                self%watershed_tree%nwatershed, &
+                self%watershed_tree%tsizes &
             )
             call init_states%set_from_another_states(self%init_states)
         else
@@ -882,7 +880,7 @@ contains
 
         id = par%sameas
         if (id /= 0) then
-            do i = 1, self%watershed_tree%tsizes%nwatershed
+            do i = 1, self%watershed_tree%nwatershed
                 if (self%watershed_tree%watersheds(i)%id_watershed == id) then
                     if (ires > size(self%watershed_tree%watersheds(i)%gw%res)) then
                         call make_error( &
@@ -912,8 +910,8 @@ contains
         
         tmp = 0
         objective = 0
-        allocate(na_gw(self%watershed_tree%tsizes%nwatershed))
-        allocate(na_river(self%watershed_tree%tsizes%nwatershed))
+        allocate(na_gw(self%watershed_tree%nwatershed))
+        allocate(na_river(self%watershed_tree%nwatershed))
 
         if (allocated(self%mask_index_watershed%riv)) then
             tmp_out = oc%riverflow
@@ -971,7 +969,7 @@ contains
         integer :: i, j
 
         associate(bas => self%watershed_tree%watersheds)
-        do i = 1, self%watershed_tree%tsizes%nwatershed
+        do i = 1, self%watershed_tree%nwatershed
             associate(p => bas(i)%snow)
             if (p%correction%temperature%opti .and. (p%h_max <= 0.0)) then
                 p%correction%temperature%value = max( &
@@ -1023,7 +1021,7 @@ contains
 
         associate(bas => self%watershed_tree%watersheds)
 
-        do i = 1, self%watershed_tree%tsizes%nwatershed
+        do i = 1, self%watershed_tree%nwatershed
             bas(i)%gw%base_level%opti = self%reg_opti_save((i - 1) * ntotal_reg + 1)
             bas(i)%gw%storage%opti_regression = self%reg_opti_save((i - 1) * ntotal_reg + 2)
             bas(i)%river%area%opti = self%reg_opti_save((i - 1) * ntotal_reg + 3)

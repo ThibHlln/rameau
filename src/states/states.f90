@@ -27,9 +27,11 @@ module mod_states
         real :: r_snow
         real, allocatable :: h_groundwater(:)
         real :: h_pump_riv
-        real, allocatable :: h_pump_gw(:)
+        real :: h_pump_gw
+        real, allocatable :: h_infl_gw(:)
         real :: gm_pump_riv
-        real, allocatable :: gm_pump_gw(:)
+        real :: gm_pump_gw
+        real, allocatable :: gm_infl_gw(:)
         real, allocatable :: q_local(:)
         real, allocatable :: q_outlet(:)
     contains
@@ -46,13 +48,14 @@ contains
         allocate(self%h_groundwater(tsizes%ngw_reservoir))
         self%h_groundwater = 0.0
 
-        if (allocated(self%h_pump_gw)) deallocate(self%h_pump_gw)
-        allocate(self%h_pump_gw(tsizes%nmax_infl))
-        self%h_pump_gw = 0.0
-
-        if (allocated(self%gm_pump_gw)) deallocate(self%gm_pump_gw)
-        allocate(self%gm_pump_gw(tsizes%nmax_infl))
-        self%gm_pump_gw = 0.0
+        if (allocated(self%h_infl_gw)) deallocate(self%h_infl_gw)
+        if (allocated(self%gm_infl_gw)) deallocate(self%gm_infl_gw)
+        if (tsizes%nmax_infl > 0) then
+            allocate(self%h_infl_gw(tsizes%nmax_infl))
+            self%h_infl_gw = 0.0
+            allocate(self%gm_infl_gw(tsizes%nmax_infl))
+            self%gm_infl_gw = 0.0
+        endif
 
         if (allocated(self%q_local)) deallocate(self%q_local)
         allocate(self%q_local(tsizes%nmax_conc))

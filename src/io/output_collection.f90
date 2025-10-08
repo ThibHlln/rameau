@@ -90,7 +90,7 @@ contains
 
         call c_setlocale()
 
-        nwatershed = watershed_tree%tsizes%nwatershed
+        nwatershed = watershed_tree%nwatershed
 
         if (allocated(self%dates)) deallocate(self%dates)
         allocate(self%dates(size(dates)))
@@ -262,7 +262,7 @@ contains
             '";"', '";"', size(record) - 1, '";"'
 
         associate(bas => watershed_tree%watersheds)
-        do i = 1, watershed_tree%tsizes%nwatershed
+        do i = 1, watershed_tree%nwatershed
             record(1) = bas(i)%correction%rainfall%value
             record(2) = bas(i)%correction%pet%value
             record(3) = bas(i)%correction%area%value
@@ -330,6 +330,8 @@ contains
         integer :: iul, ierr
         integer :: n
 
+        n = 0
+
         select type(crit)
         class is (metrics_groundwater)
             allocate(header(3))
@@ -354,6 +356,8 @@ contains
             header(11) = "KGE_2012_log"
             header(12) = "Ratio"
             n = 10
+        class default
+            allocate(header(3))
         end select
 
         open(action='write', file=trim(name), iostat=ierr, newunit=iul)
@@ -369,7 +373,7 @@ contains
                 '";"', '";"', n - 1, '";"'
         endif
 
-        do i = 1, watershed_tree%tsizes%nwatershed
+        do i = 1, watershed_tree%nwatershed
             metrics(1) = crit(i)%nse
             select type(crit)
             class is (metrics_riverflow)
@@ -488,7 +492,7 @@ contains
             enddo
         enddo
 
-        do i = 1, watershed_tree%tsizes%nwatershed
+        do i = 1, watershed_tree%nwatershed
             write(label, "(A, I0, A)") trim(dir)// &
                 "/watershed_", watershed_tree%watersheds(i)%id_watershed, ".csv"
 

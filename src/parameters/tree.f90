@@ -322,8 +322,10 @@ contains
             if (ngw < size(self%watersheds(i)%gw%res)) then
                 ngw = size(self%watersheds(i)%gw%res)
             endif
-            if (ninf < size(self%watersheds(i)%pumping%gw)) then
-                ninf = size(self%watersheds(i)%pumping%gw)
+            if (allocated(self%watersheds(i)%influences%gw)) then
+                if (ninf < size(self%watersheds(i)%influences%gw)) then
+                    ninf = size(self%watersheds(i)%influences%gw)
+                endif
             endif
         enddo
 
@@ -521,12 +523,26 @@ contains
             call w(i)%pumping%river%halflife_rise%init( &
                 deltat, w(i)%unit_time_step &
             )
-            call w(i)%pumping%gw%halflife_fall%init(deltat, w(i)%unit_time_step)
-            call w(i)%pumping%gw%halflife_rise%init(deltat, w(i)%unit_time_step)
+            call w(i)%pumping%gw%halflife_fall%init( &
+                deltat, w(i)%unit_time_step &
+            )
+            call w(i)%pumping%gw%halflife_rise%init( &
+                deltat, w(i)%unit_time_step &
+            )
+            if (allocated(w(i)%influences%gw)) then
+                do j = 1, size(w(i)%influences%gw)
+                    call w(i)%influences%gw(j)%halflife_fall%init( &
+                        deltat, w(i)%unit_time_step &
+                    )
+                    call w(i)%influences%gw(j)%halflife_rise%init( &
+                        deltat, w(i)%unit_time_step &
+                    )
+                enddo
+            endif
             call w(i)%transfer%halflife%init(deltat, w(i)%unit_time_step)
             call w(i)%transfer%overflow%halflife%init(deltat, .true.)
             call w(i)%snow%init(deltat)
-            do j = 1, size(self%watersheds(i)%gw%res)
+            do j = 1, size(w(i)%gw%res)
                 call w(i)%gw%res(j)%halflife%init(deltat, w(i)%unit_time_step)
                 call w(i)%gw%res(j)%overflow%halflife%init( &
                     deltat, w(i)%unit_time_step &
