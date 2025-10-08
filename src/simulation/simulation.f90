@@ -679,10 +679,7 @@ contains
 
         if (allocated(self%inputc%gwinfluence)) then
             do i = 1, size(self%inputc%gwinfluence)
-                if ( &
-                    allocated(self%inputc%gwinfluence(i)%data) .and. &
-                    size(watershed%influences%gw) <= i &
-                ) then
+                if (allocated(self%inputc%gwinfluence(i)%data)) then
                     call watershed%influences%gw(i)%pumping_budget( &
                         self%inputc%gwinfluence(i)%data(istep, ibas), pump &
                     )

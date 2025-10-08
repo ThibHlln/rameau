@@ -322,12 +322,11 @@ contains
             if (ngw < size(self%watersheds(i)%gw%res)) then
                 ngw = size(self%watersheds(i)%gw%res)
             endif
-            if (allocated(self%watersheds(i)%influences%gw)) then
-                if (ninf < size(self%watersheds(i)%influences%gw)) then
-                    ninf = size(self%watersheds(i)%influences%gw)
-                endif
-            endif
         enddo
+        ! For influences, all the watersheds have the same size
+        if (allocated(self%watersheds(1)%influences%gw)) then
+            ninf = size(self%watersheds(i)%influences%gw)
+        endif
 
         nconc = max(maxval(self%watersheds%river%concentration%iceiling), 2)
         nprop = max(maxval(self%watersheds%river%propagation%iceiling), 2)

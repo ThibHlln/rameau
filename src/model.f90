@@ -71,6 +71,8 @@ contains
         type(watershed_record), intent(inout) :: bas
         type(toml_error), allocatable, intent(out) :: error
 
+        integer :: i
+
         call com%check_table(trim(file_toml), error)
         if (allocated(error)) return
 
@@ -88,6 +90,14 @@ contains
         else
             call bas%watershed_tree%config_default_tree()
         endif
+
+        if (allocated(com%filenames%groundwaterinfluence)) then
+            do i = 1, bas%watershed_tree%nwatershed
+                allocate(bas%watershed_tree%watersheds(i)%influences%gw( &
+                    size(com%filenames%groundwaterinfluence)))
+            enddo
+        endif
+
         call bas%watershed_tree%set_nconfl()
         call bas%watershed_tree%set_strahler_order()
 

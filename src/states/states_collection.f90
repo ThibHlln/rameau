@@ -339,10 +339,10 @@ contains
         self%states%gm_pump_gw = in_states%states%gm_pump_gw
         do i = 1, size(self%states)
             associate(this => self%states(i), in_s => in_states%states(i))
-            if (allocated(this%h_infl_gw)) then
+            if (allocated(this%h_infl_gw) .and. allocated(in_s%h_infl_gw)) then
                 call array_transfer(in_s%h_infl_gw, this%h_infl_gw)
             endif
-            if (allocated(this%gm_infl_gw)) then
+            if (allocated(this%gm_infl_gw) .and. allocated(in_s%gm_infl_gw)) then
                 call array_transfer(in_s%gm_infl_gw, this%gm_infl_gw)
             endif
             call array_transfer(in_s%h_groundwater, this%h_groundwater)

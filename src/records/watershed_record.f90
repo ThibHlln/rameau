@@ -1000,7 +1000,6 @@ contains
 
         integer, allocatable :: nums(:)
         character(len=1000) :: str
-        type(pumping_reservoir), allocatable :: res_save(:)
 
         call table%get_keys(list)
 
@@ -1037,22 +1036,6 @@ contains
                 endif
             enddo
 
-            ! Allocate GW influences
-            do i = 1, size(input)
-                if (allocated(input(i)%gw)) then
-                    if (size(input(i)%gw) < size(nums)) then
-                        allocate(res_save(size(input(i)%gw)))
-                        res_save = input(i)%gw
-                        deallocate(input(i)%gw)
-                        allocate(input(i)%gw(size(nums)))
-                        input(i)%gw(:size(res_save)) = res_save
-                        deallocate(res_save)
-                    endif
-                else
-                    allocate(input(i)%gw(size(nums)))
-                endif
-            enddo
-
             ! Read parameters
             do i = 1, size(nums)
                 write(str, '(I0)') nums(i)
@@ -1063,11 +1046,13 @@ contains
                 if (allocated(error)) return
                 
                 if (associated(child)) then
-                    do j = 1, size(input)
-                        call self%read_pumping_river( &
-                            context, error, input(j)%gw(i:i), child &
-                        )
-                        if (allocated(error)) return
+                    do j = 1, size(input) ! Loop over watersheds
+                        if (i <= size(input(j)%gw)) then
+                            call self%read_pumping_river( &
+                                context, error, input(j)%gw(i:i), child &
+                            )
+                            if (allocated(error)) return
+                        endif
                     enddo
                 end if
             enddo
@@ -1874,13 +1859,9 @@ contains
             do i = 1, size(rbas%influences%gw)
                 write(tmp, "(I0)") i
                 do j = 1, self%watershed_tree%nwatershed
-                    if (allocated(b(j)%influences%gw)) then
-                        ttime(1, j) = b(j)%influences%gw(i)%coefficient
-                        ttime(2, j) = b(j)%influences%gw(i)%halflife_rise%time
-                        ttime(3, j) = b(j)%influences%gw(i)%halflife_fall%time
-                    else
-                        ttime(:, j) = Parameter()
-                    endif
+                    ttime(1, j) = b(j)%influences%gw(i)%coefficient
+                    ttime(2, j) = b(j)%influences%gw(i)%halflife_rise%time
+                    ttime(3, j) = b(j)%influences%gw(i)%halflife_fall%time
                 enddo
                 keys4(3) = trim(tmp)
                 keys4(4) = self%kw%ycoefficient
@@ -2056,31 +2037,15 @@ contains
         ! "all" keeps the minimum number of gw influences
         nres = self%watershed_tree%tsizes%nmax_infl
         if (nres > 0) then
-            ! At least one influences array size greater than 0
-            do i = 1, self%watershed_tree%tsizes%nmax_infl
-                do j = 1, self%watershed_tree%nwatershed
-                    if (allocated(b(j)%influences%gw)) then
-                        if (i > size(b(j)%influences%gw)) then
-                            nres = i - 1
-                            exit
-                        endif
-                    endif
-                enddo
-            enddo
-
             allocate(abas%influences%gw(nres))
             if (allocated(ttime)) deallocate(ttime)
             allocate(ttime(3, self%watershed_tree%nwatershed))
 
             do i = 1, nres
                 do j = 1, size(b)
-                    if (allocated(b(j)%influences%gw)) then
-                        ttime(1, j) = b(j)%influences%gw(i)%coefficient
-                        ttime(2, j) = b(j)%influences%gw(i)%halflife_rise%time
-                        ttime(3, j) = b(j)%influences%gw(i)%halflife_fall%time
-                    else
-                        ttime(:, j) = Parameter() ! Dummy parameter
-                    endif
+                    ttime(1, j) = b(j)%influences%gw(i)%coefficient
+                    ttime(2, j) = b(j)%influences%gw(i)%halflife_rise%time
+                    ttime(3, j) = b(j)%influences%gw(i)%halflife_fall%time
                 enddo
                 abas%influences%gw(i)%coefficient = maxcount(ttime(1, :))
                 abas%influences%gw(i)%halflife_rise%time = maxcount(ttime(2, :))

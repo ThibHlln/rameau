@@ -83,6 +83,7 @@ module mod_opti_simulation
         procedure :: set_opti_metrics
         procedure :: optimize
         procedure, private :: check_groundwater_sameas
+        procedure, private :: check_influences_sameas
         procedure, private :: check_opti_obs
         procedure, private :: return_iopti
         procedure, private :: correlation_riverflow
@@ -190,6 +191,18 @@ contains
                         watersheds(i)%gw%res(j)%overflow%threshold, j, error)
                     if (allocated(error)) return
                 enddo
+                if (allocated(watersheds(i)%influences%gw)) then
+                    do j = 1, size(watersheds(i)%influences%gw)
+                        call self%check_influences_sameas( &
+                            watersheds(i)%influences%gw(j)%halflife_fall%time, &
+                            j, error)
+                        if (allocated(error)) return
+                        call self%check_influences_sameas( &
+                            watersheds(i)%influences%gw(j)%halflife_rise%time, &
+                            j, error)
+                        if (allocated(error)) return
+                    enddo
+                endif
             endif
         enddo
 
@@ -242,6 +255,19 @@ contains
             watersheds%pumping%gw%halflife_rise%time%opti = .false.
         endif
 
+        if (allocated(self%inputc%gwinfluence)) then
+            do i = 1, self%watershed_tree%tsizes%nmax_infl
+                if (.not.allocated(self%inputc%gwinfluence(i)%data)) then
+                    do j = 1, self%watershed_tree%nwatershed
+                        watersheds(j)%influences%gw(i)%coefficient%opti = .false.
+                        watersheds(j)%influences%gw(i)%halflife_fall%time%opti = .false.
+                        watersheds(j)%influences%gw(i)%halflife_rise%time%opti = .false.
+                    enddo
+                endif
+            enddo
+        endif
+
+        ! Adjust opti for snow
         if (.not. allocated(self%inputc%temperature%data)) then
             watersheds%snow%correction%temperature%opti = .false.
             watersheds%snow%correction%evaporation%opti = .false.
@@ -875,22 +901,39 @@ contains
         integer, intent(in) :: ires
         type(toml_error), allocatable, intent(out) :: error
 
-        integer :: i
+        integer :: iloc
         integer :: id
 
         id = par%sameas
-        if (id /= 0) then
-            do i = 1, self%watershed_tree%nwatershed
-                if (self%watershed_tree%watersheds(i)%id_watershed == id) then
-                    if (ires > size(self%watershed_tree%watersheds(i)%gw%res)) then
-                        call make_error( &
-                            error, &
-                            "Error in sameas option for groundwater" &
-                        )
-                        return
-                    endif
-                endif
-            enddo
+        iloc = findloc(self%watershed_tree%watersheds%id_watershed, id, dim=1)
+        if (iloc /= 0) then
+            if (ires > size(self%watershed_tree%watersheds(iloc)%gw%res)) then
+                call make_error( &
+                    error, "Unknown sameas id in groundwater parameters." &
+                )
+                return
+            endif
+        endif
+    end subroutine
+
+    subroutine check_influences_sameas(self, par, ires, error)
+        class(opti_simulation), intent(inout) :: self
+        type(parameter), intent(in) :: par
+        integer, intent(in) :: ires
+        type(toml_error), allocatable, intent(out) :: error
+
+        integer :: iloc
+        integer :: id
+
+        id = par%sameas
+        iloc = findloc(self%watershed_tree%watersheds%id_watershed, id, dim=1)
+        if (iloc /= 0) then
+            if (ires > size(self%watershed_tree%watersheds(iloc)%influences%gw)) then
+                call make_error( &
+                    error, "Unknown sameas id in groundwater parameters." &
+                )
+                return
+            endif
         endif
     end subroutine
 
