@@ -69,6 +69,7 @@ contains
         if (allocated(this%pet)) deallocate(this%pet)
         if (allocated(this%snow)) deallocate(this%snow)
         if (allocated(this%temperature)) deallocate(this%temperature)
+        if (allocated(this%gwinfluence)) deallocate(this%gwinfluence)
 
         this%nwatershed = that%nwatershed
         this%filenames = that%filenames
@@ -93,6 +94,10 @@ contains
         this%riverpumping = that%riverpumping
         this%groundwaterobs = that%groundwaterobs
         this%groundwaterpumping = that%groundwaterpumping
+        if (allocated(that%gwinfluence)) then
+            allocate(this%gwinfluence, source=that%gwinfluence)
+            this%gwinfluence = that%gwinfluence
+        endif
         this%deltat = that%deltat
         if (allocated(that%error)) this%error = that%error
     end subroutine
@@ -102,6 +107,9 @@ contains
 
         type(input_collection) :: pos
         type(input) :: res
+
+        integer :: i
+        integer :: min_size
 
         pos%nwatershed = this%nwatershed
         allocate(input::pos%rainfall)
@@ -140,6 +148,18 @@ contains
             call add_obs(this%groundwaterpumping, that%groundwaterpumping, &
                 this%rainfall, res)
             pos%groundwaterpumping = res
+        endif
+        if (allocated(this%gwinfluence) .and. allocated(that%gwinfluence)) then
+            min_size = min(size(this%gwinfluence), size(that%gwinfluence))
+            allocate(pos%gwinfluence(min_size))
+            do i = 1, min_size
+                if (allocated(this%gwinfluence(i)%data) .and. &
+                    allocated(that%gwinfluence(i)%data)) then
+                    call add_obs(this%gwinfluence(i), that%gwinfluence(i), &
+                        this%rainfall, res)
+                    pos%gwinfluence(i) = res
+                endif
+            enddo
         endif
         pos%deltat = this%deltat
         pos%filenames = this%filenames

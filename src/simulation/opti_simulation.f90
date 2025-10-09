@@ -29,6 +29,7 @@ module mod_opti_simulation
 
     integer, parameter, private :: ntotal_param = 23 ! Total number of physical parameters (except GW)
     integer, parameter, private :: ntotal_gw = 5 ! Number of parameters for GW
+    integer, parameter, private :: ntotal_infl = 2 ! Number of parameters for influences
     integer, parameter, private :: ntotal_reg = 6 ! Number of regression parameters
 
     real, private :: f1_prec
@@ -68,6 +69,8 @@ module mod_opti_simulation
     contains
         procedure :: init_opti
         procedure, private :: init_param
+        procedure, private :: get_inc_par
+        procedure, private :: set_inc_par
         procedure, private :: get_param
         procedure, private :: set_param
         procedure, private :: get_param_opti
@@ -257,7 +260,7 @@ contains
 
         if (allocated(self%inputc%gwinfluence)) then
             do i = 1, self%watershed_tree%tsizes%nmax_infl
-                if (.not.allocated(self%inputc%gwinfluence(i)%data)) then
+                if (.not. allocated(self%inputc%gwinfluence(i)%data)) then
                     do j = 1, self%watershed_tree%nwatershed
                         watersheds(j)%influences%gw(i)%coefficient%opti = .false.
                         watersheds(j)%influences%gw(i)%halflife_fall%time%opti = .false.
@@ -334,13 +337,19 @@ contains
             do j = 1, size(w(i)%gw%res)
                 npara(i) = npara(i) + ntotal_gw
             enddo
+            if (self%watershed_tree%tsizes%nmax_infl > 0) then
+                do j = 1, self%watershed_tree%tsizes%nmax_infl
+                    npara(i) = npara(i) + ntotal_infl 
+                enddo
+            endif
         enddo
 
         if (allocated(self%param)) deallocate(self%param)
         allocate(self%param(sum(npara)))
 
         if (allocated(self%reg_opti_save)) deallocate(self%reg_opti_save)
-        allocate(self%reg_opti_save(self%watershed_tree%nwatershed * ntotal_reg))
+        n = ntotal_reg + self%watershed_tree%tsizes%nmax_infl
+        allocate(self%reg_opti_save(self%watershed_tree%nwatershed * n))
 
         self%param%par = parameter()
         ! Transfer parameters from simulation to param.
@@ -355,15 +364,28 @@ contains
         start = 1
         end = 0
         i = 1
+        n = 0
         ! Define param_id_watershed (id_watershed, indice of npara)
         ! It does not change for the rest of the simulation
         do ibas = 1, self%watershed_tree%nwatershed
-            self%reg_opti_save((ibas - 1) * 6 + 1) = w(ibas)%gw%base_level%opti
-            self%reg_opti_save((ibas - 1) * 6 + 2) = w(ibas)%gw%storage%opti_regression
-            self%reg_opti_save((ibas - 1) * 6 + 3) = w(ibas)%river%area%opti
-            self%reg_opti_save((ibas - 1) * 6 + 4) = w(ibas)%river%exchange_riverflow%opti
-            self%reg_opti_save((ibas - 1) * 6 + 5) = w(ibas)%pumping%gw%coefficient%opti
-            self%reg_opti_save((ibas - 1) * 6 + 6) = w(ibas)%pumping%river%coefficient%opti
+            n = n + 1
+            self%reg_opti_save(n) = w(ibas)%gw%base_level%opti
+            n = n + 1
+            self%reg_opti_save(n) = w(ibas)%gw%storage%opti_regression
+            n = n + 1
+            self%reg_opti_save(n) = w(ibas)%river%area%opti
+            n = n + 1
+            self%reg_opti_save(n) = w(ibas)%river%exchange_riverflow%opti
+            n = n + 1
+            self%reg_opti_save(n) = w(ibas)%pumping%gw%coefficient%opti
+            n = n + 1
+            self%reg_opti_save(n) = w(ibas)%pumping%river%coefficient%opti
+            if (self%watershed_tree%tsizes%nmax_infl > 0) then
+                do j = 1, self%watershed_tree%tsizes%nmax_infl
+                    n = n + 1
+                    self%reg_opti_save(n) = w(ibas)%influences%gw(j)%coefficient%opti
+                enddo
+            endif
             self%param(i)%id_watershed = 0
             self%param(i)%id_local_par = 0
             if (.not. self%watershed_tree%watersheds(ibas)%is_confluence) then
@@ -511,6 +533,9 @@ contains
                 watersheds(i)%river%exchange_riverflow%opti = .false.
                 watersheds(i)%pumping%gw%coefficient%opti = .false.
                 watersheds(i)%pumping%river%coefficient%opti = .false.
+                if (self%watershed_tree%tsizes%nmax_infl > 0) then
+                    watersheds(i)%influences%gw%coefficient%opti = .false.
+                endif
             endif
         enddo
 
@@ -639,49 +664,66 @@ contains
         do i = 1, self%watershed_tree%nwatershed
             nres = size(self%watershed_tree%watersheds(i)%gw%res)
             if (self%mask_watershed(i)) then
-                param(itmp + 1) = w(i)%correction%rainfall
-                param(itmp + 2) = w(i)%correction%pet
-                param(itmp + 3) = w(i)%correction%area
+                call self%get_inc_par(itmp, w(i)%correction%rainfall)
+                call self%get_inc_par(itmp, w(i)%correction%pet)
+                call self%get_inc_par(itmp, w(i)%correction%area)
                 ! Multiply by 10 for increasing amplitude
                 ! during optimization
-                param(itmp + 3) = param(itmp + 3) * 10.
-                param(itmp + 4) = w(i)%river%concentration%time
-                param(itmp + 5) = w(i)%river%propagation%time
-                param(itmp + 6) = w(i)%thornthwaite%capacity
-                param(itmp + 7) = w(i)%edijatno%capacity
-                param(itmp + 8) = w(i)%pumping%river%halflife_rise%time
+                param(itmp) = param(itmp) * 10.
+                call self%get_inc_par(itmp, w(i)%river%concentration%time)
+                call self%get_inc_par(itmp, w(i)%river%propagation%time)
+                call self%get_inc_par(itmp, w(i)%thornthwaite%capacity)
+                call self%get_inc_par(itmp, w(i)%edijatno%capacity)
+                call self%get_inc_par(itmp, w(i)%pumping%river%halflife_rise%time)
                 !param(itmp + 8) = param(itmp + 8) * 10.
-                param(itmp + 9) = w(i)%pumping%river%halflife_fall%time
+                call self%get_inc_par(itmp, w(i)%pumping%river%halflife_fall%time)
                 !param(itmp + 9) = param(itmp + 9) * 10.
-                param(itmp + 10) = w(i)%pumping%gw%halflife_rise%time
-                param(itmp + 11) = w(i)%pumping%gw%halflife_fall%time
-                param(itmp + 12) = w(i)%transfer%halflife%time
-                param(itmp + 13) = w(i)%transfer%runoffseepage
-                param(itmp + 14) = w(i)%transfer%overflow%threshold
-                param(itmp + 15) = w(i)%transfer%overflow%halflife%time
-                param(itmp + 16) = w(i)%gw%storage%coefficient
+                call self%get_inc_par(itmp, w(i)%pumping%gw%halflife_rise%time)
+                call self%get_inc_par(itmp, w(i)%pumping%gw%halflife_fall%time)
+                call self%get_inc_par(itmp, w(i)%transfer%halflife%time)
+                call self%get_inc_par(itmp, w(i)%transfer%runoffseepage)
+                call self%get_inc_par(itmp, w(i)%transfer%overflow%threshold)
+                call self%get_inc_par(itmp, w(i)%transfer%overflow%halflife%time)
+                call self%get_inc_par(itmp, w(i)%gw%storage%coefficient)
                 ! Multiply by 10 for increasing amplitude
                 ! during optimization
-                param(itmp + 16) = param(itmp + 16) * 10.
-                param(itmp + 17) = w(i)%snow%max_retention
-                param(itmp + 18) = w(i)%snow%soil_melting
-                param(itmp + 19) = w(i)%snow%correction%temperature
-                param(itmp + 20) = w(i)%snow%correction%evaporation
-                param(itmp + 21) = w(i)%snow%correction%rainfall_melting
-                param(itmp + 22) = w(i)%snow%degree_day%coefficient
-                param(itmp + 23) = w(i)%snow%degree_day%temperature
+                param(itmp) = param(itmp) * 10.
+                call self%get_inc_par(itmp, w(i)%snow%max_retention)
+                call self%get_inc_par(itmp, w(i)%snow%soil_melting)
+                call self%get_inc_par(itmp, w(i)%snow%correction%temperature)
+                call self%get_inc_par(itmp, w(i)%snow%correction%evaporation)
+                call self%get_inc_par(itmp, w(i)%snow%correction%rainfall_melting)
+                call self%get_inc_par(itmp, w(i)%snow%degree_day%coefficient)
+                call self%get_inc_par(itmp, w(i)%snow%degree_day%temperature)
                 do k = 1, nres
-                    param(itmp + 24 + (k - 1) * ntotal_gw) = w(i)%gw%res(k)%halflife%tdrain
-                    param(itmp + 25 + (k - 1) * ntotal_gw) = w(i)%gw%res(k)%halflife%tbaseflow
-                    param(itmp + 26 + (k - 1) * ntotal_gw) = w(i)%gw%res(k)%exchanges
-                    param(itmp + 27 + (k - 1) * ntotal_gw) = w(i)%gw%res(k)%overflow%halflife%time
-                    param(itmp + 28 + (k - 1) * ntotal_gw) = w(i)%gw%res(k)%overflow%threshold
+                    call self%get_inc_par(itmp, w(i)%gw%res(k)%halflife%tdrain)
+                    call self%get_inc_par(itmp, w(i)%gw%res(k)%halflife%tbaseflow)
+                    call self%get_inc_par(itmp, w(i)%gw%res(k)%exchanges)
+                    call self%get_inc_par(itmp, w(i)%gw%res(k)%overflow%halflife%time)
+                    call self%get_inc_par(itmp, w(i)%gw%res(k)%overflow%threshold)
                 enddo
+                if (self%watershed_tree%tsizes%nmax_infl > 0) then
+                    do k = 1, self%watershed_tree%tsizes%nmax_infl
+                        call self%get_inc_par(itmp, w(i)%influences%gw(k)%halflife_fall%time)
+                        call self%get_inc_par(itmp, w(i)%influences%gw(k)%halflife_rise%time)
+                    enddo
+                endif
+            else
+                itmp = itmp + ntotal_param + nres * ntotal_gw + &
+                    ntotal_infl * self%watershed_tree%tsizes%nmax_infl
             endif
-            itmp = itmp + ntotal_param + ntotal_gw + (nres - 1) * ntotal_gw
         enddo
         end associate
     end subroutine 
+
+    subroutine get_inc_par(self, n, par)
+        class(opti_simulation), intent(inout) :: self
+        integer, intent(inout) :: n
+        type(parameter), intent(in) :: par
+
+        n = n + 1
+        self%param(n)%par = par
+    end subroutine
 
     subroutine set_param(self)
         class(opti_simulation), intent(inout) :: self
@@ -699,47 +741,64 @@ contains
         do i = 1, self%watershed_tree%nwatershed
             nres = size(self%watershed_tree%watersheds(i)%gw%res)
             if (self%mask_watershed(i)) then
-                w(i)%correction%rainfall = param(itmp + 1) 
-                w(i)%correction%pet = param(itmp + 2)
+                call self%set_inc_par(itmp, w(i)%correction%rainfall)
+                call self%set_inc_par(itmp, w(i)%correction%pet)
                 ! Divide by 10 for coming back to true value
-                param(itmp + 3) = param(itmp + 3) * (1 / 10.)
-                w(i)%correction%area = param(itmp + 3)
-                w(i)%river%concentration%time = param(itmp + 4)
-                w(i)%river%propagation%time = param(itmp + 5) 
-                w(i)%thornthwaite%capacity = param(itmp + 6) 
-                w(i)%edijatno%capacity = param(itmp + 7)
-                !param(itmp + 8) = param(itmp + 8) * (1 / 10.)
-                w(i)%pumping%river%halflife_rise%time = param(itmp + 8)
-                !param(itmp + 9) = param(itmp + 9) * (1 / 10.)
-                w(i)%pumping%river%halflife_fall%time = param(itmp + 9)
-                w(i)%pumping%gw%halflife_rise%time = param(itmp + 10)
-                w(i)%pumping%gw%halflife_fall%time = param(itmp + 11)
-                w(i)%transfer%halflife%time = param(itmp + 12)
-                w(i)%transfer%runoffseepage = param(itmp + 13) 
-                w(i)%transfer%overflow%threshold = param(itmp + 14) 
-                w(i)%transfer%overflow%halflife%time = param(itmp + 15) 
+                param(itmp + 1) = param(itmp + 1) * (1 / 10.)
+                call self%set_inc_par(itmp, w(i)%correction%area)
+                call self%set_inc_par(itmp, w(i)%river%concentration%time)
+                call self%set_inc_par(itmp, w(i)%river%propagation%time)
+                call self%set_inc_par(itmp, w(i)%thornthwaite%capacity)
+                call self%set_inc_par(itmp, w(i)%edijatno%capacity)
+                !param(itmp + 1) = param(itmp + 1) * (1 / 10.)
+                call self%set_inc_par(itmp, w(i)%pumping%river%halflife_rise%time)
+                !param(itmp + 1) = param(itmp + 1) * (1 / 10.)
+                call self%set_inc_par(itmp, w(i)%pumping%river%halflife_fall%time)
+                call self%set_inc_par(itmp, w(i)%pumping%gw%halflife_rise%time)
+                call self%set_inc_par(itmp, w(i)%pumping%gw%halflife_fall%time)
+                call self%set_inc_par(itmp, w(i)%transfer%halflife%time)
+                call self%set_inc_par(itmp, w(i)%transfer%runoffseepage)
+                call self%set_inc_par(itmp, w(i)%transfer%overflow%threshold)
+                call self%set_inc_par(itmp, w(i)%transfer%overflow%halflife%time)
                 ! Divide by 10 for coming back to true value
-                param(itmp + 16) = param(itmp + 16) * (1 / 10.)
-                w(i)%gw%storage%coefficient = param(itmp + 16)
-                w(i)%snow%max_retention = param(itmp + 17)
-                w(i)%snow%soil_melting = param(itmp + 18)
-                w(i)%snow%correction%temperature = param(itmp + 19)
-                w(i)%snow%correction%evaporation = param(itmp + 20)
-                w(i)%snow%correction%rainfall_melting = param(itmp + 21)
-                w(i)%snow%degree_day%coefficient = param(itmp + 22)
-                w(i)%snow%degree_day%temperature = param(itmp + 23)
+                param(itmp + 1) = param(itmp + 1) * (1 / 10.)
+                call self%set_inc_par(itmp, w(i)%gw%storage%coefficient)
+                call self%set_inc_par(itmp, w(i)%snow%max_retention)
+                call self%set_inc_par(itmp, w(i)%snow%soil_melting)
+                call self%set_inc_par(itmp, w(i)%snow%correction%temperature)
+                call self%set_inc_par(itmp, w(i)%snow%correction%evaporation)
+                call self%set_inc_par(itmp, w(i)%snow%correction%rainfall_melting)
+                call self%set_inc_par(itmp, w(i)%snow%degree_day%coefficient)
+                call self%set_inc_par(itmp, w(i)%snow%degree_day%temperature)
                 do k = 1, nres
-                    w(i)%gw%res(k)%halflife%tdrain = param(itmp + 24 + (k - 1) * ntotal_gw)
-                    w(i)%gw%res(k)%halflife%tbaseflow = param(itmp + 25 + (k - 1) * ntotal_gw)
-                    w(i)%gw%res(k)%exchanges = param(itmp + 26 + (k - 1) * ntotal_gw)
-                    w(i)%gw%res(k)%overflow%halflife%time = param(itmp + 27 + (k - 1) * ntotal_gw)
-                    w(i)%gw%res(k)%overflow%threshold = param(itmp + 28 + (k - 1) * ntotal_gw)
+                    call self%set_inc_par(itmp, w(i)%gw%res(k)%halflife%tdrain)
+                    call self%set_inc_par(itmp, w(i)%gw%res(k)%halflife%tbaseflow)
+                    call self%set_inc_par(itmp, w(i)%gw%res(k)%exchanges)
+                    call self%set_inc_par(itmp, w(i)%gw%res(k)%overflow%halflife%time)
+                    call self%set_inc_par(itmp, w(i)%gw%res(k)%overflow%threshold)
                 enddo
+                if (self%watershed_tree%tsizes%nmax_infl > 0) then
+                    do k = 1, self%watershed_tree%tsizes%nmax_infl
+                        call self%set_inc_par(itmp, w(i)%influences%gw(k)%halflife_fall%time)
+                        call self%set_inc_par(itmp, w(i)%influences%gw(k)%halflife_rise%time)
+                    enddo
+                endif
+            else
+                itmp = itmp + ntotal_param + nres * ntotal_gw + &
+                    ntotal_infl * self%watershed_tree%tsizes%nmax_infl
             endif
-            itmp = itmp + ntotal_param + ntotal_gw + (nres - 1) * ntotal_gw
         enddo
 
         end associate
+    end subroutine
+
+    subroutine set_inc_par(self, n, par)
+        class(opti_simulation), intent(inout) :: self
+        integer, intent(inout) :: n
+        type(parameter), intent(inout) :: par
+
+        n = n + 1
+        par = self%param(n)%par
     end subroutine
 
     subroutine get_param_opti(self, param_opti)
@@ -1053,7 +1112,8 @@ contains
     subroutine update_opti(self)
         class(opti_simulation), intent(inout) :: self
 
-        integer :: i
+        integer :: i, j
+        integer :: n
 
         ! simulation => param
         self%mask_watershed = .true.
@@ -1062,15 +1122,28 @@ contains
 
         self%param%par%opti = self%param%opti_save
 
-        associate(bas => self%watershed_tree%watersheds)
+        associate(w => self%watershed_tree%watersheds)
 
+        n = 0
         do i = 1, self%watershed_tree%nwatershed
-            bas(i)%gw%base_level%opti = self%reg_opti_save((i - 1) * ntotal_reg + 1)
-            bas(i)%gw%storage%opti_regression = self%reg_opti_save((i - 1) * ntotal_reg + 2)
-            bas(i)%river%area%opti = self%reg_opti_save((i - 1) * ntotal_reg + 3)
-            bas(i)%river%exchange_riverflow%opti = self%reg_opti_save((i - 1) * ntotal_reg + 4)
-            bas(i)%pumping%gw%coefficient%opti = self%reg_opti_save((i - 1) * ntotal_reg + 5)
-            bas(i)%pumping%river%coefficient%opti = self%reg_opti_save((i - 1) * ntotal_reg + 6)
+            n = n + 1
+            w(i)%gw%base_level%opti = self%reg_opti_save(n)
+            n = n + 1
+            w(i)%gw%storage%opti_regression = self%reg_opti_save(n)
+            n = n + 1
+            w(i)%river%area%opti = self%reg_opti_save(n)
+            n = n + 1
+            w(i)%river%exchange_riverflow%opti = self%reg_opti_save(n)
+            n = n + 1
+            w(i)%pumping%gw%coefficient%opti = self%reg_opti_save(n)
+            n = n + 1
+            w(i)%pumping%river%coefficient%opti = self%reg_opti_save(n)
+            if (self%watershed_tree%tsizes%nmax_infl > 0) then
+                do j = 1, self%watershed_tree%tsizes%nmax_infl
+                    n = n + 1
+                    w(i)%influences%gw(j)%coefficient%opti = self%reg_opti_save(n)
+                enddo
+            endif
         enddo
 
         ! param => simulation
@@ -1318,10 +1391,12 @@ contains
         type(ridge_regression) :: ridge
         real, allocatable :: tmp(:)
         integer :: n, m
-        integer :: i
+        integer :: acoef ! Regression coefficients
+        integer :: i, j
         integer :: ipos_storage
         integer :: ipos_base_level
         integer :: ipos_pump_coef
+        integer, allocatable :: ipos_infl_coef(:)
         real :: r
         real, allocatable :: gwpumping(:)
         type(pumping_reservoir) :: pump_res
@@ -1335,19 +1410,35 @@ contains
         ipos_storage = 0
         ipos_base_level = 0
         ipos_pump_coef = 0
+        if (self%watershed_tree%tsizes%nmax_infl > 0) then
+            allocate(ipos_infl_coef(self%watershed_tree%tsizes%nmax_infl))
+            ipos_infl_coef = 0 
+        endif
         n = 0
+        acoef = 0
 
         if (watershed%gw%storage%opti_regression) then
             n = n + 1
+            acoef = acoef + 1
             ipos_storage = n
         endif
         if (watershed%pumping%gw%coefficient%opti) then
             n = n + 1
+            acoef = acoef + 1
             ipos_pump_coef = n
         endif
         if (watershed%gw%base_level%opti) then
             n = n + 1
             ipos_base_level = n
+        endif
+        if (self%watershed_tree%tsizes%nmax_infl > 0) then
+            do i = 1, self%watershed_tree%tsizes%nmax_infl
+                if (watershed%influences%gw(i)%coefficient%opti) then
+                    n = n + 1
+                    acoef = acoef + 1
+                    ipos_infl_coef(i) = n
+                endif
+            enddo
         endif
 
         if (n == 0) return
@@ -1404,23 +1495,53 @@ contains
             endif
         endif
 
+        ! Influences
+        if (self%watershed_tree%tsizes%nmax_infl > 0) then
+            do i = 1, self%watershed_tree%tsizes%nmax_infl
+                if (allocated(self%inputc%gwinfluence(i)%data)) then
+                    pump_res = watershed%influences%gw(i)
+                    call pump_res%set_states_to_zeros()
+                    if (allocated(gwpumping)) deallocate(gwpumping)
+                    allocate(gwpumping(size(self%inputc%gwinfluence(i)%data, dim=1)))
+                    gwpumping = 0.0
+                    do j = self%sim_opts%istarting_date, self%ntimestep
+                        call pump_res%pumping_budget( &
+                            self%inputc%gwinfluence(i)%data(j, ibas), gwpumping(j) &
+                        )
+                    enddo
+                    tmp = pack( &
+                        gwpumping(self%iopti_start:self%iopti_end), &
+                        y(self%iopti_start:self%iopti_end) /= nodata &
+                    )
+
+                    if (ipos_infl_coef(i) > 0) then
+                        ridge%x(ipos_infl_coef(i))%value = tmp
+                    else
+                        ridge%y%value = ridge%y%value - &
+                            tmp * watershed%influences%gw(i)%coefficient%value
+                    endif
+                endif
+            enddo
+        endif
+
+        ! Base level
         if (ipos_base_level > 0) then
             ridge%x(ipos_base_level)%value = [(1, i=1, m)]
         else
             ridge%y%value = ridge%y%value - watershed%gw%base_level%value
         endif
 
-        if ((ipos_storage == 0) .and. (ipos_pump_coef == 0) .and. (ipos_base_level > 0)) then
+        if ((acoef == 0) .and. (ipos_base_level > 0)) then
             ridge%s(ipos_base_level) = sum(ridge%y%value) / size(ridge%y%value)
         else
             call ridge%standardize()
 
             if (.not. all(ridge%x%std == 0)) then
                 ! Not possible if infinite slope
-                if ( (ipos_storage > 0) .and. (ipos_pump_coef > 0)) then
+                if (acoef > 1) then
                     ! AX + BX + C or AX + BX
                     call ridge%k_fold_cross_validation(r)
-                else if ((ipos_storage > 0) .or. (ipos_pump_coef > 0)) then
+                else if (acoef == 1) then
                     ! AX + B or AX
                     call ridge%quasi_newton_ridge(0., 0., 0, r)
                 endif
@@ -1432,10 +1553,19 @@ contains
             watershed%gw%base_level%value = ridge%s(ipos_base_level)
         endif
         if (watershed%gw%storage%opti_regression) then
-            watershed%gw%storage%coefficient%value = 1. / (1000 * ridge%s(ipos_storage)) * 100
+            watershed%gw%storage%coefficient%value = &
+                1. / (1000 * ridge%s(ipos_storage)) * 100
         endif
         if (watershed%pumping%gw%coefficient%opti) then
             watershed%pumping%gw%coefficient%value = ridge%s(ipos_pump_coef)
+        endif
+        if (self%watershed_tree%tsizes%nmax_infl > 0) then
+            do i = 1, self%watershed_tree%tsizes%nmax_infl
+                if (watershed%influences%gw(i)%coefficient%opti) then
+                    watershed%influences%gw(i)%coefficient%value = &
+                        ridge%s(ipos_infl_coef(i))
+                endif
+            enddo
         endif
 
         end associate

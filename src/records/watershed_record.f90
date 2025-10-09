@@ -135,6 +135,7 @@ contains
             if (allocated(error)) return
             if (list(i)%key == 'all') then
                 call self%read_watershed(context, error, input%watersheds, child)
+                print*,  "all", input%watersheds(1)%influences%gw(1)%coefficient%opti
                 if (allocated(error)) return
             endif
         enddo
@@ -149,12 +150,15 @@ contains
                 call watershed_exists(input, list(i)%key, is_watershed, ipos)
                 if (is_watershed) then
                     call self%read_watershed(context, error, input%watersheds(ipos:ipos), child)
+                    print*,  "basin", input%watersheds(1)%influences%gw(1)%coefficient%opti
                     if (allocated(error)) return
                 else
                     write(stdout, *) "Warning: watershed ", list(i)%key, " not defined in watersheds tree."
                 endif
             endif
         enddo
+
+        error stop
     end subroutine read_watersheds
 
     subroutine watershed_exists(watershed_tree, str, is_watershed, num)
@@ -174,10 +178,10 @@ contains
         is_watershed = .false.
 
         if (ierr == 0) then
-            mask = num == watershed_tree%watersheds(:)%id_watershed
+            mask = num == watershed_tree%watersheds%id_watershed
             is_watershed = any(mask)
             if (is_watershed) then
-                num = findloc(watershed_tree%watersheds(:)%id_watershed, num, dim=1)
+                num = findloc(watershed_tree%watersheds%id_watershed, num, dim=1)
             endif
         endif
 
@@ -199,6 +203,8 @@ contains
         integer :: stat, origin
         integer :: i
         logical :: b
+
+        print*, input(1)%influences%gw(1)%coefficient%opti
 
         call get_value(table, self%kw%yname, name, "", stat=stat, origin=origin)
         call error_message(self%kw%yname, 'string value', stat, origin, context, error)
@@ -1092,7 +1098,6 @@ contains
             if (allocated(error)) return
         end if
     end subroutine read_pumping
-
 
     subroutine read_pumping_river(self, context, error, input, table)
         class(watershed_record), intent(inout) :: self
