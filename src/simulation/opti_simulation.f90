@@ -194,14 +194,14 @@ contains
                         watersheds(i)%gw%res(j)%overflow%threshold, j, error)
                     if (allocated(error)) return
                 enddo
-                if (allocated(watersheds(i)%influences%gw)) then
-                    do j = 1, size(watersheds(i)%influences%gw)
+                if (allocated(watersheds(i)%influences%gwi)) then
+                    do j = 1, size(watersheds(i)%influences%gwi)
                         call self%check_influences_sameas( &
-                            watersheds(i)%influences%gw(j)%halflife_fall%time, &
+                            watersheds(i)%influences%gwi(j)%halflife_fall%time, &
                             j, error)
                         if (allocated(error)) return
                         call self%check_influences_sameas( &
-                            watersheds(i)%influences%gw(j)%halflife_rise%time, &
+                            watersheds(i)%influences%gwi(j)%halflife_rise%time, &
                             j, error)
                         if (allocated(error)) return
                     enddo
@@ -262,9 +262,9 @@ contains
             do i = 1, self%watershed_tree%tsizes%nmax_infl
                 if (.not. allocated(self%inputc%gwinfluence(i)%data)) then
                     do j = 1, self%watershed_tree%nwatershed
-                        watersheds(j)%influences%gw(i)%coefficient%opti = .false.
-                        watersheds(j)%influences%gw(i)%halflife_fall%time%opti = .false.
-                        watersheds(j)%influences%gw(i)%halflife_rise%time%opti = .false.
+                        watersheds(j)%influences%gwi(i)%coefficient%opti = .false.
+                        watersheds(j)%influences%gwi(i)%halflife_fall%time%opti = .false.
+                        watersheds(j)%influences%gwi(i)%halflife_rise%time%opti = .false.
                     enddo
                 endif
             enddo
@@ -383,7 +383,7 @@ contains
             if (self%watershed_tree%tsizes%nmax_infl > 0) then
                 do j = 1, self%watershed_tree%tsizes%nmax_infl
                     n = n + 1
-                    self%reg_opti_save(n) = w(ibas)%influences%gw(j)%coefficient%opti
+                    self%reg_opti_save(n) = w(ibas)%influences%gwi(j)%coefficient%opti
                 enddo
             endif
             self%param(i)%id_watershed = 0
@@ -534,7 +534,7 @@ contains
                 watersheds(i)%pumping%gw%coefficient%opti = .false.
                 watersheds(i)%pumping%river%coefficient%opti = .false.
                 if (self%watershed_tree%tsizes%nmax_infl > 0) then
-                    watersheds(i)%influences%gw%coefficient%opti = .false.
+                    watersheds(i)%influences%gwi%coefficient%opti = .false.
                 endif
             endif
         enddo
@@ -675,11 +675,13 @@ contains
                 call self%get_inc_par(itmp, w(i)%thornthwaite%capacity)
                 call self%get_inc_par(itmp, w(i)%edijatno%capacity)
                 call self%get_inc_par(itmp, w(i)%pumping%river%halflife_rise%time)
-                !param(itmp + 8) = param(itmp + 8) * 10.
+                !param(itmp) = param(itmp) * 10.
                 call self%get_inc_par(itmp, w(i)%pumping%river%halflife_fall%time)
-                !param(itmp + 9) = param(itmp + 9) * 10.
+                !param(itmp) = param(itmp) * 10.
                 call self%get_inc_par(itmp, w(i)%pumping%gw%halflife_rise%time)
+                !param(itmp) = param(itmp) * 10.
                 call self%get_inc_par(itmp, w(i)%pumping%gw%halflife_fall%time)
+                !param(itmp) = param(itmp) * 10.
                 call self%get_inc_par(itmp, w(i)%transfer%halflife%time)
                 call self%get_inc_par(itmp, w(i)%transfer%runoffseepage)
                 call self%get_inc_par(itmp, w(i)%transfer%overflow%threshold)
@@ -704,8 +706,10 @@ contains
                 enddo
                 if (self%watershed_tree%tsizes%nmax_infl > 0) then
                     do k = 1, self%watershed_tree%tsizes%nmax_infl
-                        call self%get_inc_par(itmp, w(i)%influences%gw(k)%halflife_fall%time)
-                        call self%get_inc_par(itmp, w(i)%influences%gw(k)%halflife_rise%time)
+                        call self%get_inc_par(itmp, w(i)%influences%gwi(k)%halflife_fall%time)
+                        !param(itmp) = param(itmp) * 10.
+                        call self%get_inc_par(itmp, w(i)%influences%gwi(k)%halflife_rise%time)
+                        !param(itmp) = param(itmp) * 10.
                     enddo
                 endif
             else
@@ -754,7 +758,9 @@ contains
                 call self%set_inc_par(itmp, w(i)%pumping%river%halflife_rise%time)
                 !param(itmp + 1) = param(itmp + 1) * (1 / 10.)
                 call self%set_inc_par(itmp, w(i)%pumping%river%halflife_fall%time)
+                !param(itmp + 1) = param(itmp + 1) * (1 / 10.)
                 call self%set_inc_par(itmp, w(i)%pumping%gw%halflife_rise%time)
+                !param(itmp + 1) = param(itmp + 1) * (1 / 10.)
                 call self%set_inc_par(itmp, w(i)%pumping%gw%halflife_fall%time)
                 call self%set_inc_par(itmp, w(i)%transfer%halflife%time)
                 call self%set_inc_par(itmp, w(i)%transfer%runoffseepage)
@@ -779,8 +785,10 @@ contains
                 enddo
                 if (self%watershed_tree%tsizes%nmax_infl > 0) then
                     do k = 1, self%watershed_tree%tsizes%nmax_infl
-                        call self%set_inc_par(itmp, w(i)%influences%gw(k)%halflife_fall%time)
-                        call self%set_inc_par(itmp, w(i)%influences%gw(k)%halflife_rise%time)
+                        !param(itmp + 1) = param(itmp + 1) * (1 / 10.)
+                        call self%set_inc_par(itmp, w(i)%influences%gwi(k)%halflife_fall%time)
+                        !param(itmp + 1) = param(itmp + 1) * (1 / 10.)
+                        call self%set_inc_par(itmp, w(i)%influences%gwi(k)%halflife_rise%time)
                     enddo
                 endif
             else
@@ -987,7 +995,7 @@ contains
         id = par%sameas
         iloc = findloc(self%watershed_tree%watersheds%id_watershed, id, dim=1)
         if (iloc /= 0) then
-            if (ires > size(self%watershed_tree%watersheds(iloc)%influences%gw)) then
+            if (ires > size(self%watershed_tree%watersheds(iloc)%influences%gwi)) then
                 call make_error( &
                     error, "Unknown sameas id in groundwater parameters." &
                 )
@@ -1141,7 +1149,7 @@ contains
             if (self%watershed_tree%tsizes%nmax_infl > 0) then
                 do j = 1, self%watershed_tree%tsizes%nmax_infl
                     n = n + 1
-                    w(i)%influences%gw(j)%coefficient%opti = self%reg_opti_save(n)
+                    w(i)%influences%gwi(j)%coefficient%opti = self%reg_opti_save(n)
                 enddo
             endif
         enddo
@@ -1433,7 +1441,7 @@ contains
         endif
         if (self%watershed_tree%tsizes%nmax_infl > 0) then
             do i = 1, self%watershed_tree%tsizes%nmax_infl
-                if (watershed%influences%gw(i)%coefficient%opti) then
+                if (watershed%influences%gwi(i)%coefficient%opti) then
                     n = n + 1
                     acoef = acoef + 1
                     ipos_infl_coef(i) = n
@@ -1499,7 +1507,7 @@ contains
         if (self%watershed_tree%tsizes%nmax_infl > 0) then
             do i = 1, self%watershed_tree%tsizes%nmax_infl
                 if (allocated(self%inputc%gwinfluence(i)%data)) then
-                    pump_res = watershed%influences%gw(i)
+                    pump_res = watershed%influences%gwi(i)
                     call pump_res%set_states_to_zeros()
                     if (allocated(gwpumping)) deallocate(gwpumping)
                     allocate(gwpumping(size(self%inputc%gwinfluence(i)%data, dim=1)))
@@ -1518,7 +1526,7 @@ contains
                         ridge%x(ipos_infl_coef(i))%value = tmp
                     else
                         ridge%y%value = ridge%y%value - &
-                            tmp * watershed%influences%gw(i)%coefficient%value
+                            tmp * watershed%influences%gwi(i)%coefficient%value
                     endif
                 endif
             enddo
@@ -1561,8 +1569,8 @@ contains
         endif
         if (self%watershed_tree%tsizes%nmax_infl > 0) then
             do i = 1, self%watershed_tree%tsizes%nmax_infl
-                if (watershed%influences%gw(i)%coefficient%opti) then
-                    watershed%influences%gw(i)%coefficient%value = &
+                if (watershed%influences%gwi(i)%coefficient%opti) then
+                    watershed%influences%gwi(i)%coefficient%value = &
                         ridge%s(ipos_infl_coef(i))
                 endif
             enddo

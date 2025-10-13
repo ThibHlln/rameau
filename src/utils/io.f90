@@ -27,7 +27,6 @@ module mod_io
 
     public :: open_file, count_lines, count_columns
     public :: create_directory
-    public :: trim_full
 
     interface
         function mkdir(path, mode) bind(c, name="mkdir")
@@ -154,24 +153,5 @@ contains
         endif
     end subroutine 
 
-    function trim_full(str) result(res)
-        implicit none
-        character(len=*), intent(in) :: str
-        character(len=:), allocatable :: res
-        integer :: last
-    
-        last = len_trim(str)
-    
-        ! Remove trailing control characters (CR = 13, LF = 10)
-        do while (last > 0)
-            if (iachar(str(last:last)) == 10 .or. iachar(str(last:last)) == 13) then
-                last = last - 1
-            else
-                exit
-            end if
-        end do
-
-    res = str(1:last)
-end function trim_full
 
 end module mod_io

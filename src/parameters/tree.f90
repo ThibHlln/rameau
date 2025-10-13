@@ -325,8 +325,8 @@ contains
         enddo
 
         ! For influences, all the watersheds have the same size
-        if (allocated(self%watersheds(1)%influences%gw)) then
-            ninf = size(self%watersheds(1)%influences%gw)
+        if (allocated(self%watersheds(1)%influences%gwi)) then
+            ninf = size(self%watersheds(1)%influences%gwi)
         endif
 
         nconc = max(maxval(self%watersheds%river%concentration%iceiling), 2)
@@ -531,10 +531,10 @@ contains
             )
             if (self%tsizes%nmax_infl > 0) then
                 do j = 1, self%tsizes%nmax_infl
-                    call w(i)%influences%gw(j)%halflife_fall%init( &
+                    call w(i)%influences%gwi(j)%halflife_fall%init( &
                         deltat, w(i)%unit_time_step &
                     )
-                    call w(i)%influences%gw(j)%halflife_rise%init( &
+                    call w(i)%influences%gwi(j)%halflife_rise%init( &
                         deltat, w(i)%unit_time_step &
                     )
                 enddo

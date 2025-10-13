@@ -879,18 +879,21 @@ contains
         call set_value(child, self%kw%yriverpumping, pinput%riverpumping)
         call set_value(child, self%kw%ygwobs, pinput%groundwaterobs)
         call set_value(child, self%kw%ygwpumping, pinput%groundwaterpumping)
-        call set_value(child, self%kw%ystates, pinput%states)
 
         if (allocated(pinput%groundwaterinfluence)) then
             if (size(pinput%groundwaterinfluence) > 0) then
-                call get_value(child, self%kw%ygwinfluence, child2)
                 do i = 1, size(pinput%groundwaterinfluence)
+                    call get_value(child, self%kw%ygwinfluence, child2)
+                    child2%implicit = .true.
+                    child2%dotidx = 1
                     write(tmp, "(I0)") i
                     call set_value(child2, trim(tmp), &
                         pinput%groundwaterinfluence(i)%txt)
                 enddo
             endif
         endif
+
+        call set_value(child, self%kw%ystates, pinput%states)
     end subroutine
 
     subroutine write_time_step(self, table, pinput, ylabel)

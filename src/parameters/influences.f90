@@ -18,6 +18,6 @@ module mod_influence
     use mod_pumping_reservoir
 
     type :: influence
-        type(pumping_reservoir), allocatable :: gw(:)
+        type(pumping_reservoir), allocatable :: gwi(:)
     end type
 end module

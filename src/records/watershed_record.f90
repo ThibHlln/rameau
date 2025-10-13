@@ -135,7 +135,6 @@ contains
             if (allocated(error)) return
             if (list(i)%key == 'all') then
                 call self%read_watershed(context, error, input%watersheds, child)
-                print*,  "all", input%watersheds(1)%influences%gw(1)%coefficient%opti
                 if (allocated(error)) return
             endif
         enddo
@@ -150,15 +149,12 @@ contains
                 call watershed_exists(input, list(i)%key, is_watershed, ipos)
                 if (is_watershed) then
                     call self%read_watershed(context, error, input%watersheds(ipos:ipos), child)
-                    print*,  "basin", input%watersheds(1)%influences%gw(1)%coefficient%opti
                     if (allocated(error)) return
                 else
                     write(stdout, *) "Warning: watershed ", list(i)%key, " not defined in watersheds tree."
                 endif
             endif
         enddo
-
-        error stop
     end subroutine read_watersheds
 
     subroutine watershed_exists(watershed_tree, str, is_watershed, num)
@@ -203,8 +199,6 @@ contains
         integer :: stat, origin
         integer :: i
         logical :: b
-
-        print*, input(1)%influences%gw(1)%coefficient%opti
 
         call get_value(table, self%kw%yname, name, "", stat=stat, origin=origin)
         call error_message(self%kw%yname, 'string value', stat, origin, context, error)
@@ -305,7 +299,7 @@ contains
         if (allocated(error)) return
 
         if (associated(child)) then
-            call self%read_influence(context, error, input%influences, child)
+            call self%read_influence(context, error, input, child)
             if (allocated(error)) return
         endif
 
@@ -973,7 +967,7 @@ contains
         class(watershed_record), intent(inout) :: self
         type(toml_context), intent(out) :: context
         type(toml_error), allocatable, intent(out) :: error
-        type(influence), intent(inout) :: input(:)
+        type(watershed), intent(inout) :: input(:)
         type(toml_table), intent(inout) :: table
 
         type(toml_table), pointer :: child
@@ -995,7 +989,7 @@ contains
         class(watershed_record), intent(inout) :: self
         type(toml_context), intent(out) :: context
         type(toml_error), allocatable, intent(out) :: error
-        type(influence), intent(inout) :: input(:)
+        type(watershed), intent(inout) :: input(:)
         type(toml_table), intent(inout) :: table
 
         type(toml_table), pointer :: child
@@ -1052,12 +1046,14 @@ contains
                 if (allocated(error)) return
                 
                 if (associated(child)) then
-                    do j = 1, size(input) ! Loop over watersheds
-                        if (i <= size(input(j)%gw)) then
-                            call self%read_pumping_river( &
-                                context, error, input(j)%gw(i:i), child &
-                            )
-                            if (allocated(error)) return
+                    do j = 1, size(input)
+                        if (allocated(input(j)%influences%gwi)) then
+                            if (i <= size(input(j)%influences%gwi)) then
+                                call self%read_pumping_river( &
+                                    context, error, input(j)%influences%gwi(i:i), child &
+                                )
+                                if (allocated(error)) return
+                            endif
                         endif
                     enddo
                 end if
@@ -1858,33 +1854,33 @@ contains
 
         keys4(1) = self%kw%yinfluence
         keys4(2) = self%kw%ygroundwater
-        if (allocated(rbas%influences%gw)) then
+        if (allocated(rbas%influences%gwi)) then
             if (allocated(ttime)) deallocate(ttime)
             allocate(ttime(3, self%watershed_tree%nwatershed))
-            do i = 1, size(rbas%influences%gw)
+            do i = 1, size(rbas%influences%gwi)
                 write(tmp, "(I0)") i
                 do j = 1, self%watershed_tree%nwatershed
-                    ttime(1, j) = b(j)%influences%gw(i)%coefficient
-                    ttime(2, j) = b(j)%influences%gw(i)%halflife_rise%time
-                    ttime(3, j) = b(j)%influences%gw(i)%halflife_fall%time
+                    ttime(1, j) = b(j)%influences%gwi(i)%coefficient
+                    ttime(2, j) = b(j)%influences%gwi(i)%halflife_rise%time
+                    ttime(3, j) = b(j)%influences%gwi(i)%halflife_fall%time
                 enddo
                 keys4(3) = trim(tmp)
                 keys4(4) = self%kw%ycoefficient
                 call write_value( &
                     child,  trim(label), keys4,&
-                    rbas%influences%gw(i)%coefficient, ttime(1, :), switch &
+                    rbas%influences%gwi(i)%coefficient, ttime(1, :), switch &
                 )
 
                 keys4(4) = self%kw%yrise
                 call write_value( &
                     child,  trim(label), keys4,&
-                    rbas%influences%gw(i)%halflife_rise%time, &
+                    rbas%influences%gwi(i)%halflife_rise%time, &
                     ttime(2, :), switch &
                 )
                 keys4(4) = self%kw%yfall
                 call write_value( &
                     child,  trim(label), keys4,&
-                    rbas%influences%gw(i)%halflife_fall%time, &
+                    rbas%influences%gwi(i)%halflife_fall%time, &
                     ttime(3, :), switch &
                 )
             enddo
@@ -2042,19 +2038,19 @@ contains
         ! "all" keeps the minimum number of gw influences
         nres = self%watershed_tree%tsizes%nmax_infl
         if (nres > 0) then
-            allocate(abas%influences%gw(nres))
+            allocate(abas%influences%gwi(nres))
             if (allocated(ttime)) deallocate(ttime)
             allocate(ttime(3, self%watershed_tree%nwatershed))
 
             do i = 1, nres
                 do j = 1, size(b)
-                    ttime(1, j) = b(j)%influences%gw(i)%coefficient
-                    ttime(2, j) = b(j)%influences%gw(i)%halflife_rise%time
-                    ttime(3, j) = b(j)%influences%gw(i)%halflife_fall%time
+                    ttime(1, j) = b(j)%influences%gwi(i)%coefficient
+                    ttime(2, j) = b(j)%influences%gwi(i)%halflife_rise%time
+                    ttime(3, j) = b(j)%influences%gwi(i)%halflife_fall%time
                 enddo
-                abas%influences%gw(i)%coefficient = maxcount(ttime(1, :))
-                abas%influences%gw(i)%halflife_rise%time = maxcount(ttime(2, :))
-                abas%influences%gw(i)%halflife_fall%time = maxcount(ttime(3, :))
+                abas%influences%gwi(i)%coefficient = maxcount(ttime(1, :))
+                abas%influences%gwi(i)%halflife_rise%time = maxcount(ttime(2, :))
+                abas%influences%gwi(i)%halflife_fall%time = maxcount(ttime(3, :))
             enddo
         endif
 

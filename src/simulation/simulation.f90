@@ -680,11 +680,11 @@ contains
         if (allocated(self%inputc%gwinfluence)) then
             do i = 1, size(self%inputc%gwinfluence)
                 if (allocated(self%inputc%gwinfluence(i)%data)) then
-                    call watershed%influences%gw(i)%pumping_budget( &
+                    call watershed%influences%gwi(i)%pumping_budget( &
                         self%inputc%gwinfluence(i)%data(istep, ibas), pump &
                     )
                     oc%watertable%data(istep, ibas) = oc%watertable%data(istep, ibas) + &
-                        watershed%influences%gw(i)%coefficient%value * pump
+                        watershed%influences%gwi(i)%coefficient%value * pump
                 endif
             enddo
         endif
@@ -905,12 +905,12 @@ contains
                 statesc%states(i)%h_groundwater(j) = &
                     w(i)%gw%res(j)%h
             enddo
-            if (allocated(w(i)%influences%gw)) then
-                do j=1, size(w(i)%influences%gw)
+            if (allocated(w(i)%influences%gwi)) then
+                do j=1, size(w(i)%influences%gwi)
                     statesc%states(i)%h_infl_gw(j) = &
-                        w(i)%influences%gw(j)%h
+                        w(i)%influences%gwi(j)%h
                     statesc%states(i)%gm_infl_gw(j) = &
-                        w(i)%influences%gw(j)%gm
+                        w(i)%influences%gwi(j)%gm
                 enddo
             endif
             statesc%states(i)%q_local = self%flow_local(istart1:iend, i)
@@ -953,11 +953,11 @@ contains
                 w(i)%gw%res(j)%h = &
                     statesc%states(i)%h_groundwater(j)
             enddo
-            if (allocated(w(i)%influences%gw)) then
-                do j=1, size(w(i)%influences%gw)
-                    w(i)%influences%gw(j)%h = &
+            if (allocated(w(i)%influences%gwi)) then
+                do j=1, size(w(i)%influences%gwi)
+                    w(i)%influences%gwi(j)%h = &
                         statesc%states(i)%h_infl_gw(j)
-                    w(i)%influences%gw(j)%gm = &
+                    w(i)%influences%gwi(j)%gm = &
                         statesc%states(i)%gm_infl_gw(j)
                 enddo
             endif

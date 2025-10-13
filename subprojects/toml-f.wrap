@@ -2,3 +2,5 @@
 directory = toml-f
 url = https://github.com/toml-f/toml-f
 revision = v0.4.2
+patch_filename = toml-f_patch.zip
+patch_hash = 3e83e75a3cef77285c5e385646807126fa1e27d6bd7e0d074b1258e2208737f8

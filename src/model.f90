@@ -93,7 +93,7 @@ contains
 
         if (allocated(com%filenames%groundwaterinfluence)) then
             do i = 1, bas%watershed_tree%nwatershed
-                allocate(bas%watershed_tree%watersheds(i)%influences%gw( &
+                allocate(bas%watershed_tree%watersheds(i)%influences%gwi( &
                     size(com%filenames%groundwaterinfluence)))
             enddo
         endif
