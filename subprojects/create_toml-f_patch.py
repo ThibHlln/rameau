@@ -1,3 +1,5 @@
+# Update toml-f patch and generate the appropriate archive and meson wrap file
+
 import zipfile
 import hashlib
 
