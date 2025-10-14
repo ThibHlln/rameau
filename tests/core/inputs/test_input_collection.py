@@ -35,6 +35,7 @@ class TestInputCollection(unittest.TestCase):
             'riverpumping': self.data,
             'groundwaterobs': self.data,
             'groundwaterpumping': self.data,
+            'groundwaterinfluences':[self.data]
         }
 
     def test_properties_instances(self):
@@ -48,7 +49,8 @@ class TestInputCollection(unittest.TestCase):
             'groundwaterobs': Input,
             'groundwaterpumping': Input,
             'file_paths':FilePaths,
-            'input_format':InputFormat
+            'input_format':InputFormat,
+            'groundwaterinfluences':list
         }
         foo = InputCollection(**self.refs)
         for key in InputCollection._computed_attributes:
@@ -59,7 +61,14 @@ class TestInputCollection(unittest.TestCase):
         foo = InputCollection(**self.refs)
         for key in self.refs:
             with self.subTest(key):
-                np.testing.assert_almost_equal(self.refs[key], foo[key].data, decimal=6)
+                if key != "groundwaterinfluences":
+                    np.testing.assert_almost_equal(
+                        self.refs[key], foo[key].data, decimal=6
+                    )
+                else:
+                    np.testing.assert_almost_equal(
+                        self.refs[key][0], foo[key][0].data, decimal=6
+                    )
     
     def test_init_type_error(self):
         class DummyType:
@@ -81,9 +90,12 @@ class TestInputCollection(unittest.TestCase):
         for key in keys:
             with self.subTest(key):
                 np.testing.assert_almost_equal(foo[key].data, foo_new[key].data)
+        key = 'groundwaterinfluences'
+        np.testing.assert_almost_equal(
+            foo[key][0].data, foo_new[key][0].data
+        )
         self.assertEqual(foo["file_paths"], foo_new["file_paths"])
         self.assertEqual(foo.input_format, foo_new.input_format)
-    
 
     def test_ndarray_dates(self):
         foo = InputCollection(

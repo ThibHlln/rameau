@@ -106,6 +106,8 @@ contains
         type(output_settings), intent(in) :: output_opts
         type(toml_error), allocatable, intent(out) :: error
 
+        integer :: i
+
         self%sim_opts = sim_opts
         self%inputc = inputc
         self%watershed_tree = watershed_tree
@@ -122,6 +124,21 @@ contains
         call self%inputc%set_deltat(error)
         if (allocated(error)) return
         call self%inputc%adjust_observation_size()
+
+        ! Allocate influences
+        if (allocated(self%inputc%gwinfluence)) then
+            do i = 1, self%watershed_tree%nwatershed
+                associate(inf => self%watershed_tree%watersheds(i)%influences)
+                    call inf%init(size(self%inputc%gwinfluence))
+                end associate
+            enddo
+        else
+            do i = 1, self%watershed_tree%nwatershed
+                associate(inf => self%watershed_tree%watersheds(i)%influences)
+                    if (allocated(inf%gwi)) deallocate(inf%gwi)
+                end associate
+            enddo
+        endif
 
         ! If any, frame the observation values
         call self%limit_observations()
@@ -245,14 +262,18 @@ contains
         init_area2 = .true.
         if (present(init_area)) init_area2 = init_area
 
+        ! Init all watershed parameters
         call self%watershed_tree%init_tree_parameters(self%deltat, init_area2)
-        call self%watershed_tree%set_max_array_sizes() ! Needed if concentration/propagation time change
+
+        ! (Re)init max sizes flow_local, flow, gw reservoir, and influences
+        call self%watershed_tree%set_max_array_sizes()
 
         ! Allocate flow_local and flow and init to zeros
         call self%allocate_flows(self%flow_local, &
             self%watershed_tree%tsizes%nmax_conc)
         call self%allocate_flows(self%flow, &
             self%watershed_tree%tsizes%nmax_prop)
+        
     end subroutine
 
     subroutine limit_observations(self)

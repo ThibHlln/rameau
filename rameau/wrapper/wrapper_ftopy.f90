@@ -2318,6 +2318,22 @@ contains
         call wrapper_allocate_pointer(var_val, val_ptr_id)
 
         select type(var)
+        type is (input_collection)
+            call c_f_pointer(ptr, var)
+            select type(var_val)
+            type is (input)
+                select case(val_id)
+                case(0)
+                    if (allocated(var%gwinfluence)) deallocate(var%gwinfluence)
+                    if (val_len > 0) then
+                        allocate(var%gwinfluence(val_len))
+                        do i = 1, val_len
+                            call c_f_pointer(val(i), var_val)
+                            var%gwinfluence(i) = var_val
+                        enddo
+                    endif
+                end select
+            end select
         type is (groundwater)
             call c_f_pointer(ptr, var)
             select type(var_val)
@@ -2593,6 +2609,20 @@ contains
         call wrapper_allocate_pointer(var_val, val_ptr_id)
 
         select type(var)
+        type is (input_collection)
+            call c_f_pointer(ptr, var)
+            select type(var_val)
+            type is (input)
+                select case(val_id)
+                case(0)
+                    if (allocated(var%gwinfluence)) then
+                        do i = 1, val_len
+                            var_val => var%gwinfluence(i)
+                            val(i) = c_loc(var_val)
+                        enddo
+                    end if
+                end select
+            end select
         type is (files)
             call c_f_pointer(ptr, var)
             select type(var_val)
@@ -2907,6 +2937,14 @@ contains
         call wrapper_allocate_pointer(var_val, val_ptr_id)
 
         select type(var)
+        type is (input_collection)
+            call c_f_pointer(ptr, var)
+            select case(val_id)
+            case(0)
+                if (allocated(var%gwinfluence)) then
+                    val_len = size(var%gwinfluence)
+                endif
+            end select
         type is (influence)
             call c_f_pointer(ptr, var)
             select case(val_id)

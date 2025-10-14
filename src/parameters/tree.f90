@@ -529,16 +529,18 @@ contains
             call w(i)%pumping%gw%halflife_rise%init( &
                 deltat, w(i)%unit_time_step &
             )
-            if (self%tsizes%nmax_infl > 0) then
-                do j = 1, self%tsizes%nmax_infl
-                    call w(i)%influences%gwi(j)%halflife_fall%init( &
-                        deltat, w(i)%unit_time_step &
-                    )
-                    call w(i)%influences%gwi(j)%halflife_rise%init( &
-                        deltat, w(i)%unit_time_step &
-                    )
-                enddo
-            endif
+            associate(g => w(i)%influences)
+                if (allocated(g%gwi)) then
+                    do j = 1, size(g%gwi)
+                        call g%gwi(j)%halflife_fall%init( &
+                            deltat, w(i)%unit_time_step &
+                        )
+                        call g%gwi(j)%halflife_rise%init( &
+                            deltat, w(i)%unit_time_step &
+                        )
+                    enddo
+                endif
+            end associate
             call w(i)%transfer%halflife%init(deltat, w(i)%unit_time_step)
             call w(i)%transfer%overflow%halflife%init(deltat, .true.)
             call w(i)%snow%init(deltat)

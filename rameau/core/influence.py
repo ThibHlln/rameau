@@ -18,9 +18,7 @@
 Pumping parameters.
 """
 
-from typing import Union, Optional, Sequence
-
-import numpy as np
+from typing import Union, Sequence
 
 from rameau.wrapper import CInfluence
 from rameau.core.pumping import PumpingReservoir

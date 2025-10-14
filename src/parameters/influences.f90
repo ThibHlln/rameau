@@ -19,5 +19,32 @@ module mod_influence
 
     type :: influence
         type(pumping_reservoir), allocatable :: gwi(:)
+    contains
+        procedure :: init => init_influences
     end type
+
+contains
+
+    subroutine init_influences(self, n)
+        class(influence), intent(inout) :: self
+        integer, intent(in) :: n
+
+        type(pumping_reservoir), allocatable :: tmp(:)
+        integer :: m
+
+        m = 0
+
+        if (allocated(self%gwi)) then
+            if (size(self%gwi) /= n) then
+                allocate(tmp(size(self%gwi)))
+                tmp = self%gwi
+                deallocate(self%gwi)
+                allocate(self%gwi(n))
+                m = min(n, size(tmp))
+                self%gwi(1:m) = tmp(1:m)
+            endif
+        else
+            allocate(self%gwi(n))
+        endif
+    end subroutine
 end module

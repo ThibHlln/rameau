@@ -17,6 +17,7 @@
 """
 File paths.
 """
+from typing import Sequence
 from rameau.wrapper import CFiles, CArrayString
 
 from rameau.core._abstract_wrapper import AbstractWrapper
@@ -95,7 +96,7 @@ class FilePaths(AbstractWrapper):
         groundwaterpumping: str = '',
         tree: str = '',
         states: str = '',
-        groundwaterinfluences: list[str] = []
+        groundwaterinfluences: Sequence[str] = []
     ) -> None: 
         self._init_c()
 

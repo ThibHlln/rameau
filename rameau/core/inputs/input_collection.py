@@ -19,7 +19,7 @@ Input collection.
 """
 from __future__ import annotations
 
-from typing import Optional, Union
+from typing import Optional, Union, Sequence
 
 import numpy as np
 import pandas as pd
@@ -70,8 +70,11 @@ class InputCollection(AbstractWrapper):
     riverpumping: `numpy.ndarray`, `Input` or `pandas.DataFrame`, optional
         River pumping time series (m3/s).
 
-    groundwaterpumping:  `numpy.ndarray`, `Input` or `pandas.DataFrame`, optional
+    groundwaterpumping: `numpy.ndarray`, `Input` or `pandas.DataFrame`, optional
         Groundwater pumping time series (m3/s).
+
+    groundwaterinfluences: `list`, optional
+        Groundwater influence time series (m3/s).
 
     dates: `pandas.DatetimeIndex`, optional
         If provided, overrides the dates of all the inputs in the collection.
@@ -91,7 +94,7 @@ class InputCollection(AbstractWrapper):
         "rainfall", "pet", "snow", "temperature",
         "riverobs", "riverpumping", "groundwaterobs",
         "groundwaterpumping",
-        "file_paths", "input_format"
+        "file_paths", "input_format", "groundwaterinfluences"
     )
     _c_class = CInputCollection
     rainfall: Input = _DerivedTypeDecriptor(
@@ -136,6 +139,7 @@ class InputCollection(AbstractWrapper):
         riverpumping: InputType = None,
         groundwaterobs: InputType = None,
         groundwaterpumping: InputType = None,
+        groundwaterinfluences: Sequence[InputType] = [],
         dates: Optional[pd.DatetimeIndex] = None,
     ) -> None: 
         self._init_c()
@@ -160,6 +164,10 @@ class InputCollection(AbstractWrapper):
 
         if groundwaterpumping is not None:
             self.groundwaterpumping = self._build_input(groundwaterpumping, dates)
+
+        self.groundwaterinfluences = [
+            self._build_input(data, dates) for data in groundwaterinfluences
+        ]
         
         self.input_format = InputFormat()
     
@@ -192,6 +200,7 @@ class InputCollection(AbstractWrapper):
         riverpumping: str = '',
         groundwaterobs: str = '',
         groundwaterpumping: str = '',
+        groundwaterinfluences: Sequence[str] = [],
         input_format: Optional[Union[dict, InputFormat]] = None
     ) -> InputCollection:
         """Create InputCollection from CSV files.
@@ -222,6 +231,9 @@ class InputCollection(AbstractWrapper):
         groundwaterpumping: `str`, optional
             Groundwater pumping data file path. Default is an empty string.
         
+        groundwaterinfluences: `list`, optional
+            Groundwater influence data file path. Default is an empty list.
+
         input_format: `dict` or `InputFormat`, optional
             Input data file format. Default is None. See `InputFormat`
             for details.
@@ -240,7 +252,8 @@ class InputCollection(AbstractWrapper):
             temperature=temperature, snow=snow,
             riverobs=riverobs, riverpumping=riverpumping,
             groundwaterobs=groundwaterobs,
-            groundwaterpumping=groundwaterpumping
+            groundwaterpumping=groundwaterpumping,
+            groundwaterinfluences=groundwaterinfluences
         )
 
         if input_format is not None:

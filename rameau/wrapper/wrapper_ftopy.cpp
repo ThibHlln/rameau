@@ -359,6 +359,8 @@ NB_MODULE(cwrapper, m) {
         .def("to_file", &CStatesCollection::to_file);
     nb::class_<CInputCollection, AbstractObject>(m, "CInputCollection")
         .def(nb::init<bool>(), "alloc"_a = true)
+        .def("getVectorInput", &AbstractObject::getVectorDerivedType<CInput>)
+        .def("setVectorInput", &AbstractObject::setVectorDerivedType<CInput>)
         .def("from_files", &CInputCollection::from_files);
     nb::class_<CForecastOutputCollection, AbstractObject>(m, "CForecastOutputCollection")
         .def(nb::init<bool>(), "alloc"_a = true)
