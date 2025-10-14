@@ -1295,6 +1295,12 @@ contains
                 case(0)
                     var%pumping = var_val
                 end select
+            type is (influence)
+                call c_f_pointer(val, var_val)
+                select case(val_id)
+                case(0)
+                    var%influences = var_val
+                end select
             type is (groundwater)
                 call c_f_pointer(val, var_val)
                 select case(val_id)
@@ -1738,6 +1744,12 @@ contains
                 select case(val_id)
                 case(0)
                     var_val => var%pumping
+                end select
+                val = c_loc(var_val)
+            type is (influence)
+                select case(val_id)
+                case(0)
+                    var_val => var%influences
                 end select
                 val = c_loc(var_val)
             type is (groundwater)

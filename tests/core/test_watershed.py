@@ -19,7 +19,8 @@ import unittest
 from rameau.core import (
     RiverParameters, CorrectionParameters,
     ThornthwaiteReservoir, ProgressiveReservoir,
-    TransferReservoir, Meteo, Parameter, Watershed
+    TransferReservoir, Meteo, Parameter, Watershed,
+    Influence
 )
 from rameau.core.snow import SnowReservoir, DegreeDayParameters
 from rameau.core.pumping import Pumping, PumpingReservoir
@@ -58,6 +59,9 @@ class TestWatershed(unittest.TestCase):
                 river=PumpingReservoir(coefficient=ref),
                 groundwater=PumpingReservoir(coefficient=ref)
             ),
+            "influence":Influence(
+                groundwater=[PumpingReservoir(coefficient=ref)]
+            ),
             "groundwater":GroundwaterParameters(
                 reservoirs=[
                     GroundwaterReservoir(
@@ -91,13 +95,14 @@ class TestWatershed(unittest.TestCase):
             "transfer_reservoir":TransferReservoir,
             "snow_reservoir":SnowReservoir,
             "pumping":Pumping,
+            "influence":Influence,
             "groundwater":GroundwaterParameters,
             "meteo":Meteo,
             "forecast_correction":ForecastCorrection
         }
+        foo = Watershed(**self.refs)
         for key in Watershed._computed_attributes:
             with self.subTest(key):
-                foo = Watershed(**{key:self.refs[key]})
                 self.assertIsInstance(getattr(foo, key), instances[key])
 
     def test_properties_values(self):

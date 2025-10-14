@@ -24,7 +24,7 @@ from rameau.wrapper import CWatershed
 from rameau.core import (
     RiverParameters, CorrectionParameters,
     ThornthwaiteReservoir, ProgressiveReservoir,
-    TransferReservoir, Meteo
+    TransferReservoir, Meteo, Influence
 )
 from rameau.core.snow import SnowReservoir
 from rameau.core.pumping import Pumping
@@ -73,6 +73,9 @@ class Watershed(AbstractWrapper):
 
     pumping: `dict` or `Pumping`, optional
         Pumping parameters. See `Pumping` for details.
+    
+    influence: `dict` or `Influence, optional
+        Influence parameters. See `Influence` for details.
 
     meteo: dict or `Meteo`, optional
         Parameters related to the meteorological inputs.
@@ -98,7 +101,7 @@ class Watershed(AbstractWrapper):
         "correction", "thornthwaite_reservoir",
         "progressive_reservoir", "transfer_reservoir",
         "snow_reservoir", "pumping", "groundwater",
-        "meteo", "forecast_correction"
+        "meteo", "forecast_correction", "influence"
     )
     _c_class = CWatershed
     id: int = _IntDescriptor(0) #type: ignore
@@ -128,6 +131,9 @@ class Watershed(AbstractWrapper):
     pumping: Pumping = _DerivedTypeDecriptor(
         0, Pumping
     ) #type: ignore
+    influence: Influence = _DerivedTypeDecriptor(
+        0, Influence
+    ) #type: ignore
     groundwater: GroundwaterParameters = _DerivedTypeDecriptor(
         0, GroundwaterParameters
     ) #type: ignore
@@ -148,6 +154,7 @@ class Watershed(AbstractWrapper):
         river: Optional[Union[dict, RiverParameters]] = None,
         groundwater: Optional[Union[dict, GroundwaterParameters]] = None,
         pumping: Optional[Union[dict, Pumping]] = None,
+        influence: Optional[Union[dict, Influence]] = None,
         meteo: Optional[Union[dict, Meteo]] = None,
         forecast_correction: Optional[Union[dict, ForecastCorrection]] = None,
         is_confluence: bool = False,
@@ -159,41 +166,39 @@ class Watershed(AbstractWrapper):
         self.is_confluence = is_confluence
         self.unit_time_step = unit_time_step
 
-        if river is not None:
+        if river:
             self.river = _build_type(river, RiverParameters)
-        if correction is not None:
+        if correction:
             self.correction = _build_type(correction, CorrectionParameters)
-        if thornthwaite_reservoir is not None:
+        if thornthwaite_reservoir:
             self.thornthwaite_reservoir = _build_type(
                 thornthwaite_reservoir, ThornthwaiteReservoir
             )
-        if progressive_reservoir is not None:
+        if progressive_reservoir:
             self.progressive_reservoir = _build_type(
                 progressive_reservoir, ProgressiveReservoir
             )
-        if transfer_reservoir is not None:
+        if transfer_reservoir:
             self.transfer_reservoir = _build_type(
                 transfer_reservoir, TransferReservoir
             )
-        if snow_reservoir is not None:
+        if snow_reservoir:
             self.snow_reservoir = _build_type(
                 snow_reservoir, SnowReservoir
             )
-        if pumping is not None:
-            self.pumping = _build_type(
-                pumping, Pumping
-            )
-        if groundwater is not None:
+        if pumping:
+            self.pumping = _build_type(pumping, Pumping)
+        if influence:
+            self.influence = _build_type(influence, Influence)
+        if groundwater:
             self.groundwater = _build_type(
                 groundwater, GroundwaterParameters
             )
         else:
             self.groundwater = GroundwaterParameters()
-        if meteo is not None:
-            self.meteo = _build_type(
-                meteo, Meteo
-            )
-        if forecast_correction is not None:
+        if meteo:
+            self.meteo = _build_type(meteo, Meteo)
+        if forecast_correction:
             self.forecast_correction = _build_type(
                 forecast_correction, ForecastCorrection
             )
