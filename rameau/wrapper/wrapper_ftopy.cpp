@@ -254,8 +254,6 @@ NB_MODULE(cwrapper, m) {
         .def("setDatetime", &AbstractObject::setScalar<datetime>)
         .def("getVectorInt", &AbstractObject::getVector<int>)
         .def("setVectorInt", &AbstractObject::setVector<int>)
-        .def("getVectorGroundwaterReservoir", &AbstractObject::getVectorDerivedType<CGroundwaterReservoir>)
-        .def("setVectorGroundwaterReservoir", &AbstractObject::setVectorDerivedType<CGroundwaterReservoir>)
         .def("getVectorWatershed", &AbstractObject::getVectorDerivedType<CWatershed>)
         .def("setVectorWatershed", &AbstractObject::setVectorDerivedType<CWatershed>)
         .def("getVectorDates", &AbstractObject::getVectorDerivedType<CDatetime_f>)
@@ -337,6 +335,8 @@ NB_MODULE(cwrapper, m) {
         .def(nb::init<bool>(), "alloc"_a = true)
         .def("transfer", &CTransferReservoir::transfer);
     nb::class_<CGroundwater, AbstractObject>(m, "CGroundwater")
+        .def("getVectorGroundwaterReservoir", &AbstractObject::getVectorDerivedType<CGroundwaterReservoir>)
+        .def("setVectorGroundwaterReservoir", &AbstractObject::setVectorDerivedType<CGroundwaterReservoir>)
         .def(nb::init<bool>(), "alloc"_a = true);
     nb::class_<CWatershed, AbstractObject>(m, "CWatershed")
         .def(nb::init<bool>(), "alloc"_a = true);
@@ -401,5 +401,9 @@ NB_MODULE(cwrapper, m) {
     nb::class_<CForecastSimulation, COptiSimulation>(m, "CForecastSimulation")
         .def("getForecastOutputs", &CSimulation::getDerivedType<CForecastOutputCollection>, "d"_a = 0);
     nb::class_<CArrayString, AbstractObject>(m, "CArrayString")
+        .def(nb::init<bool>(), "alloc"_a = true);
+    nb::class_<CInfluence, AbstractObject>(m, "CInfluence")
+        .def("getVectorPumpingReservoir", &AbstractObject::getVectorDerivedType<CPumpingReservoir>)
+        .def("setVectorPumpingReservoir", &AbstractObject::setVectorDerivedType<CPumpingReservoir>)
         .def(nb::init<bool>(), "alloc"_a = true);
 }

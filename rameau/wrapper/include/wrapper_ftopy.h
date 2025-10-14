@@ -387,4 +387,10 @@ class CArrayString : public AbstractObject {
     public:
         CArrayString(bool alloc=true) : AbstractObject(id_object, alloc) {};
 };
+
+class CInfluence : public AbstractObject {
+    static const int id_object = 43;
+    public:
+        CInfluence(bool alloc=true) : AbstractObject(id_object, alloc) {};
+};
 #endif

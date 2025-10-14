@@ -56,5 +56,6 @@ from rameau.wrapper.cwrapper import (
     CForecastSimulation,
     COutputSettings,
     CArrayString,
+    CInfluence,
     _main
 )

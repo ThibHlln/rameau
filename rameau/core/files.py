@@ -17,8 +17,6 @@
 """
 File paths.
 """
-from typing import List
-
 from rameau.wrapper import CFiles, CArrayString
 
 from rameau.core._abstract_wrapper import AbstractWrapper
@@ -97,7 +95,7 @@ class FilePaths(AbstractWrapper):
         groundwaterpumping: str = '',
         tree: str = '',
         states: str = '',
-        groundwaterinfluences: List[str] = []
+        groundwaterinfluences: list[str] = []
     ) -> None: 
         self._init_c()
 
@@ -114,12 +112,12 @@ class FilePaths(AbstractWrapper):
         self.groundwaterinfluences = groundwaterinfluences
     
     @property
-    def groundwaterinfluences(self) -> List[str]:
+    def groundwaterinfluences(self) -> list[str]:
         data = self._m.getVectorArrayString(0)
         return [v.getString(0) for v in data]
 
     @groundwaterinfluences.setter
-    def groundwaterinfluences(self, v: List[str]) -> None:
+    def groundwaterinfluences(self, v: list[str]) -> None:
         data = []
         for val in v:
             a = CArrayString()

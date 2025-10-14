@@ -15,6 +15,7 @@ python_sources = [
   'watershed.py',
   'correction.py',
   'files.py',
+  'influence.py',
   'meteo.py',
   'model.py',
   'overflow.py',

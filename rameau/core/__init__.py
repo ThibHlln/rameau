@@ -22,6 +22,7 @@ from rameau.core.thornthwaite_reservoir import ThornthwaiteReservoir
 from rameau.core.progressive_reservoir import ProgressiveReservoir
 from rameau.core.overflow import OverflowParameters
 from rameau.core.files import FilePaths
+from rameau.core.influence import Influence
 from rameau.core.transfer_reservoir import TransferReservoir
 from rameau.core.meteo import Meteo
 from rameau.core.river import RiverParameters
@@ -43,7 +44,7 @@ from rameau.core import (
     settings,
     inputs,
     states,
-    forecast
+    forecast,
 )
 
 __all__ = [
@@ -64,6 +65,7 @@ __all__ = [
     "OutputSettings",
     "SpinupSettings",
     "Model",
+    "Influence",
     "snow",
     "pumping",
     "groundwater",

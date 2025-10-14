@@ -82,11 +82,9 @@ def _build_parameter(var):
 
 def _build_type(var: Any, Partype: Any) -> Any:
     if isinstance(var, dict):
-        svar = Partype(**var)
-        return svar
+        return Partype(**var)
     elif isinstance(var, Partype):
-        svar = var
-        return svar
+        return var
     else:
         _raise_type_error(var)
 

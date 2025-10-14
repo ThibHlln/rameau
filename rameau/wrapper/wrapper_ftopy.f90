@@ -178,6 +178,8 @@ contains
             allocate(model::ptr)
         case(42)
             allocate(array_string::ptr)
+        case(43)
+            allocate(influence::ptr)
         end select
     end subroutine
   
@@ -273,6 +275,8 @@ contains
             ptr = c_loc(var)
         type is (array_string)
             ptr = c_loc(var)
+        type is (influence)
+            ptr = c_loc(var)
         end select
     end subroutine
 
@@ -365,6 +369,8 @@ contains
         type is (model)
             call c_f_pointer(ptr, var)
         type is (array_string)
+            call c_f_pointer(ptr, var)
+        type is (influence)
             call c_f_pointer(ptr, var)
         end select
         deallocate(var)
@@ -2330,6 +2336,22 @@ contains
                     endif
                 end select
             end select
+        type is (influence)
+            call c_f_pointer(ptr, var)
+            select type(var_val)
+            type is (pumping_reservoir)
+                select case(val_id)
+                case(0)
+                    if (allocated(var%gwi)) deallocate(var%gwi)
+                    if (val_len > 0) then
+                        allocate(var%gwi(val_len))
+                        do i = 1, val_len
+                            call c_f_pointer(val(i), var_val)
+                            var%gwi(i) = var_val
+                        enddo
+                    endif
+                end select
+            end select
         type is (tree)
             call c_f_pointer(ptr, var)
             select type(var_val)
@@ -2568,6 +2590,20 @@ contains
                     if (allocated(var%groundwaterinfluence)) then
                         do i = 1, val_len
                             var_val => var%groundwaterinfluence(i)
+                            val(i) = c_loc(var_val)
+                        enddo
+                    end if
+                end select
+            end select
+        type is (influence)
+            call c_f_pointer(ptr, var)
+            select type(var_val)
+            type is (pumping_reservoir)
+                select case(val_id)
+                case(0)
+                    if (allocated(var%gwi)) then
+                        do i = 1, val_len
+                            var_val => var%gwi(i)
                             val(i) = c_loc(var_val)
                         enddo
                     end if
@@ -2859,6 +2895,14 @@ contains
         call wrapper_allocate_pointer(var_val, val_ptr_id)
 
         select type(var)
+        type is (influence)
+            call c_f_pointer(ptr, var)
+            select case(val_id)
+            case(0)
+                if (allocated(var%gwi)) then
+                    val_len = size(var%gwi)
+                endif
+            end select
         type is (files)
             call c_f_pointer(ptr, var)
             select case(val_id)

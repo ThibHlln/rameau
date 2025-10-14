@@ -21,12 +21,13 @@ from rameau.core import Parameter
 
 
 class TestPumping(unittest.TestCase):
-    def setUp(self):
+    @classmethod
+    def setUpClass(cls):
         ref = Parameter(value=0.3, lower=0.1, upper=0.5, opti=True, sameas=1)
         ref2 = PumpingReservoir(
             halflife_fall=ref, halflife_rise=ref, coefficient=ref
         )
-        self.refs = dict(river=ref2, groundwater=ref2)
+        cls.refs = dict(river=ref2, groundwater=ref2)
 
     def test_is_instance(self):
         foo = Pumping()
@@ -35,7 +36,7 @@ class TestPumping(unittest.TestCase):
     def test_properties_instances(self):
         for key in Pumping._computed_attributes:
             with self.subTest(key):
-                foo = Pumping(**{key:self.refs[key]})
+                foo = Pumping(**self.refs)
                 self.assertIsInstance(getattr(foo, key), PumpingReservoir)
     
     def test_properties_values(self):
@@ -53,12 +54,7 @@ class TestPumping(unittest.TestCase):
     
     def test_pickle(self):
         import pickle
-        foo = Pumping(
-            **{
-                key:self.refs[key]
-                for key in Pumping._computed_attributes
-            }
-        )
+        foo = Pumping(**self.refs)
         foo_data = pickle.dumps(foo)
         foo_new = pickle.loads(foo_data)
         self.assertEqual(foo, foo_new)
