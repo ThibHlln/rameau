@@ -233,6 +233,16 @@ contains
             inputc2%groundwaterpumping%dates = dates
         endif
 
+        if (allocated(inputc%gwinfluence)) then
+            allocate(inputc2%gwinfluence(size(inputc%gwinfluence)))
+            do i = 1, size(inputc%gwinfluence)
+                call inputc2%gwinfluence(i)%allocate_from_integer( &
+                    self%fcast%ntimestep, inputc%gwinfluence(i)%nwatershed &
+                )
+                inputc2%gwinfluence(i)%dates = dates
+            enddo
+        endif
+
         end associate
 
         ! When adding, adjust observations size to be the same

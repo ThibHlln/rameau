@@ -30,7 +30,10 @@ from rameau.core import FilePaths
 from rameau.core.inputs import Input, InputFormat
 from rameau.core._abstract_wrapper import AbstractWrapper
 from rameau.core._utils import _build_type
-from rameau.core._descriptor import _DerivedTypeDecriptor
+from rameau.core._descriptor import (
+    _DerivedTypeDecriptor,
+    _VectorDerivedTypeDescriptor
+)
 
 InputType = Optional[Union[np.ndarray, Input, pd.DataFrame]]
 
@@ -120,6 +123,9 @@ class InputCollection(AbstractWrapper):
     ) #type: ignore
     groundwaterpumping: Input = _DerivedTypeDecriptor(
         7, Input, "Groundwater pumping time series (m3/s)"
+    ) #type: ignore
+    groundwaterinfluences: Input = _VectorDerivedTypeDescriptor(
+        0, Input, "Groundwater influence time series (m3/s)"
     ) #type: ignore
     input_format: InputFormat = _DerivedTypeDecriptor(
         0, InputFormat, "Input data file format."

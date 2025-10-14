@@ -35,8 +35,10 @@ from rameau.core import (
     Tree,
     Model,
     ProgressiveReservoir,
-    FilePaths
+    FilePaths,
+    Influence
 )
+from rameau.core.pumping.pumping_reservoir import PumpingReservoir
 from rameau.core.simulation import (
     Simulation,
     OptiSimulation,
@@ -60,6 +62,7 @@ pet = "pet"
 rainfall = "rainfall"
 tree = "tree"
 temperature = " "
+groundwaterinfluence.1 = "gwinf"
 [optimization]
 maxit = 250
 starting_date = 1989-01-01
@@ -82,6 +85,9 @@ groundwater.storage.regression = true
 groundwater.storage.coefficient = {value=1, opti=true, lower=0.02, upper=50}
 groundwater.1.exchanges = {value=0, opti=false, sameas=0, lower=-50, upper=50}
 groundwater.1.halflife_baseflow = {value=20, opti=true, sameas=0, lower=0.1, upper=70}
+influence.groundwater.1.coefficient = {value = 0.5, opti=true}
+influence.groundwater.1.halflife_rise = {value = 0.6, lower=0.02, upper=5, opti=true}
+influence.groundwater.1.halflife_fall = {value = 0.7, lower=0.02, upper=5, opti=true}
 """
 
 txt_test_no_tree_file = txt_test_from_toml.replace('"tree"', '""')
@@ -99,6 +105,7 @@ riverpumping = ""
 groundwaterobs = ""
 groundwaterpumping = ""
 states = ""
+groundwaterinfluence.1 = "gwinf"
 [input_format]
 meteo_files = false
 starting_date = 1900-01-01 00:00:00.000
@@ -184,6 +191,9 @@ pumping.river.halflife_fall = { value = 0.00000, lower = 0.05000, upper = 15.000
 pumping.groundwater.coefficient = { value = 1.00000, opti = false }
 pumping.groundwater.halflife_rise = { value = 0.00000, lower = 0.05000, upper = 10.00000, opti = false, sameas = 0 }
 pumping.groundwater.halflife_fall = { value = 0.00000, lower = 0.05000, upper = 15.00000, opti = false, sameas = 0 }
+influence.groundwater.1.coefficient = { value = 0.50000, opti = true }
+influence.groundwater.1.halflife_rise = { value = 0.60000, lower = 0.02000, upper = 5.00000, opti = true, sameas = 0 }
+influence.groundwater.1.halflife_fall = { value = 0.70000, lower = 0.02000, upper = 5.00000, opti = true, sameas = 0 }
 [watershed.1]
 name = "Watershed 1"
 meteo.columns = [ 1 ]
@@ -270,7 +280,7 @@ class TestModel(unittest.TestCase):
         for key in keys:
             with self.subTest(key):
                 self.assertEqual(foo[key], self.refs[key])
-        for key in InputCollection._computed_attributes[:-2]:
+        for key in InputCollection._computed_attributes[:-3]:
             np.testing.assert_almost_equal(
                 foo["inputs"][key].data, self.refs["inputs"][key].data)
             pd.testing.assert_index_equal(
@@ -296,7 +306,7 @@ class TestModel(unittest.TestCase):
         for key in keys:
             with self.subTest(key):
                 self.assertEqual(foo[key], foo_new[key])
-        for key in InputCollection._computed_attributes[:-2]:
+        for key in InputCollection._computed_attributes[:-3]:
             np.testing.assert_almost_equal(
                 foo["inputs"][key].data, foo_new["inputs"][key].data)
             pd.testing.assert_index_equal(
@@ -359,8 +369,10 @@ class TestSimulation(unittest.TestCase):
         inputs = InputCollection(
             rainfall=cls.data, pet=cls.data,
             riverobs=cls.data, dates=cls.dates,
+            groundwaterinfluences=[cls.data]
         )
         inputs.file_paths.rainfall = 'foo/f o o/féo'
+        inputs.file_paths.groundwaterinfluences = ["gwinf"]
         watershed_keys = {
             "river": RiverParameters(area=cls.ref),
             "thornthwaite_reservoir": ThornthwaiteReservoir(capacity=cls.ref2),
@@ -373,6 +385,13 @@ class TestSimulation(unittest.TestCase):
                 storage=StorageParameters(coefficient=cls.ref),
                 observed_reservoir=2
             ),
+            "influence":Influence(
+                groundwater=[PumpingReservoir(
+                    coefficient=dict(value=0.5, opti=True),
+                    halflife_rise=dict(value=0.6, lower=0.02, upper=5, opti=True),
+                    halflife_fall=dict(value=0.7, lower=0.02, upper=5, opti=True)
+                )]
+            )
         }
         watershed1 = Watershed(**watershed_keys)
         watershed1.river.area.value = 0.1
@@ -661,13 +680,21 @@ class TestModelFromToml(unittest.TestCase):
                 )
             ]
         )
+        influence = Influence(
+            groundwater=[PumpingReservoir(
+                coefficient=dict(value=0.5, opti=True),
+                halflife_rise=dict(value=0.6, lower=0.02, upper=5, opti=True),
+                halflife_fall=dict(value=0.7, lower=0.02, upper=5, opti=True)
+            )]
+        )
         watershed = Watershed(
             name="Watershed 1",
             river=river,
             thornthwaite_reservoir=thorn,
             progressive_reservoir=prog,
             transfer_reservoir=transfer,
-            groundwater=gw
+            groundwater=gw,
+            influence=influence
         )
         opt = OptimizationSettings(
             maxit=250,
@@ -678,7 +705,8 @@ class TestModelFromToml(unittest.TestCase):
             rainfall=self.data, pet=self.data,
         )
         inputs.file_paths = FilePaths(
-            rainfall='rainfall', pet='pet', tree='tree'
+            rainfall='rainfall', pet='pet', tree='tree',
+            groundwaterinfluences=['gwinf']
         )
         self.model_ref = Model(
             tree=Tree(
@@ -690,14 +718,11 @@ class TestModelFromToml(unittest.TestCase):
                 scope = datetime.timedelta(days=6)
             )
         )
-        fname = self.tmpdirname + '/rainfall'
-        with open(fname , 'w') as f:
-            f.write("Header\n")
-            np.savetxt(f, self.data)
-        fname = self.tmpdirname + '/pet'
-        with open(fname , 'w') as f:
-            f.write("Header\n")
-            np.savetxt(f, self.data)
+        for txt in ["rainfall", "pet", "gwinf"]:
+            fname = self.tmpdirname + f'/{txt}'
+            with open(fname , 'w') as f:
+                f.write("Header\n")
+                np.savetxt(f, self.data)
         fname = self.tmpdirname + '/tree'
         self.model_ref.tree.to_csv(fname)
         os.chdir(self.tmpdirname)
@@ -717,7 +742,6 @@ class TestModelFromToml(unittest.TestCase):
         for key in Watershed._computed_attributes:
             with self.subTest(key):
                 self.assertEqual(model.tree.watersheds[0][key], self.model_ref.tree.watersheds[0][key])
-
 
     def test_no_tree_file(self):
         self.model_ref.inputs.file_paths.tree = ""
