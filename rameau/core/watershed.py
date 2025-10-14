@@ -19,8 +19,6 @@ Watershed.
 """
 from typing import Union, Optional
 
-from rameau.core import forecast
-from rameau.core.pumping.pumping_reservoir import PumpingReservoir
 from rameau.wrapper import CWatershed
 
 from rameau.core import (

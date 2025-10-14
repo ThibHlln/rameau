@@ -277,6 +277,8 @@ NB_MODULE(cwrapper, m) {
     nb::class_<CDegreeDay, AbstractObject>(m, "CDegreeDay")
         .def(nb::init<bool>(), "alloc"_a = true);
     nb::class_<CFiles, AbstractObject>(m, "CFiles")
+        .def("getVectorArrayString", &AbstractObject::getVectorDerivedType<CArrayString>)
+        .def("setVectorArrayString", &AbstractObject::setVectorDerivedType<CArrayString>)
         .def(nb::init<bool>(), "alloc"_a = true);
     nb::class_<CForecastParameter, AbstractObject>(m, "CForecastParameter")
         .def(nb::init<bool>(), "alloc"_a = true);
@@ -398,4 +400,6 @@ NB_MODULE(cwrapper, m) {
     nb::class_<COptiSimulation, CSimulation>(m, "COptiSimulation");
     nb::class_<CForecastSimulation, COptiSimulation>(m, "CForecastSimulation")
         .def("getForecastOutputs", &CSimulation::getDerivedType<CForecastOutputCollection>, "d"_a = 0);
+    nb::class_<CArrayString, AbstractObject>(m, "CArrayString")
+        .def(nb::init<bool>(), "alloc"_a = true);
 }

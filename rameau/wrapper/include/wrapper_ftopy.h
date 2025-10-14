@@ -381,4 +381,10 @@ class CModel : public AbstractObject{
         CTomlError to_toml(std::string &v, CTree &t);
         CTomlError from_toml(std::string &v);
 };
+
+class CArrayString : public AbstractObject {
+    static const int id_object = 42;
+    public:
+        CArrayString(bool alloc=true) : AbstractObject(id_object, alloc) {};
+};
 #endif

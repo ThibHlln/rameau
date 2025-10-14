@@ -17,8 +17,9 @@
 """
 File paths.
 """
+from typing import List
 
-from rameau.wrapper import CFiles
+from rameau.wrapper import CFiles, CArrayString
 
 from rameau.core._abstract_wrapper import AbstractWrapper
 from rameau.core._descriptor import _StrDescriptor
@@ -47,16 +48,19 @@ class FilePaths(AbstractWrapper):
         Path to groundwater level observation data file.
 
     riverpumping : `str`, optional
-        path to river pumping data file.
+        Path to river pumping data file.
 
     groundwaterpumping : `str`, optional
-        path to groundwater pumping data file.
+        Path to groundwater pumping data file.
 
     tree : `str`, optional
         Path to tree connection CSV file.
 
-    states : str, optional
+    states : `str`, optional
         Path to model states file.
+    
+    groundwaterinfluences : list, optional
+        List of paths to groundwater level influence data files.
 
     Returns
     -------
@@ -67,7 +71,7 @@ class FilePaths(AbstractWrapper):
         "rainfall", "pet", "temperature",
         "snow", "riverobs", "riverpumping",
         "groundwaterobs", "groundwaterpumping",
-        "tree", "states"
+        "tree", "states", "groundwaterinfluences"
     )
     _c_class = CFiles
     rainfall: str = _StrDescriptor(0) # type: ignore
@@ -92,7 +96,8 @@ class FilePaths(AbstractWrapper):
         groundwaterobs: str ='',
         groundwaterpumping: str = '',
         tree: str = '',
-        states: str = ''
+        states: str = '',
+        groundwaterinfluences: List[str] = []
     ) -> None: 
         self._init_c()
 
@@ -106,3 +111,18 @@ class FilePaths(AbstractWrapper):
         self.groundwaterobs = groundwaterobs
         self.groundwaterpumping = groundwaterpumping
         self.states = states
+        self.groundwaterinfluences = groundwaterinfluences
+    
+    @property
+    def groundwaterinfluences(self) -> List[str]:
+        data = self._m.getVectorArrayString(0)
+        return [v.getString(0) for v in data]
+
+    @groundwaterinfluences.setter
+    def groundwaterinfluences(self, v: List[str]) -> None:
+        data = []
+        for val in v:
+            a = CArrayString()
+            a.setString(val, 0)
+            data.append(a)
+        self._m.setVectorArrayString(data, 0)

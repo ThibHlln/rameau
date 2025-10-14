@@ -178,7 +178,6 @@ class _VectorDerivedTypeDescriptor(_AbstractDescriptor):
 
     def __get__(self, instance, type=None):
         meth = getattr(instance._m, f"getVector{self._obj.__name__}")
-        toto = meth(self._id)
         val = []
         for res in meth(self._id):
             b = self._obj.__new__(self._obj)

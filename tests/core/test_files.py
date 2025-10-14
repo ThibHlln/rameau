@@ -19,25 +19,47 @@ import unittest
 from rameau.core import FilePaths
 
 class TestFilePaths(unittest.TestCase):
-    def setUp(self):
-        self.ref = 'foé'
+    @classmethod
+    def setUpClass(cls):
+        txt = 'foé'
+        cls.refs = {
+            "rainfall":txt,
+            "pet":txt,
+            "temperature":txt,
+            "snow":txt,
+            "riverobs":txt,
+            "riverpumping":txt,
+            "groundwaterobs":txt,
+            "groundwaterpumping":txt,
+            "tree":txt,
+            "states":txt,
+            "groundwaterinfluences":[txt, txt]
+        }
 
     def test_properties_instances(self):
+        insts = {
+            "rainfall":str,
+            "pet":str,
+            "temperature":str,
+            "snow":str,
+            "riverobs":str,
+            "riverpumping":str,
+            "groundwaterobs":str,
+            "groundwaterpumping":str,
+            "tree":str,
+            "states":str,
+            "groundwaterinfluences":list
+        }
+        foo = FilePaths(**self.refs)
         for key in FilePaths._computed_attributes:
             with self.subTest(key):
-                foo = FilePaths(**{key:self.ref})
-                self.assertIsInstance(getattr(foo, key), str)
+                self.assertIsInstance(getattr(foo, key), insts[key])
     
     def test_properties_values(self):
-        foo = FilePaths(
-            **{
-                key:self.ref
-                for key in FilePaths._computed_attributes
-            }
-        )
+        foo = FilePaths(**self.refs)
         for key in FilePaths._computed_attributes:
             with self.subTest(key):
-                self.assertEqual(foo[key], self.ref)
+                self.assertEqual(foo[key], self.refs[key])
     
     def test_init_type_error(self):
         class DummyType:
@@ -49,12 +71,11 @@ class TestFilePaths(unittest.TestCase):
     
     def test_pickle(self):
         import pickle
-        foo = FilePaths(
-            **{
-                key:self.ref
-                for key in FilePaths._computed_attributes
-            }
-        )
+        foo = FilePaths(**self.refs)
         foo_data = pickle.dumps(foo)
         foo_new = pickle.loads(foo_data)
         self.assertEqual(foo, foo_new)
+
+    def test_empty_gwinfluences(self):
+        foo = FilePaths()
+        self.assertEqual(foo.groundwaterinfluences, [])

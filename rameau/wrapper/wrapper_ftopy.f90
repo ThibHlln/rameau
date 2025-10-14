@@ -26,7 +26,7 @@ module wrapper_ftopy
     use mod_parameter, only: parameter
     use mod_correction, only: correction
     use mod_degree_day, only: degree_day
-    use mod_files, only: files
+    use mod_files, only: files, array_string
     use mod_forecast_parameter, only: forecast_parameter
     use mod_forecast_correction, only: forecast_correction
     use mod_output_settings, only: output_settings
@@ -46,6 +46,7 @@ module wrapper_ftopy
     use mod_states, only: states
     use mod_pumping_reservoir, only: pumping_reservoir
     use mod_pumping, only: pumping
+    use mod_influence, only: influence
     use mod_thornthwaite_reservoir, only: thornthwaite_reservoir
     use mod_edijatno_reservoir, only: edijatno_reservoir
     use mod_transfer_reservoir, only: transfer_reservoir
@@ -175,6 +176,8 @@ contains
             allocate(output_collection::ptr)
         case(41)
             allocate(model::ptr)
+        case(42)
+            allocate(array_string::ptr)
         end select
     end subroutine
   
@@ -268,6 +271,8 @@ contains
             ptr = c_loc(var)
         type is (model)
             ptr = c_loc(var)
+        type is (array_string)
+            ptr = c_loc(var)
         end select
     end subroutine
 
@@ -358,6 +363,8 @@ contains
         type is (output_collection)
             call c_f_pointer(ptr, var)
         type is (model)
+            call c_f_pointer(ptr, var)
+        type is (array_string)
             call c_f_pointer(ptr, var)
         end select
         deallocate(var)
@@ -1960,6 +1967,9 @@ contains
             case(9)
                 var%states = a
             end select
+        type is (array_string)
+            call c_f_pointer(ptr, var)
+            var%txt = a
         type is (overflow)
             call c_f_pointer(ptr, var)
             select case(val_id)
@@ -2038,6 +2048,9 @@ contains
             case(9)
                 call copy_string_ftoc(var%states, val)
             end select
+        type is (array_string)
+            call c_f_pointer(ptr, var)
+            call copy_string_ftoc(var%txt, val)
         type is (overflow)
             call c_f_pointer(ptr, var)
             select case(val_id)
@@ -2115,6 +2128,8 @@ contains
             case(9)
                 val_len = len(var%states)
             end select
+        type is (array_string)
+            val_len = len(var%txt)
         type is (overflow)
             call c_f_pointer(ptr, var)
             select case(val_id)
@@ -2297,6 +2312,22 @@ contains
                         call c_f_pointer(val(i), var_val)
                         var%res(i) = var_val
                     enddo
+                end select
+            end select
+        type is (files)
+            call c_f_pointer(ptr, var)
+            select type(var_val)
+            type is (array_string)
+                select case(val_id)
+                case(0)
+                    if (allocated(var%groundwaterinfluence)) deallocate(var%groundwaterinfluence)
+                    if (val_len > 0) then
+                        allocate(var%groundwaterinfluence(val_len))
+                        do i = 1, val_len
+                            call c_f_pointer(val(i), var_val)
+                            var%groundwaterinfluence(i) = var_val
+                        enddo
+                    endif
                 end select
             end select
         type is (tree)
@@ -2528,6 +2559,20 @@ contains
         call wrapper_allocate_pointer(var_val, val_ptr_id)
 
         select type(var)
+        type is (files)
+            call c_f_pointer(ptr, var)
+            select type(var_val)
+            type is (array_string)
+                select case(val_id)
+                case(0)
+                    if (allocated(var%groundwaterinfluence)) then
+                        do i = 1, val_len
+                            var_val => var%groundwaterinfluence(i)
+                            val(i) = c_loc(var_val)
+                        enddo
+                    end if
+                end select
+            end select
         type is (groundwater)
             call c_f_pointer(ptr, var)
             select type(var_val)
@@ -2814,6 +2859,14 @@ contains
         call wrapper_allocate_pointer(var_val, val_ptr_id)
 
         select type(var)
+        type is (files)
+            call c_f_pointer(ptr, var)
+            select case(val_id)
+            case(0)
+                if (allocated(var%groundwaterinfluence)) then
+                    val_len = size(var%groundwaterinfluence)
+                endif
+            end select
         type is (groundwater)
             call c_f_pointer(ptr, var)
             select case(val_id)
