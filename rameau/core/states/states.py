@@ -49,9 +49,13 @@ class States(AbstractWrapper):
 
     h_pump_gw: `float`, optional
 
+    h_infl_gw: `list`, optional
+
     gm_pump_riv: `float`, optional
 
     gm_pump_gw: `float`, optional
+
+    gm_infl_gw: `list`, optional
 
     r_snow: `float`, optional
         Water retention (-) in the snow pack.
@@ -76,7 +80,7 @@ class States(AbstractWrapper):
         "h_thornthwaite", "h_progressive", "h_transfer",
         "h_snow", "r_snow", "h_groundwater",
         "h_pump_riv", "h_pump_gw", "gm_pump_riv", "gm_pump_gw",
-        "q_local", "q_outlet"
+        "q_local", "q_outlet", "h_infl_gw", "gm_infl_gw"
     )
     _c_class = CStates
     h_thornthwaite: float = _FloatDescriptor(0) #type: ignore
@@ -91,22 +95,26 @@ class States(AbstractWrapper):
     h_groundwater: list[float] = _VectorDescriptor(0, float) #type: ignore
     q_local: list[float] = _VectorDescriptor(1, float) #type: ignore
     q_outlet: list[float] = _VectorDescriptor(2, float) #type: ignore
+    h_infl_gw: list[float] = _VectorDescriptor(3, float) #type: ignore
+    gm_infl_gw: list[float] = _VectorDescriptor(4, float) #type: ignore
 
     def __init__(
-            self,
-            h_thornthwaite: float = 0.0,
-            h_progressive: float = 0.0,
-            h_transfer: float = 0.0,
-            h_snow: float = 0.0,
-            r_snow: float = 0.0,
-            h_pump_riv: float = 0.0,
-            h_pump_gw: float = 0.0,
-            gm_pump_riv: float = 0.0,
-            gm_pump_gw: float = 0.0,
-            h_groundwater: list[float] = [0.0],
-            q_local: list[float] = [0.0, 0.0],
-            q_outlet: list[float] = [0.0, 0.0]
-        ) -> None: 
+        self,
+        h_thornthwaite: float = 0.0,
+        h_progressive: float = 0.0,
+        h_transfer: float = 0.0,
+        h_snow: float = 0.0,
+        r_snow: float = 0.0,
+        h_pump_riv: float = 0.0,
+        h_pump_gw: float = 0.0,
+        h_infl_gw: list[float] = [],
+        gm_pump_riv: float = 0.0,
+        gm_pump_gw: float = 0.0,
+        gm_infl_gw: list[float] = [],
+        h_groundwater: list[float] = [0.0],
+        q_local: list[float] = [0.0, 0.0],
+        q_outlet: list[float] = [0.0, 0.0]
+    ) -> None: 
         self._init_c()
 
         self.h_thornthwaite = h_thornthwaite
@@ -116,8 +124,10 @@ class States(AbstractWrapper):
         self.r_snow = r_snow
         self.h_pump_riv = h_pump_riv
         self.h_pump_gw = h_pump_gw
+        self.h_infl_gw = h_infl_gw
         self.gm_pump_riv = gm_pump_riv
         self.gm_pump_gw = gm_pump_gw
+        self.gm_infl_gw = gm_infl_gw
         self.h_groundwater = h_groundwater
         self.q_local = q_local
         self.q_outlet = q_outlet

@@ -19,8 +19,9 @@ import unittest
 from rameau.core.states import States
 
 class TestStates(unittest.TestCase):
-    def setUp(self):
-        self.refs = {
+    @classmethod
+    def setUp(cls):
+        cls.refs = {
             "h_thornthwaite":0.2,
             "h_progressive":4,
             "h_transfer":3.2,
@@ -28,8 +29,10 @@ class TestStates(unittest.TestCase):
             "r_snow":3.1,
             "h_pump_riv":2.0,
             "h_pump_gw":2.1,
+            "h_infl_gw":[1.0],
             "gm_pump_riv":2.2,
             "gm_pump_gw":2.3,
+            "gm_infl_gw":[1.0, 2.0],
             "h_groundwater":[1, 2],
             "q_local":[3, 4],
             "q_outlet":[5, 6],
@@ -48,8 +51,10 @@ class TestStates(unittest.TestCase):
             "r_snow":float,
             "h_pump_riv":float,
             "h_pump_gw":float,
+            "h_infl_gw":list,
             "gm_pump_riv":float,
             "gm_pump_gw":float,
+            "gm_infl_gw":list,
             "h_groundwater":list,
             "q_local":list,
             "q_outlet":list
@@ -69,9 +74,19 @@ class TestStates(unittest.TestCase):
         ]
         for key in flist:
             self.assertAlmostEqual(foo[key], self.refs[key], places=6)
-        flist = [ "h_groundwater", "q_local", "q_outlet" ]
+        flist = [
+            "h_groundwater", "q_local", "q_outlet", "h_infl_gw", "gm_infl_gw"
+        ]
         for key in flist:
             self.assertListEqual(foo[key], self.refs[key])
+    
+    def test_properties_values_without_infl(self):
+        refs = self.refs.copy()
+        del refs["h_infl_gw"]
+        del refs["gm_infl_gw"]
+        foo = States(**refs)
+        self.assertListEqual(foo["h_infl_gw"], [])
+        self.assertListEqual(foo["gm_infl_gw"], [])
     
     def test_init_type_error(self):
         class DummyType:

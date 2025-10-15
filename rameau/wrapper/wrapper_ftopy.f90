@@ -2290,6 +2290,18 @@ contains
                 else
                     var%q_outlet = val
                 endif
+            case(3)
+                if (allocated(var%h_infl_gw)) deallocate(var%h_infl_gw)
+                if (val_len > 0) then
+                    allocate(var%h_infl_gw(val_len))
+                    var%h_infl_gw = val
+                endif
+            case(4)
+                if (allocated(var%gm_infl_gw)) deallocate(var%gm_infl_gw)
+                if (val_len > 0) then
+                    allocate(var%gm_infl_gw(val_len))
+                    var%gm_infl_gw = val
+                endif
             end select
         type is (groundwater)
             call c_f_pointer(ptr, var)
@@ -2580,6 +2592,14 @@ contains
             case(2)
                 if (allocated(var%q_outlet)) then
                     val = var%q_outlet
+                endif
+            case(3)
+                if (allocated(var%h_infl_gw)) then
+                    val = var%h_infl_gw
+                endif
+            case(4)
+                if (allocated(var%gm_infl_gw)) then
+                    val = var%gm_infl_gw
                 endif
             end select
         type is (groundwater)
@@ -2910,6 +2930,14 @@ contains
             case(2)
                 if (allocated(var%q_outlet)) then
                     val_len = size(var%q_outlet)
+                endif
+            case(3)
+                if (allocated(var%h_infl_gw)) then
+                    val_len = size(var%h_infl_gw)
+                endif
+            case(4)
+                if (allocated(var%gm_infl_gw)) then
+                    val_len = size(var%gm_infl_gw)
                 endif
             end select
         type is (groundwater)
