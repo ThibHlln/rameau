@@ -1,8 +1,9 @@
 # Release notes
 
-## [0.1.1]
+## [0.2.0]
 
 ### Added
+- Add multiple groundwater influences
 - Support conversion of eros weight/mesh file description to rameau
 
 ### Changed
