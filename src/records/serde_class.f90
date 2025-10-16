@@ -129,6 +129,11 @@ contains
             ! Find in character keys
             res1 = findloc(self%kw%keys, my_key, dim=1)
             if (res1 == 0) then
+                if (trim(my_key) == "minimum_riverflow") then
+                    print*, "Warning: '"//trim(my_key)//"' is depecrated keyword. "// &
+                            "Use '"//self%kw%yminimum//"' instead."
+                    cycle
+                endif
                 ! Find in integer key of watersheds
                 read(my_key, *, iostat=stat) res2
                 if (stat /= 0) then

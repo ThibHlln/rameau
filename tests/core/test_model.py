@@ -214,21 +214,22 @@ class TestMiscellaneousModel(unittest.TestCase):
         self.assertIsInstance(model, Model)
 
 class TestModel(unittest.TestCase):
-    def setUp(self):
-        self.data = np.array([[1.2, 4], [2.2, 5], [3, 6.3]])
-        self.dates=pd.date_range("2000-1-1", "2000-1-3")
-        self.ref = Parameter(value=0.2, lower=0.1, upper=0.3)
+    @classmethod
+    def setUp(cls):
+        cls.data = np.array([[1.2, 4], [2.2, 5], [3, 6.3]])
+        cls.dates=pd.date_range("2000-1-1", "2000-1-3")
+        cls.ref = Parameter(value=0.2, lower=0.1, upper=0.3)
         inputs = InputCollection(
-            rainfall=self.data, pet=self.data,
-            riverobs=self.data, dates=self.dates,
+            rainfall=cls.data, pet=cls.data,
+            riverobs=cls.data, dates=cls.dates,
         )
         watershed_keys = {
-            "river":RiverParameters(area=self.ref),
-            "thornthwaite_reservoir":ThornthwaiteReservoir(capacity=self.ref),
-            "transfer_reservoir":TransferReservoir(halflife=self.ref),
+            "river":RiverParameters(area=cls.ref),
+            "thornthwaite_reservoir":ThornthwaiteReservoir(capacity=cls.ref),
+            "transfer_reservoir":TransferReservoir(halflife=cls.ref),
             "groundwater":GroundwaterParameters(
-                reservoirs=[GroundwaterReservoir(halflife_baseflow=self.ref)],
-                storage=StorageParameters(coefficient=self.ref)
+                reservoirs=[GroundwaterReservoir(halflife_baseflow=cls.ref)],
+                storage=StorageParameters(coefficient=cls.ref)
             ),
         }
         watershed1 = Watershed(**watershed_keys)
@@ -249,7 +250,7 @@ class TestModel(unittest.TestCase):
             emission_date=datetime.datetime(2000, 1, 1),
             scope=datetime.timedelta(days=2)
         )
-        self.refs = {
+        cls.refs = {
             'tree':tree,
             'inputs':inputs,
             'simulation_settings':sim_set,
@@ -742,6 +743,15 @@ class TestModelFromToml(unittest.TestCase):
         for key in Watershed._computed_attributes:
             with self.subTest(key):
                 self.assertEqual(model.tree.watersheds[0][key], self.model_ref.tree.watersheds[0][key])
+    
+    def test_depecrated_key(self):
+        txt = txt_test_from_toml + (
+            "river.minimum_riverflow = {value = 0.5}"
+        )
+        fname = 'toml_ref.toml'
+        with open(fname , 'w') as f:
+            f.write(txt)
+        model = Model.from_toml('toml_ref.toml')
 
     def test_no_tree_file(self):
         self.model_ref.inputs.file_paths.tree = ""
