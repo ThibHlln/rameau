@@ -141,3 +141,4 @@ Watershed parameters are divided into several categories:
     groundwater
     snow_reservoir
     pumping
+    influence

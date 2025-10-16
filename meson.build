@@ -4,7 +4,7 @@ project(
     ['fortran', 'c', 'cpp'],
     version : run_command('python', 'find_version.py').stdout().strip(),
     default_options : [
-        'buildtype=debug',
+        'buildtype=release',
         'b_vscrt=static_from_buildtype',
         'c_std=c17',
         'cpp_std=c++17'

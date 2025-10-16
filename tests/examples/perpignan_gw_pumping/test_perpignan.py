@@ -30,7 +30,16 @@ class TestOptimizationPerpignan(unittest.TestCase):
 
     def test_opti_scores_watertable(self):
         scores = self.sim.get_opti_metrics("watertable", header_type='id')
-        self.assertGreater(scores.loc["nse", 1], 0.92)
+        self.assertGreater(scores.loc["nse", 1], 0.92) # type: ignore
+    
+    def test_compare_with_influence(self):
+        scores_ref = self.sim.get_opti_metrics("watertable", header_type='id')
+        model = rm.Model.from_toml("perpignan_influence.toml")
+        sim = model.run_optimization()
+        scores = sim.get_opti_metrics("watertable", header_type='id')
+        self.assertAlmostEqual(
+            scores.loc["nse", 1], scores_ref.loc["nse", 1], places=6 # type: ignore
+        ) # type: ignore
     
     def tearDown(self):
         os.chdir(os.path.dirname(__file__))

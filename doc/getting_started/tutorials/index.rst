@@ -16,3 +16,4 @@ of these examples come from :cite:p:`2013:thiery_didacticiel`.
    huitrelle_sompuis/huitrelle_sompuis
    patate_reunion/patate_reunion
    perpignan/perpignan
+   saint_priest/saint_priest

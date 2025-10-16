@@ -27,6 +27,10 @@ simulated time series.
 Pumping data can also be provided if river and/or groundwater pumping are
 to be taken into account.
 
+Groundwater influence data (e.g. river water levels, dam levels, other pumping,
+etc.) can also be provided for possibly explain part of the observed groundwater
+level time series.
+
 Missing data
 ============
 
@@ -270,4 +274,6 @@ are also provided here.
     riverpumping = "riverpumping.csv"
     groundwaterpumping = "groundwaterpumping.csv"
     states = "states.csv"
+    groundwaterinfluence.1 = "groundwaterinfluence1.csv"
+    groundwaterinfluence.2 = "groundwaterinfluence2.csv"
     tree = "tree.csv"

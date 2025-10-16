@@ -55,6 +55,9 @@ A full example with dummy values is provided below:
     tree = ""
     # Initial states
     states = ""
+    # Groundwater influence data file paths
+    groundwaterinfluence.1 = "groundwaterinfluence1.csv"
+    groundwaterinfluence.2 = "groundwaterinfluence2.csv"
     [input_format]
     # If true, meteo input data are provided in multiple files
     meteo_files = false
@@ -209,6 +212,14 @@ A full example with dummy values is provided below:
     pumping.groundwater.halflife_rise = { value = 0.00000, lower = 0.05000, upper = 10.00000, opti = false, sameas = 0 }
     # Falling halflife time of the groundwater pumping reservoir (months)
     pumping.groundwater.halflife_fall = { value = 0.00000, lower = 0.05000, upper = 15.00000, opti = false, sameas = 0 }
+    # Parameters for groundwater influence 1. Same as pumping.
+    influence.groundwater.1.coefficient = { value = 1.00000, opti = false }
+    influence.groundwater.1.halflife_rise = { value = 0.00000, lower = 0.05000, upper = 10.00000, opti = false, sameas = 0 }
+    influence.groundwater.1.halflife_fall = { value = 0.00000, lower = 0.05000, upper = 15.00000, opti = false, sameas = 0 }
+    # Parameters for groundwater influence 2 (-)
+    influence.groundwater.2.coefficient = { value = 1.00000, opti = false }
+    influence.groundwater.2.halflife_rise = { value = 0.00000, lower = 0.05000, upper = 10.00000, opti = false, sameas = 0 }
+    influence.groundwater.2.halflife_fall = { value = 0.00000, lower = 0.05000, upper = 15.00000, opti = false, sameas = 0 }
     [watershed.1]
     # Name of the watershed with the identifier 1
     name = "Watershed 1"

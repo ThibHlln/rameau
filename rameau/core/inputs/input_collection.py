@@ -124,7 +124,7 @@ class InputCollection(AbstractWrapper):
     groundwaterpumping: Input = _DerivedTypeDecriptor(
         7, Input, "Groundwater pumping time series (m3/s)"
     ) #type: ignore
-    groundwaterinfluences: Input = _VectorDerivedTypeDescriptor(
+    groundwaterinfluences: Sequence[Input] = _VectorDerivedTypeDescriptor(
         0, Input, "Groundwater influence time series (m3/s)"
     ) #type: ignore
     input_format: InputFormat = _DerivedTypeDecriptor(

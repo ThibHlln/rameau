@@ -1,0 +1,28 @@
+[files]
+pet = "pet_st_priest.csv"
+rainfall = "rainfall_st_priest.csv"
+groundwaterobs = "gwlevel_piezo_a.csv"
+groundwaterinfluence.1 = "gwlevel_well_p3.csv"
+groundwaterinfluence.2 = "drainage_flow.csv"
+[optimization]
+maxit = 700
+[watershed.all]
+river.weight = 0.0
+correction.pet = { value = 0.0, lower = -25, upper = 25, opti = true }
+thornthwaite.capacity = { value = 50, lower = 0, upper = 250, opti = true }
+progressive.capacity = { value = 0, opti = false }
+transfer.halflife = { value = 0.0, opti = false }
+groundwater.weight = 1.0
+groundwater.observed_reservoir = 2
+groundwater.storage.regression = true
+groundwater.storage.coefficient = { value = 1.0, opti = true }
+groundwater.base_level = { opti = true }
+groundwater.1.halflife_baseflow = { value =  0.0, opti = false}
+groundwater.1.halflife_drainage = { value =  20.0, opti = true, lower = 1e-2, upper = 40 }
+groundwater.2.halflife_baseflow = { value =  60.0, opti = true, lower = 1e-2, upper = 150 }
+influence.groundwater.1.coefficient = { value = 1.0, opti = true }
+influence.groundwater.1.halflife_rise = { value = 1.5, lower = 1e-2, upper = 40, opti = true }
+influence.groundwater.1.halflife_fall = { value = 10.0, lower = 1e-2, upper = 150, opti = true }
+influence.groundwater.2.coefficient = { value = 1.0, opti = true }
+influence.groundwater.2.halflife_rise = { value = 11.0, lower = 1e-2, upper = 40, opti = true }
+influence.groundwater.2.halflife_fall = { value = 40.0, lower = 1e-2, upper = 150, opti = true }

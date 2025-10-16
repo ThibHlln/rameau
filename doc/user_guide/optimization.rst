@@ -107,6 +107,50 @@ set the key ``opti`` to true for theses parameters:
 See :ref:`groundwater_parameters` and :ref:`pumping_parameters` for more details
 on theses parameters.
 
+The implementation of a simulation that takes groundwater pumping into account
+is presented in :ref:`this tutorial example <_perpignan>`.
+
+.. _multiple_influences:
+
+Multiple influences
+-------------------
+
+In Equation :eq:`eq:reg_hground`, groundwater reservoir level, considered as a proxy of
+recharge, and groundwater pumping time series are supposed to explain the
+groundwater level time series of the piezometric well to simulate. In some cases,
+other processes can explain a part of the piezometric signal. This could be due
+to tidal effects, other pumping nearby, river levels, drainage flow in a
+mine, etc. To take into account these multiple influences, it is possible to
+enhance Equation :eq:`eq:reg_hground` by adding other signal explanatory terms.
+
+Let :math:`n` be the number of additional influences, :math:`X_i` the i-th
+influence, and :math:`A_i` the associated influence coefficient. Equation
+:eq:`eq:reg_hground` becomes:
+
+.. math::
+  :label: eq:reg_hground_influences
+
+  H = \frac{0.1}{S}H_g + C_p^gQ_p^g + \sum_{i=1}^n A_iX_i + H_b 
+
+Coefficients :math:`A_i` are estimated using the same multiple regression
+procedure as before.  To enable the estimation of these variables by regression,
+the user needs to set the key ``opti`` to true for theses parameters:
+
+.. code-block:: toml
+
+    # Here n = 2 and two coefficients are configured
+    [watershed.1]
+    # First influence defined here
+    influence.groundwater.1.coefficient = { value = 1.00000, opti = true }
+    # Second influence defined here
+    influence.groundwater.2.coefficient = { value = 1.00000, opti = true }
+
+See :ref:`influence_parameters` for more details on theses parameters.
+
+The implementation of a simulation that takes multiple
+influences into account is presented in :ref:`this tutorial example
+<_saint_priest>`.
+
 .. _optimization_settings:
 
 Optimisation settings
