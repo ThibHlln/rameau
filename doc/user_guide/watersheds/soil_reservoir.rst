@@ -99,29 +99,34 @@ GR3 model
 ---------
 
 If |R| > |EP|, the amount of water that feeds into the soil reservoir over a
-time step is equal to :math:`R'= R - E_P`. Then, |RE| (mm) is computed as
+time step is equal to :math:`R'= R - E_P`. According to
+:cite:p:`1995:makhlouf_relation`, an elementary amount of effective rainfall
+:math:`dR_E` in the GR3 model will be proportional to an elementary amount of rainfall
+:math:`dR'` according to the following equation:
+
+.. math::
+
+    dR_E = \left ( \frac{H_s}{C_g} \right )^2 dR'
+
+Since in this case no evaporation occurs, only rainfall contributes to
+changes in the reservoir level. The complement to 1 of :math:`\left (
+\frac{H_s}{C_g} \right )^2` will contribute to varying |HS|. Thus, for an
+elementary amount of rainfall :math:`dR'`, the elementary variation of water
+level :math:`dH_s` will be:
+
+.. math::
+
+    dH_s = \left ( 1 - \left ( \frac{H_s}{C_g} \right )^2 \right )dR'.
+
+By integrating this equation over a time step |Deltat|, |HS| will be updated as
 follows:
 
 .. math::
 
-    R_E = \left ( \frac{H_s}{C_g} \right )^2 R'
-
-The complement to 1 of :math:`(1 - \left ( \frac{H_s}{C_g})^2 \right )R'`
-will contribute to varying |HS|. For an elementary amount of rainfall
-:math:`dR'` :cite:p:`1995:makhlouf_relation`:
-
-.. math::
-
-    dS = \left ( 1 - \left ( \frac{H_s}{C_g} \right )^2 \right )dR'.
-
-By integrating this equation over the time step:
-
-.. math::
-
-    H_s = \frac{
-            H_s + C_g\tanh \left ( \frac{R'}{C_g} \right )
+    H_s(t  + \Delta t) = \frac{
+            H_s(t) + C_g\tanh \left ( \frac{R'}{C_g} \right )
         }{
-            1 + \frac{H_s}{C_g}\tanh \left (\frac{R'}{C_g} \right )
+            1 + \frac{H_s(t)}{C_g}\tanh \left (\frac{R'}{C_g} \right )
         }.
 
 Then,
@@ -132,20 +137,22 @@ Then,
     E_U & = 0.
     
 Conversely, if |R| < |EP|, the soil reservoir is subject to the
-|PET| :math:`E'= R - E_P` and 
+|PET| :math:`E'= R - E_P`. The actual evapotranspiration |EA| is
+then calculated as follows:
 
 .. math::
 
     E_A = \frac{H_s}{C_g} \left (2 - \frac{H_s}{C_g} \right )E'.
 
-For an elementary change of |PET| :math:`dE`, the reduction of |HS|
-is expressed as follows :cite:p:`1995:makhlouf_relation`:
+Since in this case :math:`dR' = 0`, only evaporation contributes to changes in
+the reservoir level. Hence, for an elementary change of |PET| :math:`dE'`, the
+elementary change of water level :math:`dH_s` is expressed as follows:
 
 .. math::
 
-    dH_s = -\frac{H_s}{C_g} \left (2 - \frac{H_s}{C_g} \right )dE.
+    dH_s = -\frac{H_s}{C_g} \left (2 - \frac{H_s}{C_g} \right )dE'.
 
-By integrating this equation over the time step |Deltat| (s)
+By integrating this equation over the time step |Deltat|:
 
 .. math::
     :label: eq_s2
@@ -174,7 +181,7 @@ In this case, we have:
     C^{50}_g = 0.5C_g
 
 If :math:`H_s(t) > C^{50}_g`, |PET| is fully satisfied similarly to the
-Thornthwaite approach:
+Thornthwaite method:
 
 .. math::
 
@@ -182,3 +189,6 @@ Thornthwaite approach:
 
 Else, :math:`H_s(t + \Delta t)` is computed using Equation :eq:`eq_s2`
 replacing |CG| with :math:`C^{50}_g`.
+
+For more details about the description of the soil reservoir in the 
+GR3 model, see :cite:`1995:makhlouf_relation` and :cite:`1989:edijatno_model`.

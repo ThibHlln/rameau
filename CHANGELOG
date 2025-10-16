@@ -8,6 +8,7 @@
 
 ### Changed
 - Change key minimum_riverflow to exchange_riverflow
+- Improve description of GR3 model in documentation
 
 ### Fixed
 - Fix segmentation fault when bad spinup starting/ending date in toml file

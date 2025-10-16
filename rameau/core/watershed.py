@@ -74,7 +74,7 @@ class Watershed(AbstractWrapper):
     pumping: `dict` or `Pumping`, optional
         Pumping parameters. See `Pumping` for details.
     
-    influence: `dict` or `Influence, optional
+    influence: `dict` or `Influence`, optional
         Influence parameters. See `Influence` for details.
 
     meteo: dict or `Meteo`, optional
