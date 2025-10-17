@@ -20,7 +20,7 @@ Groundwater parameters.
 
 from __future__ import annotations
 import numpy as np
-from typing import Union, Optional
+from typing import Union, Optional, List
 
 from rameau.wrapper import CGroundwater
 
@@ -83,23 +83,23 @@ class GroundwaterParameters(AbstractWrapper):
     )
     _c_class = CGroundwater
 
-    reservoirs: list[GroundwaterReservoir] = _VectorDerivedTypeDescriptor(
+    reservoirs: List[GroundwaterReservoir] = _VectorDerivedTypeDescriptor(
         0, GroundwaterReservoir
     ) #type: ignore
     storage: StorageParameters = _DerivedTypeDecriptor(0, StorageParameters) #type: ignore
     base_level: Parameter = _DerivedTypeDecriptor(0, Parameter) #type: ignore
     weight: float = _FloatDescriptor(0)  #type: ignore
-    obslim: list[float] = _VectorDescriptor(0, float) #type: ignore
+    obslim: List[float] = _VectorDescriptor(0, float) #type: ignore
     observed_reservoir: int = _IntDescriptor(0) #type: ignore
     direct_reservoir_pumping: int = _BoolDescriptor(0) #type: ignore
 
     def __init__(
         self,
-        reservoirs: Optional[list[GroundwaterReservoir]] = None,
+        reservoirs: Optional[List[GroundwaterReservoir]] = None,
         storage:  Optional[Union[dict, StorageParameters]]= None,
         base_level: ParameterType = None,
         weight: float = 0.0,
-        obslim: list = [0.0, 0.0],
+        obslim: List = [0.0, 0.0],
         observed_reservoir: int = 1,
         direct_reservoir_pumping: bool = False
     ) -> None: 

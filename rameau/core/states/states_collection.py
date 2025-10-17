@@ -19,7 +19,7 @@ States collection.
 """
 
 from __future__ import annotations
-from typing import Optional, Union
+from typing import Optional, Union, List
 
 import numpy as np
 
@@ -52,7 +52,7 @@ class StatesCollection(AbstractWrapper):
 
     def __init__(
         self,
-        states: list[Union[States, dict]],
+        states: List[Union[States, dict]],
     ) -> None: 
         self._init_c()
 
@@ -88,7 +88,7 @@ class StatesCollection(AbstractWrapper):
     def to_file(
         self,
         path: str,
-        index: Optional[Union[list[int], np.ndarray]] = None
+        index: Optional[Union[List[int], np.ndarray]] = None
     ) -> None:
         """Dump `StatesCollection` to text file.
 

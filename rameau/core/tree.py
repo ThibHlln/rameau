@@ -195,7 +195,7 @@ class Tree(AbstractWrapper):
         self._m.setConnection(ids)
 
     @property
-    def watersheds(self) -> list[Watershed]:
+    def watersheds(self) -> List[Watershed]:
         """List of `Watershed`. If this attribute is set directly
         without passing by the `Tree` constructor, connection is reset
         and all watersheds considered as disconnected. You need to

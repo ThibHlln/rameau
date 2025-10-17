@@ -19,7 +19,7 @@ Forecast settings.
 """
 
 from __future__ import annotations
-from typing import Optional, Literal, Union
+from typing import Optional, Literal, Union, List
 import datetime
 
 from rameau.wrapper import CForecastSettings
@@ -106,10 +106,10 @@ class ForecastSettings(AbstractWrapper):
     scope: datetime.timedelta = _TimedeltaDescriptor(
         0, doc="The duration for which to run the forecast."
     ) #type: ignore
-    year_members: Union[list[int], tuple[int]] = _VectorDescriptor(
+    year_members: Union[List[int], tuple[int]] = _VectorDescriptor(
         0, int, doc="The years to consider to form the forecast ensemble members."
     ) #type: ignore
-    quantiles: Union[list[int], tuple[int]] = _VectorDescriptor(
+    quantiles: Union[List[int], tuple[int]] = _VectorDescriptor(
         1, int, doc=(
             "The climatology percentiles to include in "
             "the forecast ensemble members."
@@ -138,11 +138,11 @@ class ForecastSettings(AbstractWrapper):
             self,
             emission_date: Optional[datetime.datetime] = None,
             scope: datetime.timedelta = datetime.timedelta(1),
-            year_members: Optional[Union[list[int], tuple[int]]] = None,
+            year_members: Optional[Union[List[int], tuple[int]]] = None,
             correction: Literal["no", "halflife", "enkf"] = "no",
             pumping_date: Optional[datetime.datetime] = None,
             quantiles_output: bool = False,
-            quantiles: Union[list[int], tuple[int]] = [10, 20, 50, 80, 90],
+            quantiles: Union[List[int], tuple[int]] = [10, 20, 50, 80, 90],
             norain: bool = False
         ) -> None: 
         self._init_c()

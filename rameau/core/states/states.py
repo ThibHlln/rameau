@@ -17,6 +17,7 @@
 """
 Model states.
 """
+from typing import List
 
 from __future__ import annotations
 from rameau.wrapper import CStates
@@ -49,26 +50,26 @@ class States(AbstractWrapper):
 
     h_pump_gw: `float`, optional
 
-    h_infl_gw: `list`, optional
+    h_infl_gw: `List`, optional
 
     gm_pump_riv: `float`, optional
 
     gm_pump_gw: `float`, optional
 
-    gm_infl_gw: `list`, optional
+    gm_infl_gw: `List`, optional
 
     r_snow: `float`, optional
         Water retention (-) in the snow pack.
         See `SnowReservoir` for details.
 
-    h_groundwater: `list`, optional
+    h_groundwater: `List`, optional
         Water level (mm) in the groundwater reservoirs.
         See `Groundwater` for details.
     
-    q_local: `list`, optional
+    q_local: `List`, optional
         Total water level (mm) produced locally. 
 
-    q_outlet: `list`, optional
+    q_outlet: `List`, optional
         Historical riverflow (:math:`m^{3}.s^{-1}`) produced at the
         watershed outlet.
     
@@ -92,11 +93,11 @@ class States(AbstractWrapper):
     h_pump_gw: float  = _FloatDescriptor(6) #type: ignore
     gm_pump_riv: float  = _FloatDescriptor(7) #type: ignore
     gm_pump_gw: float  = _FloatDescriptor(8) #type: ignore
-    h_groundwater: list[float] = _VectorDescriptor(0, float) #type: ignore
-    q_local: list[float] = _VectorDescriptor(1, float) #type: ignore
-    q_outlet: list[float] = _VectorDescriptor(2, float) #type: ignore
-    h_infl_gw: list[float] = _VectorDescriptor(3, float) #type: ignore
-    gm_infl_gw: list[float] = _VectorDescriptor(4, float) #type: ignore
+    h_groundwater: List[float] = _VectorDescriptor(0, float) #type: ignore
+    q_local: List[float] = _VectorDescriptor(1, float) #type: ignore
+    q_outlet: List[float] = _VectorDescriptor(2, float) #type: ignore
+    h_infl_gw: List[float] = _VectorDescriptor(3, float) #type: ignore
+    gm_infl_gw: List[float] = _VectorDescriptor(4, float) #type: ignore
 
     def __init__(
         self,
@@ -107,13 +108,13 @@ class States(AbstractWrapper):
         r_snow: float = 0.0,
         h_pump_riv: float = 0.0,
         h_pump_gw: float = 0.0,
-        h_infl_gw: list[float] = [],
+        h_infl_gw: List[float] = [],
         gm_pump_riv: float = 0.0,
         gm_pump_gw: float = 0.0,
-        gm_infl_gw: list[float] = [],
-        h_groundwater: list[float] = [0.0],
-        q_local: list[float] = [0.0, 0.0],
-        q_outlet: list[float] = [0.0, 0.0]
+        gm_infl_gw: List[float] = [],
+        h_groundwater: List[float] = [0.0],
+        q_local: List[float] = [0.0, 0.0],
+        q_outlet: List[float] = [0.0, 0.0]
     ) -> None: 
         self._init_c()
 

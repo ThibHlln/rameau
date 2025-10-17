@@ -113,12 +113,12 @@ class FilePaths(AbstractWrapper):
         self.groundwaterinfluences = groundwaterinfluences
     
     @property
-    def groundwaterinfluences(self) -> list[str]:
+    def groundwaterinfluences(self) -> Sequence[str]:
         data = self._m.getVectorArrayString(0)
         return [v.getString(0) for v in data]
 
     @groundwaterinfluences.setter
-    def groundwaterinfluences(self, v: list[str]) -> None:
+    def groundwaterinfluences(self, v: Sequence[str]) -> None:
         data = []
         for val in v:
             a = CArrayString()

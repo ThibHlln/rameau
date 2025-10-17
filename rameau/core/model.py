@@ -19,7 +19,7 @@ rameau model.
 """
 from __future__ import annotations
 
-from typing import Union, Optional, Literal
+from typing import Union, Optional, Literal, List
 import datetime
 import functools
 
@@ -168,7 +168,7 @@ class Model(AbstractWrapper):
         tree: Union[dict, Tree],
         inputs: Union[dict, InputCollection],
         init_states: Optional[
-            Union[list[Union[dict, States]], Union[dict, StatesCollection]]
+            Union[List[Union[dict, States]], Union[dict, StatesCollection]]
         ] = None,
         simulation_settings: Optional[Union[dict, SimulationSettings]] = None,
         optimization_settings: Optional[Union[dict, OptimizationSettings]] = None,
@@ -293,7 +293,7 @@ class Model(AbstractWrapper):
         method: Optional[MethodType] = None,
         transformation: Optional[TransformationType] = None,
         river_objective_function: Optional[ObjFunctionType] = None,
-        selected_watersheds: Optional[list[int]] = None,
+        selected_watersheds: Optional[List[int]] = None,
         verbose = None
     ) -> OptiSimulation:
         """Start an optimisation run.
@@ -373,11 +373,11 @@ class Model(AbstractWrapper):
         self,
         emission_date: Optional[datetime.datetime] = None,
         scope: Optional[datetime.timedelta] = None,
-        year_members: Optional[Union[list[int], tuple[int]]] = None,
+        year_members: Optional[Union[List[int], tuple[int]]] = None,
         correction: Optional[Literal["no", "halflife"]] = None,
         pumping_date: Optional[datetime.datetime] = None,
         quantiles_output: Optional[bool] = None,
-        quantiles: Optional[Union[list[int], tuple[int]]] = None,
+        quantiles: Optional[Union[List[int], tuple[int]]] = None,
         norain: Optional[bool] = None
     ) -> ForecastSimulation:
         """Start a forecast run.

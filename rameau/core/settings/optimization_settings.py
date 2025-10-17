@@ -19,7 +19,7 @@ Model optimisation settings.
 """
 
 from __future__ import annotations
-from typing import Optional, Union
+from typing import Optional, Union, List
 import datetime
 
 from rameau.wrapper import COptimizationSettings
@@ -176,7 +176,7 @@ class OptimizationSettings(AbstractWrapper):
         2, "The approach to use when several gauged watersheds need to "
         "be considered in the optimisation run."
     ) #type: ignore
-    selected_watersheds: Union[list[int], list[tuple]] = _VectorDescriptor(
+    selected_watersheds: List[int] = _VectorDescriptor(
         0, int,
         "The indices of the watersheds to consider in the optimisation run."
     ) #type: ignore
@@ -192,7 +192,7 @@ class OptimizationSettings(AbstractWrapper):
         method: MethodType = "all",
         transformation: TransformationType = "no",
         river_objective_function: ObjFunctionType = 'nse',
-        selected_watersheds: Optional[list[int]] = None,
+        selected_watersheds: Optional[List[int]] = None,
         verbose: bool = False
     ) -> None: 
         self._init_c()
