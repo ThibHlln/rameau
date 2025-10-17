@@ -6,7 +6,7 @@ variables:
   IMAGE_LINUX: "brgm/hydros/linux_rameau"
   IMAGE_WIN: "brgm/hydros/win_rameau"
   SOURCE_TAG_LINUX: "v0.1"
-  SOURCE_TAG_WIN: "v0.1"
+  SOURCE_TAG_WIN: "0.2.0"
 
 stages:
   - build
