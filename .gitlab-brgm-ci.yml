@@ -12,9 +12,10 @@ stages:
   - build
   - deploy
 
-linux:
+# BUILD
+.build:linux:
   stage: build
-  image: ${REGISTRY_DOCKER_TEMP}/${IMAGE_LINUX}:${SOURCE_TAG_LINUX}
+  image: ${REGISTRY_DOCKER}/${IMAGE_LINUX}:${SOURCE_TAG_LINUX}
   before_script:
     - source /.venv/dev/bin/activate
   script:
@@ -22,12 +23,11 @@ linux:
   artifacts:
     paths:
       - wheelhouse/
-  when: manual
 
-windows:
+.build:windows:
   timeout: 2h
   stage: build
-  image: ${REGISTRY_DOCKER_TEMP}/${IMAGE_WIN}:${SOURCE_TAG_WIN}
+  image: ${REGISTRY_DOCKER}/${IMAGE_WIN}:${SOURCE_TAG_WIN}
   tags:
     - windows-docker
   before_script:
@@ -39,16 +39,23 @@ windows:
     - meson setup builddir
     - cd builddir
     - meson compile
+    - Get-ChildItem -Path rameau-cli*.exe | ForEach-Object { $_.Name } | Out-File -FilePath filename.txt -Encoding utf8
     - cd ..
   artifacts:
     paths:
       - wheelhouse/
       - builddir/rameau-cli*.exe
+      - builddir/filename.txt
     expire_in: 1 week
-  when: manual
+  
+build:
+  extends:
+    - .build:linux
+    - .build:windows
 
-release:
-  image: ${REGISTRY_DOCKER_TEMP}/${IMAGE_LINUX}:${SOURCE_TAG_LINUX}
+# RELEASE
+.release:pip:
+  image: ${REGISTRY_DOCKER}/${IMAGE_LINUX}:${SOURCE_TAG_LINUX}
   stage: deploy
   variables:
     TWINE_USERNAME: __token__
@@ -57,4 +64,22 @@ release:
     - source /.venv/dev/bin/activate
   script:
     - twine upload wheelhouse/*
-  when: manual
+
+.release:nexus-public:
+  image: ${REGISTRY_DOCKER}/brgm/tools/kubectl:latest
+  stage: deploy
+  variables:
+    REGISTRY_NEXUS_PUBLIC_PATH: hydro/modelling/rameau
+  script:
+    - FILE_TO_PUSH=$(cat filename.txt)
+    - REGISTRY_NEXUS_PUBLIC_FILE_NAME=${FILE_TO_PUSH}
+    - |
+      echo "${REGISTRY_NEXUS_PUBLIC}/binaries/${REGISTRY_NEXUS_PUBLIC_PATH}/${REGISTRY_NEXUS_PUBLIC_FILE_NAME}"
+      curl -u ${REGISTRY_NEXUS_PUBLIC_USER}:${REGISTRY_NEXUS_PUBLIC_PASSWORD} --upload-file ${CI_PROJECT_DIR}/${FILE_TO_PUSH} \
+      ${REGISTRY_NEXUS_PUBLIC}/binaries/${REGISTRY_NEXUS_PUBLIC_PATH}/${REGISTRY_NEXUS_PUBLIC_FILE_NAME}
+  needs: [".build:windows"]
+  
+release:
+  extends:
+    - .release:pip
+    - .release:nexus-public
