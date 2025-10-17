@@ -20,6 +20,7 @@ Collection of meteorological parameters.
 
 from __future__ import annotations
 from typing import Union, Sequence
+
 import numpy as np
 from numpy.typing import NDArray
 

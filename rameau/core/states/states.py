@@ -17,9 +17,9 @@
 """
 Model states.
 """
-from typing import List
 
 from __future__ import annotations
+from typing import List
 from rameau.wrapper import CStates
 from rameau.core._descriptor import _FloatDescriptor, _VectorDescriptor
 

@@ -20,6 +20,7 @@ Forecast settings.
 
 from __future__ import annotations
 from typing import Optional, Literal, Union, List
+
 import datetime
 
 from rameau.wrapper import CForecastSettings

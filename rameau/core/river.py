@@ -18,9 +18,11 @@
 Parameters for calculating and/or optimizing river flow in :math:`m^3.s^{-1}`.
 """
 from __future__ import annotations
+from typing import Union
 import collections.abc
+
+from rameau._typing import ParameterType
 from rameau.wrapper import CRiver
-from rameau.core._descriptor import _FloatDescriptor 
 
 from rameau.core.parameter import Parameter
 from rameau.core._abstract_wrapper import AbstractWrapper
@@ -29,8 +31,6 @@ from rameau.core._descriptor import (
     _FloatDescriptor, _DerivedTypeDecriptor
 )
 
-from typing import Union
-from rameau._typing import ParameterType
 
 
 class RiverParameters(AbstractWrapper):

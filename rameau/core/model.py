@@ -18,7 +18,6 @@
 rameau model.
 """
 from __future__ import annotations
-
 from typing import Union, Optional, Literal, List
 import datetime
 import functools

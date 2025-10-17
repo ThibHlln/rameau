@@ -20,12 +20,13 @@ Input.
 
 from __future__ import annotations
 from typing import Optional
-import datetime
 
+import datetime
 import numpy as np
 import pandas as pd
 
 from rameau.wrapper import CInput, CDatetime_f
+
 from rameau.core._abstract_wrapper import AbstractWrapper
 from rameau.core._utils import _get_datetime
 from rameau.core._descriptor import _FloatDescriptor
