@@ -1,6 +1,6 @@
 workflow:
   rules:
-    - if: '$CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_TAG'
+    - if: $CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_TAG
 
 variables:
   IMAGE_LINUX: "brgm/hydros/linux_rameau"
@@ -13,7 +13,7 @@ stages:
   - deploy
 
 # BUILD
-.build:linux:
+build:linux:
   stage: build
   image: ${REGISTRY_DOCKER}/${IMAGE_LINUX}:${SOURCE_TAG_LINUX}
   before_script:
@@ -24,8 +24,7 @@ stages:
     paths:
       - wheelhouse/
 
-.build:windows:
-  timeout: 2h
+build:windows:
   stage: build
   image: ${REGISTRY_DOCKER}/${IMAGE_WIN}:${SOURCE_TAG_WIN}
   tags:
@@ -47,14 +46,9 @@ stages:
       - builddir/rameau-cli*.exe
       - builddir/filename.txt
     expire_in: 1 week
-  
-build:
-  extends:
-    - .build:linux
-    - .build:windows
 
 # RELEASE
-.release:pip:
+release:pip:
   image: ${REGISTRY_DOCKER}/${IMAGE_LINUX}:${SOURCE_TAG_LINUX}
   stage: deploy
   variables:
@@ -65,7 +59,7 @@ build:
   script:
     - twine upload wheelhouse/*
 
-.release:nexus-public:
+release:nexus-public:
   image: ${REGISTRY_DOCKER}/brgm/tools/kubectl:latest
   stage: deploy
   variables:
@@ -78,7 +72,3 @@ build:
       curl -u ${REGISTRY_NEXUS_PUBLIC_USER}:${REGISTRY_NEXUS_PUBLIC_PASSWORD} --upload-file ${CI_PROJECT_DIR}/${FILE_TO_PUSH} \
       ${REGISTRY_NEXUS_PUBLIC}/binaries/${REGISTRY_NEXUS_PUBLIC_PATH}/${REGISTRY_NEXUS_PUBLIC_FILE_NAME}
   
-release:
-  extends:
-    - .release:pip
-    - .release:nexus-public
