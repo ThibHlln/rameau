@@ -21,7 +21,7 @@ module mod_opti_simulation
     use mod_states
     use mod_my_date
     use tomlf_error, only : toml_error, make_error
-    use stdlib_sorting, only : sort_index, int_size
+    use stdlib_sorting, only : sort_index, int_index
 
     use mod_pumping_reservoir
 
@@ -65,7 +65,7 @@ module mod_opti_simulation
         logical, private, allocatable :: reg_opti_save(:)
         type(mask_index), private :: mask_index_watershed
         integer, private :: n
-        integer(int_size), private, allocatable :: id_sort(:)
+        integer(int_index), private, allocatable :: id_sort(:)
     contains
         procedure :: init_opti
         procedure, private :: init_param
@@ -422,7 +422,7 @@ contains
         class(opti_simulation), intent(inout) :: self
 
         integer :: i, j
-        integer(int_size) :: k
+        integer(int_index) :: k
         integer :: id_bas, id_par
         integer :: iloc
         logical, allocatable :: mask(:)

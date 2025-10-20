@@ -12,14 +12,18 @@ project(
 )
 
 fc = meson.get_compiler('fortran')
+
+compile_args = []
 if fc.get_id() == 'gcc'
-    add_global_arguments('-cpp', language: 'fortran')
+    compile_args += ['-cpp', 'Wno-missing-include-dirs']
     if host_machine.system() == 'windows'
-        add_global_arguments('-w', language: 'fortran')
+        compile_args += ['-w']
     endif
 elif fc.get_id() in ['intel-llvm', 'intel', 'intel-llvm-cl', 'intel-cl']
-    add_global_arguments('-fpp', language: 'fortran')
+    compile_args += ['-fpp']
 endif
+
+add_project_arguments(fc.get_supported_arguments(compile_args), language: 'fortran')
 
 py = import('python').find_installation(pure: false)
 dep_py = py.dependency()

@@ -1,19 +1,6 @@
 # Update toml-f patch and generate the appropriate archive and meson wrap file
-
 import zipfile
-import hashlib
-
-#https://www.geeksforgeeks.org/python/python-program-to-find-hash-of-file/
-def compute_file_hash(file_path, algorithm='sha256'):
-    """Compute the hash of a file using the specified algorithm."""
-    hash_func = hashlib.new(algorithm)
-    
-    with open(file_path, 'rb') as file:
-        # Read the file in chunks of 8192 bytes
-        while chunk := file.read(8192):
-            hash_func.update(chunk)
-    
-    return hash_func.hexdigest()
+from .utils import compute_file_hash
 
 sources = [
     "toml-f/src/tomlf/ser.f90",
