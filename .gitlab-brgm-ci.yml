@@ -39,7 +39,7 @@ build:windows:
     - meson setup builddir
     - cd builddir
     - meson compile
-    - Get-ChildItem -Path rameau-cli*.exe | ForEach-Object { $_.Name } | Out-File -FilePath filename.txt -Encoding utf8
+    - Get-ChildItem -Path rameau-cli*.exe | ForEach-Object { $_.Name } | Out-File -FilePath filename.txt
     - cd ..
   artifacts:
     paths:
