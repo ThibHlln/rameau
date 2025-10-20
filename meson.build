@@ -33,10 +33,24 @@ datetimefortran_dep = dependency(
     fallback: ['datetime-fortran', 'datetimefortran_dep']
 )
 
-stdlib_dep = dependency(
-    'stdlib',
-    fallback: ['stdlib', 'stdlib_dep']
-)
+cmake = import('cmake')
+opt_var = cmake.subproject_options()
+
+opt_var.add_cmake_defines({
+    'BUILD_TESTING': 'off',
+    'CMAKE_Fortran_MODULE_DIRECTORY': ''
+})
+
+opt_var.append_compile_args('fortran', '-fPIC')
+opt_var.append_compile_args('c', '-fPIC')
+
+stdlib_proj = cmake.subproject('fortran_stdlib', options: opt_var)
+stdlib_dep = stdlib_proj.dependency('fortran_stdlib')
+
+#stdlib_dep = dependency(
+#    'stdlib',
+#    fallback: ['stdlib', 'stdlib_dep']
+#)
 
 tomlf_dep = dependency(
     'toml-f',

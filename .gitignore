@@ -399,7 +399,7 @@ subprojects/packagecache
 subprojects/robin-map-1.3.0
 subprojects/test-drive
 subprojects/toml-f
-subprojects/stdlib
+subprojects/fortran_stdlib
 subprojects/test-drive.wrap
 
 .pytest_cache

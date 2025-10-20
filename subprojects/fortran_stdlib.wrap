@@ -1,5 +1,5 @@
 [wrap-git]
-directory = stdlib
+directory = fortran_stdlib
 url = https://github.com/fortran-lang/stdlib
 revision = v0.3.0
 patch_filename = stdlib_patch.zip
