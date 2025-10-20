@@ -39,7 +39,7 @@ build:windows:
     - meson setup builddir
     - cd builddir
     - meson compile
-    - Get-ChildItem -Path rameau-cli*.exe | ForEach-Object { $_.Name } | Out-File -FilePath filename.txt
+    - Get-ChildItem -Path rameau-cli*.exe | ForEach-Object { $_.Name } | Out-File -FilePath filename.txt -Encoding utf8
     - cd ..
   artifacts:
     paths:
@@ -68,7 +68,7 @@ release:nexus-public:
     REGISTRY_NEXUS_PUBLIC_PATH: hydro/modelling/rameau
   before_script:
     - cd builddir
-    - FILE_TO_PUSH=$(cat filename.txt)
+    - FILE_TO_PUSH=$(cat filename.txt | tr -cd '[:print:]\n' | xargs)
     - REGISTRY_NEXUS_PUBLIC_FILE_NAME=${FILE_TO_PUSH}
   script:
     - |
