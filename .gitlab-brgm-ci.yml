@@ -39,13 +39,13 @@ build:windows:
     - meson setup builddir
     - cd builddir
     - meson compile
-    - Get-ChildItem -Path rameau-cli*.exe | ForEach-Object { $_.Name } | Out-File -FilePath filename.txt -Encoding utf8
+    # !! - Get-ChildItem -Path rameau-cli*.exe | ForEach-Object { $_.Name } | Out-File -FilePath filename.txt -Encoding utf8
     - cd ..
   artifacts:
     paths:
       # !! - wheelhouse/
       - builddir/rameau-cli*.exe
-      - builddir/filename.txt
+      # !! - builddir/filename.txt
     expire_in: 1 week
 
 # RELEASE
@@ -66,11 +66,10 @@ release:nexus-public:
   stage: deploy
   variables:
     REGISTRY_NEXUS_PUBLIC_PATH: hydro/modelling/rameau
-  before_script:
-    - cd builddir
-    - FILE_TO_PUSH=$(cat filename.txt | sed 's/[^[:print:]]//g' | xargs)
-    - REGISTRY_NEXUS_PUBLIC_FILE_NAME=${FILE_TO_PUSH}
   script:
+    - cd builddir
+    - FILE_TO_PUSH=$(ls rameau-cli*)
+    - REGISTRY_NEXUS_PUBLIC_FILE_NAME=${FILE_TO_PUSH}
     - |
       echo "${REGISTRY_NEXUS_PUBLIC}/binaries/${REGISTRY_NEXUS_PUBLIC_PATH}/${REGISTRY_NEXUS_PUBLIC_FILE_NAME}"
       curl -u ${REGISTRY_NEXUS_PUBLIC_USER}:${REGISTRY_NEXUS_PUBLIC_PASSWORD} --upload-file ${FILE_TO_PUSH} \
