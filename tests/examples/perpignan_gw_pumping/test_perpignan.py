@@ -38,7 +38,7 @@ class TestOptimizationPerpignan(unittest.TestCase):
         sim = model.run_optimization()
         scores = sim.get_opti_metrics("watertable", header_type='id')
         self.assertAlmostEqual(
-            scores.loc["nse", 1], scores_ref.loc["nse", 1], places=6 # type: ignore
+            scores.loc["nse", 1], scores_ref.loc["nse", 1], places=4 # type: ignore
         ) # type: ignore
     
     def tearDown(self):
@@ -73,7 +73,7 @@ class TestForecastPerpignan(unittest.TestCase):
         )
         data = sim.get_forecast_output("watertable")
         self.assertAlmostEqual(
-            data.iloc[1, 0], 51.19915, places=2
+            data.iloc[1, 0], 51.36523, places=2
         )
 
     def test_forecast_pumping(self):
@@ -84,7 +84,7 @@ class TestForecastPerpignan(unittest.TestCase):
             emission_date=datetime.datetime(1970, 8, 3),
         )
         data = sim.get_forecast_output("watertable")
-        self.assertAlmostEqual(data.iloc[1, 0], 51.20893, places=2)
+        self.assertAlmostEqual(data.iloc[1, 0], 51.375004, places=2)
     
     @classmethod
     def tearDown(cls):

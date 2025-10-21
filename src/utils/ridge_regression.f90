@@ -15,6 +15,8 @@
 ! Rameau. If not, see <https://www.gnu.org/licenses/>.
 !
 module mod_ridge_regression
+    use stdlib_linalg, only: lstsq
+
     implicit none
 
     public
@@ -32,6 +34,7 @@ module mod_ridge_regression
         real, allocatable :: s(:)
     contains
         procedure :: regression
+        procedure :: regression_lstsq
         procedure :: quasi_newton_ridge
         procedure :: func
         procedure :: standardize
@@ -42,6 +45,30 @@ module mod_ridge_regression
     end type
 
 contains
+
+    subroutine regression_lstsq(self)
+        class(ridge_regression), intent(inout) :: self
+
+        real, allocatable :: X(:, :)
+        real, allocatable :: b(:)
+
+        integer :: m, n
+        integer :: i, j
+
+        m = size(self%x(1)%value) ! Dimension temporelle
+        n = size(self%x) ! Nombre de variables explicatives
+
+        allocate(X(m, n))
+        allocate(b(n))
+
+        do i = 1, m
+            do j = 1, n
+                X(i, j) = self%x(j)%value(i)
+            end do
+        end do
+
+        self%s = lstsq(X, self%y%value)
+    end subroutine 
 
     subroutine regression(self, alpha, coef)
         class(ridge_regression), intent(inout) :: self

@@ -1274,7 +1274,6 @@ contains
         integer :: ipos_area
         integer :: ipos_pump_coef
         integer :: ipos_min_flow
-        real :: r
         type(pumping_reservoir) :: pump_res
         
         real, allocatable :: riverpumping(:)
@@ -1366,14 +1365,7 @@ contains
             ridge%s(ipos_min_flow) = sum(ridge%y%value) / size(ridge%y%value)
         else
             call ridge%standardize()
-            if (.not. all(ridge%x%std == 0)) then
-                ! Not possible if infinite slope
-                if ((ipos_area > 0) .and. (ipos_pump_coef > 0)) then
-                    call ridge%k_fold_cross_validation(r)
-                else if ((ipos_area > 0) .or. (ipos_pump_coef > 0)) then
-                    call ridge%quasi_newton_ridge(0., 0., 0, r)
-                endif
-            endif
+            call ridge%regression_lstsq()
             call ridge%destandardize()
         endif
 
@@ -1405,7 +1397,6 @@ contains
         integer :: ipos_base_level
         integer :: ipos_pump_coef
         integer, allocatable :: ipos_infl_coef(:)
-        real :: r
         real, allocatable :: gwpumping(:)
         type(pumping_reservoir) :: pump_res
 
@@ -1543,17 +1534,7 @@ contains
             ridge%s(ipos_base_level) = sum(ridge%y%value) / size(ridge%y%value)
         else
             call ridge%standardize()
-
-            if (.not. all(ridge%x%std == 0)) then
-                ! Not possible if infinite slope
-                if (acoef > 1) then
-                    ! AX + BX + C or AX + BX
-                    call ridge%k_fold_cross_validation(r)
-                else if (acoef == 1) then
-                    ! AX + B or AX
-                    call ridge%quasi_newton_ridge(0., 0., 0, r)
-                endif
-            endif
+            call ridge%regression_lstsq()
             call ridge%destandardize()
         endif
 
