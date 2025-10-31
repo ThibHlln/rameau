@@ -20,6 +20,7 @@ Parameters for calculating and/or optimizing river flow in :math:`m^3.s^{-1}`.
 from __future__ import annotations
 from typing import Union
 import collections.abc
+from warnings import warn
 
 from rameau._typing import ParameterType
 from rameau.wrapper import CRiver
@@ -83,7 +84,8 @@ class RiverParameters(AbstractWrapper):
         concentration_time: ParameterType = None,
         propagation_time: ParameterType = None,
         weight: float = 1.0,
-        obslim: Union[list, tuple] = [0.0, 0.0]
+        obslim: Union[list, tuple] = [0.0, 0.0],
+        **kwargs
     ) -> None: 
         self._init_c()
 
@@ -98,6 +100,13 @@ class RiverParameters(AbstractWrapper):
         
         self.obslim = obslim
         self.weight = weight
+
+        # Change to exchange_riverflow for 0.2.0 version
+        if "minimum_riverflow" in kwargs.keys():
+            warn(
+                'minimum_riverflow is deprecated. Use exchange_riverflow instead.',
+                DeprecationWarning, stacklevel=2
+            )
 
     @property
     def obslim(self) -> list:

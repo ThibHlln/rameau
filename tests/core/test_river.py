@@ -19,6 +19,11 @@ import unittest
 from rameau.core import RiverParameters
 from rameau.core import Parameter
 
+class TestRiverDepecrated(unittest.TestCase):
+    def test_minimum_riverflow(self):
+        with self.assertWarns(DeprecationWarning):
+            RiverParameters(minimum_riverflow=5)
+
 class TestRiverParameters(unittest.TestCase):
     def setUp(self):
         ref = Parameter(value=0.3, lower=0.1, upper=0.5, opti=True, sameas=1)
