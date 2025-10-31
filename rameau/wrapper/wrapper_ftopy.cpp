@@ -145,7 +145,7 @@ template <typename T> vector<T> AbstractObject::getVector(int val_id) {
 }
 
 template <typename T> void AbstractObject::setVectorDerivedType(vector<T*> &val, int val_id) {
-    std::vector<void*> p;
+    vector<void*> p;
     p.reserve(val.size());
 
     for (auto &res : val) {
@@ -153,14 +153,14 @@ template <typename T> void AbstractObject::setVectorDerivedType(vector<T*> &val,
     }
 
     int val_len = p.size();
-    T tmp;
+    T tmp(false);
     wrapper_set_vector_derived_type(&_ptr, &_id_object, &val_len, p.data(),
         &tmp._id_object, &val_id);
 }
 
 template <typename T> vector<T*> AbstractObject::getVectorDerivedType(int val_id) {
     int val_len = 0;
-    T tmp;
+    T tmp(false); // Just to get _id_object of T - no need to allocate
     wrapper_get_vector_size_derived_type(&_ptr, &_id_object, &val_len, &tmp._id_object, &val_id);
 
     std::vector<void*> p(val_len);  // Remplace new[] / delete[]
@@ -171,7 +171,7 @@ template <typename T> vector<T*> AbstractObject::getVectorDerivedType(int val_id
     val.reserve(val_len); // Optimisation pour éviter les allocations multiples
 
     for (void *ptr : p) {
-        auto w = std::unique_ptr<T>(new T(false));
+        auto w = make_unique<T>(false);
         w->_ptr = ptr;
         val.push_back(w.release()); // Transfert de propriété
     }
