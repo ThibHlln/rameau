@@ -82,22 +82,10 @@ contains
         select case(ptr_id)
         case(0)
             allocate(ptr_sim::ptr)
-            select type (ptr)
-            type is (ptr_sim)
-                allocate(simulation::ptr%ptr)
-            end select
         case(1)
             allocate(ptr_sim::ptr)
-            select type (ptr)
-            type is (ptr_sim)
-                allocate(opti_simulation::ptr%ptr)
-            end select
         case(2)
             allocate(ptr_sim::ptr)
-            select type (ptr)
-            type is (ptr_sim)
-                allocate(forecast_simulation::ptr%ptr)
-            end select
         case(3)
             allocate(parameter::ptr)
         case(4)
@@ -193,6 +181,14 @@ contains
 
         select type(var)
         type is (ptr_sim)
+            select case(ptr_id)
+            case(0)
+                allocate(simulation::var%ptr)
+            case(1)
+                allocate(opti_simulation::var%ptr)
+            case(2)
+                allocate(forecast_simulation::var%ptr)
+            end select
             ptr = c_loc(var)
         type is (parameter)
             ptr = c_loc(var)
@@ -509,6 +505,7 @@ contains
                 var%nodata = val
             end select
         end select
+        deallocate(var)
     end subroutine
 
     subroutine wrapper_get_float(ptr, ptr_id, val, val_id) bind(c)
@@ -644,6 +641,7 @@ contains
                 val = var%nodata
             end select
         end select
+        deallocate(var)
     end subroutine
 
     subroutine wrapper_set_int(ptr, ptr_id, val, val_id) bind(c)
@@ -707,6 +705,7 @@ contains
                 var%stat = val
             end select
         end select
+        deallocate(var)
     end subroutine
 
     subroutine wrapper_get_int(ptr, ptr_id, val, val_id) bind(c)
@@ -779,6 +778,7 @@ contains
                 end select
             end select
         end select
+        deallocate(var)
     end subroutine
 
     subroutine wrapper_set_bool(ptr, ptr_id, val, val_id) bind(c)
@@ -864,6 +864,7 @@ contains
                 var%direct_pumping = val
             end select
         end select
+        deallocate(var)
     end subroutine
 
     subroutine wrapper_get_bool(ptr, ptr_id, val, val_id) bind(c)
@@ -949,6 +950,7 @@ contains
                 val = var%direct_pumping
             end select
         end select
+        deallocate(var)
     end subroutine
 
     subroutine wrapper_set_derived_type(ptr, ptr_id, val, val_ptr_id, val_id) bind(c)
@@ -1390,6 +1392,8 @@ contains
                 var%init_statesc = var_val
             end select
         end select
+        deallocate(var)
+        deallocate(var_val)
     end subroutine
 
     subroutine set_input(val, val1)
@@ -1944,6 +1948,8 @@ contains
                 val = c_loc(var_val)
             end select
         end select
+        deallocate(var)
+        deallocate(var_val)
     end subroutine
 
     subroutine wrapper_set_string(ptr, ptr_id, val_len, val, val_id) bind(c)
@@ -2029,6 +2035,7 @@ contains
                 var%message = a
             end select
         end select
+        deallocate(var)
     end subroutine
 
     subroutine wrapper_get_string(ptr, ptr_id, val_len, val, val_id) bind(c)
@@ -2110,6 +2117,7 @@ contains
                 call copy_string_ftoc(var%message, val)
             end select
         end select
+        deallocate(var)
     end subroutine
 
     subroutine wrapper_get_string_size(ptr, ptr_id, val_len, val_id) bind(c)
@@ -2189,6 +2197,7 @@ contains
                 val_len = len(var%message)
             end select
         end select
+        deallocate(var)
     end subroutine
 
     subroutine wrapper_set_vector_int(ptr, ptr_id, val_len, val, val_id) bind(c)
@@ -2231,6 +2240,7 @@ contains
                 var%selected_watersheds = val
             end select
         end select
+        deallocate(var)
     end subroutine
 
     subroutine wrapper_set_vector_float(ptr, ptr_id, val_len, val, val_id) bind(c)
@@ -2312,6 +2322,7 @@ contains
                 var%obslim = val
             end select
         end select
+        deallocate(var)
     end subroutine
 
     subroutine wrapper_set_vector_derived_type(ptr, ptr_id, val_len, val, val_ptr_id, val_id) bind(c)
@@ -2474,6 +2485,8 @@ contains
                 end select
             end select
         end select
+        deallocate(var)
+        deallocate(var_val)
     end subroutine
 
     subroutine wrapper_set_array_float(ptr, ptr_id, val_len, val, val_id) bind(c)
@@ -2507,6 +2520,7 @@ contains
                 var%nwatershed = val_len(2)
             end select
         end select
+        deallocate(var)
     end subroutine
 
     subroutine wrapper_get_vector_int(ptr, ptr_id, val_len, val, val_id) bind(c)
@@ -2549,6 +2563,7 @@ contains
                 endif
             end select
         end select
+        deallocate(var)
     end subroutine
 
     subroutine wrapper_get_vector_float(ptr, ptr_id, val_len, val, val_id) bind(c)
@@ -2611,6 +2626,7 @@ contains
                 endif
             end select
         end select
+        deallocate(var)
     end subroutine
 
     subroutine wrapper_get_vector_derived_type(ptr, ptr_id, val_len, val, val_ptr_id, val_id) bind(c)
@@ -2845,6 +2861,8 @@ contains
                 end select
             end select
         end select
+        deallocate(var)
+        deallocate(var_val)
     end subroutine
 
     subroutine wrapper_get_vector_size_int(ptr, ptr_id, val_len, val_id) bind(c)
@@ -2888,6 +2906,7 @@ contains
                 endif
             end select
         end select
+        deallocate(var)
     end subroutine
 
     subroutine wrapper_get_vector_size_float(ptr, ptr_id, val_len, val_id) bind(c)
@@ -2947,6 +2966,7 @@ contains
                 val_len = 2
             end select
         end select
+        deallocate(var)
     end subroutine
 
     subroutine wrapper_get_vector_size_derived_type(ptr, ptr_id, val_len, val_ptr_id, val_id) bind(c)
@@ -3100,6 +3120,8 @@ contains
                 end select
             end select
         end select
+        deallocate(var)
+        deallocate(var_val)
     end subroutine
 
     subroutine wrapper_get_array_float(ptr, ptr_id, val_len, val, val_id) bind(c)
@@ -3130,6 +3152,7 @@ contains
                 endif
             end select
         end select
+        deallocate(var)
     end subroutine
 
     subroutine wrapper_get_array_size_float(ptr, ptr_id, val_len, val_id) bind(c)
@@ -3161,5 +3184,6 @@ contains
                 endif
             end select
         end select
+        deallocate(var)
     end subroutine
 end module

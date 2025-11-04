@@ -1,5 +1,13 @@
 # Release notes
 
+## [0.2.1] 2025-11-03
+
+### Added
+- Add warning for depecrated minimum_riverflow keyword argument
+
+### Fixed
+- Fix leak memories in fortran/c++/python wrappers.
+
 ## [0.2.0] 2025-10-17
 
 ### Added
