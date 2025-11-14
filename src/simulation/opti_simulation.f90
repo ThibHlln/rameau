@@ -1192,6 +1192,13 @@ contains
             nprop => self%watershed_tree%tsizes%nmax_prop &
         )
 
+        if (watershed%gw%direct_pumping) then
+            ! Update area_corr since used in transfer_function
+            ! when pumping occurs directly in the GW reservoir
+            watershed%river%area_corr = watershed%river%area%value * &
+                watershed%correction%area%value
+        endif
+
         do i = istart, iend
             if (.not. watershed%is_confluence) then
                 call self%production_function(i, ibas)
