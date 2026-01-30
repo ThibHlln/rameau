@@ -1369,6 +1369,9 @@ contains
                 endif
 
                 var%inputc = var_val
+                var%inputc%nwatershed = var%watershed_tree%nwatershed
+                call var%inputc%check_watershed_size(var%error)
+                if (allocated(var%error)) return
 
                 call var%inputc%check_required_field(var%error)
                 if (allocated(var%error)) return
@@ -2505,19 +2508,23 @@ contains
             select case(val_id)
             case(0)
                 if (allocated(var%data)) deallocate(var%data)
-                allocate(var%data(val_len(1), val_len(2)))
-                var%data = val
-                var%nwatershed = val_len(2)
-                var%ntimestep = val_len(1)
+                if (val_len(2) > 0) then
+                    allocate(var%data(val_len(1), val_len(2)))
+                    var%data = val
+                    var%nwatershed = val_len(2)
+                    var%ntimestep = val_len(1)
+                endif
             end select
         type is (output)
             call c_f_pointer(ptr, var)
             select case(val_id)
             case(0)
                 if (allocated(var%data)) deallocate(var%data)
-                allocate(var%data(val_len(1), val_len(2)))
-                var%data = val
-                var%nwatershed = val_len(2)
+                if (val_len(2) > 0) then
+                    allocate(var%data(val_len(1), val_len(2)))
+                    var%data = val
+                    var%nwatershed = val_len(2)
+                endif
             end select
         end select
         deallocate(var)

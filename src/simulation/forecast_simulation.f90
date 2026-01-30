@@ -169,7 +169,7 @@ contains
         call inputc%adjust_observation_size()
 
         ! Inputc2 : data and dates only for forecast scope.
-        call inputc2%init(inputc%fmt)
+        call inputc2%init(inputc%fmt, nwat)
         call inputc2%rainfall%allocate_from_integer( &
             self%fcast%ntimestep, nwat &
         )

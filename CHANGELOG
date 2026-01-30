@@ -1,9 +1,15 @@
 # Release notes
 
+## [unreleased]
+
+### Fixed
+- Column number consistency with watershed number is now check
+in non-meteorological data.
+
 ## [0.2.1] 2025-11-03
 
 ### Added
-- Add warning for depecrated minimum_riverflow keyword argument
+- Add warning for depecrated `minimum_riverflow` keyword argument
 
 ### Fixed
 - Fix leak memories in fortran/c++/python wrappers.

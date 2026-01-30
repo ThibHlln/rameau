@@ -135,7 +135,7 @@ contains
         self%watershed_tree = bas%watershed_tree
 
         ! Init inputc and load from files
-        call self%inputc%init(com%input_fmt)
+        call self%inputc%init(com%input_fmt, self%watershed_tree%nwatershed)
         call self%inputc%read_meteo_from_files(com%filenames, error)
         if (allocated(error)) return
         call self%inputc%read_observation_from_files(com%filenames, error)
@@ -145,6 +145,9 @@ contains
         if (allocated(error)) return
 
         call self%inputc%check_meteo_size(error)
+        if (allocated(error)) return
+
+        call self%inputc%check_watershed_size(error)
         if (allocated(error)) return
 
         ! Init river time delay

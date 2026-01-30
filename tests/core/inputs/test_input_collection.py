@@ -183,7 +183,7 @@ class TestFromFilesInputCollection(unittest.TestCase):
                 )
             )
             np.testing.assert_almost_equal(data.data, foo.rainfall.data, decimal=6)
-    
+
     def test_format_1(self):
         fmt = [
             "%d/%m/%Y",

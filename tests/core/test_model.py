@@ -14,7 +14,6 @@
 # You should have received a copy of the GNU General Public License along with
 # Rameau. If not, see <https://www.gnu.org/licenses/>.
 #
-from tracemalloc import start
 import unittest
 
 import os
@@ -58,11 +57,15 @@ from rameau.core.settings import (
 from rameau.core.states import StatesCollection
 
 txt_test_from_toml = """[files]
-pet = "pet"
-rainfall = "rainfall"
+pet = "my_data"
+rainfall = "my_data"
 tree = "tree"
 temperature = " "
-groundwaterinfluence.1 = "gwinf"
+groundwaterobs = "my_data"
+riverobs = "my_data"
+riverpumping = "my_data"
+groundwaterpumping = "my_data"
+groundwaterinfluence.1 = "my_data"
 [optimization]
 maxit = 250
 starting_date = 1989-01-01
@@ -103,7 +106,7 @@ tree = ""
 riverobs = ""
 riverpumping = ""
 groundwaterobs = ""
-groundwaterpumping = ""
+groundwaterpumping = "gwpump"
 states = ""
 groundwaterinfluence.1 = "gwinf"
 [input_format]
@@ -369,11 +372,13 @@ class TestSimulation(unittest.TestCase):
         cls.ref2 = Parameter(value=0.3, lower=0.1, upper=0.3)
         inputs = InputCollection(
             rainfall=cls.data, pet=cls.data,
-            riverobs=cls.data, dates=cls.dates,
-            groundwaterinfluences=[cls.data]
+            groundwaterpumping=cls.data,
+            groundwaterinfluences=[cls.data],
+            riverobs=cls.data, dates=cls.dates
         )
         inputs.file_paths.rainfall = 'foo/f o o/féo'
         inputs.file_paths.groundwaterinfluences = ["gwinf"]
+        inputs.file_paths.groundwaterpumping = "gwpump"
         watershed_keys = {
             "river": RiverParameters(area=cls.ref),
             "thornthwaite_reservoir": ThornthwaiteReservoir(capacity=cls.ref2),
@@ -565,6 +570,14 @@ class TestSimulation(unittest.TestCase):
         df = self.model.get_input("snow")
         self.assertIsInstance(df, pd.DataFrame)
 
+    def test_get_input_groundwaterpumping(self):
+        df = self.model.get_input("groundwaterpumping")
+        np.testing.assert_almost_equal(
+            self.model.inputs.groundwaterpumping.data, self.data, decimal=6
+        )
+        np.testing.assert_almost_equal(df.values, self.data, decimal=6)
+        np.testing.assert_equal(df.index.values, self.dates.values)
+
     def test_to_toml(self):
         self.maxDiff = None
         with tempfile.TemporaryDirectory() as tmpdirname:
@@ -704,10 +717,18 @@ class TestModelFromToml(unittest.TestCase):
         self.data = np.random.random((5000, 1))
         inputs = InputCollection(
             rainfall=self.data, pet=self.data,
+            riverobs=self.data, groundwaterobs=self.data,
+            riverpumping=self.data, 
+            groundwaterpumping=self.data,
+            groundwaterinfluences=[self.data]
         )
         inputs.file_paths = FilePaths(
-            rainfall='rainfall', pet='pet', tree='tree',
-            groundwaterinfluences=['gwinf']
+            rainfall='my_data', pet='my_data', tree='tree',
+            riverobs='my_data',
+            groundwaterobs='my_data',
+            riverpumping="my_data",
+            groundwaterpumping="my_data",
+            groundwaterinfluences=['my_data']
         )
         self.model_ref = Model(
             tree=Tree(
@@ -719,11 +740,10 @@ class TestModelFromToml(unittest.TestCase):
                 scope = datetime.timedelta(days=6)
             )
         )
-        for txt in ["rainfall", "pet", "gwinf"]:
-            fname = self.tmpdirname + f'/{txt}'
-            with open(fname , 'w') as f:
-                f.write("Header\n")
-                np.savetxt(f, self.data)
+        fname = self.tmpdirname + '/my_data'
+        with open(fname , 'w') as f:
+            f.write("Header\n")
+            np.savetxt(f, self.data)
         fname = self.tmpdirname + '/tree'
         self.model_ref.tree.to_csv(fname)
         os.chdir(self.tmpdirname)
@@ -734,15 +754,50 @@ class TestModelFromToml(unittest.TestCase):
             f.write(txt_test_from_toml)
         model = Model.from_toml('toml_ref.toml')
 
+        # Test settings
         self.assertEqual(model.optimization_settings,  self.model_ref.optimization_settings)
         self.assertEqual(model.forecast_settings,  self.model_ref.forecast_settings)
         self.assertEqual(model.simulation_settings,  self.model_ref.simulation_settings)
         self.assertEqual(model.init_states,  self.model_ref.init_states)
         self.assertEqual(model.inputs.file_paths,  self.model_ref.inputs.file_paths)
-        np.testing.assert_almost_equal(model.inputs.rainfall.data,  self.model_ref.inputs.rainfall.data, decimal=6)
+    
+        # Test inputs
+        inputs = [
+            "rainfall", "pet", "groundwaterpumping", "riverpumping",
+            "groundwaterobs", "riverobs"
+        ]
+        for input in inputs:
+            with self.subTest(input):
+                np.testing.assert_almost_equal(
+                    getattr(model.inputs, input).data,
+                    getattr(self.model_ref.inputs, input).data,
+                    decimal=6
+                )
         for key in Watershed._computed_attributes:
             with self.subTest(key):
-                self.assertEqual(model.tree.watersheds[0][key], self.model_ref.tree.watersheds[0][key])
+                self.assertEqual(
+                    model.tree.watersheds[0][key],
+                    self.model_ref.tree.watersheds[0][key]
+                )
+    
+    def test_nwatersheds_inputs(self):
+        fname = self.tmpdirname + '/my_data'
+        fname1 = self.tmpdirname + '/my_data1'
+        with open(fname , 'r') as f:
+            with open(fname1, 'w') as f1:
+                for i, line in enumerate(f):
+                    if i == 1:
+                        line = " \n"
+                    f1.write(line)
+        toto = txt_test_from_toml.replace(
+            'riverobs = "my_data"',
+            'riverobs = "my_data1"'
+        )
+        fname = 'toml_ref.toml'
+        with open(fname , 'w') as f:
+            f.write(toto)
+        with self.assertRaises(RuntimeError):
+            _ = Model.from_toml('toml_ref.toml')
     
     def test_depecrated_key(self):
         txt = txt_test_from_toml + (
@@ -751,7 +806,7 @@ class TestModelFromToml(unittest.TestCase):
         fname = 'toml_ref.toml'
         with open(fname , 'w') as f:
             f.write(txt)
-        model = Model.from_toml('toml_ref.toml')
+        _ = Model.from_toml('toml_ref.toml')
 
     def test_no_tree_file(self):
         self.model_ref.inputs.file_paths.tree = ""

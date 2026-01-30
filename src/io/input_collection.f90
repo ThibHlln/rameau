@@ -54,6 +54,7 @@ module mod_input_collection
         procedure :: check_meteo_size
         procedure :: adjust_observation_size
         procedure :: apply_meteo_weights
+        procedure :: check_watershed_size
         procedure, private, pass(this) :: add
         generic, public :: operator(+) => add
         procedure, private, pass(this) :: copy
@@ -215,11 +216,13 @@ contains
         end associate
     end subroutine
 
-    subroutine init_input_collection(self, input_fmt)
+    subroutine init_input_collection(self, input_fmt, nwatershed)
         class(input_collection), intent(inout) :: self
         type(input_format), intent(in) :: input_fmt
+        type(integer), intent(in) :: nwatershed
 
         self%fmt = input_fmt
+        self%nwatershed = nwatershed
 
         call self%allocate_all_meteo_inputs()
     end subroutine
@@ -558,6 +561,56 @@ contains
         if (any(mask)) then
             call make_error(error, trim(label))
             return
+        endif
+    end subroutine
+
+    subroutine check_watershed_size(self, error)
+        class(input_collection), intent(inout) :: self
+        type(toml_error), allocatable, intent(out) :: error
+
+        integer :: i
+        character(len=256) :: label
+
+        write(label, *) 'Columns number does not correspond to watersheds number in'
+
+        if (allocated(self%riverobs%data)) then
+            if (size(self%riverobs%data, 2) /= self%nwatershed) then
+                call make_error(error, trim(label)//" riverobs file")
+                return
+            endif
+        endif
+
+        if (allocated(self%groundwaterobs%data)) then
+            if (size(self%groundwaterobs%data, 2) /= self%nwatershed) then
+                call make_error(error, trim(label)//" groundwaterobs file")
+                return
+            endif
+        endif
+
+        if (allocated(self%riverpumping%data)) then
+            if (size(self%riverpumping%data, 2) /= self%nwatershed) then
+                call make_error(error, trim(label)//" riverpumping file")
+                return
+            endif
+        endif
+
+        if (allocated(self%groundwaterpumping%data)) then
+            if (size(self%groundwaterpumping%data, 2) /= self%nwatershed) then
+                call make_error(error, trim(label)//" groundwaterpumping file")
+                return
+            endif
+        endif
+
+        if (allocated(self%gwinfluence)) then
+            do i = 1, size(self%gwinfluence)
+                if (allocated(self%gwinfluence(i)%data)) then
+                    if (size(self%gwinfluence(i)%data, 2) /= self%nwatershed) then
+                        call make_error(error, &
+                            trim(label)//"groundwaterinfluence file")
+                        return
+                    endif
+                endif
+            enddo
         endif
     end subroutine
 
