@@ -638,9 +638,9 @@ class TestSimulation(unittest.TestCase):
             
     def test_simulation_write_outputs(self):
         with tempfile.TemporaryDirectory() as tmpdirname:
-            sim = self.model.run_simulation()
+            sim = self.model.run_simulation(name="foé")
             sim.write_outputs(tmpdirname)
-            self.assertTrue(os.path.exists(f"{tmpdirname}/outputs-foo"))
+            self.assertTrue(os.path.exists(f"{tmpdirname}/outputs-foé"))
 
     def test_optimization_write_outputs(self):
         with tempfile.TemporaryDirectory() as tmpdirname:
