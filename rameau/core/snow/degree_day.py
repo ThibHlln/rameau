@@ -32,11 +32,11 @@ class DegreeDayParameters(AbstractWrapper):
     
     Parameters
     ----------
-    coefficient : `dict` or `Parameter`, optional
+    coefficient : `dict` or `~rameau.core.Parameter`, optional
         Amount of melt that occurs per positive degree day
         (mm/°C/day)
 
-    temperature : `dict` or `Parameter`, optional
+    temperature : `dict` or `~rameau.core.Parameter`, optional
         Temperature threshold above which all rainfall is assumed to fall
         as snow (°C).
 

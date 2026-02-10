@@ -32,13 +32,13 @@ class SnowCorrectionParameters(AbstractWrapper):
     
     Parameters
     ----------
-    pet : `dict` or `Parameter`, optional
+    pet : `dict` or `~rameau.core.Parameter`, optional
         Correction factor on |PET| used for snow sublimation (%).
 
-    rainfall : `dict` or `Parameter`, optional
+    rainfall : `dict` or `~rameau.core.Parameter`, optional
         Correction factor for snow melting by rain calories (%).
 
-    temperature : `dict` or `Parameter`, optional
+    temperature : `dict` or `~rameau.core.Parameter`, optional
         Temperature correction term (°C). Corrects any discrepancy affecting
         the model input temperature.
     

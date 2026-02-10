@@ -32,7 +32,7 @@ class _AbstractDescriptor():
 
 class _BoolDescriptor(_AbstractDescriptor):
     """
-    Bool descriptor.
+    `bool`.
     """
     def __init__(self, id, doc=None) -> None:
         super().__init__(id, bool, doc=doc)
@@ -46,7 +46,7 @@ class _BoolDescriptor(_AbstractDescriptor):
 
 class _FloatDescriptor(_AbstractDescriptor):
     """
-    Float descriptor.
+    `float`.
     """
     def __init__(self, id, doc=None) -> None:
         super().__init__(id, float, doc=doc)
@@ -59,7 +59,7 @@ class _FloatDescriptor(_AbstractDescriptor):
 
 class _IntDescriptor(_AbstractDescriptor):
     """
-    Integer descriptor.
+    `int`.
     """
     def __init__(self, id, doc=None) -> None:
         super().__init__(id, int, doc=doc)
@@ -72,7 +72,7 @@ class _IntDescriptor(_AbstractDescriptor):
 
 class _GetDerivedTypeDecriptor(_AbstractDescriptor):
     """
-    Read only derived type descriptor
+    Read only derived type.
     """
     def __init__(self, id, obj, doc=None) -> None:
         super().__init__(id, obj, doc=doc)
@@ -86,7 +86,7 @@ class _GetDerivedTypeDecriptor(_AbstractDescriptor):
 
 class _DerivedTypeDecriptor(_GetDerivedTypeDecriptor):
     """
-    Derived type descriptor.
+    Derived type.
     """
     def __set__(self, instance, value):
         meth = getattr(instance._m, f"set{self._obj.__name__}")
@@ -94,7 +94,7 @@ class _DerivedTypeDecriptor(_GetDerivedTypeDecriptor):
 
 class _StrDescriptor(_AbstractDescriptor):
     """
-    Str descriptor.
+    `str`.
     """
     def __init__(self, id, doc=None) -> None:
         super().__init__(id, str, doc=doc)
@@ -107,7 +107,7 @@ class _StrDescriptor(_AbstractDescriptor):
 
 class _TimedeltaDescriptor(_AbstractDescriptor):
     """
-    Str descriptor.
+    `str`.
     """
     def __init__(self, id, doc=None) -> None:
         super().__init__(id, datetime.timedelta, doc=doc)
@@ -121,7 +121,7 @@ class _TimedeltaDescriptor(_AbstractDescriptor):
 
 class _DatetimeDescriptor(_AbstractDescriptor):
     """
-    Datetime descriptor.
+    datetime.
     """
     def __init__(self, id, doc=None) -> None:
         super().__init__(id, datetime.datetime, doc=doc)
@@ -150,7 +150,7 @@ class _DatetimeDescriptor(_AbstractDescriptor):
 
 class _VectorDescriptor(_AbstractDescriptor):
     """
-    Vector descriptor.
+    `list`.
     """
     def __init__(self, id, obj, doc=None) -> None:
         super().__init__(id, list, doc=doc)
@@ -170,7 +170,7 @@ class _VectorDescriptor(_AbstractDescriptor):
 
 class _VectorDerivedTypeDescriptor(_AbstractDescriptor):
     """
-    Derived Type Vector descriptor.
+    Derived type list.
     """
     def __init__(self, id, obj, doc=None) -> None:
         super().__init__(id, obj, doc=doc)

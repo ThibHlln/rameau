@@ -32,19 +32,19 @@ class OutputSettings(AbstractWrapper):
     Parameters
     ----------
     budget: `bool`, optional
-        Write budget csv files.
+        Write budget csv files. Default is False.
 
     metrics: `bool`, optional
-        Write metrics csv files.
+        Write metrics csv files. Default is True.
 
     parameters: `bool`, optional
-        Write parameters csv files.
+        Write parameters csv files. Default is True.
 
     states: `bool`, optional
-        Write states csv files.
+        Write states csv files. Default is True.
 
     toml: `bool`, optional
-        Write toml parameter file.
+        Write toml parameter file. Default is True.
 
     Returns
     -------
@@ -60,13 +60,13 @@ class OutputSettings(AbstractWrapper):
     toml: bool = _BoolDescriptor(4) # type: ignore
 
     def __init__(
-            self,
-            budget: bool = False,
-            metrics: bool = True,
-            parameters: bool = True,
-            states: bool = True,
-            toml: bool = True
-        ) -> None: 
+        self,
+        budget: bool = False,
+        metrics: bool = True,
+        parameters: bool = True,
+        states: bool = True,
+        toml: bool = True
+    ) -> None: 
         self._init_c()
 
         self.budget = budget

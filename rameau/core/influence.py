@@ -15,7 +15,7 @@
 # Rameau. If not, see <https://www.gnu.org/licenses/>.
 #
 """
-Pumping parameters.
+Influence parameters.
 """
 
 from typing import Union, Sequence
@@ -31,7 +31,7 @@ class Influence(AbstractWrapper):
     
     Parameters
     ----------
-    groundwater: `dict` or `PumpingReservoir`, optional
+    groundwater: `dict` or `~rameau.core.pumping.PumpingReservoir`, optional
     """
     _computed_attributes = "groundwater",
     _c_class = CInfluence

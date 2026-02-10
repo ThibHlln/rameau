@@ -35,6 +35,7 @@ from rameau.core.settings import (
     OutputSettings
 )
 from rameau.core.inputs import InputCollection
+from rameau.core import states
 from rameau.core.states import StatesCollection, States
 from rameau.core.tree import Tree
 from rameau.core.simulation import (
@@ -85,10 +86,10 @@ class Model(AbstractWrapper):
     tree: `dict` or `Tree`
         Watershed connection tree.
 
-    inputs: `dict` or `InputCollection`
+    inputs: `dict` or `inputs.InputCollection`
         Model input data.
 
-    init_states: `dict` or `StatesCollection`, optional
+    init_states: `dict` or `states.StatesCollection`, optional
         Model initial states.
 
     simulation_settings: `dict` or `SimulationSettings`, optional
@@ -113,7 +114,7 @@ class Model(AbstractWrapper):
 
     Examples
     --------
-    Constructing model from `Tree` and `InputCollection`.
+    Constructing model from `Tree` and `inputs.InputCollection`.
 
     >>> data = np.array([0.1, 0.2, 0.3])
     >>> model = rm.Model(
@@ -159,7 +160,7 @@ class Model(AbstractWrapper):
         0, OutputSettings, "Settings related to simulation outputs."
     ) #type: ignore
     init_states: StatesCollection = _DerivedTypeDecriptor(
-        0, StatesCollection, "Model initial states."
+        0, states.StatesCollection, "Model initial states."
     ) #type: ignore
 
     def __init__(
@@ -223,7 +224,7 @@ class Model(AbstractWrapper):
 
         Returns
         -------
-        `Simulation`
+        `simulation.Simulation`
         """
         kwargs2 = {}
         for key in SimulationSettings._computed_attributes:
@@ -264,7 +265,7 @@ class Model(AbstractWrapper):
 
         Returns
         -------
-        `Simulation`
+        `simulation.Simulation`
         """
         attrs = {
             "name":name, "starting_date":starting_date,
@@ -323,7 +324,7 @@ class Model(AbstractWrapper):
         river_objective_function: `str`, optional
             The objective function to use to compare the observed and
             predicted river flow.
-            See `OptimizationSettings.objective_function` for details.
+            See `OptimizationSettings.river_objective_function` for details.
 
         selected_watersheds: `list` or `int`, optional
             The indices of the watersheds to consider in the
@@ -338,7 +339,7 @@ class Model(AbstractWrapper):
 
         Returns
         -------
-        `OptiSimulation`
+        `simulation.OptiSimulation`
         """
         attrs = {
             "maxit":maxit, "starting_date":starting_date,
@@ -390,7 +391,7 @@ class Model(AbstractWrapper):
             The duration for which to run the forecast. If not provided,
             set to one day.
 
-        year_members: `list` or `ìnt`, optional
+        year_members: `list` or `int`, optional
             The years to consider to form the forecast ensemble members.
             If not provided, all years in record are considered.
 
@@ -420,7 +421,7 @@ class Model(AbstractWrapper):
 
         Returns
         -------
-        `ForecastSimulation`
+        `simulation.ForecastSimulation`
         """
         attrs = {
             "emission_date":emission_date, "scope":scope,
@@ -556,7 +557,7 @@ class Model(AbstractWrapper):
 
         Returns
         -------
-        `InputCollection`
+        `inputs.InputCollection`
         """
         return self._m.getInputs()
     

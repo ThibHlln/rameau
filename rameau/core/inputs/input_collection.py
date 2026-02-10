@@ -55,7 +55,7 @@ class InputCollection(AbstractWrapper):
     rainfall: `numpy.ndarray`, `Input` or `pandas.DataFrame`
         Rainfall time series (mm).
 
-    pet: `ndarray`, `Input` or `DataFrame`
+    pet: `numpy.ndarray`, `Input` or `pandas.DataFrame`
         |PET| time series (mm).
 
     temperature: `numpy.ndarray`, `Input` or `pandas.DataFrame`, optional

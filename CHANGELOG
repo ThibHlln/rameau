@@ -5,6 +5,8 @@
 ### Fixed
 - Column number consistency with watershed number is now check
 in non-meteorological data.
+- Add missing parameter values in output csv text file.
+- Fix some mistakes in the documentation
 
 ## [0.2.1] 2025-11-03
 

@@ -91,6 +91,8 @@ Parameters
 
    pumping.PumpingReservoir
 
+   Influence
+
 Simulation
 ==========
 

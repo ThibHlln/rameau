@@ -86,7 +86,7 @@ The total river flow |Q| at time :math:`t` at the outlet of the watershed is
 
 .. math::
 
-    Q(t) = \max \left (F_{A}A\frac{q_l(t - t_c)}{86.4} + \sum_{j=1}^{n}Q_j(t-t_p) + Q_p, Q_e \right )
+    Q(t) = F_{A}A\frac{q_l(t - t_c)}{86.4} + \sum_{j=1}^{n}Q_j(t-t_p) + Q_p + Q_e
 
 with |ql| (mm) the local simulated river flow related to the rainfall
 reaching the elementary drainage area of the watershed and |Qp|

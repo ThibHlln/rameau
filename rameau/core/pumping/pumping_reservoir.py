@@ -32,13 +32,13 @@ class PumpingReservoir(AbstractWrapper):
     
     Parameters
     ----------
-    coefficient: `dict` or `Parameter`, optional
+    coefficient: `dict` or `~rameau.core.Parameter`, optional
         Fraction of the pumping rate that will be applied (-).
 
-    halflife_rise: `dict` or `Parameter`, optional
+    halflife_rise: `dict` or `~rameau.core.Parameter`, optional
         Halflife time of the falling pumping (time step).
 
-    halflife_fall: `dict` or `Parameter`, optional
+    halflife_fall: `dict` or `~rameau.core.Parameter`, optional
         Halflife time of the rising pumping (time step).
 
     Returns

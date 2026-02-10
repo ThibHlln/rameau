@@ -62,10 +62,12 @@ class ProgressiveReservoir(AbstractWrapper):
 
     Now we introduce 150 mm of rainfall and 10 mm of |PET| and we produce
     effective rainfall and |AET|:
+
     >>> sw.production(150, 10)
     {'effective_rainfall':30.178375244140625, 'aet':10.0, 'unsatisfied_pet':0.0}
 
     Look how the reservoir level h has changed:
+
     >>> sw.h
     109.82162475585938
     """

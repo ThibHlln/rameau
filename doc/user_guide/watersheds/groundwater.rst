@@ -93,6 +93,10 @@ follows:
 
 with |A| (km²) the watershed area and |Deltat| (s) the time step duration.
 
+Default value is False. This option should be used only in specific cases, e.g.
+for accounting for all the groundwater pumping over the simulated watershed (if
+knwon), or for karstic spring.
+
 .. code-block:: toml
 
     [watershed.1]

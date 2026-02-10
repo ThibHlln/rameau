@@ -144,7 +144,7 @@ Maximum snow retention
 
 The maximum snow retention of the snow pack |rm| (%).
 
-Could be optimised. Default value is 5%.
+Should be optimised. Default value is 5%.
 
 .. code-block:: toml
 

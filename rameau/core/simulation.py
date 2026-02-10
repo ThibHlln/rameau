@@ -417,7 +417,7 @@ class Simulation():
 
         Returns
         -------
-        `StatesCollection`
+        `~rameau.core.states.StatesCollection`
         """
         return self._m.getStates(timestep)
 
@@ -432,7 +432,7 @@ class Simulation():
 
         Parameters
         ----------
-        states: `StatesCollection`
+        states: `~rameau.core.states.StatesCollection`
             Simulation states to apply.
 
         timestep: `int`
@@ -446,6 +446,7 @@ class Simulation():
     @property
     @wrap_property(StatesCollection)
     def final_states(self) -> StatesCollection:
+        """ Simulation final states."""
         return self._m.getOutputs().getFinalStates()
 
     def to_toml(self, path: str) -> None:
@@ -478,21 +479,23 @@ class Simulation():
         return path, output_opt
 
     def write_outputs(
-            self,
-            path: str = '.',
-            **kwargs
+        self,
+        path: str = '.',
+        **kwargs
     ) -> None:
         """
         Dump the simulation outputs to a directory.
 
-        Additional keyword arguments are `OutputSettings` properties.
+        Additional keyword arguments are `~rameau.core.settings.OutputSettings`
+        properties.
 
         Parameters
         ----------
         path: `str`, optional
             Output directory of csv files. Default to current directory.
         
-        kwargs: 
+        kwargs: `dict`, optional
+            Keywords related to the output types 
         """
         path, output_opt = self._prepare_write_output(path, kwargs)
         err = self._m.write_outputs(
@@ -519,6 +522,18 @@ class OptiSimulation(Simulation):
         variable: Literal["riverflow", "watertable"] = 'riverflow',
         header_type: Literal["id", "name"] = "name"
     ) -> pd.DataFrame:
+        """Get the metrics computed over the optimization time period.
+
+        Parameters
+        ----------
+        header_type: `str`, optional
+            Whether to use the watershed identifiers or names as
+            dataframe header.
+
+        Returns
+        -------
+        `pandas.DataFrame`
+        """
 
         _check_literal(variable, ["riverflow", "watertable"])
         _check_literal(header_type, ["id", "name"])
@@ -579,6 +594,23 @@ class ForecastSimulation(OptiSimulation):
         variable: Literal["riverflow", "watertable"] = 'riverflow',
         header_type: Literal["id", "name"] = "name"
     ) -> pd.DataFrame:
+        """Get a given output variable.
+
+        Parameters
+        ----------
+        variable: `str`, optional
+            Which output variable to return as a dataframe. The options
+            are *riverflow* or *watertable*. By default, *riverflow* is
+            returned.
+
+        header_type: `str`, optional
+            Whether to use the watershed identifiers or names as
+            dataframe header.
+
+        Returns
+        -------
+        `pandas.DataFrame`
+        """
 
         _check_literal(variable, ["riverflow", "watertable"])
         _check_literal(header_type, ["id", "name"])
@@ -617,10 +649,11 @@ class ForecastSimulation(OptiSimulation):
             return pd.DataFrame()
 
     def get_output(
-            self,
-            variable: Literal["riverflow", "watertable"] = 'riverflow',
-            header_type: Literal["id", "name"] = "name"
-        ) -> pd.DataFrame:
+        self,
+        variable: Literal["riverflow", "watertable"] = 'riverflow',
+        header_type: Literal["id", "name"] = "name"
+    ) -> pd.DataFrame:
+        """This method overrides `Simulation.get_output`"""
 
         _check_literal(variable, ["riverflow", "watertable"])
         _check_literal(header_type, ["id", "name"])

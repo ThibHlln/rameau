@@ -50,14 +50,14 @@ class GroundwaterParameters(AbstractWrapper):
     storage: `dict` or `StorageParameters`, optional
         Parameters linked to the storage coefficient calculation.
     
-    base_level: `dict` or `Parameter`, optional
+    base_level: `dict` or `~rameau.core.Parameter`, optional
         Groundwater base level (m NGF).
 
     weight: `float`, optional
         Weight given to groundwater level during the model optimisation.
         A value of zero means no groundwater level optimisation.
 
-    obslim: `[float, float]`, optional
+    obslim: [`float`, `float`], optional
         Bounds applied to the observed groundwater level during the
         model optimisation.
 
@@ -71,7 +71,7 @@ class GroundwaterParameters(AbstractWrapper):
         are directly converted in mm and withdrawn from the groundwater
         reserved corresponding to the observed_reservoir index. The
         conversion from m3/s to mm is done using the watershed drainage
-        area (see `RiverParameters.area`).
+        area (see `~rameau.core.RiverParameters.area`).
     
     Returns
     -------

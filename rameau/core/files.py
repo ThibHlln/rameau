@@ -58,7 +58,7 @@ class FilePaths(AbstractWrapper):
     states : `str`, optional
         Path to model states file.
     
-    groundwaterinfluences : list, optional
+    groundwaterinfluences : `list`, optional
         List of paths to groundwater level influence data files.
 
     Returns
@@ -114,6 +114,7 @@ class FilePaths(AbstractWrapper):
     
     @property
     def groundwaterinfluences(self) -> Sequence[str]:
+        """Groundwater influences"""
         data = self._m.getVectorArrayString(0)
         return [v.getString(0) for v in data]
 

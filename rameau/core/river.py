@@ -56,7 +56,7 @@ class RiverParameters(AbstractWrapper):
         Weight given to river flow during the model optimization. A value
         of zero means no river flow optimisation.
 
-    obslim : `[float, float]`, optional
+    obslim : [`float`, `float`], optional
         Bounds applied to the observed river flow during the model optimisation.
 
     Returns

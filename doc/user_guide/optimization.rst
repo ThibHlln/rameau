@@ -44,25 +44,23 @@ Regression for riverflow
 
 During an optimisation procedure, one can estimate at most three parameters
 using a regression procedure: the drainage area, the minimum river flow, and the
-pumping river coefficient. This procedure is a ridge regression solved using a
-Cholesky decomposition and a k-fold cross validation.
+pumping river coefficient. The regression is achieved by using a least square
+minimisation algorithm provided by the `fortran standard library <https://stdlib.fortran-lang.org/>`__.
 
 The regression procedure tries to explain the relationship between the observed
-river flow time series :math:`Q_o`(in :math:`\mathrm{m^3.s^{-1}}`) with the
+river flow time series :math:`Q_o` (in :math:`\mathrm{m^3.s^{-1}}`) with the
 simulated flow directly at model reservoir outlets (:math:`Q_w` in
 :math:`\mathrm{mm}`) and, possibly, with the river pumping time series.
 
 During an optimisation iteration run, once the calculation of |ql| is
-done, the following equation is solved through an iterative ridge 
-regression procedure:
+done, the following equation is solved through a regression procedure:
 
 .. math::
   :label: eq:reg_rivflow
 
   Q_o = Aq_w + C_p^rQ_p + Q_e
 
-If no pumping data are provided, Equation :eq:`eq:reg_rivflow` is solved by
-linear regression. The result of the regression gives access to |A|,
+The result of the regression gives access to |A|,
 :math:`C_p^r` and |Qe|. To enable the estimation of these variables
 by regression, the user needs to set the key ``opti`` to true for theses
 parameters:
@@ -84,15 +82,12 @@ Regression for groundwater level
 
 Similarly, storage coefficient |S|, base level |Hb| and the
 pumping groundwater coefficient |Cpg| can be estimated using 
-a similar ridge regression procedure:
+a similar regression procedure:
 
 .. math::
   :label: eq:reg_hground
 
   H = \frac{0.1}{S}H_g + C_p^gQ_p^g + H_b
-
-If no pumping data are provided, Equation :eq:`eq:reg_hground` is
-solved by linear regression.
 
 To enable the estimation of these variables by regression, the user needs to
 set the key ``opti`` to true for theses parameters:

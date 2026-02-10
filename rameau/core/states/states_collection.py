@@ -97,7 +97,7 @@ class StatesCollection(AbstractWrapper):
         path: `str`
             Path to the text file.
 
-        index: `list` or `ndarray`
+        index: `list` or `numpy.ndarray`
             Integer indexes to associate with each `States` 
             watershed stored in the `StatesCollection`. If `None`,
             default is a range of integers from 1 to the number

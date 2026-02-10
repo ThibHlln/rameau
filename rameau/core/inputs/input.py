@@ -88,7 +88,7 @@ class Input(AbstractWrapper):
 
         Returns
         -------
-        `float`
+        `pandas.DatetimeIndex`
         """
         dates = []
         for date_f in self._m.getVectorDates(0):

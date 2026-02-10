@@ -35,13 +35,13 @@ class GroundwaterReservoir(AbstractWrapper):
     
     Parameters
     ----------
-    halflife_baseflow: `dict` or `Parameter`, optional
+    halflife_baseflow: `dict` or `~rameau.core.Parameter`, optional
 
-    halflife_drainage: `dict` or `Parameter`, optional
+    halflife_drainage: `dict` or `~rameau.core.Parameter`, optional
 
-    exchanges: `dict` or `Parameter`, optional
+    exchanges: `dict` or `~rameau.core.Parameter`, optional
 
-    overflow: `dict` or `OverflowParameters`, optional
+    overflow: `dict` or `~rameau.core.OverflowParameters`, optional
 
     h: float, optional
 
@@ -63,13 +63,13 @@ class GroundwaterReservoir(AbstractWrapper):
     ) #type: ignore
 
     def __init__(
-            self,
-            halflife_baseflow: ParameterType = None,
-            halflife_drainage: ParameterType = None,
-            exchanges: ParameterType = None,
-            overflow: Optional[Union[dict, OverflowParameters]] = None,
-            h = 0
-        ) -> None: 
+        self,
+        halflife_baseflow: ParameterType = None,
+        halflife_drainage: ParameterType = None,
+        exchanges: ParameterType = None,
+        overflow: Optional[Union[dict, OverflowParameters]] = None,
+        h = 0
+    ) -> None: 
         self._init_c()
 
         if halflife_baseflow is not None:
@@ -84,10 +84,10 @@ class GroundwaterReservoir(AbstractWrapper):
         self.h = h
     
     def transfer(
-            self,
-            seepage: float,
-            deltat: float = 86400
-        ) -> dict:
+        self,
+        seepage: float,
+        deltat: float = 86400
+    ) -> dict:
         """Groundwater transfer function.
 
         Parameters

@@ -35,11 +35,11 @@ class SnowReservoir(AbstractWrapper):
     
     Parameters
     ----------
-    melting : `dict` or `Parameter`, optional
+    melting : `dict` or `~rameau.core.Parameter`, optional
         |SWE| likely to melt daily from caloris of the soil (1/10
         mm/day).
 
-    retention : `dict` or `Parameter`, optional
+    retention : `dict` or `~rameau.core.Parameter`, optional
         Maximum water retention of the snowpack (%).
 
     degree_day : `dict` or `DegreeDayParameters`, optional

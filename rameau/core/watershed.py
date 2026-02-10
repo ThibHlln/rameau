@@ -62,17 +62,17 @@ class Watershed(AbstractWrapper):
     transfer_reservoir: `dict` or `TransferReservoir`, optional
         Transfer reservoir. See `TransferReservoir` for details.
 
-    snow_reservoir: `dict` or `SnowReservoir`, optional
-        Snow reservoir. See `SnowReservoir` for details.
+    snow_reservoir: `dict` or `~rameau.core.snow.SnowReservoir`, optional
+        Snow reservoir. See `~rameau.core.snow.SnowReservoir` for details.
 
-    river: `dict` or `River`, optional
+    river: `dict` or `RiverParameters`, optional
         River parameters. See `RiverParameters` for details.
 
-    groundwater: `dict` or `GroundwaterParameters`, optional
-        Groundwater parameters. See `GroundwaterParameters` for details.
+    groundwater: `dict` or `~rameau.core.groundwater.GroundwaterParameters`, optional
+        Groundwater parameters. See `~rameau.core.groundwater.GroundwaterParameters` for details.
 
-    pumping: `dict` or `Pumping`, optional
-        Pumping parameters. See `Pumping` for details.
+    pumping: `dict` or `~rameau.core.pumping.Pumping`, optional
+        Pumping parameters. See `~rameau.core.pumping.Pumping` for details.
     
     influence: `dict` or `Influence`, optional
         Influence parameters. See `Influence` for details.

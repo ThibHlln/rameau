@@ -32,7 +32,7 @@ class StorageParameters(AbstractWrapper):
     
     Parameters
     ----------
-    coefficient : `dict` or `Parameter`, optional
+    coefficient : `dict` or `~rameau.core.Parameter`, optional
         Storage coefficient (%).
 
     regression: `bool`, optional
