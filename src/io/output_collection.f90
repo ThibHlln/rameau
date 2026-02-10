@@ -199,18 +199,25 @@ contains
         integer :: i, j
         integer :: iul, ierr
         integer :: n
+        integer, parameter :: nconst = 26
         real, allocatable :: record(:)
         character(len=19), allocatable :: header(:)
         character(len=19) :: gw_header(5)
+        character(len=19) :: infl_header(3)
         character(len=64) :: fmt
 
-        n = 23
-        allocate(header(n + 2 + 5 * watershed_tree%tsizes%ngw_reservoir))
-        allocate(record(n + 5 * watershed_tree%tsizes%ngw_reservoir))
+        allocate(header( &
+            nconst + 2 + 5 * watershed_tree%tsizes%ngw_reservoir + &
+            3 * watershed_tree%tsizes%nmax_infl &
+        ))
+        allocate(record( &
+            nconst + 5 * watershed_tree%tsizes%ngw_reservoir + &
+            3 * watershed_tree%tsizes%nmax_infl &
+        ))
 
-        record(:) = 0.0
+        record = 0.0
 
-        header(1:25) = [ &
+        header(1:nconst+2) = [ &
             "ID                 ", &
             "Name               ", &
             "Rainfall_corr      ", &
@@ -231,11 +238,14 @@ contains
             "Snow_rainfall_corr ", &
             "Snow_degreeday_coef", &
             "Snow_degreeday_temp", &
+            "Pump_riv_coef      ", &
             "Pump_riv_rise      ", &
             "Pump_riv_fall      ", &
+            "Pump_gw_coef       ", &
             "Pump_gw_rise       ", &
             "Pump_gw_fall       ", &
-            "Gw_storage         " &
+            "Gw_storage         ", &
+            "Gw_base_level      " &
         ]
 
         gw_header = [ &
@@ -246,9 +256,24 @@ contains
             "Gw_overflow. " &
         ]
 
+        n = nconst + 2
         do i = 1, watershed_tree%tsizes%ngw_reservoir
             do j = 1, size(gw_header)
-                write(header(n + 2 + 5 * (i-1) + j), "(A, I0)") trim(gw_header(j)), i
+                n = n + 1
+                write(header(n), "(A, I0)") trim(gw_header(j)), i
+            enddo
+        enddo
+
+        infl_header = [ &
+            "Infl_gw_coef.", &
+            "Infl_gw_rise.", &
+            "Infl_gw_fall." &
+        ]
+
+        do i = 1, watershed_tree%tsizes%nmax_infl
+            do j = 1, size(infl_header)
+                n = n + 1
+                write(header(n), "(A, I0)") trim(infl_header(j)), i
             enddo
         enddo
 
@@ -281,18 +306,42 @@ contains
             record(16) = bas(i)%snow%correction%rainfall_melting%value
             record(17) = bas(i)%snow%degree_day%coefficient%value
             record(18) = bas(i)%snow%degree_day%temperature%value
-            record(19) = bas(i)%pumping%river%halflife_rise%time%value
-            record(20) = bas(i)%pumping%river%halflife_fall%time%value
-            record(21) = bas(i)%pumping%gw%halflife_rise%time%value
-            record(22) = bas(i)%pumping%gw%halflife_fall%time%value
-            record(23) = bas(i)%gw%storage%coefficient%value
+            record(19) = bas(i)%pumping%river%coefficient%value
+            record(20) = bas(i)%pumping%river%halflife_rise%time%value
+            record(21) = bas(i)%pumping%river%halflife_fall%time%value
+            record(22) = bas(i)%pumping%gw%coefficient%value
+            record(23) = bas(i)%pumping%gw%halflife_rise%time%value
+            record(24) = bas(i)%pumping%gw%halflife_fall%time%value
+            record(25) = bas(i)%gw%storage%coefficient%value
+            record(26) = bas(i)%gw%base_level%value
+            n = nconst
             do j = 1, watershed_tree%tsizes%ngw_reservoir
                 if (j <= size(bas(i)%gw%res)) then
-                    record(n + 5 * (j-1) + 1) = bas(i)%gw%res(j)%halflife%tdrain%value
-                    record(n + 5 * (j-1) + 2) = bas(i)%gw%res(j)%halflife%tbaseflow%value
-                    record(n + 5 * (j-1) + 3) = bas(i)%gw%res(j)%exchanges%value
-                    record(n + 5 * (j-1) + 4) = bas(i)%gw%res(j)%overflow%halflife%time%value
-                    record(n + 5 * (j-1) + 5) = bas(i)%gw%res(j)%overflow%threshold%value
+                    n = n + 1
+                    record(n) = bas(i)%gw%res(j)%halflife%tdrain%value
+                    n = n + 1
+                    record(n) = bas(i)%gw%res(j)%halflife%tbaseflow%value
+                    n = n + 1
+                    record(n) = bas(i)%gw%res(j)%exchanges%value
+                    n = n + 1
+                    record(n) = bas(i)%gw%res(j)%overflow%halflife%time%value
+                    n = n + 1
+                    record(n) = bas(i)%gw%res(j)%overflow%threshold%value
+                else
+                    n = n + 5
+                endif
+            enddo
+            do j = 1, watershed_tree%tsizes%nmax_infl
+                ! If nmax_infl > 0, gwi always allocated => see tree%set_max_array_sizes
+                if (j <= size(bas(i)%influences%gwi)) then
+                    n = n + 1
+                    record(n) = bas(i)%influences%gwi(j)%coefficient%value
+                    n = n + 1
+                    record(n) = bas(i)%influences%gwi(j)%halflife_rise%time%value
+                    n = n + 1
+                    record(n) = bas(i)%influences%gwi(j)%halflife_fall%time%value
+                else
+                    n = n + 3
                 endif
             enddo
             write(iul, trim(fmt)) bas(i)%id_watershed, trim(bas(i)%name), record

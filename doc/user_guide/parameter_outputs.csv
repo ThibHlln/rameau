@@ -18,13 +18,19 @@ Snow_pet_corr,|PET| correction factor in the snowpack,%
 Snow_rainfall_corr,Corretion factor of snow melting by rainfall calories,%
 Snow_degreeday_coef,Degree day model coefficient,-
 Snow_degreeday_temp,Degree day model temperature threshold,°C
+Pump_riv_coef,Coefficient of the river pumping reservoir,-
 Pump_riv_rise,Rising halflife time of the river pumping reservoir,months
 Pump_riv_fall,Falling halflife time of the river pumping reservoir,months
+Pump_gw_coef,Rising halflife time of the groundwater pumping reservoir,-
 Pump_gw_rise,Rising halflife time of the groundwater pumping reservoir,months
 Pump_gw_fall,Falling halflife time of the groundwater pumping reservoir,months
 Gw_storage,Groundwater storage coefficient,%
+Gw_base_level,Groundwater base level,m
 Gw_drainage.#,Groundwater drainage halflife time,months
 Gw_baseflow.#,Groundwater baseflow halflife time,months
 Gw_exchanges.#,Groundwater exchanges with outside the watershed,%
 Gw_threshold.#,Overflow threshold of the groundwater reservoir,mm
 Gw_overflow.#,Overflow halflife time of the groundwater reservoir,time step unit
+Infl_gw_coef.#,Coefficient of the #th groundwater influence,-
+Infl_gw_rise.#,Rising halflife time of the #th groundwater influence,months
+Infl_gw_fall.#,Falling halflife time of the #th groundwater influence,months
