@@ -25,37 +25,32 @@ endif
 
 add_project_arguments(fc.get_supported_arguments(compile_args), language: 'fortran')
 
+# python dependency
 py = import('python').find_installation(pure: false)
 dep_py = py.dependency()
 
-nb_dep = dependency(
-    'nanobind',
-)
+# nanobind dependency
+nb_dep = dependency('nanobind')
 
+# datetime-fortran dependency
 datetimefortran_dep = dependency(
     'datetime-fortran',
     fallback: ['datetime-fortran', 'datetimefortran_dep']
 )
 
+# stdlib-fortran subproject depency
 cmake = import('cmake')
 opt_var = cmake.subproject_options()
-
 opt_var.add_cmake_defines({
     'BUILD_TESTING': 'off',
     'CMAKE_Fortran_MODULE_DIRECTORY': ''
 })
-
 opt_var.append_compile_args('fortran', '-fPIC')
 opt_var.append_compile_args('c', '-fPIC')
-
 stdlib_proj = cmake.subproject('fortran_stdlib', options: opt_var)
 stdlib_dep = stdlib_proj.dependency('fortran_stdlib')
 
-#stdlib_dep = dependency(
-#    'stdlib',
-#    fallback: ['stdlib', 'stdlib_dep']
-#)
-
+# toml-fortran dependency
 tomlf_dep = dependency(
     'toml-f',
     version: '>=0.2.0',
@@ -63,7 +58,7 @@ tomlf_dep = dependency(
     default_options: ['default_library=static'],
 )
 
-# subdir
+# subdirectories
 subdir('src')
 subdir('rameau')
 subdir('tests')
