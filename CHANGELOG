@@ -3,6 +3,7 @@
 ## [unreleased]
 
 ### Fixed
+- Fix memory leaks due to missing deallocate statement in wrappers
 - Column number consistency with watershed number is now check
 in non-meteorological data.
 - Add missing parameter values in output csv text file.
